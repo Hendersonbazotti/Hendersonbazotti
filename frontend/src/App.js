@@ -11,6 +11,8 @@ import DashboardAdmin from './pages/DashboardAdmin';
 import DashboardRepresentante from './pages/DashboardRepresentante';
 import DashboardContabilidade from './pages/DashboardContabilidade';
 import EmpresaDetalhes from './pages/EmpresaDetalhes';
+import AvaliacaoPublica from './pages/AvaliacaoPublica';
+import EmpresaNR1 from './pages/EmpresaNR1';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
