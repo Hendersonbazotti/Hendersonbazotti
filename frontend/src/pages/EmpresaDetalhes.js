@@ -169,9 +169,18 @@ function EmpresaDetalhes() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar
           </Link>
-          <h2 className="text-3xl font-semibold text-slate-900" data-testid="empresa-name">{empresa?.name}</h2>
-          <p className="text-slate-600">{empresa?.cnpj} - {empresa?.city}/{empresa?.state}</p>
-          <p className="text-sm text-slate-500 mt-2">Colaboradores: {empresa?.employees_count}</p>
+          <div className="flex justify-between items-start">
+            <div>
+              <h2 className="text-3xl font-semibold text-slate-900" data-testid="empresa-name">{empresa?.name}</h2>
+              <p className="text-slate-600">{empresa?.cnpj} - {empresa?.city}/{empresa?.state}</p>
+              <p className="text-sm text-slate-500 mt-2">Colaboradores: {empresa?.employees_count}</p>
+            </div>
+            <Link to={`/empresa/${empresaId}/nr1`}>
+              <Button className="bg-green-600 hover:bg-green-700" data-testid="modulo-nr1-btn">
+                Módulo NR-1 Completo
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <Tabs defaultValue="avaliacoes" className="w-full">
