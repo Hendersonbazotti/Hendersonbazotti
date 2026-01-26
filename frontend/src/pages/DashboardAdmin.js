@@ -144,6 +144,16 @@ function DashboardAdmin() {
             )}
           </div>
         </div>
+
+        {/* Estatísticas NR-1 */}
+        <div className="mt-8 bg-gradient-to-r from-blue-50 to-green-50 p-8 rounded-lg border border-blue-200">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">📊 Módulo NR-1 - Visão Geral</h2>
+          <Link to="#" onClick={() => window.location.href = '/avaliacoes-nr1-admin'}>
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              Ver Dashboard Completo NR-1
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );
