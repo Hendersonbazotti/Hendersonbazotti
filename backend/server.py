@@ -1,72 +1,425 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.units import inch
+import io
+from fastapi.responses import StreamingResponse
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440
+
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: EmailStr
+    name: str
+    role: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    role: str
+    rep_id: Optional[str] = None
+    cont_id: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+    user: User
+
+class Representante(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: EmailStr
+    phone: Optional[str] = None
+    region: Optional[str] = None
+    commission_rate: float = 0.10
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Contabilidade(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: EmailStr
+    phone: Optional[str] = None
+    cnpj: Optional[str] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    rep_id: Optional[str] = None
+    status: str = "pre_lead"
+    commission_rate: float = 0.15
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Empresa(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    cnpj: str
+    city: str
+    state: str
+    employees_count: str
+    sectors: List[str] = []
+    shifts: List[str] = []
+    cont_id: Optional[str] = None
+    rep_id: Optional[str] = None
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Avaliacao(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    empresa_id: str
+    title: str
+    description: Optional[str] = None
+    status: str = "pendente"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Treinamento(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    video_url: str
+    tipo: str
+    order: int
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TreinamentoProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    empresa_id: str
+    treinamento_id: str
+    completed: bool = False
+    completed_at: Optional[datetime] = None
+
+class ContactForm(BaseModel):
+    name: str
+    email: EmailStr
+    company: Optional[str] = None
+    message: str
+
+@api_router.post("/auth/register", response_model=TokenResponse)
+async def register(user_data: UserRegister):
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    user_dict = user_data.model_dump(exclude={"password"})
+    user_dict["id"] = str(uuid.uuid4())
+    user_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    user_dict["password_hash"] = hash_password(user_data.password)
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.users.insert_one(user_dict)
+    
+    user = User(**{k: v for k, v in user_dict.items() if k != "password_hash"})
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    return TokenResponse(access_token=token, token_type="bearer", user=user)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(credentials: UserLogin):
+    user_doc = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user_doc or not verify_password(credentials.password, user_doc["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    user = User(**{k: v for k, v in user_doc.items() if k != "password_hash"})
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
     
-    return status_checks
+    return TokenResponse(access_token=token, token_type="bearer", user=user)
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=User)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return User(**current_user)
+
+@api_router.get("/dashboard/admin")
+async def get_admin_dashboard(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    total_reps = await db.representantes.count_documents({})
+    total_conts = await db.contabilidades.count_documents({})
+    total_empresas = await db.empresas.count_documents({})
+    active_empresas = await db.empresas.count_documents({"is_active": True})
+    
+    top_reps = await db.empresas.aggregate([
+        {"$match": {"rep_id": {"$ne": None}}},
+        {"$group": {"_id": "$rep_id", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 5}
+    ]).to_list(5)
+    
+    top_conts = await db.empresas.aggregate([
+        {"$match": {"cont_id": {"$ne": None}}},
+        {"$group": {"_id": "$cont_id", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 5}
+    ]).to_list(5)
+    
+    return {
+        "total_representantes": total_reps,
+        "total_contabilidades": total_conts,
+        "total_empresas": total_empresas,
+        "active_empresas": active_empresas,
+        "top_representantes": top_reps,
+        "top_contabilidades": top_conts
+    }
+
+@api_router.get("/dashboard/representante")
+async def get_rep_dashboard(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "representante":
+        raise HTTPException(status_code=403, detail="Representante only")
+    
+    rep = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+    if not rep:
+        raise HTTPException(status_code=404, detail="Representante not found")
+    
+    contabilidades = await db.contabilidades.find({"rep_id": rep["id"]}, {"_id": 0}).to_list(100)
+    total_empresas = await db.empresas.count_documents({"rep_id": rep["id"]})
+    active_empresas = await db.empresas.count_documents({"rep_id": rep["id"], "is_active": True})
+    
+    commission = active_empresas * 100 * rep.get("commission_rate", 0.10)
+    
+    funil = [
+        {"status": "pre_lead", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "pre_lead"})},
+        {"status": "confirmado", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "confirmado"})},
+        {"status": "reuniao", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "reuniao"})},
+        {"status": "proposta", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "proposta"})},
+        {"status": "ativa", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "ativa"})},
+        {"status": "perdida", "count": await db.contabilidades.count_documents({"rep_id": rep["id"], "status": "perdida"})}
+    ]
+    
+    return {
+        "contabilidades": contabilidades,
+        "total_empresas": total_empresas,
+        "active_empresas": active_empresas,
+        "commission_prevista": commission,
+        "funil": funil
+    }
+
+@api_router.get("/dashboard/contabilidade")
+async def get_cont_dashboard(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "contabilidade":
+        raise HTTPException(status_code=403, detail="Contabilidade only")
+    
+    cont = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+    if not cont:
+        raise HTTPException(status_code=404, detail="Contabilidade not found")
+    
+    empresas = await db.empresas.find({"cont_id": cont["id"]}, {"_id": 0}).to_list(1000)
+    active_empresas = sum(1 for e in empresas if e.get("is_active"))
+    
+    commission = active_empresas * 150 * cont.get("commission_rate", 0.15)
+    
+    return {
+        "empresas": empresas,
+        "active_empresas": active_empresas,
+        "commission_prevista": commission
+    }
+
+@api_router.post("/representantes", response_model=Representante)
+async def create_representante(rep: Representante, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    rep_dict = rep.model_dump()
+    rep_dict["created_at"] = rep_dict["created_at"].isoformat()
+    await db.representantes.insert_one(rep_dict)
+    return rep
+
+@api_router.get("/representantes", response_model=List[Representante])
+async def list_representantes(current_user: dict = Depends(get_current_user)):
+    reps = await db.representantes.find({}, {"_id": 0}).to_list(1000)
+    return reps
+
+@api_router.post("/contabilidades", response_model=Contabilidade)
+async def create_contabilidade(cont: Contabilidade, current_user: dict = Depends(get_current_user)):
+    cont_dict = cont.model_dump()
+    cont_dict["created_at"] = cont_dict["created_at"].isoformat()
+    await db.contabilidades.insert_one(cont_dict)
+    return cont
+
+@api_router.get("/contabilidades", response_model=List[Contabilidade])
+async def list_contabilidades(current_user: dict = Depends(get_current_user)):
+    conts = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
+    return conts
+
+@api_router.put("/contabilidades/{cont_id}", response_model=Contabilidade)
+async def update_contabilidade(cont_id: str, updates: dict, current_user: dict = Depends(get_current_user)):
+    await db.contabilidades.update_one({"id": cont_id}, {"$set": updates})
+    cont = await db.contabilidades.find_one({"id": cont_id}, {"_id": 0})
+    return Contabilidade(**cont)
+
+@api_router.post("/empresas", response_model=Empresa)
+async def create_empresa(empresa: Empresa, current_user: dict = Depends(get_current_user)):
+    emp_dict = empresa.model_dump()
+    emp_dict["created_at"] = emp_dict["created_at"].isoformat()
+    await db.empresas.insert_one(emp_dict)
+    return empresa
+
+@api_router.get("/empresas", response_model=List[Empresa])
+async def list_empresas(current_user: dict = Depends(get_current_user)):
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(1000)
+    return empresas
+
+@api_router.get("/empresas/{empresa_id}", response_model=Empresa)
+async def get_empresa(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa not found")
+    return Empresa(**empresa)
+
+@api_router.post("/avaliacoes", response_model=Avaliacao)
+async def create_avaliacao(avaliacao: Avaliacao, current_user: dict = Depends(get_current_user)):
+    aval_dict = avaliacao.model_dump()
+    aval_dict["created_at"] = aval_dict["created_at"].isoformat()
+    await db.avaliacoes.insert_one(aval_dict)
+    return avaliacao
+
+@api_router.get("/avaliacoes/{empresa_id}", response_model=List[Avaliacao])
+async def list_avaliacoes(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    avaliacoes = await db.avaliacoes.find({"empresa_id": empresa_id}, {"_id": 0}).to_list(100)
+    return avaliacoes
+
+@api_router.get("/avaliacoes/{avaliacao_id}/pdf")
+async def generate_pdf(avaliacao_id: str, current_user: dict = Depends(get_current_user)):
+    avaliacao = await db.avaliacoes.find_one({"id": avaliacao_id}, {"_id": 0})
+    if not avaliacao:
+        raise HTTPException(status_code=404, detail="Avaliação not found")
+    
+    empresa = await db.empresas.find_one({"id": avaliacao["empresa_id"]}, {"_id": 0})
+    
+    buffer = io.BytesIO()
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    
+    p.setFont("Helvetica-Bold", 18)
+    p.drawString(1*inch, height - 1*inch, "CONTABILIDADE OFICIAL NR-1")
+    
+    p.setFont("Helvetica-Bold", 14)
+    p.drawString(1*inch, height - 1.5*inch, "Relatório de Avaliação NR-1 Psicossocial")
+    
+    p.setFont("Helvetica", 12)
+    p.drawString(1*inch, height - 2*inch, f"Empresa: {empresa.get('name', 'N/A')}")
+    p.drawString(1*inch, height - 2.3*inch, f"CNPJ: {empresa.get('cnpj', 'N/A')}")
+    p.drawString(1*inch, height - 2.6*inch, f"Avaliação: {avaliacao.get('title', 'N/A')}")
+    p.drawString(1*inch, height - 2.9*inch, f"Status: {avaliacao.get('status', 'N/A')}")
+    p.drawString(1*inch, height - 3.2*inch, f"Data: {avaliacao.get('created_at', 'N/A')[:10]}")
+    
+    p.setFont("Helvetica", 10)
+    p.drawString(1*inch, 1*inch, "Documento gerado automaticamente pela plataforma CONTABILIDADE OFICIAL NR-1")
+    
+    p.showPage()
+    p.save()
+    
+    buffer.seek(0)
+    return StreamingResponse(buffer, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=avaliacao_{avaliacao_id}.pdf"})
+
+@api_router.post("/treinamentos", response_model=Treinamento)
+async def create_treinamento(treino: Treinamento, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    treino_dict = treino.model_dump()
+    treino_dict["created_at"] = treino_dict["created_at"].isoformat()
+    await db.treinamentos.insert_one(treino_dict)
+    return treino
+
+@api_router.get("/treinamentos", response_model=List[Treinamento])
+async def list_treinamentos():
+    treinos = await db.treinamentos.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return treinos
+
+@api_router.post("/treinamentos/progress")
+async def update_progress(progress: TreinamentoProgress, current_user: dict = Depends(get_current_user)):
+    existing = await db.treinamento_progress.find_one({
+        "empresa_id": progress.empresa_id,
+        "treinamento_id": progress.treinamento_id
+    })
+    
+    if existing:
+        await db.treinamento_progress.update_one(
+            {"empresa_id": progress.empresa_id, "treinamento_id": progress.treinamento_id},
+            {"$set": {"completed": progress.completed, "completed_at": datetime.now(timezone.utc).isoformat()}}
+        )
+    else:
+        prog_dict = progress.model_dump()
+        prog_dict["completed_at"] = datetime.now(timezone.utc).isoformat() if progress.completed else None
+        await db.treinamento_progress.insert_one(prog_dict)
+    
+    return {"message": "Progress updated"}
+
+@api_router.get("/treinamentos/progress/{empresa_id}")
+async def get_progress(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    progress = await db.treinamento_progress.find({"empresa_id": empresa_id}, {"_id": 0}).to_list(100)
+    return progress
+
+@api_router.post("/contact")
+async def submit_contact(form: ContactForm):
+    contact_dict = form.model_dump()
+    contact_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    contact_dict["id"] = str(uuid.uuid4())
+    await db.contacts.insert_one(contact_dict)
+    return {"message": "Contact form submitted successfully"}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +430,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
