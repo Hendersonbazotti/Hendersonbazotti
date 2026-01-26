@@ -1035,6 +1035,348 @@ async def get_billing_events(company_id: str, current_user: dict = Depends(get_c
     ).sort("created_at", -1).to_list(100)
     return events
 
+# ===== MÓDULO DE COMISSÕES =====
+
+class CommissionRule(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    type: str  # representante, contabilidade
+    basis: str = "subscription_payment"
+    percentage: float = 0.10  # 10%
+    fixed_amount: Optional[float] = None
+    active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CommissionLedger(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    payment_record_id: str
+    rep_id: Optional[str] = None
+    cont_id: Optional[str] = None
+    role: str  # representante, contabilidade
+    amount: float
+    status: str = "pending"  # pending, available, paid, blocked
+    available_at: datetime
+    paid_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PayoutRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    requester_type: str  # representante, contabilidade
+    requester_id: str
+    requester_name: str
+    requester_email: str
+    amount_requested: float
+    status: str = "requested"  # requested, approved, rejected, paid
+    accepted_terms: bool = False
+    terms_pdf_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    processed_at: Optional[datetime] = None
+    processed_by_user_id: Optional[str] = None
+    notes: Optional[str] = None
+
+class PayoutRequestCreate(BaseModel):
+    amount_requested: float
+    accepted_terms: bool
+
+async def generate_commissions_for_payment(payment_id: str, company_id: str):
+    """Gera comissões quando pagamento é confirmado"""
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0})
+    if not empresa:
+        return
+    
+    # Verificar se empresa está bloqueada
+    subscription = await db.subscriptions.find_one({"company_id": company_id}, {"_id": 0})
+    if subscription and subscription["status"] == "blocked":
+        return  # Não gera comissão para empresa bloqueada
+    
+    # Buscar payment
+    payment = await db.payment_records.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        return
+    
+    # Buscar regras de comissão
+    rep_rule = await db.commission_rules.find_one({"type": "representante", "active": True}, {"_id": 0})
+    cont_rule = await db.commission_rules.find_one({"type": "contabilidade", "active": True}, {"_id": 0})
+    
+    days_until_available = 0  # Pode ser configurado
+    available_at = datetime.now(timezone.utc) + timedelta(days=days_until_available)
+    
+    # Comissão para representante
+    if empresa.get("rep_id") and rep_rule:
+        rep_amount = payment["amount"] * rep_rule["percentage"]
+        rep_commission = CommissionLedger(
+            company_id=company_id,
+            payment_record_id=payment_id,
+            rep_id=empresa["rep_id"],
+            role="representante",
+            amount=rep_amount,
+            status="available" if days_until_available == 0 else "pending",
+            available_at=available_at
+        )
+        comm_dict = rep_commission.model_dump()
+        comm_dict["available_at"] = comm_dict["available_at"].isoformat()
+        comm_dict["created_at"] = comm_dict["created_at"].isoformat()
+        await db.commission_ledger.insert_one(comm_dict)
+    
+    # Comissão para contabilidade
+    if empresa.get("cont_id") and cont_rule:
+        cont_amount = payment["amount"] * cont_rule["percentage"]
+        cont_commission = CommissionLedger(
+            company_id=company_id,
+            payment_record_id=payment_id,
+            cont_id=empresa["cont_id"],
+            role="contabilidade",
+            amount=cont_amount,
+            status="available" if days_until_available == 0 else "pending",
+            available_at=available_at
+        )
+        comm_dict = cont_commission.model_dump()
+        comm_dict["available_at"] = comm_dict["available_at"].isoformat()
+        comm_dict["created_at"] = comm_dict["created_at"].isoformat()
+        await db.commission_ledger.insert_one(comm_dict)
+
+@api_router.post("/commission-rules", response_model=CommissionRule)
+async def create_commission_rule(rule: CommissionRule, current_user: dict = Depends(get_current_user)):
+    """Criar regra de comissão (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    rule_dict = rule.model_dump()
+    rule_dict["created_at"] = rule_dict["created_at"].isoformat()
+    await db.commission_rules.insert_one(rule_dict)
+    return rule
+
+@api_router.get("/commission-rules")
+async def list_commission_rules(current_user: dict = Depends(get_current_user)):
+    """Listar regras de comissão"""
+    rules = await db.commission_rules.find({}, {"_id": 0}).to_list(100)
+    return rules
+
+@api_router.get("/commissions/representante/{rep_id}")
+async def get_rep_commissions(rep_id: str, current_user: dict = Depends(get_current_user)):
+    """Buscar comissões do representante"""
+    commissions = await db.commission_ledger.find({"rep_id": rep_id}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # Calcular totais
+    total_available = sum(c["amount"] for c in commissions if c["status"] == "available")
+    total_paid = sum(c["amount"] for c in commissions if c["status"] == "paid")
+    total_pending = sum(c["amount"] for c in commissions if c["status"] == "pending")
+    
+    return {
+        "commissions": commissions,
+        "summary": {
+            "total_available": total_available,
+            "total_paid": total_paid,
+            "total_pending": total_pending
+        }
+    }
+
+@api_router.get("/commissions/contabilidade/{cont_id}")
+async def get_cont_commissions(cont_id: str, current_user: dict = Depends(get_current_user)):
+    """Buscar comissões da contabilidade"""
+    commissions = await db.commission_ledger.find({"cont_id": cont_id}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # Calcular totais
+    total_available = sum(c["amount"] for c in commissions if c["status"] == "available")
+    total_paid = sum(c["amount"] for c in commissions if c["status"] == "paid")
+    total_pending = sum(c["amount"] for c in commissions if c["status"] == "pending")
+    
+    return {
+        "commissions": commissions,
+        "summary": {
+            "total_available": total_available,
+            "total_paid": total_paid,
+            "total_pending": total_pending
+        }
+    }
+
+@api_router.post("/payouts/request", response_model=PayoutRequest)
+async def request_payout(payout_data: PayoutRequestCreate, current_user: dict = Depends(get_current_user)):
+    """Solicitar resgate de comissão"""
+    if current_user["role"] not in ["representante", "contabilidade"]:
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    # Buscar ID do representante/contabilidade
+    requester_id = None
+    if current_user["role"] == "representante":
+        rep = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+        if rep:
+            requester_id = rep["id"]
+    else:
+        cont = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+        if cont:
+            requester_id = cont["id"]
+    
+    if not requester_id:
+        raise HTTPException(status_code=404, detail="Requester not found")
+    
+    # Verificar saldo disponível
+    if current_user["role"] == "representante":
+        commissions = await db.commission_ledger.find(
+            {"rep_id": requester_id, "status": "available"},
+            {"_id": 0}
+        ).to_list(1000)
+    else:
+        commissions = await db.commission_ledger.find(
+            {"cont_id": requester_id, "status": "available"},
+            {"_id": 0}
+        ).to_list(1000)
+    
+    available_balance = sum(c["amount"] for c in commissions)
+    
+    if payout_data.amount_requested > available_balance:
+        raise HTTPException(status_code=400, detail=f"Insufficient balance. Available: R$ {available_balance:.2f}")
+    
+    if not payout_data.accepted_terms:
+        raise HTTPException(status_code=400, detail="Terms must be accepted")
+    
+    # Criar solicitação
+    payout = PayoutRequest(
+        requester_type=current_user["role"],
+        requester_id=requester_id,
+        requester_name=current_user["name"],
+        requester_email=current_user["email"],
+        amount_requested=payout_data.amount_requested,
+        accepted_terms=payout_data.accepted_terms
+    )
+    
+    # Gerar PDF do termo (simulado)
+    payout.terms_pdf_url = f"/terms/payout_{payout.id}.pdf"
+    
+    payout_dict = payout.model_dump()
+    payout_dict["created_at"] = payout_dict["created_at"].isoformat()
+    await db.payout_requests.insert_one(payout_dict)
+    
+    # Marcar comissões como "requested"
+    amount_remaining = payout_data.amount_requested
+    for comm in commissions:
+        if amount_remaining <= 0:
+            break
+        if comm["amount"] <= amount_remaining:
+            await db.commission_ledger.update_one(
+                {"id": comm["id"]},
+                {"$set": {"status": "requested"}}
+            )
+            amount_remaining -= comm["amount"]
+    
+    return payout
+
+@api_router.get("/payouts/my-requests")
+async def get_my_payout_requests(current_user: dict = Depends(get_current_user)):
+    """Listar minhas solicitações de resgate"""
+    payouts = await db.payout_requests.find(
+        {"requester_email": current_user["email"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    return payouts
+
+@api_router.get("/payouts/admin/all")
+async def get_all_payout_requests(current_user: dict = Depends(get_current_user)):
+    """Listar todas solicitações (Admin)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    payouts = await db.payout_requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return payouts
+
+@api_router.put("/payouts/{payout_id}/approve")
+async def approve_payout(payout_id: str, current_user: dict = Depends(get_current_user)):
+    """Aprovar resgate (Admin)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    await db.payout_requests.update_one(
+        {"id": payout_id},
+        {"$set": {
+            "status": "approved",
+            "processed_at": datetime.now(timezone.utc).isoformat(),
+            "processed_by_user_id": current_user["id"]
+        }}
+    )
+    return {"message": "Payout approved"}
+
+@api_router.put("/payouts/{payout_id}/reject")
+async def reject_payout(payout_id: str, notes: str, current_user: dict = Depends(get_current_user)):
+    """Rejeitar resgate (Admin)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    payout = await db.payout_requests.find_one({"id": payout_id}, {"_id": 0})
+    if not payout:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    await db.payout_requests.update_one(
+        {"id": payout_id},
+        {"$set": {
+            "status": "rejected",
+            "processed_at": datetime.now(timezone.utc).isoformat(),
+            "processed_by_user_id": current_user["id"],
+            "notes": notes
+        }}
+    )
+    
+    # Reverter comissões para "available"
+    if payout["requester_type"] == "representante":
+        await db.commission_ledger.update_many(
+            {"rep_id": payout["requester_id"], "status": "requested"},
+            {"$set": {"status": "available"}}
+        )
+    else:
+        await db.commission_ledger.update_many(
+            {"cont_id": payout["requester_id"], "status": "requested"},
+            {"$set": {"status": "available"}}
+        )
+    
+    return {"message": "Payout rejected"}
+
+@api_router.put("/payouts/{payout_id}/mark-paid")
+async def mark_payout_paid(payout_id: str, current_user: dict = Depends(get_current_user)):
+    """Marcar resgate como pago (Admin)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    payout = await db.payout_requests.find_one({"id": payout_id}, {"_id": 0})
+    if not payout:
+        raise HTTPException(status_code=404, detail="Payout not found")
+    
+    await db.payout_requests.update_one(
+        {"id": payout_id},
+        {"$set": {
+            "status": "paid",
+            "processed_at": datetime.now(timezone.utc).isoformat(),
+            "processed_by_user_id": current_user["id"]
+        }}
+    )
+    
+    # Marcar comissões como "paid"
+    if payout["requester_type"] == "representante":
+        commissions = await db.commission_ledger.find(
+            {"rep_id": payout["requester_id"], "status": "requested"},
+            {"_id": 0}
+        ).to_list(1000)
+    else:
+        commissions = await db.commission_ledger.find(
+            {"cont_id": payout["requester_id"], "status": "requested"},
+            {"_id": 0}
+        ).to_list(1000)
+    
+    amount_remaining = payout["amount_requested"]
+    for comm in commissions:
+        if amount_remaining <= 0:
+            break
+        if comm["amount"] <= amount_remaining:
+            await db.commission_ledger.update_one(
+                {"id": comm["id"]},
+                {"$set": {"status": "paid", "paid_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            amount_remaining -= comm["amount"]
+    
+    return {"message": "Payout marked as paid"}
+
 app.include_router(api_router)
 
 app.add_middleware(
