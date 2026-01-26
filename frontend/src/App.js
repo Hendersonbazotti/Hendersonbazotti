@@ -17,6 +17,7 @@ import EmpresaFinanceiro from './pages/EmpresaFinanceiro';
 import DashboardInadimplencia from './pages/DashboardInadimplencia';
 import Comissoes from './pages/Comissoes';
 import DashboardResgates from './pages/DashboardResgates';
+import DashboardRelatorios from './pages/DashboardRelatorios';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
