@@ -936,6 +936,9 @@ async def mark_payment_paid(payment_id: str, payment_data: PaymentCreate, curren
         current_user["id"]
     )
     
+    # GERAR COMISSÕES
+    await generate_commissions_for_payment(payment_id, payment["company_id"])
+    
     return {"message": "Payment confirmed"}
 
 @api_router.post("/billing/check-status")
