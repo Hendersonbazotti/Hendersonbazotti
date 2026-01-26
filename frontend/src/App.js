@@ -92,6 +92,22 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/empresa/:empresaId/financeiro" 
+              element={
+                <PrivateRoute>
+                  <EmpresaFinanceiro />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/inadimplencia" 
+              element={
+                <PrivateRoute role="admin">
+                  <DashboardInadimplencia />
+                </PrivateRoute>
+              } 
+            />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
