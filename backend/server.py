@@ -769,6 +769,272 @@ async def get_admin_stats(current_user: dict = Depends(get_current_user)):
         "ranking_empresas": ranking_final
     }
 
+# ===== MÓDULO FINANCEIRO =====
+
+class CompanySubscription(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    plan_name: str = "Portal NR-1 + Treinamentos"
+    billing_cycle: str = "mensal"
+    amount: float = 299.00
+    due_day: int = 10
+    status: str = "active"  # active, overdue, blocked
+    start_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    next_due_date: Optional[datetime] = None
+    grace_days: int = 5
+    block_date: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PaymentRecord(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    reference_month: str  # YYYY-MM
+    due_date: datetime
+    amount: float
+    paid_at: Optional[datetime] = None
+    payment_method: Optional[str] = None  # manual_pix, manual_boleto, manual_transfer
+    status: str = "pending"  # pending, paid, overdue
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BillingEventLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    type: str  # invoice_created, overdue_warning, blocked, unblocked, payment_confirmed
+    message: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_by_user_id: Optional[str] = None
+
+class SubscriptionCreate(BaseModel):
+    company_id: str
+    plan_name: str = "Portal NR-1 + Treinamentos"
+    amount: float = 299.00
+    due_day: int = 10
+
+class PaymentCreate(BaseModel):
+    company_id: str
+    reference_month: str
+    payment_method: str
+    notes: Optional[str] = None
+
+def calculate_next_due_date(start_date: datetime, due_day: int) -> datetime:
+    """Calcula próxima data de vencimento"""
+    now = datetime.now(timezone.utc)
+    next_month = now.replace(day=1) + timedelta(days=32)
+    next_month = next_month.replace(day=1)
+    
+    try:
+        due_date = next_month.replace(day=due_day)
+    except ValueError:
+        # Se dia não existe no mês, usa último dia
+        due_date = next_month.replace(day=28)
+    
+    return due_date
+
+async def create_billing_event(company_id: str, event_type: str, message: str, user_id: Optional[str] = None):
+    """Cria log de evento de cobrança"""
+    event = BillingEventLog(
+        company_id=company_id,
+        type=event_type,
+        message=message,
+        created_by_user_id=user_id
+    )
+    event_dict = event.model_dump()
+    event_dict["created_at"] = event_dict["created_at"].isoformat()
+    await db.billing_events.insert_one(event_dict)
+
+@api_router.post("/subscriptions", response_model=CompanySubscription)
+async def create_subscription(sub: SubscriptionCreate, current_user: dict = Depends(get_current_user)):
+    """Criar assinatura para empresa"""
+    if current_user["role"] not in ["admin", "contabilidade"]:
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    # Verificar se já existe assinatura
+    existing = await db.subscriptions.find_one({"company_id": sub.company_id}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Subscription already exists")
+    
+    subscription = CompanySubscription(**sub.model_dump())
+    subscription.next_due_date = calculate_next_due_date(subscription.start_date, subscription.due_day)
+    subscription.block_date = subscription.next_due_date + timedelta(days=subscription.grace_days)
+    
+    sub_dict = subscription.model_dump()
+    sub_dict["start_date"] = sub_dict["start_date"].isoformat()
+    sub_dict["next_due_date"] = sub_dict["next_due_date"].isoformat()
+    sub_dict["block_date"] = sub_dict["block_date"].isoformat()
+    sub_dict["created_at"] = sub_dict["created_at"].isoformat()
+    
+    await db.subscriptions.insert_one(sub_dict)
+    
+    # Criar primeiro PaymentRecord
+    payment = PaymentRecord(
+        company_id=subscription.company_id,
+        reference_month=subscription.next_due_date.strftime("%Y-%m"),
+        due_date=subscription.next_due_date,
+        amount=subscription.amount
+    )
+    payment_dict = payment.model_dump()
+    payment_dict["due_date"] = payment_dict["due_date"].isoformat()
+    payment_dict["created_at"] = payment_dict["created_at"].isoformat()
+    await db.payment_records.insert_one(payment_dict)
+    
+    await create_billing_event(
+        subscription.company_id,
+        "invoice_created",
+        f"Assinatura criada: {subscription.plan_name} - R$ {subscription.amount:.2f}/mês",
+        current_user["id"]
+    )
+    
+    return subscription
+
+@api_router.get("/subscriptions/empresa/{company_id}")
+async def get_subscription(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Buscar assinatura da empresa"""
+    subscription = await db.subscriptions.find_one({"company_id": company_id}, {"_id": 0})
+    if not subscription:
+        return None
+    return subscription
+
+@api_router.get("/payments/empresa/{company_id}")
+async def get_payments(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Histórico de pagamentos da empresa"""
+    payments = await db.payment_records.find({"company_id": company_id}, {"_id": 0}).sort("due_date", -1).to_list(100)
+    return payments
+
+@api_router.put("/payments/{payment_id}/mark-paid")
+async def mark_payment_paid(payment_id: str, payment_data: PaymentCreate, current_user: dict = Depends(get_current_user)):
+    """Registrar pagamento manual"""
+    if current_user["role"] not in ["admin", "contabilidade"]:
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    payment = await db.payment_records.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment not found")
+    
+    # Atualizar pagamento
+    update_data = {
+        "status": "paid",
+        "paid_at": datetime.now(timezone.utc).isoformat(),
+        "payment_method": payment_data.payment_method,
+        "notes": payment_data.notes
+    }
+    await db.payment_records.update_one({"id": payment_id}, {"$set": update_data})
+    
+    # Atualizar status da assinatura para active
+    await db.subscriptions.update_one(
+        {"company_id": payment["company_id"]},
+        {"$set": {"status": "active"}}
+    )
+    
+    await create_billing_event(
+        payment["company_id"],
+        "payment_confirmed",
+        f"Pagamento confirmado: {payment_data.reference_month} - {payment_data.payment_method}",
+        current_user["id"]
+    )
+    
+    return {"message": "Payment confirmed"}
+
+@api_router.post("/billing/check-status")
+async def check_billing_status(current_user: dict = Depends(get_current_user)):
+    """Verificar status de todas assinaturas e atualizar (cron job simulado)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    now = datetime.now(timezone.utc)
+    subscriptions = await db.subscriptions.find({}, {"_id": 0}).to_list(1000)
+    
+    updates = {
+        "overdue": 0,
+        "blocked": 0,
+        "checked": len(subscriptions)
+    }
+    
+    for sub in subscriptions:
+        if sub["status"] == "blocked":
+            continue
+        
+        # Buscar último pagamento pendente
+        last_payment = await db.payment_records.find_one(
+            {"company_id": sub["company_id"], "status": "pending"},
+            {"_id": 0}
+        )
+        
+        if last_payment:
+            due_date = datetime.fromisoformat(last_payment["due_date"])
+            
+            # Verificar se está atrasado
+            if now > due_date and sub["status"] != "overdue":
+                await db.subscriptions.update_one(
+                    {"id": sub["id"]},
+                    {"$set": {"status": "overdue"}}
+                )
+                await db.payment_records.update_one(
+                    {"id": last_payment["id"]},
+                    {"$set": {"status": "overdue"}}
+                )
+                await create_billing_event(
+                    sub["company_id"],
+                    "overdue_warning",
+                    f"Pagamento em atraso desde {due_date.strftime('%d/%m/%Y')}"
+                )
+                updates["overdue"] += 1
+            
+            # Verificar se deve bloquear
+            block_date = datetime.fromisoformat(sub["block_date"])
+            if now > block_date and sub["status"] != "blocked":
+                await db.subscriptions.update_one(
+                    {"id": sub["id"]},
+                    {"$set": {"status": "blocked"}}
+                )
+                await create_billing_event(
+                    sub["company_id"],
+                    "blocked",
+                    f"Acesso bloqueado por inadimplência a partir de {block_date.strftime('%d/%m/%Y')}"
+                )
+                updates["blocked"] += 1
+    
+    return updates
+
+@api_router.get("/billing/overdue")
+async def get_overdue_companies(current_user: dict = Depends(get_current_user)):
+    """Lista de empresas inadimplentes (Admin)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    subscriptions = await db.subscriptions.find(
+        {"status": {"$in": ["overdue", "blocked"]}},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    result = []
+    for sub in subscriptions:
+        empresa = await db.empresas.find_one({"id": sub["company_id"]}, {"_id": 0})
+        if empresa:
+            # Calcular dias de atraso
+            next_due = datetime.fromisoformat(sub["next_due_date"])
+            days_overdue = (datetime.now(timezone.utc) - next_due).days
+            
+            result.append({
+                "empresa": empresa,
+                "subscription": sub,
+                "days_overdue": max(0, days_overdue)
+            })
+    
+    return result
+
+@api_router.get("/billing/events/{company_id}")
+async def get_billing_events(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Histórico de eventos de cobrança"""
+    events = await db.billing_events.find(
+        {"company_id": company_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    return events
+
 app.include_router(api_router)
 
 app.add_middleware(
