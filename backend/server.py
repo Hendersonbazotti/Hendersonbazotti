@@ -125,6 +125,8 @@ class Empresa(BaseModel):
     is_active: bool = True
     has_portal: bool = False
     has_telemedicina: bool = False
+    finance_email: Optional[str] = None
+    asaas_customer_id: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Avaliacao(BaseModel):
