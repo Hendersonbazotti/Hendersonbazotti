@@ -175,11 +175,18 @@ function EmpresaDetalhes() {
               <p className="text-slate-600">{empresa?.cnpj} - {empresa?.city}/{empresa?.state}</p>
               <p className="text-sm text-slate-500 mt-2">Colaboradores: {empresa?.employees_count}</p>
             </div>
-            <Link to={`/empresa/${empresaId}/nr1`}>
-              <Button className="bg-green-600 hover:bg-green-700" data-testid="modulo-nr1-btn">
-                Módulo NR-1 Completo
-              </Button>
-            </Link>
+            <div className="flex gap-3">
+              <Link to={`/empresa/${empresaId}/financeiro`}>
+                <Button variant="outline" data-testid="financeiro-btn">
+                  Financeiro
+                </Button>
+              </Link>
+              <Link to={`/empresa/${empresaId}/nr1`}>
+                <Button className="bg-green-600 hover:bg-green-700" data-testid="modulo-nr1-btn">
+                  Módulo NR-1 Completo
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
 
