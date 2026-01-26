@@ -138,6 +138,14 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/empresa/:empresaId/aplicacoes" 
+              element={
+                <PrivateRoute>
+                  <EmpresaAplicacoes />
+                </PrivateRoute>
+              } 
+            />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
