@@ -15,6 +15,8 @@ import AvaliacaoPublica from './pages/AvaliacaoPublica';
 import EmpresaNR1 from './pages/EmpresaNR1';
 import EmpresaFinanceiro from './pages/EmpresaFinanceiro';
 import DashboardInadimplencia from './pages/DashboardInadimplencia';
+import Comissoes from './pages/Comissoes';
+import DashboardResgates from './pages/DashboardResgates';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
