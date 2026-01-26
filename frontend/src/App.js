@@ -49,6 +49,7 @@ function App() {
             <Route path="/contato" element={<Contato />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registrar-empresa" element={<RegistrarEmpresa />} />
+            <Route path="/avaliacao/:empresaId" element={<AvaliacaoPublica />} />
             <Route 
               path="/dashboard/admin" 
               element={
