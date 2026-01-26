@@ -110,6 +110,22 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/comissoes" 
+              element={
+                <PrivateRoute>
+                  <Comissoes />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/resgates" 
+              element={
+                <PrivateRoute role="admin">
+                  <DashboardResgates />
+                </PrivateRoute>
+              } 
+            />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
