@@ -127,6 +127,14 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/relatorios" 
+              element={
+                <PrivateRoute role="admin">
+                  <DashboardRelatorios />
+                </PrivateRoute>
+              } 
+            />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
