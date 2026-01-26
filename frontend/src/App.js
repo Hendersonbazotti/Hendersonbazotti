@@ -18,6 +18,8 @@ import DashboardInadimplencia from './pages/DashboardInadimplencia';
 import Comissoes from './pages/Comissoes';
 import DashboardResgates from './pages/DashboardResgates';
 import DashboardRelatorios from './pages/DashboardRelatorios';
+import KioskAvaliacao from './pages/KioskAvaliacao';
+import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
