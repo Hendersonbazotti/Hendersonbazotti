@@ -1658,6 +1658,145 @@ async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_us
         }
     }
 
+# ===== MÓDULO KIOSK NR-1 =====
+
+class AvaliacaoToken(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    token: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
+    empresa_id: str
+    setor: Optional[str] = None
+    turno: Optional[str] = None
+    expires_at: datetime
+    is_active: bool = True
+    response_count: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_by_user_id: Optional[str] = None
+
+class AvaliacaoTokenCreate(BaseModel):
+    empresa_id: str
+    setor: Optional[str] = None
+    turno: Optional[str] = None
+    expires_in_days: int = 30
+
+@api_router.post("/avaliacoes-nr1/tokens", response_model=AvaliacaoToken)
+async def create_avaliacao_token(token_data: AvaliacaoTokenCreate, current_user: dict = Depends(get_current_user)):
+    """Criar token para link de avaliação"""
+    expires_at = datetime.now(timezone.utc) + timedelta(days=token_data.expires_in_days)
+    
+    token = AvaliacaoToken(
+        empresa_id=token_data.empresa_id,
+        setor=token_data.setor,
+        turno=token_data.turno,
+        expires_at=expires_at,
+        created_by_user_id=current_user["id"]
+    )
+    
+    token_dict = token.model_dump()
+    token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+    token_dict["created_at"] = token_dict["created_at"].isoformat()
+    
+    await db.avaliacao_tokens.insert_one(token_dict)
+    return token
+
+@api_router.get("/avaliacoes-nr1/tokens/empresa/{empresa_id}")
+async def get_empresa_tokens(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Listar tokens ativos da empresa"""
+    tokens = await db.avaliacao_tokens.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    return tokens
+
+@api_router.get("/avaliacoes-nr1/tokens/{token}/validate")
+async def validate_token(token: str):
+    """Validar token público (sem auth)"""
+    token_doc = await db.avaliacao_tokens.find_one({"token": token}, {"_id": 0})
+    
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token not found")
+    
+    if not token_doc["is_active"]:
+        raise HTTPException(status_code=403, detail="Token is inactive")
+    
+    expires_at = datetime.fromisoformat(token_doc["expires_at"])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=403, detail="Token expired")
+    
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": token_doc["empresa_id"]}, {"_id": 0})
+    
+    return {
+        "valid": True,
+        "empresa": empresa,
+        "setor": token_doc.get("setor"),
+        "turno": token_doc.get("turno")
+    }
+
+@api_router.post("/avaliacoes-nr1/kiosk/{token}")
+async def submit_kiosk_avaliacao(token: str, avaliacao: AvaliacaoNR1Create):
+    """Submeter avaliação via kiosk (sem auth, totalmente anônima)"""
+    # Validar token
+    token_doc = await db.avaliacao_tokens.find_one({"token": token}, {"_id": 0})
+    
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token not found")
+    
+    if not token_doc["is_active"]:
+        raise HTTPException(status_code=403, detail="Token is inactive")
+    
+    expires_at = datetime.fromisoformat(token_doc["expires_at"])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=403, detail="Token expired")
+    
+    # Garantir que empresa_id vem do token
+    avaliacao.empresa_id = token_doc["empresa_id"]
+    avaliacao.tipo = "colaborador_anonima"
+    
+    # Se setor/turno não informados, usar do token
+    if not avaliacao.setor and token_doc.get("setor"):
+        avaliacao.setor = token_doc["setor"]
+    if not avaliacao.turno and token_doc.get("turno"):
+        avaliacao.turno = token_doc["turno"]
+    
+    # Calcular pontuação
+    pontuacao_total = sum(avaliacao.respostas[:15])
+    classificacao = calcular_classificacao(pontuacao_total)
+    plano_acao = gerar_plano_acao(classificacao)
+    
+    # GARANTIR ANONIMATO: remover qualquer informação pessoal
+    aval_dict = avaliacao.model_dump()
+    aval_dict["id"] = str(uuid.uuid4())
+    aval_dict["pontuacao_total"] = pontuacao_total
+    aval_dict["classificacao"] = classificacao
+    aval_dict["plano_acao"] = plano_acao
+    aval_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    
+    # Remover campos que possam identificar (se existirem)
+    aval_dict.pop("nome_gestor", None)
+    aval_dict.pop("email", None)
+    aval_dict.pop("cpf", None)
+    aval_dict.pop("telefone", None)
+    
+    await db.avaliacoes_nr1.insert_one(aval_dict)
+    
+    # Incrementar contador do token
+    await db.avaliacao_tokens.update_one(
+        {"token": token},
+        {"$inc": {"response_count": 1}}
+    )
+    
+    return AvaliacaoNR1Completa(**aval_dict)
+
+@api_router.put("/avaliacoes-nr1/tokens/{token_id}/deactivate")
+async def deactivate_token(token_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar token"""
+    await db.avaliacao_tokens.update_one(
+        {"id": token_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Token deactivated"}
+
 app.include_router(api_router)
 
 app.add_middleware(
