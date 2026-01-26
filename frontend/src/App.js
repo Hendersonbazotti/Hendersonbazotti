@@ -13,6 +13,8 @@ import DashboardContabilidade from './pages/DashboardContabilidade';
 import EmpresaDetalhes from './pages/EmpresaDetalhes';
 import AvaliacaoPublica from './pages/AvaliacaoPublica';
 import EmpresaNR1 from './pages/EmpresaNR1';
+import EmpresaFinanceiro from './pages/EmpresaFinanceiro';
+import DashboardInadimplencia from './pages/DashboardInadimplencia';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
