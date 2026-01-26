@@ -172,20 +172,19 @@ function DashboardContabilidade() {
                 </div>
                 <div>
                   <Label htmlFor="employees_count">Número de Colaboradores *</Label>
-                  <Select
+                  <select
+                    id="employees_count"
                     value={newEmpresa.employees_count}
-                    onValueChange={(value) => setNewEmpresa({...newEmpresa, employees_count: value})}
+                    onChange={(e) => setNewEmpresa({...newEmpresa, employees_count: e.target.value})}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    data-testid="empresa-employees-select"
+                    required
                   >
-                    <SelectTrigger data-testid="empresa-employees-select">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ate_30">Até 30</SelectItem>
-                      <SelectItem value="31_150">31 a 150</SelectItem>
-                      <SelectItem value="151_500">151 a 500</SelectItem>
-                      <SelectItem value="500_mais">Mais de 500</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    <option value="ate_30">Até 30</option>
+                    <option value="31_150">31 a 150</option>
+                    <option value="151_500">151 a 500</option>
+                    <option value="500_mais">Mais de 500</option>
+                  </select>
                 </div>
                 <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" data-testid="empresa-submit-btn">
                   Cadastrar
