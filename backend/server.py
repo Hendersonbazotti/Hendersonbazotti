@@ -801,6 +801,11 @@ class PaymentRecord(BaseModel):
     payment_method: Optional[str] = None  # manual_pix, manual_boleto, manual_transfer
     status: str = "pending"  # pending, paid, overdue
     notes: Optional[str] = None
+    external_provider: Optional[str] = None  # asaas
+    external_charge_id: Optional[str] = None
+    invoice_url: Optional[str] = None
+    pix_qr_code: Optional[str] = None
+    boleto_url: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class BillingEventLog(BaseModel):
