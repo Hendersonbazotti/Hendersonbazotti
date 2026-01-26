@@ -1804,6 +1804,362 @@ async def deactivate_token(token_id: str, current_user: dict = Depends(get_curre
     )
     return {"message": "Token deactivated"}
 
+
+# ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
+
+class AsaasConfig(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    api_key: str
+    environment: str = "sandbox"  # sandbox ou production
+    webhook_token: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AsaasConfigCreate(BaseModel):
+    api_key: str
+    environment: str = "sandbox"
+
+class AsaasConfigResponse(BaseModel):
+    id: str
+    environment: str
+    webhook_token: str
+    is_active: bool
+    has_api_key: bool
+    created_at: str
+    updated_at: str
+
+async def get_asaas_config():
+    """Busca configuração do Asaas"""
+    config = await db.asaas_config.find_one({"is_active": True}, {"_id": 0})
+    return config
+
+async def create_asaas_customer(empresa: dict, config: dict) -> Optional[str]:
+    """Cria cliente no Asaas"""
+    import httpx
+    
+    if not config or not config.get("api_key"):
+        return None
+    
+    base_url = "https://sandbox.asaas.com/api/v3" if config["environment"] == "sandbox" else "https://api.asaas.com/v3"
+    
+    # Preparar dados do cliente
+    customer_data = {
+        "name": empresa.get("name"),
+        "cpfCnpj": empresa.get("cnpj", "").replace(".", "").replace("/", "").replace("-", ""),
+        "email": empresa.get("finance_email") or f"financeiro@{empresa.get('name', 'empresa').lower().replace(' ', '')}.com",
+        "externalReference": empresa.get("id")
+    }
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{base_url}/customers",
+                json=customer_data,
+                headers={
+                    "access_token": config["api_key"],
+                    "Content-Type": "application/json"
+                },
+                timeout=30.0
+            )
+            
+            if response.status_code in [200, 201]:
+                result = response.json()
+                return result.get("id")
+            else:
+                logger.error(f"Asaas customer creation failed: {response.status_code} - {response.text}")
+                return None
+    except Exception as e:
+        logger.error(f"Asaas customer creation error: {str(e)}")
+        return None
+
+async def create_asaas_charge(payment: dict, customer_id: str, config: dict) -> Optional[dict]:
+    """Cria cobrança no Asaas"""
+    import httpx
+    
+    if not config or not config.get("api_key") or not customer_id:
+        return None
+    
+    base_url = "https://sandbox.asaas.com/api/v3" if config["environment"] == "sandbox" else "https://api.asaas.com/v3"
+    
+    # Preparar dados da cobrança
+    due_date = payment.get("due_date", "")
+    if isinstance(due_date, str):
+        due_date_str = due_date[:10]
+    else:
+        due_date_str = due_date.strftime("%Y-%m-%d")
+    
+    charge_data = {
+        "customer": customer_id,
+        "billingType": "UNDEFINED",  # Permite PIX, boleto e cartão
+        "value": payment.get("amount", 299.00),
+        "dueDate": due_date_str,
+        "description": f"Assinatura NR-1 - {payment.get('reference_month', '')}",
+        "externalReference": payment.get("id")
+    }
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"{base_url}/payments",
+                json=charge_data,
+                headers={
+                    "access_token": config["api_key"],
+                    "Content-Type": "application/json"
+                },
+                timeout=30.0
+            )
+            
+            if response.status_code in [200, 201]:
+                result = response.json()
+                
+                # Buscar QR Code PIX se disponível
+                pix_qr = None
+                if result.get("id"):
+                    try:
+                        pix_response = await client.get(
+                            f"{base_url}/payments/{result['id']}/pixQrCode",
+                            headers={"access_token": config["api_key"]},
+                            timeout=30.0
+                        )
+                        if pix_response.status_code == 200:
+                            pix_data = pix_response.json()
+                            pix_qr = pix_data.get("encodedImage")
+                    except:
+                        pass
+                
+                return {
+                    "charge_id": result.get("id"),
+                    "invoice_url": result.get("invoiceUrl"),
+                    "bank_slip_url": result.get("bankSlipUrl"),
+                    "pix_qr_code": pix_qr,
+                    "status": result.get("status")
+                }
+            else:
+                logger.error(f"Asaas charge creation failed: {response.status_code} - {response.text}")
+                return None
+    except Exception as e:
+        logger.error(f"Asaas charge creation error: {str(e)}")
+        return None
+
+@api_router.get("/asaas/config")
+async def get_asaas_config_endpoint(current_user: dict = Depends(get_current_user)):
+    """Buscar configuração do Asaas (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    config = await db.asaas_config.find_one({"is_active": True}, {"_id": 0})
+    
+    if not config:
+        return {"configured": False}
+    
+    return {
+        "configured": True,
+        "id": config.get("id"),
+        "environment": config.get("environment"),
+        "webhook_token": config.get("webhook_token"),
+        "is_active": config.get("is_active"),
+        "has_api_key": bool(config.get("api_key")),
+        "created_at": config.get("created_at"),
+        "updated_at": config.get("updated_at")
+    }
+
+@api_router.post("/asaas/config")
+async def save_asaas_config(config_data: AsaasConfigCreate, current_user: dict = Depends(get_current_user)):
+    """Salvar configuração do Asaas (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Desativar configuração anterior
+    await db.asaas_config.update_many({}, {"$set": {"is_active": False}})
+    
+    # Criar nova configuração
+    config = AsaasConfig(
+        api_key=config_data.api_key,
+        environment=config_data.environment
+    )
+    
+    config_dict = config.model_dump()
+    config_dict["created_at"] = config_dict["created_at"].isoformat()
+    config_dict["updated_at"] = config_dict["updated_at"].isoformat()
+    
+    await db.asaas_config.insert_one(config_dict)
+    
+    return {
+        "message": "Configuração salva com sucesso",
+        "webhook_token": config.webhook_token,
+        "environment": config.environment
+    }
+
+@api_router.delete("/asaas/config")
+async def delete_asaas_config(current_user: dict = Depends(get_current_user)):
+    """Desativar integração Asaas (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    await db.asaas_config.update_many({}, {"$set": {"is_active": False}})
+    
+    return {"message": "Integração Asaas desativada"}
+
+@api_router.post("/asaas/generate-charge/{payment_id}")
+async def generate_asaas_charge(payment_id: str, current_user: dict = Depends(get_current_user)):
+    """Gerar cobrança no Asaas para um pagamento existente"""
+    if current_user["role"] not in ["admin", "contabilidade"]:
+        raise HTTPException(status_code=403, detail="Permission denied")
+    
+    # Verificar configuração Asaas
+    config = await get_asaas_config()
+    if not config:
+        raise HTTPException(status_code=400, detail="Asaas não configurado. Configure nas opções do sistema.")
+    
+    # Buscar pagamento
+    payment = await db.payment_records.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Pagamento não encontrado")
+    
+    if payment.get("external_charge_id"):
+        raise HTTPException(status_code=400, detail="Cobrança já gerada para este pagamento")
+    
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": payment["company_id"]}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Verificar/criar cliente Asaas
+    customer_id = empresa.get("asaas_customer_id")
+    if not customer_id:
+        customer_id = await create_asaas_customer(empresa, config)
+        if customer_id:
+            await db.empresas.update_one(
+                {"id": empresa["id"]},
+                {"$set": {"asaas_customer_id": customer_id}}
+            )
+        else:
+            raise HTTPException(status_code=500, detail="Erro ao criar cliente no Asaas")
+    
+    # Criar cobrança
+    charge_result = await create_asaas_charge(payment, customer_id, config)
+    if not charge_result:
+        raise HTTPException(status_code=500, detail="Erro ao criar cobrança no Asaas")
+    
+    # Atualizar pagamento com dados do Asaas
+    update_data = {
+        "external_provider": "asaas",
+        "external_charge_id": charge_result["charge_id"],
+        "invoice_url": charge_result["invoice_url"],
+        "boleto_url": charge_result["bank_slip_url"],
+        "pix_qr_code": charge_result["pix_qr_code"]
+    }
+    await db.payment_records.update_one({"id": payment_id}, {"$set": update_data})
+    
+    # Log evento
+    await create_billing_event(
+        payment["company_id"],
+        "asaas_charge_created",
+        f"Cobrança Asaas gerada: {charge_result['charge_id']}",
+        current_user["id"]
+    )
+    
+    return {
+        "message": "Cobrança gerada com sucesso",
+        "charge_id": charge_result["charge_id"],
+        "invoice_url": charge_result["invoice_url"],
+        "boleto_url": charge_result["bank_slip_url"],
+        "has_pix": bool(charge_result["pix_qr_code"])
+    }
+
+@api_router.post("/webhooks/asaas/{webhook_token}")
+async def asaas_webhook(webhook_token: str, payload: dict):
+    """Webhook para receber notificações do Asaas"""
+    # Validar token
+    config = await db.asaas_config.find_one({"webhook_token": webhook_token, "is_active": True}, {"_id": 0})
+    if not config:
+        raise HTTPException(status_code=403, detail="Invalid webhook token")
+    
+    event_type = payload.get("event")
+    payment_data = payload.get("payment", {})
+    
+    logger.info(f"Asaas webhook received: {event_type}")
+    
+    if event_type == "PAYMENT_CONFIRMED" or event_type == "PAYMENT_RECEIVED":
+        external_id = payment_data.get("externalReference")
+        asaas_payment_id = payment_data.get("id")
+        
+        # Buscar pagamento pelo external_reference ou charge_id
+        payment = None
+        if external_id:
+            payment = await db.payment_records.find_one({"id": external_id}, {"_id": 0})
+        if not payment and asaas_payment_id:
+            payment = await db.payment_records.find_one({"external_charge_id": asaas_payment_id}, {"_id": 0})
+        
+        if payment and payment["status"] != "paid":
+            # Marcar como pago
+            update_data = {
+                "status": "paid",
+                "paid_at": datetime.now(timezone.utc).isoformat(),
+                "payment_method": f"asaas_{payment_data.get('billingType', 'unknown').lower()}"
+            }
+            await db.payment_records.update_one({"id": payment["id"]}, {"$set": update_data})
+            
+            # Atualizar status da assinatura
+            await db.subscriptions.update_one(
+                {"company_id": payment["company_id"]},
+                {"$set": {"status": "active"}}
+            )
+            
+            # Criar evento
+            await create_billing_event(
+                payment["company_id"],
+                "payment_confirmed",
+                f"Pagamento confirmado via Asaas ({payment_data.get('billingType', 'N/A')})"
+            )
+            
+            # Gerar comissões
+            await generate_commissions_for_payment(payment["id"], payment["company_id"])
+            
+            logger.info(f"Payment {payment['id']} confirmed via Asaas webhook")
+    
+    elif event_type == "PAYMENT_OVERDUE":
+        external_id = payment_data.get("externalReference")
+        asaas_payment_id = payment_data.get("id")
+        
+        payment = None
+        if external_id:
+            payment = await db.payment_records.find_one({"id": external_id}, {"_id": 0})
+        if not payment and asaas_payment_id:
+            payment = await db.payment_records.find_one({"external_charge_id": asaas_payment_id}, {"_id": 0})
+        
+        if payment:
+            await db.payment_records.update_one({"id": payment["id"]}, {"$set": {"status": "overdue"}})
+            await db.subscriptions.update_one(
+                {"company_id": payment["company_id"]},
+                {"$set": {"status": "overdue"}}
+            )
+            await create_billing_event(
+                payment["company_id"],
+                "overdue_warning",
+                "Pagamento em atraso (notificação Asaas)"
+            )
+    
+    return {"status": "received"}
+
+@api_router.get("/asaas/payment-details/{payment_id}")
+async def get_asaas_payment_details(payment_id: str, current_user: dict = Depends(get_current_user)):
+    """Buscar detalhes de pagamento Asaas"""
+    payment = await db.payment_records.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Pagamento não encontrado")
+    
+    return {
+        "has_asaas": bool(payment.get("external_charge_id")),
+        "invoice_url": payment.get("invoice_url"),
+        "boleto_url": payment.get("boleto_url"),
+        "pix_qr_code": payment.get("pix_qr_code"),
+        "external_provider": payment.get("external_provider"),
+        "external_charge_id": payment.get("external_charge_id")
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
