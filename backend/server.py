@@ -1380,6 +1380,282 @@ async def mark_payout_paid(payout_id: str, current_user: dict = Depends(get_curr
     
     return {"message": "Payout marked as paid"}
 
+# ===== MÓDULO DE RELATÓRIOS MASTER =====
+
+@api_router.get("/reports/representantes-por-estado")
+async def get_representantes_por_estado(current_user: dict = Depends(get_current_user)):
+    """Relatório de representantes por estado"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    representantes = await db.representantes.find({}, {"_id": 0}).to_list(1000)
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    commissions = await db.commission_ledger.find({"role": "representante"}, {"_id": 0}).to_list(10000)
+    
+    # Agrupar por estado
+    por_estado = {}
+    for emp in empresas:
+        estado = emp.get("state", "N/A")
+        if estado not in por_estado:
+            por_estado[estado] = {"ativas": 0, "inativas": 0}
+        
+        if emp.get("is_active"):
+            por_estado[estado]["ativas"] += 1
+        else:
+            por_estado[estado]["inativas"] += 1
+    
+    # Calcular receita e comissões por rep
+    rep_stats = {}
+    for rep in representantes:
+        rep_empresas = [e for e in empresas if e.get("rep_id") == rep["id"]]
+        rep_payments = [p for p in payments if any(e["id"] == p["company_id"] for e in rep_empresas)]
+        rep_commissions = [c for c in commissions if c.get("rep_id") == rep["id"]]
+        
+        rep_stats[rep["id"]] = {
+            "name": rep["name"],
+            "email": rep["email"],
+            "total_empresas": len(rep_empresas),
+            "empresas_ativas": len([e for e in rep_empresas if e.get("is_active")]),
+            "receita_confirmada": sum(p["amount"] for p in rep_payments),
+            "comissoes_geradas": sum(c["amount"] for c in rep_commissions)
+        }
+    
+    # Ranking
+    ranking_por_empresas = sorted(rep_stats.items(), key=lambda x: x[1]["empresas_ativas"], reverse=True)[:10]
+    ranking_por_receita = sorted(rep_stats.items(), key=lambda x: x[1]["receita_confirmada"], reverse=True)[:10]
+    
+    return {
+        "por_estado": por_estado,
+        "representantes": rep_stats,
+        "ranking_por_empresas": [{"rep_id": r[0], **r[1]} for r in ranking_por_empresas],
+        "ranking_por_receita": [{"rep_id": r[0], **r[1]} for r in ranking_por_receita]
+    }
+
+@api_router.get("/reports/contabilidades-por-estado")
+async def get_contabilidades_por_estado(current_user: dict = Depends(get_current_user)):
+    """Relatório de contabilidades por estado"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    contabilidades = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    commissions = await db.commission_ledger.find({"role": "contabilidade"}, {"_id": 0}).to_list(10000)
+    
+    # Agrupar por estado
+    por_estado = {}
+    for emp in empresas:
+        estado = emp.get("state", "N/A")
+        if estado not in por_estado:
+            por_estado[estado] = {"ativas": 0, "inativas": 0}
+        
+        if emp.get("is_active"):
+            por_estado[estado]["ativas"] += 1
+        else:
+            por_estado[estado]["inativas"] += 1
+    
+    # Calcular receita e comissões por cont
+    cont_stats = {}
+    for cont in contabilidades:
+        cont_empresas = [e for e in empresas if e.get("cont_id") == cont["id"]]
+        cont_payments = [p for p in payments if any(e["id"] == p["company_id"] for e in cont_empresas)]
+        cont_commissions = [c for c in commissions if c.get("cont_id") == cont["id"]]
+        
+        cont_stats[cont["id"]] = {
+            "name": cont["name"],
+            "email": cont["email"],
+            "total_empresas": len(cont_empresas),
+            "empresas_ativas": len([e for e in cont_empresas if e.get("is_active")]),
+            "receita_confirmada": sum(p["amount"] for p in cont_payments),
+            "comissoes_geradas": sum(c["amount"] for c in cont_commissions)
+        }
+    
+    # Ranking
+    ranking_por_empresas = sorted(cont_stats.items(), key=lambda x: x[1]["empresas_ativas"], reverse=True)[:10]
+    ranking_por_receita = sorted(cont_stats.items(), key=lambda x: x[1]["receita_confirmada"], reverse=True)[:10]
+    
+    return {
+        "por_estado": por_estado,
+        "contabilidades": cont_stats,
+        "ranking_por_empresas": [{"cont_id": c[0], **c[1]} for c in ranking_por_empresas],
+        "ranking_por_receita": [{"cont_id": c[0], **c[1]} for c in ranking_por_receita]
+    }
+
+@api_router.get("/reports/ranking-mensal")
+async def get_ranking_mensal(mes: str, current_user: dict = Depends(get_current_user)):
+    """Ranking mensal de fechamento (YYYY-MM)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Buscar dados do mês
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    empresas_mes = [e for e in empresas if e["created_at"][:7] == mes]
+    
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    payments_mes = [p for p in payments if p.get("paid_at", "")[:7] == mes]
+    
+    subscriptions = await db.subscriptions.find({}, {"_id": 0}).to_list(10000)
+    
+    representantes = await db.representantes.find({}, {"_id": 0}).to_list(1000)
+    contabilidades = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
+    
+    # Stats por representante
+    rep_stats = {}
+    for rep in representantes:
+        rep_empresas_mes = [e for e in empresas_mes if e.get("rep_id") == rep["id"]]
+        rep_empresas_total = [e for e in empresas if e.get("rep_id") == rep["id"]]
+        rep_payments_mes = [p for p in payments_mes if any(e["id"] == p["company_id"] for e in rep_empresas_total)]
+        
+        # Taxa inadimplência
+        rep_subs = [s for s in subscriptions if any(e["id"] == s["company_id"] and e.get("rep_id") == rep["id"] for e in empresas)]
+        total_subs = len(rep_subs)
+        inadimplentes = len([s for s in rep_subs if s["status"] in ["overdue", "blocked"]])
+        taxa_inadimplencia = (inadimplentes / total_subs * 100) if total_subs > 0 else 0
+        
+        rep_stats[rep["id"]] = {
+            "name": rep["name"],
+            "novos_cadastros": len(rep_empresas_mes),
+            "pagamentos_confirmados": len(rep_payments_mes),
+            "taxa_inadimplencia": round(taxa_inadimplencia, 2)
+        }
+    
+    # Stats por contabilidade
+    cont_stats = {}
+    for cont in contabilidades:
+        cont_empresas_mes = [e for e in empresas_mes if e.get("cont_id") == cont["id"]]
+        cont_empresas_total = [e for e in empresas if e.get("cont_id") == cont["id"]]
+        cont_payments_mes = [p for p in payments_mes if any(e["id"] == p["company_id"] for e in cont_empresas_total)]
+        
+        # Taxa inadimplência
+        cont_subs = [s for s in subscriptions if any(e["id"] == s["company_id"] and e.get("cont_id") == cont["id"] for e in empresas)]
+        total_subs = len(cont_subs)
+        inadimplentes = len([s for s in cont_subs if s["status"] in ["overdue", "blocked"]])
+        taxa_inadimplencia = (inadimplentes / total_subs * 100) if total_subs > 0 else 0
+        
+        cont_stats[cont["id"]] = {
+            "name": cont["name"],
+            "novos_cadastros": len(cont_empresas_mes),
+            "pagamentos_confirmados": len(cont_payments_mes),
+            "taxa_inadimplencia": round(taxa_inadimplencia, 2)
+        }
+    
+    return {
+        "mes": mes,
+        "representantes": sorted(rep_stats.items(), key=lambda x: x[1]["novos_cadastros"], reverse=True),
+        "contabilidades": sorted(cont_stats.items(), key=lambda x: x[1]["novos_cadastros"], reverse=True)
+    }
+
+@api_router.get("/reports/alertas-performance")
+async def get_alertas_performance(current_user: dict = Depends(get_current_user)):
+    """Alertas de performance para decisão de rescisão"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    subscriptions = await db.subscriptions.find({}, {"_id": 0}).to_list(10000)
+    representantes = await db.representantes.find({}, {"_id": 0}).to_list(1000)
+    contabilidades = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
+    
+    # Calcular meses de análise (últimos 3 meses)
+    hoje = datetime.now(timezone.utc)
+    meses = [(hoje - timedelta(days=30*i)).strftime("%Y-%m") for i in range(3)]
+    
+    alertas_rep = []
+    for rep in representantes:
+        rep_empresas = [e for e in empresas if e.get("rep_id") == rep["id"]]
+        
+        # Verificar fechamentos por mês
+        fechamentos_por_mes = {}
+        for mes in meses:
+            empresas_mes = [e for e in rep_empresas if e["created_at"][:7] == mes]
+            fechamentos_por_mes[mes] = len(empresas_mes)
+        
+        # Sequência de meses sem fechamento
+        meses_sem_fechamento = sum(1 for v in fechamentos_por_mes.values() if v == 0)
+        
+        # Empresas bloqueadas/atrasadas
+        rep_subs = [s for s in subscriptions if any(e["id"] == s["company_id"] and e.get("rep_id") == rep["id"] for e in empresas)]
+        empresas_problema = len([s for s in rep_subs if s["status"] in ["overdue", "blocked"]])
+        
+        alerta = meses_sem_fechamento >= 2 or empresas_problema >= 3
+        
+        if alerta or meses_sem_fechamento > 0:
+            alertas_rep.append({
+                "id": rep["id"],
+                "name": rep["name"],
+                "email": rep["email"],
+                "meses_sem_fechamento": meses_sem_fechamento,
+                "empresas_problema": empresas_problema,
+                "nivel_alerta": "CRÍTICO" if meses_sem_fechamento >= 2 else "ATENÇÃO",
+                "fechamentos_por_mes": fechamentos_por_mes
+            })
+    
+    alertas_cont = []
+    for cont in contabilidades:
+        cont_empresas = [e for e in empresas if e.get("cont_id") == cont["id"]]
+        
+        # Verificar fechamentos por mês
+        fechamentos_por_mes = {}
+        for mes in meses:
+            empresas_mes = [e for e in cont_empresas if e["created_at"][:7] == mes]
+            fechamentos_por_mes[mes] = len(empresas_mes)
+        
+        # Sequência de meses sem fechamento
+        meses_sem_fechamento = sum(1 for v in fechamentos_por_mes.values() if v == 0)
+        
+        # Empresas bloqueadas/atrasadas
+        cont_subs = [s for s in subscriptions if any(e["id"] == s["company_id"] and e.get("cont_id") == cont["id"] for e in empresas)]
+        empresas_problema = len([s for s in cont_subs if s["status"] in ["overdue", "blocked"]])
+        
+        alerta = meses_sem_fechamento >= 2 or empresas_problema >= 3
+        
+        if alerta or meses_sem_fechamento > 0:
+            alertas_cont.append({
+                "id": cont["id"],
+                "name": cont["name"],
+                "email": cont["email"],
+                "meses_sem_fechamento": meses_sem_fechamento,
+                "empresas_problema": empresas_problema,
+                "nivel_alerta": "CRÍTICO" if meses_sem_fechamento >= 2 else "ATENÇÃO",
+                "fechamentos_por_mes": fechamentos_por_mes
+            })
+    
+    return {
+        "representantes": sorted(alertas_rep, key=lambda x: x["meses_sem_fechamento"], reverse=True),
+        "contabilidades": sorted(alertas_cont, key=lambda x: x["meses_sem_fechamento"], reverse=True)
+    }
+
+@api_router.get("/reports/portal-vs-telemedicina")
+async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_user)):
+    """Relatório de receita portal vs telemedicina"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    
+    # Empresas com portal
+    empresas_portal = [e for e in empresas if e.get("has_portal", False)]
+    payments_portal = [p for p in payments if any(e["id"] == p["company_id"] and e.get("has_portal") for e in empresas)]
+    
+    # Empresas com telemedicina
+    empresas_telemedicina = [e for e in empresas if e.get("has_telemedicina", False)]
+    payments_telemedicina = [p for p in payments if any(e["id"] == p["company_id"] and e.get("has_telemedicina") for e in empresas)]
+    
+    return {
+        "portal": {
+            "total_empresas": len(empresas_portal),
+            "empresas_ativas": len([e for e in empresas_portal if e.get("is_active")]),
+            "receita_total": sum(p["amount"] for p in payments_portal)
+        },
+        "telemedicina": {
+            "total_empresas": len(empresas_telemedicina),
+            "empresas_ativas": len([e for e in empresas_telemedicina if e.get("is_active")]),
+            "receita_total": sum(p["amount"] for p in payments_telemedicina)
+        }
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
