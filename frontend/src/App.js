@@ -20,6 +20,7 @@ import DashboardResgates from './pages/DashboardResgates';
 import DashboardRelatorios from './pages/DashboardRelatorios';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
+import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
@@ -143,6 +144,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <EmpresaAplicacoes />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/configuracoes" 
+              element={
+                <PrivateRoute role="admin">
+                  <DashboardConfiguracoes />
                 </PrivateRoute>
               } 
             />
