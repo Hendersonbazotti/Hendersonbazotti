@@ -1762,8 +1762,8 @@ async def get_carteira_representante(current_user: dict = Depends(get_current_us
     stats = {
         "total_contabilidades": len(contabilidades),
         "total_empresas": len(empresas),
-        "empresas_ativas": len([e for e in empresas if e.get("subscription", {}).get("status") == "active"]),
-        "empresas_pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"]),
+        "empresas_ativas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "active"]),
+        "empresas_pendentes": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "pending"]),
         # TAREFA 5: Stats de ownership
         "ownership_active": len([e for e in empresas if e.get("ownership_display_status") == "active"]),
         "ownership_expired": len([e for e in empresas if e.get("ownership_display_status") == "expired"]),
