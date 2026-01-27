@@ -1185,6 +1185,205 @@ async def get_admin_dashboard(current_user: dict = Depends(get_current_user)):
         "top_contabilidades": top_conts
     }
 
+@api_router.get("/admin/metrics")
+async def get_admin_metrics(current_user: dict = Depends(get_current_user)):
+    """Métricas avançadas para o painel administrativo"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    now = datetime.now(timezone.utc)
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    this_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    last_month_start = (this_month_start - timedelta(days=1)).replace(day=1)
+    
+    # === CONTAGENS GERAIS ===
+    total_reps = await db.representantes.count_documents({})
+    total_conts = await db.contabilidades.count_documents({})
+    total_empresas = await db.empresas.count_documents({})
+    
+    # Empresas por status de assinatura
+    active_subs = await db.subscriptions.count_documents({"status": "active"})
+    pending_subs = await db.subscriptions.count_documents({"status": "pending"})
+    overdue_subs = await db.subscriptions.count_documents({"status": "overdue"})
+    blocked_subs = await db.subscriptions.count_documents({"status": "blocked"})
+    
+    # === CADASTROS POR PERÍODO ===
+    empresas_hoje = await db.empresas.count_documents({
+        "created_at": {"$gte": today.isoformat()}
+    })
+    empresas_mes = await db.empresas.count_documents({
+        "created_at": {"$gte": this_month_start.isoformat()}
+    })
+    empresas_mes_anterior = await db.empresas.count_documents({
+        "created_at": {"$gte": last_month_start.isoformat(), "$lt": this_month_start.isoformat()}
+    })
+    
+    # Cadastros por dia nos últimos 30 dias
+    cadastros_diarios = []
+    for i in range(30):
+        dia = today - timedelta(days=i)
+        dia_fim = dia + timedelta(days=1)
+        count = await db.empresas.count_documents({
+            "created_at": {"$gte": dia.isoformat(), "$lt": dia_fim.isoformat()}
+        })
+        cadastros_diarios.append({
+            "date": dia.strftime("%d/%m"),
+            "count": count
+        })
+    cadastros_diarios.reverse()
+    
+    # === NOTIFICAÇÕES ===
+    total_notifications = await db.notifications.count_documents({})
+    notifications_hoje = await db.notifications.count_documents({
+        "created_at": {"$gte": today.isoformat()}
+    })
+    notifications_mes = await db.notifications.count_documents({
+        "created_at": {"$gte": this_month_start.isoformat()}
+    })
+    notifications_by_type = await db.notifications.aggregate([
+        {"$group": {"_id": "$type", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}}
+    ]).to_list(10)
+    
+    # === RANKING DE REPRESENTANTES (com detalhes) ===
+    reps_pipeline = [
+        {"$lookup": {
+            "from": "contabilidades",
+            "localField": "id",
+            "foreignField": "rep_id",
+            "as": "contabilidades"
+        }},
+        {"$lookup": {
+            "from": "empresas",
+            "localField": "id",
+            "foreignField": "rep_id",
+            "as": "empresas_diretas"
+        }},
+        {"$project": {
+            "_id": 0,
+            "id": 1,
+            "name": 1,
+            "email": 1,
+            "created_at": 1,
+            "total_contabilidades": {"$size": "$contabilidades"},
+            "total_empresas_diretas": {"$size": "$empresas_diretas"}
+        }},
+        {"$sort": {"total_contabilidades": -1}},
+        {"$limit": 10}
+    ]
+    top_representantes = await db.representantes.aggregate(reps_pipeline).to_list(10)
+    
+    # Enriquecer ranking com empresas via contabilidades
+    for rep in top_representantes:
+        cont_ids = [c["id"] for c in await db.contabilidades.find({"rep_id": rep["id"]}, {"id": 1}).to_list(100)]
+        empresas_via_cont = await db.empresas.count_documents({"cont_id": {"$in": cont_ids}}) if cont_ids else 0
+        rep["total_empresas_rede"] = rep["total_empresas_diretas"] + empresas_via_cont
+        
+        # Calcular receita estimada (empresas ativas * ticket médio)
+        empresas_ativas = await db.empresas.count_documents({
+            "$or": [{"rep_id": rep["id"]}, {"cont_id": {"$in": cont_ids}}]
+        })
+        rep["empresas_ativas"] = empresas_ativas
+        rep["receita_estimada"] = empresas_ativas * 299  # Ticket médio estimado
+    
+    # Re-ordenar por receita estimada
+    top_representantes.sort(key=lambda x: x.get("receita_estimada", 0), reverse=True)
+    
+    # === RANKING DE CONTABILIDADES ===
+    conts_pipeline = [
+        {"$lookup": {
+            "from": "empresas",
+            "localField": "id",
+            "foreignField": "cont_id",
+            "as": "empresas"
+        }},
+        {"$project": {
+            "_id": 0,
+            "id": 1,
+            "name": 1,
+            "email": 1,
+            "city": 1,
+            "state": 1,
+            "created_at": 1,
+            "total_empresas": {"$size": "$empresas"}
+        }},
+        {"$sort": {"total_empresas": -1}},
+        {"$limit": 10}
+    ]
+    top_contabilidades = await db.contabilidades.aggregate(conts_pipeline).to_list(10)
+    
+    # Enriquecer com receita
+    for cont in top_contabilidades:
+        empresas_ativas = await db.empresas.count_documents({
+            "cont_id": cont["id"]
+        })
+        cont["empresas_ativas"] = empresas_ativas
+        cont["receita_estimada"] = empresas_ativas * 299
+    
+    # === RECEITA E COMISSÕES ===
+    # Total de pagamentos do mês
+    pagamentos_mes = await db.payment_records.aggregate([
+        {"$match": {"created_at": {"$gte": this_month_start.isoformat()}, "status": "paid"}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]).to_list(1)
+    receita_mes = pagamentos_mes[0]["total"] if pagamentos_mes else 0
+    
+    # Comissões a pagar
+    comissoes_pendentes = await db.commission_records.aggregate([
+        {"$match": {"status": "pending"}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]).to_list(1)
+    total_comissoes_pendentes = comissoes_pendentes[0]["total"] if comissoes_pendentes else 0
+    
+    # === LEADS E CONVERSÃO ===
+    leads_empresa = await db.leads_empresa.count_documents({})
+    leads_contabilidade = await db.leads_contabilidade.count_documents({})
+    leads_representante = await db.leads_representante.count_documents({})
+    
+    # === ÚLTIMOS EVENTOS ===
+    ultimos_eventos = await db.billing_events.find(
+        {},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(20)
+    
+    return {
+        "overview": {
+            "total_representantes": total_reps,
+            "total_contabilidades": total_conts,
+            "total_empresas": total_empresas,
+            "empresas_ativas": active_subs,
+            "empresas_pendentes": pending_subs,
+            "empresas_inadimplentes": overdue_subs,
+            "empresas_bloqueadas": blocked_subs
+        },
+        "cadastros": {
+            "hoje": empresas_hoje,
+            "mes_atual": empresas_mes,
+            "mes_anterior": empresas_mes_anterior,
+            "variacao_percentual": round(((empresas_mes - empresas_mes_anterior) / max(empresas_mes_anterior, 1)) * 100, 1),
+            "historico_diario": cadastros_diarios
+        },
+        "notificacoes": {
+            "total": total_notifications,
+            "hoje": notifications_hoje,
+            "mes": notifications_mes,
+            "por_tipo": notifications_by_type
+        },
+        "ranking_representantes": top_representantes,
+        "ranking_contabilidades": top_contabilidades,
+        "financeiro": {
+            "receita_mes": receita_mes,
+            "comissoes_pendentes": total_comissoes_pendentes
+        },
+        "leads": {
+            "empresas": leads_empresa,
+            "contabilidades": leads_contabilidade,
+            "representantes": leads_representante,
+            "total": leads_empresa + leads_contabilidade + leads_representante
+        },
+        "ultimos_eventos": ultimos_eventos
+    }
+
 @api_router.get("/dashboard/representante")
 async def get_rep_dashboard(current_user: dict = Depends(get_current_user)):
     if current_user["role"] != "representante":
