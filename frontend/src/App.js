@@ -283,6 +283,14 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/admin/ownership" 
+              element={
+                <PrivateRoute role="admin">
+                  <OwnershipAdmin />
+                </PrivateRoute>
+              } 
+            />
             {/* Rotas publicas adicionais para CTAs da demo */}
             <Route path="/quero-contato" element={<Contato />} />
             <Route path="/para-contabilidades" element={<ContabilidadeEstrategica />} />
