@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
 function RefRedirect() {
   const { refCode } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     // Determinar o tipo de parceiro baseado na URL
-    const path = window.location.pathname;
+    const path = location.pathname;
     
     if (path.startsWith('/c/')) {
       // Contabilidade parceira
@@ -19,7 +20,7 @@ function RefRedirect() {
       // Fallback
       navigate('/empresa/cadastro', { replace: true });
     }
-  }, [refCode, navigate]);
+  }, [refCode, navigate, location.pathname]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center" data-testid="ref-redirect">
