@@ -2375,6 +2375,433 @@ async def get_crm_stats(current_user: dict = Depends(get_current_user)):
         "total_leads": sum(stage_stats.values())
     }
 
+# ===== AUTOMAÇÃO DE FOLLOW-UP SEQUENCIAL =====
+
+def generate_coupon_code():
+    """Gera um código de cupom único"""
+    import random
+    import string
+    prefix = "NR1"
+    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    return f"{prefix}{code}"
+
+async def send_followup_email_3_days(lead, lead_type, collection):
+    """Envia email de follow-up após 3 dias sem resposta"""
+    lead_name = lead.get("responsavel") or lead.get("nome") or "Cliente"
+    lead_email = lead.get("email")
+    
+    if not lead_email:
+        return False
+    
+    subject = "Ainda podemos ajudar sua empresa - CONTABILIDADE NR-1"
+    message = f"""Olá {lead_name},
+
+Passamos para verificar se você teve a oportunidade de analisar as informações que enviamos sobre nossa solução de gestão de riscos psicossociais (NR-1).
+
+Sabemos que a rotina empresarial é corrida, por isso queremos facilitar ao máximo sua decisão:
+
+✅ Adequação completa à NR-1 do Ministério do Trabalho
+✅ Avaliações psicossociais para colaboradores
+✅ Relatórios automatizados para fiscalização
+✅ Treinamentos obrigatórios inclusos
+✅ Telemedicina opcional para seus colaboradores
+
+Que tal agendarmos uma conversa rápida de 15 minutos para mostrar como podemos ajudar?
+
+Estamos à disposição!
+
+Atenciosamente,
+Equipe CONTABILIDADE NR-1"""
+
+    # Registrar email (simulado se SMTP não configurado)
+    email_log = {
+        "id": str(uuid.uuid4()),
+        "to_email": lead_email,
+        "to_name": lead_name,
+        "subject": subject,
+        "template_type": "followup_3_days",
+        "status": "simulated" if not is_email_configured() else "pending",
+        "metadata": {"lead_id": lead["id"], "lead_type": lead_type, "automation": "3_days"},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    if is_email_configured():
+        from email_module import get_base_template, send_email
+        html_content = get_base_template(f"""
+            <h2 style="color:#1e40af;">Olá {lead_name}!</h2>
+            <p style="white-space:pre-line;">{message}</p>
+            <p style="margin-top:24px;">
+                <a href="{get_email_config()['app_url']}/quero-contato" 
+                   style="background:#2563eb;color:white;padding:12px 24px;text-decoration:none;border-radius:6px;display:inline-block;">
+                    Agendar Conversa
+                </a>
+            </p>
+        """, "Follow-up - 3 dias")
+        
+        result = await send_email(
+            to_email=lead_email,
+            to_name=lead_name,
+            subject=subject,
+            html_content=html_content,
+            text_content=message,
+            template_type="followup_3_days",
+            metadata=email_log["metadata"],
+            db=db
+        )
+        email_log["status"] = "sent" if result.get("success") else "failed"
+    
+    await db.email_logs.insert_one(email_log)
+    
+    # Atualizar lead com data do follow-up
+    await collection.update_one(
+        {"id": lead["id"]},
+        {"$set": {
+            "followup_3_days_sent_at": datetime.now(timezone.utc).isoformat(),
+            "last_automation_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return True
+
+async def send_followup_email_7_days_discount(lead, lead_type, collection):
+    """Envia email com desconto de 15% após 7 dias sem resposta"""
+    lead_name = lead.get("responsavel") or lead.get("nome") or "Cliente"
+    lead_email = lead.get("email")
+    
+    if not lead_email:
+        return False
+    
+    # Gerar cupom único
+    coupon_code = generate_coupon_code()
+    coupon_expiry = (datetime.now(timezone.utc) + timedelta(days=5)).strftime("%d/%m/%Y")
+    discount_percent = 15
+    
+    # Salvar cupom no banco
+    coupon_doc = {
+        "id": str(uuid.uuid4()),
+        "code": coupon_code,
+        "discount_percent": discount_percent,
+        "lead_id": lead["id"],
+        "lead_type": lead_type,
+        "lead_email": lead_email,
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=5)).isoformat(),
+        "used": False,
+        "used_at": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.discount_coupons.insert_one(coupon_doc)
+    
+    subject = "🎁 Oferta Especial: 15% de desconto para você - CONTABILIDADE NR-1"
+    message = f"""Olá {lead_name},
+
+Queremos muito ter sua empresa conosco! Por isso, preparamos uma oferta especial exclusiva para você:
+
+🎁 CUPOM DE DESCONTO: {coupon_code}
+💰 DESCONTO: {discount_percent}% em qualquer plano
+📅 VALIDADE: {coupon_expiry} (5 dias)
+
+Por que escolher a CONTABILIDADE NR-1?
+
+✅ Adequação completa à NR-1 - evite multas de até R$ 50.000
+✅ Avaliações psicossociais automatizadas
+✅ Relatórios prontos para fiscalização
+✅ Treinamentos obrigatórios inclusos
+✅ Suporte especializado
+
+Para usar seu desconto, basta informar o código {coupon_code} ao contratar.
+
+Não perca essa oportunidade! O cupom expira em {coupon_expiry}.
+
+Atenciosamente,
+Equipe CONTABILIDADE NR-1
+
+PS: Esse cupom é pessoal e intransferível."""
+
+    # Registrar email
+    email_log = {
+        "id": str(uuid.uuid4()),
+        "to_email": lead_email,
+        "to_name": lead_name,
+        "subject": subject,
+        "template_type": "followup_7_days_discount",
+        "status": "simulated" if not is_email_configured() else "pending",
+        "metadata": {
+            "lead_id": lead["id"], 
+            "lead_type": lead_type, 
+            "automation": "7_days_discount",
+            "coupon_code": coupon_code,
+            "discount_percent": discount_percent,
+            "coupon_expiry": coupon_expiry
+        },
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    if is_email_configured():
+        from email_module import get_base_template, send_email
+        html_content = get_base_template(f"""
+            <h2 style="color:#1e40af;">Olá {lead_name}! 🎁</h2>
+            <p>Queremos muito ter sua empresa conosco! Por isso, preparamos uma <strong>oferta especial exclusiva</strong> para você:</p>
+            
+            <div style="background:#fef3c7;border:2px dashed #f59e0b;border-radius:12px;padding:24px;margin:24px 0;text-align:center;">
+                <p style="margin:0;font-size:14px;color:#92400e;">CUPOM DE DESCONTO</p>
+                <p style="margin:8px 0;font-size:32px;font-weight:bold;color:#d97706;letter-spacing:4px;">{coupon_code}</p>
+                <p style="margin:0;font-size:24px;color:#92400e;">💰 {discount_percent}% OFF</p>
+                <p style="margin:8px 0 0;font-size:14px;color:#92400e;">Válido até: {coupon_expiry}</p>
+            </div>
+            
+            <p><strong>Por que escolher a CONTABILIDADE NR-1?</strong></p>
+            <ul style="color:#374151;">
+                <li>✅ Adequação completa à NR-1 - evite multas de até R$ 50.000</li>
+                <li>✅ Avaliações psicossociais automatizadas</li>
+                <li>✅ Relatórios prontos para fiscalização</li>
+                <li>✅ Treinamentos obrigatórios inclusos</li>
+            </ul>
+            
+            <p style="margin-top:24px;">
+                <a href="{get_email_config()['app_url']}/empresa/cadastro" 
+                   style="background:#16a34a;color:white;padding:16px 32px;text-decoration:none;border-radius:8px;display:inline-block;font-size:18px;font-weight:bold;">
+                    USAR MEU CUPOM AGORA
+                </a>
+            </p>
+            
+            <p style="margin-top:24px;color:#6b7280;font-size:14px;">
+                ⚠️ Cupom válido por apenas 5 dias. Não perca!
+            </p>
+        """, "Oferta Especial - 15% OFF")
+        
+        result = await send_email(
+            to_email=lead_email,
+            to_name=lead_name,
+            subject=subject,
+            html_content=html_content,
+            text_content=message,
+            template_type="followup_7_days_discount",
+            metadata=email_log["metadata"],
+            db=db
+        )
+        email_log["status"] = "sent" if result.get("success") else "failed"
+    
+    await db.email_logs.insert_one(email_log)
+    
+    # Atualizar lead com data do follow-up e cupom
+    await collection.update_one(
+        {"id": lead["id"]},
+        {"$set": {
+            "followup_7_days_sent_at": datetime.now(timezone.utc).isoformat(),
+            "discount_coupon_code": coupon_code,
+            "discount_coupon_expiry": coupon_expiry,
+            "last_automation_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return True
+
+@api_router.post("/automation/run-followups")
+async def run_followup_automation(current_user: dict = Depends(get_current_user)):
+    """Executa automação de follow-up sequencial (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    now = datetime.now(timezone.utc)
+    three_days_ago = (now - timedelta(days=3)).isoformat()
+    seven_days_ago = (now - timedelta(days=7)).isoformat()
+    
+    results = {
+        "followup_3_days": {"sent": 0, "skipped": 0},
+        "followup_7_days_discount": {"sent": 0, "skipped": 0},
+        "leads_processed": 0
+    }
+    
+    # Processar leads de empresa (principais)
+    collections = [
+        ("empresa", db.leads_empresa),
+        ("contabilidade", db.leads_contabilidade),
+        ("representante", db.leads_representante)
+    ]
+    
+    for lead_type, collection in collections:
+        # Buscar leads que precisam de follow-up de 3 dias
+        leads_3_days = await collection.find({
+            "created_at": {"$lte": three_days_ago},
+            "followup_3_days_sent_at": {"$exists": False},
+            "stage": {"$in": ["novo", None]},  # Apenas leads que ainda não avançaram
+            "lgpd_consent": {"$ne": True}  # Não enviar para quem já aceitou LGPD
+        }, {"_id": 0}).to_list(100)
+        
+        for lead in leads_3_days:
+            results["leads_processed"] += 1
+            try:
+                sent = await send_followup_email_3_days(lead, lead_type, collection)
+                if sent:
+                    results["followup_3_days"]["sent"] += 1
+                else:
+                    results["followup_3_days"]["skipped"] += 1
+            except Exception as e:
+                print(f"Error sending 3-day followup to {lead.get('email')}: {e}")
+                results["followup_3_days"]["skipped"] += 1
+        
+        # Buscar leads que precisam de follow-up de 7 dias com desconto
+        leads_7_days = await collection.find({
+            "created_at": {"$lte": seven_days_ago},
+            "followup_3_days_sent_at": {"$exists": True},  # Já recebeu o primeiro follow-up
+            "followup_7_days_sent_at": {"$exists": False},  # Ainda não recebeu o desconto
+            "stage": {"$in": ["novo", None]},  # Ainda não converteu
+            "lgpd_consent": {"$ne": True}
+        }, {"_id": 0}).to_list(100)
+        
+        for lead in leads_7_days:
+            results["leads_processed"] += 1
+            try:
+                sent = await send_followup_email_7_days_discount(lead, lead_type, collection)
+                if sent:
+                    results["followup_7_days_discount"]["sent"] += 1
+                else:
+                    results["followup_7_days_discount"]["skipped"] += 1
+            except Exception as e:
+                print(f"Error sending 7-day discount to {lead.get('email')}: {e}")
+                results["followup_7_days_discount"]["skipped"] += 1
+    
+    # Registrar execução
+    await db.automation_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "followup_sequence",
+        "results": results,
+        "executed_by": current_user["id"],
+        "executed_at": now.isoformat()
+    })
+    
+    return {
+        "message": "Automação de follow-up executada",
+        "results": results
+    }
+
+@api_router.get("/automation/status")
+async def get_automation_status(current_user: dict = Depends(get_current_user)):
+    """Retorna status da automação de follow-up"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    now = datetime.now(timezone.utc)
+    three_days_ago = (now - timedelta(days=3)).isoformat()
+    seven_days_ago = (now - timedelta(days=7)).isoformat()
+    
+    # Contar leads pendentes de follow-up
+    pending_3_days = 0
+    pending_7_days = 0
+    
+    for collection in [db.leads_empresa, db.leads_contabilidade, db.leads_representante]:
+        pending_3_days += await collection.count_documents({
+            "created_at": {"$lte": three_days_ago},
+            "followup_3_days_sent_at": {"$exists": False},
+            "stage": {"$in": ["novo", None]},
+            "lgpd_consent": {"$ne": True}
+        })
+        
+        pending_7_days += await collection.count_documents({
+            "created_at": {"$lte": seven_days_ago},
+            "followup_3_days_sent_at": {"$exists": True},
+            "followup_7_days_sent_at": {"$exists": False},
+            "stage": {"$in": ["novo", None]},
+            "lgpd_consent": {"$ne": True}
+        })
+    
+    # Última execução
+    last_run = await db.automation_logs.find_one(
+        {"type": "followup_sequence"},
+        {"_id": 0},
+        sort=[("executed_at", -1)]
+    )
+    
+    # Cupons ativos
+    active_coupons = await db.discount_coupons.count_documents({
+        "used": False,
+        "valid_until": {"$gte": now.isoformat()}
+    })
+    
+    # Cupons utilizados
+    used_coupons = await db.discount_coupons.count_documents({"used": True})
+    
+    return {
+        "pending_followups": {
+            "3_days": pending_3_days,
+            "7_days_discount": pending_7_days
+        },
+        "last_execution": last_run,
+        "coupons": {
+            "active": active_coupons,
+            "used": used_coupons
+        }
+    }
+
+@api_router.get("/coupons")
+async def list_coupons(
+    used: Optional[bool] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista cupons de desconto"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if used is not None:
+        query["used"] = used
+    
+    coupons = await db.discount_coupons.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
+    
+    # Enriquecer com dados do lead
+    for coupon in coupons:
+        lead_type = coupon.get("lead_type")
+        lead_id = coupon.get("lead_id")
+        if lead_type == "empresa":
+            lead = await db.leads_empresa.find_one({"id": lead_id}, {"_id": 0, "responsavel": 1, "empresa": 1})
+        elif lead_type == "contabilidade":
+            lead = await db.leads_contabilidade.find_one({"id": lead_id}, {"_id": 0, "responsavel": 1, "nome": 1})
+        elif lead_type == "representante":
+            lead = await db.leads_representante.find_one({"id": lead_id}, {"_id": 0, "nome": 1})
+        else:
+            lead = None
+        coupon["lead_info"] = lead
+    
+    return coupons
+
+@api_router.post("/coupons/validate")
+async def validate_coupon(code: str):
+    """Valida um cupom de desconto"""
+    coupon = await db.discount_coupons.find_one({"code": code.upper()}, {"_id": 0})
+    
+    if not coupon:
+        return {"valid": False, "reason": "Cupom não encontrado"}
+    
+    if coupon.get("used"):
+        return {"valid": False, "reason": "Cupom já utilizado"}
+    
+    expiry = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+    if datetime.now(timezone.utc) > expiry:
+        return {"valid": False, "reason": "Cupom expirado"}
+    
+    return {
+        "valid": True,
+        "discount_percent": coupon["discount_percent"],
+        "valid_until": coupon["valid_until"]
+    }
+
+@api_router.post("/coupons/{code}/use")
+async def use_coupon(code: str, company_id: Optional[str] = None):
+    """Marca um cupom como utilizado"""
+    result = await db.discount_coupons.update_one(
+        {"code": code.upper(), "used": False},
+        {"$set": {
+            "used": True,
+            "used_at": datetime.now(timezone.utc).isoformat(),
+            "used_by_company_id": company_id
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=400, detail="Cupom inválido ou já utilizado")
+    
+    return {"message": "Cupom utilizado com sucesso"}
+
 # ===== MÓDULO DE TREINAMENTOS =====
 
 class TreinamentoCreate(BaseModel):
