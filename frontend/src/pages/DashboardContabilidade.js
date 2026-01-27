@@ -3,75 +3,149 @@ import { useAuth } from '@/context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Building2, DollarSign, Plus, LogOut } from 'lucide-react';
+import { 
+  Building2, DollarSign, Plus, LogOut, Users, Wallet, 
+  CheckCircle2, AlertTriangle, XCircle, Clock, Copy, CreditCard,
+  Banknote, PiggyBank, TrendingUp, Link as LinkIcon, Share2
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 function DashboardContabilidade() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [dashboardData, setDashboardData] = useState(null);
+  const [panelData, setPanelData] = useState(null);
+  const [payoutRequests, setPayoutRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [bankData, setBankData] = useState({
+    bank_name: '',
+    agency: '',
+    account: '',
+    account_type: 'corrente',
+    pix_key: '',
+    pix_type: 'cpf'
+  });
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawTerms, setWithdrawTerms] = useState(false);
   const [newEmpresa, setNewEmpresa] = useState({
     name: '',
     cnpj: '',
     city: '',
     state: '',
-    employees_count: 'ate_30',
-    sectors: [],
-    shifts: []
+    employees_count: '1-30'
   });
 
   useEffect(() => {
-    fetchDashboard();
+    fetchData();
   }, []);
 
-  const fetchDashboard = async () => {
+  const fetchData = async () => {
     try {
-      const response = await axios.get(`${API}/dashboard/contabilidade`);
-      setDashboardData(response.data);
+      const [panelRes, payoutsRes, bankRes] = await Promise.all([
+        axios.get(`${API}/commissions/panel/contabilidade`),
+        axios.get(`${API}/payouts/my-requests`),
+        axios.get(`${API}/users/bank-data`)
+      ]);
+      setPanelData(panelRes.data);
+      setPayoutRequests(payoutsRes.data);
+      if (bankRes.data.bank_data) {
+        setBankData(bankRes.data.bank_data);
+      }
     } catch (error) {
-      console.error('Error fetching dashboard:', error);
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveBankData = async () => {
+    try {
+      await axios.put(`${API}/users/bank-data`, bankData);
+      toast.success('Dados bancários salvos!');
+      setShowBankModal(false);
+      fetchData();
+    } catch (error) {
+      console.error('Error saving bank data:', error);
+      toast.error('Erro ao salvar dados bancários');
+    }
+  };
+
+  const handleWithdraw = async () => {
+    if (!withdrawTerms) {
+      toast.error('Você precisa aceitar os termos');
+      return;
+    }
+    
+    const amount = parseFloat(withdrawAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast.error('Valor inválido');
+      return;
+    }
+    
+    if (amount > panelData.commissions.total_available) {
+      toast.error('Saldo insuficiente');
+      return;
+    }
+    
+    try {
+      await axios.post(`${API}/payouts/request`, {
+        amount_requested: amount,
+        bank_data: bankData
+      });
+      toast.success('Solicitação de resgate enviada!');
+      setShowWithdrawModal(false);
+      setWithdrawAmount('');
+      setWithdrawTerms(false);
+      fetchData();
+    } catch (error) {
+      console.error('Error requesting payout:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao solicitar resgate');
     }
   };
 
   const handleAddEmpresa = async (e) => {
     e.preventDefault();
     try {
-      // Get contabilidade ID
-      const contResponse = await axios.get(`${API}/contabilidades`);
-      const cont = contResponse.data.find(c => c.email === user.email);
-      
       const empresaData = {
         ...newEmpresa,
-        cont_id: cont?.id,
-        rep_id: cont?.rep_id
+        cont_id: panelData?.contabilidade?.id
       };
       
       await axios.post(`${API}/empresas`, empresaData);
       toast.success('Empresa cadastrada com sucesso!');
       setShowAddModal(false);
-      setNewEmpresa({
-        name: '',
-        cnpj: '',
-        city: '',
-        state: '',
-        employees_count: 'ate_30',
-        sectors: [],
-        shifts: []
-      });
-      fetchDashboard();
+      setNewEmpresa({ name: '', cnpj: '', city: '', state: '', employees_count: '1-30' });
+      fetchData();
     } catch (error) {
       console.error('Error adding empresa:', error);
-      toast.error('Erro ao cadastrar empresa');
+      toast.error(error.response?.data?.detail || 'Erro ao cadastrar empresa');
     }
+  };
+
+  const copyIndicatorLink = () => {
+    const link = `${window.location.origin}${panelData?.indicator_link}`;
+    navigator.clipboard.writeText(link);
+    toast.success('Link de indicação copiado!');
+  };
+
+  const getStatusBadge = (status) => {
+    const badges = {
+      active: { text: 'Ativa', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
+      overdue: { text: 'Inadimplente', color: 'bg-yellow-100 text-yellow-700', icon: AlertTriangle },
+      blocked: { text: 'Bloqueada', color: 'bg-red-100 text-red-700', icon: XCircle },
+      pending: { text: 'Pendente', color: 'bg-blue-100 text-blue-700', icon: Clock },
+      no_subscription: { text: 'Sem assinatura', color: 'bg-slate-100 text-slate-600', icon: Clock }
+    };
+    return badges[status] || badges.pending;
   };
 
   if (loading) {
@@ -83,10 +157,10 @@ function DashboardContabilidade() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8">CONTABILIDADE NR-1</h1>
           <nav className="space-y-2">
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">Dashboard</a>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">Home Pública</Link>
+            <a href="#" className="block px-4 py-2 bg-slate-800 rounded">Dashboard</a>
+            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded">Home Pública</Link>
           </nav>
         </div>
         <div className="absolute bottom-0 w-full p-6">
@@ -95,12 +169,7 @@ function DashboardContabilidade() {
             <p className="font-semibold">{user?.name}</p>
             <p className="text-xs text-slate-400">{user?.email}</p>
           </div>
-          <Button
-            onClick={logout}
-            variant="outline"
-            className="w-full text-white border-slate-700 hover:bg-slate-800"
-            data-testid="logout-btn"
-          >
+          <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
             <LogOut className="h-4 w-4 mr-2" />
             Sair
           </Button>
@@ -109,142 +178,502 @@ function DashboardContabilidade() {
 
       {/* Main Content */}
       <div className="ml-64 p-8">
-        <div className="mb-8 flex justify-between items-center">
-          <div>
-            <h2 className="text-3xl font-semibold text-slate-900" data-testid="dashboard-title">Dashboard Contabilidade</h2>
-            <p className="text-slate-600">Gerencie suas empresas clientes</p>
-          </div>
-          <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-            <DialogTrigger asChild>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="add-empresa-btn">
-                <Plus className="h-4 w-4 mr-2" />
-                Cadastrar Empresa
-              </Button>
-            </DialogTrigger>
-            <DialogContent data-testid="add-empresa-modal">
-              <DialogHeader>
-                <DialogTitle>Cadastrar Nova Empresa</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleAddEmpresa} className="space-y-4">
-                <div>
-                  <Label htmlFor="name">Nome da Empresa *</Label>
-                  <Input
-                    id="name"
-                    value={newEmpresa.name}
-                    onChange={(e) => setNewEmpresa({...newEmpresa, name: e.target.value})}
-                    required
-                    data-testid="empresa-name-input"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="cnpj">CNPJ *</Label>
-                  <Input
-                    id="cnpj"
-                    value={newEmpresa.cnpj}
-                    onChange={(e) => setNewEmpresa({...newEmpresa, cnpj: e.target.value})}
-                    required
-                    data-testid="empresa-cnpj-input"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="city">Cidade *</Label>
-                    <Input
-                      id="city"
-                      value={newEmpresa.city}
-                      onChange={(e) => setNewEmpresa({...newEmpresa, city: e.target.value})}
-                      required
-                      data-testid="empresa-city-input"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="state">UF *</Label>
-                    <Input
-                      id="state"
-                      value={newEmpresa.state}
-                      onChange={(e) => setNewEmpresa({...newEmpresa, state: e.target.value})}
-                      required
-                      maxLength={2}
-                      data-testid="empresa-state-input"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="employees_count">Número de Colaboradores *</Label>
-                  <select
-                    id="employees_count"
-                    value={newEmpresa.employees_count}
-                    onChange={(e) => setNewEmpresa({...newEmpresa, employees_count: e.target.value})}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    data-testid="empresa-employees-select"
-                    required
-                  >
-                    <option value="ate_30">Até 30</option>
-                    <option value="31_150">31 a 150</option>
-                    <option value="151_500">151 a 500</option>
-                    <option value="500_mais">Mais de 500</option>
-                  </select>
-                </div>
-                <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" data-testid="empresa-submit-btn">
-                  Cadastrar
-                </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+        <div className="mb-8">
+          <h2 className="text-3xl font-semibold text-slate-900">
+            Olá, {panelData?.contabilidade?.name?.split(' ')[0]}!
+          </h2>
+          <p className="text-slate-600">Painel de Comissões - Contabilidade Parceira</p>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-empresas">
+        {/* Cards de Resumo */}
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-4">
-              <Building2 className="h-8 w-8 text-blue-600" />
+              <div className="bg-green-100 p-3 rounded-full">
+                <Wallet className="h-6 w-6 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm text-slate-600">Disponível para Resgate</p>
+                <p className="text-2xl font-bold text-green-600">
+                  R$ {panelData?.commissions?.total_available?.toFixed(2) || '0,00'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="bg-blue-100 p-3 rounded-full">
+                <TrendingUp className="h-6 w-6 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-sm text-slate-600">Comissão do Mês</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  R$ {panelData?.commissions?.month_total?.toFixed(2) || '0,00'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="bg-purple-100 p-3 rounded-full">
+                <Building2 className="h-6 w-6 text-purple-600" />
+              </div>
               <div>
                 <p className="text-sm text-slate-600">Empresas Ativas</p>
-                <p className="text-2xl font-bold text-slate-900">{dashboardData?.active_empresas || 0}</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  {panelData?.status_counts?.active || 0}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-comissoes">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-4">
-              <DollarSign className="h-8 w-8 text-green-600" />
+              <div className="bg-yellow-100 p-3 rounded-full">
+                <PiggyBank className="h-6 w-6 text-yellow-600" />
+              </div>
               <div>
-                <p className="text-sm text-slate-600">Comissão Prevista</p>
-                <p className="text-2xl font-bold text-slate-900">R$ {dashboardData?.commission_prevista?.toFixed(2) || '0.00'}</p>
+                <p className="text-sm text-slate-600">Total Recebido</p>
+                <p className="text-2xl font-bold text-slate-900">
+                  R$ {panelData?.commissions?.total_paid?.toFixed(2) || '0,00'}
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Empresas List */}
-        <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="empresas-list">
-          <h3 className="text-xl font-semibold text-slate-900 mb-4">Empresas Clientes</h3>
-          {dashboardData?.empresas && dashboardData.empresas.length > 0 ? (
+        {/* Link de Indicação */}
+        <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-6 rounded-xl text-white mb-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
+                <Share2 className="h-5 w-5" />
+                Link de Indicação
+              </h3>
+              <p className="text-purple-100 text-sm mb-3">
+                Compartilhe este link com seus clientes. Você receberá 30% de comissão recorrente!
+              </p>
+              <code className="bg-white/20 px-3 py-1 rounded text-sm">
+                {window.location.origin}{panelData?.indicator_link}
+              </code>
+            </div>
+            <Button 
+              onClick={copyIndicatorLink}
+              className="bg-white text-purple-600 hover:bg-purple-50"
+              data-testid="copy-link-btn"
+            >
+              <Copy className="h-4 w-4 mr-2" />
+              Copiar Link
+            </Button>
+          </div>
+        </div>
+
+        {/* Ações Rápidas */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl text-white">
+            <h3 className="text-lg font-semibold mb-2">Resgatar Comissão</h3>
+            <p className="text-green-100 mb-4 text-sm">
+              Saldo: R$ {panelData?.commissions?.total_available?.toFixed(2) || '0,00'}
+            </p>
+            <Button 
+              onClick={() => setShowWithdrawModal(true)}
+              className="bg-white text-green-600 hover:bg-green-50"
+              disabled={!panelData?.commissions?.total_available || panelData.commissions.total_available <= 0}
+              data-testid="withdraw-btn"
+            >
+              <Banknote className="h-4 w-4 mr-2" />
+              Solicitar Resgate
+            </Button>
+          </div>
+
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl text-white">
+            <h3 className="text-lg font-semibold mb-2">Dados Bancários</h3>
+            <p className="text-blue-100 mb-4 text-sm">
+              {bankData.bank_name ? `${bankData.bank_name} - Ag: ${bankData.agency}` : 'Configure para receber'}
+            </p>
+            <Button 
+              onClick={() => setShowBankModal(true)}
+              className="bg-white text-blue-600 hover:bg-blue-50"
+              data-testid="bank-data-btn"
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              {bankData.bank_name ? 'Atualizar' : 'Cadastrar'}
+            </Button>
+          </div>
+
+          <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-6 rounded-xl text-white">
+            <h3 className="text-lg font-semibold mb-2">Nova Empresa</h3>
+            <p className="text-slate-300 mb-4 text-sm">
+              Cadastre empresas manualmente
+            </p>
+            <Button 
+              onClick={() => setShowAddModal(true)}
+              className="bg-white text-slate-700 hover:bg-slate-100"
+              data-testid="add-empresa-btn"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Cadastrar
+            </Button>
+          </div>
+        </div>
+
+        {/* Info Box - Comissões */}
+        <div className="bg-green-50 border border-green-200 rounded-xl p-6 mb-8">
+          <h3 className="text-lg font-semibold text-green-800 mb-3">Suas Comissões</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm text-green-700 mb-2">
+                <strong>NR-1 (30% recorrente):</strong> A cada pagamento de uma empresa indicada, 
+                você recebe 30% do valor do plano automaticamente.
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-green-700 mb-2">
+                <strong>Telemedicina (10% por vida):</strong> Se a empresa contratar telemedicina, 
+                você recebe 10% por vida ativa/mês.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <Tabs defaultValue="empresas" className="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <TabsList className="w-full grid grid-cols-3 bg-slate-100 p-1 rounded-t-xl">
+            <TabsTrigger value="empresas">Empresas Indicadas</TabsTrigger>
+            <TabsTrigger value="historico">Histórico de Comissões</TabsTrigger>
+            <TabsTrigger value="resgates">Meus Resgates</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="empresas" className="p-6">
+            {/* Status Summary */}
+            <div className="flex gap-4 mb-6">
+              <span className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm">
+                {panelData?.status_counts?.active || 0} Ativas
+              </span>
+              <span className="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm">
+                {panelData?.status_counts?.overdue || 0} Inadimplentes
+              </span>
+              <span className="px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm">
+                {panelData?.status_counts?.blocked || 0} Bloqueadas
+              </span>
+            </div>
+
+            {/* Tabela de Empresas */}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Empresa</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Cidade/UF</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Plano</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Status</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (30%)</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {panelData?.empresas?.map((empresa, idx) => {
+                    const badge = getStatusBadge(empresa.subscription_status);
+                    const Icon = badge.icon;
+                    return (
+                      <tr key={idx} className="border-t border-slate-100 hover:bg-slate-50">
+                        <td className="p-3">
+                          <p className="font-medium text-slate-900">{empresa.name}</p>
+                          <p className="text-xs text-slate-500">{empresa.cnpj}</p>
+                        </td>
+                        <td className="p-3 text-slate-600">{empresa.city}/{empresa.state}</td>
+                        <td className="p-3 text-slate-600">R$ {empresa.plan_amount?.toFixed(2) || '0,00'}</td>
+                        <td className="p-3">
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs ${badge.color}`}>
+                            <Icon className="h-3 w-3" />
+                            {badge.text}
+                          </span>
+                        </td>
+                        <td className="p-3 text-right font-semibold text-green-600">
+                          R$ {((empresa.plan_amount || 0) * 0.30).toFixed(2)}
+                        </td>
+                        <td className="p-3 text-center">
+                          <Link to={`/empresa/${empresa.id}`}>
+                            <Button variant="ghost" size="sm">Ver</Button>
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {(!panelData?.empresas || panelData.empresas.length === 0) && (
+                <div className="text-center py-8 text-slate-500">
+                  Nenhuma empresa indicada ainda. Compartilhe seu link de indicação!
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="historico" className="p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">Histórico por Competência</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Competência</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Empresas Ativas</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Receita Gerada</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {panelData?.monthly_history?.map((month, idx) => (
+                    <tr key={idx} className="border-t border-slate-100">
+                      <td className="p-3 font-medium text-slate-900">{month.label}</td>
+                      <td className="p-3 text-right text-slate-600">{month.empresas_ativas}</td>
+                      <td className="p-3 text-right text-slate-600">R$ {month.receita.toFixed(2)}</td>
+                      <td className="p-3 text-right font-semibold text-green-600">R$ {month.comissao.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="resgates" className="p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">Solicitações de Resgate</h3>
             <div className="space-y-3">
-              {dashboardData.empresas.map((empresa, index) => (
-                <div
-                  key={index}
-                  className="flex justify-between items-center p-4 bg-slate-50 rounded hover:bg-slate-100 cursor-pointer"
-                  onClick={() => navigate(`/empresa/${empresa.id}`)}
-                  data-testid={`empresa-${index}`}
-                >
+              {payoutRequests.map((payout, idx) => (
+                <div key={idx} className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
                   <div>
-                    <p className="font-semibold text-slate-900">{empresa.name}</p>
-                    <p className="text-sm text-slate-600">{empresa.cnpj} - {empresa.city}/{empresa.state}</p>
+                    <p className="font-medium text-slate-900">R$ {payout.amount_requested.toFixed(2)}</p>
+                    <p className="text-sm text-slate-500">
+                      {new Date(payout.created_at).toLocaleDateString('pt-BR')}
+                    </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-sm ${
-                    empresa.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-700'
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    payout.status === 'paid' ? 'bg-green-100 text-green-700' :
+                    payout.status === 'approved' ? 'bg-blue-100 text-blue-700' :
+                    payout.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                    'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {empresa.is_active ? 'Ativa' : 'Inativa'}
+                    {payout.status === 'paid' ? 'Pago' :
+                     payout.status === 'approved' ? 'Aprovado' :
+                     payout.status === 'rejected' ? 'Rejeitado' :
+                     'Pendente'}
                   </span>
                 </div>
               ))}
+              {payoutRequests.length === 0 && (
+                <div className="text-center py-8 text-slate-500">
+                  Nenhuma solicitação de resgate ainda.
+                </div>
+              )}
             </div>
-          ) : (
-            <p className="text-slate-500">Nenhuma empresa cadastrada. Clique em "Cadastrar Empresa" para começar.</p>
-          )}
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
+
+      {/* Modal Dados Bancários */}
+      <Dialog open={showBankModal} onOpenChange={setShowBankModal}>
+        <DialogContent data-testid="bank-modal">
+          <DialogHeader>
+            <DialogTitle>Dados Bancários</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="bank_name">Banco</Label>
+              <Input
+                id="bank_name"
+                value={bankData.bank_name}
+                onChange={(e) => setBankData({...bankData, bank_name: e.target.value})}
+                placeholder="Ex: Banco do Brasil"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="agency">Agência</Label>
+                <Input
+                  id="agency"
+                  value={bankData.agency}
+                  onChange={(e) => setBankData({...bankData, agency: e.target.value})}
+                  placeholder="0000"
+                />
+              </div>
+              <div>
+                <Label htmlFor="account">Conta</Label>
+                <Input
+                  id="account"
+                  value={bankData.account}
+                  onChange={(e) => setBankData({...bankData, account: e.target.value})}
+                  placeholder="00000-0"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="account_type">Tipo de Conta</Label>
+              <select
+                id="account_type"
+                value={bankData.account_type}
+                onChange={(e) => setBankData({...bankData, account_type: e.target.value})}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="corrente">Conta Corrente</option>
+                <option value="poupanca">Conta Poupança</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="pix_key">Chave PIX (opcional)</Label>
+              <Input
+                id="pix_key"
+                value={bankData.pix_key}
+                onChange={(e) => setBankData({...bankData, pix_key: e.target.value})}
+                placeholder="CPF, CNPJ, email ou telefone"
+              />
+            </div>
+            <Button onClick={handleSaveBankData} className="w-full">
+              Salvar Dados
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Resgate */}
+      <Dialog open={showWithdrawModal} onOpenChange={setShowWithdrawModal}>
+        <DialogContent data-testid="withdraw-modal">
+          <DialogHeader>
+            <DialogTitle>Solicitar Resgate</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-green-50 p-4 rounded-lg">
+              <p className="text-sm text-green-700">Saldo disponível</p>
+              <p className="text-2xl font-bold text-green-600">
+                R$ {panelData?.commissions?.total_available?.toFixed(2) || '0,00'}
+              </p>
+            </div>
+
+            {!bankData.bank_name ? (
+              <div className="bg-yellow-50 p-4 rounded-lg">
+                <p className="text-yellow-800 font-medium">Cadastre seus dados bancários primeiro</p>
+                <Button 
+                  onClick={() => { setShowWithdrawModal(false); setShowBankModal(true); }}
+                  className="mt-2"
+                  variant="outline"
+                >
+                  Cadastrar Dados
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <Label htmlFor="amount">Valor do Resgate</Label>
+                  <Input
+                    id="amount"
+                    type="number"
+                    value={withdrawAmount}
+                    onChange={(e) => setWithdrawAmount(e.target.value)}
+                    placeholder="0,00"
+                    max={panelData?.commissions?.total_available}
+                  />
+                </div>
+
+                <div className="bg-slate-50 p-3 rounded-lg text-sm">
+                  <p className="font-medium text-slate-700">Conta para depósito:</p>
+                  <p className="text-slate-600">{bankData.bank_name} - Ag: {bankData.agency} - CC: {bankData.account}</p>
+                  {bankData.pix_key && <p className="text-slate-600">PIX: {bankData.pix_key}</p>}
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <Checkbox 
+                    id="terms" 
+                    checked={withdrawTerms}
+                    onCheckedChange={setWithdrawTerms}
+                  />
+                  <label htmlFor="terms" className="text-sm text-slate-600">
+                    Declaro que os dados bancários estão corretos e solicito o resgate do valor informado.
+                    Estou ciente de que o prazo de processamento é de até 5 dias úteis.
+                  </label>
+                </div>
+
+                <Button 
+                  onClick={handleWithdraw} 
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  disabled={!withdrawTerms || !withdrawAmount}
+                  data-testid="confirm-withdraw-btn"
+                >
+                  Confirmar Resgate
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Nova Empresa */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent data-testid="add-empresa-modal">
+          <DialogHeader>
+            <DialogTitle>Cadastrar Nova Empresa</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleAddEmpresa} className="space-y-4">
+            <div>
+              <Label htmlFor="name">Razão Social</Label>
+              <Input
+                id="name"
+                value={newEmpresa.name}
+                onChange={(e) => setNewEmpresa({...newEmpresa, name: e.target.value})}
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="cnpj">CNPJ</Label>
+              <Input
+                id="cnpj"
+                value={newEmpresa.cnpj}
+                onChange={(e) => setNewEmpresa({...newEmpresa, cnpj: e.target.value})}
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="city">Cidade</Label>
+                <Input
+                  id="city"
+                  value={newEmpresa.city}
+                  onChange={(e) => setNewEmpresa({...newEmpresa, city: e.target.value})}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="state">Estado</Label>
+                <Input
+                  id="state"
+                  value={newEmpresa.state}
+                  onChange={(e) => setNewEmpresa({...newEmpresa, state: e.target.value})}
+                  placeholder="SP"
+                  maxLength={2}
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="employees">Nº de Colaboradores</Label>
+              <select
+                id="employees"
+                value={newEmpresa.employees_count}
+                onChange={(e) => setNewEmpresa({...newEmpresa, employees_count: e.target.value})}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="1-30">Até 30</option>
+                <option value="31-150">31 a 150</option>
+                <option value="151-500">151 a 500</option>
+                <option value="500+">Mais de 500</option>
+              </select>
+            </div>
+            <Button type="submit" className="w-full">
+              Cadastrar Empresa
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
