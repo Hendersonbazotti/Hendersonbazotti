@@ -7,7 +7,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timezone, timedelta
 import bcrypt
@@ -17,6 +17,14 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 import io
 from fastapi.responses import StreamingResponse
+
+# Import NR-1 Module
+from nr1_module import (
+    Department, Shift, Role, Unit, SurveyCampaign, SurveyResponse,
+    DepartmentCreate, ShiftCreate, RoleCreate, UnitCreate, CampaignCreate, SurveySubmission,
+    NR1_QUESTIONS, ANSWER_OPTIONS, ACTION_PLANS,
+    calculate_score, calculate_group_aggregate
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
