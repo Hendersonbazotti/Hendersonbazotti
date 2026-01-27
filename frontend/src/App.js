@@ -1,11 +1,19 @@
 import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
+// Public Pages (new)
+import HomePage from './pages/HomePage';
+import DemoPage from './pages/DemoPage';
+import EmpresasPage from './pages/EmpresasPage';
+import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
+import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
+import Contato from './pages/Contato';
+import Login from './pages/Login';
+// Legacy public pages (kept for compatibility)
 import LandingPage from './pages/LandingPage';
 import Planos from './pages/Planos';
 import Parceiros from './pages/Parceiros';
-import Contato from './pages/Contato';
-import Login from './pages/Login';
+// Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
 import EmpresaTreinamentos from './pages/EmpresaTreinamentos';
@@ -25,8 +33,6 @@ import DashboardRelatorios from './pages/DashboardRelatorios';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
-import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
-import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
@@ -57,13 +63,20 @@ function App() {
       <div className="App">
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            {/* New Public Site Routes */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/contabilidade-estrategica" element={<ContabilidadeEstrategica />} />
+            <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
+            <Route path="/empresas" element={<EmpresasPage />} />
+            <Route path="/demo" element={<DemoPage />} />
+            <Route path="/contato" element={<Contato />} />
+            <Route path="/login" element={<Login />} />
+            {/* Legacy routes (kept for compatibility) */}
+            <Route path="/home-old" element={<LandingPage />} />
             <Route path="/planos" element={<Planos />} />
             <Route path="/parceiros" element={<Parceiros />} />
             <Route path="/parceiros/contabilidade" element={<ContabilidadeEstrategica />} />
             <Route path="/parceiros/contabilidade/obrigado" element={<ContabilidadeObrigado />} />
-            <Route path="/contato" element={<Contato />} />
-            <Route path="/login" element={<Login />} />
             <Route path="/registrar-empresa" element={<RegistrarEmpresa />} />
             <Route path="/empresa/cadastro" element={<CadastroEmpresa />} />
             <Route path="/avaliacao/:empresaId" element={<AvaliacaoPublica />} />
