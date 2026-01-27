@@ -3,9 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { ArrowLeft, DollarSign, AlertTriangle, CheckCircle2, XCircle, LogOut, Calendar } from 'lucide-react';
+import { ArrowLeft, DollarSign, AlertTriangle, CheckCircle2, XCircle, LogOut, Calendar, CreditCard, QrCode, FileText, Zap, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,9 +19,12 @@ function EmpresaFinanceiro() {
   const [subscription, setSubscription] = useState(null);
   const [payments, setPayments] = useState([]);
   const [events, setEvents] = useState([]);
+  const [asaasConfig, setAsaasConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showAsaasModal, setShowAsaasModal] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
+  const [generatingCharge, setGeneratingCharge] = useState(false);
   const [paymentData, setPaymentData] = useState({
     payment_method: 'manual_pix',
     notes: ''
@@ -33,17 +36,19 @@ function EmpresaFinanceiro() {
 
   const fetchData = async () => {
     try {
-      const [empresaRes, subRes, paymentsRes, eventsRes] = await Promise.all([
+      const [empresaRes, subRes, paymentsRes, eventsRes, asaasRes] = await Promise.all([
         axios.get(`${API}/empresas/${empresaId}`),
         axios.get(`${API}/subscriptions/empresa/${empresaId}`),
         axios.get(`${API}/payments/empresa/${empresaId}`),
-        axios.get(`${API}/billing/events/${empresaId}`)
+        axios.get(`${API}/billing/events/${empresaId}`),
+        user?.role === 'admin' ? axios.get(`${API}/asaas/config`).catch(() => ({ data: { configured: false } })) : Promise.resolve({ data: { configured: false } })
       ]);
 
       setEmpresa(empresaRes.data);
       setSubscription(subRes.data);
       setPayments(paymentsRes.data);
       setEvents(eventsRes.data);
+      setAsaasConfig(asaasRes.data);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -73,6 +78,26 @@ function EmpresaFinanceiro() {
       console.error('Error marking payment:', error);
       toast.error('Erro ao confirmar pagamento');
     }
+  };
+
+  const handleGenerateAsaasCharge = async (paymentId) => {
+    setGeneratingCharge(true);
+    try {
+      const response = await axios.post(`${API}/asaas/generate-charge/${paymentId}`);
+      toast.success('Cobrança Asaas gerada com sucesso!');
+      fetchData();
+    } catch (error) {
+      console.error('Error generating charge:', error);
+      const message = error.response?.data?.detail || 'Erro ao gerar cobrança';
+      toast.error(message);
+    } finally {
+      setGeneratingCharge(false);
+    }
+  };
+
+  const openAsaasDetails = async (payment) => {
+    setSelectedPayment(payment);
+    setShowAsaasModal(true);
   };
 
   const getStatusBadge = (status) => {
@@ -128,6 +153,16 @@ function EmpresaFinanceiro() {
                 Dashboard
               </Link>
             )}
+            {user?.role === 'admin' && (
+              <>
+                <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">
+                  Dashboard
+                </Link>
+                <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">
+                  Configurações
+                </Link>
+              </>
+            )}
           </nav>
         </div>
         <div className="absolute bottom-0 w-full p-6">
@@ -150,6 +185,36 @@ function EmpresaFinanceiro() {
           </h2>
           <p className="text-slate-600">Gestão de assinatura e pagamentos</p>
         </div>
+
+        {/* Asaas Banner */}
+        {user?.role === 'admin' && (
+          <div className={`p-4 rounded-lg border mb-6 flex items-center justify-between ${
+            asaasConfig?.configured 
+              ? 'bg-blue-50 border-blue-200' 
+              : 'bg-yellow-50 border-yellow-200'
+          }`}>
+            <div className="flex items-center gap-3">
+              <CreditCard className={`h-6 w-6 ${asaasConfig?.configured ? 'text-blue-600' : 'text-yellow-600'}`} />
+              <div>
+                <p className={`font-semibold ${asaasConfig?.configured ? 'text-blue-800' : 'text-yellow-800'}`}>
+                  {asaasConfig?.configured 
+                    ? `Asaas Ativo (${asaasConfig.environment})` 
+                    : 'Asaas Não Configurado'}
+                </p>
+                <p className={`text-sm ${asaasConfig?.configured ? 'text-blue-600' : 'text-yellow-600'}`}>
+                  {asaasConfig?.configured 
+                    ? 'Cobranças podem ser geradas automaticamente' 
+                    : 'Sistema funcionando em modo manual'}
+                </p>
+              </div>
+            </div>
+            <Link to="/configuracoes">
+              <Button variant="outline" size="sm">
+                {asaasConfig?.configured ? 'Gerenciar' : 'Configurar'}
+              </Button>
+            </Link>
+          </div>
+        )}
 
         {/* Status Assinatura */}
         <div className={`p-6 rounded-lg border-2 mb-8 ${
@@ -233,23 +298,31 @@ function EmpresaFinanceiro() {
                   className="flex justify-between items-center p-4 bg-slate-50 rounded border border-slate-200"
                   data-testid={`payment-${index}`}
                 >
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      {payment.reference_month} - R$ {payment.amount.toFixed(2)}
-                    </p>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3">
+                      <p className="font-semibold text-slate-900">
+                        {payment.reference_month} - R$ {payment.amount.toFixed(2)}
+                      </p>
+                      {payment.external_provider === 'asaas' && (
+                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium flex items-center gap-1">
+                          <Zap className="h-3 w-3" />
+                          Asaas
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm text-slate-600">
                       Vencimento: {new Date(payment.due_date).toLocaleDateString('pt-BR')}
                     </p>
                     {payment.paid_at && (
                       <p className="text-sm text-green-600">
-                        Pago em: {new Date(payment.paid_at).toLocaleDateString('pt-BR')} - {payment.payment_method}
+                        Pago em: {new Date(payment.paid_at).toLocaleDateString('pt-BR')} - {payment.payment_method?.replace('manual_', '').replace('asaas_', 'Asaas ')}
                       </p>
                     )}
                     {payment.notes && (
                       <p className="text-xs text-slate-500 mt-1">{payment.notes}</p>
                     )}
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
                       payment.status === 'paid' ? 'bg-green-100 text-green-700' :
                       payment.status === 'overdue' ? 'bg-red-100 text-red-700' :
@@ -258,16 +331,63 @@ function EmpresaFinanceiro() {
                       {payment.status === 'paid' ? 'PAGO' :
                        payment.status === 'overdue' ? 'VENCIDO' : 'PENDENTE'}
                     </span>
-                    {payment.status !== 'paid' && (user?.role === 'admin' || user?.role === 'contabilidade') && (
+                    
+                    {payment.status !== 'paid' && (
+                      <div className="flex gap-2">
+                        {/* Botão Asaas */}
+                        {asaasConfig?.configured && !payment.external_charge_id && (user?.role === 'admin' || user?.role === 'contabilidade') && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleGenerateAsaasCharge(payment.id)}
+                            disabled={generatingCharge}
+                            className="text-blue-600 border-blue-300 hover:bg-blue-50"
+                            data-testid={`generate-asaas-${index}`}
+                          >
+                            <Zap className="h-4 w-4 mr-1" />
+                            {generatingCharge ? 'Gerando...' : 'Gerar Cobrança'}
+                          </Button>
+                        )}
+                        
+                        {/* Ver detalhes Asaas */}
+                        {payment.external_charge_id && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openAsaasDetails(payment)}
+                            className="text-blue-600 border-blue-300 hover:bg-blue-50"
+                            data-testid={`view-asaas-${index}`}
+                          >
+                            <QrCode className="h-4 w-4 mr-1" />
+                            Ver PIX/Boleto
+                          </Button>
+                        )}
+                        
+                        {/* Confirmar Manual */}
+                        {(user?.role === 'admin' || user?.role === 'contabilidade') && (
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setSelectedPayment(payment);
+                              setShowPaymentModal(true);
+                            }}
+                            data-testid={`mark-paid-${index}`}
+                          >
+                            Confirmar Manual
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Ver detalhes se pago via Asaas */}
+                    {payment.status === 'paid' && payment.external_charge_id && (
                       <Button
                         size="sm"
-                        onClick={() => {
-                          setSelectedPayment(payment);
-                          setShowPaymentModal(true);
-                        }}
-                        data-testid={`mark-paid-${index}`}
+                        variant="ghost"
+                        onClick={() => openAsaasDetails(payment)}
+                        data-testid={`view-paid-asaas-${index}`}
                       >
-                        Confirmar Pagamento
+                        <FileText className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
@@ -290,7 +410,8 @@ function EmpresaFinanceiro() {
                     event.type === 'payment_confirmed' ? 'bg-green-500' :
                     event.type === 'blocked' ? 'bg-red-500' :
                     event.type === 'overdue_warning' ? 'bg-yellow-500' :
-                    'bg-blue-500'
+                    event.type === 'asaas_charge_created' ? 'bg-blue-500' :
+                    'bg-slate-400'
                   }`} />
                   <div className="flex-1">
                     <p className="text-sm text-slate-900">{event.message}</p>
@@ -306,11 +427,11 @@ function EmpresaFinanceiro() {
           )}
         </div>
 
-        {/* Modal Confirmar Pagamento */}
+        {/* Modal Confirmar Pagamento Manual */}
         <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
           <DialogContent data-testid="payment-modal">
             <DialogHeader>
-              <DialogTitle>Confirmar Pagamento</DialogTitle>
+              <DialogTitle>Confirmar Pagamento Manual</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               {selectedPayment && (
@@ -351,6 +472,80 @@ function EmpresaFinanceiro() {
                 Confirmar Pagamento
               </Button>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal Detalhes Asaas */}
+        <Dialog open={showAsaasModal} onOpenChange={setShowAsaasModal}>
+          <DialogContent className="max-w-lg" data-testid="asaas-modal">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-blue-600" />
+                Dados de Pagamento Asaas
+              </DialogTitle>
+            </DialogHeader>
+            {selectedPayment && (
+              <div className="space-y-4">
+                <div className="bg-slate-50 p-4 rounded">
+                  <p className="font-semibold">Referência: {selectedPayment.reference_month}</p>
+                  <p className="text-slate-600">Valor: R$ {selectedPayment.amount.toFixed(2)}</p>
+                  <p className="text-xs text-slate-500 mt-1">ID Asaas: {selectedPayment.external_charge_id}</p>
+                </div>
+
+                {/* QR Code PIX */}
+                {selectedPayment.pix_qr_code && (
+                  <div className="bg-white border border-slate-200 rounded-lg p-4 text-center">
+                    <h4 className="font-semibold text-slate-800 mb-3 flex items-center justify-center gap-2">
+                      <QrCode className="h-5 w-5 text-green-600" />
+                      PIX - QR Code
+                    </h4>
+                    <img 
+                      src={`data:image/png;base64,${selectedPayment.pix_qr_code}`}
+                      alt="QR Code PIX"
+                      className="mx-auto w-48 h-48 border border-slate-200 rounded"
+                    />
+                    <p className="text-sm text-slate-600 mt-2">Escaneie com o app do seu banco</p>
+                  </div>
+                )}
+
+                {/* Links */}
+                <div className="space-y-2">
+                  {selectedPayment.invoice_url && (
+                    <a
+                      href={selectedPayment.invoice_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                    >
+                      <span className="flex items-center gap-2 text-blue-700 font-medium">
+                        <FileText className="h-5 w-5" />
+                        Página de Pagamento
+                      </span>
+                      <ExternalLink className="h-4 w-4 text-blue-600" />
+                    </a>
+                  )}
+                  
+                  {selectedPayment.boleto_url && (
+                    <a
+                      href={selectedPayment.boleto_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between p-3 bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 transition-colors"
+                    >
+                      <span className="flex items-center gap-2 text-orange-700 font-medium">
+                        <FileText className="h-5 w-5" />
+                        Visualizar Boleto
+                      </span>
+                      <ExternalLink className="h-4 w-4 text-orange-600" />
+                    </a>
+                  )}
+                </div>
+
+                <p className="text-xs text-slate-500 text-center">
+                  Após o pagamento, a confirmação será automática via webhook.
+                </p>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </div>
