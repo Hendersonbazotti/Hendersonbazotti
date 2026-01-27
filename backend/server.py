@@ -1335,6 +1335,174 @@ async def generate_pdf(avaliacao_id: str, current_user: dict = Depends(get_curre
     buffer.seek(0)
     return StreamingResponse(buffer, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=avaliacao_{avaliacao_id}.pdf"})
 
+# ===== MÓDULO DE NOTIFICAÇÕES (CRM) =====
+
+class NotificationCreate(BaseModel):
+    """Modelo para criar notificação"""
+    title: str
+    message: str
+    type: str  # 'nova_empresa', 'pagamento', 'comissao', 'sistema'
+    related_entity_id: Optional[str] = None
+    related_entity_type: Optional[str] = None  # 'empresa', 'pagamento', etc
+
+@api_router.get("/notifications")
+async def get_notifications(current_user: dict = Depends(get_current_user)):
+    """Lista notificações do usuário logado"""
+    user_id = current_user["id"]
+    role = current_user["role"]
+    
+    # Buscar notificações para este usuário
+    notifications = await db.notifications.find(
+        {"recipient_id": user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    return notifications
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(current_user: dict = Depends(get_current_user)):
+    """Retorna contagem de notificações não lidas"""
+    user_id = current_user["id"]
+    count = await db.notifications.count_documents({
+        "recipient_id": user_id,
+        "read": False
+    })
+    return {"count": count}
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+    """Marca notificação como lida"""
+    user_id = current_user["id"]
+    result = await db.notifications.update_one(
+        {"id": notification_id, "recipient_id": user_id},
+        {"$set": {"read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notificação não encontrada")
+    return {"message": "Notificação marcada como lida"}
+
+@api_router.put("/notifications/mark-all-read")
+async def mark_all_notifications_read(current_user: dict = Depends(get_current_user)):
+    """Marca todas as notificações como lidas"""
+    user_id = current_user["id"]
+    await db.notifications.update_many(
+        {"recipient_id": user_id, "read": False},
+        {"$set": {"read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Todas as notificações marcadas como lidas"}
+
+async def create_notification(
+    recipient_id: str,
+    title: str,
+    message: str,
+    notification_type: str,
+    related_entity_id: Optional[str] = None,
+    related_entity_type: Optional[str] = None
+):
+    """Função helper para criar notificações"""
+    notification = {
+        "id": str(uuid.uuid4()),
+        "recipient_id": recipient_id,
+        "title": title,
+        "message": message,
+        "type": notification_type,
+        "related_entity_id": related_entity_id,
+        "related_entity_type": related_entity_type,
+        "read": False,
+        "read_at": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notifications.insert_one(notification)
+    return notification
+
+# Endpoint para a carteira de clientes do parceiro
+@api_router.get("/carteira/contabilidade")
+async def get_carteira_contabilidade(current_user: dict = Depends(get_current_user)):
+    """Retorna a carteira de clientes (empresas) da contabilidade logada"""
+    if current_user["role"] != "contabilidade":
+        raise HTTPException(status_code=403, detail="Apenas contabilidades podem acessar")
+    
+    # Buscar contabilidade
+    cont = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+    if not cont:
+        raise HTTPException(status_code=404, detail="Contabilidade não encontrada")
+    
+    cont_id = cont["id"]
+    
+    # Buscar todas as empresas vinculadas
+    empresas = await db.empresas.find({"cont_id": cont_id}, {"_id": 0}).to_list(1000)
+    
+    # Enriquecer com dados de assinatura
+    for emp in empresas:
+        sub = await db.subscriptions.find_one({"company_id": emp["id"]}, {"_id": 0})
+        emp["subscription"] = sub
+        
+        # Buscar último pagamento
+        last_payment = await db.payment_records.find_one(
+            {"company_id": emp["id"]},
+            {"_id": 0},
+            sort=[("created_at", -1)]
+        )
+        emp["last_payment"] = last_payment
+    
+    # Estatísticas
+    stats = {
+        "total": len(empresas),
+        "ativas": len([e for e in empresas if e.get("subscription", {}).get("status") == "active"]),
+        "pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"]),
+        "inadimplentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "overdue"]),
+        "bloqueadas": len([e for e in empresas if e.get("subscription", {}).get("status") == "blocked"])
+    }
+    
+    return {
+        "contabilidade": {"id": cont_id, "name": cont["name"]},
+        "empresas": empresas,
+        "stats": stats
+    }
+
+@api_router.get("/carteira/representante")
+async def get_carteira_representante(current_user: dict = Depends(get_current_user)):
+    """Retorna a carteira de contabilidades e empresas do representante logado"""
+    if current_user["role"] != "representante":
+        raise HTTPException(status_code=403, detail="Apenas representantes podem acessar")
+    
+    # Buscar representante
+    rep = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+    if not rep:
+        raise HTTPException(status_code=404, detail="Representante não encontrado")
+    
+    rep_id = rep["id"]
+    
+    # Buscar contabilidades vinculadas ao representante
+    contabilidades = await db.contabilidades.find({"rep_id": rep_id}, {"_id": 0}).to_list(1000)
+    
+    # Buscar empresas vinculadas (diretas ou via contabilidades)
+    cont_ids = [c["id"] for c in contabilidades]
+    empresas = await db.empresas.find(
+        {"$or": [{"rep_id": rep_id}, {"cont_id": {"$in": cont_ids}}]},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    # Enriquecer empresas com status
+    for emp in empresas:
+        sub = await db.subscriptions.find_one({"company_id": emp["id"]}, {"_id": 0})
+        emp["subscription"] = sub
+    
+    # Estatísticas
+    stats = {
+        "total_contabilidades": len(contabilidades),
+        "total_empresas": len(empresas),
+        "empresas_ativas": len([e for e in empresas if e.get("subscription", {}).get("status") == "active"]),
+        "empresas_pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"])
+    }
+    
+    return {
+        "representante": {"id": rep_id, "name": rep["name"]},
+        "contabilidades": contabilidades,
+        "empresas": empresas,
+        "stats": stats
+    }
+
 # ===== MÓDULO DE TREINAMENTOS =====
 
 class TreinamentoCreate(BaseModel):
