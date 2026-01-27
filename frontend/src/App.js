@@ -129,6 +129,14 @@ function App() {
               } 
             />
             <Route 
+              path="/admin/emails" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminEmails />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/representante" 
               element={
                 <PrivateRoute role="representante">
