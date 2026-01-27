@@ -3,67 +3,71 @@
 The user wants to build a multi-tenant SaaS platform, CONTABILIDADE OFICIAL NR-1, for accounting firms and their client companies. The platform's primary goal is to manage and provide evidence for the NR-1 psychosocial standard.
 
 **PRODUCT REQUIREMENTS:**
-The user has been providing feature requests in numbered TAREFAS (TASKS).
+The user provides feature requests in numbered TAREFAS (TASKS).
 
-- **TAREFA 0 (Completed):** Overhaul the public  page into a complete, multi-step guided tour with fictitious data, clear navigation, and a downloadable example PDF report. Implement a 404 page.
-- **TAREFA 1 (Completed):** Implement a system for sending transactional emails and support for custom domains. This includes creating backend modules for email handling, token-based acceptance flows (LGPD, contracts), and an admin panel to monitor configurations and logs. The system is ready but requires SMTP credentials to be configured in the  file.
-- **TAREFA 2 (Completed):** Build a complete public-facing website with distinct pages for Home, Telemedicine, NR-1 Psychosocial, Plans, Contact, and partnership programs (Representatives, Accountants). All lead-generation forms on these pages are functional.
-- **TAREFA 3 (In Progress):** A complete overhaul of the authenticated user experience, including a single login page that redirects users based on their role (ADMIN, REPRESENTANTE, CONTABILIDADE, EMPRESA_RH) and fully-featured, role-specific dashboards with functionalities like referral link management, client/lead tracking, commission simulators, and campaign management for HR.
+- **TAREFA 0-2 (Completed):** Built the public-facing site, a comprehensive demo, and the core email/domain module.
+- **TAREFA 3 (Completed):** Overhauled role-based dashboards (Admin, Representative, Accounting, Company) with new features, including corrected path-based referral links (), commission simulators, and improved UI.
+- **TAREFA 4 (Completed):** Implemented a full CRM system. This includes a Kanban pipeline for leads, a complete LGPD consent flow using email tokens, and automatic task creation. Also includes an automated sequential follow-up system that sends emails after 3 days and discount coupons after 7 days of lead inactivity.
+- **TAREFA 5 (New Request):** Implement complex business rules for lead/client ownership, including:
+    - Ownership hierarchy (Representative -> Accounting Firm -> Company).
+    - A 30-day ownership window for leads, after which they expire.
+    - Specific rules preventing partners from viewing/acting on leads they don't own.
+    - Strict commission logic tied to the 30-day window and ownership.
+    - An admin feature to manually reassign ownership with an audit log.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application is a full-stack platform with a FastAPI backend and React frontend. The agent has successfully completed three major user requests:
-1.  A new comprehensive, multi-step public demo ().
-2.  A complete backend system for transactional emails and custom domain support, including acceptance token logic and an admin monitoring UI.
-3.  A full public-facing website with multiple pages and functional lead-capture forms.
-
-The agent has started work on the fourth major request: overhauling all role-based user dashboards.
+The application is a mature full-stack platform (FastAPI backend, React frontend). All major features from TAREFA 0 through TAREFA 4 are complete. This includes the public website, a comprehensive demo, role-based dashboards with referral links and commission simulators, a real-time notification system, an advanced admin dashboard with metrics and charts, a full CRM with a Kanban pipeline, an LGPD token-based consent flow, and an automated email/coupon follow-up system for leads.
 
 **Last working item**:
-- **Last item agent was working**: Implementing **TAREFA 3 — LOGIN + ROLES + PAINÉIS COMPLETOS**. The agent began by addressing a requirement to have clean, unique referral links for partners. It updated the backend logic in  to change the partner referral links from query-parameter-based () to path-based ( and ). This was the first step before overhauling the partner dashboards.
-- **Status**: IN PROGRESS
+- **Last item agent was working**: The agent just received the detailed requirements for **TAREFA 5 — REGRAS DE OWNERSHIP + 30 DIAS + BLOQUEIOS + COMISSÃO**. The agent began the initial exploration phase by inspecting the existing lead capture endpoints and related frontend pages to understand the current structure before starting implementation. No code modifications have been made for this task yet.
+- **Status**: NOT STARTED
 - **Agent Testing Done**: N
-- **Which testing method agent to use?**: both. After completing the full dashboard overhaul, the  should be used to verify all private routes, role-based access, and dashboard functionalities for all four user roles.
+- **Which testing method agent to use?**: both. The backend requires extensive logic changes for ownership, expiration, and commissions. The frontend needs to be updated to respect these new rules across all dashboards (Admin, CRM, Partner dashboards).
 - **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-- **Issue 1**: Complete TAREFA 3 - Overhaul Role-Based Dashboards (Priority: P0)
+- **Issue 1**: Implement TAREFA 5 — Ownership, 30-Day Expiration, and Commission Rules (Priority: P0)
   - **Issues Detail**:
     - **Issue 1**:
-      - **Attempted fixes**: The agent started by fixing the referral link generation on the backend. No other fixes have been attempted yet.
+      - **Attempted fixes**: None. The task is in the initial analysis phase.
       - **Next debug checklist**:
-        1.  Update  to meet all new requirements from TAREFA 3 (corrected referral link, client list with status, commission dashboard, earnings simulator, etc.).
-        2.  Update  with its new requirements.
-        3.  Update or create a new  for the RH role.
-        4.  Update  with its new management features.
-        5.  Ensure the  page correctly redirects users to their respective dashboards based on their role.
-      - **Why fix this issue and what will be achieved with the fix?**: This will complete the core authenticated user experience of the application, providing functional and valuable dashboards for all user types.
-      - **Status**: IN PROGRESS
+        1.  **Backend**: Modify the  and  collections/models to include , , and  fields.
+        2.  **Backend**: Update all lead/company creation endpoints (, ) to correctly assign ownership based on the referral source (, ).
+        3.  **Backend**: Create a background job (or a manually triggered endpoint for now) that runs daily to find leads where  <  and update their status to EXPIRADO.
+        4.  **Backend**: Refactor all data-fetching endpoints (, , , ) to strictly filter records based on the current user's ownership and to exclude expired leads.
+        5.  **Backend**: Implement the new commission logic, ensuring it checks for active ownership within the 30-day window before assigning commission.
+        6.  **Backend**: Add an admin-only endpoint to reassign  or  for a given lead/company, logging the change and reason.
+        7.  **Frontend**: Build a UI for the admin to perform the ownership reassignment.
+      - **Why fix this issue and what will be achieved with the fix?**: This is a critical business logic feature that defines how partners own leads, prevents channel conflict, and ensures commissions are attributed correctly, forming the core of the partnership program.
+      - **Status**: NOT STARTED
       - **Is recurring issue?**: N
       - **Should Test frontend/backend/both after fix?**: both
       - **Blocked on other issue**: None
 
 **In progress Task List**:
-- **Task 1**: TAREFA 3 — LOGIN + ROLES + PAINÉIS COMPLETOS (Priority: P0)
-  - **Where to resume**: The backend referral link format has been corrected in . The next step is to begin the frontend implementation, starting with updating the  page to incorporate the new features requested by the user.
-  - **What will be achieved with this?**: Fully functional, role-specific user dashboards that match the detailed specifications provided by the user in the TAREFA 3 prompt.
-  - **Status**: IN PROGRESS
+- **Task 1**: TAREFA 5 — REGRAS DE OWNERSHIP + 30 DIAS + BLOQUEIOS + COMISSÃO (Priority: P0)
+  - **Where to resume**: The agent has finished exploring the current code. The next step is to start the backend implementation by modifying the database models in  to add the new ownership and expiration fields.
+  - **What will be achieved with this?**: A robust system for managing lead ownership, preventing channel conflict, and ensuring fair commission attribution according to the user's business rules.
+  - **Status**: NOT STARTED
   - **Should Test frontend/backend/both after fix?**: both
   - **Blocked on something**: No
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks**:
-  - **P1**: Implement real PDF generation for aggregated reports using a library like  (currently the demo downloads a static file).
-  - **P1**: Integrate a real email service (e.g., SendGrid, Resend) by configuring the SMTP variables in . The backend  is ready to use them.
+  - **P1**: Implement real-time, dynamic PDF generation for aggregated user reports (currently downloads a static example).
+  - **P1**: Integrate a real email service by configuring the SMTP variables in  to enable the existing email modules.
 - **Future Tasks**:
   - **P2**: Implement an automatic certificate of completion (PDF) when a user finishes a training track.
-  - **P2**: Create a dedicated  page (The agent created , this might be a request for a different, simpler contact page).
+  - **P2**: Create a dedicated, simple  page (distinct from the existing  lead form).
 
 **Completed work in this session**
-- **TAREFA 0 - Demo Completa**: Implemented a new multi-step, interactive public demo at  with mock data and a downloadable sample PDF.
-- **TAREFA 1 - Domínio + Emails**: Built a backend module () for transactional emails with token-based acceptance flows and logging. Created an admin UI () to monitor domain/email configuration.
-- **TAREFA 2 - Site Público Completo**: Created a full public website with new pages: , , , , , , and . All forms are connected to backend lead capture endpoints.
+- **TAREFA 3 (Login, Roles, Dashboards)**: Completed the overhaul of all user dashboards with role-specific features, including path-based referral links (), commission simulators, and new UIs.
+- **Real-Time Notifications & CRM Linking**: Implemented a system to notify partners when a new company signs up via their link. The new company is now correctly added to the partner's client portfolio ().
+- **Advanced Admin Dashboard**: Built a comprehensive admin dashboard with system-wide metrics, charts for user/revenue growth, partner performance rankings, and a log of recent system events.
+- **TAREFA 4 (CRM, LGPD Consent, Follow-up)**: Developed a full CRM with a Kanban pipeline, lead/task management, and a complete, token-based flow for LGPD consent. Fixed several async database bugs in the process.
+- **Automated Follow-up System**: Created a sequential follow-up automation for leads. It sends an engagement email after 3 days of inactivity and an email with a 15% discount coupon after 7 days. Includes an admin page to monitor and manually trigger the automation.
 
 **Earlier issues found/mentioned but not fixed**
 None.
@@ -75,75 +79,81 @@ None.
 
 
 **Key Technical Concepts**
-- **Backend**: FastAPI, Pydantic, MongoDB (), JWT for authentication.
-- **Frontend**: React, React Router, , TailwindCSS.
-- **Database**: MongoDB.
-- **Architecture**: Monolithic backend with some modularization (, ) and a React SPA frontend.
+- **Backend**: FastAPI, Pydantic, MongoDB ( for async operations), JWT for authentication.
+- **Frontend**: React, React Router, , TailwindCSS, ,  for charts.
+- **Architecture**: Monolithic  with sections logically separated by comments. Frontend is a standard React SPA.
+- **Key Patterns**: Background task simulation (for automation), dynamic data aggregation for dashboards, token-based asynchronous flows (LGPD), complex data models for CRM.
 
 **key DB schema**
-- **users**: {..., role, ref_code, ...}
-- **leads_contabilidade**, **leads_empresa**, **leads_representante**: Collections for capturing leads from public forms.
-- **email_tokens**: {token, type, email, entity_id, expires_at, used_at, user_ip, user_agent} (New)
-- **acceptance_logs**: {token_id, ip_address, user_agent, accepted_at} (New)
-- **email_logs**: {log_id, success, error, recipient, subject, sent_at} (New)
+- **users**: 
+- **leads**:  (ownership/expiration fields to be added).
+- **notifications**: 
+- **crm_tasks**: 
+- **automation_coupons**: 
 
 **changes in tech stack**
-- None.
+None.
 
 **All files of reference**
-- : Modified to include email/acceptance endpoints and corrected partner referral link logic.
-- : New file containing all logic for sending emails and managing acceptance tokens.
-- : Modified to add placeholders for SMTP configuration and .
-- : Heavily modified to include all new public routes, the 404 route, and the new private admin/acceptance routes.
-- : Many new pages created and existing ones overwritten for TASKS 0, 1, and 2. See architecture tree.
+- : Contains all backend logic, including the new modules for Notifications, CRM, Admin Metrics, and Automation.
+- : Contains all frontend routing, including new protected routes for  and .
+- : New advanced admin dashboard UI.
+- : UI for the CRM Kanban pipeline.
+- : UI for the follow-up automation system.
+- : UI for the LGPD consent flow.
+- : Updated partner dashboard.
+- : Updated partner dashboard.
+- : Contains the full history of completed tasks and requirements.
 
 **Areas that need refactoring**:
--  is still a large file. The pattern of creating separate modules (like ) should be continued for other functionalities like , , and  to improve maintainability.
+-  has grown to over 3,000 lines. It is critically important to break out the logical modules (CRM, Notifications, Admin, Automation, Auth) into separate Python files/packages (e.g., , ) to improve maintainability and prevent future development from slowing down.
 
 **key api endpoints**
-- : (GET) Downloads a sample PDF for the public demo.
-- : (GET) Checks if SMTP variables are configured in .
-- : (GET) Returns the application's base URL.
-- : (GET) Checks if an acceptance token is valid.
-- : (POST) Marks a token as used and logs the acceptance.
-- : (POST) Captures leads from the main contact form.
-- : (POST) Captures leads from the representative sign-up form.
-- : (POST) Captures leads from the accounting partner sign-up form.
-- : Modified to return path-based referral links ().
+- : (GET) Fetches aggregated data for the admin dashboard.
+- , : (GET) Fetches data for the CRM UI.
+- : (PATCH) Moves a lead card in the Kanban pipeline.
+- : (POST/GET) Manages CRM tasks.
+- : (POST) Confirms LGPD consent from a user.
+- , : (GET/POST) Manages the lead follow-up automation.
+- : (GET) Validates a discount coupon.
+- , : (GET) Powers the real-time notification bell.
 
 **Critical Info for New Agent**
-- The user is providing work in a sequence of numbered tasks (, , etc.). You must continue this sequence. The current task is **TAREFA 3**.
-- **TAREFA 3** is a large-scale overhaul of all authenticated dashboards. Refer to the user's prompt for the detailed requirements for each of the four roles.
-- The email system is functionally complete on the backend but will not send actual emails until the user provides SMTP credentials and they are added to the  file. You should not ask for these until the user is ready to test email functionality.
+- You are starting **TAREFA 5**. Read its requirements carefully in the . This task involves complex business logic.
+- The project is structured around numbered TAREFAS. Continue this pattern.
+- The email system is functionally complete but **mocked**. SMTP credentials are not set in . The system simulates sending emails and creating tokens. Do not attempt to debug real email delivery.
+- The automation for follow-ups and (soon) lead expiration is triggered via a manual API call (). This simulates a cron job.
 
 **documents and test reports created in this job**
-- : Updated with details for completed TAREFA 0, 1, and 2.
+-  (updated for TAREFA 3, Notifications, Admin Dashboard, TAREFA 4, Automation)
+-  (Test report for TAREFA 3)
+-  (Test report for TAREFA 4)
 
 **Last 10 User Messages and any pending HUMAN messages**
-10. **User**: Asks for  - Login, roles, and complete user panels. (Completed)
-9. **Agent**: Starts , inspects existing dashboard code. (Completed)
-8. **Agent**: Identifies that partner referral links need to be corrected on the backend. (Completed)
-7. **Agent**: Updates  to use  for referral links. (Completed)
-6. **Agent**: Inspects the  endpoint to apply the same fix. (Completed)
-5. **User**: Asks for  - build a complete public site. (Completed)
-4. **Agent**: Finishes  (Emails/Domain) and asks for the next task. (Completed)
-3. **User**: Asks for  - Domain, Transactional Email, Templates. (Completed)
-2. **Agent**: Finishes  (Demo) and asks for the next task. (Completed)
-1. **User**: Asks for  - A complete, new public demo experience. (Completed)
+10. **User**: Requests TAREFA 4 (CRM, LGPD, Follow-up). (Completed)
+9. **Agent**: Implements CRM, LGPD flow, and fixes related bugs. (Completed)
+8. **Agent**: Submits TAREFA 4 for testing with the testing agent. (Completed)
+7. **Agent**: Confirms all TAREFA 4 tests passed and summarizes the work. (Completed)
+6. **User**: Likes the suggestion to add automated follow-ups and provides specific rules (3 days email, 7 days 15% discount). (Completed)
+5. **Agent**: Implements the full automated follow-up sequence with an admin management page. (Completed)
+4. **Agent**: Tests the automation and coupon system. (Completed)
+3. **Agent**: Summarizes the completed automation feature. (Completed)
+2. **User**: Provides the requirements for **TAREFA 5** (Ownership rules, 30-day expiration, blocks, commission logic). (Pending)
+1. **Agent**: Acknowledges TAREFA 5 and begins exploring the codebase to prepare for implementation. (In Progress)
 
 **Project Health Check:**
-- **Broken**: Nothing is broken.
+- **Broken**: Nothing is broken. The application is functional up to the last completed feature.
 - **Mocked**:
-  - **Email Sending**: The email module is implemented but lacks real SMTP credentials in the  file, so it cannot dispatch emails. It correctly returns an error indicating it's not configured.
-  - **PDF Generation**: The system currently serves a static, pre-made PDF file. Real-time PDF generation based on dynamic data is a future task.
+  - **Email Sending**: The entire email module (for LGPD, follow-ups) is mocked as SMTP credentials are not configured.
+  - **Scheduled Tasks**: The automation process relies on a manually triggered API endpoint, not a real cron job.
 
 **3rd Party Integrations**
-- **Asaas**: For payment processing (PIX/Boleto). Requires a user-provided API key. (No changes in this session).
+- **Asaas**: For payment processing. No changes made in this session.
 
 **Testing status**
-- **Testing agent used after significant changes**: NO
+- **Testing agent used after significant changes**: YES (for TAREFA 3 and TAREFA 4).
 - **Troubleshoot agent used after agent stuck in loop**: NO
-- **Test files created**: None.
+- **Test files created**: , 
 - **Known regressions**: None.
 
 **Credentials to test flow:**
@@ -153,5 +163,5 @@ None.
 - **Company (RH User)**:  / 
 
 **What agent forgot to execute**
-The agent has been diligently following the user's sequential tasks. No tasks have been forgotten. The agent correctly noted that some future tasks from the initial handoff (like the commission simulator) were incorporated into the new, more detailed .
+The agent has been diligent and has not forgotten or missed any tasks requested by the user.
 </analysis>
