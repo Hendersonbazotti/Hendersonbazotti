@@ -2010,14 +2010,16 @@ async def get_crm_tasks(
     
     # Enriquecer com dados do lead
     for task in tasks:
-        collection_map = {
-            "empresa": db.leads_empresa,
-            "contabilidade": db.leads_contabilidade,
-            "representante": db.leads_representante
-        }
-        collection = collection_map.get(task.get("lead_type"))
-        if collection:
-            lead = await collection.find_one({"id": task["lead_id"]}, {"_id": 0, "responsavel": 1, "nome": 1, "empresa": 1, "email": 1})
+        lead_type = task.get("lead_type")
+        if lead_type and task.get("lead_id"):
+            if lead_type == "empresa":
+                lead = await db.leads_empresa.find_one({"id": task["lead_id"]}, {"_id": 0, "responsavel": 1, "nome": 1, "empresa": 1, "email": 1})
+            elif lead_type == "contabilidade":
+                lead = await db.leads_contabilidade.find_one({"id": task["lead_id"]}, {"_id": 0, "responsavel": 1, "nome": 1, "empresa": 1, "email": 1})
+            elif lead_type == "representante":
+                lead = await db.leads_representante.find_one({"id": task["lead_id"]}, {"_id": 0, "responsavel": 1, "nome": 1, "empresa": 1, "email": 1})
+            else:
+                lead = None
             task["lead_info"] = lead
     
     return tasks
