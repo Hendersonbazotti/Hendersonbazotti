@@ -496,6 +496,15 @@ async def check_treinamento_access(empresa_id: str, current_user: dict = Depends
             "message": "Assinatura em atraso - regularize para não perder acesso"
         }
     
+    # pending ou active = tem acesso
+    return {
+        "has_access": True,
+        "reason": "active",
+        "message": "Assinatura ativa"
+    }
+            "message": "Assinatura em atraso - regularize para não perder acesso"
+        }
+    
     return {
         "has_access": True,
         "reason": "active",
