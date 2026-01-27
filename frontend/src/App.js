@@ -7,6 +7,7 @@ import Parceiros from './pages/Parceiros';
 import Contato from './pages/Contato';
 import Login from './pages/Login';
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
+import CadastroEmpresa from './pages/CadastroEmpresa';
 import DashboardAdmin from './pages/DashboardAdmin';
 import DashboardRepresentante from './pages/DashboardRepresentante';
 import DashboardContabilidade from './pages/DashboardContabilidade';
