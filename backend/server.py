@@ -2832,7 +2832,7 @@ async def get_rep_commission_panel(current_user: dict = Depends(get_current_user
         })
     
     return {
-        "representante": {"id": rep_id, "name": rep["name"], "email": rep["email"]},
+        "representante": {"id": rep_id, "name": rep["name"], "email": rep["email"], "ref_code": rep.get("ref_code") or rep_id[:8]},
         "empresas": empresas,
         "status_counts": status_counts,
         "payments": {
@@ -2848,6 +2848,7 @@ async def get_rep_commission_panel(current_user: dict = Depends(get_current_user
             "telemedicina_bonus": telemedicina_commission
         },
         "monthly_history": monthly_history,
+        "indicator_link": f"/r/{rep.get('ref_code') or rep_id[:8]}",
         "bank_data": rep.get("bank_data")
     }
 
