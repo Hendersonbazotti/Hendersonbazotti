@@ -1542,16 +1542,47 @@ class CadastroEmpresaPublico(BaseModel):
     cont_id: Optional[str] = None
 
 @api_router.get("/origem-info")
-async def get_origem_info(rep_id: Optional[str] = None, cont_id: Optional[str] = None):
-    """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro"""
+async def get_origem_info(
+    rep_id: Optional[str] = None, 
+    cont_id: Optional[str] = None,
+    rep_ref: Optional[str] = None,
+    cont_ref: Optional[str] = None
+):
+    """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro.
+    Suporta tanto IDs diretos quanto ref_codes curtos."""
     result = {"rep": None, "cont": None}
     
-    if rep_id:
+    # Resolver ref_code para contabilidade
+    if cont_ref and not cont_id:
+        cont = await db.contabilidades.find_one({"ref_code": cont_ref}, {"_id": 0, "name": 1, "id": 1})
+        if not cont:
+            # Tentar buscar pelo início do ID (fallback)
+            cont = await db.contabilidades.find_one(
+                {"id": {"$regex": f"^{cont_ref}"}}, 
+                {"_id": 0, "name": 1, "id": 1}
+            )
+        if cont:
+            result["cont"] = {"id": cont["id"], "name": cont["name"]}
+    
+    # Resolver ref_code para representante
+    if rep_ref and not rep_id:
+        rep = await db.representantes.find_one({"ref_code": rep_ref}, {"_id": 0, "name": 1, "id": 1})
+        if not rep:
+            # Tentar buscar pelo início do ID (fallback)
+            rep = await db.representantes.find_one(
+                {"id": {"$regex": f"^{rep_ref}"}}, 
+                {"_id": 0, "name": 1, "id": 1}
+            )
+        if rep:
+            result["rep"] = {"id": rep["id"], "name": rep["name"]}
+    
+    # Buscar por IDs diretos (se não já resolvidos pelos ref_codes)
+    if rep_id and not result["rep"]:
         rep = await db.users.find_one({"id": rep_id, "role": "representante"}, {"_id": 0, "name": 1, "id": 1})
         if rep:
             result["rep"] = {"id": rep["id"], "name": rep["name"]}
     
-    if cont_id:
+    if cont_id and not result["cont"]:
         # Buscar na collection de contabilidades
         cont = await db.contabilidades.find_one({"id": cont_id}, {"_id": 0, "name": 1, "id": 1})
         if cont:
