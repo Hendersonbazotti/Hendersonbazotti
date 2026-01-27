@@ -584,7 +584,7 @@ async def send_email(
         logger.warning(f"Email nao enviado (SMTP nao configurado): {to_email} - {subject}")
         
         # Salvar log mesmo se falhou
-        if db:
+        if db is not None:
             log_dict = email_log.model_dump()
             log_dict["created_at"] = log_dict["created_at"].isoformat()
             await db.email_logs.insert_one(log_dict)
@@ -625,7 +625,7 @@ async def send_email(
         logger.error(f"Erro ao enviar email para {to_email}: {str(e)}")
     
     # Salvar log
-    if db:
+    if db is not None:
         log_dict = email_log.model_dump()
         log_dict["created_at"] = log_dict["created_at"].isoformat()
         if log_dict.get("sent_at"):
