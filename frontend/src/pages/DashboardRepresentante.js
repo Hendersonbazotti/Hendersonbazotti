@@ -148,7 +148,10 @@ function DashboardRepresentante() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">CONTABILIDADE NR-1</h1>
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-xl font-bold">CONTABILIDADE NR-1</h1>
+            <NotificationBell />
+          </div>
           <nav className="space-y-2">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded">Dashboard</a>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded">Home Pública</Link>
