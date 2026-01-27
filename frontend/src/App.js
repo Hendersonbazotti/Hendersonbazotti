@@ -88,6 +88,10 @@ function App() {
             <Route path="/empresa/cadastro" element={<CadastroEmpresa />} />
             <Route path="/avaliacao/:empresaId" element={<AvaliacaoPublica />} />
             <Route path="/kiosk/:token" element={<KioskAvaliacao />} />
+            {/* Acceptance Pages (Tokens) */}
+            <Route path="/aceite/:type/:token" element={<AceitePage />} />
+            <Route path="/aceite/lgpd/:token" element={<AceitePage />} />
+            <Route path="/aceite/contrato/:type/:token" element={<AceitePage />} />
             {/* NR-1 Module Routes */}
             <Route path="/nr1/kiosk/:companyId/:campaignId" element={<NR1Kiosk />} />
             <Route path="/nr1/survey/:companyId/:campaignId" element={<NR1Kiosk />} />
