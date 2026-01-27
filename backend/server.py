@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -26,12 +26,23 @@ from nr1_module import (
     calculate_score, calculate_group_aggregate
 )
 
+# Import Email Module
+from email_module import (
+    EmailLog, AcceptanceToken, InviteToken,
+    get_email_config, is_email_configured, send_email,
+    create_acceptance_token, generate_temp_password,
+    template_lead_empresa_confirmacao, template_lgpd_consent,
+    template_contrato_contabilidade, template_contrato_representante,
+    template_convite_empresa_rh, template_followup
+)
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
+
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
