@@ -260,6 +260,351 @@ async def create_empresa_lead(lead: EmpresaLead):
     
     return {"message": "Lead cadastrado com sucesso", "id": lead_dict["id"]}
 
+# ============ NR-1 MODULE ENDPOINTS ============
+
+# --- Company Structure Management ---
+
+@api_router.get("/nr1/questions")
+async def get_nr1_questions():
+    """Retorna as 15 perguntas do questionário NR-1"""
+    return {"questions": NR1_QUESTIONS, "options": ANSWER_OPTIONS}
+
+@api_router.get("/nr1/company/{company_id}/structure")
+async def get_company_structure(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
+    # Verify access
+    if current_user["role"] == "empresa":
+        user_empresa = await db.users.find_one({"id": current_user["id"]}, {"_id": 0})
+        if user_empresa.get("empresa_id") != company_id:
+            raise HTTPException(status_code=403, detail="Access denied")
+    elif current_user["role"] not in ["admin"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    roles = await db.nr1_roles.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    units = await db.nr1_units.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    
+    return {
+        "departments": departments,
+        "shifts": shifts,
+        "roles": roles,
+        "units": units
+    }
+
+@api_router.post("/nr1/company/{company_id}/departments")
+async def create_department(company_id: str, data: DepartmentCreate, current_user: dict = Depends(get_current_user)):
+    """Criar setor/departamento"""
+    dept = Department(company_id=company_id, name=data.name)
+    await db.nr1_departments.insert_one(dept.model_dump())
+    return {"message": "Setor criado", "department": dept.model_dump()}
+
+@api_router.delete("/nr1/company/{company_id}/departments/{dept_id}")
+async def delete_department(company_id: str, dept_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar setor (não apaga para manter histórico)"""
+    await db.nr1_departments.update_one(
+        {"id": dept_id, "company_id": company_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Setor desativado"}
+
+@api_router.post("/nr1/company/{company_id}/shifts")
+async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = Depends(get_current_user)):
+    """Criar turno"""
+    shift = Shift(company_id=company_id, name=data.name)
+    await db.nr1_shifts.insert_one(shift.model_dump())
+    return {"message": "Turno criado", "shift": shift.model_dump()}
+
+@api_router.delete("/nr1/company/{company_id}/shifts/{shift_id}")
+async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar turno"""
+    await db.nr1_shifts.update_one(
+        {"id": shift_id, "company_id": company_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Turno desativado"}
+
+@api_router.post("/nr1/company/{company_id}/roles")
+async def create_role(company_id: str, data: RoleCreate, current_user: dict = Depends(get_current_user)):
+    """Criar cargo macro"""
+    role = Role(company_id=company_id, name=data.name)
+    await db.nr1_roles.insert_one(role.model_dump())
+    return {"message": "Cargo criado", "role": role.model_dump()}
+
+@api_router.delete("/nr1/company/{company_id}/roles/{role_id}")
+async def delete_role(company_id: str, role_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar cargo"""
+    await db.nr1_roles.update_one(
+        {"id": role_id, "company_id": company_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Cargo desativado"}
+
+@api_router.post("/nr1/company/{company_id}/units")
+async def create_unit(company_id: str, data: UnitCreate, current_user: dict = Depends(get_current_user)):
+    """Criar unidade"""
+    unit = Unit(company_id=company_id, name=data.name)
+    await db.nr1_units.insert_one(unit.model_dump())
+    return {"message": "Unidade criada", "unit": unit.model_dump()}
+
+@api_router.delete("/nr1/company/{company_id}/units/{unit_id}")
+async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar unidade"""
+    await db.nr1_units.update_one(
+        {"id": unit_id, "company_id": company_id},
+        {"$set": {"is_active": False}}
+    )
+    return {"message": "Unidade desativada"}
+
+# --- Campaign Management ---
+
+@api_router.get("/nr1/company/{company_id}/campaigns")
+async def get_campaigns(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Listar campanhas/rodadas da empresa"""
+    campaigns = await db.nr1_campaigns.find(
+        {"company_id": company_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Add response count for each campaign
+    for c in campaigns:
+        c["response_count"] = await db.nr1_responses.count_documents({"campaign_id": c["id"]})
+    
+    return campaigns
+
+@api_router.post("/nr1/company/{company_id}/campaigns")
+async def create_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
+    """Criar nova campanha/rodada"""
+    campaign = SurveyCampaign(
+        company_id=company_id,
+        name=data.name,
+        description=data.description,
+        start_date=data.start_date,
+        end_date=data.end_date,
+        created_by_user_id=current_user["id"]
+    )
+    await db.nr1_campaigns.insert_one(campaign.model_dump())
+    return {"message": "Campanha criada", "campaign": campaign.model_dump()}
+
+@api_router.put("/nr1/campaigns/{campaign_id}/status")
+async def update_campaign_status(campaign_id: str, status: str, current_user: dict = Depends(get_current_user)):
+    """Alterar status da campanha (draft, open, closed)"""
+    if status not in ["draft", "open", "closed"]:
+        raise HTTPException(status_code=400, detail="Status inválido")
+    
+    await db.nr1_campaigns.update_one(
+        {"id": campaign_id},
+        {"$set": {"status": status}}
+    )
+    return {"message": f"Campanha atualizada para {status}"}
+
+@api_router.get("/nr1/campaigns/{campaign_id}")
+async def get_campaign(campaign_id: str, current_user: dict = Depends(get_current_user)):
+    """Obter detalhes da campanha"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    campaign["response_count"] = await db.nr1_responses.count_documents({"campaign_id": campaign_id})
+    return campaign
+
+# --- Kiosk/Survey Public Endpoints (No Auth Required) ---
+
+@api_router.get("/nr1/kiosk/{company_id}/{campaign_id}")
+async def get_kiosk_data(company_id: str, campaign_id: str):
+    """Dados para o modo Kiosk (sem autenticação)"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id, "company_id": company_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Campanha não está aberta para respostas")
+    
+    company = await db.empresas.find_one({"id": company_id}, {"_id": 0, "name": 1, "id": 1})
+    departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    roles = await db.nr1_roles.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    units = await db.nr1_units.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    
+    return {
+        "company": company,
+        "campaign": campaign,
+        "departments": departments,
+        "shifts": shifts,
+        "roles": roles,
+        "units": units,
+        "questions": NR1_QUESTIONS,
+        "options": ANSWER_OPTIONS
+    }
+
+@api_router.post("/nr1/kiosk/{company_id}/{campaign_id}/submit")
+async def submit_kiosk_response(company_id: str, campaign_id: str, data: SurveySubmission):
+    """Submeter resposta via Kiosk (sem autenticação, sem dados pessoais)"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id, "company_id": company_id}, {"_id": 0})
+    if not campaign or campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Campanha não está aberta")
+    
+    # Calculate score
+    score_total, score_percentage, risk_level = calculate_score(data.answers)
+    
+    response = SurveyResponse(
+        company_id=company_id,
+        campaign_id=campaign_id,
+        department_id=data.department_id,
+        shift_id=data.shift_id,
+        role_id=data.role_id,
+        unit_id=data.unit_id,
+        answers=data.answers,
+        score_total=score_total,
+        score_percentage=score_percentage,
+        risk_level=risk_level
+    )
+    
+    await db.nr1_responses.insert_one(response.model_dump())
+    
+    return {"message": "Resposta registrada com sucesso", "id": response.id}
+
+# --- Reports & Aggregates ---
+
+@api_router.get("/nr1/campaigns/{campaign_id}/results")
+async def get_campaign_results(campaign_id: str, current_user: dict = Depends(get_current_user)):
+    """Relatório agregado da campanha"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    company_id = campaign["company_id"]
+    
+    # Get all responses
+    responses = await db.nr1_responses.find({"campaign_id": campaign_id}, {"_id": 0}).to_list(10000)
+    
+    # Company-wide aggregate
+    company_aggregate = calculate_group_aggregate(responses)
+    
+    # Get structure for names
+    departments = {d["id"]: d["name"] for d in await db.nr1_departments.find({"company_id": company_id}, {"_id": 0}).to_list(100)}
+    shifts = {s["id"]: s["name"] for s in await db.nr1_shifts.find({"company_id": company_id}, {"_id": 0}).to_list(100)}
+    roles = {r["id"]: r["name"] for r in await db.nr1_roles.find({"company_id": company_id}, {"_id": 0}).to_list(100)}
+    
+    # Aggregate by department
+    dept_aggregates = []
+    dept_groups = {}
+    for r in responses:
+        dept_id = r.get("department_id")
+        if dept_id not in dept_groups:
+            dept_groups[dept_id] = []
+        dept_groups[dept_id].append(r)
+    
+    for dept_id, dept_responses in dept_groups.items():
+        agg = calculate_group_aggregate(dept_responses)
+        agg["department_id"] = dept_id
+        agg["department_name"] = departments.get(dept_id, "Desconhecido")
+        dept_aggregates.append(agg)
+    
+    # Aggregate by shift
+    shift_aggregates = []
+    shift_groups = {}
+    for r in responses:
+        shift_id = r.get("shift_id")
+        if shift_id not in shift_groups:
+            shift_groups[shift_id] = []
+        shift_groups[shift_id].append(r)
+    
+    for shift_id, shift_responses in shift_groups.items():
+        agg = calculate_group_aggregate(shift_responses)
+        agg["shift_id"] = shift_id
+        agg["shift_name"] = shifts.get(shift_id, "Desconhecido")
+        shift_aggregates.append(agg)
+    
+    # Aggregate by department + shift combination
+    combo_aggregates = []
+    combo_groups = {}
+    for r in responses:
+        key = f"{r.get('department_id')}_{r.get('shift_id')}"
+        if key not in combo_groups:
+            combo_groups[key] = {"dept_id": r.get("department_id"), "shift_id": r.get("shift_id"), "responses": []}
+        combo_groups[key]["responses"].append(r)
+    
+    for key, group_data in combo_groups.items():
+        agg = calculate_group_aggregate(group_data["responses"])
+        agg["department_id"] = group_data["dept_id"]
+        agg["department_name"] = departments.get(group_data["dept_id"], "Desconhecido")
+        agg["shift_id"] = group_data["shift_id"]
+        agg["shift_name"] = shifts.get(group_data["shift_id"], "Desconhecido")
+        combo_aggregates.append(agg)
+    
+    # Sort by risk (high first) for ranking
+    def risk_sort_key(x):
+        if not x.get("sufficient"):
+            return 999
+        risk_order = {"high": 0, "medium": 1, "low": 2}
+        return risk_order.get(x.get("risk_level", "low"), 3)
+    
+    dept_aggregates.sort(key=risk_sort_key)
+    shift_aggregates.sort(key=risk_sort_key)
+    combo_aggregates.sort(key=risk_sort_key)
+    
+    # Get action plan based on company risk level
+    action_plan = None
+    if company_aggregate.get("sufficient"):
+        action_plan = ACTION_PLANS.get(company_aggregate["risk_level"])
+    
+    return {
+        "campaign": campaign,
+        "total_responses": len(responses),
+        "company_aggregate": company_aggregate,
+        "by_department": dept_aggregates,
+        "by_shift": shift_aggregates,
+        "by_department_shift": combo_aggregates,
+        "action_plan": action_plan
+    }
+
+@api_router.get("/nr1/campaigns/{campaign_id}/action-plan/{group_type}/{group_id}")
+async def get_group_action_plan(campaign_id: str, group_type: str, group_id: str, current_user: dict = Depends(get_current_user)):
+    """Obter plano de ação para um grupo específico"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Build query based on group type
+    query = {"campaign_id": campaign_id}
+    if group_type == "department":
+        query["department_id"] = group_id
+    elif group_type == "shift":
+        query["shift_id"] = group_id
+    else:
+        raise HTTPException(status_code=400, detail="Tipo de grupo inválido")
+    
+    responses = await db.nr1_responses.find(query, {"_id": 0}).to_list(10000)
+    aggregate = calculate_group_aggregate(responses)
+    
+    if not aggregate.get("sufficient"):
+        return {"aggregate": aggregate, "action_plan": None}
+    
+    action_plan = ACTION_PLANS.get(aggregate["risk_level"])
+    
+    # Get group name
+    group_name = "Grupo"
+    if group_type == "department":
+        dept = await db.nr1_departments.find_one({"id": group_id}, {"_id": 0})
+        group_name = dept["name"] if dept else "Setor"
+    elif group_type == "shift":
+        shift = await db.nr1_shifts.find_one({"id": group_id}, {"_id": 0})
+        group_name = shift["name"] if shift else "Turno"
+    
+    return {
+        "group_type": group_type,
+        "group_id": group_id,
+        "group_name": group_name,
+        "aggregate": aggregate,
+        "action_plan": action_plan
+    }
+
+@api_router.get("/nr1/action-plans")
+async def get_all_action_plans():
+    """Retorna todos os planos de ação disponíveis"""
+    return ACTION_PLANS
+
 # ============ AUTH ENDPOINTS ============
 
 @api_router.post("/auth/register", response_model=TokenResponse)
