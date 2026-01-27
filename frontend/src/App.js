@@ -145,6 +145,14 @@ function App() {
               } 
             />
             <Route 
+              path="/crm" 
+              element={
+                <PrivateRoute role="admin">
+                  <CRMPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/admin/emails" 
               element={
                 <PrivateRoute role="admin">
