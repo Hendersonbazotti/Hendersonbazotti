@@ -89,6 +89,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DashboardEmpresa />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/:empresaId" 
               element={
                 <PrivateRoute>
