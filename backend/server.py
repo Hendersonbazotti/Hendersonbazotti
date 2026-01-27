@@ -2281,13 +2281,20 @@ async def accept_lgpd_consent(
         if lead:
             # Pegar a collection correta
             collection = getattr(db, collection_name)
+            
+            # === TAREFA 5: Calcular ownership_expires_at (30 dias a partir de agora) ===
+            ownership_expires_at = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+            
             await collection.update_one(
                 {"id": entity_id},
                 {"$set": {
                     "lgpd_consent": True,
                     "lgpd_consent_at": datetime.now(timezone.utc).isoformat(),
                     "lgpd_consent_ip": client_ip,
-                    "stage": "qualificado"  # Avançar para qualificado após aceite
+                    "stage": "qualificado",  # Avançar para qualificado após aceite
+                    # === OWNERSHIP FIELDS ===
+                    "ownership_status": "active",
+                    "ownership_expires_at": ownership_expires_at
                 }}
             )
             
@@ -2300,7 +2307,7 @@ async def accept_lgpd_consent(
                     "lead_id": entity_id,
                     "lead_type": lead_type_name,
                     "title": f"Primeiro contato: {lead.get('responsavel') or lead.get('nome')}",
-                    "description": f"Lead aceitou LGPD em {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')}. Fazer primeiro contato.",
+                    "description": f"Lead aceitou LGPD em {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')}. Ownership ativo até {(datetime.now(timezone.utc) + timedelta(days=30)).strftime('%d/%m/%Y')}. Fazer primeiro contato.",
                     "due_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                     "due_time": "09:00",
                     "priority": "alta",
@@ -2316,7 +2323,7 @@ async def accept_lgpd_consent(
                 await create_notification(
                     recipient_id=admin_user["id"],
                     title="✅ Lead aceitou LGPD",
-                    message=f"{lead.get('responsavel') or lead.get('nome')} ({lead.get('empresa', 'N/A')}) aceitou o consentimento LGPD. Task de primeiro contato criada.",
+                    message=f"{lead.get('responsavel') or lead.get('nome')} ({lead.get('empresa', 'N/A')}) aceitou o consentimento LGPD. Ownership de 30 dias iniciado. Task de primeiro contato criada.",
                     notification_type="lgpd_aceito",
                     related_entity_id=entity_id,
                     related_entity_type="lead"
