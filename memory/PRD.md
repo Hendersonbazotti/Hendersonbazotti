@@ -116,6 +116,20 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - Modal de pagamento com PIX (QR Code) e Boleto
 - Integração preparada para Asaas (estrutura pronta)
 
+### ✅ ETAPA 10: Painéis de Comissões para Parceiros (CONCLUÍDA em 27/01/2026)
+- **Dashboard Representante** (`/dashboard/representante`)
+  - Cards: Saldo disponível, Comissão do mês, Empresas ativas, Total recebido
+  - Tabela de empresas vinculadas com status (Ativa/Inadimplente/Bloqueada)
+  - Histórico de comissões por competência (6 meses)
+  - Lista de solicitações de resgate
+  - Modal para cadastro de dados bancários
+  - Modal para solicitar resgate com validação de saldo e termos
+- **Dashboard Contabilidade** (`/dashboard/contabilidade`)
+  - Todos os recursos do Dashboard Representante
+  - Link de indicação único com botão "Copiar Link"
+  - Funcionalidade para cadastrar empresas manualmente
+  - Informação sobre comissões: NR-1 (30%) e Telemedicina (10%/vida)
+
 ## Arquitetura Técnica
 
 ### Backend
