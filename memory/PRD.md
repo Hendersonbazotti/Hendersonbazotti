@@ -1,12 +1,31 @@
 # PRD - CONTABILIDADE OFICIAL NR-1
 
 ## Visão Geral
-Plataforma SaaS para escritórios de contabilidade registrarem empresas clientes, gerarem evidências para a norma NR-1 psicossocial, treinarem gestores/colaboradores e manterem histórico de avaliações em PDF.
+Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são os clientes pagantes**. Contabilidades são parceiras que indicam clientes e recebem comissão.
+
+## Modelo de Negócio
+- **EMPRESAS PAGAM**: Planos por faixa de colaboradores
+- **CONTABILIDADES SÃO PARCEIRAS**: Sem mensalidade, 30% de comissão recorrente por empresa indicada
+
+## Planos para Empresas (por número de colaboradores)
+| Plano | Colaboradores | Preço |
+|-------|---------------|-------|
+| Start | Até 30 | R$ 199/mês |
+| Pro | 31 a 150 | R$ 399/mês |
+| Premium | 151 a 500 | R$ 799/mês |
+| Enterprise | 500+ | Sob consulta |
+
+## Programa de Parceiros (Contabilidades)
+- Sem mensalidade
+- 30% de comissão recorrente por empresa ativa indicada
+- Dashboard para acompanhar carteira e comissões
+- Saque mensal das comissões
 
 ## Usuários
 - **Admin Master**: Gerencia toda a plataforma, relatórios agregados, configurações do sistema
-- **Representante**: Prospecta e gerencia contabilidades parceiras
-- **Contabilidade**: Cadastra e gerencia empresas clientes, aplica avaliações NR-1
+- **Representante**: Prospecta e gerencia contabilidades parceiras (10% comissão)
+- **Contabilidade**: Indica empresas clientes e acompanha carteira (30% comissão)
+- **Empresa**: Cliente final que paga e usa a plataforma
 
 ## ETAPAS Implementadas
 
