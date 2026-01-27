@@ -3,72 +3,67 @@
 The user wants to build a multi-tenant SaaS platform, CONTABILIDADE OFICIAL NR-1, for accounting firms and their client companies. The platform's primary goal is to manage and provide evidence for the NR-1 psychosocial standard.
 
 **PRODUCT REQUIREMENTS:**
-The project evolved through several stages (ETAPAS):
-- **Public Site & User System:** A professional, marketable public website with distinct sections for different audiences (Companies, Accountants). A multi-role user system (Admin, Representative, Accountant, Company) with corresponding dashboards. Referral tracking via URL parameters (, ).
-- **NR-1 Psychosocial Module (Advanced):**
-    - **Anonymity & Segmentation:** Anonymous questionnaire application, with results segmented by company-defined structures (departments, shifts, roles, units).
-    - **Privacy:** Results for groups with fewer than 5 responses are hidden to ensure privacy.
-    - **RH-Centric Reporting:** Aggregated dashboards for HR, showing risk levels (Low, Medium, High) for the whole company and for each segment, with rankings of the most critical groups.
-    - **Automated Action Plans:** Contextual action plans generated automatically based on the risk level of each group.
-    - **Campaign Management:** HR can create campaigns or rounds of evaluations (e.g., Jan/2026).
-    - **Application Methods:** A Kiosk Mode for on-site application and shareable, pre-segmented links.
-    - **PDF Evidence:** Generation of aggregated PDF reports for evidence.
-- **Financial & Commission Modules:**
-    - **Financial Management:** Control of company subscription status (Active, Overdue, Blocked), with feature access tied to status. Manual payment recording and integration with Asaas for automated PIX/boleto payments.
-    - **Commissions:** Dashboards for partners (Representatives, Accountants) to view their referred companies, track commission earnings (e.g., 30% on NR-1), and request payouts. An admin panel to manage payout requests.
-- **Training Module:** A dedicated module for training videos, with access restricted to companies with an active subscription. Admin can manage video links.
-- **Interactive Demo:** A frontend-only, interactive demo of the NR-1 questionnaire and results to act as a sales tool on the public site, without requiring database interaction.
+The user has been providing feature requests in numbered TAREFAS (TASKS).
+
+- **TAREFA 0 (Completed):** Overhaul the public  page into a complete, multi-step guided tour with fictitious data, clear navigation, and a downloadable example PDF report. Implement a 404 page.
+- **TAREFA 1 (Completed):** Implement a system for sending transactional emails and support for custom domains. This includes creating backend modules for email handling, token-based acceptance flows (LGPD, contracts), and an admin panel to monitor configurations and logs. The system is ready but requires SMTP credentials to be configured in the  file.
+- **TAREFA 2 (Completed):** Build a complete public-facing website with distinct pages for Home, Telemedicine, NR-1 Psychosocial, Plans, Contact, and partnership programs (Representatives, Accountants). All lead-generation forms on these pages are functional.
+- **TAREFA 3 (In Progress):** A complete overhaul of the authenticated user experience, including a single login page that redirects users based on their role (ADMIN, REPRESENTANTE, CONTABILIDADE, EMPRESA_RH) and fully-featured, role-specific dashboards with functionalities like referral link management, client/lead tracking, commission simulators, and campaign management for HR.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-A feature-complete full-stack application. It has a FastAPI backend, a React frontend, and a MongoDB database. All major user requirements have been implemented, including the advanced, segmented NR-1 evaluation module, the financial/subscription system, and the partner commission dashboards. The public-facing website has been professionally redesigned with dedicated pages for different user personas (Home, Companies, Strategic Accounting) and includes a fully functional interactive demo. The agent has also successfully implemented and tested the backend/frontend for all core features. The application is ready for deployment.
+The application is a full-stack platform with a FastAPI backend and React frontend. The agent has successfully completed three major user requests:
+1.  A new comprehensive, multi-step public demo ().
+2.  A complete backend system for transactional emails and custom domain support, including acceptance token logic and an admin monitoring UI.
+3.  A full public-facing website with multiple pages and functional lead-capture forms.
+
+The agent has started work on the fourth major request: overhauling all role-based user dashboards.
 
 **Last working item**:
-- **Last item agent was working**: Guiding the user through the process of deploying the application to a production environment. The agent performed a final health check, applied a necessary fix to the  file (), and then provided step-by-step instructions on how to use the Deploy feature within the Emergent platform. The agent clarified that a paid subscription is required to unlock this feature.
-- **Status**: BLOCKED (The user needs to subscribe to a paid plan on the Emergent platform to enable the Deploy button and proceed with publishing the application.)
-- **Agent Testing Done**: Y (A full health check was performed before providing deployment instructions.)
-- **Which testing method agent to use?**: NA (The next step is a user action outside the development environment.)
+- **Last item agent was working**: Implementing **TAREFA 3 — LOGIN + ROLES + PAINÉIS COMPLETOS**. The agent began by addressing a requirement to have clean, unique referral links for partners. It updated the backend logic in  to change the partner referral links from query-parameter-based () to path-based ( and ). This was the first step before overhauling the partner dashboards.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: N
+- **Which testing method agent to use?**: both. After completing the full dashboard overhaul, the  should be used to verify all private routes, role-based access, and dashboard functionalities for all four user roles.
 - **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-- **Issue 1**: Application Deployment (Priority: P0)
-    - **Issues Detail**:
-      - **Issue 1**:
-         - **Attempted fixes**: The agent guided the user on how to deploy, but the user is on a free plan which does not include the native Deploy feature.
-         - **Next debug checklist**:
-           1. User needs to upgrade their Emergent subscription to a paid plan.
-           2. Once subscribed, the user needs to click the Deploy button in the Emergent UI.
-           3. The agent should be ready to assist if any post-deployment issues arise.
-         - **Why fix this issue and what will be achieved with the fix?**: This will publish the application to a permanent, publicly accessible URL, making it live for end-users.
-         - **Status**: BLOCKED
-         - **Is recurring issue?**: N
-         - **Should Test frontend/backend/both after fix?**: both (A smoke test on the production URL will be required).
-         - **Blocked on other issue**: User subscription upgrade.
+- **Issue 1**: Complete TAREFA 3 - Overhaul Role-Based Dashboards (Priority: P0)
+  - **Issues Detail**:
+    - **Issue 1**:
+      - **Attempted fixes**: The agent started by fixing the referral link generation on the backend. No other fixes have been attempted yet.
+      - **Next debug checklist**:
+        1.  Update  to meet all new requirements from TAREFA 3 (corrected referral link, client list with status, commission dashboard, earnings simulator, etc.).
+        2.  Update  with its new requirements.
+        3.  Update or create a new  for the RH role.
+        4.  Update  with its new management features.
+        5.  Ensure the  page correctly redirects users to their respective dashboards based on their role.
+      - **Why fix this issue and what will be achieved with the fix?**: This will complete the core authenticated user experience of the application, providing functional and valuable dashboards for all user types.
+      - **Status**: IN PROGRESS
+      - **Is recurring issue?**: N
+      - **Should Test frontend/backend/both after fix?**: both
+      - **Blocked on other issue**: None
 
 **In progress Task List**:
-None. All development tasks are finished.
+- **Task 1**: TAREFA 3 — LOGIN + ROLES + PAINÉIS COMPLETOS (Priority: P0)
+  - **Where to resume**: The backend referral link format has been corrected in . The next step is to begin the frontend implementation, starting with updating the  page to incorporate the new features requested by the user.
+  - **What will be achieved with this?**: Fully functional, role-specific user dashboards that match the detailed specifications provided by the user in the TAREFA 3 prompt.
+  - **Status**: IN PROGRESS
+  - **Should Test frontend/backend/both after fix?**: both
+  - **Blocked on something**: No
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks**:
-    - **P1**: Implement real PDF generation for aggregated reports using a library like  (currently simulated).
-    - **P1**: Integrate a real email service (e.g., SendGrid, Resend) to automatically send the Kit do Parceiro when an accounting firm signs up via the public form.
-    - **P1**: Add a Copy my referral link button to the partner dashboards to make sharing easier.
+  - **P1**: Implement real PDF generation for aggregated reports using a library like  (currently the demo downloads a static file).
+  - **P1**: Integrate a real email service (e.g., SendGrid, Resend) by configuring the SMTP variables in . The backend  is ready to use them.
 - **Future Tasks**:
-    - **P2**: Implement an automatic certificate of completion (PDF) when a user finishes a training track.
-    - **P2**: Add a commission projection calculator to the partner dashboards.
-    - **P2**: Create a dedicated  page.
+  - **P2**: Implement an automatic certificate of completion (PDF) when a user finishes a training track.
+  - **P2**: Create a dedicated  page (The agent created , this might be a request for a different, simpler contact page).
 
 **Completed work in this session**
-- **Commission Dashboards**: Implemented and tested dashboards for Representatives and Accountants to view earnings and request payouts.
-- **Public Website Refactor**: Created a new professional public site with a , , , and an updated  page, all linked via a new header menu. All mentions of commission were removed from public pages.
-- **Interactive Demo**: Built a fully client-side interactive demo of the NR-1 questionnaire, including results, risk classification, and action plans.
-- **Advanced NR-1 Module (ETAPA 9)**:
-    - **Backend**: Created new data models and a dedicated  for all business logic related to company structure (departments, shifts), survey campaigns, anonymous responses, and aggregated results.
-    - **Frontend**: Built pages for HR to configure company structure (), manage campaigns (), view aggregated results (), and a Kiosk page for anonymous employee input ().
-    - **Logic**: Implemented privacy rules (min. 5 responses), risk ranking, and automatic action plans based on group results.
-- **Error Handling**: Investigated and implemented a workaround for an external PostHog script error that was causing a disruptive error overlay in the React app.
-- **Deployment Preparation**: Performed a full health check, identified and fixed a missing  environment variable, and confirmed the application is ready for deployment.
+- **TAREFA 0 - Demo Completa**: Implemented a new multi-step, interactive public demo at  with mock data and a downloadable sample PDF.
+- **TAREFA 1 - Domínio + Emails**: Built a backend module () for transactional emails with token-based acceptance flows and logging. Created an admin UI () to monitor domain/email configuration.
+- **TAREFA 2 - Site Público Completo**: Created a full public website with new pages: , , , , , , and . All forms are connected to backend lead capture endpoints.
 
 **Earlier issues found/mentioned but not fixed**
 None.
@@ -83,75 +78,72 @@ None.
 - **Backend**: FastAPI, Pydantic, MongoDB (), JWT for authentication.
 - **Frontend**: React, React Router, , TailwindCSS.
 - **Database**: MongoDB.
-- **Architecture**: Monolithic backend (with some recent modularization) and a React SPA frontend.
+- **Architecture**: Monolithic backend with some modularization (, ) and a React SPA frontend.
 
 **key DB schema**
-- **users**: {..., role, empresa_id, ...}
-- **companies**: {..., representante_origem_id, contabilidade_origem_id, asaas_customer_id}
-- **subscriptions**: {..., status ('active', 'pending', 'overdue', 'blocked')}
-- **leads_contabilidade**: {name, cnpj, email, ...} (New)
-- **leads_empresa**: {name, email, ...} (New)
-- **departments**, **shifts**, **roles**, **units**: {company_id, name} (New)
-- **survey_campaigns**: {company_id, name, status, start_date, end_date} (New)
-- **survey_responses**: {campaign_id, department_id, shift_id, answers, score_total, risk_level} (New, anonymous)
+- **users**: {..., role, ref_code, ...}
+- **leads_contabilidade**, **leads_empresa**, **leads_representante**: Collections for capturing leads from public forms.
+- **email_tokens**: {token, type, email, entity_id, expires_at, used_at, user_ip, user_agent} (New)
+- **acceptance_logs**: {token_id, ip_address, user_agent, accepted_at} (New)
+- **email_logs**: {log_id, success, error, recipient, subject, sent_at} (New)
 
 **changes in tech stack**
 - None.
 
 **All files of reference**
--  (New): Contains all backend logic for the segmented NR-1 module.
-- : Modified to import and include the router from .
-- , , , : New public pages.
-- , , , : New pages for the NR-1 module.
-- : Overwritten with new copy and structure.
-- , : Completed and tested.
-- : Heavily modified to include all new public and private routes.
-- : Modified to add an error boundary for the external PostHog script issue.
-- : Updated with  for production.
+- : Modified to include email/acceptance endpoints and corrected partner referral link logic.
+- : New file containing all logic for sending emails and managing acceptance tokens.
+- : Modified to add placeholders for SMTP configuration and .
+- : Heavily modified to include all new public routes, the 404 route, and the new private admin/acceptance routes.
+- : Many new pages created and existing ones overwritten for TASKS 0, 1, and 2. See architecture tree.
 
 **Areas that need refactoring**:
--  remains a very large monolithic file. Although the NR-1 module was separated, other modules (auth, finance, commissions, users) could also be broken out into their own route files to improve maintainability.
+-  is still a large file. The pattern of creating separate modules (like ) should be continued for other functionalities like , , and  to improve maintainability.
 
 **key api endpoints**
-- : A new set of endpoints for managing company structure, campaigns, anonymous responses, and fetching aggregated results.
-- : POST for capturing leads from the public Contabilidade Estratégica page.
-- : POST for capturing leads from the public Empresas page.
-- : GET commission data for partner dashboards.
-- : Endpoints for managing commission payout requests.
+- : (GET) Downloads a sample PDF for the public demo.
+- : (GET) Checks if SMTP variables are configured in .
+- : (GET) Returns the application's base URL.
+- : (GET) Checks if an acceptance token is valid.
+- : (POST) Marks a token as used and logs the acceptance.
+- : (POST) Captures leads from the main contact form.
+- : (POST) Captures leads from the representative sign-up form.
+- : (POST) Captures leads from the accounting partner sign-up form.
+- : Modified to return path-based referral links ().
 
 **Critical Info for New Agent**
-- The application is feature-complete as per all recent user requests. All major modules (NR-1, Finance, Commissions, Public Site, Demo) are implemented and have been tested by the previous agent.
-- The user's immediate goal is to **deploy the application**. The next agent's primary task is to support this.
-- Deployment is currently **blocked** because the user is on a free plan. The user must upgrade to a paid subscription on the Emergent platform to unlock the Deploy functionality.
-- Once deployed, the application will be live, and the user may have follow-up questions or report issues found in the production environment.
+- The user is providing work in a sequence of numbered tasks (, , etc.). You must continue this sequence. The current task is **TAREFA 3**.
+- **TAREFA 3** is a large-scale overhaul of all authenticated dashboards. Refer to the user's prompt for the detailed requirements for each of the four roles.
+- The email system is functionally complete on the backend but will not send actual emails until the user provides SMTP credentials and they are added to the  file. You should not ask for these until the user is ready to test email functionality.
 
 **documents and test reports created in this job**
-- 
-- 
+- : Updated with details for completed TAREFA 0, 1, and 2.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Confirmed understanding of how to save and resume work.
-2.  **User**: Requested step-by-step guidance to publish the app.
-3.  **Agent**: Initiated deployment readiness check.
-4.  **User**: Asked agent to proceed with deployment.
-5.  **Agent**: Identified a missing  in  and fixed it.
-6.  **Agent**: Confirmed the app is ready and instructed the user to click the Deploy button.
-7.  **User**: Stated they only see the App Preview button, not Deploy.
-8.  **Agent**: Explained that the Deploy button requires a paid subscription.
-9.  **User**: Expressed confusion, thinking they had to host elsewhere despite having credits.
-10. **Agent**: Clarified that hosting is on Emergent, and provided clear steps on how to subscribe to a plan to enable deployment.
+10. **User**: Asks for  - Login, roles, and complete user panels. (Completed)
+9. **Agent**: Starts , inspects existing dashboard code. (Completed)
+8. **Agent**: Identifies that partner referral links need to be corrected on the backend. (Completed)
+7. **Agent**: Updates  to use  for referral links. (Completed)
+6. **Agent**: Inspects the  endpoint to apply the same fix. (Completed)
+5. **User**: Asks for  - build a complete public site. (Completed)
+4. **Agent**: Finishes  (Emails/Domain) and asks for the next task. (Completed)
+3. **User**: Asks for  - Domain, Transactional Email, Templates. (Completed)
+2. **Agent**: Finishes  (Demo) and asks for the next task. (Completed)
+1. **User**: Asks for  - A complete, new public demo experience. (Completed)
 
 **Project Health Check:**
-- **Broken**: Nothing is broken in the core application code.
-- **Mocked**: PDF generation and partner kit email dispatch are currently placeholders and need to be implemented with real services.
+- **Broken**: Nothing is broken.
+- **Mocked**:
+  - **Email Sending**: The email module is implemented but lacks real SMTP credentials in the  file, so it cannot dispatch emails. It correctly returns an error indicating it's not configured.
+  - **PDF Generation**: The system currently serves a static, pre-made PDF file. Real-time PDF generation based on dynamic data is a future task.
 
 **3rd Party Integrations**
-- **Asaas**: For payment processing (PIX/Boleto). Requires a user-provided API key.
+- **Asaas**: For payment processing (PIX/Boleto). Requires a user-provided API key. (No changes in this session).
 
 **Testing status**
-- **Testing agent used after significant changes**: YES
+- **Testing agent used after significant changes**: NO
 - **Troubleshoot agent used after agent stuck in loop**: NO
-- **Test files created**: None. Testing was performed via , , and ad-hoc scripts.
+- **Test files created**: None.
 - **Known regressions**: None.
 
 **Credentials to test flow:**
@@ -161,7 +153,5 @@ None.
 - **Company (RH User)**:  / 
 
 **What agent forgot to execute**
-The agent correctly identified but postponed the implementation of two features mentioned in the ETAPA 9 prompt, marking them as future tasks:
-1.  **Real PDF Generation**: The request asked for PDF generation. The agent noted this requires a library like  and added it to the future task list.
-2.  **Automated Email for Kit do Parceiro**: The request implied the lead capture form should trigger an email. The agent noted this needs an email service integration and added it to the future task list.
+The agent has been diligently following the user's sequential tasks. No tasks have been forgotten. The agent correctly noted that some future tasks from the initial handoff (like the commission simulator) were incorporated into the new, more detailed .
 </analysis>
