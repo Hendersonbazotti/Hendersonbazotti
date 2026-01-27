@@ -2203,6 +2203,24 @@ async def get_lead_email_history(
 
 # ===== ACEITE LGPD VIA TOKEN =====
 
+@api_router.get("/acceptance/validate/{token_type}/{token}")
+async def validate_acceptance_token(token_type: str, token: str):
+    """Valida se um token de aceite é válido"""
+    
+    token_doc = await db.acceptance_tokens.find_one({"token": token, "token_type": token_type})
+    if not token_doc:
+        return {"valid": False, "reason": "Token não encontrado"}
+    
+    if token_doc.get("used"):
+        raise HTTPException(status_code=400, detail="Token já utilizado")
+    
+    # Verificar expiração
+    expires_at = datetime.fromisoformat(token_doc["expires_at"].replace("Z", "+00:00"))
+    if datetime.now(timezone.utc) > expires_at:
+        return {"valid": False, "reason": "Token expirado"}
+    
+    return {"valid": True, "entity_type": token_doc.get("entity_type"), "entity_id": token_doc["entity_id"]}
+
 @api_router.post("/crm/accept-lgpd/{token}")
 async def accept_lgpd_consent(
     token: str,
