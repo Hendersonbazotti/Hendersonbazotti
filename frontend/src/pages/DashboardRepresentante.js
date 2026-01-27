@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { 
   Building2, TrendingUp, DollarSign, LogOut, Users, Wallet, 
   CheckCircle2, AlertTriangle, XCircle, Clock, Copy, CreditCard,
-  Banknote, PiggyBank, ArrowUpRight, FileText, ChevronRight
+  Banknote, PiggyBank, ArrowUpRight, FileText, ChevronRight, 
+  Share2, Calculator, Target, Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ function DashboardRepresentante() {
   const [loading, setLoading] = useState(true);
   const [showBankModal, setShowBankModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [showSimulatorModal, setShowSimulatorModal] = useState(false);
   const [bankData, setBankData] = useState({
     bank_name: '',
     agency: '',
@@ -34,6 +36,11 @@ function DashboardRepresentante() {
   });
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawTerms, setWithdrawTerms] = useState(false);
+  
+  // Simulator state
+  const [simContabilidades, setSimContabilidades] = useState(5);
+  const [simEmpresasPorCont, setSimEmpresasPorCont] = useState(10);
+  const [simTicketMedio, setSimTicketMedio] = useState(299);
 
   useEffect(() => {
     fetchData();
@@ -103,6 +110,12 @@ function DashboardRepresentante() {
     }
   };
 
+  const copyIndicatorLink = () => {
+    const link = `${window.location.origin}${panelData?.indicator_link}`;
+    navigator.clipboard.writeText(link);
+    toast.success('Link de indicação copiado!');
+  };
+
   const getStatusBadge = (status) => {
     const badges = {
       active: { text: 'Ativa', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
@@ -113,6 +126,17 @@ function DashboardRepresentante() {
     };
     return badges[status] || badges.pending;
   };
+
+  // Cálculo do simulador
+  const calcSimulator = () => {
+    const totalEmpresas = simContabilidades * simEmpresasPorCont;
+    const receitaMensal = totalEmpresas * simTicketMedio;
+    const comissaoMensal = receitaMensal * 0.10; // 10% para representante
+    const comissaoAnual = comissaoMensal * 12;
+    return { totalEmpresas, receitaMensal, comissaoMensal, comissaoAnual };
+  };
+
+  const simResult = calcSimulator();
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Carregando...</div>;
@@ -210,8 +234,36 @@ function DashboardRepresentante() {
           </div>
         </div>
 
+        {/* Link de Indicação */}
+        {panelData?.indicator_link && (
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl text-white mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
+                  <Share2 className="h-5 w-5" />
+                  Link de Indicação
+                </h3>
+                <p className="text-blue-100 text-sm mb-3">
+                  Compartilhe este link com contabilidades parceiras. Você receberá 10% de comissão recorrente!
+                </p>
+                <code className="bg-white/20 px-3 py-1 rounded text-sm" data-testid="indicator-link">
+                  {window.location.origin}{panelData?.indicator_link}
+                </code>
+              </div>
+              <Button 
+                onClick={copyIndicatorLink}
+                className="bg-white text-blue-600 hover:bg-blue-50"
+                data-testid="copy-link-btn"
+              >
+                <Copy className="h-4 w-4 mr-2" />
+                Copiar Link
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Ações Rápidas */}
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl text-white">
             <h3 className="text-lg font-semibold mb-2">Resgatar Comissão</h3>
             <p className="text-green-100 mb-4 text-sm">
@@ -241,6 +293,43 @@ function DashboardRepresentante() {
               <CreditCard className="h-4 w-4 mr-2" />
               {bankData.bank_name ? 'Atualizar Dados' : 'Cadastrar Dados'}
             </Button>
+          </div>
+
+          <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-6 rounded-xl text-white">
+            <h3 className="text-lg font-semibold mb-2">Simulador de Ganhos</h3>
+            <p className="text-purple-100 mb-4 text-sm">
+              Calcule seu potencial de comissão mensal
+            </p>
+            <Button 
+              onClick={() => setShowSimulatorModal(true)}
+              className="bg-white text-purple-600 hover:bg-purple-50"
+              data-testid="simulator-btn"
+            >
+              <Calculator className="h-4 w-4 mr-2" />
+              Simular Ganhos
+            </Button>
+          </div>
+        </div>
+
+        {/* Info Box - Comissões */}
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
+          <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
+            <Award className="h-5 w-5" />
+            Suas Comissões
+          </h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="bg-white p-4 rounded-lg">
+              <p className="text-sm text-blue-700">
+                <strong>NR-1 (10% recorrente):</strong> A cada pagamento de uma empresa vinculada 
+                a uma contabilidade sua, você recebe 10% do valor automaticamente.
+              </p>
+            </div>
+            <div className="bg-white p-4 rounded-lg">
+              <p className="text-sm text-blue-700">
+                <strong>Telemedicina (5% por vida):</strong> Se a empresa contratar telemedicina, 
+                você recebe 5% adicional por vida ativa/mês.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -275,7 +364,7 @@ function DashboardRepresentante() {
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Cidade/UF</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Plano</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Status</th>
-                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (10%)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -306,7 +395,7 @@ function DashboardRepresentante() {
               </table>
               {(!panelData?.empresas || panelData.empresas.length === 0) && (
                 <div className="text-center py-8 text-slate-500">
-                  Nenhuma empresa vinculada ainda.
+                  Nenhuma empresa vinculada ainda. Cadastre contabilidades parceiras e elas indicarão empresas!
                 </div>
               )}
             </div>
@@ -503,6 +592,90 @@ function DashboardRepresentante() {
                 </Button>
               </>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Simulador */}
+      <Dialog open={showSimulatorModal} onOpenChange={setShowSimulatorModal}>
+        <DialogContent className="max-w-lg" data-testid="simulator-modal">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calculator className="h-5 w-5 text-purple-600" />
+              Simulador de Ganhos
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <p className="text-sm text-slate-600">
+              Calcule seu potencial de comissão baseado nas contabilidades parceiras que você recrutar.
+            </p>
+            
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="sim-cont">Contabilidades Parceiras</Label>
+                <Input
+                  id="sim-cont"
+                  type="number"
+                  value={simContabilidades}
+                  onChange={(e) => setSimContabilidades(Number(e.target.value) || 0)}
+                  min={1}
+                />
+                <p className="text-xs text-slate-500 mt-1">Quantas contabilidades você planeja cadastrar</p>
+              </div>
+
+              <div>
+                <Label htmlFor="sim-emp">Empresas por Contabilidade</Label>
+                <Input
+                  id="sim-emp"
+                  type="number"
+                  value={simEmpresasPorCont}
+                  onChange={(e) => setSimEmpresasPorCont(Number(e.target.value) || 0)}
+                  min={1}
+                />
+                <p className="text-xs text-slate-500 mt-1">Média de empresas que cada contabilidade indica</p>
+              </div>
+
+              <div>
+                <Label htmlFor="sim-ticket">Ticket Médio (R$)</Label>
+                <Input
+                  id="sim-ticket"
+                  type="number"
+                  value={simTicketMedio}
+                  onChange={(e) => setSimTicketMedio(Number(e.target.value) || 0)}
+                  min={99}
+                />
+                <p className="text-xs text-slate-500 mt-1">Valor médio do plano (sugestão: R$299)</p>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-xl border border-green-200">
+              <h4 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <Target className="h-5 w-5 text-green-600" />
+                Projeção de Ganhos
+              </h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-slate-600">Total de Empresas</p>
+                  <p className="text-xl font-bold text-slate-900">{simResult.totalEmpresas}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Receita Mensal</p>
+                  <p className="text-xl font-bold text-slate-900">R$ {simResult.receitaMensal.toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Sua Comissão/Mês</p>
+                  <p className="text-2xl font-bold text-green-600">R$ {simResult.comissaoMensal.toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Comissão Anual</p>
+                  <p className="text-2xl font-bold text-blue-600">R$ {simResult.comissaoAnual.toLocaleString('pt-BR')}</p>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-500 text-center">
+              * Valores simulados. Comissão real depende dos pagamentos efetivados.
+            </p>
           </div>
         </DialogContent>
       </Dialog>
