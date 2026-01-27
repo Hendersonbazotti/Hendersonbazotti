@@ -1844,7 +1844,7 @@ async def get_crm_lead_detail(
     }
     
     collection = collection_map.get(lead_type)
-    if not collection:
+    if collection is None:
         raise HTTPException(status_code=400, detail="Tipo de lead inválido")
     
     lead = await collection.find_one({"id": lead_id}, {"_id": 0})
@@ -1890,7 +1890,7 @@ async def update_crm_lead(
     }
     
     collection = collection_map.get(lead_type)
-    if not collection:
+    if collection is None:
         raise HTTPException(status_code=400, detail="Tipo de lead inválido")
     
     # Verificar se lead existe
@@ -2080,7 +2080,7 @@ async def send_follow_up_email(
     }
     
     collection = collection_map.get(data.lead_type)
-    if not collection:
+    if collection is None:
         raise HTTPException(status_code=400, detail="Tipo de lead inválido")
     
     lead = await collection.find_one({"id": data.lead_id}, {"_id": 0})
