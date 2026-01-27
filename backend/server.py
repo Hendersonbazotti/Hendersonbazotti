@@ -167,6 +167,74 @@ class ContactForm(BaseModel):
     company: Optional[str] = None
     message: str
 
+class ContabilidadeParceiraLead(BaseModel):
+    nome_contabilidade: str
+    cnpj: str
+    cidade: str
+    uf: str
+    responsavel: str
+    email: EmailStr
+    whatsapp: str
+    aceite_comunicacoes: bool = False
+
+# ============ LEADS ENDPOINTS ============
+
+@api_router.post("/leads/contabilidade-parceira")
+async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
+    """Cadastro de lead de contabilidade parceira - Kit do Parceiro"""
+    # Verificar se já existe
+    existing = await db.leads_contabilidade.find_one({"email": lead.email})
+    if existing:
+        # Atualizar dados existentes
+        await db.leads_contabilidade.update_one(
+            {"email": lead.email},
+            {"$set": {
+                **lead.model_dump(),
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        return {"message": "Lead atualizado", "status": "updated"}
+    
+    # Criar novo lead
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    lead_dict["status"] = "novo"
+    lead_dict["kit_enviado"] = False
+    
+    await db.leads_contabilidade.insert_one(lead_dict)
+    
+    # TODO: Integrar com serviço de email para enviar o Kit automaticamente
+    
+    return {"message": "Lead cadastrado com sucesso", "status": "created", "id": lead_dict["id"]}
+
+@api_router.get("/leads/contabilidade-parceira")
+async def list_contabilidade_leads(current_user: dict = Depends(get_current_user)):
+    """Lista todos os leads de contabilidades parceiras (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    leads = await db.leads_contabilidade.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return leads
+
+@api_router.put("/leads/contabilidade-parceira/{lead_id}/marcar-kit-enviado")
+async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_current_user)):
+    """Marca o kit como enviado para um lead (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    result = await db.leads_contabilidade.update_one(
+        {"id": lead_id},
+        {"$set": {"kit_enviado": True, "kit_enviado_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Lead não encontrado")
+    
+    return {"message": "Kit marcado como enviado"}
+
+# ============ AUTH ENDPOINTS ============
+
 @api_router.post("/auth/register", response_model=TokenResponse)
 async def register(user_data: UserRegister):
     existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
