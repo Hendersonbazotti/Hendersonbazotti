@@ -33,6 +33,11 @@ import DashboardRelatorios from './pages/DashboardRelatorios';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
+// NR-1 Module pages
+import EmpresaConfiguracoes from './pages/EmpresaConfiguracoes';
+import EmpresaCampanhas from './pages/EmpresaCampanhas';
+import NR1Kiosk from './pages/NR1Kiosk';
+import NR1Resultados from './pages/NR1Resultados';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
