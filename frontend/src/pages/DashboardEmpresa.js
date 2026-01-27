@@ -148,12 +148,20 @@ function DashboardEmpresa() {
               Dashboard
             </a>
             <Link 
-              to={`/empresa/${user.empresa_id}/nr1`} 
+              to="/empresa/nr1/campanhas" 
               className={`block px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
               onClick={(e) => isBlocked && e.preventDefault()}
             >
               {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
               Avaliações NR-1
+            </Link>
+            <Link 
+              to="/empresa/configuracoes" 
+              className={`block px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+              onClick={(e) => isBlocked && e.preventDefault()}
+            >
+              {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
+              Configurações
             </Link>
             <Link 
               to={`/empresa/${user.empresa_id}/treinamentos`} 
