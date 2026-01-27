@@ -502,14 +502,6 @@ async def check_treinamento_access(empresa_id: str, current_user: dict = Depends
         "reason": "active",
         "message": "Assinatura ativa"
     }
-            "message": "Assinatura em atraso - regularize para não perder acesso"
-        }
-    
-    return {
-        "has_access": True,
-        "reason": "active",
-        "message": "Assinatura ativa"
-    }
 
 @api_router.post("/treinamentos/progress")
 async def update_progress(progress: TreinamentoProgress, current_user: dict = Depends(get_current_user)):
