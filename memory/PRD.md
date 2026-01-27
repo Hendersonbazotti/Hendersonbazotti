@@ -314,7 +314,36 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - `RefRedirect.js` - Redireciona URLs de parceiros
   - `NotificationBell.js` - Sino de notificações com dropdown
   - `DashboardAdmin.js` - Reescrito com métricas avançadas
+  - `CRMPage.js` - CRM completo com pipeline, tasks e follow-up
+  - `AceiteLGPDPage.js` - Página de consentimento LGPD
   - Atualização do `CadastroEmpresa.js` - Suporte a parâmetros de rastreio
+
+### ✅ TAREFA 4: CRM + ACEITE + FOLLOW-UP (CONCLUÍDA em 27/01/2026)
+- **Pipeline Kanban**: 7 estágios (Novo, Qualificado, Reunião, Proposta, Negociação, Ganho, Perdido)
+- **Gestão de Leads**: Lista com filtros, busca, mudança de estágio
+- **Sistema de Tasks**:
+  - Criação manual de tarefas com prioridade e tipo
+  - Task automática "Primeiro Contato" ao aceitar LGPD
+  - Visualização por seção (Atrasadas, Hoje, Próximas, Concluídas)
+- **Follow-up Automático**:
+  - Envio de email de follow-up (SIMULADO - aguarda SMTP)
+  - Agendamento automático de task de retorno
+  - Histórico de emails no detalhe do lead
+- **Aceite LGPD via Token**:
+  - Validação de token (`/api/acceptance/validate/{type}/{token}`)
+  - Página de consentimento (`/aceite/lgpd/{token}`)
+  - Lead marcado como CONSENTIDO e avança para "Qualificado"
+  - Task criada automaticamente para Admin
+  - Notificação enviada para Admin
+- **Endpoints CRM**:
+  - `/api/crm/stages` - Lista estágios
+  - `/api/crm/pipeline` - Leads agrupados por estágio (Kanban)
+  - `/api/crm/leads` - Lista/filtra leads
+  - `/api/crm/leads/{type}/{id}` - Detalhes do lead
+  - `/api/crm/tasks` - CRUD de tarefas
+  - `/api/crm/follow-up` - Envio de follow-up
+  - `/api/crm/accept-lgpd/{token}` - Processa aceite LGPD
+  - `/api/crm/stats` - Estatísticas do CRM
 
 ## Arquitetura Técnica
 
