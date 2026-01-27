@@ -195,8 +195,16 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - `POST /api/webhooks/asaas/{token}` - Webhook
 
 ### Comissões
+- `GET /api/commissions/panel/representante` - Painel completo do representante
+- `GET /api/commissions/panel/contabilidade` - Painel completo da contabilidade
 - `GET /api/commissions/representante/{id}` - Comissões do rep
+- `GET /api/commissions/contabilidade/{id}` - Comissões da contabilidade
 - `POST /api/payouts/request` - Solicitar resgate
+- `GET /api/payouts/my-requests` - Minhas solicitações de resgate
+
+### Dados Bancários
+- `GET /api/users/bank-data` - Obter dados bancários
+- `PUT /api/users/bank-data` - Atualizar dados bancários
 
 ## Credenciais de Teste
 - **Admin**: admin@nr1.com.br / admin123
