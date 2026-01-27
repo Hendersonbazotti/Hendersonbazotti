@@ -345,6 +345,29 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - `/api/crm/accept-lgpd/{token}` - Processa aceite LGPD
   - `/api/crm/stats` - Estatísticas do CRM
 
+### ✅ Automação de Follow-up Sequencial (CONCLUÍDA em 27/01/2026)
+- **Fluxo Automático**:
+  - Dia 0: Lead cadastrado
+  - Dia 3: Email de follow-up automático (engajamento)
+  - Dia 7: Email com cupom de **15% OFF** + código único + validade 5 dias
+- **Sistema de Cupons**:
+  - Geração automática de código único (ex: `NR1GB1556`)
+  - Validação de cupom (`/api/coupons/validate`)
+  - Marcação de uso (`/api/coupons/{code}/use`)
+  - Listagem de cupons (ativos/usados/expirados)
+- **Página de Automação** (`/automation`):
+  - Fluxo visual sequencial
+  - Cards de status (pendentes 3/7 dias, cupons ativos/usados)
+  - Botão "Executar Agora" para processar leads pendentes
+  - Histórico de última execução
+  - Tabela de cupons gerados
+- **Endpoints**:
+  - `/api/automation/run-followups` - Executa automação
+  - `/api/automation/status` - Status da automação
+  - `/api/coupons` - Lista cupons
+  - `/api/coupons/validate` - Valida cupom
+  - `/api/coupons/{code}/use` - Marca cupom como usado
+
 ## Arquitetura Técnica
 
 ### Backend
