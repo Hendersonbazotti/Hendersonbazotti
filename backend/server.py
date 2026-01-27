@@ -1866,6 +1866,48 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         }
         await db.subscriptions.insert_one(subscription)
     
+    # ====== NOTIFICAÇÕES PARA PARCEIROS ======
+    # Notificar contabilidade parceira sobre nova empresa
+    if valid_cont_id:
+        # Buscar user_id da contabilidade para enviar notificação
+        cont_user = await db.users.find_one({"role": "contabilidade"}, {"_id": 0})
+        # Buscar contabilidade na collection
+        cont_data = await db.contabilidades.find_one({"id": valid_cont_id}, {"_id": 0})
+        if cont_data:
+            # Buscar usuário correspondente pelo email
+            cont_user = await db.users.find_one({"email": cont_data.get("email")}, {"_id": 0})
+            if cont_user:
+                await create_notification(
+                    recipient_id=cont_user["id"],
+                    title="🎉 Nova Empresa Cadastrada!",
+                    message=f"A empresa {dados.company_name} ({dados.city}/{dados.state}) se cadastrou pelo seu link de indicação. Plano: {plano_info['name']} - R$ {plano_info['amount']:.2f}/mês",
+                    notification_type="nova_empresa",
+                    related_entity_id=empresa_id,
+                    related_entity_type="empresa"
+                )
+    
+    # Notificar representante sobre nova empresa (se aplicável)
+    if valid_rep_id:
+        rep_user = await db.users.find_one({"id": valid_rep_id}, {"_id": 0})
+        if not rep_user:
+            # Buscar representante na collection
+            rep_data = await db.representantes.find_one({"id": valid_rep_id}, {"_id": 0})
+            if rep_data:
+                rep_user = await db.users.find_one({"email": rep_data.get("email")}, {"_id": 0})
+        
+        if rep_user:
+            origem_msg = ""
+            if valid_cont_id and cont_data:
+                origem_msg = f" via {cont_data.get('name', 'contabilidade parceira')}"
+            await create_notification(
+                recipient_id=rep_user["id"],
+                title="🎉 Nova Empresa na sua Rede!",
+                message=f"A empresa {dados.company_name} ({dados.city}/{dados.state}) entrou na sua rede{origem_msg}. Plano: {plano_info['name']}",
+                notification_type="nova_empresa",
+                related_entity_id=empresa_id,
+                related_entity_type="empresa"
+            )
+    
     # Log de evento
     await db.billing_events.insert_one({
         "id": str(uuid.uuid4()),
