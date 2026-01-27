@@ -9,6 +9,7 @@ import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
 import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import Contato from './pages/Contato';
 import Login from './pages/Login';
+import RefRedirect from './pages/RefRedirect';
 // New public pages
 import TelemedicinePage from './pages/TelemedicinePage';
 import NR1PsicossocialPage from './pages/NR1PsicossocialPage';
@@ -91,6 +92,9 @@ function App() {
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/login" element={<Login />} />
+            {/* Referral Routes (Clean URLs for Partners) */}
+            <Route path="/c/:refCode" element={<RefRedirect />} />
+            <Route path="/r/:refCode" element={<RefRedirect />} />
             {/* Legacy routes (kept for compatibility) */}
             <Route path="/home-old" element={<LandingPage />} />
             <Route path="/parceiros" element={<SejaRepresentantePage />} />
