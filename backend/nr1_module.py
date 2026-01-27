@@ -1,0 +1,250 @@
+# NR-1 Psychosocial Assessment Module
+# Segmentation, Campaigns, Aggregate Reporting
+
+from pydantic import BaseModel, Field, ConfigDict
+from typing import List, Optional, Dict, Any
+from datetime import datetime, timezone
+import uuid
+
+# ============ NR-1 DATA MODELS ============
+
+class Department(BaseModel):
+    """Setor/Departamento da empresa"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    name: str
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Shift(BaseModel):
+    """Turno de trabalho"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    name: str
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Role(BaseModel):
+    """Cargo macro (Operacional, Administrativo, Liderança, etc.)"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    name: str
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Unit(BaseModel):
+    """Unidade/Filial (opcional)"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    name: str
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SurveyCampaign(BaseModel):
+    """Rodada/Campanha de avaliação NR-1"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    name: str  # Ex: "Rodada Jan 2026"
+    description: Optional[str] = None
+    status: str = "draft"  # draft, open, closed
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    created_by_user_id: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SurveyResponse(BaseModel):
+    """Resposta individual (SEM DADOS PESSOAIS)"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    campaign_id: str
+    department_id: str  # Obrigatório
+    shift_id: str  # Obrigatório
+    role_id: Optional[str] = None
+    unit_id: Optional[str] = None
+    answers: Dict[str, int] = {}  # {question_id: score}
+    score_total: float = 0.0
+    score_percentage: float = 0.0
+    risk_level: str = "low"  # low, medium, high
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# ============ REQUEST/RESPONSE MODELS ============
+
+class DepartmentCreate(BaseModel):
+    name: str
+
+class ShiftCreate(BaseModel):
+    name: str
+
+class RoleCreate(BaseModel):
+    name: str
+
+class UnitCreate(BaseModel):
+    name: str
+
+class CampaignCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+
+class SurveySubmission(BaseModel):
+    department_id: str
+    shift_id: str
+    role_id: Optional[str] = None
+    unit_id: Optional[str] = None
+    answers: Dict[str, int]  # {q1: 2, q2: 3, ...}
+
+# ============ NR-1 QUESTIONS ============
+
+NR1_QUESTIONS = [
+    {"id": "q1", "text": "Com que frequência você sente pressão excessiva por prazos no trabalho?", "category": "carga_trabalho", "inverted": False},
+    {"id": "q2", "text": "Você consegue equilibrar suas responsabilidades profissionais e pessoais?", "category": "equilibrio", "inverted": True},
+    {"id": "q3", "text": "Com que frequência você se sente emocionalmente esgotado após o trabalho?", "category": "saude_mental", "inverted": False},
+    {"id": "q4", "text": "Você sente que tem autonomia para tomar decisões no seu trabalho?", "category": "autonomia", "inverted": True},
+    {"id": "q5", "text": "Como você avalia o relacionamento com seus colegas de trabalho?", "category": "relacionamento", "inverted": True},
+    {"id": "q6", "text": "Você recebe feedback construtivo sobre seu desempenho?", "category": "reconhecimento", "inverted": True},
+    {"id": "q7", "text": "Com que frequência você trabalha além do horário regular?", "category": "carga_trabalho", "inverted": False},
+    {"id": "q8", "text": "Você sente que seu trabalho é reconhecido e valorizado?", "category": "reconhecimento", "inverted": True},
+    {"id": "q9", "text": "Com que frequência você se sente ansioso em relação ao trabalho?", "category": "saude_mental", "inverted": False},
+    {"id": "q10", "text": "Você tem clareza sobre suas responsabilidades e expectativas?", "category": "clareza", "inverted": True},
+    {"id": "q11", "text": "Como você avalia o ambiente físico do seu local de trabalho?", "category": "ambiente", "inverted": True},
+    {"id": "q12", "text": "Você sente que pode expressar suas opiniões no trabalho?", "category": "comunicacao", "inverted": True},
+    {"id": "q13", "text": "Com que frequência você tem dificuldades para dormir por preocupações do trabalho?", "category": "saude_mental", "inverted": False},
+    {"id": "q14", "text": "Você sente que tem oportunidades de crescimento profissional?", "category": "desenvolvimento", "inverted": True},
+    {"id": "q15", "text": "Como você avalia o suporte da liderança em situações difíceis?", "category": "lideranca", "inverted": True}
+]
+
+# Scale: 0=Nunca, 1=Raramente, 2=Às vezes, 3=Frequentemente, 4=Sempre
+ANSWER_OPTIONS = [
+    {"value": 0, "label": "Nunca"},
+    {"value": 1, "label": "Raramente"},
+    {"value": 2, "label": "Às vezes"},
+    {"value": 3, "label": "Frequentemente"},
+    {"value": 4, "label": "Sempre"}
+]
+
+# ============ ACTION PLANS BY RISK LEVEL ============
+
+ACTION_PLANS = {
+    "low": {
+        "title": "Risco BAIXO - Plano de Manutenção",
+        "description": "O ambiente apresenta bons indicadores psicossociais. Foco em manutenção preventiva.",
+        "actions": [
+            {"action": "Manter canais de comunicação abertos entre equipes e liderança", "responsible": "RH / Liderança", "deadline": "Contínuo", "evidence": "Atas de reunião, pesquisas de satisfação"},
+            {"action": "Realizar pesquisas de clima organizacional semestralmente", "responsible": "RH", "deadline": "Semestral", "evidence": "Relatório de pesquisa de clima"},
+            {"action": "Incentivar práticas de bem-estar e qualidade de vida", "responsible": "RH / SESMT", "deadline": "Trimestral", "evidence": "Registro de ações, fotos, listas de presença"},
+            {"action": "Documentar e celebrar boas práticas existentes", "responsible": "RH / Comunicação", "deadline": "Mensal", "evidence": "Comunicados internos, reconhecimentos"},
+            {"action": "Promover treinamentos preventivos sobre saúde mental", "responsible": "RH / SESMT", "deadline": "Semestral", "evidence": "Lista de presença, certificados"}
+        ],
+        "next_step": "Agendar próxima avaliação em 6 meses para monitoramento"
+    },
+    "medium": {
+        "title": "Risco MÉDIO - Plano de Intervenção",
+        "description": "Existem pontos de atenção que precisam ser endereçados para evitar agravamento.",
+        "actions": [
+            {"action": "Revisar distribuição de carga de trabalho e prazos", "responsible": "Gestores / RH", "deadline": "30 dias", "evidence": "Planilha de redistribuição, ata de reunião"},
+            {"action": "Implementar programa de feedback estruturado", "responsible": "RH / Liderança", "deadline": "45 dias", "evidence": "Modelo de feedback, registros de aplicação"},
+            {"action": "Avaliar necessidade de flexibilização de horários", "responsible": "RH / Diretoria", "deadline": "60 dias", "evidence": "Política de flexibilidade, comunicado"},
+            {"action": "Criar espaços de escuta ativa com a liderança", "responsible": "RH / Gestores", "deadline": "15 dias", "evidence": "Agenda de reuniões, atas"},
+            {"action": "Realizar treinamento sobre gestão de estresse para gestores", "responsible": "RH / SESMT", "deadline": "45 dias", "evidence": "Lista de presença, material do treinamento"},
+            {"action": "Estabelecer política clara de horas extras", "responsible": "RH / Jurídico", "deadline": "30 dias", "evidence": "Documento da política, comunicado"},
+            {"action": "Implementar programa de reconhecimento profissional", "responsible": "RH", "deadline": "60 dias", "evidence": "Critérios do programa, registros de premiação"}
+        ],
+        "next_step": "Reavaliar em 3 meses para verificar evolução dos indicadores"
+    },
+    "high": {
+        "title": "Risco ALTO - Plano de Intervenção Urgente",
+        "description": "O ambiente apresenta riscos significativos que exigem ação imediata e acompanhamento intensivo.",
+        "actions": [
+            {"action": "Realizar diagnóstico aprofundado com especialista em saúde ocupacional", "responsible": "SESMT / RH", "deadline": "15 dias", "evidence": "Laudo técnico, relatório do especialista"},
+            {"action": "Implementar programa de apoio psicológico aos colaboradores", "responsible": "RH / SESMT", "deadline": "Imediato", "evidence": "Contrato com prestador, comunicado aos colaboradores"},
+            {"action": "Revisar urgentemente estrutura de trabalho e metas", "responsible": "Diretoria / Gestores", "deadline": "7 dias", "evidence": "Ata de reunião, nova estrutura documentada"},
+            {"action": "Treinar liderança em gestão humanizada e saúde mental", "responsible": "RH", "deadline": "30 dias", "evidence": "Lista de presença, avaliação de reação"},
+            {"action": "Criar comitê de saúde mental com reuniões quinzenais", "responsible": "RH / SESMT / Representantes", "deadline": "7 dias", "evidence": "Ata de constituição, atas de reunião"},
+            {"action": "Estabelecer canal confidencial para relatos", "responsible": "RH / Compliance", "deadline": "15 dias", "evidence": "Comunicado do canal, política de uso"},
+            {"action": "Contratar consultoria especializada em clima organizacional", "responsible": "Diretoria / RH", "deadline": "30 dias", "evidence": "Contrato, cronograma de trabalho"},
+            {"action": "Revisar políticas de RH (férias, banco de horas, promoções)", "responsible": "RH / Jurídico", "deadline": "45 dias", "evidence": "Políticas revisadas, comunicados"},
+            {"action": "Implementar programa de qualidade de vida obrigatório", "responsible": "RH / SESMT", "deadline": "30 dias", "evidence": "Cronograma do programa, listas de presença"}
+        ],
+        "next_step": "Reavaliar em 30-45 dias para verificar efetividade das ações urgentes"
+    }
+}
+
+# ============ HELPER FUNCTIONS ============
+
+def calculate_score(answers: Dict[str, int]) -> tuple:
+    """Calcula score total e nível de risco"""
+    total_score = 0
+    max_score = len(NR1_QUESTIONS) * 4  # 15 questions * 4 max each = 60
+    
+    for q in NR1_QUESTIONS:
+        answer = answers.get(q["id"], 2)  # Default to middle if missing
+        if q["inverted"]:
+            # For inverted questions, higher answer = lower risk
+            total_score += (4 - answer)
+        else:
+            # For normal questions, higher answer = higher risk
+            total_score += answer
+    
+    percentage = (total_score / max_score) * 100
+    
+    if percentage <= 33:
+        risk_level = "low"
+    elif percentage <= 66:
+        risk_level = "medium"
+    else:
+        risk_level = "high"
+    
+    return total_score, percentage, risk_level
+
+def calculate_group_aggregate(responses: list, min_responses: int = 5) -> dict:
+    """Calcula agregado de um grupo de respostas"""
+    if len(responses) < min_responses:
+        return {
+            "count": len(responses),
+            "sufficient": False,
+            "message": f"Respostas insuficientes para privacidade (mínimo {min_responses})"
+        }
+    
+    scores = [r.get("score_total", 0) for r in responses]
+    percentages = [r.get("score_percentage", 0) for r in responses]
+    
+    avg_score = sum(scores) / len(scores)
+    avg_percentage = sum(percentages) / len(percentages)
+    
+    # Calculate distribution
+    low_count = sum(1 for r in responses if r.get("risk_level") == "low")
+    medium_count = sum(1 for r in responses if r.get("risk_level") == "medium")
+    high_count = sum(1 for r in responses if r.get("risk_level") == "high")
+    
+    # Determine group risk level based on average percentage
+    if avg_percentage <= 33:
+        group_risk = "low"
+    elif avg_percentage <= 66:
+        group_risk = "medium"
+    else:
+        group_risk = "high"
+    
+    return {
+        "count": len(responses),
+        "sufficient": True,
+        "avg_score": round(avg_score, 2),
+        "avg_percentage": round(avg_percentage, 2),
+        "risk_level": group_risk,
+        "distribution": {
+            "low": low_count,
+            "medium": medium_count,
+            "high": high_count
+        },
+        "distribution_percent": {
+            "low": round((low_count / len(responses)) * 100, 1),
+            "medium": round((medium_count / len(responses)) * 100, 1),
+            "high": round((high_count / len(responses)) * 100, 1)
+        }
+    }
