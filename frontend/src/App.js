@@ -10,6 +10,7 @@ import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
 import EmpresaTreinamentos from './pages/EmpresaTreinamentos';
 import AdminTreinamentos from './pages/AdminTreinamentos';
+import DashboardEmpresa from './pages/DashboardEmpresa';
 import DashboardAdmin from './pages/DashboardAdmin';
 import DashboardRepresentante from './pages/DashboardRepresentante';
 import DashboardContabilidade from './pages/DashboardContabilidade';
