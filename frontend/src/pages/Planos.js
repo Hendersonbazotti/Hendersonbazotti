@@ -165,7 +165,7 @@ function Planos() {
                   ))}
                 </ul>
                 
-                <Link to="/registrar-empresa">
+                <Link to="/empresa/cadastro">
                   <Button
                     className={`w-full ${
                       plano.popular
