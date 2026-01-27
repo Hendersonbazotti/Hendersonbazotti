@@ -40,6 +40,7 @@ import NR1Kiosk from './pages/NR1Kiosk';
 import NR1Resultados from './pages/NR1Resultados';
 import NotFoundPage from './pages/NotFoundPage';
 import AceitePage from './pages/AceitePage';
+import AdminEmails from './pages/AdminEmails';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
