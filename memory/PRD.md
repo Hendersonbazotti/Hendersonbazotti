@@ -208,16 +208,19 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 
 ## Credenciais de Teste
 - **Admin**: admin@nr1.com.br / admin123
-- **Representante**: rep1@example.com / rep123
+- **Representante**: rep@nr1.com.br / rep123
 - **Contabilidade**: contab1@example.com / cont123
 
 ## Status Atual
-- **Todas as ETAPAs (1-7) implementadas e testadas**
+- **Todas as ETAPAs (1-10) implementadas e testadas**
 - **Sistema funcionando em modo manual** (sem API Key do Asaas)
 - **Pronto para produção** assim que API Key Asaas for configurada
 
 ## Próximos Passos (Sugestões)
-- Integração com envio de emails (notificações)
-- Dashboard mobile-responsive
-- Relatórios em PDF mais detalhados
-- Integração com outros gateways de pagamento
+- **P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros
+- **P1**: Certificado automático de conclusão de treinamento (PDF)
+- **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
+- **P2**: Calculadora de projeção de comissões nos dashboards de parceiros
+- **P3**: Integração com envio de emails (notificações)
+- **P3**: Dashboard mobile-responsive
+- **P3**: Integração com outros gateways de pagamento
