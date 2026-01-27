@@ -202,6 +202,11 @@ function EmpresaDetalhes() {
               )}
             </div>
             <div className="flex gap-3">
+              <Link to={`/empresa/${empresaId}/treinamentos`}>
+                <Button variant="outline" data-testid="treinamentos-btn">
+                  Treinamentos
+                </Button>
+              </Link>
               <Link to={`/empresa/${empresaId}/financeiro`}>
                 <Button variant="outline" data-testid="financeiro-btn">
                   Financeiro
