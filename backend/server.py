@@ -1623,7 +1623,9 @@ async def create_notification(
 # Endpoint para a carteira de clientes do parceiro
 @api_router.get("/carteira/contabilidade")
 async def get_carteira_contabilidade(current_user: dict = Depends(get_current_user)):
-    """Retorna a carteira de clientes (empresas) da contabilidade logada"""
+    """Retorna a carteira de clientes (empresas) da contabilidade logada
+    TAREFA 5: Filtra por accounting_owner_id e inclui status de ownership
+    """
     if current_user["role"] != "contabilidade":
         raise HTTPException(status_code=403, detail="Apenas contabilidades podem acessar")
     
@@ -1634,13 +1636,41 @@ async def get_carteira_contabilidade(current_user: dict = Depends(get_current_us
     
     cont_id = cont["id"]
     
-    # Buscar todas as empresas vinculadas
-    empresas = await db.empresas.find({"cont_id": cont_id}, {"_id": 0}).to_list(1000)
+    # TAREFA 5: Buscar empresas onde contabilidade é owner (accounting_owner_id)
+    # Inclui também cont_id para compatibilidade com dados antigos
+    empresas = await db.empresas.find(
+        {"$or": [
+            {"accounting_owner_id": cont_id},
+            {"cont_id": cont_id, "accounting_owner_id": {"$exists": False}}
+        ]},
+        {"_id": 0}
+    ).to_list(1000)
     
-    # Enriquecer com dados de assinatura
+    now = datetime.now(timezone.utc)
+    
+    # Enriquecer com dados de assinatura e ownership
     for emp in empresas:
         sub = await db.subscriptions.find_one({"company_id": emp["id"]}, {"_id": 0})
         emp["subscription"] = sub
+        
+        # TAREFA 5: Calcular status de ownership
+        ownership_status = emp.get("ownership_status", "pending")
+        expires_at = emp.get("ownership_expires_at")
+        
+        if ownership_status == "active" and expires_at:
+            expires_dt = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+            if now > expires_dt:
+                emp["ownership_display_status"] = "expired"
+                emp["days_remaining"] = 0
+            else:
+                emp["ownership_display_status"] = "active"
+                emp["days_remaining"] = max(0, (expires_dt - now).days)
+        elif ownership_status == "converted":
+            emp["ownership_display_status"] = "converted"
+            emp["days_remaining"] = None  # Permanente
+        else:
+            emp["ownership_display_status"] = ownership_status
+            emp["days_remaining"] = None
         
         # Buscar último pagamento
         last_payment = await db.payment_records.find_one(
@@ -1650,13 +1680,19 @@ async def get_carteira_contabilidade(current_user: dict = Depends(get_current_us
         )
         emp["last_payment"] = last_payment
     
-    # Estatísticas
+    # Estatísticas incluindo ownership
     stats = {
         "total": len(empresas),
         "ativas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "active"]),
         "pendentes": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "pending"]),
         "inadimplentes": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "overdue"]),
-        "bloqueadas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "blocked"])
+        "bloqueadas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "blocked"]),
+        # TAREFA 5: Stats de ownership
+        "ownership_active": len([e for e in empresas if e.get("ownership_display_status") == "active"]),
+        "ownership_expired": len([e for e in empresas if e.get("ownership_display_status") == "expired"]),
+        "ownership_converted": len([e for e in empresas if e.get("ownership_display_status") == "converted"]),
+        "ownership_pending": len([e for e in empresas if e.get("ownership_display_status") == "pending"]),
+        "expiring_soon": len([e for e in empresas if e.get("days_remaining") is not None and e.get("days_remaining", 999) <= 7])
     }
     
     return {
@@ -1667,7 +1703,9 @@ async def get_carteira_contabilidade(current_user: dict = Depends(get_current_us
 
 @api_router.get("/carteira/representante")
 async def get_carteira_representante(current_user: dict = Depends(get_current_user)):
-    """Retorna a carteira de contabilidades e empresas do representante logado"""
+    """Retorna a carteira de contabilidades e empresas do representante logado
+    TAREFA 5: Filtra por rep_owner_id e inclui status de ownership
+    """
     if current_user["role"] != "representante":
         raise HTTPException(status_code=403, detail="Apenas representantes podem acessar")
     
@@ -1681,24 +1719,56 @@ async def get_carteira_representante(current_user: dict = Depends(get_current_us
     # Buscar contabilidades vinculadas ao representante
     contabilidades = await db.contabilidades.find({"rep_id": rep_id}, {"_id": 0}).to_list(1000)
     
-    # Buscar empresas vinculadas (diretas ou via contabilidades)
+    # TAREFA 5: Buscar empresas onde representante é owner (rep_owner_id)
+    # Inclui também rep_id para compatibilidade com dados antigos
     cont_ids = [c["id"] for c in contabilidades]
     empresas = await db.empresas.find(
-        {"$or": [{"rep_id": rep_id}, {"cont_id": {"$in": cont_ids}}]},
+        {"$or": [
+            {"rep_owner_id": rep_id},
+            {"rep_id": rep_id, "rep_owner_id": {"$exists": False}},
+            {"accounting_owner_id": {"$in": cont_ids}},
+            {"cont_id": {"$in": cont_ids}, "accounting_owner_id": {"$exists": False}}
+        ]},
         {"_id": 0}
     ).to_list(1000)
     
-    # Enriquecer empresas com status
+    now = datetime.now(timezone.utc)
+    
+    # Enriquecer empresas com status e ownership
     for emp in empresas:
         sub = await db.subscriptions.find_one({"company_id": emp["id"]}, {"_id": 0})
         emp["subscription"] = sub
+        
+        # TAREFA 5: Calcular status de ownership
+        ownership_status = emp.get("ownership_status", "pending")
+        expires_at = emp.get("ownership_expires_at")
+        
+        if ownership_status == "active" and expires_at:
+            expires_dt = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+            if now > expires_dt:
+                emp["ownership_display_status"] = "expired"
+                emp["days_remaining"] = 0
+            else:
+                emp["ownership_display_status"] = "active"
+                emp["days_remaining"] = max(0, (expires_dt - now).days)
+        elif ownership_status == "converted":
+            emp["ownership_display_status"] = "converted"
+            emp["days_remaining"] = None  # Permanente
+        else:
+            emp["ownership_display_status"] = ownership_status
+            emp["days_remaining"] = None
     
     # Estatísticas
     stats = {
         "total_contabilidades": len(contabilidades),
         "total_empresas": len(empresas),
         "empresas_ativas": len([e for e in empresas if e.get("subscription", {}).get("status") == "active"]),
-        "empresas_pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"])
+        "empresas_pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"]),
+        # TAREFA 5: Stats de ownership
+        "ownership_active": len([e for e in empresas if e.get("ownership_display_status") == "active"]),
+        "ownership_expired": len([e for e in empresas if e.get("ownership_display_status") == "expired"]),
+        "ownership_converted": len([e for e in empresas if e.get("ownership_display_status") == "converted"]),
+        "expiring_soon": len([e for e in empresas if e.get("days_remaining") is not None and e.get("days_remaining", 999) <= 7])
     }
     
     return {
