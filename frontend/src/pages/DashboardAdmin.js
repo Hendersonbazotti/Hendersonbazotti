@@ -39,6 +39,10 @@ function DashboardAdmin() {
           <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">CONTABILIDADE NR-1</h1>
           <nav className="space-y-2">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">Dashboard</a>
+            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">Relatórios</Link>
+            <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">Inadimplência</Link>
+            <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">Resgates</Link>
+            <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">Configurações</Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">Home Pública</Link>
           </nav>
         </div>
