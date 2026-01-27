@@ -233,6 +233,25 @@ async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_curr
     
     return {"message": "Kit marcado como enviado"}
 
+class EmpresaLead(BaseModel):
+    empresa: str
+    responsavel: str
+    email: EmailStr
+    telefone: Optional[str] = None
+
+@api_router.post("/leads/empresa")
+async def create_empresa_lead(lead: EmpresaLead):
+    """Cadastro de lead de empresa interessada"""
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    lead_dict["status"] = "novo"
+    lead_dict["tipo"] = "empresa"
+    
+    await db.leads_empresa.insert_one(lead_dict)
+    
+    return {"message": "Lead cadastrado com sucesso", "id": lead_dict["id"]}
+
 # ============ AUTH ENDPOINTS ============
 
 @api_router.post("/auth/register", response_model=TokenResponse)
