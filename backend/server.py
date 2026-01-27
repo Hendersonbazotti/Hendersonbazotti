@@ -2906,11 +2906,12 @@ async def get_cont_commission_panel(current_user: dict = Depends(get_current_use
             "comissao": sum(c["amount"] for c in month_comms)
         })
     
-    # Link de indicação
-    indicator_link = f"/empresa/cadastro?cont_id={cont_id}"
+    # Link de indicação usando ref_code único
+    ref_code = cont.get("ref_code") or cont_id[:8]
+    indicator_link = f"/c/{ref_code}"
     
     return {
-        "contabilidade": {"id": cont_id, "name": cont["name"], "email": cont["email"]},
+        "contabilidade": {"id": cont_id, "name": cont["name"], "email": cont["email"], "ref_code": ref_code},
         "empresas": empresas,
         "status_counts": status_counts,
         "payments": {
