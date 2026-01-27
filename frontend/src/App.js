@@ -29,6 +29,7 @@ import DashboardEmpresa from './pages/DashboardEmpresa';
 import DashboardAdmin from './pages/DashboardAdmin';
 import CRMPage from './pages/CRMPage';
 import AceiteLGPDPage from './pages/AceiteLGPDPage';
+import AutomationPage from './pages/AutomationPage';
 import DashboardRepresentante from './pages/DashboardRepresentante';
 import DashboardContabilidade from './pages/DashboardContabilidade';
 import EmpresaDetalhes from './pages/EmpresaDetalhes';
