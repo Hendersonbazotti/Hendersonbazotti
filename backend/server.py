@@ -2262,17 +2262,17 @@ async def accept_lgpd_consent(
     if entity_type == "lead":
         # Determinar qual collection
         lead = await db.leads_empresa.find_one({"id": entity_id})
-        if lead:
-            collection = db.leads_empresa
-        else:
+        collection_name = "leads_empresa"
+        if not lead:
             lead = await db.leads_contabilidade.find_one({"id": entity_id})
-            if lead:
-                collection = db.leads_contabilidade
-            else:
-                lead = await db.leads_representante.find_one({"id": entity_id})
-                collection = db.leads_representante
+            collection_name = "leads_contabilidade"
+        if not lead:
+            lead = await db.leads_representante.find_one({"id": entity_id})
+            collection_name = "leads_representante"
         
-        if lead and collection:
+        if lead:
+            # Pegar a collection correta
+            collection = getattr(db, collection_name)
             await collection.update_one(
                 {"id": entity_id},
                 {"$set": {
