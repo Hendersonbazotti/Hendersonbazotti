@@ -21,6 +21,29 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - Dashboard para acompanhar carteira e comissões
 - Saque mensal das comissões
 
+## Fluxo de Indicação e Rastreio
+
+### URL Única de Cadastro
+- **Rota**: `/empresa/cadastro`
+- **Parâmetros**: `?rep_id=XXX&cont_id=YYY`
+
+### Regras de Rastreio
+1. Se vier `rep_id` + `cont_id`: salva ambos
+2. Se vier apenas `rep_id`: salva rep, cont vazio
+3. Se vier apenas `cont_id`: salva cont, herda rep_id da contabilidade se existir
+4. Se não vier nenhum: cadastro sem origem
+
+### Exemplo de Links
+```
+/empresa/cadastro?cont_id=abc123
+/empresa/cadastro?rep_id=xyz789&cont_id=abc123
+```
+
+### Visualização no Sistema
+- Página de detalhes da empresa mostra badges de origem
+- Badge verde: Contabilidade indicadora
+- Badge azul: Representante vinculado
+
 ## Usuários
 - **Admin Master**: Gerencia toda a plataforma, relatórios agregados, configurações do sistema
 - **Representante**: Prospecta e gerencia contabilidades parceiras (10% comissão)
