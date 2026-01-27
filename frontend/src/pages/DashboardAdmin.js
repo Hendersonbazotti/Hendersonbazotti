@@ -84,6 +84,10 @@ function DashboardAdmin() {
               <Zap className="h-4 w-4 inline mr-2" />
               Automação
             </Link>
+            <Link to="/admin/ownership" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <Target className="h-4 w-4 inline mr-2" />
+              Ownership
+            </Link>
             <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">
               <AlertTriangle className="h-4 w-4 inline mr-2" />
               Inadimplência
