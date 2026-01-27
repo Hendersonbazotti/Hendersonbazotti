@@ -6,7 +6,7 @@ import {
   Building2, Users, TrendingUp, BarChart3, LogOut, Bell, 
   DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
   Trophy, Medal, Award, Target, Activity, FileText,
-  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase
+  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase, Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
