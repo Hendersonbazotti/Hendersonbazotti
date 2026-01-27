@@ -417,7 +417,10 @@ async def create_treinamento(treino: TreinamentoCreate, current_user: dict = Dep
     treino_dict = treino_data.model_dump()
     treino_dict["created_at"] = treino_dict["created_at"].isoformat()
     await db.treinamentos.insert_one(treino_dict)
-    return treino_dict
+    
+    # Retornar sem _id
+    result = await db.treinamentos.find_one({"id": treino_dict["id"]}, {"_id": 0})
+    return result
 
 @api_router.get("/treinamentos")
 async def list_treinamentos(tipo: Optional[str] = None):
