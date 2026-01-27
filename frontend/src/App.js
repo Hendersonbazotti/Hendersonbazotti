@@ -155,6 +155,14 @@ function App() {
               } 
             />
             <Route 
+              path="/automation" 
+              element={
+                <PrivateRoute role="admin">
+                  <AutomationPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/admin/emails" 
               element={
                 <PrivateRoute role="admin">
