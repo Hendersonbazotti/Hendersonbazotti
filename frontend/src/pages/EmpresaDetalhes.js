@@ -184,6 +184,22 @@ function EmpresaDetalhes() {
               <h2 className="text-3xl font-semibold text-slate-900" data-testid="empresa-name">{empresa?.name}</h2>
               <p className="text-slate-600">{empresa?.cnpj} - {empresa?.city}/{empresa?.state}</p>
               <p className="text-sm text-slate-500 mt-2">Colaboradores: {empresa?.employees_count}</p>
+              
+              {/* Origem da Empresa */}
+              {(origemInfo.rep || origemInfo.cont) && (
+                <div className="mt-3 flex flex-wrap gap-2" data-testid="origem-info">
+                  {origemInfo.cont && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      Contabilidade: {origemInfo.cont.name}
+                    </span>
+                  )}
+                  {origemInfo.rep && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      Representante: {origemInfo.rep.name}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
             <div className="flex gap-3">
               <Link to={`/empresa/${empresaId}/financeiro`}>
