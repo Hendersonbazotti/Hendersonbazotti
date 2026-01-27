@@ -381,35 +381,144 @@ async def generate_pdf(avaliacao_id: str, current_user: dict = Depends(get_curre
     buffer.seek(0)
     return StreamingResponse(buffer, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=avaliacao_{avaliacao_id}.pdf"})
 
-@api_router.post("/treinamentos", response_model=Treinamento)
-async def create_treinamento(treino: Treinamento, current_user: dict = Depends(get_current_user)):
+# ===== MÓDULO DE TREINAMENTOS =====
+
+class TreinamentoCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    video_url: str
+    tipo: str  # 'gestores' ou 'colaboradores'
+    order: int = 1
+    duration_minutes: Optional[int] = None
+
+class TreinamentoUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    video_url: Optional[str] = None
+    tipo: Optional[str] = None
+    order: Optional[int] = None
+    duration_minutes: Optional[int] = None
+    is_active: Optional[bool] = None
+
+@api_router.post("/treinamentos")
+async def create_treinamento(treino: TreinamentoCreate, current_user: dict = Depends(get_current_user)):
+    """Criar treinamento (Admin only)"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
-    treino_dict = treino.model_dump()
+    treino_data = Treinamento(
+        title=treino.title,
+        description=treino.description,
+        video_url=treino.video_url,
+        tipo=treino.tipo,
+        order=treino.order,
+        duration_minutes=treino.duration_minutes
+    )
+    treino_dict = treino_data.model_dump()
     treino_dict["created_at"] = treino_dict["created_at"].isoformat()
     await db.treinamentos.insert_one(treino_dict)
+    return treino_dict
+
+@api_router.get("/treinamentos")
+async def list_treinamentos(tipo: Optional[str] = None):
+    """Listar treinamentos (público para listagem, mas vídeos só para autenticados)"""
+    query = {"is_active": True}
+    if tipo:
+        query["tipo"] = tipo
+    treinos = await db.treinamentos.find(query, {"_id": 0}).sort("order", 1).to_list(100)
+    return treinos
+
+@api_router.get("/treinamentos/admin")
+async def list_treinamentos_admin(current_user: dict = Depends(get_current_user)):
+    """Listar todos os treinamentos incluindo inativos (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    treinos = await db.treinamentos.find({}, {"_id": 0}).sort([("tipo", 1), ("order", 1)]).to_list(100)
+    return treinos
+
+@api_router.get("/treinamentos/{treino_id}")
+async def get_treinamento(treino_id: str, current_user: dict = Depends(get_current_user)):
+    """Buscar treinamento específico"""
+    treino = await db.treinamentos.find_one({"id": treino_id, "is_active": True}, {"_id": 0})
+    if not treino:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
     return treino
 
-@api_router.get("/treinamentos", response_model=List[Treinamento])
-async def list_treinamentos():
-    treinos = await db.treinamentos.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    return treinos
+@api_router.put("/treinamentos/{treino_id}")
+async def update_treinamento(treino_id: str, updates: TreinamentoUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar treinamento (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    update_data = {k: v for k, v in updates.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
+    
+    await db.treinamentos.update_one({"id": treino_id}, {"$set": update_data})
+    treino = await db.treinamentos.find_one({"id": treino_id}, {"_id": 0})
+    return treino
+
+@api_router.delete("/treinamentos/{treino_id}")
+async def delete_treinamento(treino_id: str, current_user: dict = Depends(get_current_user)):
+    """Excluir treinamento (Admin only) - soft delete"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    await db.treinamentos.update_one({"id": treino_id}, {"$set": {"is_active": False}})
+    return {"message": "Treinamento excluído"}
+
+@api_router.get("/treinamentos/empresa/{empresa_id}/access")
+async def check_treinamento_access(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Verificar se empresa tem acesso aos treinamentos (assinatura ativa)"""
+    subscription = await db.subscriptions.find_one({"company_id": empresa_id}, {"_id": 0})
+    
+    if not subscription:
+        return {
+            "has_access": False,
+            "reason": "no_subscription",
+            "message": "Empresa não possui assinatura ativa"
+        }
+    
+    if subscription["status"] == "blocked":
+        return {
+            "has_access": False,
+            "reason": "blocked",
+            "message": "Assinatura bloqueada por falta de pagamento"
+        }
+    
+    if subscription["status"] == "overdue":
+        return {
+            "has_access": True,
+            "reason": "overdue_warning",
+            "message": "Assinatura em atraso - regularize para não perder acesso"
+        }
+    
+    return {
+        "has_access": True,
+        "reason": "active",
+        "message": "Assinatura ativa"
+    }
 
 @api_router.post("/treinamentos/progress")
 async def update_progress(progress: TreinamentoProgress, current_user: dict = Depends(get_current_user)):
+    """Atualizar progresso de treinamento"""
     existing = await db.treinamento_progress.find_one({
         "empresa_id": progress.empresa_id,
-        "treinamento_id": progress.treinamento_id
+        "treinamento_id": progress.treinamento_id,
+        "user_id": current_user.get("id")
     })
     
     if existing:
         await db.treinamento_progress.update_one(
-            {"empresa_id": progress.empresa_id, "treinamento_id": progress.treinamento_id},
-            {"$set": {"completed": progress.completed, "completed_at": datetime.now(timezone.utc).isoformat()}}
+            {"id": existing["id"]},
+            {"$set": {
+                "completed": progress.completed, 
+                "completed_at": datetime.now(timezone.utc).isoformat() if progress.completed else None
+            }}
         )
     else:
         prog_dict = progress.model_dump()
+        prog_dict["user_id"] = current_user.get("id")
         prog_dict["completed_at"] = datetime.now(timezone.utc).isoformat() if progress.completed else None
         await db.treinamento_progress.insert_one(prog_dict)
     
@@ -417,8 +526,46 @@ async def update_progress(progress: TreinamentoProgress, current_user: dict = De
 
 @api_router.get("/treinamentos/progress/{empresa_id}")
 async def get_progress(empresa_id: str, current_user: dict = Depends(get_current_user)):
-    progress = await db.treinamento_progress.find({"empresa_id": empresa_id}, {"_id": 0}).to_list(100)
+    """Buscar progresso de treinamentos da empresa"""
+    # Se for usuário de empresa, filtrar pelo user_id
+    query = {"empresa_id": empresa_id}
+    if current_user.get("role") == "empresa":
+        query["user_id"] = current_user.get("id")
+    
+    progress = await db.treinamento_progress.find(query, {"_id": 0}).to_list(100)
     return progress
+
+@api_router.get("/treinamentos/stats/{empresa_id}")
+async def get_treinamento_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Estatísticas de treinamentos da empresa"""
+    total_treinos = await db.treinamentos.count_documents({"is_active": True})
+    total_gestores = await db.treinamentos.count_documents({"is_active": True, "tipo": "gestores"})
+    total_colaboradores = await db.treinamentos.count_documents({"is_active": True, "tipo": "colaboradores"})
+    
+    # Progresso da empresa
+    progress = await db.treinamento_progress.find(
+        {"empresa_id": empresa_id, "completed": True}, 
+        {"_id": 0}
+    ).to_list(100)
+    
+    completed_ids = [p["treinamento_id"] for p in progress]
+    completed_gestores = await db.treinamentos.count_documents({"id": {"$in": completed_ids}, "tipo": "gestores"})
+    completed_colaboradores = await db.treinamentos.count_documents({"id": {"$in": completed_ids}, "tipo": "colaboradores"})
+    
+    return {
+        "total": total_treinos,
+        "completed": len(completed_ids),
+        "gestores": {
+            "total": total_gestores,
+            "completed": completed_gestores,
+            "percentage": round((completed_gestores / total_gestores * 100) if total_gestores > 0 else 0, 1)
+        },
+        "colaboradores": {
+            "total": total_colaboradores,
+            "completed": completed_colaboradores,
+            "percentage": round((completed_colaboradores / total_colaboradores * 100) if total_colaboradores > 0 else 0, 1)
+        }
+    }
 
 # ===== CADASTRO PÚBLICO DE EMPRESAS COM RASTREIO =====
 
