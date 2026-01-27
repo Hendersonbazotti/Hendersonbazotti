@@ -323,7 +323,7 @@ function LandingPage() {
               <h4 className="font-semibold text-slate-900 mb-4">Para Empresas</h4>
               <ul className="space-y-2">
                 <li><Link to="/planos" className="text-sm text-slate-600 hover:text-slate-900">Planos e Preços</Link></li>
-                <li><Link to="/registrar-empresa" className="text-sm text-slate-600 hover:text-slate-900">Contratar Agora</Link></li>
+                <li><Link to="/empresa/cadastro" className="text-sm text-slate-600 hover:text-slate-900">Contratar Agora</Link></li>
               </ul>
             </div>
             <div>
