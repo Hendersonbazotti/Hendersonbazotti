@@ -416,6 +416,168 @@ async def get_progress(empresa_id: str, current_user: dict = Depends(get_current
     progress = await db.treinamento_progress.find({"empresa_id": empresa_id}, {"_id": 0}).to_list(100)
     return progress
 
+# ===== CADASTRO PÚBLICO DE EMPRESAS COM RASTREIO =====
+
+class CadastroEmpresaPublico(BaseModel):
+    company_name: str
+    cnpj: str
+    city: str
+    state: str
+    employees_count: str
+    finance_email: Optional[str] = None
+    responsible_name: str
+    responsible_email: EmailStr
+    responsible_phone: Optional[str] = None
+    password: str
+    rep_id: Optional[str] = None
+    cont_id: Optional[str] = None
+
+@api_router.get("/origem-info")
+async def get_origem_info(rep_id: Optional[str] = None, cont_id: Optional[str] = None):
+    """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro"""
+    result = {"rep": None, "cont": None}
+    
+    if rep_id:
+        rep = await db.users.find_one({"id": rep_id, "role": "representante"}, {"_id": 0, "name": 1, "id": 1})
+        if rep:
+            result["rep"] = {"id": rep["id"], "name": rep["name"]}
+    
+    if cont_id:
+        # Buscar na collection de contabilidades
+        cont = await db.contabilidades.find_one({"id": cont_id}, {"_id": 0, "name": 1, "id": 1})
+        if cont:
+            result["cont"] = {"id": cont["id"], "name": cont["name"]}
+        else:
+            # Tentar buscar como usuário
+            cont_user = await db.users.find_one({"id": cont_id, "role": "contabilidade"}, {"_id": 0, "name": 1, "id": 1})
+            if cont_user:
+                result["cont"] = {"id": cont_user["id"], "name": cont_user["name"]}
+    
+    return result
+
+@api_router.post("/empresas/cadastro-publico")
+async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
+    """Endpoint público para cadastro de empresas com rastreio de origem"""
+    
+    # Verificar se email já existe
+    existing_user = await db.users.find_one({"email": dados.responsible_email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Este email já está cadastrado")
+    
+    # Verificar se CNPJ já existe
+    existing_empresa = await db.empresas.find_one({"cnpj": dados.cnpj})
+    if existing_empresa:
+        raise HTTPException(status_code=400, detail="Este CNPJ já está cadastrado")
+    
+    # Validar rep_id e cont_id se fornecidos
+    valid_rep_id = None
+    valid_cont_id = None
+    
+    if dados.rep_id:
+        rep = await db.users.find_one({"id": dados.rep_id, "role": "representante"})
+        if rep:
+            valid_rep_id = dados.rep_id
+    
+    if dados.cont_id:
+        cont = await db.contabilidades.find_one({"id": dados.cont_id})
+        if cont:
+            valid_cont_id = dados.cont_id
+            # Se a contabilidade tem rep_id e não veio rep_id no link, usar o da contabilidade
+            if not valid_rep_id and cont.get("rep_id"):
+                valid_rep_id = cont["rep_id"]
+        else:
+            # Tentar como usuário contabilidade
+            cont_user = await db.users.find_one({"id": dados.cont_id, "role": "contabilidade"})
+            if cont_user:
+                valid_cont_id = dados.cont_id
+    
+    # Determinar plano baseado no número de colaboradores
+    plano_map = {
+        '1-30': {'name': 'Start', 'amount': 199.00},
+        '31-150': {'name': 'Pro', 'amount': 399.00},
+        '151-500': {'name': 'Premium', 'amount': 799.00},
+        '500+': {'name': 'Enterprise', 'amount': 0.00}  # Sob consulta
+    }
+    plano_info = plano_map.get(dados.employees_count, {'name': 'Start', 'amount': 199.00})
+    
+    # Criar empresa
+    empresa_id = str(uuid.uuid4())
+    empresa = {
+        "id": empresa_id,
+        "name": dados.company_name,
+        "cnpj": dados.cnpj,
+        "city": dados.city,
+        "state": dados.state,
+        "employees_count": dados.employees_count,
+        "sectors": [],
+        "shifts": [],
+        "cont_id": valid_cont_id,
+        "rep_id": valid_rep_id,
+        "is_active": True,
+        "has_portal": True,
+        "has_telemedicina": False,
+        "finance_email": dados.finance_email or dados.responsible_email,
+        "asaas_customer_id": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.empresas.insert_one(empresa)
+    
+    # Criar usuário para o responsável
+    user_id = str(uuid.uuid4())
+    hashed_password = bcrypt.hashpw(dados.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    user = {
+        "id": user_id,
+        "email": dados.responsible_email,
+        "hashed_password": hashed_password,
+        "name": dados.responsible_name,
+        "phone": dados.responsible_phone,
+        "role": "empresa",  # Novo role para empresas
+        "empresa_id": empresa_id,  # Vincula o usuário à empresa
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user)
+    
+    # Criar assinatura inicial (pendente de pagamento)
+    if plano_info['amount'] > 0:
+        subscription_id = str(uuid.uuid4())
+        today = datetime.now(timezone.utc)
+        next_due = today.replace(day=10) if today.day <= 10 else (today.replace(day=1) + timedelta(days=32)).replace(day=10)
+        
+        subscription = {
+            "id": subscription_id,
+            "company_id": empresa_id,
+            "plan_name": plano_info['name'],
+            "amount": plano_info['amount'],
+            "status": "pending",  # Aguardando primeiro pagamento
+            "due_day": 10,
+            "grace_days": 5,
+            "next_due_date": next_due.isoformat(),
+            "block_date": None,
+            "created_at": today.isoformat(),
+            "updated_at": today.isoformat()
+        }
+        await db.subscriptions.insert_one(subscription)
+    
+    # Log de evento
+    await db.billing_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "company_id": empresa_id,
+        "type": "empresa_cadastrada",
+        "message": f"Empresa cadastrada via link público. Rep: {valid_rep_id or 'N/A'}, Cont: {valid_cont_id or 'N/A'}",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {
+        "message": "Empresa cadastrada com sucesso",
+        "empresa_id": empresa_id,
+        "user_id": user_id,
+        "plano": plano_info['name'],
+        "origem": {
+            "rep_id": valid_rep_id,
+            "cont_id": valid_cont_id
+        }
+    }
+
 @api_router.post("/contact")
 async def submit_contact(form: ContactForm):
     contact_dict = form.model_dump()
