@@ -247,6 +247,27 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Tab Logs de Email: histórico de envios com status
   - Tab Logs de Aceite: registros de aceites com IP/user-agent
 
+### ✅ TAREFA 2: Site Público Completo (CONCLUÍDA em 27/01/2026)
+- **Rotas Públicas Implementadas**:
+  - `/` - Home com headline "NR-1 Psicossocial 2026", 4 cards e CTAs
+  - `/telemedicina` - Benefícios para empresas, CTA para contato
+  - `/nr1-psicossocial` - Processo em 5 etapas, como aplicamos
+  - `/planos` - Tabela regressiva por faixa (1-50 até 1000+)
+  - `/quero-contato` - Formulário completo com LGPD
+  - `/seja-representante` - Programa de representantes com formulário
+  - `/para-contabilidades` - Programa de parceiros com Kit
+  - `/404` - Página de erro com links úteis
+- **Formulários Funcionando**:
+  - Lead Empresa: cria lead + envia confirmação + token LGPD
+  - Lead Representante: cria lead pendente + envia contrato
+  - Lead Contabilidade: cria lead pendente + envia Kit Parceiro
+- **CTAs Conectados**:
+  - "Ver Planos" → /planos
+  - "Falar com Especialista" → /quero-contato
+  - "Sou Contabilidade" → /para-contabilidades
+  - "Sou Representante" → /seja-representante
+  - "Ver Demo" → /demo
+
 ## Arquitetura Técnica
 
 ### Backend
