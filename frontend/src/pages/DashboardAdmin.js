@@ -2,50 +2,95 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Building2, Users, TrendingUp, BarChart3, LogOut } from 'lucide-react';
+import { 
+  Building2, Users, TrendingUp, BarChart3, LogOut, Bell, 
+  DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
+  Trophy, Medal, Award, Target, Activity, FileText,
+  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 function DashboardAdmin() {
   const { user, logout } = useAuth();
-  const [dashboardData, setDashboardData] = useState(null);
+  const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboard();
+    fetchMetrics();
   }, []);
 
-  const fetchDashboard = async () => {
+  const fetchMetrics = async () => {
     try {
-      const response = await axios.get(`${API}/dashboard/admin`);
-      setDashboardData(response.data);
+      const response = await axios.get(`${API}/admin/metrics`);
+      setMetrics(response.data);
     } catch (error) {
-      console.error('Error fetching dashboard:', error);
+      console.error('Error fetching metrics:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value || 0);
+  };
+
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Carregando...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-slate-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Carregando métricas...</p>
+        </div>
+      </div>
+    );
   }
 
+  const overview = metrics?.overview || {};
+  const cadastros = metrics?.cadastros || {};
+  const notificacoes = metrics?.notificacoes || {};
+  const financeiro = metrics?.financeiro || {};
+  const leads = metrics?.leads || {};
+
   return (
-    <div className="min-h-screen bg-slate-50" data-testid="admin-dashboard">
+    <div className="min-h-screen bg-slate-100" data-testid="admin-dashboard">
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
           <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">CONTABILIDADE NR-1</h1>
           <nav className="space-y-2">
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">Dashboard</a>
-            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">Relatórios</Link>
-            <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">Treinamentos</Link>
-            <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">Inadimplência</Link>
-            <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">Resgates</Link>
-            <Link to="/admin/emails" className="block px-4 py-2 hover:bg-slate-800 rounded">Emails</Link>
-            <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">Configurações</Link>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">Home Pública</Link>
+            <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">
+              <BarChart3 className="h-4 w-4 inline mr-2" />
+              Dashboard
+            </a>
+            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <FileText className="h-4 w-4 inline mr-2" />
+              Relatórios
+            </Link>
+            <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <Target className="h-4 w-4 inline mr-2" />
+              Treinamentos
+            </Link>
+            <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <AlertTriangle className="h-4 w-4 inline mr-2" />
+              Inadimplência
+            </Link>
+            <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <DollarSign className="h-4 w-4 inline mr-2" />
+              Resgates
+            </Link>
+            <Link to="/admin/emails" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <Bell className="h-4 w-4 inline mr-2" />
+              Emails
+            </Link>
+            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
+              Home Pública
+            </Link>
           </nav>
         </div>
         <div className="absolute bottom-0 w-full p-6">
@@ -69,93 +114,359 @@ function DashboardAdmin() {
       {/* Main Content */}
       <div className="ml-64 p-8">
         <div className="mb-8">
-          <h2 className="text-3xl font-semibold text-slate-900" data-testid="dashboard-title">Dashboard Admin</h2>
-          <p className="text-slate-600">Visão geral da plataforma</p>
+          <h2 className="text-3xl font-semibold text-slate-900" data-testid="dashboard-title">
+            Dashboard Administrativo
+          </h2>
+          <p className="text-slate-600">Métricas e performance da plataforma</p>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-representantes">
-            <div className="flex items-center gap-4">
+        {/* Overview Cards */}
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm" data-testid="stat-representantes">
+            <div className="flex items-center justify-between mb-2">
               <Users className="h-8 w-8 text-blue-600" />
-              <div>
-                <p className="text-sm text-slate-600">Representantes</p>
-                <p className="text-2xl font-bold text-slate-900">{dashboardData?.total_representantes || 0}</p>
-              </div>
+              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Parceiros</span>
             </div>
+            <p className="text-3xl font-bold text-slate-900">{overview.total_representantes || 0}</p>
+            <p className="text-sm text-slate-600">Representantes</p>
           </div>
 
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-contabilidades">
-            <div className="flex items-center gap-4">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm" data-testid="stat-contabilidades">
+            <div className="flex items-center justify-between mb-2">
               <Building2 className="h-8 w-8 text-green-600" />
+              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Parceiros</span>
+            </div>
+            <p className="text-3xl font-bold text-slate-900">{overview.total_contabilidades || 0}</p>
+            <p className="text-sm text-slate-600">Contabilidades</p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm" data-testid="stat-empresas">
+            <div className="flex items-center justify-between mb-2">
+              <Briefcase className="h-8 w-8 text-purple-600" />
+              <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Clientes</span>
+            </div>
+            <p className="text-3xl font-bold text-slate-900">{overview.total_empresas || 0}</p>
+            <p className="text-sm text-slate-600">Total Empresas</p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm" data-testid="stat-receita">
+            <div className="flex items-center justify-between mb-2">
+              <DollarSign className="h-8 w-8 text-emerald-600" />
+              <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">Mês</span>
+            </div>
+            <p className="text-3xl font-bold text-slate-900">{formatCurrency(financeiro.receita_mes)}</p>
+            <p className="text-sm text-slate-600">Receita do Mês</p>
+          </div>
+        </div>
+
+        {/* Status das Empresas */}
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
+          <div className="bg-gradient-to-r from-green-500 to-green-600 p-4 rounded-xl text-white">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="h-6 w-6" />
               <div>
-                <p className="text-sm text-slate-600">Contabilidades</p>
-                <p className="text-2xl font-bold text-slate-900">{dashboardData?.total_contabilidades || 0}</p>
+                <p className="text-2xl font-bold">{overview.empresas_ativas || 0}</p>
+                <p className="text-sm text-green-100">Ativas</p>
               </div>
             </div>
           </div>
-
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-empresas">
-            <div className="flex items-center gap-4">
-              <BarChart3 className="h-8 w-8 text-purple-600" />
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-4 rounded-xl text-white">
+            <div className="flex items-center gap-3">
+              <Clock className="h-6 w-6" />
               <div>
-                <p className="text-sm text-slate-600">Total Empresas</p>
-                <p className="text-2xl font-bold text-slate-900">{dashboardData?.total_empresas || 0}</p>
+                <p className="text-2xl font-bold">{overview.empresas_pendentes || 0}</p>
+                <p className="text-sm text-blue-100">Pendentes</p>
               </div>
             </div>
           </div>
-
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="stat-empresas-ativas">
-            <div className="flex items-center gap-4">
-              <TrendingUp className="h-8 w-8 text-orange-600" />
+          <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 p-4 rounded-xl text-white">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="h-6 w-6" />
               <div>
-                <p className="text-sm text-slate-600">Empresas Ativas</p>
-                <p className="text-2xl font-bold text-slate-900">{dashboardData?.active_empresas || 0}</p>
+                <p className="text-2xl font-bold">{overview.empresas_inadimplentes || 0}</p>
+                <p className="text-sm text-yellow-100">Inadimplentes</p>
               </div>
+            </div>
+          </div>
+          <div className="bg-gradient-to-r from-red-500 to-red-600 p-4 rounded-xl text-white">
+            <div className="flex items-center gap-3">
+              <XCircle className="h-6 w-6" />
+              <div>
+                <p className="text-2xl font-bold">{overview.empresas_bloqueadas || 0}</p>
+                <p className="text-sm text-red-100">Bloqueadas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Cadastros e Notificações */}
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
+          {/* Cadastros */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-blue-600" />
+                Cadastros de Empresas
+              </h3>
+              <span className={`flex items-center gap-1 text-sm font-medium ${
+                cadastros.variacao_percentual >= 0 ? 'text-green-600' : 'text-red-600'
+              }`}>
+                {cadastros.variacao_percentual >= 0 ? (
+                  <ArrowUpRight className="h-4 w-4" />
+                ) : (
+                  <ArrowDownRight className="h-4 w-4" />
+                )}
+                {cadastros.variacao_percentual || 0}%
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="bg-blue-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-blue-700">{cadastros.hoje || 0}</p>
+                <p className="text-xs text-blue-600">Hoje</p>
+              </div>
+              <div className="bg-green-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-green-700">{cadastros.mes_atual || 0}</p>
+                <p className="text-xs text-green-600">Este Mês</p>
+              </div>
+              <div className="bg-slate-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-slate-700">{cadastros.mes_anterior || 0}</p>
+                <p className="text-xs text-slate-600">Mês Anterior</p>
+              </div>
+            </div>
+            {/* Mini Chart */}
+            <div className="h-24 flex items-end gap-1">
+              {cadastros.historico_diario?.slice(-15).map((dia, idx) => (
+                <div
+                  key={idx}
+                  className="flex-1 bg-blue-400 hover:bg-blue-500 rounded-t transition-colors"
+                  style={{ height: `${Math.max(10, (dia.count / Math.max(...cadastros.historico_diario.map(d => d.count || 1), 1)) * 100)}%` }}
+                  title={`${dia.date}: ${dia.count} cadastros`}
+                ></div>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500 text-center mt-2">Últimos 15 dias</p>
+          </div>
+
+          {/* Notificações */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Bell className="h-5 w-5 text-purple-600" />
+              Notificações Enviadas
+            </h3>
+            <div className="grid grid-cols-3 gap-4 mb-4">
+              <div className="bg-purple-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-purple-700">{notificacoes.hoje || 0}</p>
+                <p className="text-xs text-purple-600">Hoje</p>
+              </div>
+              <div className="bg-indigo-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-indigo-700">{notificacoes.mes || 0}</p>
+                <p className="text-xs text-indigo-600">Este Mês</p>
+              </div>
+              <div className="bg-slate-50 p-3 rounded-lg">
+                <p className="text-2xl font-bold text-slate-700">{notificacoes.total || 0}</p>
+                <p className="text-xs text-slate-600">Total</p>
+              </div>
+            </div>
+            {/* Por tipo */}
+            <div className="space-y-2">
+              {notificacoes.por_tipo?.map((tipo, idx) => (
+                <div key={idx} className="flex items-center justify-between">
+                  <span className="text-sm text-slate-600">{tipo._id || 'Outro'}</span>
+                  <span className="text-sm font-medium text-slate-900">{tipo.count}</span>
+                </div>
+              ))}
+              {(!notificacoes.por_tipo || notificacoes.por_tipo.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhuma notificação ainda</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Leads */}
+        <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-6 rounded-xl text-white mb-8">
+          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            <Target className="h-5 w-5" />
+            Leads Capturados
+          </h3>
+          <div className="grid md:grid-cols-4 gap-4">
+            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
+              <p className="text-3xl font-bold">{leads.empresas || 0}</p>
+              <p className="text-sm text-slate-300">Empresas</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
+              <p className="text-3xl font-bold">{leads.contabilidades || 0}</p>
+              <p className="text-sm text-slate-300">Contabilidades</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
+              <p className="text-3xl font-bold">{leads.representantes || 0}</p>
+              <p className="text-sm text-slate-300">Representantes</p>
+            </div>
+            <div className="bg-white/10 backdrop-blur p-4 rounded-lg">
+              <p className="text-3xl font-bold">{leads.total || 0}</p>
+              <p className="text-sm text-slate-300">Total Leads</p>
             </div>
           </div>
         </div>
 
         {/* Rankings */}
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="top-representantes">
-            <h3 className="text-xl font-semibold text-slate-900 mb-4">Top Representantes</h3>
-            {dashboardData?.top_representantes && dashboardData.top_representantes.length > 0 ? (
-              <ul className="space-y-3">
-                {dashboardData.top_representantes.map((rep, index) => (
-                  <li key={index} className="flex justify-between items-center">
-                    <span className="text-slate-600">Rep ID: {rep._id}</span>
-                    <span className="font-semibold text-slate-900">{rep.count} empresas</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-slate-500">Nenhum dado disponível</p>
-            )}
-          </div>
+        <Tabs defaultValue="representantes" className="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <TabsList className="w-full grid grid-cols-2 bg-slate-100 p-1 rounded-t-xl">
+            <TabsTrigger value="representantes" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              Ranking Representantes
+            </TabsTrigger>
+            <TabsTrigger value="contabilidades" className="flex items-center gap-2">
+              <Medal className="h-4 w-4" />
+              Ranking Contabilidades
+            </TabsTrigger>
+          </TabsList>
 
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm" data-testid="top-contabilidades">
-            <h3 className="text-xl font-semibold text-slate-900 mb-4">Top Contabilidades</h3>
-            {dashboardData?.top_contabilidades && dashboardData.top_contabilidades.length > 0 ? (
-              <ul className="space-y-3">
-                {dashboardData.top_contabilidades.map((cont, index) => (
-                  <li key={index} className="flex justify-between items-center">
-                    <span className="text-slate-600">Cont ID: {cont._id}</span>
-                    <span className="font-semibold text-slate-900">{cont.count} empresas</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-slate-500">Nenhum dado disponível</p>
+          <TabsContent value="representantes" className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">#</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Representante</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Contabilidades</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Empresas na Rede</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Empresas Ativas</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Receita Estimada</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics?.ranking_representantes?.map((rep, idx) => (
+                    <tr key={rep.id} className="border-t border-slate-100 hover:bg-slate-50">
+                      <td className="p-3">
+                        {idx === 0 ? <Trophy className="h-5 w-5 text-yellow-500" /> :
+                         idx === 1 ? <Medal className="h-5 w-5 text-slate-400" /> :
+                         idx === 2 ? <Award className="h-5 w-5 text-amber-700" /> :
+                         <span className="text-slate-500">{idx + 1}</span>}
+                      </td>
+                      <td className="p-3">
+                        <p className="font-medium text-slate-900">{rep.name}</p>
+                        <p className="text-xs text-slate-500">{rep.email}</p>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm font-medium">
+                          {rep.total_contabilidades}
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-sm font-medium">
+                          {rep.total_empresas_rede}
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-sm font-medium">
+                          {rep.empresas_ativas}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right font-semibold text-emerald-600">
+                        {formatCurrency(rep.receita_estimada)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {(!metrics?.ranking_representantes || metrics.ranking_representantes.length === 0) && (
+                <div className="text-center py-8 text-slate-500">
+                  Nenhum representante cadastrado ainda
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="contabilidades" className="p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">#</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Contabilidade</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Cidade/UF</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Total Empresas</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600">Empresas Ativas</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Receita Estimada</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics?.ranking_contabilidades?.map((cont, idx) => (
+                    <tr key={cont.id} className="border-t border-slate-100 hover:bg-slate-50">
+                      <td className="p-3">
+                        {idx === 0 ? <Trophy className="h-5 w-5 text-yellow-500" /> :
+                         idx === 1 ? <Medal className="h-5 w-5 text-slate-400" /> :
+                         idx === 2 ? <Award className="h-5 w-5 text-amber-700" /> :
+                         <span className="text-slate-500">{idx + 1}</span>}
+                      </td>
+                      <td className="p-3">
+                        <p className="font-medium text-slate-900">{cont.name}</p>
+                        <p className="text-xs text-slate-500">{cont.email}</p>
+                      </td>
+                      <td className="p-3 text-slate-600">
+                        {cont.city || 'N/A'}/{cont.state || 'N/A'}
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-sm font-medium">
+                          {cont.total_empresas}
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-sm font-medium">
+                          {cont.empresas_ativas}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right font-semibold text-emerald-600">
+                        {formatCurrency(cont.receita_estimada)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {(!metrics?.ranking_contabilidades || metrics.ranking_contabilidades.length === 0) && (
+                <div className="text-center py-8 text-slate-500">
+                  Nenhuma contabilidade cadastrada ainda
+                </div>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Últimos Eventos */}
+        <div className="mt-8 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+            <Activity className="h-5 w-5 text-blue-600" />
+            Últimos Eventos do Sistema
+          </h3>
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {metrics?.ultimos_eventos?.map((evento, idx) => (
+              <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <span className={`w-2 h-2 rounded-full ${
+                    evento.type === 'empresa_cadastrada' ? 'bg-green-500' :
+                    evento.type === 'pagamento' ? 'bg-blue-500' :
+                    evento.type === 'bloqueio' ? 'bg-red-500' :
+                    'bg-slate-400'
+                  }`}></span>
+                  <span className="text-sm text-slate-700">{evento.message}</span>
+                </div>
+                <span className="text-xs text-slate-500">
+                  {new Date(evento.created_at).toLocaleString('pt-BR')}
+                </span>
+              </div>
+            ))}
+            {(!metrics?.ultimos_eventos || metrics.ultimos_eventos.length === 0) && (
+              <p className="text-sm text-slate-500 text-center py-4">Nenhum evento registrado</p>
             )}
           </div>
         </div>
 
-        {/* Estatísticas NR-1 */}
-        <div className="mt-8 bg-gradient-to-r from-blue-50 to-green-50 p-8 rounded-lg border border-blue-200">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">📊 Módulo NR-1 - Visão Geral</h2>
-          <Link to="#" onClick={() => window.location.href = '/avaliacoes-nr1-admin'}>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+        {/* Link para NR-1 */}
+        <div className="mt-8 bg-gradient-to-r from-blue-500 to-indigo-600 p-8 rounded-xl text-white">
+          <h2 className="text-2xl font-bold mb-4">📊 Módulo NR-1 - Avaliações Psicossociais</h2>
+          <p className="text-blue-100 mb-4">Acompanhe todas as avaliações e relatórios de riscos psicossociais das empresas.</p>
+          <Link to="/avaliacoes-nr1-admin">
+            <Button className="bg-white text-blue-600 hover:bg-blue-50">
               Ver Dashboard Completo NR-1
             </Button>
           </Link>
