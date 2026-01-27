@@ -142,15 +142,19 @@ class Treinamento(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
+    description: Optional[str] = None
     video_url: str
-    tipo: str
-    order: int
+    tipo: str  # 'gestores' ou 'colaboradores'
+    order: int = 1
+    duration_minutes: Optional[int] = None
+    is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TreinamentoProgress(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     empresa_id: str
+    user_id: Optional[str] = None
     treinamento_id: str
     completed: bool = False
     completed_at: Optional[datetime] = None
