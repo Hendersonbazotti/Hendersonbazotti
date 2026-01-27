@@ -130,6 +130,22 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Funcionalidade para cadastrar empresas manualmente
   - Informação sobre comissões: NR-1 (30%) e Telemedicina (10%/vida)
 
+### ✅ ETAPA 11: Landing Page "Contabilidade Estratégica" (CONCLUÍDA em 27/01/2026)
+- **Nova página dedicada** (`/parceiros/contabilidade`)
+  - Copy completa focada em posicionamento consultivo
+  - Hero com H1 "Contabilidade estratégica entrega solução — não só alerta"
+  - Seção de dores do cliente (3 problemas comuns)
+  - Seção de solução com 3 cards (Evidências, Treinamentos, Rotina)
+  - Seção "O que está incluso" com checklist
+  - Timeline "Como funciona para a contabilidade"
+  - Seção "Para quem é ideal"
+  - Formulário de cadastro para Kit do Parceiro
+- **Página de agradecimento** (`/parceiros/contabilidade/obrigado`)
+- **API de leads** (`/api/leads/contabilidade-parceira`)
+  - Cadastro de leads com nome, CNPJ, cidade, responsável, email, WhatsApp
+  - Listagem de leads para admin
+  - Marcação de kit enviado
+
 ## Arquitetura Técnica
 
 ### Backend
