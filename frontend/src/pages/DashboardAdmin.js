@@ -80,6 +80,10 @@ function DashboardAdmin() {
               <Users className="h-4 w-4 inline mr-2" />
               CRM / Pipeline
             </Link>
+            <Link to="/automation" className="block px-4 py-2 hover:bg-slate-800 rounded">
+              <Zap className="h-4 w-4 inline mr-2" />
+              Automação
+            </Link>
             <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">
               <AlertTriangle className="h-4 w-4 inline mr-2" />
               Inadimplência
