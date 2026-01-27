@@ -38,6 +38,7 @@ import EmpresaConfiguracoes from './pages/EmpresaConfiguracoes';
 import EmpresaCampanhas from './pages/EmpresaCampanhas';
 import NR1Kiosk from './pages/NR1Kiosk';
 import NR1Resultados from './pages/NR1Resultados';
+import NotFoundPage from './pages/NotFoundPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
@@ -233,6 +234,12 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Rotas publicas adicionais para CTAs da demo */}
+            <Route path="/quero-contato" element={<Contato />} />
+            <Route path="/para-contabilidades" element={<ContabilidadeEstrategica />} />
+            <Route path="/seja-representante" element={<Parceiros />} />
+            {/* 404 - Deve ser a ultima rota */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" richColors />
