@@ -107,7 +107,7 @@ class Contabilidade(BaseModel):
     state: Optional[str] = None
     rep_id: Optional[str] = None
     status: str = "pre_lead"
-    commission_rate: float = 0.15
+    commission_rate: float = 0.30  # 30% comissão para contabilidades parceiras
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Empresa(BaseModel):
