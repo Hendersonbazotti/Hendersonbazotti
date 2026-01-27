@@ -43,6 +43,7 @@ function DashboardAdmin() {
             <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">Treinamentos</Link>
             <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">Inadimplência</Link>
             <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">Resgates</Link>
+            <Link to="/admin/emails" className="block px-4 py-2 hover:bg-slate-800 rounded">Emails</Link>
             <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">Configurações</Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">Home Pública</Link>
           </nav>
