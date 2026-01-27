@@ -9,6 +9,12 @@ import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
 import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import Contato from './pages/Contato';
 import Login from './pages/Login';
+// New public pages
+import TelemedicinePage from './pages/TelemedicinePage';
+import NR1PsicossocialPage from './pages/NR1PsicossocialPage';
+import QueroContatoPage from './pages/QueroContatoPage';
+import SejaRepresentantePage from './pages/SejaRepresentantePage';
+import ParaContabilidadesPage from './pages/ParaContabilidadesPage';
 // Legacy public pages (kept for compatibility)
 import LandingPage from './pages/LandingPage';
 import Planos from './pages/Planos';
