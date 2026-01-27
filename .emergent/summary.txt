@@ -5,67 +5,79 @@ An excellent summary would be:
 The user wants to build a SaaS web platform called CONTABILIDADE OFICIAL NR-1.
 **Objective**: To allow partner accounting firms to register their client companies, generate evidence for the NR-1 psychosocial standard, train managers/employees, and maintain a PDF history. The system must have a modern, corporate public landing page to be marketable.
 
-The project is divided into multiple stages (ETAPAS):
-- **ETAPA 1 (MVP)**: Public site (Home, Plans, Partners, Contact), traceable registration via URL parameters (, ), three user profiles (Admin, Representative, Accounting Firm) with respective dashboards, and placeholders for the NR-1 assessment and training modules.
-- **ETAPA 2 (NR-1 Module)**: Full implementation of the NR-1 psychosocial assessment module. This includes a 15-question anonymous questionnaire, automatic risk scoring (Low, Medium, High), generation of an automatic Action Plan based on the risk level, and a standardized PDF report.
-- **ETAPA 3 (Financial MVP)**: A financial module for companies with subscription status control (Active, Overdue, Blocked), automatic blocking rules based on payment dates, and manual payment recording. No real payment gateway integration at this stage.
-- **ETAPA 4 (Commissions)**: A commissions module based on confirmed payments. It includes rules for calculating representative and accounting firm commissions, a ledger to track them (), and a manual payout request system ().
-- **ETAPA 5 (Master Reports)**: An Admin module for aggregated reports, including performance by state, monthly closing rankings, performance alerts for underperforming reps/accountants, and simple CSV export functionality.
-- **ETAPA 6 (Privacy & Kiosk Mode)**: Enhancements to the NR-1 module to ensure collaborator anonymity. This involves generating public, token-based assessment links (with QR codes) and a Kiosk mode for shared computers.
-- **ETAPA 7 (Asaas Integration)**: Implementation of optional, real payment integration with Asaas for generating PIX/boleto charges, sending payment links, and processing payments automatically via webhooks. This should have a fallback to the manual system from ETAPA 3.
+The project is divided into multiple stages (ETAPAS), and the core features requested and implemented include:
+- **ETAPA 1 (MVP)**: Public site, traceable registration via URL (, ), multi-role user system (Admin, Representative, Accounting Firm) with respective dashboards.
+- **ETAPA 2 (NR-1 Module)**: Psychosocial assessment module with anonymous questionnaires, risk scoring, action plans, and PDF reports.
+- **ETAPA 3 (Financial MVP)**: Financial module with subscription status control (Active, Overdue, Blocked) and manual payment recording.
+- **ETAPA 4 (Commissions)**: A commissions module with rules for calculating partner commissions and a manual payout system.
+- **ETAPA 5 (Master Reports)**: Admin module for aggregated reports and performance tracking.
+- **ETAPA 6 (Privacy & Kiosk Mode)**: Anonymized assessment links (QR codes) and a Kiosk mode.
+- **ETAPA 7 (Asaas Integration)**: Real payment integration with Asaas for PIX/boleto, with webhook automation.
+- **Additional Features**: A dedicated training module with access control, detailed financial dashboards for client companies, and specific commission dashboards for partners.
+
+The business model is that **client companies pay** for plans based on their number of employees, and **accounting firms/representatives act as partners**, earning a commission on the companies they refer.
 
 **User's preferred language**: Portuguese (pt-BR). The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-A full-stack application with a FastAPI backend, React frontend, and MongoDB database. The agent has successfully implemented the first six stages of the project. This includes the public landing page, a complete multi-role user system (Admin, Representative, Accounting Firm), detailed dashboards for each role, the full NR-1 assessment module with anonymous kiosk mode and PDF reporting, a financial module with manual payment tracking, a commission calculation and payout request system, and advanced reporting dashboards for the admin. The implementation for the Asaas payment gateway integration (ETAPA 7) has just begun.
+A mature full-stack application with a FastAPI backend, React frontend, and MongoDB. All 7 original ETAPAS are complete, including a fully functional (but optionally configurable) Asaas payment integration. The agent has also implemented several subsequent user requests:
+- A complete refactor of the public-facing pages (Landing, Plans, Partners) to reflect the company pays, accountant is a partner business model.
+- A URL-based tracking system (, ) for company registrations.
+- A full-featured training module with admin management and access control based on subscription status.
+- A dedicated dashboard for client companies showing subscription status, financial alerts, and access to modules.
+- The initial backend and frontend groundwork for detailed commission dashboards for Representatives and Accountants.
 
 **Last working item**:
-- **Last item agent was working**: The agent started implementing ETAPA 7: Asaas Payment Integration. It installed the  Python library and added the necessary backend models, API endpoints, and configuration placeholders to  to support the integration.
+- **Last item agent was working**: Implementing the dedicated commission dashboards for Representatives and Accountants. The agent added the necessary backend endpoints to  to fetch detailed commission data and overwrote the  and  files with a new structure to display this information.
 - **Status**: IN PROGRESS
 - **Agent Testing Done**: N
-- **Which testing method agent to use?**: both. This is a complex feature with a third-party integration. The backend logic (creating charges, handling webhooks) needs to be tested with . The frontend settings pages need to be tested with the . Once the core implementation is done, the  should be used to verify the end-to-end flow.
+- **Which testing method agent to use?**: both. The new backend endpoints (, ) should be tested with . The frontend dashboards require  after logging in with the correct roles (representative, accountant) to verify data is loading and rendering correctly. A final end-to-end check with the  is recommended.
 - **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-- **Issue 1**: Complete the Asaas Payment Integration (ETAPA 7). (Priority: P0)
+- **Issue 1**: Complete and Test Commission Dashboards (Priority: P0)
 
   - **Issues Detail**:
     - **Issue 1**:
-      - **Attempted fixes**: The backend foundation has been laid by installing the  library and adding new models and endpoints to . No fixes have been attempted as this is a new feature implementation.
+      - **Attempted fixes**: New backend endpoints were added to  to provide detailed data for the commission panels. The corresponding frontend pages (, ) were overwritten with new code, but this code is untested and likely needs debugging.
       - **Next debug checklist**:
-        1.  Create the frontend page for Configurações Financeiras where the Admin can save the Asaas API key ().
-        2.  Update the  model and associated forms to include  and store .
-        3.  Implement the function that calls the Asaas API to create a customer and a charge when a  is generated.
-        4.  Implement the  endpoint to securely process payment confirmation notifications.
-        5.  Update the frontend  page to display the Asaas , PIX QR code, and boleto link.
-        6.  Ensure the system correctly falls back to manual mode if Asaas is not configured.
-      - **Why fix this issue and what will be achieved with the fix?**: This will automate the billing and payment process, moving from a manual system to a real, scalable solution that can handle PIX and boleto payments, automatically update subscription statuses, and trigger commissions.
+        1.  Restart the backend and check logs to ensure no syntax errors were introduced in .
+        2.  Using , test the new backend endpoints (e.g., , ) by logging in as a representative and an accountant to get their tokens. Verify the data structure is correct.
+        3.  Log in to the frontend as a representative and navigate to the dashboard. Take a screenshot. Debug any data fetching () or rendering issues.
+        4.  Repeat the process for the accountant user.
+        5.  Implement and test the Resgatar Comissão (Request Payout) feature, including the modal for submitting bank details and the corresponding API calls.
+      - **Why fix this issue and what will be achieved with the fix?**: This is a critical feature for the platform's business model. It provides partners (representatives and accountants) with the necessary visibility into their earnings and a mechanism to get paid, which is essential for incentivizing them.
       - **Status**: IN PROGRESS
       - **Is recurring issue?**: N
       - **Should Test frontend/backend/both after fix?**: both
       - **Blocked on other issue**: None
 
 **In progress Task List**:
-- **Task 1**: Implement Asaas Payment Integration (ETAPA 7)
-  - **Where to resume**: The backend code has been added to . The next step is to build the frontend component for the Admin to configure the Asaas integration (API key, environment). This likely involves creating a new page like  and linking it from the Admin dashboard.
-  - **What will be achieved with this?**: A fully functional, automated payment system integrated with Asaas, replacing the current manual process.
+- **Task 1**: Implement Commission Dashboards
+  - **Where to resume**: The frontend files  and  have been overwritten. The next step is to test them by logging in as the respective user roles, check the browser console for errors, and ensure they correctly fetch and display data from the newly created backend endpoints.
+  - **What will be achieved with this?**: Functional, data-rich dashboards for partners to track their referred companies, commission earnings, and request payouts.
   - **Status**: IN PROGRESS
   - **Should Test frontend/backend/both after fix?**: both
   - **Blocked on something**: None
 
 **Upcoming and Future Tasks**
-There are no new ETAPAS or tasks defined by the user beyond the current Asaas integration (ETAPA 7).
+- **Upcoming Tasks**: None.
+- **Future Tasks**:
+    - **P1**: Add a Copy my referral link button to the representative/accountant dashboards to facilitate sharing ().
+    - **P1**: Implement an automatic certificate of completion (e.g., PDF) when a user finishes a training track.
+    - **P2**: Implement automated reminders (email/SMS) for upcoming and overdue payments to reduce churn.
+    - **P2**: Add a commission projection calculator to the partner dashboards where they can estimate earnings based on the number of indicated companies.
 
 **Completed work in this session**
-- **ETAPA 1: Initial MVP**: Created the public website, user roles (Admin, Representative, Accounting Firm), dashboards, and traceable company registration.
-- **ETAPA 2: NR-1 Psychosocial Module**: Implemented anonymous assessments, scoring, automatic action plans, and PDF report generation.
-- **ETAPA 3: Financial Module**: Built the system for manual subscription and payment tracking, with automatic blocking for overdue accounts.
-- **ETAPA 4: Commissions Module**: Developed the logic for commission calculation, tracking, and a manual payout request system.
-- **ETAPA 5: Master Reports Module**: Created an Admin dashboard with aggregated reports, rankings, and performance alerts.
-- **ETAPA 6: NR-1 Privacy & Kiosk Mode**: Implemented QR code/link generation for fully anonymous, paperless assessments on shared devices.
+- **Asaas Integration (ETAPA 7)**: Implemented and tested the full flow, including backend configuration, charge creation, and webhook handling.
+- **Business Model Refactor**: Updated the public , , and  to clarify that companies pay for plans and partners earn commissions. Set the accounting commission rate to 30%.
+- **URL-based Referral Tracking**: Implemented a public registration page () that captures  and  from URL parameters and saves them to the new company record.
+- **Training Module**: Created a full training system, including an admin management page (), a video-viewing page for companies (), and backend logic to control access based on subscription status.
+- **Client Company Dashboard**: Built a dedicated dashboard () for logged-in company users, showing subscription status (Active, Pending, Blocked), financial alerts, and quick access to modules.
+- **Financial Status Logic**: Implemented the full backend logic for managing company status (Active, Overdue, Blocked) and restricting access to features accordingly.
 
 **Earlier issues found/mentioned but not fixed**
-None. A minor dropdown issue was identified by the testing agent and subsequently fixed.
+None.
 
 **Known issue recurrence from previous fork**
 None.
@@ -74,82 +86,90 @@ None.
 
 
 **Key Technical Concepts**
-- **Backend**: FastAPI, Pydantic, MongoDB (via ), JWT for authentication.
-- **Frontend**: React, React Router,  for API calls, TailwindCSS for styling.
+- **Backend**: FastAPI, Pydantic, MongoDB (), JWT.
+- **Frontend**: React, React Router, , TailwindCSS.
 - **Database**: MongoDB.
-- **Architecture**: Monolithic backend () with all logic, and a Single Page Application (SPA) frontend built with React.
+- **Architecture**: Monolithic backend and a React SPA frontend.
 
 **key DB schema**
-- **users**: {email, hashed_password, role, name, rep_id, cont_id}
-- **companies**: {name, cnpj, city, state, rep_id, cont_id, has_portal, has_telemedicina}
-- **evaluations**: {company_id, sector, turn, score, classification, answers, type, created_at}
-- **subscriptions**: {company_id, plan_name, status, next_due_date, block_date}
-- **payment_records**: {company_id, amount, status, due_date, paid_at, external_charge_id}
-- **commission_ledger**: {payment_record_id, role, user_id, amount, status}
-- **payout_requests**: {requester_id, amount, status}
-- **kiosk_tokens**: {token, company_id, sector, expires_at}
-- **commission_rules**: {type, percentage}
+- **users**: {..., role, rep_id, cont_id, }
+- **companies**: {..., , , }
+- **subscriptions**: {..., status ('active', 'pending', 'overdue', 'blocked')}
+- **treinamentos**: {id, title, , video_url, audience ('gestores', 'colaboradores'), order, is_active}
+- **treinamento_progress**: {user_id, treinamento_id, completed_at}
+- **bank_details**: (New implied model) {user_id, bank_name, agency, account_number, pix_key}
+
+**changes in tech stack**
+- None.
 
 **All files of reference**
-- : The core of the application, containing all API logic, database models, and business rules. It was updated in multiple stages to add new features.
-- : The main React component that defines all application routes. It was updated to add routes for new pages.
-- : All page components were created during this session. Key files include , , , , , , .
-- : A script created to populate the database with initial test data for users and companies.
+- : Heavily modified to add all new endpoints for Asaas, public registration, referral tracking, trainings, company dashboard, and commission dashboards.
+- : New file for Admin to configure Asaas.
+- : New public registration page that captures URL referral parameters.
+- : New dashboard for the client company user.
+- : New admin page to manage training videos.
+- : New page for companies to access training content.
+- : Overwritten; work in progress.
+- : Overwritten; work in progress.
+- : Updated with all new routes for the pages above.
+- : Created and consistently updated throughout the session.
+
+**Areas that need refactoring**:
+- The  file is now over 2000 lines long. It should be broken down into a more modular structure, with separate files for routes (e.g., , , ), models (), and business logic/services.
 
 **key api endpoints**
-- : Login to get JWT.
-- : Get current user data.
-- : Endpoints for admin dashboard data, reports, and management.
-- : CRUD for companies.
-- : Endpoints for submitting and retrieving NR-1 assessments.
-- : Generate PDF report for an assessment.
-- : Manage company subscriptions and payments.
-- : Manage commissions and payout requests.
-- : Endpoints for the anonymous assessment kiosk mode.
-- : (Newly added, not fully implemented) Webhook for Asaas payment notifications.
+- : GET/POST Asaas API key configuration.
+- : POST endpoint for public company registration with referral tracking.
+- : GET referral partner names based on URL params (, ).
+- : CRUD endpoints for managing training videos (Admin only).
+- : GET training videos and user progress for a company.
+- : GET all necessary data for the client company's dashboard.
+- : GET detailed commission data for partner dashboards.
+- : GET/POST bank details for payouts.
+- : POST to initiate a commission payout request.
 
 **Critical Info for New Agent**
-- The project is developed in distinct stages (ETAPAS). You are currently on **ETAPA 7**.
-- The Asaas integration is optional. The application must remain fully functional using the manual payment flow if Asaas is not configured.
-- The  library is already installed in .
-- The user's goal is a vendável (sellable) product, so UI/UX should be clean and professional.
+- You are picking up in the middle of implementing the commission dashboards for Representatives and Accountants. Your first task is to get these pages working.
+- The business model is now firm: Companies are the paying customers, and Accountants/Reps are commission-based partners.
+- Authentication is role-based. There are now four key roles with different dashboards: , , , and . The login logic redirects each to their respective dashboard.
+- The Asaas integration is complete and tested, but it's optional. The system functions in a manual payment mode if the Asaas API key is not configured in the admin settings.
 
 **documents and test reports created in this job**
 - 
 - 
-- Test PDF generated at  (temporary file).
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **ETAPA 7**: Request to implement Asaas integration for real payments (PIX/boleto), with webhook automation and a manual fallback.
-2.  **ETAPA 6**: Request to implement privacy enhancements for NR-1, including anonymous link/QR code generation and a Kiosk mode.
-3.  **ETAPA 5**: Request to build a master reports module for the Admin, with aggregated data, rankings, and performance alerts.
-4.  **ETAPA 4**: Request to implement a commissions module for reps/accountants based on paid subscriptions, with a manual payout request system.
-5.  **ETAPA 3**: Request to build a financial module for subscriptions with status control (active, overdue, blocked) based on manual payment entries.
-6.  **Prompt 2 / ETAPA 2**: Request to implement the full NR-1 Psychosocial assessment module, including the questionnaire, scoring logic, action plans, and PDF reports.
-7.  Agent confirms the fix for a dropdown issue and states the system is 100% functional before finishing the first major implementation phase.
-8.  User acknowledges the agent's credit balance.
-9.  Agent decides to replace a  select component with a native HTML  to fix a bug found by the testing agent.
-10. Agent reviews the test report which found one minor UI issue with a dropdown.
+1.  **User**: Requested commission panels for representatives and accountants. (IN PROGRESS)
+2.  **User**: Requested a financial management system for companies, with status control (active/overdue/blocked). (DONE)
+3.  **User**: Requested a training module with videos accessible only to active companies. (DONE)
+4.  **User**: Requested URL-based referral tracking for new company sign-ups. (DONE)
+5.  **User**: Requested a refactor of the public website to clarify that companies pay and accountants are partners. (DONE)
+6.  **Agent**: Finished implementation of the public site refactor.
+7.  **Agent**: Finished implementation of the referral tracking system.
+8.  **Agent**: Finished implementation of the training module.
+9.  **Agent**: Finished implementation of the company financial dashboard and status control.
+10. **Agent**: Started implementation of the commission panels.
 
 **Project Health Check:**
-- **Broken**: None.
-- **Mocked**: The payment and billing system is currently mocked (requires manual admin input). The ongoing Asaas integration (ETAPA 7) aims to replace this with an automated solution.
+- **Broken**: The commission dashboards at  and  are not yet functional. The UI was created, but data is not being fetched or displayed correctly.
+- **Mocked**: No longer applicable. The manual payment system now serves as a fallback to the live Asaas integration rather than a mock.
 
 **3rd Party Integrations**
-- **Asaas**: In progress.  Python library installed. Requires user-provided API key.
+- **Asaas**: Integrated for payment processing (PIX, Boleto). Python library  is used. Requires a user-provided API key to be activated.
 
 **Testing status**
-- **Testing agent used after significant changes**: YES, after the initial MVP build.
+- **Testing agent used after significant changes**: YES, successfully used for the Asaas integration.
 - **Troubleshoot agent used after agent stuck in loop**: NO
-- **Test files created**: []
+- **Test files created**: None. The  script remains the primary method for test data creation.
 - **Known regressions**: None.
 
 **Credentials to test flow:**
-Credentials are created by the  script:
+Credentials are created by  and also during the agent's session.
 - **Admin**:  / 
 - **Representative**:  / 
 - **Accounting Firm**:  / 
+- **Company User**:  /  (created during the session for testing the company dashboard).
 
 **What agent forgot to execute**
-The agent is in the middle of implementing the Asaas integration. It has added the backend code but has not yet created the corresponding frontend pages for configuration or updated the existing finance pages to display Asaas-specific information (payment links, QR codes). This is not forgotten, but the next logical step to continue the task.
+The agent did not forget anything. It was in the middle of implementing the commission dashboards when the session ended. The immediate next step is to test and debug the newly created frontend pages ( and ) to ensure they correctly display data from the backend.
 </analysis>
