@@ -3207,6 +3207,244 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# ===== ENDPOINT PARA PDF DE EXEMPLO DA DEMO =====
+
+@api_router.get("/demo/pdf-exemplo")
+async def gerar_pdf_exemplo_demo():
+    """Gera um PDF de exemplo para download na demo publica"""
+    from reportlab.lib.colors import HexColor
+    
+    buffer = io.BytesIO()
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    y = height - 0.75*inch
+    
+    # ===== PAGINA 1: CAPA E RESUMO =====
+    
+    # Header com fundo
+    p.setFillColor(HexColor('#1e293b'))
+    p.rect(0, height - 1.5*inch, width, 1.5*inch, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#ffffff'))
+    p.setFont("Helvetica-Bold", 22)
+    p.drawString(0.75*inch, height - 0.9*inch, "RELATORIO DE AVALIACAO NR-1 PSICOSSOCIAL")
+    
+    p.setFont("Helvetica", 11)
+    p.setFillColor(HexColor('#94a3b8'))
+    p.drawString(0.75*inch, height - 1.2*inch, "Documento de evidencia gerado automaticamente pela plataforma")
+    
+    y = height - 2*inch
+    
+    # Dados da empresa
+    p.setFillColor(HexColor('#1e293b'))
+    p.setFont("Helvetica-Bold", 14)
+    p.drawString(0.75*inch, y, "DADOS DA EMPRESA")
+    y -= 0.35*inch
+    
+    p.setFont("Helvetica", 11)
+    p.setFillColor(HexColor('#475569'))
+    dados_empresa = [
+        ("Razao Social:", "Empresa Demonstracao Ltda"),
+        ("CNPJ:", "00.000.000/0001-00"),
+        ("Cidade/UF:", "Sao Paulo / SP"),
+        ("Colaboradores:", "127 funcionarios"),
+        ("Periodo da Avaliacao:", "01/01/2025 a 20/01/2025"),
+        ("Responsavel RH:", "Maria Silva")
+    ]
+    for label, valor in dados_empresa:
+        p.drawString(0.75*inch, y, f"{label} {valor}")
+        y -= 0.25*inch
+    
+    y -= 0.3*inch
+    
+    # Box de resultado
+    p.setFillColor(HexColor('#fef3c7'))
+    p.roundRect(0.5*inch, y - 1.2*inch, width - 1*inch, 1.3*inch, 10, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#92400e'))
+    p.setFont("Helvetica-Bold", 14)
+    p.drawString(0.75*inch, y - 0.35*inch, "RESULTADO CONSOLIDADO DA AVALIACAO")
+    
+    p.setFont("Helvetica-Bold", 28)
+    p.drawString(0.75*inch, y - 0.85*inch, "RISCO MEDIO")
+    
+    p.setFont("Helvetica", 11)
+    p.setFillColor(HexColor('#78350f'))
+    p.drawString(3.5*inch, y - 0.6*inch, "Score Medio: 42%")
+    p.drawString(3.5*inch, y - 0.85*inch, "Respostas Validas: 89 (70.1% de adesao)")
+    
+    y -= 1.7*inch
+    
+    # Resultado por setor
+    p.setFillColor(HexColor('#1e293b'))
+    p.setFont("Helvetica-Bold", 14)
+    p.drawString(0.75*inch, y, "RESULTADO POR SETOR")
+    y -= 0.35*inch
+    
+    # Cabecalho da tabela
+    p.setFont("Helvetica-Bold", 10)
+    p.setFillColor(HexColor('#64748b'))
+    p.drawString(0.75*inch, y, "Setor")
+    p.drawString(3*inch, y, "Respostas")
+    p.drawString(4.2*inch, y, "Score")
+    p.drawString(5.2*inch, y, "Classificacao")
+    y -= 0.15*inch
+    p.setStrokeColor(HexColor('#e2e8f0'))
+    p.line(0.75*inch, y, width - 0.75*inch, y)
+    y -= 0.3*inch
+    
+    p.setFont("Helvetica", 10)
+    setores = [
+        ("Operacional", "41/65", "58%", "ALTO", HexColor('#dc2626')),
+        ("Comercial", "20/30", "45%", "MEDIO", HexColor('#ca8a04')),
+        ("Administrativo", "28/32", "28%", "BAIXO", HexColor('#16a34a'))
+    ]
+    for setor, resp, score, classif, cor in setores:
+        p.setFillColor(HexColor('#334155'))
+        p.drawString(0.75*inch, y, setor)
+        p.drawString(3*inch, y, resp)
+        p.drawString(4.2*inch, y, score)
+        p.setFillColor(cor)
+        p.setFont("Helvetica-Bold", 10)
+        p.drawString(5.2*inch, y, classif)
+        p.setFont("Helvetica", 10)
+        y -= 0.3*inch
+    
+    y -= 0.3*inch
+    
+    # Resultado por cargo
+    p.setFillColor(HexColor('#1e293b'))
+    p.setFont("Helvetica-Bold", 14)
+    p.drawString(0.75*inch, y, "RESULTADO POR CARGO")
+    y -= 0.35*inch
+    
+    p.setFont("Helvetica-Bold", 10)
+    p.setFillColor(HexColor('#64748b'))
+    p.drawString(0.75*inch, y, "Cargo")
+    p.drawString(3*inch, y, "Respostas")
+    p.drawString(4.2*inch, y, "Score")
+    p.drawString(5.2*inch, y, "Classificacao")
+    y -= 0.15*inch
+    p.line(0.75*inch, y, width - 0.75*inch, y)
+    y -= 0.3*inch
+    
+    p.setFont("Helvetica", 10)
+    cargos = [
+        ("Operador", "31/52", "61%", "ALTO", HexColor('#dc2626')),
+        ("Supervisor", "20/30", "44%", "MEDIO", HexColor('#ca8a04')),
+        ("Analista", "38/45", "25%", "BAIXO", HexColor('#16a34a'))
+    ]
+    for cargo, resp, score, classif, cor in cargos:
+        p.setFillColor(HexColor('#334155'))
+        p.drawString(0.75*inch, y, cargo)
+        p.drawString(3*inch, y, resp)
+        p.drawString(4.2*inch, y, score)
+        p.setFillColor(cor)
+        p.setFont("Helvetica-Bold", 10)
+        p.drawString(5.2*inch, y, classif)
+        p.setFont("Helvetica", 10)
+        y -= 0.3*inch
+    
+    # Rodape pagina 1
+    p.setFillColor(HexColor('#94a3b8'))
+    p.setFont("Helvetica-Oblique", 8)
+    p.drawString(0.75*inch, 0.5*inch, "Pagina 1 de 2 - Documento gerado em 15/01/2025 14:32 - CONTABILIDADE OFICIAL NR-1")
+    
+    # ===== PAGINA 2: PLANO DE ACAO =====
+    p.showPage()
+    y = height - 0.75*inch
+    
+    # Header
+    p.setFillColor(HexColor('#1e293b'))
+    p.rect(0, height - 1*inch, width, 1*inch, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#ffffff'))
+    p.setFont("Helvetica-Bold", 18)
+    p.drawString(0.75*inch, height - 0.65*inch, "PLANO DE ACAO RECOMENDADO")
+    
+    y = height - 1.5*inch
+    
+    # Plano geral
+    p.setFillColor(HexColor('#fef3c7'))
+    p.roundRect(0.5*inch, y - 2.5*inch, width - 1*inch, 2.6*inch, 10, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#92400e'))
+    p.setFont("Helvetica-Bold", 12)
+    p.drawString(0.75*inch, y - 0.35*inch, "ACOES PARA RISCO MEDIO (Empresa Geral)")
+    
+    p.setFont("Helvetica", 10)
+    p.setFillColor(HexColor('#78350f'))
+    acoes_medio = [
+        "1. Revisar distribuicao de carga de trabalho e prazos",
+        "2. Implementar programa de feedback estruturado",
+        "3. Avaliar necessidade de flexibilizacao de horarios",
+        "4. Criar espacos de escuta ativa com a lideranca",
+        "5. Realizar treinamento sobre gestao de estresse para gestores",
+        "6. Estabelecer politica clara de horas extras"
+    ]
+    y_acao = y - 0.65*inch
+    for acao in acoes_medio:
+        p.drawString(0.85*inch, y_acao, acao)
+        y_acao -= 0.28*inch
+    
+    y = y - 3*inch
+    
+    # Plano para setor critico
+    p.setFillColor(HexColor('#fef2f2'))
+    p.roundRect(0.5*inch, y - 2.8*inch, width - 1*inch, 2.9*inch, 10, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#991b1b'))
+    p.setFont("Helvetica-Bold", 12)
+    p.drawString(0.75*inch, y - 0.35*inch, "ACOES URGENTES - SETOR OPERACIONAL (Risco Alto)")
+    
+    p.setFont("Helvetica", 10)
+    p.setFillColor(HexColor('#7f1d1d'))
+    acoes_alto = [
+        "1. Realizar diagnostico aprofundado com especialista em saude ocupacional",
+        "2. Implementar programa de apoio psicologico aos colaboradores",
+        "3. Revisar urgentemente estrutura de trabalho e metas",
+        "4. Treinar lideranca em gestao humanizada e saude mental",
+        "5. Criar comite de saude mental com reunioes quinzenais",
+        "6. Contratar consultoria especializada em clima organizacional",
+        "7. Prazo para nova avaliacao: 30 dias"
+    ]
+    y_acao = y - 0.65*inch
+    for acao in acoes_alto:
+        p.drawString(0.85*inch, y_acao, acao)
+        y_acao -= 0.28*inch
+    
+    y = y - 3.3*inch
+    
+    # Informacoes de conformidade
+    p.setFillColor(HexColor('#f0fdf4'))
+    p.roundRect(0.5*inch, y - 1.2*inch, width - 1*inch, 1.3*inch, 10, fill=True, stroke=False)
+    
+    p.setFillColor(HexColor('#166534'))
+    p.setFont("Helvetica-Bold", 11)
+    p.drawString(0.75*inch, y - 0.35*inch, "CONFORMIDADE E VALIDADE")
+    
+    p.setFont("Helvetica", 9)
+    p.setFillColor(HexColor('#15803d'))
+    p.drawString(0.75*inch, y - 0.6*inch, "Este documento atende aos requisitos da NR-1 atualizada para gestao de riscos psicossociais.")
+    p.drawString(0.75*inch, y - 0.8*inch, "Dados coletados de forma anonima em conformidade com a LGPD.")
+    p.drawString(0.75*inch, y - 1*inch, "Recomenda-se nova avaliacao em 90 dias ou conforme plano de acao.")
+    
+    # Rodape pagina 2
+    p.setFillColor(HexColor('#94a3b8'))
+    p.setFont("Helvetica-Oblique", 8)
+    p.drawString(0.75*inch, 0.5*inch, "Pagina 2 de 2 - Documento gerado em 15/01/2025 14:32 - CONTABILIDADE OFICIAL NR-1")
+    p.drawString(0.75*inch, 0.3*inch, "Este e um documento de exemplo para demonstracao da plataforma.")
+    
+    p.showPage()
+    p.save()
+    
+    buffer.seek(0)
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=Relatorio_NR1_Exemplo.pdf"}
+    )
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
