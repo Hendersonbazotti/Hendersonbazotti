@@ -21,6 +21,7 @@ function EmpresaDetalhes() {
   const [avaliacoes, setAvaliacoes] = useState([]);
   const [treinamentos, setTreinamentos] = useState([]);
   const [progress, setProgress] = useState([]);
+  const [origemInfo, setOrigemInfo] = useState({ rep: null, cont: null });
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newAvaliacao, setNewAvaliacao] = useState({
@@ -46,6 +47,15 @@ function EmpresaDetalhes() {
       setAvaliacoes(avaliacoesRes.data);
       setTreinamentos(treinamentosRes.data);
       setProgress(progressRes.data);
+      
+      // Buscar informações de origem
+      const emp = empresaRes.data;
+      if (emp.rep_id || emp.cont_id) {
+        const origemRes = await axios.get(`${API}/origem-info`, {
+          params: { rep_id: emp.rep_id, cont_id: emp.cont_id }
+        });
+        setOrigemInfo(origemRes.data);
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
