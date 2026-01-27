@@ -685,7 +685,7 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
     user = {
         "id": user_id,
         "email": dados.responsible_email,
-        "hashed_password": hashed_password,
+        "password_hash": hashed_password,
         "name": dados.responsible_name,
         "phone": dados.responsible_phone,
         "role": "empresa",  # Novo role para empresas
