@@ -3126,6 +3126,12 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "shifts": [],
         "cont_id": valid_cont_id,
         "rep_id": valid_rep_id,
+        # === OWNERSHIP FIELDS (TAREFA 5) ===
+        "rep_owner_id": valid_rep_id,  # Ownership inicial para representante
+        "accounting_owner_id": valid_cont_id,  # Ownership inicial para contabilidade
+        "ownership_expires_at": None,  # Será definido quando LGPD for aceito
+        "ownership_status": "pending",  # Aguardando LGPD para ativar ownership
+        # ===================================
         "is_active": True,
         "has_portal": True,
         "has_telemedicina": False,
