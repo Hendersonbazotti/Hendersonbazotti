@@ -301,9 +301,19 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - **Carteira de Clientes (CRM)**:
   - `/api/carteira/contabilidade` - Lista empresas vinculadas com status e estatísticas
   - `/api/carteira/representante` - Lista contabilidades e empresas da rede
+- **Dashboard Admin com Métricas Avançadas**:
+  - Visão geral: Representantes, Contabilidades, Empresas, Receita do Mês
+  - Status por cores: Ativas (verde), Pendentes (azul), Inadimplentes (amarelo), Bloqueadas (vermelho)
+  - Gráfico de barras: Cadastros de empresas nos últimos 15 dias + variação %
+  - Notificações enviadas por tipo
+  - Leads capturados por categoria (Empresas, Contabilidades, Representantes)
+  - **Ranking de Representantes**: Nome, email, contabilidades, empresas na rede, receita estimada
+  - **Ranking de Contabilidades**: Nome, cidade/UF, empresas, receita estimada
+  - Últimos eventos do sistema com timestamps
 - **Componentes Novos**:
   - `RefRedirect.js` - Redireciona URLs de parceiros
   - `NotificationBell.js` - Sino de notificações com dropdown
+  - `DashboardAdmin.js` - Reescrito com métricas avançadas
   - Atualização do `CadastroEmpresa.js` - Suporte a parâmetros de rastreio
 
 ## Arquitetura Técnica
