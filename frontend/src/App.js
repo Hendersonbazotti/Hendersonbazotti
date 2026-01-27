@@ -86,6 +86,33 @@ function App() {
             <Route path="/empresa/cadastro" element={<CadastroEmpresa />} />
             <Route path="/avaliacao/:empresaId" element={<AvaliacaoPublica />} />
             <Route path="/kiosk/:token" element={<KioskAvaliacao />} />
+            {/* NR-1 Module Routes */}
+            <Route path="/nr1/kiosk/:companyId/:campaignId" element={<NR1Kiosk />} />
+            <Route path="/nr1/survey/:companyId/:campaignId" element={<NR1Kiosk />} />
+            <Route 
+              path="/empresa/configuracoes" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaConfiguracoes />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/empresa/nr1/campanhas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaCampanhas />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/empresa/nr1/resultados/:campaignId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <NR1Resultados />
+                </PrivateRoute>
+              } 
+            />
             <Route 
               path="/dashboard/admin" 
               element={
