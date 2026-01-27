@@ -426,6 +426,7 @@ function DashboardContabilidade() {
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Cidade/UF</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Plano</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Status</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600">Ownership</th>
                     <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (30%)</th>
                     <th className="text-center p-3 text-sm font-semibold text-slate-600">Ações</th>
                   </tr>
@@ -433,6 +434,7 @@ function DashboardContabilidade() {
                 <tbody>
                   {panelData?.empresas?.map((empresa, idx) => {
                     const badge = getStatusBadge(empresa.subscription_status);
+                    const ownershipBadge = getOwnershipBadge(empresa.ownership_display_status, empresa.days_remaining);
                     const Icon = badge.icon;
                     return (
                       <tr key={idx} className="border-t border-slate-100 hover:bg-slate-50">
@@ -446,6 +448,11 @@ function DashboardContabilidade() {
                           <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs ${badge.color}`}>
                             <Icon className="h-3 w-3" />
                             {badge.text}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <span className={`px-2 py-1 rounded-full text-xs ${ownershipBadge.color}`}>
+                            {ownershipBadge.text}
                           </span>
                         </td>
                         <td className="p-3 text-right font-semibold text-green-600">
