@@ -146,6 +146,33 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Listagem de leads para admin
   - Marcação de kit enviado
 
+### ✅ ETAPA 12: Site Público Profissional (CONCLUÍDA em 27/01/2026)
+- **Nova Home** (`/`) - Landing page premium com:
+  - Hero com H1 "NR-1 Psicossocial com evidência e plano de ação pronto"
+  - 3 CTAs: Ver Demo, Sou Contabilidade, Sou Empresa
+  - Seção "O que muda na prática"
+  - 6 cards de funcionalidades
+  - Screenshots/mockups das telas do sistema
+  - "Como Funciona" em 4 passos
+  - Footer completo
+- **Página Empresas** (`/empresas`) - Para RH/DP:
+  - Hero focado em empresas
+  - Mockup do dashboard da empresa
+  - Cards de benefícios
+  - CTA para Demo
+  - Formulário de cadastro de interesse
+- **Demo Interativa** (`/demo`) - Front-only (sem banco):
+  - 15 perguntas do questionário NR-1
+  - Classificação automática (Baixo/Médio/Alto)
+  - Plano de ação pronto por nível
+  - Preview de PDF simulado
+  - CTAs finais para conversão
+- **Contabilidade Estratégica** (`/contabilidade-estrategica`):
+  - Copy consultiva (sem menção a comissão)
+  - Formulário para Kit do Parceiro
+  - Fluxo simples em 4 passos
+- **Menu unificado**: Home | Contabilidade Estratégica | Empresas | Demo | Acesso
+
 ## Arquitetura Técnica
 
 ### Backend
