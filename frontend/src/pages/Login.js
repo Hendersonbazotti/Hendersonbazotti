@@ -28,6 +28,8 @@ function Login() {
         navigate('/dashboard/representante');
       } else if (user.role === 'contabilidade') {
         navigate('/dashboard/contabilidade');
+      } else if (user.role === 'empresa') {
+        navigate('/dashboard/empresa');
       }
     } catch (error) {
       console.error('Login error:', error);
