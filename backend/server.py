@@ -3924,7 +3924,9 @@ class PayoutRequestCreate(BaseModel):
     accepted_terms: bool
 
 async def generate_commissions_for_payment(payment_id: str, company_id: str):
-    """Gera comissões quando pagamento é confirmado"""
+    """Gera comissões quando pagamento é confirmado
+    TAREFA 5: Verifica ownership ativo antes de gerar comissão
+    """
     # Buscar empresa
     empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0})
     if not empresa:
@@ -3940,6 +3942,53 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
     if not payment:
         return
     
+    # === TAREFA 5: Verificar ownership ativo ===
+    ownership_status = empresa.get("ownership_status", "pending")
+    ownership_expires_at = empresa.get("ownership_expires_at")
+    
+    # Verificar se ownership está ativo
+    ownership_active = False
+    if ownership_status == "converted":
+        # Cliente convertido - ownership permanente
+        ownership_active = True
+    elif ownership_status == "active" and ownership_expires_at:
+        # Verificar se ainda está no prazo de 30 dias
+        expires_dt = datetime.fromisoformat(ownership_expires_at.replace("Z", "+00:00"))
+        if datetime.now(timezone.utc) <= expires_dt:
+            ownership_active = True
+    
+    # Se ownership não está ativo, não gera comissão
+    if not ownership_active:
+        await db.billing_events.insert_one({
+            "id": str(uuid.uuid4()),
+            "company_id": company_id,
+            "payment_id": payment_id,
+            "type": "commission_blocked_ownership",
+            "message": f"Comissão não gerada: ownership expirado ou não ativo. Status: {ownership_status}",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+        return
+    
+    # Se é o primeiro pagamento, marcar como converted (ownership permanente)
+    if ownership_status != "converted":
+        await db.empresas.update_one(
+            {"id": company_id},
+            {"$set": {
+                "ownership_status": "converted",
+                "converted_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        await db.billing_events.insert_one({
+            "id": str(uuid.uuid4()),
+            "company_id": company_id,
+            "type": "ownership_converted",
+            "message": f"Empresa convertida em cliente pagante. Ownership agora é permanente.",
+            "rep_owner_id": empresa.get("rep_owner_id"),
+            "accounting_owner_id": empresa.get("accounting_owner_id"),
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+    # === FIM TAREFA 5 ===
+    
     # Buscar regras de comissão
     rep_rule = await db.commission_rules.find_one({"type": "representante", "active": True}, {"_id": 0})
     cont_rule = await db.commission_rules.find_one({"type": "contabilidade", "active": True}, {"_id": 0})
@@ -3947,13 +3996,14 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
     days_until_available = 0  # Pode ser configurado
     available_at = datetime.now(timezone.utc) + timedelta(days=days_until_available)
     
-    # Comissão para representante
-    if empresa.get("rep_id") and rep_rule:
+    # Comissão para representante (usa rep_owner_id em vez de rep_id)
+    rep_owner_id = empresa.get("rep_owner_id") or empresa.get("rep_id")
+    if rep_owner_id and rep_rule:
         rep_amount = payment["amount"] * rep_rule["percentage"]
         rep_commission = CommissionLedger(
             company_id=company_id,
             payment_record_id=payment_id,
-            rep_id=empresa["rep_id"],
+            rep_id=rep_owner_id,
             role="representante",
             amount=rep_amount,
             status="available" if days_until_available == 0 else "pending",
@@ -3964,13 +4014,14 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
         comm_dict["created_at"] = comm_dict["created_at"].isoformat()
         await db.commission_ledger.insert_one(comm_dict)
     
-    # Comissão para contabilidade
-    if empresa.get("cont_id") and cont_rule:
+    # Comissão para contabilidade (usa accounting_owner_id em vez de cont_id)
+    accounting_owner_id = empresa.get("accounting_owner_id") or empresa.get("cont_id")
+    if accounting_owner_id and cont_rule:
         cont_amount = payment["amount"] * cont_rule["percentage"]
         cont_commission = CommissionLedger(
             company_id=company_id,
             payment_record_id=payment_id,
-            cont_id=empresa["cont_id"],
+            cont_id=accounting_owner_id,
             role="contabilidade",
             amount=cont_amount,
             status="available" if days_until_available == 0 else "pending",
