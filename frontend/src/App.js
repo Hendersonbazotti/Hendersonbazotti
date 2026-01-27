@@ -112,6 +112,22 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/:empresaId/treinamentos" 
+              element={
+                <PrivateRoute>
+                  <EmpresaTreinamentos />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/admin/treinamentos" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminTreinamentos />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/inadimplencia" 
               element={
                 <PrivateRoute role="admin">
