@@ -266,7 +266,7 @@ function Planos() {
             Coloque sua empresa em conformidade com a NR-1 hoje mesmo.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/registrar-empresa">
+            <Link to="/empresa/cadastro">
               <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50" data-testid="cta-contratar-btn">
                 Contratar Agora
                 <ArrowRight className="ml-2 h-4 w-4" />
