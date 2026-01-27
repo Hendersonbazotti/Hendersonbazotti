@@ -128,6 +128,21 @@ function DashboardRepresentante() {
     return badges[status] || badges.pending;
   };
 
+  // TAREFA 5: Função para exibir status de ownership
+  const getOwnershipBadge = (status, daysRemaining) => {
+    if (status === 'converted') {
+      return { text: 'Convertido ✓', color: 'bg-blue-100 text-blue-700' };
+    } else if (status === 'active') {
+      if (daysRemaining <= 7) {
+        return { text: `${daysRemaining}d restantes`, color: 'bg-orange-100 text-orange-700' };
+      }
+      return { text: `${daysRemaining}d restantes`, color: 'bg-green-100 text-green-700' };
+    } else if (status === 'expired') {
+      return { text: 'Expirado', color: 'bg-red-100 text-red-700' };
+    }
+    return { text: 'Pendente', color: 'bg-gray-100 text-gray-600' };
+  };
+
   // Cálculo do simulador
   const calcSimulator = () => {
     const totalEmpresas = simContabilidades * simEmpresasPorCont;
