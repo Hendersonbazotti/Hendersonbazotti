@@ -79,17 +79,22 @@ function App() {
           <Routes>
             {/* New Public Site Routes */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/contabilidade-estrategica" element={<ContabilidadeEstrategica />} />
+            <Route path="/telemedicina" element={<TelemedicinePage />} />
+            <Route path="/nr1-psicossocial" element={<NR1PsicossocialPage />} />
+            <Route path="/planos" element={<Planos />} />
+            <Route path="/quero-contato" element={<QueroContatoPage />} />
+            <Route path="/seja-representante" element={<SejaRepresentantePage />} />
+            <Route path="/para-contabilidades" element={<ParaContabilidadesPage />} />
+            <Route path="/contabilidade-estrategica" element={<ParaContabilidadesPage />} />
             <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/empresas" element={<EmpresasPage />} />
             <Route path="/demo" element={<DemoPage />} />
-            <Route path="/contato" element={<Contato />} />
+            <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/login" element={<Login />} />
             {/* Legacy routes (kept for compatibility) */}
             <Route path="/home-old" element={<LandingPage />} />
-            <Route path="/planos" element={<Planos />} />
-            <Route path="/parceiros" element={<Parceiros />} />
-            <Route path="/parceiros/contabilidade" element={<ContabilidadeEstrategica />} />
+            <Route path="/parceiros" element={<SejaRepresentantePage />} />
+            <Route path="/parceiros/contabilidade" element={<ParaContabilidadesPage />} />
             <Route path="/parceiros/contabilidade/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/registrar-empresa" element={<RegistrarEmpresa />} />
             <Route path="/empresa/cadastro" element={<CadastroEmpresa />} />
