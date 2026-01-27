@@ -145,6 +145,12 @@ class Empresa(BaseModel):
     shifts: List[str] = []
     cont_id: Optional[str] = None
     rep_id: Optional[str] = None
+    # === OWNERSHIP FIELDS (TAREFA 5) ===
+    rep_owner_id: Optional[str] = None  # Representante dono do lead
+    accounting_owner_id: Optional[str] = None  # Contabilidade dona do lead
+    ownership_expires_at: Optional[str] = None  # Data de expiração do ownership (30 dias após LGPD)
+    ownership_status: str = "pending"  # pending, active, expired, converted
+    # ===================================
     is_active: bool = True
     has_portal: bool = False
     has_telemedicina: bool = False
