@@ -98,6 +98,15 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - Fallback para modo manual quando Asaas não configurado
 - QR Code PIX e link de boleto na página financeira
 
+### ✅ ETAPA 8: Módulo Treinamentos NR-1 (CONCLUÍDA em 27/01/2026)
+- Página de treinamentos para empresas (`/empresa/:id/treinamentos`)
+- Controle de acesso baseado no status da assinatura
+- 2 trilhas: Gestores e Colaboradores (até 12 vídeos cada)
+- Player embed para YouTube/Vimeo
+- Marcação manual de "concluído" por usuário
+- Painel admin para CRUD de treinamentos (`/admin/treinamentos`)
+- Estatísticas de progresso por empresa
+
 ## Arquitetura Técnica
 
 ### Backend
