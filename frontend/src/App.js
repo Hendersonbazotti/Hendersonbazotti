@@ -28,6 +28,7 @@ import AdminTreinamentos from './pages/AdminTreinamentos';
 import DashboardEmpresa from './pages/DashboardEmpresa';
 import DashboardAdmin from './pages/DashboardAdmin';
 import CRMPage from './pages/CRMPage';
+import AceiteLGPDPage from './pages/AceiteLGPDPage';
 import DashboardRepresentante from './pages/DashboardRepresentante';
 import DashboardContabilidade from './pages/DashboardContabilidade';
 import EmpresaDetalhes from './pages/EmpresaDetalhes';
