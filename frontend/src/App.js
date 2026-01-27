@@ -25,6 +25,8 @@ import DashboardRelatorios from './pages/DashboardRelatorios';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
+import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
+import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
@@ -58,6 +60,8 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/planos" element={<Planos />} />
             <Route path="/parceiros" element={<Parceiros />} />
+            <Route path="/parceiros/contabilidade" element={<ContabilidadeEstrategica />} />
+            <Route path="/parceiros/contabilidade/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/contato" element={<Contato />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registrar-empresa" element={<RegistrarEmpresa />} />
