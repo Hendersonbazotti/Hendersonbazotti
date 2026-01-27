@@ -368,6 +368,47 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - `/api/coupons/validate` - Valida cupom
   - `/api/coupons/{code}/use` - Marca cupom como usado
 
+### ✅ TAREFA 5: Sistema de Ownership + 30 Dias + Comissões (CONCLUÍDA em 27/01/2026)
+- **Regra de Ownership de 30 Dias**:
+  - Janela de 30 dias inicia quando lead aceita consentimento LGPD
+  - Após 30 dias sem conversão, ownership expira (lead pode ser "tomado" por outro parceiro)
+  - Lead convertido em cliente pagante = ownership permanente
+- **Campos de Ownership**:
+  - `rep_owner_id` - Representante dono do lead
+  - `accounting_owner_id` - Contabilidade dona do lead
+  - `ownership_expires_at` - Data de expiração (30 dias após LGPD)
+  - `ownership_status` - Status: pending | active | expired | converted
+- **Bloqueios de Visualização**:
+  - Parceiros só veem leads onde são owners
+  - Leads expirados ficam visíveis (somente leitura) para parceiros
+  - Admin vê tudo
+- **Lógica de Comissões**:
+  - Comissão só é gerada se ownership estiver ativo (active ou converted)
+  - Primeiro pagamento converte lead para "converted" (ownership permanente)
+  - Se ownership expirou antes do pagamento, não gera comissão
+- **Reatribuição de Ownership** (Admin):
+  - Admin pode reatribuir ownership de leads não convertidos
+  - Não pode reatribuir leads que já são clientes pagantes
+  - Log de auditoria com motivo da reatribuição
+- **Página de Gestão** (`/admin/ownership`):
+  - 5 Cards: Pendentes, Ativos, Expirados, Convertidos, Expirando em 7 dias
+  - Tab "Expirando em Breve": leads com ownership expirando (filtro 3/7/14/30 dias)
+  - Tab "Log de Auditoria": histórico de reatribuições com motivo
+  - Tab "Estatísticas Detalhadas": breakdown por tipo de entidade
+  - Modal de reatribuição com seleção de novo owner e motivo obrigatório
+- **Endpoints Ownership**:
+  - `GET /api/ownership/stats` - Estatísticas de ownership
+  - `GET /api/ownership/expiring-soon?days=7` - Leads expirando
+  - `POST /api/ownership/expire-check` - Executar verificação de expiração
+  - `POST /api/ownership/reassign/{entity_type}/{entity_id}` - Reatribuir ownership
+  - `GET /api/ownership/audit-logs` - Logs de auditoria
+  - `GET /api/ownership/check/{entity_type}/{entity_id}` - Verificar status
+  - `POST /api/ownership/convert-to-customer/{entity_type}/{entity_id}` - Converter para cliente
+- **Dashboards de Parceiros Atualizados**:
+  - Nova coluna "Ownership" nas tabelas de empresas
+  - Badge colorido: Pendente (cinza), Ativo + dias (verde/laranja), Expirado (vermelho), Convertido (azul)
+  - Estatísticas de ownership nos stats do endpoint
+
 ## Arquitetura Técnica
 
 ### Backend
