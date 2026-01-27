@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { 
   Building2, DollarSign, Plus, LogOut, Users, Wallet, 
   CheckCircle2, AlertTriangle, XCircle, Clock, Copy, CreditCard,
-  Banknote, PiggyBank, TrendingUp, Link as LinkIcon, Share2
+  Banknote, PiggyBank, TrendingUp, Link as LinkIcon, Share2,
+  Calculator, Target, Award, Eye
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ function DashboardContabilidade() {
   const [showBankModal, setShowBankModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showSimulatorModal, setShowSimulatorModal] = useState(false);
   const [bankData, setBankData] = useState({
     bank_name: '',
     agency: '',
@@ -43,6 +45,12 @@ function DashboardContabilidade() {
     state: '',
     employees_count: '1-30'
   });
+  
+  // Simulator state
+  const [simEmpresas, setSimEmpresas] = useState(20);
+  const [simTicketMedio, setSimTicketMedio] = useState(299);
+  const [simTelemedicina, setSimTelemedicina] = useState(5);
+  const [simVidasTele, setSimVidasTele] = useState(50);
 
   useEffect(() => {
     fetchData();
@@ -148,6 +156,18 @@ function DashboardContabilidade() {
     return badges[status] || badges.pending;
   };
 
+  // Cálculo do simulador
+  const calcSimulator = () => {
+    const receitaNR1 = simEmpresas * simTicketMedio;
+    const comissaoNR1 = receitaNR1 * 0.30; // 30% para contabilidade
+    const comissaoTele = simTelemedicina * simVidasTele * 5 * 0.10; // 10% de R$5/vida
+    const comissaoMensal = comissaoNR1 + comissaoTele;
+    const comissaoAnual = comissaoMensal * 12;
+    return { receitaNR1, comissaoNR1, comissaoTele, comissaoMensal, comissaoAnual };
+  };
+
+  const simResult = calcSimulator();
+
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Carregando...</div>;
   }
@@ -250,12 +270,12 @@ function DashboardContabilidade() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <Share2 className="h-5 w-5" />
-                Link de Indicação
+                Seu Link de Indicação
               </h3>
               <p className="text-purple-100 text-sm mb-3">
                 Compartilhe este link com seus clientes. Você receberá 30% de comissão recorrente!
               </p>
-              <code className="bg-white/20 px-3 py-1 rounded text-sm">
+              <code className="bg-white/20 px-3 py-1 rounded text-sm" data-testid="indicator-link">
                 {window.location.origin}{panelData?.indicator_link}
               </code>
             </div>
@@ -271,7 +291,7 @@ function DashboardContabilidade() {
         </div>
 
         {/* Ações Rápidas */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
           <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl text-white">
             <h3 className="text-lg font-semibold mb-2">Resgatar Comissão</h3>
             <p className="text-green-100 mb-4 text-sm">
@@ -317,20 +337,38 @@ function DashboardContabilidade() {
               Cadastrar
             </Button>
           </div>
+
+          <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 rounded-xl text-white">
+            <h3 className="text-lg font-semibold mb-2">Simulador de Ganhos</h3>
+            <p className="text-orange-100 mb-4 text-sm">
+              Calcule seu potencial de comissão
+            </p>
+            <Button 
+              onClick={() => setShowSimulatorModal(true)}
+              className="bg-white text-orange-600 hover:bg-orange-50"
+              data-testid="simulator-btn"
+            >
+              <Calculator className="h-4 w-4 mr-2" />
+              Simular Ganhos
+            </Button>
+          </div>
         </div>
 
         {/* Info Box - Comissões */}
         <div className="bg-green-50 border border-green-200 rounded-xl p-6 mb-8">
-          <h3 className="text-lg font-semibold text-green-800 mb-3">Suas Comissões</h3>
+          <h3 className="text-lg font-semibold text-green-800 mb-3 flex items-center gap-2">
+            <Award className="h-5 w-5" />
+            Suas Comissões
+          </h3>
           <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-green-700 mb-2">
+            <div className="bg-white p-4 rounded-lg">
+              <p className="text-sm text-green-700">
                 <strong>NR-1 (30% recorrente):</strong> A cada pagamento de uma empresa indicada, 
                 você recebe 30% do valor do plano automaticamente.
               </p>
             </div>
-            <div>
-              <p className="text-sm text-green-700 mb-2">
+            <div className="bg-white p-4 rounded-lg">
+              <p className="text-sm text-green-700">
                 <strong>Telemedicina (10% por vida):</strong> Se a empresa contratar telemedicina, 
                 você recebe 10% por vida ativa/mês.
               </p>
@@ -396,7 +434,9 @@ function DashboardContabilidade() {
                         </td>
                         <td className="p-3 text-center">
                           <Link to={`/empresa/${empresa.id}`}>
-                            <Button variant="ghost" size="sm">Ver</Button>
+                            <Button variant="ghost" size="sm">
+                              <Eye className="h-4 w-4" />
+                            </Button>
                           </Link>
                         </td>
                       </tr>
@@ -672,6 +712,105 @@ function DashboardContabilidade() {
               Cadastrar Empresa
             </Button>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Simulador */}
+      <Dialog open={showSimulatorModal} onOpenChange={setShowSimulatorModal}>
+        <DialogContent className="max-w-lg" data-testid="simulator-modal">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calculator className="h-5 w-5 text-orange-600" />
+              Simulador de Ganhos
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <p className="text-sm text-slate-600">
+              Calcule seu potencial de comissão baseado nas empresas indicadas.
+            </p>
+            
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="sim-emp">Empresas Indicadas (NR-1)</Label>
+                <Input
+                  id="sim-emp"
+                  type="number"
+                  value={simEmpresas}
+                  onChange={(e) => setSimEmpresas(Number(e.target.value) || 0)}
+                  min={1}
+                />
+                <p className="text-xs text-slate-500 mt-1">Quantas empresas você planeja indicar</p>
+              </div>
+
+              <div>
+                <Label htmlFor="sim-ticket">Ticket Médio (R$)</Label>
+                <Input
+                  id="sim-ticket"
+                  type="number"
+                  value={simTicketMedio}
+                  onChange={(e) => setSimTicketMedio(Number(e.target.value) || 0)}
+                  min={99}
+                />
+                <p className="text-xs text-slate-500 mt-1">Valor médio do plano NR-1</p>
+              </div>
+
+              <div className="border-t pt-4">
+                <Label className="text-orange-600">Bônus Telemedicina (opcional)</Label>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="sim-tele">Empresas c/ Telemedicina</Label>
+                  <Input
+                    id="sim-tele"
+                    type="number"
+                    value={simTelemedicina}
+                    onChange={(e) => setSimTelemedicina(Number(e.target.value) || 0)}
+                    min={0}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="sim-vidas">Vidas por Empresa</Label>
+                  <Input
+                    id="sim-vidas"
+                    type="number"
+                    value={simVidasTele}
+                    onChange={(e) => setSimVidasTele(Number(e.target.value) || 0)}
+                    min={0}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-green-50 to-orange-50 p-6 rounded-xl border border-green-200">
+              <h4 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <Target className="h-5 w-5 text-green-600" />
+                Projeção de Ganhos
+              </h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-slate-600">Comissão NR-1 (30%)</p>
+                  <p className="text-xl font-bold text-green-600">R$ {simResult.comissaoNR1.toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Comissão Telemedicina</p>
+                  <p className="text-xl font-bold text-orange-600">R$ {simResult.comissaoTele.toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Total Mensal</p>
+                  <p className="text-2xl font-bold text-slate-900">R$ {simResult.comissaoMensal.toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-600">Total Anual</p>
+                  <p className="text-2xl font-bold text-blue-600">R$ {simResult.comissaoAnual.toLocaleString('pt-BR')}</p>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-500 text-center">
+              * Valores simulados. Comissão real depende dos pagamentos efetivados pelas empresas.
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
