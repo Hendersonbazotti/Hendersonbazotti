@@ -173,6 +173,38 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Fluxo simples em 4 passos
 - **Menu unificado**: Home | Contabilidade Estratégica | Empresas | Demo | Acesso
 
+### ✅ ETAPA 13: Módulo NR-1 com Segmentação e Relatórios Agregados (CONCLUÍDA em 27/01/2026)
+- **Estrutura da Empresa** (`/empresa/configuracoes`):
+  - Cadastro de Setores/Departamentos (obrigatório)
+  - Cadastro de Turnos (obrigatório)
+  - Cadastro de Cargos macro (opcional)
+  - Cadastro de Unidades/Filiais (opcional)
+- **Gerenciamento de Campanhas** (`/empresa/nr1/campanhas`):
+  - Criar rodadas/campanhas de avaliação
+  - Status: Rascunho / Aberta / Encerrada
+  - Links para coleta: Kiosk e Links por Grupo
+- **Modo Kiosk** (`/nr1/kiosk/:companyId/:campaignId`):
+  - Seleção de Setor + Turno (obrigatório)
+  - Seleção de Cargo + Unidade (opcional)
+  - 15 perguntas com escala 0-4
+  - Nenhum dado pessoal coletado
+  - Botão "Próximo Colaborador" para uso em totem
+- **Links Pré-fixados** (`/nr1/survey/:companyId/:campaignId?departmentId=X&shiftId=Y`):
+  - Links com setor/turno já definidos
+  - Para distribuição por grupo
+- **Relatório Agregado** (`/empresa/nr1/resultados/:campaignId`):
+  - Resultado geral da empresa
+  - Distribuição % (Baixo/Médio/Alto)
+  - Ranking por Setor + Turno (mais crítico primeiro)
+  - **Regra de Privacidade**: Mínimo 5 respostas por grupo
+  - Plano de ação automático por nível de risco
+  - Botão Gerar PDF
+- **Planos de Ação Automáticos**:
+  - Risco BAIXO: 5 ações de manutenção
+  - Risco MÉDIO: 7 ações de intervenção
+  - Risco ALTO: 9 ações urgentes
+  - Cada ação com: responsável, prazo, evidência sugerida
+
 ## Arquitetura Técnica
 
 ### Backend
