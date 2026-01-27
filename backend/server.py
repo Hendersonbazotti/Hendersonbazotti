@@ -1448,10 +1448,10 @@ async def get_carteira_contabilidade(current_user: dict = Depends(get_current_us
     # Estatísticas
     stats = {
         "total": len(empresas),
-        "ativas": len([e for e in empresas if e.get("subscription", {}).get("status") == "active"]),
-        "pendentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "pending"]),
-        "inadimplentes": len([e for e in empresas if e.get("subscription", {}).get("status") == "overdue"]),
-        "bloqueadas": len([e for e in empresas if e.get("subscription", {}).get("status") == "blocked"])
+        "ativas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "active"]),
+        "pendentes": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "pending"]),
+        "inadimplentes": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "overdue"]),
+        "bloqueadas": len([e for e in empresas if (e.get("subscription") or {}).get("status") == "blocked"])
     }
     
     return {
