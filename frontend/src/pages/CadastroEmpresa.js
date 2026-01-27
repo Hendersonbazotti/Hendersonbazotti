@@ -31,9 +31,11 @@ function CadastroEmpresa() {
   const [step, setStep] = useState(1);
   const [origemInfo, setOrigemInfo] = useState({ rep: null, cont: null });
   
-  // Capturar parâmetros de origem da URL
+  // Capturar parâmetros de origem da URL (suporta tanto IDs quanto ref_codes)
   const rep_id = searchParams.get('rep_id') || searchParams.get('rep') || '';
   const cont_id = searchParams.get('cont_id') || searchParams.get('cont') || '';
+  const rep_ref = searchParams.get('rep_ref') || '';
+  const cont_ref = searchParams.get('cont_ref') || '';
   
   const [formData, setFormData] = useState({
     // Dados da empresa
@@ -57,18 +59,26 @@ function CadastroEmpresa() {
   useEffect(() => {
     const fetchOrigemInfo = async () => {
       try {
-        if (rep_id || cont_id) {
+        if (rep_id || cont_id || rep_ref || cont_ref) {
           const response = await axios.get(`${API}/origem-info`, {
-            params: { rep_id, cont_id }
+            params: { rep_id, cont_id, rep_ref, cont_ref }
           });
           setOrigemInfo(response.data);
+          
+          // Se tiver ref_code, atualizar o formData com os IDs reais
+          if (response.data.cont?.id && !cont_id) {
+            setFormData(prev => ({ ...prev, cont_id: response.data.cont.id }));
+          }
+          if (response.data.rep?.id && !rep_id) {
+            setFormData(prev => ({ ...prev, rep_id: response.data.rep.id }));
+          }
         }
       } catch (error) {
         console.error('Error fetching origem info:', error);
       }
     };
     fetchOrigemInfo();
-  }, [rep_id, cont_id]);
+  }, [rep_id, cont_id, rep_ref, cont_ref]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -124,7 +134,7 @@ function CadastroEmpresa() {
 
       <div className="max-w-4xl mx-auto px-4 py-12">
         {/* Rastreio Badge */}
-        {(rep_id || cont_id) && (
+        {(rep_id || cont_id || rep_ref || cont_ref || origemInfo.cont || origemInfo.rep) && (
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-8 flex items-center gap-3" data-testid="rastreio-badge">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
             <div>
