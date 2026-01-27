@@ -58,6 +58,7 @@ function App() {
             <Route path="/contato" element={<Contato />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registrar-empresa" element={<RegistrarEmpresa />} />
+            <Route path="/empresa/cadastro" element={<CadastroEmpresa />} />
             <Route path="/avaliacao/:empresaId" element={<AvaliacaoPublica />} />
             <Route path="/kiosk/:token" element={<KioskAvaliacao />} />
             <Route 
