@@ -259,6 +259,14 @@ class EmpresaLead(BaseModel):
     responsavel: str
     email: EmailStr
     telefone: Optional[str] = None
+    whatsapp: Optional[str] = None
+    cnpj: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    colaboradores: Optional[str] = None
+    interesse: Optional[str] = None
+    mensagem: Optional[str] = None
+    origem: Optional[str] = None
 
 @api_router.post("/leads/empresa")
 async def create_empresa_lead(lead: EmpresaLead):
@@ -271,7 +279,108 @@ async def create_empresa_lead(lead: EmpresaLead):
     
     await db.leads_empresa.insert_one(lead_dict)
     
+    # Enviar email de confirmacao (se SMTP configurado)
+    if is_email_configured():
+        html_content, text_content = template_lead_empresa_confirmacao(
+            lead.responsavel,
+            lead.empresa
+        )
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.responsavel,
+            subject="Recebemos seu pedido - CONTABILIDADE NR-1",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="lead_confirmacao",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+        
+        # Criar token LGPD
+        token_obj = create_acceptance_token(
+            token_type="lgpd_consent",
+            entity_type="lead",
+            entity_id=lead_dict["id"],
+            email=lead.email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        # Enviar email de aceite LGPD
+        html_lgpd, text_lgpd = template_lgpd_consent(lead.responsavel, token_obj.token)
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.responsavel,
+            subject="Confirme seu consentimento - LGPD",
+            html_content=html_lgpd,
+            text_content=text_lgpd,
+            template_type="lgpd_consent",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+    
     return {"message": "Lead cadastrado com sucesso", "id": lead_dict["id"]}
+
+# ============ LEADS REPRESENTANTE ============
+
+class RepresentanteLead(BaseModel):
+    nome: str
+    email: EmailStr
+    whatsapp: str
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    experiencia: Optional[str] = None
+    mensagem: Optional[str] = None
+    status: Optional[str] = "pendente"
+    origem: Optional[str] = None
+
+@api_router.post("/leads/representante")
+async def create_representante_lead(lead: RepresentanteLead):
+    """Cadastro de lead de representante interessado"""
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.leads_representante.insert_one(lead_dict)
+    
+    # Enviar email de contrato (se SMTP configurado)
+    if is_email_configured():
+        # Criar token de contrato
+        token_obj = create_acceptance_token(
+            token_type="contract_representante",
+            entity_type="representante",
+            entity_id=lead_dict["id"],
+            email=lead.email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        html_content, text_content = template_contrato_representante(lead.nome, token_obj.token)
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.nome,
+            subject=f"Convite Representante Comercial - {lead.nome}",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="contrato_representante",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+    
+    return {"message": "Cadastro de representante recebido", "id": lead_dict["id"]}
+
+@api_router.get("/leads/representante")
+async def list_representante_leads(current_user: dict = Depends(get_current_user)):
+    """Lista todos os leads de representantes (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    leads = await db.leads_representante.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return leads
 
 # ============ EMAIL & ACCEPTANCE TOKENS ============
 
