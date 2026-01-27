@@ -107,6 +107,15 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - Painel admin para CRUD de treinamentos (`/admin/treinamentos`)
 - Estatísticas de progresso por empresa
 
+### ✅ ETAPA 9: Sistema de Cobrança e Bloqueio (CONCLUÍDA em 27/01/2026)
+- Dashboard dedicado para empresas (`/dashboard/empresa`)
+- Status de assinatura: ATIVA / INADIMPLENTE / BLOQUEADA
+- Alerta visual de bloqueio com botão "Pagar Agora"
+- Bloqueio de acesso a módulos (NR-1, Treinamentos) quando bloqueada
+- Módulo Financeiro sempre acessível para pagamento
+- Modal de pagamento com PIX (QR Code) e Boleto
+- Integração preparada para Asaas (estrutura pronta)
+
 ## Arquitetura Técnica
 
 ### Backend
