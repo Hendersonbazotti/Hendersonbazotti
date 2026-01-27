@@ -31,8 +31,10 @@ function EmpresaFinanceiro() {
   });
 
   useEffect(() => {
-    fetchData();
-  }, [empresaId]);
+    if (user) {
+      fetchData();
+    }
+  }, [empresaId, user]);
 
   const fetchData = async () => {
     try {
