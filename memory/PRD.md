@@ -268,6 +268,33 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - "Sou Representante" → /seja-representante
   - "Ver Demo" → /demo
 
+### ✅ TAREFA 3: Login + Roles + Painéis Completos (CONCLUÍDA em 27/01/2026)
+- **Links de Indicação Únicos** (URLs limpas para parceiros):
+  - `/c/{refCode}` - Link para contabilidades parceiras
+  - `/r/{refCode}` - Link para representantes
+  - Redireciona para `/empresa/cadastro` com parâmetros de rastreio
+  - Badge "Link rastreado detectado" no formulário de cadastro
+- **Dashboard Contabilidade** (`/dashboard/contabilidade`):
+  - 4 Cards de resumo: Disponível para Resgate, Comissão do Mês, Empresas Ativas, Total Recebido
+  - Link de indicação único com botão "Copiar Link"
+  - Botão "Nova Empresa" para cadastro manual
+  - **Simulador de Ganhos** (modal): projeção NR-1 + Telemedicina
+  - Informações sobre comissões: 30% NR-1, 10% Telemedicina/vida
+  - Tabs: Empresas Indicadas, Histórico de Comissões, Meus Resgates
+- **Dashboard Representante** (`/dashboard/representante`):
+  - 4 Cards de resumo: Disponível para Resgate, Comissão do Mês, Empresas Ativas, Total Recebido
+  - Link de indicação único com botão "Copiar Link"
+  - **Simulador de Ganhos** (modal): projeção por nº de contabilidades
+  - Informações sobre comissões: 10% NR-1, 5% Telemedicina/vida
+  - Tabs: Empresas Vinculadas, Histórico de Comissões, Meus Resgates
+- **Backend - Resolução de RefCodes**:
+  - `/api/origem-info` resolve `cont_ref` e `rep_ref` para IDs e nomes reais
+  - Suporta fallback por prefixo de ID quando `ref_code` não existe
+  - Endpoints de comissões retornam `indicator_link` e `ref_code`
+- **Componentes Novos**:
+  - `RefRedirect.js` - Redireciona URLs de parceiros
+  - Atualização do `CadastroEmpresa.js` - Suporte a parâmetros de rastreio
+
 ## Arquitetura Técnica
 
 ### Backend
@@ -350,15 +377,15 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - **Contabilidade**: contab1@example.com / cont123
 
 ## Status Atual
-- **Todas as ETAPAs (1-10) implementadas e testadas**
+- **Todas as ETAPAs (1-10) e TARFFAs (0-3) implementadas e testadas**
 - **Sistema funcionando em modo manual** (sem API Key do Asaas)
 - **Pronto para produção** assim que API Key Asaas for configurada
 
 ## Próximos Passos (Sugestões)
-- **P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros
+- ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
 - **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
-- **P2**: Calculadora de projeção de comissões nos dashboards de parceiros
-- **P3**: Integração com envio de emails (notificações)
+- ~~**P2**: Calculadora de projeção de comissões nos dashboards de parceiros~~ ✅ IMPLEMENTADO (Simulador de Ganhos)
+- **P3**: Integração com envio de emails (notificações) - Backend pronto, aguarda SMTP
 - **P3**: Dashboard mobile-responsive
 - **P3**: Integração com outros gateways de pagamento
