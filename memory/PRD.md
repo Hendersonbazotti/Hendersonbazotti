@@ -281,18 +281,29 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - **Simulador de Ganhos** (modal): projeção NR-1 + Telemedicina
   - Informações sobre comissões: 30% NR-1, 10% Telemedicina/vida
   - Tabs: Empresas Indicadas, Histórico de Comissões, Meus Resgates
+  - **🔔 Notificações em tempo real** (polling 30s)
 - **Dashboard Representante** (`/dashboard/representante`):
   - 4 Cards de resumo: Disponível para Resgate, Comissão do Mês, Empresas Ativas, Total Recebido
   - Link de indicação único com botão "Copiar Link"
   - **Simulador de Ganhos** (modal): projeção por nº de contabilidades
   - Informações sobre comissões: 10% NR-1, 5% Telemedicina/vida
   - Tabs: Empresas Vinculadas, Histórico de Comissões, Meus Resgates
+  - **🔔 Notificações em tempo real** (polling 30s)
 - **Backend - Resolução de RefCodes**:
   - `/api/origem-info` resolve `cont_ref` e `rep_ref` para IDs e nomes reais
   - Suporta fallback por prefixo de ID quando `ref_code` não existe
   - Endpoints de comissões retornam `indicator_link` e `ref_code`
+- **Sistema de Notificações**:
+  - Notificação automática para contabilidade quando empresa se cadastra pelo link
+  - Notificação automática para representante quando empresa entra na rede
+  - Endpoints: `/api/notifications`, `/api/notifications/unread-count`, `/api/notifications/{id}/read`
+  - Componente `NotificationBell` com dropdown e badge de contagem
+- **Carteira de Clientes (CRM)**:
+  - `/api/carteira/contabilidade` - Lista empresas vinculadas com status e estatísticas
+  - `/api/carteira/representante` - Lista contabilidades e empresas da rede
 - **Componentes Novos**:
   - `RefRedirect.js` - Redireciona URLs de parceiros
+  - `NotificationBell.js` - Sino de notificações com dropdown
   - Atualização do `CadastroEmpresa.js` - Suporte a parâmetros de rastreio
 
 ## Arquitetura Técnica
