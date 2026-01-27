@@ -202,7 +202,7 @@ function EmpresaAplicacoes() {
             {selectedToken && (
               <div className="text-center space-y-4">
                 <div id={`qr-${selectedToken.token}`} className="bg-white p-4 inline-block">
-                  <QRCodeReact value={getKioskUrl(selectedToken.token)} size={256} level="H" />
+                  <QRCodeSVG value={getKioskUrl(selectedToken.token)} size={256} level="H" />
                 </div>
                 <Button onClick={() => handleDownloadQR(selectedToken.token)} className="w-full">Baixar QR Code</Button>
               </div>
