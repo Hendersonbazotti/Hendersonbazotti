@@ -1,0 +1,141 @@
+# PRD - CONTABILIDADE OFICIAL NR-1
+
+## Visão Geral
+Plataforma SaaS para escritórios de contabilidade registrarem empresas clientes, gerarem evidências para a norma NR-1 psicossocial, treinarem gestores/colaboradores e manterem histórico de avaliações em PDF.
+
+## Usuários
+- **Admin Master**: Gerencia toda a plataforma, relatórios agregados, configurações do sistema
+- **Representante**: Prospecta e gerencia contabilidades parceiras
+- **Contabilidade**: Cadastra e gerencia empresas clientes, aplica avaliações NR-1
+
+## ETAPAS Implementadas
+
+### ✅ ETAPA 1: MVP Inicial
+- Site público (Home, Planos, Parceiros, Contato)
+- Sistema de cadastro rastreável via parâmetros URL (?rep=ID, ?cont=ID)
+- Três perfis de usuário com dashboards respectivos
+- Autenticação JWT
+
+### ✅ ETAPA 2: Módulo NR-1 Psicossocial
+- Questionário de 15 perguntas
+- Pontuação automática de risco (Baixo, Médio, Alto)
+- Plano de ação automático baseado no nível de risco
+- Geração de relatório PDF padronizado
+- Histórico de avaliações por empresa
+
+### ✅ ETAPA 3: Módulo Financeiro
+- Controle de status de assinatura (Ativa, Em Atraso, Bloqueada)
+- Regras automáticas de bloqueio baseadas em datas de pagamento
+- Registro manual de pagamentos
+- Dashboard de inadimplência para Admin
+
+### ✅ ETAPA 4: Módulo de Comissões
+- Cálculo de comissões baseado em pagamentos confirmados
+- Regras configuráveis para representantes (10%) e contabilidades (15%)
+- Ledger de comissões (CommissionLedger)
+- Sistema de solicitação manual de resgate (PayoutRequest)
+
+### ✅ ETAPA 5: Relatórios Master
+- Dashboard Admin com relatórios agregados
+- Performance por estado
+- Rankings mensais de fechamento
+- Alertas de performance para representantes/contabilidades sub-performando
+- Exportação CSV básica
+
+### ✅ ETAPA 6: Privacidade e Modo Kiosk
+- Links públicos baseados em token para avaliações anônimas
+- QR Codes para aplicação em computadores compartilhados
+- Modo "Kiosk" sem necessidade de login
+- Garantia de anonimato dos colaboradores
+
+### ✅ ETAPA 7: Integração Asaas (CONCLUÍDA em 27/01/2026)
+- Página de configurações financeiras (/configuracoes)
+- Endpoints para salvar/remover configuração do Asaas
+- Geração de cobranças PIX/Boleto via API Asaas
+- Webhook para confirmação automática de pagamentos
+- Fallback para modo manual quando Asaas não configurado
+- QR Code PIX e link de boleto na página financeira
+
+## Arquitetura Técnica
+
+### Backend
+- **Framework**: FastAPI (Python)
+- **Banco de Dados**: MongoDB (motor.motor_asyncio)
+- **Autenticação**: JWT com bcrypt
+- **PDF**: ReportLab
+- **HTTP Client**: httpx (para Asaas API)
+
+### Frontend
+- **Framework**: React 18
+- **Roteamento**: React Router v6
+- **UI**: TailwindCSS + Shadcn/UI
+- **HTTP**: Axios
+- **QR Code**: qrcode.react
+
+### Estrutura de Arquivos
+```
+/app/
+├── backend/
+│   ├── server.py          # API principal (~2100 linhas)
+│   ├── requirements.txt
+│   └── .env
+├── frontend/
+│   ├── src/
+│   │   ├── pages/         # 19 componentes de página
+│   │   ├── components/ui/ # Shadcn components
+│   │   └── context/       # AuthContext
+│   └── package.json
+├── scripts/
+│   └── seed_data.py       # Dados de teste
+└── memory/
+    └── PRD.md             # Este arquivo
+```
+
+## Endpoints Principais
+
+### Autenticação
+- `POST /api/auth/login` - Login
+- `POST /api/auth/register` - Registro
+- `GET /api/auth/me` - Usuário atual
+
+### Empresas
+- `GET/POST /api/empresas` - CRUD de empresas
+- `GET /api/empresas/{id}` - Detalhes da empresa
+
+### NR-1
+- `POST /api/avaliacoes-nr1/publica` - Avaliação anônima
+- `POST /api/avaliacoes-nr1/gestor` - Avaliação de gestor
+- `GET /api/avaliacoes-nr1/{id}/pdf` - Gerar PDF
+- `POST /api/avaliacoes-nr1/kiosk/{token}` - Avaliação via Kiosk
+
+### Financeiro
+- `GET/POST /api/subscriptions` - Assinaturas
+- `GET /api/payments/empresa/{id}` - Pagamentos
+- `PUT /api/payments/{id}/mark-paid` - Confirmar pagamento
+
+### Asaas
+- `GET /api/asaas/config` - Status da configuração
+- `POST /api/asaas/config` - Salvar configuração
+- `DELETE /api/asaas/config` - Desativar
+- `POST /api/asaas/generate-charge/{payment_id}` - Gerar cobrança
+- `POST /api/webhooks/asaas/{token}` - Webhook
+
+### Comissões
+- `GET /api/commissions/representante/{id}` - Comissões do rep
+- `POST /api/payouts/request` - Solicitar resgate
+
+## Credenciais de Teste
+- **Admin**: admin@nr1.com.br / admin123
+- **Representante**: rep1@example.com / rep123
+- **Contabilidade**: contab1@example.com / cont123
+
+## Status Atual
+- **Todas as ETAPAs (1-7) implementadas e testadas**
+- **Sistema funcionando em modo manual** (sem API Key do Asaas)
+- **Pronto para produção** assim que API Key Asaas for configurada
+
+## Próximos Passos (Sugestões)
+- Integração com envio de emails (notificações)
+- Dashboard mobile-responsive
+- Relatórios em PDF mais detalhados
+- Integração com outros gateways de pagamento
