@@ -205,6 +205,48 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Risco ALTO: 9 ações urgentes
   - Cada ação com: responsável, prazo, evidência sugerida
 
+### ✅ TAREFA 0: Demo Completa Navegável (CONCLUÍDA em 27/01/2026)
+- **Demo em 6 passos** (`/demo`) com menu lateral:
+  1. Visão Geral - O que é a plataforma
+  2. Como o RH Aplica - WhatsApp, QR Code, Link pré-segmentado
+  3. Tempo Real - Taxa de respostas com alertas
+  4. Dashboard de Riscos - Por setor e cargo com ranking
+  5. Evidências e Trilha - Histórico completo para auditoria
+  6. Relatório PDF - Preview e download de exemplo
+- **Dados fictícios** convincentes: campanha Jan/2025, 3 setores, 3 cargos
+- **PDF de exemplo** baixável via endpoint `/api/demo/pdf-exemplo`
+- **Página 404** profissional com links úteis
+- **CTAs** para conversão em todas as etapas
+
+### ✅ TAREFA 1: Domínio Próprio + Email Transacional (CONCLUÍDA em 27/01/2026)
+- **Variáveis de Ambiente** para domínio e SMTP:
+  - `APP_URL` - URL do domínio próprio
+  - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
+  - `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS`, `SUPPORT_EMAIL`
+- **Módulo de Email** (`/app/backend/email_module.py`):
+  - 6 templates HTML + texto plain:
+    - A) Confirmação de lead empresa
+    - B) Aceite LGPD (com token de 7 dias)
+    - C) Contrato contabilidade parceira (token único)
+    - D) Contrato representante (token único)
+    - E) Convite empresa-RH (senha temporária)
+    - F) Follow-up automático (CRM)
+  - Logs de emails enviados (`EmailLog`)
+  - Logs de aceites com IP e User-Agent (`acceptance_logs`)
+- **Segurança de Tokens**:
+  - Expiração em 7 dias
+  - Uso único por token
+  - Log de IP + data + user-agent
+- **Página de Aceite** (`/aceite/:type/:token`):
+  - Validação visual do token
+  - Estados: válido, expirado, já usado, inválido
+  - Confirmação com registro de prova
+- **Painel Admin de Emails** (`/admin/emails`):
+  - Tab Configuração: status SMTP, variáveis necessárias, templates disponíveis
+  - Tab Domínio: URL atual, instruções DNS, registro CNAME
+  - Tab Logs de Email: histórico de envios com status
+  - Tab Logs de Aceite: registros de aceites com IP/user-agent
+
 ## Arquitetura Técnica
 
 ### Backend
