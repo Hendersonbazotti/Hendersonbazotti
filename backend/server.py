@@ -2286,10 +2286,11 @@ async def accept_lgpd_consent(
             # Criar task de primeiro contato para o Admin
             admin_user = await db.users.find_one({"role": "admin"}, {"_id": 0, "id": 1})
             if admin_user:
+                lead_type_name = collection_name.replace("leads_", "")  # empresa, contabilidade, representante
                 task = {
                     "id": str(uuid.uuid4()),
                     "lead_id": entity_id,
-                    "lead_type": "empresa" if collection == db.leads_empresa else ("contabilidade" if collection == db.leads_contabilidade else "representante"),
+                    "lead_type": lead_type_name,
                     "title": f"Primeiro contato: {lead.get('responsavel') or lead.get('nome')}",
                     "description": f"Lead aceitou LGPD em {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')}. Fazer primeiro contato.",
                     "due_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
