@@ -8518,7 +8518,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     user = {
         "id": user_id,
         "email": data.email_rh,
-        "password": hashed_password,
+        "password_hash": hashed_password,  # Fixed: use password_hash to match login endpoint
         "name": data.nome_rh,
         "role": "empresa",
         "empresa_id": empresa_id,
