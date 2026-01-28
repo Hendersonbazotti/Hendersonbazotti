@@ -9135,6 +9135,10 @@ async def generate_relatorio_exemplo_pdf():
 from routers.leadmagnet import router as leadmagnet_router
 api_router.include_router(leadmagnet_router)
 
+# Import Diagnostico router (TAREFA 14)
+from routers.diagnostico import router as diagnostico_router
+api_router.include_router(diagnostico_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
