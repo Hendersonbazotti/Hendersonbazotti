@@ -777,6 +777,55 @@ Sistema de contratação self-service que permite empresas começarem a usar a p
 
 ---
 
+## TAREFA 9 — SIMULADORES DE GANHOS E COMISSIONAMENTO ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+Simuladores e ledgers de comissões para parceiros (contabilidades e representantes).
+
+1. **Simulador de Ganhos** (Componente reutilizável):
+   - Sliders para: Nº de empresas, Colaboradores médio, Preço/colaborador
+   - Slider para % de comissão (padrão: 30% contab, 20% rep)
+   - Toggle "Incluir Níveis 2 e 3" para indicações indiretas
+   - 3 cenários calculados automaticamente:
+     - Conservador (70%)
+     - Realista (100%)
+     - Agressivo (150%)
+   - Valores mensais e anuais por cenário
+   - Auto-atualização com debounce de 300ms
+
+2. **Ledger de Comissões** (Componente reutilizável):
+   - 4 cards de resumo:
+     - 💰 Previsto mensal (empresas ativas × comissão)
+     - ✅ Aprovado (comissões confirmadas)
+     - 💵 Pago total (comissões já sacadas)
+     - 🏦 Disponível para saque
+   - Tabela de histórico recente
+   - Lista de saques recentes
+   - Botão "Solicitar Saque" integrado
+
+3. **Dashboards Atualizados**:
+   - `/dashboard/contabilidade` — Novas abas: Simulador, Comissões
+   - `/dashboard/representante` — Novas abas: Simulador, Comissões
+
+### Configuração de Comissões:
+| Tipo | Nível 1 (Direto) | Nível 2 | Nível 3 |
+|------|------------------|---------|---------|
+| Contabilidade | 30% | 5% | 2% |
+| Representante | 20% | 5% | 2% |
+
+### Endpoints de API:
+- `GET /api/comissoes/config` — Retorna configuração de comissões
+- `POST /api/comissoes/simular` — Calcula cenários de ganho
+- `GET /api/comissoes/meu-ledger` — Retorna ledger do usuário logado
+- `GET /api/comissoes/detalhamento/{mes}` — Detalhamento por mês
+
+### Testes realizados:
+- 22/22 testes backend passaram
+- Todos os fluxos frontend verificados
+- Arquivo de testes: `/app/backend/tests/test_tarefa9_simulador_ledger.py`
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
@@ -784,6 +833,7 @@ Sistema de contratação self-service que permite empresas começarem a usar a p
 - ~~**P2**: TAREFA 19 — Aditivo Digital de Comissões~~ ✅ IMPLEMENTADO
 - ~~**P2**: TAREFA 20 — Aditivo Digital Política de Uso de Marca~~ ✅ IMPLEMENTADO
 - ~~**P0**: TAREFA 8 — Contratação Imediata + Treinamento~~ ✅ IMPLEMENTADO
+- ~~**P1**: TAREFA 9 — Simuladores de Ganhos e Comissionamento~~ ✅ IMPLEMENTADO
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
 - **P1**: Gravar vídeos reais de treinamento e substituir placeholders
 - **P2**: Integrar gateway de pagamento (Asaas, Stripe)
