@@ -153,6 +153,10 @@ function SejaRepresentantePage() {
                   <p className="text-slate-400 text-sm">comissao recorrente</p>
                 </div>
                 <div>
+                  <p className="text-3xl font-bold text-yellow-400">R$400</p>
+                  <p className="text-slate-400 text-sm">bonus 1a ativacao</p>
+                </div>
+                <div>
                   <p className="text-3xl font-bold text-teal-400">R$0</p>
                   <p className="text-slate-400 text-sm">investimento inicial</p>
                 </div>
