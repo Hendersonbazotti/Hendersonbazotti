@@ -149,7 +149,7 @@ function SejaRepresentantePage() {
 
               <div className="flex items-center gap-8 mb-8">
                 <div>
-                  <p className="text-3xl font-bold text-blue-400">10%</p>
+                  <p className="text-3xl font-bold text-blue-400">20%</p>
                   <p className="text-slate-400 text-sm">comissao recorrente</p>
                 </div>
                 <div>
@@ -296,7 +296,7 @@ function SejaRepresentantePage() {
               { icon: Target, title: "1. Prospecte", desc: "Identifique escritorios de contabilidade na sua regiao" },
               { icon: Briefcase, title: "2. Apresente", desc: "Mostre como a parceria gera receita recorrente para o escritorio" },
               { icon: Building2, title: "3. Cadastre", desc: "O escritorio se torna parceiro e indica empresas clientes" },
-              { icon: Wallet, title: "4. Receba", desc: "Ganhe 10% sobre toda receita gerada pelos escritorios que voce trouxe" }
+              { icon: Wallet, title: "4. Receba", desc: "Ganhe 20% sobre toda receita gerada pelos escritorios que voce trouxe" }
             ].map((step, idx) => (
               <div key={idx} className="text-center">
                 <div className="w-14 h-14 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
@@ -315,7 +315,7 @@ function SejaRepresentantePage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { icon: DollarSign, title: "Comissao recorrente", desc: "10% sobre toda receita gerada pelos escritorios que voce indicar, todo mes" },
+              { icon: DollarSign, title: "Comissao recorrente", desc: "20% sobre toda receita gerada pelos escritorios que voce indicar, todo mes" },
               { icon: BarChart3, title: "Dashboard exclusivo", desc: "Acompanhe seus escritorios, empresas ativas e comissoes em tempo real" },
               { icon: Award, title: "Sem limite de ganhos", desc: "Quanto mais escritorios voce trouxer, mais voce ganha. Sem teto" },
               { icon: Shield, title: "Kit de vendas completo", desc: "Materiais, apresentacoes e scripts para facilitar suas vendas" },
