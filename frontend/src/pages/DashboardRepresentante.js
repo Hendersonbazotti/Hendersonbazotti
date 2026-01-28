@@ -7,7 +7,7 @@ import {
   Building2, TrendingUp, DollarSign, LogOut, Users, Wallet, 
   CheckCircle2, AlertTriangle, XCircle, Clock, Copy, CreditCard,
   Banknote, PiggyBank, ArrowUpRight, FileText, ChevronRight, 
-  Share2, Calculator, Target, Award
+  Share2, Calculator, Target, Award, FolderOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NotificationBell from '@/components/NotificationBell';
+import ContractModal, { ContractPendingBanner } from '@/components/ContractModal';
+import KitSection from '@/components/KitSection';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -27,6 +29,8 @@ function DashboardRepresentante() {
   const [showBankModal, setShowBankModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showSimulatorModal, setShowSimulatorModal] = useState(false);
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [contractSigned, setContractSigned] = useState(true);
   const [bankData, setBankData] = useState({
     bank_name: '',
     agency: '',
@@ -45,7 +49,25 @@ function DashboardRepresentante() {
 
   useEffect(() => {
     fetchData();
+    checkContractStatus();
   }, []);
+
+  const checkContractStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/contracts/status/me`);
+      setContractSigned(response.data.contract_signed);
+      if (response.data.contract_required && !response.data.contract_signed) {
+        setTimeout(() => setShowContractModal(true), 2000);
+      }
+    } catch (error) {
+      console.error('Error checking contract status:', error);
+    }
+  };
+
+  const handleContractSigned = () => {
+    setContractSigned(true);
+    toast.success('Contrato assinado! Acesso completo liberado.');
+  };
 
   const fetchData = async () => {
     try {
