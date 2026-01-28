@@ -982,7 +982,7 @@ async def create_campaign(company_id: str, data: CampaignCreate, current_user: d
     empresa_name = empresa["name"] if empresa else "Empresa"
     
     # Gerar mensagem WhatsApp padrão
-    base_url = os.environ.get("APP_URL", "https://contabil-nr1.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://nr1-saas.preview.emergentagent.com")
     survey_url = f"{base_url}/responder/{token}"
     
     whatsapp_msg = f"""Olá! 👋
