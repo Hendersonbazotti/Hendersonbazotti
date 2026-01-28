@@ -113,6 +113,11 @@ function App() {
             {/* TAREFA 8: Checkout e Treinamento */}
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/treinamento-inicio" element={<TreinamentoOnboardingPage />} />
+            {/* TAREFA 10 & 11: Páginas públicas LGPD, Metodologia, Evidências */}
+            <Route path="/lgpd-seguranca" element={<LGPDSegurancaPage />} />
+            <Route path="/metodologia" element={<MetodologiaPage />} />
+            <Route path="/evidencias" element={<EvidenciasPage />} />
+            <Route path="/relatorio-exemplo-pgr" element={<RelatorioExemploPGRPage />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
