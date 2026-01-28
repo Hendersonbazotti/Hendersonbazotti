@@ -627,10 +627,9 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
 - ~~**P1**: Automação de envio de kits por email~~ ✅ TAREFA 16 IMPLEMENTADA (MOCKED)
+- ~~**P2**: TAREFA 19 — Aditivo Digital de Comissões~~ ✅ IMPLEMENTADO
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
 - **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
-- ~~**P2**: Calculadora de projeção de comissões nos dashboards de parceiros~~ ✅ IMPLEMENTADO (Simulador de Ganhos)
-- **P2**: TAREFA 19 — Aditivo Digital de Comissões
 - **P2**: TAREFA 20 — Aditivo Digital Política de Uso de Marca
 - **P3**: Dashboard mobile-responsive
 - **P3**: Integração com outros gateways de pagamento
