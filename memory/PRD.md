@@ -834,8 +834,67 @@ Simuladores e ledgers de comissões para parceiros (contabilidades e representan
 - ~~**P2**: TAREFA 20 — Aditivo Digital Política de Uso de Marca~~ ✅ IMPLEMENTADO
 - ~~**P0**: TAREFA 8 — Contratação Imediata + Treinamento~~ ✅ IMPLEMENTADO
 - ~~**P1**: TAREFA 9 — Simuladores de Ganhos e Comissionamento~~ ✅ IMPLEMENTADO
+- ~~**P1**: TAREFA 10 — Página LGPD & Segurança + Checklist PDF~~ ✅ IMPLEMENTADO
+- ~~**P1**: TAREFA 11 — Páginas Metodologia, Evidências + Relatório Exemplo PGR~~ ✅ IMPLEMENTADO
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
 - **P1**: Gravar vídeos reais de treinamento e substituir placeholders
 - **P2**: Integrar gateway de pagamento (Asaas, Stripe)
 - **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
 - **P3**: Dashboard mobile-responsive
+
+---
+
+## TAREFA 10 — LGPD & SEGURANÇA ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+Página pública `/lgpd-seguranca` com checklist de conformidade LGPD e PDF para download.
+
+**Conteúdo da página:**
+1. **Bases LGPD e Finalidade** — Dados coletados, finalidade, retenção (24 meses), direitos do titular
+2. **Segurança Técnica** — Controle de acesso, logs de auditoria, tokens, backup, criptografia, senhas
+3. **Governança e Operação** — Matriz de acesso por perfil (Empresa-RH, Contabilidade, Representante, Admin)
+4. **Procedimento de Incidentes** — Canal de contato, prazo de análise (72h), registro documentado
+5. **CTA** — Botões "Ver Demo", "Falar com Especialista", "Baixar Checklist LGPD (PDF)"
+
+### Endpoint:
+- `GET /api/public/lgpd-checklist-pdf` — Gera PDF do checklist LGPD (público, sem autenticação)
+
+---
+
+## TAREFA 11 — EVIDÊNCIAS & METODOLOGIA ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+3 páginas públicas explicando a metodologia e rastreabilidade do sistema.
+
+**Página `/metodologia`:**
+1. O que Avaliamos (fatores de risco psicossocial)
+2. Como Coletamos (QR Code, WhatsApp, segmentação)
+3. Como Consolidamos (por setor, cargo, turno, unidade)
+4. Matriz de Risco (Baixo/Médio/Alto com scores)
+5. Plano de Ação (recomendações por nível de risco)
+6. Evidência para NR-1/PGR (documentação auditável)
+
+**Página `/evidencias`:**
+- Logs de Campanha (ciclo de vida completo)
+- Versões de Relatório (histórico com hash)
+- Aceites e Auditoria (trilha completa)
+- Pacote de Evidências (export para PGR)
+- Exemplo de trilha de auditoria visual
+
+**Página `/relatorio-exemplo-pgr`:**
+- Preview de relatório com dados fictícios
+- Empresa Exemplo LTDA, CNPJ 00.000.000/0001-00
+- Participação: 150 elegíveis, 127 respostas (84,7%)
+- Resultado geral: Risco MÉDIO (58/100)
+- Resultado por setor: Administrativo (Baixo), Operacional (Alto), Comercial (Médio)
+- Plano de ação sugerido por setor
+- Evidências geradas com hash de integridade
+- Botão "Baixar Relatório Exemplo (PDF)"
+
+### Endpoints:
+- `GET /api/public/relatorio-exemplo-pdf` — Gera PDF do relatório exemplo (público)
+
+### Testes:
+- 13/13 testes backend passaram
+- Todos os fluxos frontend verificados
+- Arquivo: `/app/backend/tests/test_tarefa10_11_public_pages.py`
