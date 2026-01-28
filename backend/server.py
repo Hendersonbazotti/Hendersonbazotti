@@ -179,6 +179,44 @@ class Treinamento(BaseModel):
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# === TAREFA 6: KITS E CONTRATOS DIGITAIS ===
+
+class Material(BaseModel):
+    """Material da biblioteca (PDF, DOC, etc.)"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: Optional[str] = None
+    file_name: str  # Nome do arquivo no storage
+    file_type: str  # pdf, doc, docx, xlsx, etc.
+    file_size: int  # Tamanho em bytes
+    category: str  # kit_contabilidade, kit_representante, kit_empresa, geral
+    tags: List[str] = []  # proposta, pitch, faq, contrato, roteiro, script, regras
+    is_active: bool = True
+    download_count: int = 0
+    uploaded_by: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ContractSignature(BaseModel):
+    """Registro de assinatura de contrato digital"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    user_email: str
+    user_role: str  # contabilidade, representante, empresa
+    entity_id: Optional[str] = None  # ID da contabilidade, representante ou empresa
+    contract_type: str  # contrato_contabilidade, contrato_representante, contrato_empresa
+    contract_version: str = "1.0"
+    # Dados capturados no aceite
+    signer_name: str
+    signer_document: str  # CPF ou CNPJ
+    accepted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    ip_address: str
+    user_agent: str
+    # Checkbox de aceite
+    terms_accepted: bool = True
+    privacy_accepted: bool = True
+
 class TreinamentoProgress(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
