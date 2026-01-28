@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NotificationBell from '@/components/NotificationBell';
 import ContractModal, { ContractPendingBanner } from '@/components/ContractModal';
 import KitSection from '@/components/KitSection';
+import { PendingAddendumBanner } from '@/components/AddendumSection';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
