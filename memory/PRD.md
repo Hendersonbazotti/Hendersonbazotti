@@ -534,15 +534,72 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - **Contabilidade**: contab1@example.com / cont123
 
 ## Status Atual
-- **Todas as ETAPAs (1-10) e TARFFAs (0-3) implementadas e testadas**
+- **Todas as ETAPAs (1-10) e TARFAs (0-6) implementadas e testadas**
 - **Sistema funcionando em modo manual** (sem API Key do Asaas)
 - **Pronto para produção** assim que API Key Asaas for configurada
 
+---
+
+## TAREFA 15 — KITS DE MARKETING COMPLETOS ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+1. **PDFs de Marketing** (7 kits gerados automaticamente):
+   - `kit_contabilidade_v1.pdf` - Kit Parceiro Contabilidade
+   - `kit_representante_v1.pdf` - Kit Representante Comercial
+   - `kit_empresa_v1.pdf` - Kit NR-1 para Empresas
+   - `kit_telemedicina_contabilidade_v1.pdf`
+   - `kit_telemedicina_representante_v1.pdf`
+   - `kit_telemedicina_empresa_v1.pdf`
+
+2. **Páginas dedicadas de Kits** (3 novas rotas):
+   - `/kits/contabilidade` - PDFs, Scripts WhatsApp, Templates Email, Roteiro Ligação, Redes Sociais
+   - `/kits/representante` - PDFs, Abordagem Contabilidades, Abordagem Empresas, Estratégia 80/20, Simulador
+   - `/kits/empresa` - PDFs, Comunicação Interna, Gestão, Plano de Ação
+
+3. **Textos prontos para copiar** (botão "Copiar" em cada):
+   - Scripts WhatsApp (curto, médio, indicação)
+   - Templates de Email
+   - Roteiros de Ligação com objeções
+   - Posts para LinkedIn
+   - Checklist de prospecção 7 dias
+   - Simulador de ganhos
+
+4. **Integração com Dashboards**:
+   - Botão "Ver Biblioteca" na tab Kit do Parceiro
+   - Links diretos para download de PDFs
+
+---
+
+## TAREFA 16 — AUTOMAÇÃO DE ENVIO DE KITS ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+1. **Envio automático de email de boas-vindas** ao registrar novo usuário
+2. **Template de email personalizado** por role (contabilidade, representante, empresa)
+3. **Links diretos** para dashboard e kit no email
+4. **Log de emails** salvo no MongoDB
+
+### Status: **MOCKED** (simulado)
+- Sistema está preparado para SendGrid
+- Atualmente registra no log: "Email não enviado (SMTP não configurado)"
+- Para ativar: configurar variáveis SMTP no `.env`:
+  ```
+  SMTP_HOST=smtp.sendgrid.net
+  SMTP_PORT=587
+  SMTP_USER=apikey
+  SMTP_PASS=SG.xxxxx
+  EMAIL_FROM_ADDRESS=contato@seudominio.com
+  ```
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
+- ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
+- ~~**P1**: Automação de envio de kits por email~~ ✅ TAREFA 16 IMPLEMENTADA (MOCKED)
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
 - **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
 - ~~**P2**: Calculadora de projeção de comissões nos dashboards de parceiros~~ ✅ IMPLEMENTADO (Simulador de Ganhos)
-- **P3**: Integração com envio de emails (notificações) - Backend pronto, aguarda SMTP
+- **P2**: TAREFA 19 — Aditivo Digital de Comissões
+- **P2**: TAREFA 20 — Aditivo Digital Política de Uso de Marca
 - **P3**: Dashboard mobile-responsive
 - **P3**: Integração com outros gateways de pagamento
