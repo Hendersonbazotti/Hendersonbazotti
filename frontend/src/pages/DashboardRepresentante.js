@@ -380,6 +380,11 @@ function DashboardRepresentante() {
           <ContractPendingBanner onSignClick={() => setShowContractModal(true)} />
         )}
 
+        {/* Banner de Aditivos Pendentes */}
+        {contractSigned && (
+          <PendingAddendumBanner onSignComplete={() => {}} />
+        )}
+
         {/* Tabs */}
         <Tabs defaultValue="empresas" className="bg-white rounded-xl border border-slate-200 shadow-sm">
           <TabsList className="w-full grid grid-cols-4 bg-slate-100 p-1 rounded-t-xl">
