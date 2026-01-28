@@ -409,7 +409,7 @@ function DashboardContabilidade() {
             <div className="bg-white p-4 rounded-lg">
               <p className="text-sm text-green-700">
                 <strong>NR-1 (20% recorrente):</strong> A cada pagamento de uma empresa indicada, 
-                você recebe 30% do valor do plano automaticamente.
+                você recebe 20% do valor do plano automaticamente.
               </p>
             </div>
             <div className="bg-white p-4 rounded-lg">

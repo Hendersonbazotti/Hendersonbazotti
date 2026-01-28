@@ -175,7 +175,7 @@ function ParaContabilidadesPage() {
 
               <div className="flex items-center gap-8 mb-8">
                 <div>
-                  <p className="text-3xl font-bold text-teal-400">30%</p>
+                  <p className="text-3xl font-bold text-teal-400">20%</p>
                   <p className="text-slate-400 text-sm">comissao NR-1</p>
                 </div>
                 <div>
@@ -352,7 +352,7 @@ function ParaContabilidadesPage() {
               </div>
               <h3 className="text-xl font-semibold text-white mb-3">Receita recorrente</h3>
               <p className="text-slate-400">
-                30% de comissao sobre NR-1 e 10% sobre Telemedicina. 
+                20% de comissao sobre NR-1 e 10% sobre Telemedicina. 
                 Enquanto o cliente estiver ativo, voce recebe.
               </p>
             </div>

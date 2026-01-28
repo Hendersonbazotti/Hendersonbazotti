@@ -267,14 +267,14 @@ function Parceiros() {
               <h3 className="font-semibold text-slate-900 mb-2">Como funciona a comissão de 20%?</h3>
               <p className="text-slate-600">
                 Toda vez que uma empresa indicada por você paga a mensalidade, 
-                30% desse valor é creditado na sua conta de comissões.
+                20% desse valor é creditado na sua conta de comissões.
               </p>
             </div>
             
             <div className="bg-white rounded-xl p-6 border border-slate-200">
               <h3 className="font-semibold text-slate-900 mb-2">A comissão é só no primeiro mês?</h3>
               <p className="text-slate-600">
-                Não! A comissão é <strong>recorrente</strong>. Você recebe 30% todo mês 
+                Não! A comissão é <strong>recorrente</strong>. Você recebe 20% todo mês 
                 enquanto a empresa continuar como cliente ativa.
               </p>
             </div>

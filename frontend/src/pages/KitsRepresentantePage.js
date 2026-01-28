@@ -74,7 +74,7 @@ Atenciosamente,
 
 [OBJEÇÕES]
 - "Não tenho tempo" → "Entendo! Mando o kit por email, você vê quando puder e me diz se faz sentido conversar."
-- "Já tenho algo" → "Ótimo! Nosso diferencial é a trilha de evidências e a comissão de 30%. Vale comparar."
+- "Já tenho algo" → "Ótimo! Nosso diferencial é a trilha de evidências e a comissão de 20%. Vale comparar."
 - "Meus clientes são pequenos" → "Temos planos a partir de R$ 199/mês. Cabe em empresas de 5 colaboradores."`,
   
   checklist_prospecao: `CHECKLIST DE PROSPECÇÃO — PRIMEIROS 7 DIAS
