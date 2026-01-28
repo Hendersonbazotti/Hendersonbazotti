@@ -59,7 +59,21 @@ function DashboardContabilidade() {
 
   useEffect(() => {
     fetchData();
+    checkContractStatus();
   }, []);
+
+  const checkContractStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/contracts/status/me`);
+      setContractSigned(response.data.contract_signed);
+      // Se contrato não assinado, mostra modal automaticamente após 2 segundos
+      if (response.data.contract_required && !response.data.contract_signed) {
+        setTimeout(() => setShowContractModal(true), 2000);
+      }
+    } catch (error) {
+      console.error('Error checking contract status:', error);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -78,6 +92,11 @@ function DashboardContabilidade() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleContractSigned = () => {
+    setContractSigned(true);
+    toast.success('Contrato assinado! Acesso completo liberado.');
   };
 
   const handleSaveBankData = async () => {
