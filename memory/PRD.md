@@ -1067,3 +1067,53 @@ Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melho
 - `/app/frontend/src/pages/DiagnosticoRapidoPage.js` — Página (~500 linhas)
 
 ### Testado: ✅ 100% (19/19 testes passaram)
+
+---
+
+## ✅ AJUSTE GLOBAL — PADRONIZAÇÃO DE COMISSÕES (CONCLUÍDO 28/01/2026)
+
+### REGRAS OFICIAIS PADRONIZADAS:
+
+| Tipo | Comissão | Descrição |
+|------|----------|-----------|
+| **Contabilidade** | 20% | Comissão recorrente mensal sobre empresas ativas |
+| **Representante** | 20% | Comissão recorrente mensal sobre empresas ativas |
+| **Bônus Representante** | R$ 400 | Pago 1x na 1ª ativação da 1ª empresa de cada contabilidade |
+
+### Arquivos Atualizados:
+
+**Backend:**
+- `/app/backend/server.py` - COMMISSION_CONFIG, generate_commissions_for_payment()
+- `/app/backend/routers/commissions.py` - COMMISSION_CONFIG
+- `/app/backend/models/empresa.py` - commission_rate = 0.20
+- `/app/backend/models/billing.py` - CommissionRule, bonus_primeira_ativacao
+
+**Frontend - Páginas Públicas:**
+- `LandingPage.js` - 30% → 20%
+- `Parceiros.js` - 30% → 20%
+- `SejaRepresentantePage.js` - 10% → 20% + bônus R$400
+- `ParaContabilidadesPage.js` - Mantém 20% NR-1 + 10% Telemedicina
+
+**Frontend - Dashboards:**
+- `DashboardContabilidade.js` - 30% → 20%
+- `DashboardRepresentante.js` - 10% → 20% + info bônus R$400
+- `SimuladorGanhos.js` - Reescrito com novas regras
+
+**Frontend - Kits:**
+- `KitsContabilidadePage.js` - 30% → 20%
+- `KitsRepresentantePage.js` - 10%/30% → 20%
+
+### Lógica de Bônus de Primeira Ativação:
+
+1. Quando empresa é ativada (1º pagamento)
+2. Verifica se contabilidade tem representante vinculado
+3. Verifica se flag `first_activation_bonus_paid` está False
+4. Cria lançamento R$ 400 no commission_ledger
+5. Marca `first_activation_bonus_paid = True` na contabilidade
+6. Registra evento no billing_events
+
+### Verificação:
+```bash
+curl /api/comissoes/config
+# Retorna: contabilidade 20%, representante 20%, bonus 400
+```
