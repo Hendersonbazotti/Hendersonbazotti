@@ -6197,7 +6197,7 @@ async def check_active_ownership(entity: dict) -> bool:
 
 import os
 import shutil
-from fastapi import UploadFile, File
+from fastapi import UploadFile, File, Form
 
 # Diretório para upload de materiais
 MATERIALS_UPLOAD_DIR = "/app/backend/uploads/materials"
@@ -6208,10 +6208,10 @@ os.makedirs(MATERIALS_UPLOAD_DIR, exist_ok=True)
 @api_router.post("/materials/upload")
 async def upload_material(
     file: UploadFile = File(...),
-    title: str = "",
-    description: str = "",
-    category: str = "geral",
-    tags: str = "",
+    title: str = Form(""),
+    description: str = Form(""),
+    category: str = Form("geral"),
+    tags: str = Form(""),
     current_user: dict = Depends(get_current_user)
 ):
     """Upload de material para biblioteca (Admin only)"""
