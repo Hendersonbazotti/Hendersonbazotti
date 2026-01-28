@@ -204,6 +204,47 @@ MONITORAMENTO:
 • Indicadores de acompanhamento: Participação, absenteísmo, turnover`
 };
 
+// ScriptCard Component - defined outside to avoid re-creation on each render
+const ScriptCard = ({ title, description, scriptKey, icon: Icon, scripts, copiedScript, onCopy }) => (
+  <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+    <div className="flex items-start justify-between">
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-emerald-100 rounded-lg">
+          <Icon className="h-5 w-5 text-emerald-600" />
+        </div>
+        <div>
+          <h3 className="font-semibold text-slate-900">{title}</h3>
+          <p className="text-sm text-slate-500">{description}</p>
+        </div>
+      </div>
+      <Button
+        size="sm"
+        variant={copiedScript === scriptKey ? "default" : "outline"}
+        onClick={() => onCopy(scriptKey, scripts[scriptKey])}
+        className={copiedScript === scriptKey ? "bg-green-600" : ""}
+        data-testid={`copy-${scriptKey}`}
+      >
+        {copiedScript === scriptKey ? (
+          <>
+            <CheckCircle2 className="h-4 w-4 mr-1" />
+            Copiado!
+          </>
+        ) : (
+          <>
+            <Copy className="h-4 w-4 mr-1" />
+            Copiar
+          </>
+        )}
+      </Button>
+    </div>
+    <div className="bg-slate-50 rounded-lg p-4 max-h-64 overflow-y-auto">
+      <pre className="text-sm text-slate-700 whitespace-pre-wrap font-sans">
+        {scripts[scriptKey]}
+      </pre>
+    </div>
+  </div>
+);
+
 function KitsEmpresaPage() {
   const [downloading, setDownloading] = useState(null);
   const [copiedScript, setCopiedScript] = useState(null);
@@ -244,46 +285,6 @@ function KitsEmpresaPage() {
       setDownloading(null);
     }
   };
-
-  const ScriptCard = ({ title, description, scriptKey, icon: Icon }) => (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-emerald-100 rounded-lg">
-            <Icon className="h-5 w-5 text-emerald-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-slate-900">{title}</h3>
-            <p className="text-sm text-slate-500">{description}</p>
-          </div>
-        </div>
-        <Button
-          size="sm"
-          variant={copiedScript === scriptKey ? "default" : "outline"}
-          onClick={() => handleCopy(scriptKey, SCRIPTS[scriptKey])}
-          className={copiedScript === scriptKey ? "bg-green-600" : ""}
-          data-testid={`copy-${scriptKey}`}
-        >
-          {copiedScript === scriptKey ? (
-            <>
-              <CheckCircle2 className="h-4 w-4 mr-1" />
-              Copiado!
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4 mr-1" />
-              Copiar
-            </>
-          )}
-        </Button>
-      </div>
-      <div className="bg-slate-50 rounded-lg p-4 max-h-64 overflow-y-auto">
-        <pre className="text-sm text-slate-700 whitespace-pre-wrap font-sans">
-          {SCRIPTS[scriptKey]}
-        </pre>
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="kits-empresa-page">
@@ -400,24 +401,36 @@ function KitsEmpresaPage() {
               description="Email/mural oficial para divulgar a pesquisa"
               scriptKey="comunicado_colaboradores"
               icon={Users}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Email para Gestores"
               description="Orientações específicas para líderes"
               scriptKey="email_gestores"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="WhatsApp Colaboradores"
               description="Mensagem curta para grupos"
               scriptKey="mensagem_whatsapp_colaboradores"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Lembrete de Prazo"
               description="Mensagem para aumentar participação"
               scriptKey="lembrete_prazo"
               icon={Calendar}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -428,12 +441,18 @@ function KitsEmpresaPage() {
               description="Passo a passo completo da aplicação"
               scriptKey="checklist_rh"
               icon={ClipboardList}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Apresentação para Diretoria"
               description="Roteiro para apresentar resultados"
               scriptKey="script_apresentacao_diretoria"
               icon={Users}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -444,6 +463,9 @@ function KitsEmpresaPage() {
               description="Template editável para pós-avaliação"
               scriptKey="modelo_plano_acao"
               icon={ClipboardList}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
         </Tabs>

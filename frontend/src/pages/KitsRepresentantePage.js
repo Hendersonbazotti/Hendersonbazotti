@@ -152,6 +152,47 @@ Comissão representante (10%): R$ 10.680/mês
 • Potencial adicional significativo após primeira entrega NR-1`
 };
 
+// ScriptCard Component - defined outside to avoid re-creation on each render
+const ScriptCard = ({ title, description, scriptKey, icon: Icon, scripts, copiedScript, onCopy }) => (
+  <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+    <div className="flex items-start justify-between">
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-indigo-100 rounded-lg">
+          <Icon className="h-5 w-5 text-indigo-600" />
+        </div>
+        <div>
+          <h3 className="font-semibold text-slate-900">{title}</h3>
+          <p className="text-sm text-slate-500">{description}</p>
+        </div>
+      </div>
+      <Button
+        size="sm"
+        variant={copiedScript === scriptKey ? "default" : "outline"}
+        onClick={() => onCopy(scriptKey, scripts[scriptKey])}
+        className={copiedScript === scriptKey ? "bg-green-600" : ""}
+        data-testid={`copy-${scriptKey}`}
+      >
+        {copiedScript === scriptKey ? (
+          <>
+            <CheckCircle2 className="h-4 w-4 mr-1" />
+            Copiado!
+          </>
+        ) : (
+          <>
+            <Copy className="h-4 w-4 mr-1" />
+            Copiar
+          </>
+        )}
+      </Button>
+    </div>
+    <div className="bg-slate-50 rounded-lg p-4 max-h-64 overflow-y-auto">
+      <pre className="text-sm text-slate-700 whitespace-pre-wrap font-sans">
+        {scripts[scriptKey]}
+      </pre>
+    </div>
+  </div>
+);
+
 function KitsRepresentantePage() {
   const [downloading, setDownloading] = useState(null);
   const [copiedScript, setCopiedScript] = useState(null);
@@ -196,46 +237,6 @@ function KitsRepresentantePage() {
       setDownloading(null);
     }
   };
-
-  const ScriptCard = ({ title, description, scriptKey, icon: Icon }) => (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-100 rounded-lg">
-            <Icon className="h-5 w-5 text-indigo-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-slate-900">{title}</h3>
-            <p className="text-sm text-slate-500">{description}</p>
-          </div>
-        </div>
-        <Button
-          size="sm"
-          variant={copiedScript === scriptKey ? "default" : "outline"}
-          onClick={() => handleCopy(scriptKey, SCRIPTS[scriptKey])}
-          className={copiedScript === scriptKey ? "bg-green-600" : ""}
-          data-testid={`copy-${scriptKey}`}
-        >
-          {copiedScript === scriptKey ? (
-            <>
-              <CheckCircle2 className="h-4 w-4 mr-1" />
-              Copiado!
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4 mr-1" />
-              Copiar
-            </>
-          )}
-        </Button>
-      </div>
-      <div className="bg-slate-50 rounded-lg p-4 max-h-64 overflow-y-auto">
-        <pre className="text-sm text-slate-700 whitespace-pre-wrap font-sans">
-          {SCRIPTS[scriptKey]}
-        </pre>
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="kits-representante-page">
@@ -415,18 +416,27 @@ function KitsRepresentantePage() {
               description="Mensagem de abertura para prospectar contabilidades"
               scriptKey="whatsapp_contabilidade"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Email para Contabilidade"
               description="Template completo de apresentação"
               scriptKey="email_contabilidade"
               icon={Mail}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Roteiro de Ligação"
               description="Script para ligação com objeções"
               scriptKey="roteiro_ligacao_contabilidade"
               icon={Phone}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -437,6 +447,9 @@ function KitsRepresentantePage() {
               description="Mensagem direta para empresas"
               scriptKey="whatsapp_empresa"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -447,12 +460,18 @@ function KitsRepresentantePage() {
               description="Onde focar seus esforços de prospecção"
               scriptKey="abordagem_80_20"
               icon={Target}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Checklist 7 Dias"
               description="Plano de ação para os primeiros 7 dias"
               scriptKey="checklist_prospecao"
               icon={FileText}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -463,6 +482,9 @@ function KitsRepresentantePage() {
               description="Projeção de comissões com cenários"
               scriptKey="simulador_ganhos"
               icon={TrendingUp}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
         </Tabs>
