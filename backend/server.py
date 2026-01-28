@@ -6680,6 +6680,42 @@ async def get_my_contract_status(current_user: dict = Depends(get_current_user))
         "signature": signature
     }
 
+@api_router.get("/contracts/signatures")
+async def list_contract_signatures(
+    contract_type: Optional[str] = None,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista assinaturas de contratos (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if contract_type:
+        query["contract_type"] = contract_type
+    
+    signatures = await db.contract_signatures.find(query, {"_id": 0}).sort("accepted_at", -1).limit(limit).to_list(limit)
+    
+    # Estatísticas
+    stats = {
+        "total": await db.contract_signatures.count_documents({}),
+        "by_type": {
+            "contrato_contabilidade": await db.contract_signatures.count_documents({"contract_type": "contrato_contabilidade"}),
+            "contrato_representante": await db.contract_signatures.count_documents({"contract_type": "contrato_representante"}),
+            "contrato_empresa": await db.contract_signatures.count_documents({"contract_type": "contrato_empresa"})
+        }
+    }
+    
+    return {"signatures": signatures, "stats": stats}
+
+@api_router.get("/contracts/{contract_type}")
+async def get_contract_text(contract_type: str):
+    """Retorna o texto do contrato para leitura"""
+    if contract_type not in CONTRACT_TEXTS:
+        raise HTTPException(status_code=404, detail="Tipo de contrato não encontrado")
+    
+    return CONTRACT_TEXTS[contract_type]
+
 class ContractSignRequest(BaseModel):
     signer_name: str
     signer_document: str  # CPF ou CNPJ
