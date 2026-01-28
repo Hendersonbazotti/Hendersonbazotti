@@ -641,6 +641,154 @@ async def send_email(
 
 # ============ FUNCOES AUXILIARES DE TOKEN ============
 
+# ============ TEMPLATE G: ENVIO DE KIT DE MARKETING ============
+
+def template_kit_boas_vindas(nome: str, role: str, link_dashboard: str, link_kit: str) -> tuple[str, str]:
+    """Template G: Email de boas-vindas com link para kit de marketing"""
+    config = get_email_config()
+    
+    role_titles = {
+        "contabilidade": "Contabilidade Parceira",
+        "representante": "Representante Comercial",
+        "empresa": "Empresa"
+    }
+    
+    role_benefits = {
+        "contabilidade": """
+            <li style="margin-bottom: 8px;"><strong>30% de comissão recorrente</strong> por empresa ativa</li>
+            <li style="margin-bottom: 8px;">Dashboard exclusivo para acompanhar sua carteira</li>
+            <li style="margin-bottom: 8px;">Kits de marketing prontos para uso</li>
+            <li style="margin-bottom: 8px;">Scripts de WhatsApp, email e ligação</li>
+        """,
+        "representante": """
+            <li style="margin-bottom: 8px;"><strong>10% de comissão recorrente</strong> por empresa ativa</li>
+            <li style="margin-bottom: 8px;">Playbook completo de prospecção</li>
+            <li style="margin-bottom: 8px;">Materiais para contabilidades e empresas</li>
+            <li style="margin-bottom: 8px;">Simulador de ganhos</li>
+        """,
+        "empresa": """
+            <li style="margin-bottom: 8px;">Avaliação NR-1 Psicossocial completa</li>
+            <li style="margin-bottom: 8px;">Dashboard em tempo real</li>
+            <li style="margin-bottom: 8px;">Relatórios prontos para o PGR</li>
+            <li style="margin-bottom: 8px;">Templates de comunicação para colaboradores</li>
+        """
+    }
+    
+    kit_descriptions = {
+        "contabilidade": "Kit Parceiro Contabilidade com PDFs, scripts de WhatsApp, templates de email e roteiros de ligação",
+        "representante": "Kit Representante Comercial com playbook, estratégias de prospecção e simulador de ganhos",
+        "empresa": "Kit RH com templates de comunicação, checklist de aplicação e modelos de plano de ação"
+    }
+    
+    role_title = role_titles.get(role, "Usuário")
+    benefits = role_benefits.get(role, "")
+    kit_desc = kit_descriptions.get(role, "materiais exclusivos")
+    
+    html_content = f"""
+        <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Bem-vindo(a), {nome}!</h2>
+        
+        <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+            Seu cadastro como <strong>{role_title}</strong> na plataforma CONTABILIDADE NR-1 foi realizado com sucesso!
+        </p>
+        
+        <div style="background-color: #f0fdf4; border-radius: 8px; padding: 20px; margin: 25px 0;">
+            <h3 style="color: #166534; margin: 0 0 15px; font-size: 16px;">O que você tem acesso:</h3>
+            <ul style="color: #166534; font-size: 14px; margin: 0; padding-left: 20px;">
+                {benefits}
+            </ul>
+        </div>
+        
+        <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin: 25px 0; border-left: 4px solid #3b82f6;">
+            <h3 style="color: #1e40af; margin: 0 0 10px; font-size: 16px;">📦 Seu Kit de Marketing</h3>
+            <p style="color: #1e40af; font-size: 14px; margin: 0;">
+                Preparamos um {kit_desc} para você começar imediatamente.
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{link_kit}" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px; margin-bottom: 15px;">
+                📥 Acessar Meu Kit
+            </a>
+            <br><br>
+            <a href="{link_dashboard}" style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                Acessar Dashboard
+            </a>
+        </div>
+        
+        <p style="color: #64748b; font-size: 14px; margin: 20px 0;">
+            Se precisar de ajuda, estamos à disposição pelo email {config['support_email']}
+        </p>
+    """
+    
+    text_content = f"""Bem-vindo(a), {nome}!
+
+Seu cadastro como {role_title} na plataforma CONTABILIDADE NR-1 foi realizado com sucesso!
+
+SEU KIT DE MARKETING:
+Preparamos um {kit_desc} para você começar imediatamente.
+
+Acesse seu kit: {link_kit}
+Acesse seu dashboard: {link_dashboard}
+
+Se precisar de ajuda, estamos à disposição pelo email {config['support_email']}
+
+Atenciosamente,
+Equipe CONTABILIDADE NR-1
+"""
+    
+    return get_base_template(html_content, f"Bem-vindo(a)! Seu kit de marketing está pronto - {role_title}"), text_content
+
+
+async def send_welcome_kit_email(
+    db,
+    to_email: str,
+    to_name: str,
+    role: str
+) -> dict:
+    """
+    Envia email de boas-vindas com kit de marketing baseado no role do usuário
+    """
+    config = get_email_config()
+    
+    # Definir links baseados no role
+    dashboard_links = {
+        "contabilidade": f"{config['app_url']}/dashboard/contabilidade",
+        "representante": f"{config['app_url']}/dashboard/representante",
+        "empresa": f"{config['app_url']}/dashboard/empresa"
+    }
+    
+    kit_links = {
+        "contabilidade": f"{config['app_url']}/kits/contabilidade",
+        "representante": f"{config['app_url']}/kits/representante",
+        "empresa": f"{config['app_url']}/kits/empresa"
+    }
+    
+    link_dashboard = dashboard_links.get(role, f"{config['app_url']}/login")
+    link_kit = kit_links.get(role, f"{config['app_url']}/login")
+    
+    # Gerar conteúdo do email
+    html_content, text_content = template_kit_boas_vindas(
+        nome=to_name,
+        role=role,
+        link_dashboard=link_dashboard,
+        link_kit=link_kit
+    )
+    
+    # Enviar email
+    result = await send_email(
+        db=db,
+        to_email=to_email,
+        to_name=to_name,
+        subject=f"Bem-vindo(a)! Seu Kit de Marketing está pronto 📦",
+        html_content=html_content,
+        text_content=text_content,
+        template_type="welcome_kit",
+        metadata={"role": role, "kit_link": link_kit}
+    )
+    
+    return result
+
+
 def create_acceptance_token(
     token_type: str,
     entity_type: str,
