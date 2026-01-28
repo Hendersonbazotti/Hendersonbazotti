@@ -374,10 +374,19 @@ function DashboardRepresentante() {
           </div>
         </div>
 
+        {/* Banner de Contrato Pendente */}
+        {!contractSigned && (
+          <ContractPendingBanner onSignClick={() => setShowContractModal(true)} />
+        )}
+
         {/* Tabs */}
         <Tabs defaultValue="empresas" className="bg-white rounded-xl border border-slate-200 shadow-sm">
-          <TabsList className="w-full grid grid-cols-3 bg-slate-100 p-1 rounded-t-xl">
+          <TabsList className="w-full grid grid-cols-4 bg-slate-100 p-1 rounded-t-xl">
             <TabsTrigger value="empresas">Empresas Vinculadas</TabsTrigger>
+            <TabsTrigger value="kit">
+              <FolderOpen className="h-4 w-4 mr-1" />
+              Kit do Representante
+            </TabsTrigger>
             <TabsTrigger value="historico">Histórico de Comissões</TabsTrigger>
             <TabsTrigger value="resgates">Meus Resgates</TabsTrigger>
           </TabsList>
