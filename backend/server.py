@@ -33,7 +33,8 @@ from email_module import (
     create_acceptance_token, generate_temp_password,
     template_lead_empresa_confirmacao, template_lgpd_consent,
     template_contrato_contabilidade, template_contrato_representante,
-    template_convite_empresa_rh, template_followup
+    template_convite_empresa_rh, template_followup,
+    send_welcome_kit_email
 )
 
 ROOT_DIR = Path(__file__).parent
