@@ -721,13 +721,71 @@ Sistema completo end-to-end para usuários RH gerenciarem campanhas de pesquisa 
 
 ---
 
+## TAREFA 8 — CONTRATAÇÃO IMEDIATA + TREINAMENTO ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+Sistema de contratação self-service que permite empresas começarem a usar a plataforma imediatamente.
+
+1. **Página de Checkout** (`/checkout`):
+   - Formulário com dados da empresa (nome, CNPJ, cidade, estado)
+   - Seletor de número de colaboradores
+   - Cálculo automático do plano e preço (faixa regressiva)
+   - Resumo do plano com recursos inclusos
+   - Botão "Contratar Agora" (MVP sem gateway)
+   - Tela de sucesso com credenciais de acesso
+
+2. **Sistema de Planos Regressivos**:
+   | Plano | Colaboradores | Preço/Colab | Mínimo |
+   |-------|---------------|-------------|--------|
+   | Starter | 1-50 | R$ 4,90 | R$ 149 |
+   | Professional | 51-100 | R$ 3,90 | R$ 199 |
+   | Business | 101-300 | R$ 2,90 | R$ 349 |
+   | Enterprise | 301-1000 | R$ 1,90 | R$ 599 |
+   | Corporate | 1000+ | Sob consulta | - |
+
+3. **Fluxo de Contratação**:
+   - Cria empresa com status ATIVA
+   - Cria usuário RH com senha temporária
+   - Cria assinatura/subscription ativa
+   - Envia email de boas-vindas com credenciais (MOCKED)
+   - Rastreia origem (cont_id, rep_id) para comissões
+
+4. **Página de Treinamento Onboarding** (`/treinamento-inicio`):
+   - 3 vídeos embed (YouTube placeholder):
+     1. Como cadastrar setores, cargos e colaboradores
+     2. Como criar campanha e distribuir via WhatsApp/QR
+     3. Como ler o dashboard e gerar PDF
+   - Barra de progresso
+   - Progresso salvo em localStorage
+   - CTA para acessar plataforma após conclusão
+
+### Endpoints de API:
+- `GET /api/checkout/planos` — Lista todos os planos
+- `POST /api/checkout/calcular?num_colaboradores=X` — Calcula preço
+- `POST /api/checkout/contratar` — Processa contratação
+- `GET /api/treinamento/onboarding` — Lista vídeos de treinamento
+
+### Testes realizados:
+- 27/27 testes backend passaram
+- Todos os fluxos frontend verificados
+- Arquivo de testes: `/app/backend/tests/test_tarefa8_checkout.py`
+
+### Observações:
+- **MVP sem gateway de pagamento** — Contratação cria subscription mas pagamento é faturado posteriormente
+- **Vídeos são placeholder** — Substituir URLs do YouTube por vídeos reais de treinamento
+- **Email MOCKED** — Aguardando configuração SendGrid
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
 - ~~**P1**: Automação de envio de kits por email~~ ✅ TAREFA 16 IMPLEMENTADA (MOCKED)
 - ~~**P2**: TAREFA 19 — Aditivo Digital de Comissões~~ ✅ IMPLEMENTADO
 - ~~**P2**: TAREFA 20 — Aditivo Digital Política de Uso de Marca~~ ✅ IMPLEMENTADO
+- ~~**P0**: TAREFA 8 — Contratação Imediata + Treinamento~~ ✅ IMPLEMENTADO
 - **P1**: Certificado automático de conclusão de treinamento (PDF)
+- **P1**: Gravar vídeos reais de treinamento e substituir placeholders
+- **P2**: Integrar gateway de pagamento (Asaas, Stripe)
 - **P2**: Lembretes automáticos (email/SMS) para pagamentos pendentes
 - **P3**: Dashboard mobile-responsive
-- **P3**: Integração com outros gateways de pagamento
