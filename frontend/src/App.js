@@ -120,6 +120,8 @@ function App() {
             <Route path="/metodologia" element={<MetodologiaPage />} />
             <Route path="/evidencias" element={<EvidenciasPage />} />
             <Route path="/relatorio-exemplo-pgr" element={<RelatorioExemploPGRPage />} />
+            {/* TAREFA 12 & 13: Lead Magnet Planner NR-1 */}
+            <Route path="/planner-nr1" element={<PlannerNR1Page />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
