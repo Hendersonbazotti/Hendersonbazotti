@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { 
   Building2, Users, Clock, Briefcase, MapPin, Plus, Trash2, 
-  Settings, ChevronRight, CheckCircle2, AlertCircle, Save
+  Settings, ChevronRight, CheckCircle2, AlertCircle, Save, Edit2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,14 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -36,12 +44,14 @@ function EmpresaConfiguracoes() {
     units: []
   });
   const [newItems, setNewItems] = useState({
-    department: '',
-    shift: '',
-    role: '',
-    unit: ''
+    department: { name: '', employee_count: '' },
+    shift: { name: '', employee_count: '' },
+    role: { name: '', employee_count: '' },
+    unit: { name: '' }
   });
   const [companyId, setCompanyId] = useState(null);
+  const [editModal, setEditModal] = useState({ open: false, type: '', item: null });
+  const [editData, setEditData] = useState({ name: '', employee_count: '' });
 
   useEffect(() => {
     fetchCompanyId();
@@ -76,8 +86,8 @@ function EmpresaConfiguracoes() {
   };
 
   const addItem = async (type) => {
-    const name = newItems[type];
-    if (!name.trim()) {
+    const data = newItems[type];
+    if (!data.name.trim()) {
       toast.error('Digite um nome');
       return;
     }
@@ -87,14 +97,23 @@ function EmpresaConfiguracoes() {
                        type === 'shift' ? 'shifts' :
                        type === 'role' ? 'roles' : 'units';
       
+      const payload = { name: data.name };
+      if (type !== 'unit') {
+        payload.employee_count = parseInt(data.employee_count) || 0;
+      }
+      
       await axios.post(
         `${API}/api/nr1/company/${companyId}/${endpoint}`,
-        { name },
+        payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       
-      toast.success(`${type === 'department' ? 'Setor' : type === 'shift' ? 'Turno' : type === 'role' ? 'Cargo' : 'Unidade'} criado!`);
-      setNewItems({ ...newItems, [type]: '' });
+      const labels = { department: 'Setor', shift: 'Turno', role: 'Cargo', unit: 'Unidade' };
+      toast.success(`${labels[type]} criado!`);
+      setNewItems({ 
+        ...newItems, 
+        [type]: type === 'unit' ? { name: '' } : { name: '', employee_count: '' }
+      });
       fetchStructure(companyId);
     } catch (error) {
       toast.error('Erro ao criar item');
@@ -119,64 +138,141 @@ function EmpresaConfiguracoes() {
     }
   };
 
-  const renderItemList = (type, items, label, icon: Icon, required = false) => (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Icon className="w-5 h-5" />
-          {label}
-          {required && <span className="text-red-500 text-sm">*obrigatório</span>}
-        </CardTitle>
-        <CardDescription>
-          {type === 'department' && 'Setores ou departamentos da empresa para segmentação'}
-          {type === 'shift' && 'Turnos de trabalho (Manhã, Tarde, Noite, etc.)'}
-          {type === 'role' && 'Categorias macro de cargos (Operacional, Administrativo, Liderança)'}
-          {type === 'unit' && 'Unidades ou filiais (opcional)'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {/* Add new item */}
-          <div className="flex gap-2">
-            <Input
-              placeholder={`Novo ${label.toLowerCase().slice(0, -1)}...`}
-              value={newItems[type]}
-              onChange={(e) => setNewItems({ ...newItems, [type]: e.target.value })}
-              onKeyPress={(e) => e.key === 'Enter' && addItem(type)}
-            />
-            <Button onClick={() => addItem(type)} size="icon">
-              <Plus className="w-4 h-4" />
-            </Button>
-          </div>
+  const openEditModal = (type, item) => {
+    setEditModal({ open: true, type, item });
+    setEditData({ name: item.name, employee_count: item.employee_count || '' });
+  };
 
-          {/* List items */}
-          {items.length === 0 ? (
-            <p className="text-slate-500 text-sm py-4 text-center">
-              Nenhum item cadastrado. {required && 'Cadastre pelo menos um para continuar.'}
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                  <span className="font-medium">{item.name}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeItem(type, item.id)}
-                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
+  const saveEdit = async () => {
+    try {
+      const endpoint = editModal.type === 'department' ? 'departments' :
+                       editModal.type === 'shift' ? 'shifts' :
+                       editModal.type === 'role' ? 'roles' : 'units';
+      
+      const payload = { name: editData.name };
+      if (editModal.type !== 'unit') {
+        payload.employee_count = parseInt(editData.employee_count) || 0;
+      }
+      
+      await axios.put(
+        `${API}/api/nr1/company/${companyId}/${endpoint}/${editModal.item.id}`,
+        payload,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success('Atualizado com sucesso!');
+      setEditModal({ open: false, type: '', item: null });
+      fetchStructure(companyId);
+    } catch (error) {
+      toast.error('Erro ao atualizar');
+    }
+  };
+
+  const renderItemList = (type, items, label, Icon, required = false, showEmployeeCount = false) => {
+    const totalEmployees = showEmployeeCount ? items.reduce((sum, item) => sum + (item.employee_count || 0), 0) : 0;
+    
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Icon className="w-5 h-5" />
+            {label}
+            {required && <span className="text-red-500 text-sm">*obrigatório</span>}
+          </CardTitle>
+          <CardDescription>
+            {type === 'department' && 'Setores ou departamentos da empresa para segmentação'}
+            {type === 'shift' && 'Turnos de trabalho (Manhã, Tarde, Noite, etc.)'}
+            {type === 'role' && 'Categorias macro de cargos (Operacional, Administrativo, Liderança)'}
+            {type === 'unit' && 'Unidades ou filiais (opcional)'}
+            {showEmployeeCount && totalEmployees > 0 && (
+              <span className="ml-2 text-teal-600 font-medium">
+                • Total: {totalEmployees} colaboradores
+              </span>
+            )}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {/* Add new item */}
+            <div className="flex gap-2">
+              <Input
+                placeholder={`Nome do ${label.toLowerCase().slice(0, -1)}...`}
+                value={newItems[type].name}
+                onChange={(e) => setNewItems({ 
+                  ...newItems, 
+                  [type]: { ...newItems[type], name: e.target.value }
+                })}
+                className="flex-1"
+              />
+              {showEmployeeCount && (
+                <Input
+                  type="number"
+                  placeholder="Qtd. colab."
+                  value={newItems[type].employee_count}
+                  onChange={(e) => setNewItems({ 
+                    ...newItems, 
+                    [type]: { ...newItems[type], employee_count: e.target.value }
+                  })}
+                  className="w-28"
+                  min="0"
+                />
+              )}
+              <Button onClick={() => addItem(type)} size="icon" data-testid={`add-${type}-btn`}>
+                <Plus className="w-4 h-4" />
+              </Button>
             </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
 
-  const isConfigComplete = structure.departments.length > 0 && structure.shifts.length > 0;
+            {/* List items */}
+            {items.length === 0 ? (
+              <p className="text-slate-500 text-sm py-4 text-center">
+                Nenhum item cadastrado. {required && 'Cadastre pelo menos um para continuar.'}
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {items.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium">{item.name}</span>
+                      {showEmployeeCount && (
+                        <span className="text-sm text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
+                          {item.employee_count || 0} colaboradores
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEditModal(type, item)}
+                        className="text-slate-500 hover:text-slate-700"
+                        data-testid={`edit-${type}-${item.id}`}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeItem(type, item.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                        data-testid={`delete-${type}-${item.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  // Configuração completa: setor, turno E cargo obrigatórios
+  const isConfigComplete = structure.departments.length > 0 && 
+                           structure.shifts.length > 0 && 
+                           structure.roles.length > 0;
 
   if (loading) {
     return (
@@ -213,7 +309,7 @@ function EmpresaConfiguracoes() {
                 <p className="text-sm text-green-600">Você pode criar campanhas de avaliação NR-1.</p>
               </div>
               <Link to="/empresa/nr1/campanhas" className="ml-auto">
-                <Button className="bg-green-600 hover:bg-green-700">
+                <Button className="bg-green-600 hover:bg-green-700" data-testid="go-to-campaigns-btn">
                   Ir para Campanhas
                   <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
@@ -225,16 +321,30 @@ function EmpresaConfiguracoes() {
               <div>
                 <p className="font-medium text-yellow-800">Configuração pendente</p>
                 <p className="text-sm text-yellow-600">
-                  Cadastre pelo menos um setor e um turno para começar as avaliações.
+                  Cadastre pelo menos um setor, um turno e um cargo para começar as avaliações.
                 </p>
               </div>
             </>
           )}
         </div>
 
+        {/* Info Banner */}
+        <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <div className="flex items-start gap-3">
+            <Users className="w-5 h-5 text-blue-600 mt-0.5" />
+            <div>
+              <p className="font-medium text-blue-800">Cadastre o total de colaboradores</p>
+              <p className="text-sm text-blue-600">
+                Informe quantos colaboradores há em cada setor, turno e cargo para acompanhar 
+                a taxa de participação nas campanhas (ex: "15 de 30 responderam - 50%").
+              </p>
+            </div>
+          </div>
+        </div>
+
         <Tabs defaultValue="departments" className="space-y-6">
           <TabsList className="grid grid-cols-4 w-full">
-            <TabsTrigger value="departments" className="flex items-center gap-2">
+            <TabsTrigger value="departments" className="flex items-center gap-2" data-testid="tab-departments">
               <Building2 className="w-4 h-4" />
               <span className="hidden sm:inline">Setores</span>
               {structure.departments.length > 0 && (
@@ -243,7 +353,7 @@ function EmpresaConfiguracoes() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="shifts" className="flex items-center gap-2">
+            <TabsTrigger value="shifts" className="flex items-center gap-2" data-testid="tab-shifts">
               <Clock className="w-4 h-4" />
               <span className="hidden sm:inline">Turnos</span>
               {structure.shifts.length > 0 && (
@@ -252,33 +362,87 @@ function EmpresaConfiguracoes() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="roles" className="flex items-center gap-2">
+            <TabsTrigger value="roles" className="flex items-center gap-2" data-testid="tab-roles">
               <Briefcase className="w-4 h-4" />
               <span className="hidden sm:inline">Cargos</span>
+              {structure.roles.length > 0 && (
+                <span className="bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full text-xs">
+                  {structure.roles.length}
+                </span>
+              )}
             </TabsTrigger>
-            <TabsTrigger value="units" className="flex items-center gap-2">
+            <TabsTrigger value="units" className="flex items-center gap-2" data-testid="tab-units">
               <MapPin className="w-4 h-4" />
               <span className="hidden sm:inline">Unidades</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="departments">
-            {renderItemList('department', structure.departments, 'Setores', Building2, true)}
+            {renderItemList('department', structure.departments, 'Setores', Building2, true, true)}
           </TabsContent>
 
           <TabsContent value="shifts">
-            {renderItemList('shift', structure.shifts, 'Turnos', Clock, true)}
+            {renderItemList('shift', structure.shifts, 'Turnos', Clock, true, true)}
           </TabsContent>
 
           <TabsContent value="roles">
-            {renderItemList('role', structure.roles, 'Cargos', Briefcase, false)}
+            {renderItemList('role', structure.roles, 'Cargos', Briefcase, true, true)}
           </TabsContent>
 
           <TabsContent value="units">
-            {renderItemList('unit', structure.units, 'Unidades', MapPin, false)}
+            {renderItemList('unit', structure.units, 'Unidades', MapPin, false, false)}
           </TabsContent>
         </Tabs>
       </main>
+
+      {/* Edit Modal */}
+      <Dialog open={editModal.open} onOpenChange={(open) => !open && setEditModal({ open: false, type: '', item: null })}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar {editModal.type === 'department' ? 'Setor' : editModal.type === 'shift' ? 'Turno' : editModal.type === 'role' ? 'Cargo' : 'Unidade'}</DialogTitle>
+            <DialogDescription>
+              Atualize as informações abaixo
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="edit-name">Nome</Label>
+              <Input
+                id="edit-name"
+                value={editData.name}
+                onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                data-testid="edit-name-input"
+              />
+            </div>
+            {editModal.type !== 'unit' && (
+              <div>
+                <Label htmlFor="edit-count">Total de Colaboradores</Label>
+                <Input
+                  id="edit-count"
+                  type="number"
+                  min="0"
+                  value={editData.employee_count}
+                  onChange={(e) => setEditData({ ...editData, employee_count: e.target.value })}
+                  placeholder="Ex: 30"
+                  data-testid="edit-employee-count-input"
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Informe quantos colaboradores pertencem a este grupo
+                </p>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditModal({ open: false, type: '', item: null })}>
+              Cancelar
+            </Button>
+            <Button onClick={saveEdit} data-testid="save-edit-btn">
+              <Save className="w-4 h-4 mr-2" />
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
