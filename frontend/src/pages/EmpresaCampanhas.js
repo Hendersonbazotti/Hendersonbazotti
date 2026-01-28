@@ -123,6 +123,16 @@ function EmpresaCampanhas() {
     toast.success('Link copiado!');
   };
 
+  const copyWhatsApp = (message) => {
+    navigator.clipboard.writeText(message);
+    toast.success('Mensagem WhatsApp copiada!');
+  };
+
+  const getPublicSurveyUrl = () => {
+    if (!selectedCampaign?.token) return '';
+    return `${window.location.origin}/responder/${selectedCampaign.token}`;
+  };
+
   const getKioskUrl = () => {
     return `${window.location.origin}/nr1/kiosk/${companyId}/${selectedCampaign?.id}`;
   };
@@ -132,6 +142,10 @@ function EmpresaCampanhas() {
     if (deptId) url += `departmentId=${deptId}&`;
     if (shiftId) url += `shiftId=${shiftId}`;
     return url;
+  };
+
+  const getQRCodeUrl = (link) => {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
   };
 
   const statusConfig = {
