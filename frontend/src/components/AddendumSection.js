@@ -113,6 +113,42 @@ export function AddendumModal({ isOpen, onClose, onSigned, addendum }) {
           </div>
         )}
 
+        {/* Resumo da Política de Marca */}
+        {addendum.policy_rules && (
+          <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mt-4">
+            <h4 className="font-semibold text-purple-900 flex items-center gap-2 mb-3">
+              <Shield className="h-4 w-4" />
+              Resumo da Política
+            </h4>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {addendum.policy_rules.allowed && (
+                <div>
+                  <p className="font-medium text-green-700 mb-2 flex items-center gap-1">
+                    <Check className="h-3 w-3" /> Permitido:
+                  </p>
+                  <ul className="space-y-1 text-green-600">
+                    {addendum.policy_rules.allowed.slice(0, 3).map((item, i) => (
+                      <li key={i} className="text-xs">• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {addendum.policy_rules.prohibited && (
+                <div>
+                  <p className="font-medium text-red-700 mb-2 flex items-center gap-1">
+                    <XCircle className="h-3 w-3" /> Proibido:
+                  </p>
+                  <ul className="space-y-1 text-red-600">
+                    {addendum.policy_rules.prohibited.slice(0, 3).map((item, i) => (
+                      <li key={i} className="text-xs">• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Formulário de Assinatura */}
         <div className="space-y-4 mt-4">
           <div className="grid grid-cols-2 gap-4">
