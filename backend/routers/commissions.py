@@ -11,20 +11,25 @@ from dependencies import get_current_user
 
 router = APIRouter(prefix="/comissoes", tags=["Commissions"])
 
-# Commission configuration
+# Commission configuration - REGRAS OFICIAIS PADRONIZADAS
 COMMISSION_CONFIG = {
     "contabilidade": {
-        "nivel_1": 0.30,
-        "nivel_2": 0.05,
-        "nivel_3": 0.02
+        "percentual": 0.20,  # 20% recorrente mensal
+        "descricao": "20% do valor recorrente mensal das empresas ativas"
     },
     "representante": {
-        "nivel_1": 0.20,
-        "nivel_2": 0.05,
-        "nivel_3": 0.02
+        "percentual": 0.20,  # 20% recorrente mensal
+        "bonus_primeira_ativacao": 400.00,  # R$ 400 na 1ª empresa da contabilidade
+        "descricao": "20% do valor recorrente mensal + R$ 400 bônus primeira ativação"
     },
     "preco_por_colaborador": 3.90,
-    "ticket_medio": 299
+    "ticket_medio": 299,
+    "regras": {
+        "PERC_CONTABILIDADE": 20,
+        "PERC_REPRESENTANTE": 20,
+        "BONUS_PRIMEIRA_ATIVACAO": 400,
+        "descricao_bonus": "R$ 400 na primeira ativação da primeira empresa de cada contabilidade vinculada"
+    }
 }
 
 
