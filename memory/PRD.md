@@ -1017,3 +1017,53 @@ Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melho
 - Não são enviados realmente até configurar SMTP
 
 **Testado:** ✅ 100% (17/17 testes passaram)
+
+---
+
+## ✅ TAREFA 14 — Mini "Diagnóstico Rápido" NR-1 (CONCLUÍDO 28/01/2026)
+
+### Rota: `/diagnostico-rapido`
+
+### Funcionalidades:
+- **10 perguntas objetivas** com 4 opções cada (0-3 pontos)
+- **Categorias avaliadas:**
+  - Política Interna
+  - Evidências Documentadas
+  - Canal de Acolhimento
+  - Treinamento de Líderes
+  - Acompanhamento/Monitoramento
+  - Histórico de Ações
+  - PGR Atualizado
+  - Comunicação Interna
+  - Segmentação de Riscos
+  - Planejamento NR-1
+
+### Sistema de Pontuação (Semáforo):
+| Cor | Score | Percentual | Título |
+|-----|-------|------------|--------|
+| 🟢 Verde | 21-30 | ≥70% | "Sua empresa está bem encaminhada!" |
+| 🟡 Amarelo | 12-20 | 40-69% | "Sua empresa precisa de atenção" |
+| 🔴 Vermelho | 0-11 | <40% | "Atenção: risco significativo de não conformidade" |
+
+### Resultado inclui:
+- Score total (ex: 20/30)
+- Percentual (ex: 67%)
+- Cor do semáforo
+- Breakdown por categoria com barras de progresso
+- 5 recomendações personalizadas
+- CTA: "Quero orientação do especialista" → /quero-contato
+
+### Integração CRM:
+- Lead tipo: `LEAD_DIAGNOSTICO`
+- Armazena: score, cor, respostas completas
+- Também salvo em `leads_empresa` para CRM unificado
+
+### Email (MOCKED):
+- Se email fornecido, envia resultado por email
+- Template com resultado + CTA reunião
+
+### Arquivos:
+- `/app/backend/routers/diagnostico.py` — Router (~300 linhas)
+- `/app/frontend/src/pages/DiagnosticoRapidoPage.js` — Página (~500 linhas)
+
+### Testado: ✅ 100% (19/19 testes passaram)
