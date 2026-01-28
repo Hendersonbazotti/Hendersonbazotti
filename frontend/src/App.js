@@ -52,6 +52,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import AceitePage from './pages/AceitePage';
 import AdminEmails from './pages/AdminEmails';
 import OwnershipAdmin from './pages/OwnershipAdmin';
+import MaterialsAdmin from './pages/MaterialsAdmin';
+import ContractsAdmin from './pages/ContractsAdmin';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
