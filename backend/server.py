@@ -344,7 +344,7 @@ async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_curr
     return {"message": "Kit marcado como enviado"}
 
 class EmpresaLead(BaseModel):
-    empresa: str
+    empresa: Optional[str] = None
     responsavel: str
     email: EmailStr
     telefone: Optional[str] = None
@@ -354,8 +354,12 @@ class EmpresaLead(BaseModel):
     uf: Optional[str] = None
     colaboradores: Optional[str] = None
     interesse: Optional[str] = None
+    melhor_horario: Optional[str] = None
     mensagem: Optional[str] = None
     origem: Optional[str] = None
+    utm_source: Optional[str] = None
+    utm_campaign: Optional[str] = None
+    utm_content: Optional[str] = None
 
 @api_router.post("/leads/empresa")
 async def create_empresa_lead(lead: EmpresaLead):
