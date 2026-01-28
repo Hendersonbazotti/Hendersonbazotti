@@ -7219,6 +7219,152 @@ ADDENDUM_COMMISSION_V1 = {
     }
 }
 
+# TAREFA 20: Aditivo de Política de Uso de Marca e Materiais
+ADDENDUM_BRAND_POLICY_V1 = {
+    "version": "1.0",
+    "title": "Política de Uso de Marca e Materiais v1.0",
+    "description": "Diretrizes para uso da marca, materiais de marketing e comunicação da plataforma",
+    "addendum_type": "brand_policy",
+    "content_html": """
+<h2>POLÍTICA DE USO DE MARCA E MATERIAIS</h2>
+<p><strong>Versão 1.0</strong> | Vigente a partir da assinatura</p>
+
+<h3>1. DA MARCA "CONTABILIDADE OFICIAL NR-1"</h3>
+<p>1.1. A marca "CONTABILIDADE OFICIAL NR-1", incluindo logotipo, cores institucionais e elementos visuais, é de propriedade exclusiva da plataforma.</p>
+<p>1.2. O parceiro recebe <strong>licença não-exclusiva e revogável</strong> para uso da marca exclusivamente para fins de divulgação dos serviços da plataforma.</p>
+<p>1.3. O uso da marca deve sempre seguir as diretrizes visuais fornecidas no kit de marketing.</p>
+
+<h3>2. USO PERMITIDO</h3>
+<p>2.1. <strong>É permitido ao parceiro:</strong></p>
+<ul>
+<li>Utilizar os materiais oficiais fornecidos no kit de marketing (PDFs, banners, posts)</li>
+<li>Mencionar a parceria em seu site e redes sociais, desde que de forma precisa</li>
+<li>Distribuir materiais oficiais para prospects e clientes</li>
+<li>Utilizar scripts de abordagem e templates de email fornecidos</li>
+<li>Exibir selo de "Parceiro Autorizado" conforme modelo fornecido</li>
+</ul>
+
+<h3>3. USO PROIBIDO</h3>
+<p>3.1. <strong>É expressamente proibido:</strong></p>
+<ul>
+<li>Modificar, distorcer ou alterar o logotipo ou elementos visuais da marca</li>
+<li>Criar materiais próprios utilizando a marca sem aprovação prévia</li>
+<li>Utilizar a marca de forma que sugira propriedade ou exclusividade</li>
+<li>Fazer promessas ou garantias não autorizadas em nome da plataforma</li>
+<li>Utilizar a marca em contextos que possam prejudicar sua reputação</li>
+<li>Sublicenciar ou transferir os direitos de uso da marca a terceiros</li>
+<li>Registrar domínios, perfis ou páginas utilizando a marca sem autorização</li>
+</ul>
+
+<h3>4. MATERIAIS DE MARKETING</h3>
+<p>4.1. Todos os materiais de marketing disponibilizados no kit são de uso exclusivo para prospecção e divulgação dos serviços.</p>
+<p>4.2. Os materiais não podem ser vendidos ou comercializados separadamente.</p>
+<p>4.3. O parceiro deve utilizar sempre a versão mais atualizada dos materiais disponíveis na plataforma.</p>
+<p>4.4. Qualquer material personalizado deve ser submetido para aprovação prévia antes do uso.</p>
+
+<h3>5. COMUNICAÇÃO E ABORDAGEM</h3>
+<p>5.1. O parceiro deve:</p>
+<ul>
+<li>Apresentar-se de forma clara como parceiro/representante, nunca como funcionário</li>
+<li>Fornecer informações precisas sobre preços, funcionalidades e condições</li>
+<li>Respeitar a LGPD em todas as abordagens comerciais</li>
+<li>Não fazer spam ou abordagens invasivas que prejudiquem a imagem da marca</li>
+<li>Encaminhar dúvidas técnicas ao suporte oficial quando necessário</li>
+</ul>
+
+<h3>6. REDES SOCIAIS</h3>
+<p>6.1. Ao publicar sobre a plataforma em redes sociais:</p>
+<ul>
+<li>Utilizar hashtags oficiais: #NR1Psicossocial #ContabilidadeNR1</li>
+<li>Não criar perfis ou páginas que simulem ser canais oficiais</li>
+<li>Mencionar claramente que é parceiro/representante autorizado</li>
+<li>Utilizar apenas imagens e vídeos fornecidos ou aprovados</li>
+</ul>
+
+<h3>7. PROPRIEDADE INTELECTUAL</h3>
+<p>7.1. Todo conteúdo, metodologia, software, relatórios e materiais são de propriedade exclusiva da plataforma.</p>
+<p>7.2. O parceiro não adquire nenhum direito de propriedade sobre a marca ou materiais.</p>
+<p>7.3. Ao término da parceria, todo uso da marca deve cessar imediatamente.</p>
+
+<h3>8. VIOLAÇÕES E PENALIDADES</h3>
+<p>8.1. O uso indevido da marca ou materiais pode resultar em:</p>
+<ul>
+<li><strong>Advertência formal</strong> para infrações leves</li>
+<li><strong>Suspensão temporária</strong> do acesso aos materiais</li>
+<li><strong>Rescisão da parceria</strong> para infrações graves ou reincidentes</li>
+<li><strong>Medidas judiciais</strong> em caso de danos à marca</li>
+</ul>
+<p>8.2. A plataforma se reserva o direito de solicitar a remoção imediata de qualquer uso não autorizado.</p>
+
+<h3>9. ATUALIZAÇÕES</h3>
+<p>9.1. Esta política pode ser atualizada periodicamente.</p>
+<p>9.2. Novos aditivos serão comunicados com antecedência mínima de 15 dias.</p>
+<p>9.3. O uso continuado dos materiais implica aceitação das atualizações.</p>
+
+<h3>10. VIGÊNCIA</h3>
+<p>10.1. Esta política entra em vigor na data de sua assinatura digital.</p>
+<p>10.2. Permanece válida enquanto durar a parceria entre as partes.</p>
+""",
+    "content_text": """POLÍTICA DE USO DE MARCA E MATERIAIS - Versão 1.0
+
+1. DA MARCA
+- Marca é propriedade exclusiva da plataforma
+- Parceiro recebe licença não-exclusiva e revogável
+- Uso deve seguir diretrizes do kit de marketing
+
+2. USO PERMITIDO
+- Materiais oficiais do kit
+- Menção à parceria de forma precisa
+- Scripts e templates fornecidos
+- Selo de "Parceiro Autorizado"
+
+3. USO PROIBIDO
+- Modificar logotipo ou elementos visuais
+- Criar materiais sem aprovação
+- Fazer promessas não autorizadas
+- Sublicenciar direitos
+- Registrar domínios com a marca
+
+4. MATERIAIS DE MARKETING
+- Uso exclusivo para prospecção
+- Não podem ser vendidos
+- Usar sempre versão mais atualizada
+
+5. COMUNICAÇÃO
+- Apresentar-se como parceiro, não funcionário
+- Informações precisas sobre preços e condições
+- Respeitar LGPD
+- Não fazer spam
+
+6. REDES SOCIAIS
+- Hashtags oficiais: #NR1Psicossocial #ContabilidadeNR1
+- Não simular canais oficiais
+- Mencionar que é parceiro autorizado
+
+7. VIOLAÇÕES
+- Advertência para infrações leves
+- Suspensão para infrações moderadas
+- Rescisão para infrações graves
+- Medidas judiciais se necessário
+""",
+    "policy_rules": {
+        "allowed": [
+            "Usar materiais oficiais do kit",
+            "Mencionar parceria de forma precisa",
+            "Distribuir materiais para prospects",
+            "Usar scripts e templates fornecidos",
+            "Exibir selo de Parceiro Autorizado"
+        ],
+        "prohibited": [
+            "Modificar logotipo ou elementos visuais",
+            "Criar materiais sem aprovação prévia",
+            "Fazer promessas não autorizadas",
+            "Sublicenciar direitos da marca",
+            "Registrar domínios com a marca"
+        ]
+    }
+}
+
 @api_router.get("/addendums/list")
 async def list_addendums(
     current_user: dict = Depends(get_current_user),
