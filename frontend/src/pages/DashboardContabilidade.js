@@ -199,7 +199,7 @@ function DashboardContabilidade() {
   const calcSimulator = () => {
     const receitaNR1 = simEmpresas * simTicketMedio;
     const comissaoNR1 = receitaNR1 * 0.30; // 30% para contabilidade
-    const comissaoTele = simTelemedicina * simVidasTele * 5 * 0.10; // 10% de R$5/vida
+    const comissaoTele = simTelemedicina * simVidasTele * 24.50 * 0.10; // 10% de R$24,50/vida
     const comissaoMensal = comissaoNR1 + comissaoTele;
     const comissaoAnual = comissaoMensal * 12;
     return { receitaNR1, comissaoNR1, comissaoTele, comissaoMensal, comissaoAnual };
