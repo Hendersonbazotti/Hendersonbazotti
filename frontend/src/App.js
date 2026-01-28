@@ -28,6 +28,8 @@ import LGPDSegurancaPage from './pages/LGPDSegurancaPage';
 import MetodologiaPage from './pages/MetodologiaPage';
 import EvidenciasPage from './pages/EvidenciasPage';
 import RelatorioExemploPGRPage from './pages/RelatorioExemploPGRPage';
+// TAREFA 12 & 13: Lead Magnet Planner NR-1
+import PlannerNR1Page from './pages/PlannerNR1Page';
 // Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
