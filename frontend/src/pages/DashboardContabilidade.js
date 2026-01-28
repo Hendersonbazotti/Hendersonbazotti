@@ -880,6 +880,14 @@ function DashboardContabilidade() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Contract Modal */}
+      <ContractModal
+        isOpen={showContractModal}
+        onClose={() => setShowContractModal(false)}
+        onSigned={handleContractSigned}
+        contractType="contrato_contabilidade"
+      />
     </div>
   );
 }
