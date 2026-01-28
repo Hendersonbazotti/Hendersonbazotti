@@ -592,6 +592,37 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 
 ---
 
+## TAREFA 19 — ADITIVO DIGITAL DE COMISSÕES ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+1. **Sistema de aditivos versionados**:
+   - Modelo `CommissionAddendum` com versão, conteúdo HTML/texto, regras de comissão
+   - Modelo `AddendumSignature` para registrar assinaturas com IP, user-agent, data
+   - Status: draft → active → superseded
+
+2. **Endpoints de API**:
+   - `GET /api/addendums/pending` — Lista aditivos pendentes de assinatura
+   - `GET /api/addendums/{id}` — Detalhes do aditivo
+   - `POST /api/addendums/{id}/sign` — Assinar aditivo
+   - `GET /api/addendums/signatures/me` — Minhas assinaturas
+   - `POST /api/admin/addendums` — Criar aditivo (admin)
+   - `POST /api/admin/addendums/{id}/publish` — Publicar aditivo (admin)
+   - `POST /api/admin/addendums/seed-default` — Criar aditivo v1.0 padrão
+
+3. **Frontend**:
+   - Banner amarelo de alerta quando há aditivos pendentes
+   - Modal com conteúdo scrollável e resumo das comissões
+   - Formulário de assinatura (nome, CPF/CNPJ, checkbox de aceite)
+   - Toast de confirmação após assinatura
+   - Banner desaparece automaticamente após assinar
+
+4. **Aditivo v1.0 padrão criado** com regras:
+   - Contabilidade: 30% NR-1 | 5% Telemedicina
+   - Representante: 10% NR-1 | 2% Telemedicina
+   - Condições de pagamento e regras especiais
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
