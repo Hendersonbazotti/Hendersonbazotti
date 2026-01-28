@@ -4,70 +4,67 @@ The user wants to build a multi-tenant SaaS platform, CONTABILIDADE OFICIAL NR-1
 
 **PRODUCT REQUIREMENTS:**
 The user provides feature requests in numbered TAREFAS (TASKS).
-
-- **TAREFA 0-2 (Completed):** Built the public-facing site, a comprehensive demo, and the core email/domain module.
-- **TAREFA 3 (Completed):** Overhauled role-based dashboards (Admin, Representative, Accounting, Company) with new features, including corrected path-based referral links (), commission simulators, and improved UI.
-- **TAREFA 4 (Completed):** Implemented a full CRM system. This includes a Kanban pipeline for leads, a complete LGPD consent flow using email tokens, and automatic task creation. Also includes an automated sequential follow-up system that sends emails after 3 days and discount coupons after 7 days of lead inactivity.
-- **TAREFA 5 (New Request):** Implement complex business rules for lead/client ownership, including:
-    - Ownership hierarchy (Representative -> Accounting Firm -> Company).
-    - A 30-day ownership window for leads, after which they expire.
-    - Specific rules preventing partners from viewing/acting on leads they don't own.
-    - Strict commission logic tied to the 30-day window and ownership.
-    - An admin feature to manually reassign ownership with an audit log.
+- **TAREFA 5 (Completed):** Implement complex business rules for lead/client ownership, including a 30-day ownership window, ownership hierarchy, and strict commission logic.
+- **TAREFA 6 (Completed):** Implement a digital contract signing flow and a Kit section in partner dashboards.
+- **AJUSTE RÁPIDO (Completed):** Correct the pricing for the telemedicina service from R$ 10,00 to R$ 24,50 across the application.
+- **TAREFA 17 & 18 (Completed):** Update the backend with the full, official legal text for the Contabilidade and Representante contracts.
+- **TAREFA 15 (In Progress):** Create a library of comprehensive marketing materials (Kits) as professionally designed PDFs for different user roles (Contabilidade, Representante, Empresa). This also includes text-only versions for easy sharing.
+- **TAREFA 16 (Pending):** Automate the sending of these new marketing kits via email upon user registration.
+- **TAREFA 19 (Pending):** Create a system for versioned digital addendums to update commission rules.
+- **TAREFA 20 (Pending):** Create a system for versioned digital addendums for brand and material usage policies.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application is a mature full-stack platform (FastAPI backend, React frontend). All major features from TAREFA 0 through TAREFA 4 are complete. This includes the public website, a comprehensive demo, role-based dashboards with referral links and commission simulators, a real-time notification system, an advanced admin dashboard with metrics and charts, a full CRM with a Kanban pipeline, an LGPD token-based consent flow, and an automated email/coupon follow-up system for leads.
+The application is a mature full-stack platform (FastAPI backend, React frontend). All features up to TAREFA 4 are complete. In this session, the agent successfully implemented and tested TAREFA 5 (ownership rules) and TAREFA 6 (digital contracts MVP). The telemedicine service price has been corrected site-wide. The backend now contains the full legal text for the main contracts. A new Python script () has been created to generate professional marketing kit PDFs, and endpoints exist to download them.
 
 **Last working item**:
-- **Last item agent was working**: The agent just received the detailed requirements for **TAREFA 5 — REGRAS DE OWNERSHIP + 30 DIAS + BLOQUEIOS + COMISSÃO**. The agent began the initial exploration phase by inspecting the existing lead capture endpoints and related frontend pages to understand the current structure before starting implementation. No code modifications have been made for this task yet.
-- **Status**: NOT STARTED
-- **Agent Testing Done**: N
-- **Which testing method agent to use?**: both. The backend requires extensive logic changes for ownership, expiration, and commissions. The frontend needs to be updated to respect these new rules across all dashboards (Admin, CRM, Partner dashboards).
+- **Last item agent was working**: The agent was implementing **TAREFA 15 (Kits de Marketing)**. It has successfully created a new backend module () that generates all the required marketing kit PDFs using . It then added API endpoints to  to serve these files and updated the frontend  component with buttons to download them.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: Y
+- **Which testing method agent to use?**: both. The remaining parts of the user's request involve creating new UI pages and backend automation (email), which will require both frontend and backend testing via the testing agent once a significant batch of work is done.
 - **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-- **Issue 1**: Implement TAREFA 5 — Ownership, 30-Day Expiration, and Commission Rules (Priority: P0)
+- **Issue 1**: Complete TAREFA 15 - Integrate PDF Kits fully into the UI (Priority: P0)
   - **Issues Detail**:
     - **Issue 1**:
-      - **Attempted fixes**: None. The task is in the initial analysis phase.
+      - **Attempted fixes**: The agent has made the PDFs downloadable from the existing Kit tab in partner dashboards. However, the user's request also specified creating dedicated pages (e.g., ) and providing text-only versions of the content for easy copy-pasting. These are not yet implemented.
       - **Next debug checklist**:
-        1.  **Backend**: Modify the  and  collections/models to include , , and  fields.
-        2.  **Backend**: Update all lead/company creation endpoints (, ) to correctly assign ownership based on the referral source (, ).
-        3.  **Backend**: Create a background job (or a manually triggered endpoint for now) that runs daily to find leads where  <  and update their status to EXPIRADO.
-        4.  **Backend**: Refactor all data-fetching endpoints (, , , ) to strictly filter records based on the current user's ownership and to exclude expired leads.
-        5.  **Backend**: Implement the new commission logic, ensuring it checks for active ownership within the 30-day window before assigning commission.
-        6.  **Backend**: Add an admin-only endpoint to reassign  or  for a given lead/company, logging the change and reason.
-        7.  **Frontend**: Build a UI for the admin to perform the ownership reassignment.
-      - **Why fix this issue and what will be achieved with the fix?**: This is a critical business logic feature that defines how partners own leads, prevents channel conflict, and ensures commissions are attributed correctly, forming the core of the partnership program.
-      - **Status**: NOT STARTED
+        1.  Create new frontend pages (e.g., ) for each user role.
+        2.  Add routes for these new pages in .
+        3.  Populate these pages with the downloadable PDF links and the text-only versions of scripts and messages as defined in TAREFA 15.
+        4.  Update the main dashboards or sidebars to link to these new dedicated kit pages.
+      - **Why fix this issue and what will be achieved with the fix?**: This will fully satisfy the requirements of TAREFA 15, providing partners with a comprehensive and easy-to-use library of marketing materials.
+      - **Status**: IN PROGRESS
       - **Is recurring issue?**: N
-      - **Should Test frontend/backend/both after fix?**: both
+      - **Should Test frontend/backend/both after fix?**: frontend
       - **Blocked on other issue**: None
 
 **In progress Task List**:
-- **Task 1**: TAREFA 5 — REGRAS DE OWNERSHIP + 30 DIAS + BLOQUEIOS + COMISSÃO (Priority: P0)
-  - **Where to resume**: The agent has finished exploring the current code. The next step is to start the backend implementation by modifying the database models in  to add the new ownership and expiration fields.
-  - **What will be achieved with this?**: A robust system for managing lead ownership, preventing channel conflict, and ensuring fair commission attribution according to the user's business rules.
-  - **Status**: NOT STARTED
-  - **Should Test frontend/backend/both after fix?**: both
+- **Task 1**: Complete TAREFA 15 — KITS DE MARKETING COMPLETOS (PDF) + TEXTOS (Priority: P0)
+  - **Where to resume**: The PDF generation and download functionality is complete. Resume by creating the dedicated frontend pages for the kits (e.g., ) and adding the text-only content for users to copy.
+  - **What will be achieved with this?**: A complete, self-service marketing resource center for partners, fulfilling the user's detailed specifications.
+  - **Status**: IN PROGRESS
+  - **Should Test frontend/backend/both after fix?**: frontend
   - **Blocked on something**: No
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks**:
-  - **P1**: Implement real-time, dynamic PDF generation for aggregated user reports (currently downloads a static example).
-  - **P1**: Integrate a real email service by configuring the SMTP variables in  to enable the existing email modules.
+    - **P1**: **TAREFA 16** — AUTOMAÇÃO DE ENVIO DE KITS: Create an automation to email the correct marketing kit to new users upon registration. This will require integrating a real email service, as the current one is mocked.
+    - **P2**: **TAREFA 19** — CRIAR ADITIVO DIGITAL DE COMISSÕES: Implement a system for creating and managing versioned digital addendums for commission rules, including a user acceptance flow.
+    - **P2**: **TAREFA 20** — CRIAR ADITIVO DIGITAL “POLÍTICA DE USO DE MARCA E MATERIAIS”: Implement a system for versioned addendums regarding brand usage policies.
 - **Future Tasks**:
-  - **P2**: Implement an automatic certificate of completion (PDF) when a user finishes a training track.
-  - **P2**: Create a dedicated, simple  page (distinct from the existing  lead form).
+    - Implement real-time, dynamic PDF generation for aggregated user reports (NR-1 Reports).
+    - Implement an automatic certificate of completion (PDF) when a user finishes a training track.
+    - Create a dedicated, simple  page.
 
 **Completed work in this session**
-- **TAREFA 3 (Login, Roles, Dashboards)**: Completed the overhaul of all user dashboards with role-specific features, including path-based referral links (), commission simulators, and new UIs.
-- **Real-Time Notifications & CRM Linking**: Implemented a system to notify partners when a new company signs up via their link. The new company is now correctly added to the partner's client portfolio ().
-- **Advanced Admin Dashboard**: Built a comprehensive admin dashboard with system-wide metrics, charts for user/revenue growth, partner performance rankings, and a log of recent system events.
-- **TAREFA 4 (CRM, LGPD Consent, Follow-up)**: Developed a full CRM with a Kanban pipeline, lead/task management, and a complete, token-based flow for LGPD consent. Fixed several async database bugs in the process.
-- **Automated Follow-up System**: Created a sequential follow-up automation for leads. It sends an engagement email after 3 days of inactivity and an email with a 15% discount coupon after 7 days. Includes an admin page to monitor and manually trigger the automation.
+- **TAREFA 5 — Sistema de Ownership**: Fully implemented and tested the 30-day lead ownership window, expiration logic, admin reassignment capabilities, and updated commission rules.
+- **TAREFA 6 — Kits e Contratos Digitais (MVP)**: Implemented the initial digital contract signing flow and a Kit section in partner dashboards.
+- **Correção de Preço**: Located and replaced all instances of the incorrect R$ 10,00 price for telemedicina with the correct R$ 24,50.
+- **TAREFA 17 & 18 — Textos de Contratos**: Updated the backend  variable with the complete, official legal text provided by the user for both the Contabilidade and Representante partnership agreements.
+- **TAREFA 15 (Parcial)**: Created a Python script  to generate 7 different professional marketing PDFs and made them available for download via new API endpoints and frontend buttons.
 
 **Earlier issues found/mentioned but not fixed**
 None.
@@ -79,81 +76,83 @@ None.
 
 
 **Key Technical Concepts**
-- **Backend**: FastAPI, Pydantic, MongoDB ( for async operations), JWT for authentication.
-- **Frontend**: React, React Router, , TailwindCSS, ,  for charts.
-- **Architecture**: Monolithic  with sections logically separated by comments. Frontend is a standard React SPA.
-- **Key Patterns**: Background task simulation (for automation), dynamic data aggregation for dashboards, token-based asynchronous flows (LGPD), complex data models for CRM.
+- **Backend**: FastAPI, Pydantic, MongoDB,  for PDF generation.
+- **Frontend**: React, React Router, , TailwindCSS.
+- **Architecture**: A large monolithic  and a standard React SPA. A new standalone script  has been introduced for asset generation.
+- **Key Patterns**: API-triggered background job simulation (ownership expiration), complex data filtering based on ownership, dynamic PDF generation from code, digital contract signing with audit logs.
 
 **key DB schema**
 - **users**: 
-- **leads**:  (ownership/expiration fields to be added).
-- **notifications**: 
-- **crm_tasks**: 
-- **automation_coupons**: 
+- **leads / empresas**: 
+- **signed_contracts**: 
+- **materials**: 
 
 **changes in tech stack**
-None.
+- Added  dependency for PDF generation (implicitly installed in ).
 
 **All files of reference**
-- : Contains all backend logic, including the new modules for Notifications, CRM, Admin Metrics, and Automation.
-- : Contains all frontend routing, including new protected routes for  and .
-- : New advanced admin dashboard UI.
-- : UI for the CRM Kanban pipeline.
-- : UI for the follow-up automation system.
-- : UI for the LGPD consent flow.
-- : Updated partner dashboard.
-- : Updated partner dashboard.
-- : Contains the full history of completed tasks and requirements.
+- : Contains all backend logic. Significantly expanded with TAREFA 5 & 6.
+- : New module for generating all marketing kit PDFs.
+- : Contains all frontend routing.
+- : Updated to show ownership status and include contract/kit components.
+- : Updated to show ownership status and include contract/kit components.
+- : New UI for managing lead/client ownership.
+- : New component to display and link to downloadable kits.
+- : Updated with completion notes for TAREFA 5 and TAREFA 6.
 
 **Areas that need refactoring**:
--  has grown to over 3,000 lines. It is critically important to break out the logical modules (CRM, Notifications, Admin, Automation, Auth) into separate Python files/packages (e.g., , ) to improve maintainability and prevent future development from slowing down.
+-  is now critically oversized (likely >7000 lines). It urgently needs to be broken down into logical modules (e.g., , , , , ) in a proper Python package structure (e.g., ) to ensure future maintainability.
 
 **key api endpoints**
-- : (GET) Fetches aggregated data for the admin dashboard.
-- , : (GET) Fetches data for the CRM UI.
-- : (PATCH) Moves a lead card in the Kanban pipeline.
-- : (POST/GET) Manages CRM tasks.
-- : (POST) Confirms LGPD consent from a user.
-- , : (GET/POST) Manages the lead follow-up automation.
-- : (GET) Validates a discount coupon.
-- , : (GET) Powers the real-time notification bell.
+- : (POST) Manually triggers the check for expired leads.
+- : (POST) Admin endpoint to reassign ownership.
+- : (GET) Checks if the current user needs to sign a contract.
+- : (POST) Endpoint to digitally sign a contract.
+- : (GET) Serves the generated PDF marketing kits.
+- : (GET) Returns the HTML content of a specific contract.
 
 **Critical Info for New Agent**
-- You are starting **TAREFA 5**. Read its requirements carefully in the . This task involves complex business logic.
-- The project is structured around numbered TAREFAS. Continue this pattern.
-- The email system is functionally complete but **mocked**. SMTP credentials are not set in . The system simulates sending emails and creating tokens. Do not attempt to debug real email delivery.
-- The automation for follow-ups and (soon) lead expiration is triggered via a manual API call (). This simulates a cron job.
+- You are in the middle of a large set of tasks provided by the user (TAREFAs 15-20). The user has set a clear priority: complete TAREFA 15 (Kits), then implement TAREFA 16 (Automation), and then TAREFA 19 & 20 (Addendums).
+- The email system is **mocked**. This is a blocker for TAREFA 16 (automated kit sending) and will need to be addressed by integrating real SMTP credentials into .
+- The  file is extremely large. Be very careful when editing it. Prioritizing refactoring this file into smaller modules after the current set of tasks would be highly beneficial for the project's health.
 
 **documents and test reports created in this job**
--  (updated for TAREFA 3, Notifications, Admin Dashboard, TAREFA 4, Automation)
--  (Test report for TAREFA 3)
--  (Test report for TAREFA 4)
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
 
 **Last 10 User Messages and any pending HUMAN messages**
-10. **User**: Requests TAREFA 4 (CRM, LGPD, Follow-up). (Completed)
-9. **Agent**: Implements CRM, LGPD flow, and fixes related bugs. (Completed)
-8. **Agent**: Submits TAREFA 4 for testing with the testing agent. (Completed)
-7. **Agent**: Confirms all TAREFA 4 tests passed and summarizes the work. (Completed)
-6. **User**: Likes the suggestion to add automated follow-ups and provides specific rules (3 days email, 7 days 15% discount). (Completed)
-5. **Agent**: Implements the full automated follow-up sequence with an admin management page. (Completed)
-4. **Agent**: Tests the automation and coupon system. (Completed)
-3. **Agent**: Summarizes the completed automation feature. (Completed)
-2. **User**: Provides the requirements for **TAREFA 5** (Ownership rules, 30-day expiration, blocks, commission logic). (Pending)
-1. **Agent**: Acknowledges TAREFA 5 and begins exploring the codebase to prepare for implementation. (In Progress)
+10. User provides a massive list of new tasks: TAREFA 15-20, plus a quick price fix. (Pending)
+9. Agent asks for clarification on the order of implementation. (Completed)
+8. User confirms the order: 1. Price Fix, 2. Contracts (17, 18), 3. Kits (15) and the rest. (Completed)
+7. Agent acknowledges and starts the price fix. (Completed)
+6. Agent completes the price fix and starts on the contract text updates. (Completed)
+5. Agent completes the contract text updates and starts on TAREFA 15 (PDF Kits). (In Progress)
+4. Agent generates all PDF kits successfully. (In Progress)
+3. Agent adds endpoints and frontend buttons for downloading the kits. (In Progress)
+2. Agent finishes the current implementation step and is ready to continue with the rest of TAREFA 15. (Last agent action)
+1. No pending user messages.
 
 **Project Health Check:**
 - **Broken**: Nothing is broken. The application is functional up to the last completed feature.
 - **Mocked**:
-  - **Email Sending**: The entire email module (for LGPD, follow-ups) is mocked as SMTP credentials are not configured.
-  - **Scheduled Tasks**: The automation process relies on a manually triggered API endpoint, not a real cron job.
+  - **Email Sending**: The entire email module is mocked. This is a blocker for TAREFA 16.
+  - **Scheduled Tasks**: Automation tasks (like lead expiration) rely on a manually triggered API endpoint, not a real cron job.
 
 **3rd Party Integrations**
-- **Asaas**: For payment processing. No changes made in this session.
+- **Asaas**: For payment processing.
+- **reportlab**: For PDF generation.
 
 **Testing status**
-- **Testing agent used after significant changes**: YES (for TAREFA 3 and TAREFA 4).
+- **Testing agent used after significant changes**: YES (for TAREFA 5 and TAREFA 6).
 - **Troubleshoot agent used after agent stuck in loop**: NO
-- **Test files created**: , 
+- **Test files created**: , .
 - **Known regressions**: None.
 
 **Credentials to test flow:**
@@ -163,5 +162,5 @@ None.
 - **Company (RH User)**:  / 
 
 **What agent forgot to execute**
-The agent has been diligent and has not forgotten or missed any tasks requested by the user.
+The agent has followed the user's instructions and priorities diligently. Nothing has been forgotten.
 </analysis>
