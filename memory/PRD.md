@@ -954,3 +954,66 @@ Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melho
 
 ### Documentação:
 - `/app/backend/routers/README.md` — Guia completo de integração
+
+---
+
+## ✅ TAREFA 12 & 13 — Lead Magnet "Planner NR-1" + Sequência de E-mails (CONCLUÍDO 28/01/2026)
+
+### TAREFA 12: Landing Page e Captura de Leads
+
+**Rota**: `/planner-nr1`
+
+**Componentes implementados:**
+- Landing page pública com design dark theme (teal/slate)
+- Headline: "Planner de Adequação à NR-1 Psicossocial (2026)"
+- 3 benefícios visuais (Cronograma, Checklists, Modelo de Plano de Ação)
+- Formulário de captura completo:
+  - Nome, Email, WhatsApp (obrigatórios)
+  - Perfil: Empresa/Contabilidade/Representante/Outro
+  - Empresa, Cidade, UF (opcionais)
+  - Checkbox LGPD obrigatório
+- Seção FAQ com 4 perguntas frequentes
+- Footer com links para LGPD, Metodologia, Contato
+
+**PDF do Planner (6 páginas):**
+1. Capa com branding
+2. Cronograma até maio/2026 (tabela)
+3. Diagnóstico e Preparação (checklists)
+4. Aplicação da Campanha (métodos de coleta)
+5. Dashboard e Plano de Ação (modelo)
+6. Evidências para Auditoria (lista)
+
+**Endpoints criados:**
+- `POST /api/leads/planner` — Cria lead no CRM
+- `GET /api/public/planner-pdf` — Download do PDF (público)
+- `GET /api/leads/planner/list` — Lista leads (admin)
+
+### TAREFA 13: Sequência de E-mails Automática
+
+**Sequência de 5 emails:**
+- Email 0 (imediato): "Aqui está seu Planner NR-1 2026"
+- Email 1 (+1 dia): "Como aplicar em 7 dias (WhatsApp/QR)"
+- Email 2 (+3 dias): "Como fica o Relatório PGR e evidências"
+- Email 3 (+5 dias): "LGPD & segurança: o que sua empresa precisa garantir"
+- Email 4 (+7 dias): "Convite: diagnóstico rápido com especialista (15 min)"
+
+**Automatização:**
+- Scheduler rodando a cada hora (background task)
+- Sequência criada automaticamente quando LGPD é aceito
+- Cancelamento automático se lead virar "reuniao_marcada" ou "cliente"
+- Tabela `email_sequences` com campos: lead_id, step, subject, scheduled_at, sent_at, status
+
+**Endpoints de automação:**
+- `GET /api/automation/email-sequences` — Lista sequences (com stats)
+- `POST /api/automation/process-email-sequences` — Processa pendentes
+- `POST /api/automation/cancel-sequence/{lead_id}` — Cancela para um lead
+
+**Arquivos criados:**
+- `/app/backend/routers/leadmagnet.py` — Router completo (~550 linhas)
+- `/app/frontend/src/pages/PlannerNR1Page.js` — Landing page (~430 linhas)
+
+**Status do Email:** MOCKED (aguardando SendGrid)
+- Emails são logados no console e banco de dados
+- Não são enviados realmente até configurar SMTP
+
+**Testado:** ✅ 100% (17/17 testes passaram)
