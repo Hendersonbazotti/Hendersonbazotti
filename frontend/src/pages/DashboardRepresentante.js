@@ -289,7 +289,7 @@ function DashboardRepresentante() {
                   Link de Indicação
                 </h3>
                 <p className="text-blue-100 text-sm mb-3">
-                  Compartilhe este link com contabilidades parceiras. Você receberá 10% de comissão recorrente!
+                  Compartilhe com contabilidades parceiras. Você receberá <strong>20% de comissão recorrente</strong> + R$ 400 de bônus!
                 </p>
                 <code className="bg-white/20 px-3 py-1 rounded text-sm" data-testid="indicator-link">
                   {window.location.origin}{panelData?.indicator_link}
@@ -356,23 +356,23 @@ function DashboardRepresentante() {
           </div>
         </div>
 
-        {/* Info Box - Comissões */}
+        {/* Info Box - Comissões ATUALIZADAS */}
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
           <h3 className="text-lg font-semibold text-blue-800 mb-3 flex items-center gap-2">
             <Award className="h-5 w-5" />
-            Suas Comissões
+            Suas Comissões — Regras Oficiais
           </h3>
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-white p-4 rounded-lg">
+            <div className="bg-white p-4 rounded-lg border-l-4 border-green-500">
               <p className="text-sm text-blue-700">
-                <strong>NR-1 (10% recorrente):</strong> A cada pagamento de uma empresa vinculada 
-                a uma contabilidade sua, você recebe 10% do valor automaticamente.
+                <strong className="text-green-600">20% Comissão Recorrente:</strong> A cada pagamento de uma empresa ativa 
+                vinculada a você, você recebe 20% do valor automaticamente, todo mês.
               </p>
             </div>
-            <div className="bg-white p-4 rounded-lg">
+            <div className="bg-white p-4 rounded-lg border-l-4 border-yellow-500">
               <p className="text-sm text-blue-700">
-                <strong>Telemedicina (5% por vida):</strong> Se a empresa contratar telemedicina, 
-                você recebe 5% adicional por vida ativa/mês.
+                <strong className="text-yellow-600">Bônus R$ 400:</strong> Receba R$ 400 na primeira ativação 
+                da primeira empresa de cada contabilidade vinculada a você. (Bônus único por contabilidade)
               </p>
             </div>
           </div>
