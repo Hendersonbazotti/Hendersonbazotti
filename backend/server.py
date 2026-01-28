@@ -1841,6 +1841,47 @@ async def get_all_action_plans():
     """Retorna todos os planos de ação disponíveis"""
     return ACTION_PLANS
 
+# ============ EVIDÊNCIAS (TAREFA 7) ============
+
+@api_router.get("/nr1/company/{company_id}/evidencias")
+async def list_company_evidencias(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Lista todas as evidências (PDFs gerados) de uma empresa"""
+    # Verificar acesso
+    if current_user["role"] == "empresa":
+        user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0})
+        if user.get("empresa_id") != company_id:
+            raise HTTPException(status_code=403, detail="Acesso negado")
+    elif current_user["role"] not in ["admin", "contabilidade"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    evidencias = await db.evidencias.find(
+        {"company_id": company_id},
+        {"_id": 0}
+    ).sort("generated_at", -1).to_list(100)
+    
+    # Enriquecer com nome da campanha
+    for e in evidencias:
+        if e.get("campaign_id"):
+            campaign = await db.nr1_campaigns.find_one({"id": e["campaign_id"]}, {"_id": 0, "name": 1})
+            e["campaign_name"] = campaign["name"] if campaign else "Campanha removida"
+    
+    return evidencias
+
+@api_router.get("/nr1/company/{company_id}/evidencias/{evidence_id}/download")
+async def download_evidencia(company_id: str, evidence_id: str, current_user: dict = Depends(get_current_user)):
+    """Regenera e baixa o PDF de uma evidência"""
+    evidencia = await db.evidencias.find_one({"id": evidence_id, "company_id": company_id}, {"_id": 0})
+    if not evidencia:
+        raise HTTPException(status_code=404, detail="Evidência não encontrada")
+    
+    # Se for relatório de campanha, regenerar o PDF
+    if evidencia.get("type") == "relatorio_nr1" and evidencia.get("campaign_id"):
+        # Redirecionar para o endpoint de geração de PDF
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(url=f"/api/nr1/campaigns/{evidencia['campaign_id']}/report/pdf")
+    
+    raise HTTPException(status_code=400, detail="Tipo de evidência não suportado para download")
+
 # ============ AUTH ENDPOINTS ============
 
 @api_router.post("/auth/register", response_model=TokenResponse)
