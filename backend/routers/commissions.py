@@ -132,13 +132,13 @@ async def get_meu_ledger(current_user: dict = Depends(get_current_user)):
             "accounting_owner_id": user_id,
             "is_active": True
         }, {"_id": 0}).to_list(500)
-        comissao_percentual = COMMISSION_CONFIG["contabilidade"]["nivel_1"]
+        comissao_percentual = COMMISSION_CONFIG["contabilidade"]["percentual"]  # 20%
     elif user_role == "representante":
         empresas = await db.empresas.find({
             "rep_owner_id": user_id,
             "is_active": True
         }, {"_id": 0}).to_list(500)
-        comissao_percentual = COMMISSION_CONFIG["representante"]["nivel_1"]
+        comissao_percentual = COMMISSION_CONFIG["representante"]["percentual"]  # 20%
     else:
         return {"error": "Apenas parceiros podem acessar o ledger de comissões"}
     
