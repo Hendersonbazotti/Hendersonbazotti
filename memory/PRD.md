@@ -534,9 +534,10 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 - **Contabilidade**: contab1@example.com / cont123
 
 ## Status Atual
-- **Todas as ETAPAs (1-10) e TARFAs (0-6) implementadas e testadas**
+- **Todas as ETAPAs (1-10) e TARFAs (0-7, 15-20) implementadas e testadas**
 - **Sistema funcionando em modo manual** (sem API Key do Asaas)
-- **Pronto para produção** assim que API Key Asaas for configurada
+- **Email MOCKED** — aguardando credenciais SendGrid para ativar TAREFA 16
+- **Pronto para produção** assim que API Key Asaas e SendGrid forem configurados
 
 ---
 
