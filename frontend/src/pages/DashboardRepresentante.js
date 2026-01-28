@@ -168,13 +168,14 @@ function DashboardRepresentante() {
     return { text: 'Pendente', color: 'bg-gray-100 text-gray-600' };
   };
 
-  // Cálculo do simulador
+  // Cálculo do simulador - REGRAS OFICIAIS (20% + bônus R$400)
   const calcSimulator = () => {
     const totalEmpresas = simContabilidades * simEmpresasPorCont;
     const receitaMensal = totalEmpresas * simTicketMedio;
-    const comissaoMensal = receitaMensal * 0.10; // 10% para representante
+    const comissaoMensal = receitaMensal * 0.20; // 20% para representante (REGRA OFICIAL)
     const comissaoAnual = comissaoMensal * 12;
-    return { totalEmpresas, receitaMensal, comissaoMensal, comissaoAnual };
+    const bonusPrimeiraAtivacao = simContabilidades * 400; // R$ 400 por contabilidade nova
+    return { totalEmpresas, receitaMensal, comissaoMensal, comissaoAnual, bonusPrimeiraAtivacao };
   };
 
   const simResult = calcSimulator();
