@@ -409,6 +409,49 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
   - Badge colorido: Pendente (cinza), Ativo + dias (verde/laranja), Expirado (vermelho), Convertido (azul)
   - Estatísticas de ownership nos stats do endpoint
 
+### ✅ TAREFA 6: Kits e Contratos Digitais (CONCLUÍDA em 28/01/2026)
+- **Biblioteca de Materiais (Admin)**:
+  - Upload de arquivos (PDF, DOC, DOCX, XLSX, PPT, TXT, JPG, PNG)
+  - Categorização: `kit_contabilidade`, `kit_representante`, `kit_empresa`, `geral`
+  - CRUD completo com contagem de downloads
+  - Armazenamento local em `/app/backend/uploads/materials/`
+  - Página admin: `/admin/materials`
+- **Kits para Parceiros**:
+  - Kit Contabilidade: materiais exclusivos + link de indicação + simulador
+  - Kit Representante: materiais exclusivos + link de indicação + simulador
+  - Downloads bloqueados até assinar contrato
+  - Componente `KitSection` reutilizável
+  - Tabs "Kit do Parceiro" e "Kit do Representante" nos dashboards
+- **Contratos Digitais**:
+  - 3 tipos: `contrato_contabilidade`, `contrato_representante`, `contrato_empresa`
+  - Textos fixos no código (HTML)
+  - Página de leitura com checkboxes de aceite
+  - Captura: Nome, CPF/CNPJ, Data/Hora, IP (x-forwarded-for), User-Agent
+  - Registro de assinatura em `contract_signatures`
+  - Após aceite: usuário passa de PENDENTE → ATIVO
+  - Página admin: `/admin/contracts`
+- **Fluxo de Ativação**:
+  - Banner de contrato pendente no dashboard
+  - Modal de assinatura abre automaticamente após 2s
+  - Navegação limitada até assinar (downloads bloqueados)
+  - Usuários existentes precisam assinar na próxima vez
+- **Endpoints Materiais**:
+  - `POST /api/materials/upload` - Upload (admin)
+  - `GET /api/materials` - Lista filtrada por role
+  - `GET /api/materials/admin` - Lista todos (admin)
+  - `GET /api/materials/download/{id}` - Download
+  - `PUT /api/materials/{id}` - Atualiza (admin)
+  - `DELETE /api/materials/{id}` - Remove (admin)
+- **Endpoints Kits**:
+  - `GET /api/kit/contabilidade` - Kit + link + status contrato
+  - `GET /api/kit/representante` - Kit + link + status contrato
+  - `GET /api/kit/empresa` - Kit para empresas
+- **Endpoints Contratos**:
+  - `GET /api/contracts/{type}` - Texto do contrato
+  - `GET /api/contracts/status/me` - Status do usuário
+  - `POST /api/contracts/sign/{type}` - Assina contrato
+  - `GET /api/contracts/signatures` - Lista assinaturas (admin)
+
 ## Arquitetura Técnica
 
 ### Backend
