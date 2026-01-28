@@ -351,18 +351,27 @@ function KitsContabilidadePage() {
               description="Mensagem rápida para primeiro contato"
               scriptKey="whatsapp_curto"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="WhatsApp Médio"
               description="Mensagem mais completa com contexto"
               scriptKey="whatsapp_medio"
               icon={MessageSquare}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
             <ScriptCard
               title="Mensagem de Indicação"
               description="Para pedir indicação de contatos"
               scriptKey="mensagem_indicacao"
               icon={Users}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -373,6 +382,9 @@ function KitsContabilidadePage() {
               description="Template completo para primeiro contato por email"
               scriptKey="email_apresentacao"
               icon={Mail}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -383,6 +395,9 @@ function KitsContabilidadePage() {
               description="Script completo com objeções e respostas"
               scriptKey="roteiro_ligacao"
               icon={Phone}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
 
@@ -393,6 +408,9 @@ function KitsContabilidadePage() {
               description="Texto pronto para postar no LinkedIn"
               scriptKey="post_linkedin"
               icon={Users}
+              scripts={SCRIPTS}
+              copiedScript={copiedScript}
+              onCopy={handleCopy}
             />
           </TabsContent>
         </Tabs>
