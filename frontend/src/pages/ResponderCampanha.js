@@ -80,6 +80,10 @@ function ResponderCampanha() {
       toast.error('Selecione seu turno');
       return;
     }
+    if (!selectedRole && roles.length > 0) {
+      toast.error('Selecione seu cargo');
+      return;
+    }
     setStep(2);
   };
 
@@ -113,7 +117,7 @@ function ResponderCampanha() {
       await axios.post(`${API}/api/nr1/survey/${token}/submit`, {
         department_id: selectedDepartment,
         shift_id: selectedShift,
-        role_id: selectedRole || null,
+        role_id: selectedRole,
         unit_id: null,
         answers: answers
       });
@@ -258,7 +262,7 @@ function ResponderCampanha() {
 
               {roles.length > 0 && (
                 <div>
-                  <Label className="text-slate-700 mb-2 block">Seu Cargo (opcional)</Label>
+                  <Label className="text-slate-700 mb-2 block">Seu Cargo *</Label>
                   <Select value={selectedRole} onValueChange={setSelectedRole}>
                     <SelectTrigger data-testid="select-role">
                       <SelectValue placeholder="Selecione seu cargo" />
