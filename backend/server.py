@@ -8852,23 +8852,24 @@ async def get_meu_ledger(current_user: dict = Depends(get_current_user)):
     - Previsto: comissões de empresas ativas na carteira
     - Aprovado: comissões confirmadas aguardando saque
     - Pago: comissões já sacadas
+    REGRAS OFICIAIS: 20% para ambos + R$ 400 bônus para representante
     """
     user_id = current_user["id"]
     user_role = current_user["role"]
     
-    # Buscar empresas na carteira do usuário
+    # Buscar empresas na carteira do usuário - REGRAS OFICIAIS (20% para todos)
     if user_role == "contabilidade":
         empresas = await db.empresas.find({
             "accounting_owner_id": user_id,
             "is_active": True
         }, {"_id": 0}).to_list(500)
-        comissao_percentual = COMMISSION_CONFIG["contabilidade"]["nivel_1"]
+        comissao_percentual = COMMISSION_CONFIG["contabilidade"]["percentual"]  # 20%
     elif user_role == "representante":
         empresas = await db.empresas.find({
             "rep_owner_id": user_id,
             "is_active": True
         }, {"_id": 0}).to_list(500)
-        comissao_percentual = COMMISSION_CONFIG["representante"]["nivel_1"]
+        comissao_percentual = COMMISSION_CONFIG["representante"]["percentual"]  # 20%
     else:
         return {"error": "Apenas parceiros podem acessar o ledger de comissões"}
     
