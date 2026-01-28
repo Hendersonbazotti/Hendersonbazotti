@@ -4777,7 +4777,10 @@ class PayoutRequestCreate(BaseModel):
 
 async def generate_commissions_for_payment(payment_id: str, company_id: str):
     """Gera comissões quando pagamento é confirmado
-    TAREFA 5: Verifica ownership ativo antes de gerar comissão
+    REGRAS OFICIAIS PADRONIZADAS:
+    - Contabilidade: 20% do valor recorrente mensal
+    - Representante: 20% do valor recorrente mensal
+    - Bônus Representante: R$ 400 na 1ª ativação da 1ª empresa de cada contabilidade
     """
     # Buscar empresa
     empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0})
@@ -4786,7 +4789,7 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
     
     # Verificar se empresa está bloqueada
     subscription = await db.subscriptions.find_one({"company_id": company_id}, {"_id": 0})
-    if subscription and subscription["status"] == "blocked":
+    if subscription and subscription.get("status") == "blocked":
         return  # Não gera comissão para empresa bloqueada
     
     # Buscar payment
@@ -4794,7 +4797,7 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
     if not payment:
         return
     
-    # === TAREFA 5: Verificar ownership ativo ===
+    # === Verificar ownership ativo ===
     ownership_status = empresa.get("ownership_status", "pending")
     ownership_expires_at = empresa.get("ownership_expires_at")
     
@@ -4821,8 +4824,11 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
         })
         return
     
+    # Flag para verificar se é a primeira ativação (para bônus)
+    is_first_activation = ownership_status != "converted"
+    
     # Se é o primeiro pagamento, marcar como converted (ownership permanente)
-    if ownership_status != "converted":
+    if is_first_activation:
         await db.empresas.update_one(
             {"id": company_id},
             {"$set": {
@@ -4839,19 +4845,19 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
             "accounting_owner_id": empresa.get("accounting_owner_id"),
             "created_at": datetime.now(timezone.utc).isoformat()
         })
-    # === FIM TAREFA 5 ===
     
-    # Buscar regras de comissão
-    rep_rule = await db.commission_rules.find_one({"type": "representante", "active": True}, {"_id": 0})
-    cont_rule = await db.commission_rules.find_one({"type": "contabilidade", "active": True}, {"_id": 0})
+    # REGRAS OFICIAIS: 20% para ambos
+    PERC_CONTABILIDADE = 0.20
+    PERC_REPRESENTANTE = 0.20
+    BONUS_PRIMEIRA_ATIVACAO = 400.00
     
     days_until_available = 0  # Pode ser configurado
     available_at = datetime.now(timezone.utc) + timedelta(days=days_until_available)
     
-    # Comissão para representante (usa rep_owner_id em vez de rep_id)
+    # Comissão para representante (20% recorrente)
     rep_owner_id = empresa.get("rep_owner_id") or empresa.get("rep_id")
-    if rep_owner_id and rep_rule:
-        rep_amount = payment["amount"] * rep_rule["percentage"]
+    if rep_owner_id:
+        rep_amount = payment["amount"] * PERC_REPRESENTANTE
         rep_commission = CommissionLedger(
             company_id=company_id,
             payment_record_id=payment_id,
@@ -4864,12 +4870,61 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
         comm_dict = rep_commission.model_dump()
         comm_dict["available_at"] = comm_dict["available_at"].isoformat()
         comm_dict["created_at"] = comm_dict["created_at"].isoformat()
+        comm_dict["description"] = f"Comissão 20% - Empresa {empresa.get('name', company_id)}"
         await db.commission_ledger.insert_one(comm_dict)
+        
+        # === BÔNUS DE PRIMEIRA ATIVAÇÃO ===
+        # Verifica se é a 1ª empresa ativada desta contabilidade para este representante
+        if is_first_activation and empresa.get("accounting_owner_id"):
+            cont_id = empresa.get("accounting_owner_id")
+            
+            # Buscar contabilidade
+            contabilidade = await db.contabilidades.find_one({"id": cont_id}, {"_id": 0})
+            
+            # Verificar se contabilidade está vinculada ao representante e se bônus já foi pago
+            if contabilidade and contabilidade.get("rep_id") == rep_owner_id:
+                bonus_paid = contabilidade.get("first_activation_bonus_paid", False)
+                
+                if not bonus_paid:
+                    # Criar lançamento do bônus
+                    bonus_commission = {
+                        "id": str(uuid.uuid4()),
+                        "company_id": company_id,
+                        "payment_record_id": payment_id,
+                        "rep_id": rep_owner_id,
+                        "cont_id": cont_id,
+                        "role": "representante",
+                        "type": "bonus_primeira_ativacao",
+                        "amount": BONUS_PRIMEIRA_ATIVACAO,
+                        "status": "available",
+                        "available_at": available_at.isoformat(),
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                        "description": f"Bônus primeira ativação - Contabilidade {contabilidade.get('name', cont_id)}"
+                    }
+                    await db.commission_ledger.insert_one(bonus_commission)
+                    
+                    # Marcar bônus como pago para esta contabilidade
+                    await db.contabilidades.update_one(
+                        {"id": cont_id},
+                        {"$set": {"first_activation_bonus_paid": True, "bonus_paid_at": datetime.now(timezone.utc).isoformat()}}
+                    )
+                    
+                    # Log do evento
+                    await db.billing_events.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "company_id": company_id,
+                        "type": "bonus_primeira_ativacao",
+                        "message": f"Bônus R$ {BONUS_PRIMEIRA_ATIVACAO} pago ao representante pela 1ª ativação da contabilidade {contabilidade.get('name', cont_id)}",
+                        "rep_id": rep_owner_id,
+                        "cont_id": cont_id,
+                        "amount": BONUS_PRIMEIRA_ATIVACAO,
+                        "created_at": datetime.now(timezone.utc).isoformat()
+                    })
     
-    # Comissão para contabilidade (usa accounting_owner_id em vez de cont_id)
+    # Comissão para contabilidade (20% recorrente)
     accounting_owner_id = empresa.get("accounting_owner_id") or empresa.get("cont_id")
-    if accounting_owner_id and cont_rule:
-        cont_amount = payment["amount"] * cont_rule["percentage"]
+    if accounting_owner_id:
+        cont_amount = payment["amount"] * PERC_CONTABILIDADE
         cont_commission = CommissionLedger(
             company_id=company_id,
             payment_record_id=payment_id,
@@ -4882,6 +4937,7 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
         comm_dict = cont_commission.model_dump()
         comm_dict["available_at"] = comm_dict["available_at"].isoformat()
         comm_dict["created_at"] = comm_dict["created_at"].isoformat()
+        comm_dict["description"] = f"Comissão 20% - Empresa {empresa.get('name', company_id)}"
         await db.commission_ledger.insert_one(comm_dict)
 
 @api_router.post("/commission-rules", response_model=CommissionRule)
