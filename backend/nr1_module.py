@@ -72,9 +72,9 @@ class SurveyResponse(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     company_id: str
     campaign_id: str
-    department_id: str  # Obrigatório
-    shift_id: str  # Obrigatório
-    role_id: Optional[str] = None
+    department_id: str  # Obrigatório - Setor
+    shift_id: str  # Obrigatório - Turno
+    role_id: str  # Obrigatório - Cargo (TAREFA 7 ajuste)
     unit_id: Optional[str] = None
     answers: Dict[str, int] = {}  # {question_id: score}
     score_total: float = 0.0
@@ -123,7 +123,7 @@ class CampaignCreate(BaseModel):
 class SurveySubmission(BaseModel):
     department_id: str
     shift_id: str
-    role_id: Optional[str] = None
+    role_id: str  # Obrigatório agora (TAREFA 7 ajuste)
     unit_id: Optional[str] = None
     answers: Dict[str, int]  # {q1: 2, q2: 3, ...}
 
