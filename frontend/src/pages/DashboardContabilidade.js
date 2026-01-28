@@ -526,6 +526,16 @@ function DashboardContabilidade() {
             </div>
           </TabsContent>
 
+          {/* Tab Simulador de Ganhos */}
+          <TabsContent value="simulador" className="p-6">
+            <SimuladorGanhos tipo="contabilidade" comissaoPadrao={30} />
+          </TabsContent>
+
+          {/* Tab Minhas Comissões (Ledger) */}
+          <TabsContent value="comissoes" className="p-6">
+            <LedgerComissoes onRequestWithdraw={() => setShowWithdrawModal(true)} />
+          </TabsContent>
+
           {/* Tab Kit do Parceiro */}
           <TabsContent value="kit" className="p-6">
             <KitSection 
