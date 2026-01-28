@@ -198,11 +198,11 @@ function DashboardContabilidade() {
     return { text: 'Pendente', color: 'bg-gray-100 text-gray-600' };
   };
 
-  // Cálculo do simulador
+  // Cálculo do simulador - REGRAS OFICIAIS (20%)
   const calcSimulator = () => {
     const receitaNR1 = simEmpresas * simTicketMedio;
-    const comissaoNR1 = receitaNR1 * 0.30; // 30% para contabilidade
-    const comissaoTele = simTelemedicina * simVidasTele * 24.50 * 0.10; // 10% de R$24,50/vida
+    const comissaoNR1 = receitaNR1 * 0.20; // 20% para contabilidade (REGRA OFICIAL)
+    const comissaoTele = simTelemedicina * simVidasTele * 24.50 * 0.10; // 10% de R$24,50/vida (adicional)
     const comissaoMensal = comissaoNR1 + comissaoTele;
     const comissaoAnual = comissaoMensal * 12;
     return { receitaNR1, comissaoNR1, comissaoTele, comissaoMensal, comissaoAnual };
