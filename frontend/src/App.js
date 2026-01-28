@@ -54,6 +54,9 @@ import AdminEmails from './pages/AdminEmails';
 import OwnershipAdmin from './pages/OwnershipAdmin';
 import MaterialsAdmin from './pages/MaterialsAdmin';
 import ContractsAdmin from './pages/ContractsAdmin';
+import KitsContabilidadePage from './pages/KitsContabilidadePage';
+import KitsRepresentantePage from './pages/KitsRepresentantePage';
+import KitsEmpresaPage from './pages/KitsEmpresaPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function PrivateRoute({ children, role }) {
