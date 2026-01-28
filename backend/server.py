@@ -974,13 +974,43 @@ async def get_campaigns(company_id: str, current_user: dict = Depends(get_curren
 @api_router.post("/nr1/company/{company_id}/campaigns")
 async def create_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
     """Criar nova campanha/rodada"""
+    # Gerar token único curto
+    token = str(uuid.uuid4())[:8].upper()
+    
+    # Buscar dados da empresa para mensagem WhatsApp
+    empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0, "name": 1})
+    empresa_name = empresa["name"] if empresa else "Empresa"
+    
+    # Gerar mensagem WhatsApp padrão
+    base_url = os.environ.get("APP_URL", "https://contabil-nr1.preview.emergentagent.com")
+    survey_url = f"{base_url}/responder/{token}"
+    
+    whatsapp_msg = f"""Olá! 👋
+
+A *{empresa_name}* está realizando uma pesquisa rápida e anônima sobre o ambiente de trabalho.
+
+📋 *{data.name}*
+⏱️ Tempo: 5-10 minutos
+🔒 100% anônimo
+
+Acesse aqui: {survey_url}
+
+Sua participação é muito importante!
+
+RH"""
+    
     campaign = SurveyCampaign(
         company_id=company_id,
         name=data.name,
         description=data.description,
         start_date=data.start_date,
         end_date=data.end_date,
-        created_by_user_id=current_user["id"]
+        created_by_user_id=current_user["id"],
+        token=token,
+        min_responses_per_group=data.min_responses_per_group,
+        target_responses=data.target_responses,
+        distribution_mode=data.distribution_mode,
+        whatsapp_message=whatsapp_msg
     )
     await db.nr1_campaigns.insert_one(campaign.model_dump())
     return {"message": "Campanha criada", "campaign": campaign.model_dump()}
@@ -999,13 +1029,224 @@ async def update_campaign_status(campaign_id: str, status: str, current_user: di
 
 @api_router.get("/nr1/campaigns/{campaign_id}")
 async def get_campaign(campaign_id: str, current_user: dict = Depends(get_current_user)):
-    """Obter detalhes da campanha"""
+    """Obter detalhes da campanha com estatísticas"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
+    # Estatísticas básicas
     campaign["response_count"] = await db.nr1_responses.count_documents({"campaign_id": campaign_id})
+    
+    # Estatísticas por setor
+    pipeline = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$department_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"}
+        }}
+    ]
+    dept_stats = await db.nr1_responses.aggregate(pipeline).to_list(100)
+    campaign["stats_by_department"] = {s["_id"]: {"count": s["count"], "avg_score": s["avg_score"]} for s in dept_stats}
+    
+    # Estatísticas por turno
+    pipeline_shift = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$shift_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"}
+        }}
+    ]
+    shift_stats = await db.nr1_responses.aggregate(pipeline_shift).to_list(100)
+    campaign["stats_by_shift"] = {s["_id"]: {"count": s["count"], "avg_score": s["avg_score"]} for s in shift_stats}
+    
     return campaign
+
+# --- TAREFA 7: Endpoint público para responder via token ---
+
+@api_router.get("/nr1/survey/{token}")
+async def get_survey_by_token(token: str):
+    """Obter dados da campanha pelo token (endpoint público)"""
+    campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Esta campanha não está aberta para respostas")
+    
+    company = await db.empresas.find_one({"id": campaign["company_id"]}, {"_id": 0, "name": 1, "id": 1})
+    departments = await db.nr1_departments.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
+    roles = await db.nr1_roles.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
+    
+    return {
+        "company": company,
+        "campaign": {
+            "id": campaign["id"],
+            "name": campaign["name"],
+            "description": campaign.get("description"),
+            "end_date": campaign.get("end_date")
+        },
+        "departments": departments,
+        "shifts": shifts,
+        "roles": roles,
+        "questions": NR1_QUESTIONS,
+        "options": ANSWER_OPTIONS
+    }
+
+@api_router.post("/nr1/survey/{token}/submit")
+async def submit_survey_by_token(token: str, data: SurveySubmission):
+    """Submeter resposta via token (endpoint público)"""
+    campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Esta campanha não está aberta para respostas")
+    
+    # Calcular score
+    score_total, score_percentage, risk_level = calculate_score(data.answers)
+    
+    response = SurveyResponse(
+        company_id=campaign["company_id"],
+        campaign_id=campaign["id"],
+        department_id=data.department_id,
+        shift_id=data.shift_id,
+        role_id=data.role_id,
+        unit_id=data.unit_id,
+        answers=data.answers,
+        score_total=score_total,
+        score_percentage=score_percentage,
+        risk_level=risk_level
+    )
+    
+    await db.nr1_responses.insert_one(response.model_dump())
+    
+    return {"message": "Resposta registrada com sucesso! Obrigado pela participação.", "id": response.id}
+
+# --- TAREFA 7: Dashboard em tempo real ---
+
+@api_router.get("/nr1/campaigns/{campaign_id}/realtime")
+async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(get_current_user)):
+    """Estatísticas em tempo real da campanha"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    company_id = campaign["company_id"]
+    min_responses = campaign.get("min_responses_per_group", 5)
+    
+    # Buscar estrutura da empresa
+    departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    roles = await db.nr1_roles.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    
+    dept_map = {d["id"]: d["name"] for d in departments}
+    shift_map = {s["id"]: s["name"] for s in shifts}
+    role_map = {r["id"]: r["name"] for r in roles}
+    
+    # Total de respostas
+    total_responses = await db.nr1_responses.count_documents({"campaign_id": campaign_id})
+    
+    # Respostas por setor
+    pipeline_dept = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$department_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"},
+            "risk_counts": {"$push": "$risk_level"}
+        }}
+    ]
+    dept_stats_raw = await db.nr1_responses.aggregate(pipeline_dept).to_list(100)
+    
+    dept_stats = []
+    for d in dept_stats_raw:
+        risk_counts = {"low": 0, "medium": 0, "high": 0}
+        for r in d.get("risk_counts", []):
+            if r in risk_counts:
+                risk_counts[r] += 1
+        
+        # Determinar risco do setor (só se tiver mínimo de respostas)
+        if d["count"] >= min_responses:
+            if risk_counts["high"] / d["count"] > 0.3:
+                sector_risk = "high"
+            elif risk_counts["medium"] / d["count"] > 0.3:
+                sector_risk = "medium"
+            else:
+                sector_risk = "low"
+        else:
+            sector_risk = "insufficient"
+        
+        dept_stats.append({
+            "department_id": d["_id"],
+            "department_name": dept_map.get(d["_id"], "Desconhecido"),
+            "response_count": d["count"],
+            "avg_score": round(d["avg_score"], 1) if d["avg_score"] else 0,
+            "risk_level": sector_risk,
+            "has_minimum": d["count"] >= min_responses,
+            "risk_distribution": risk_counts
+        })
+    
+    # Respostas por turno
+    pipeline_shift = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$shift_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"}
+        }}
+    ]
+    shift_stats_raw = await db.nr1_responses.aggregate(pipeline_shift).to_list(100)
+    
+    shift_stats = []
+    for s in shift_stats_raw:
+        shift_stats.append({
+            "shift_id": s["_id"],
+            "shift_name": shift_map.get(s["_id"], "Desconhecido"),
+            "response_count": s["count"],
+            "avg_score": round(s["avg_score"], 1) if s["avg_score"] else 0,
+            "has_minimum": s["count"] >= min_responses
+        })
+    
+    # Risco geral
+    if total_responses >= min_responses:
+        all_responses = await db.nr1_responses.find({"campaign_id": campaign_id}, {"risk_level": 1, "_id": 0}).to_list(1000)
+        risk_dist = {"low": 0, "medium": 0, "high": 0}
+        for r in all_responses:
+            if r["risk_level"] in risk_dist:
+                risk_dist[r["risk_level"]] += 1
+        
+        high_pct = risk_dist["high"] / total_responses if total_responses > 0 else 0
+        medium_pct = risk_dist["medium"] / total_responses if total_responses > 0 else 0
+        
+        if high_pct > 0.3:
+            overall_risk = "high"
+        elif medium_pct > 0.3 or high_pct > 0.1:
+            overall_risk = "medium"
+        else:
+            overall_risk = "low"
+    else:
+        overall_risk = "insufficient"
+        risk_dist = {"low": 0, "medium": 0, "high": 0}
+    
+    return {
+        "campaign": {
+            "id": campaign["id"],
+            "name": campaign["name"],
+            "status": campaign["status"],
+            "min_responses_per_group": min_responses,
+            "target_responses": campaign.get("target_responses")
+        },
+        "total_responses": total_responses,
+        "overall_risk": overall_risk,
+        "risk_distribution": risk_dist,
+        "by_department": dept_stats,
+        "by_shift": shift_stats,
+        "departments_count": len(departments),
+        "shifts_count": len(shifts)
+    }
 
 # --- Kiosk/Survey Public Endpoints (No Auth Required) ---
 
