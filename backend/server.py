@@ -6193,6 +6193,661 @@ async def check_active_ownership(entity: dict) -> bool:
     
     return False
 
+# ============ TAREFA 6: KITS E CONTRATOS DIGITAIS ============
+
+import os
+import shutil
+from fastapi import UploadFile, File
+
+# Diretório para upload de materiais
+MATERIALS_UPLOAD_DIR = "/app/backend/uploads/materials"
+os.makedirs(MATERIALS_UPLOAD_DIR, exist_ok=True)
+
+# === MATERIAIS / BIBLIOTECA ===
+
+@api_router.post("/materials/upload")
+async def upload_material(
+    file: UploadFile = File(...),
+    title: str = "",
+    description: str = "",
+    category: str = "geral",
+    tags: str = "",
+    current_user: dict = Depends(get_current_user)
+):
+    """Upload de material para biblioteca (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Validar tipo de arquivo
+    allowed_types = [".pdf", ".doc", ".docx", ".xlsx", ".xls", ".pptx", ".ppt", ".txt", ".jpg", ".png"]
+    file_ext = os.path.splitext(file.filename)[1].lower()
+    if file_ext not in allowed_types:
+        raise HTTPException(status_code=400, detail=f"Tipo de arquivo não permitido. Permitidos: {', '.join(allowed_types)}")
+    
+    # Gerar nome único para o arquivo
+    file_id = str(uuid.uuid4())
+    safe_filename = f"{file_id}{file_ext}"
+    file_path = os.path.join(MATERIALS_UPLOAD_DIR, safe_filename)
+    
+    # Salvar arquivo
+    try:
+        with open(file_path, "wb") as buffer:
+            content = await file.read()
+            buffer.write(content)
+            file_size = len(content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao salvar arquivo: {str(e)}")
+    
+    # Criar registro no banco
+    material = {
+        "id": file_id,
+        "title": title or file.filename,
+        "description": description,
+        "file_name": safe_filename,
+        "original_name": file.filename,
+        "file_type": file_ext.replace(".", ""),
+        "file_size": file_size,
+        "category": category,
+        "tags": [t.strip() for t in tags.split(",") if t.strip()],
+        "is_active": True,
+        "download_count": 0,
+        "uploaded_by": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.materials.insert_one(material)
+    
+    return {
+        "message": "Material enviado com sucesso",
+        "material": {k: v for k, v in material.items() if k != "_id"}
+    }
+
+@api_router.get("/materials")
+async def list_materials(
+    category: Optional[str] = None,
+    tag: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista materiais da biblioteca"""
+    query = {"is_active": True}
+    
+    # Filtrar por categoria baseado no role
+    if current_user["role"] == "contabilidade":
+        query["category"] = {"$in": ["kit_contabilidade", "geral"]}
+    elif current_user["role"] == "representante":
+        query["category"] = {"$in": ["kit_representante", "geral"]}
+    elif current_user["role"] == "empresa":
+        query["category"] = {"$in": ["kit_empresa", "geral"]}
+    elif current_user["role"] == "admin":
+        if category:
+            query["category"] = category
+    else:
+        query["category"] = "geral"
+    
+    if tag:
+        query["tags"] = tag
+    
+    materials = await db.materials.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return materials
+
+@api_router.get("/materials/admin")
+async def list_all_materials(current_user: dict = Depends(get_current_user)):
+    """Lista todos os materiais (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    materials = await db.materials.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    # Estatísticas
+    stats = {
+        "total": len(materials),
+        "by_category": {},
+        "total_downloads": sum(m.get("download_count", 0) for m in materials)
+    }
+    for m in materials:
+        cat = m.get("category", "geral")
+        stats["by_category"][cat] = stats["by_category"].get(cat, 0) + 1
+    
+    return {"materials": materials, "stats": stats}
+
+@api_router.get("/materials/download/{material_id}")
+async def download_material(material_id: str, current_user: dict = Depends(get_current_user)):
+    """Download de material"""
+    material = await db.materials.find_one({"id": material_id}, {"_id": 0})
+    if not material:
+        raise HTTPException(status_code=404, detail="Material não encontrado")
+    
+    # Verificar permissão
+    user_role = current_user["role"]
+    mat_category = material.get("category", "geral")
+    
+    if user_role != "admin":
+        allowed_categories = {
+            "contabilidade": ["kit_contabilidade", "geral"],
+            "representante": ["kit_representante", "geral"],
+            "empresa": ["kit_empresa", "geral"]
+        }
+        if mat_category not in allowed_categories.get(user_role, ["geral"]):
+            raise HTTPException(status_code=403, detail="Você não tem permissão para baixar este material")
+    
+    file_path = os.path.join(MATERIALS_UPLOAD_DIR, material["file_name"])
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado no servidor")
+    
+    # Incrementar contador de downloads
+    await db.materials.update_one(
+        {"id": material_id},
+        {"$inc": {"download_count": 1}}
+    )
+    
+    from fastapi.responses import FileResponse
+    return FileResponse(
+        file_path,
+        filename=material.get("original_name", material["file_name"]),
+        media_type="application/octet-stream"
+    )
+
+@api_router.put("/materials/{material_id}")
+async def update_material(
+    material_id: str,
+    title: Optional[str] = None,
+    description: Optional[str] = None,
+    category: Optional[str] = None,
+    tags: Optional[str] = None,
+    is_active: Optional[bool] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Atualiza material (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    material = await db.materials.find_one({"id": material_id})
+    if not material:
+        raise HTTPException(status_code=404, detail="Material não encontrado")
+    
+    update_fields = {}
+    if title is not None:
+        update_fields["title"] = title
+    if description is not None:
+        update_fields["description"] = description
+    if category is not None:
+        update_fields["category"] = category
+    if tags is not None:
+        update_fields["tags"] = [t.strip() for t in tags.split(",") if t.strip()]
+    if is_active is not None:
+        update_fields["is_active"] = is_active
+    
+    if update_fields:
+        await db.materials.update_one({"id": material_id}, {"$set": update_fields})
+    
+    return {"message": "Material atualizado", "updated_fields": list(update_fields.keys())}
+
+@api_router.delete("/materials/{material_id}")
+async def delete_material(material_id: str, current_user: dict = Depends(get_current_user)):
+    """Remove material (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    material = await db.materials.find_one({"id": material_id})
+    if not material:
+        raise HTTPException(status_code=404, detail="Material não encontrado")
+    
+    # Remover arquivo físico
+    file_path = os.path.join(MATERIALS_UPLOAD_DIR, material["file_name"])
+    if os.path.exists(file_path):
+        os.remove(file_path)
+    
+    # Remover do banco
+    await db.materials.delete_one({"id": material_id})
+    
+    return {"message": "Material removido com sucesso"}
+
+# === KITS PARA PARCEIROS ===
+
+@api_router.get("/kit/contabilidade")
+async def get_kit_contabilidade(current_user: dict = Depends(get_current_user)):
+    """Retorna kit da contabilidade com materiais e link de indicação"""
+    if current_user["role"] not in ["contabilidade", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    # Buscar materiais do kit
+    materials = await db.materials.find(
+        {"category": "kit_contabilidade", "is_active": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Buscar dados da contabilidade para link de indicação
+    cont = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+    user = await db.users.find_one({"email": current_user["email"]}, {"_id": 0})
+    
+    ref_code = None
+    indicator_link = None
+    contract_signed = False
+    
+    if cont:
+        ref_code = cont.get("ref_code") or cont["id"][:8]
+        app_url = os.environ.get("APP_URL", "https://nr1psicossocial.com.br")
+        indicator_link = f"{app_url}/c/{ref_code}"
+        contract_signed = cont.get("contract_accepted", False)
+    
+    if user:
+        contract_signed = user.get("contract_signed", False) or contract_signed
+    
+    return {
+        "materials": materials,
+        "indicator_link": indicator_link,
+        "ref_code": ref_code,
+        "contract_signed": contract_signed,
+        "kit_info": {
+            "title": "Kit do Parceiro Contabilidade",
+            "description": "Materiais exclusivos para você apresentar a solução NR-1 aos seus clientes",
+            "items": [
+                {"label": "Proposta Comercial", "tag": "proposta"},
+                {"label": "Pitch de Vendas", "tag": "pitch"},
+                {"label": "Roteiro de Apresentação", "tag": "roteiro"},
+                {"label": "FAQ - Perguntas Frequentes", "tag": "faq"},
+                {"label": "Contrato de Parceria", "tag": "contrato"},
+                {"label": "Exemplos e Cases", "tag": "exemplos"}
+            ]
+        }
+    }
+
+@api_router.get("/kit/representante")
+async def get_kit_representante(current_user: dict = Depends(get_current_user)):
+    """Retorna kit do representante com materiais e link de indicação"""
+    if current_user["role"] not in ["representante", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    # Buscar materiais do kit
+    materials = await db.materials.find(
+        {"category": "kit_representante", "is_active": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Buscar dados do representante para link de indicação
+    rep = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+    user = await db.users.find_one({"email": current_user["email"]}, {"_id": 0})
+    
+    ref_code = None
+    indicator_link = None
+    contract_signed = False
+    
+    if rep:
+        ref_code = rep.get("ref_code") or rep["id"][:8]
+        app_url = os.environ.get("APP_URL", "https://nr1psicossocial.com.br")
+        indicator_link = f"{app_url}/r/{ref_code}"
+        contract_signed = rep.get("contract_accepted", False)
+    
+    if user:
+        contract_signed = user.get("contract_signed", False) or contract_signed
+    
+    return {
+        "materials": materials,
+        "indicator_link": indicator_link,
+        "ref_code": ref_code,
+        "contract_signed": contract_signed,
+        "kit_info": {
+            "title": "Kit do Representante Comercial",
+            "description": "Materiais para prospectar e converter contabilidades parceiras",
+            "items": [
+                {"label": "Scripts de Abordagem", "tag": "script"},
+                {"label": "Contrato de Representação", "tag": "contrato"},
+                {"label": "Regras do Programa", "tag": "regras"},
+                {"label": "Proposta para Contabilidades", "tag": "proposta"}
+            ]
+        }
+    }
+
+@api_router.get("/kit/empresa")
+async def get_kit_empresa(current_user: dict = Depends(get_current_user)):
+    """Retorna kit da empresa com materiais"""
+    if current_user["role"] not in ["empresa", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    # Buscar materiais do kit
+    materials = await db.materials.find(
+        {"category": "kit_empresa", "is_active": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Verificar contrato assinado
+    user = await db.users.find_one({"email": current_user["email"]}, {"_id": 0})
+    contract_signed = user.get("contract_signed", False) if user else False
+    
+    return {
+        "materials": materials,
+        "contract_signed": contract_signed,
+        "kit_info": {
+            "title": "Kit da Empresa",
+            "description": "Materiais de apoio para implementação da NR-1 Psicossocial",
+            "items": [
+                {"label": "Manual de Implementação", "tag": "manual"},
+                {"label": "Guia de Aplicação", "tag": "guia"},
+                {"label": "Templates de Comunicação", "tag": "templates"}
+            ]
+        }
+    }
+
+# === CONTRATOS DIGITAIS ===
+
+# Textos dos contratos (fixos no código)
+CONTRACT_TEXTS = {
+    "contrato_contabilidade": {
+        "title": "CONTRATO DE PARCERIA - CONTABILIDADE",
+        "version": "1.0",
+        "content": """
+<h2>CONTRATO DE PARCERIA COMERCIAL</h2>
+
+<p><strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>CONTRATANTE</strong>.</p>
+
+<p>E de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante denominada <strong>CONTABILIDADE PARCEIRA</strong>.</p>
+
+<h3>CLÁUSULA 1ª - DO OBJETO</h3>
+<p>O presente contrato tem por objeto a parceria comercial para indicação de empresas clientes para a plataforma NR-1 Psicossocial.</p>
+
+<h3>CLÁUSULA 2ª - DAS OBRIGAÇÕES DA CONTABILIDADE PARCEIRA</h3>
+<p>a) Indicar empresas potenciais clientes através do link de indicação exclusivo;</p>
+<p>b) Manter sigilo sobre informações comerciais e de clientes;</p>
+<p>c) Não realizar promessas ou garantias não autorizadas em nome da CONTRATANTE;</p>
+<p>d) Atuar de forma ética e profissional na prospecção de clientes.</p>
+
+<h3>CLÁUSULA 3ª - DA COMISSÃO</h3>
+<p>A CONTABILIDADE PARCEIRA fará jus a uma comissão de <strong>30% (trinta por cento)</strong> sobre o valor da mensalidade de cada empresa indicada, enquanto a empresa permanecer ativa na plataforma.</p>
+
+<h3>CLÁUSULA 4ª - DO PAGAMENTO</h3>
+<p>As comissões serão pagas mensalmente, mediante solicitação de resgate no painel do parceiro, em até 15 dias úteis após a solicitação.</p>
+
+<h3>CLÁUSULA 5ª - DA VIGÊNCIA</h3>
+<p>Este contrato tem vigência por prazo indeterminado, podendo ser rescindido por qualquer das partes mediante aviso prévio de 30 dias.</p>
+
+<h3>CLÁUSULA 6ª - DISPOSIÇÕES GERAIS</h3>
+<p>As partes elegem o foro da comarca de São Paulo/SP para dirimir quaisquer controvérsias oriundas deste contrato.</p>
+"""
+    },
+    "contrato_representante": {
+        "title": "CONTRATO DE REPRESENTAÇÃO COMERCIAL",
+        "version": "1.0",
+        "content": """
+<h2>CONTRATO DE REPRESENTAÇÃO COMERCIAL</h2>
+
+<p><strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>CONTRATANTE</strong>.</p>
+
+<p>E de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante denominada <strong>REPRESENTANTE</strong>.</p>
+
+<h3>CLÁUSULA 1ª - DO OBJETO</h3>
+<p>O presente contrato tem por objeto a representação comercial para prospecção de contabilidades parceiras e empresas clientes para a plataforma NR-1 Psicossocial.</p>
+
+<h3>CLÁUSULA 2ª - DAS OBRIGAÇÕES DO REPRESENTANTE</h3>
+<p>a) Prospectar e cadastrar contabilidades parceiras na plataforma;</p>
+<p>b) Acompanhar e dar suporte às contabilidades da sua rede;</p>
+<p>c) Manter sigilo sobre informações comerciais e de clientes;</p>
+<p>d) Não realizar promessas ou garantias não autorizadas em nome da CONTRATANTE;</p>
+<p>e) Atuar de forma ética e profissional.</p>
+
+<h3>CLÁUSULA 3ª - DA COMISSÃO</h3>
+<p>O REPRESENTANTE fará jus a uma comissão de <strong>10% (dez por cento)</strong> sobre o valor da mensalidade de cada empresa que entre na plataforma através de contabilidades da sua rede, enquanto a empresa permanecer ativa.</p>
+
+<h3>CLÁUSULA 4ª - DO PAGAMENTO</h3>
+<p>As comissões serão pagas mensalmente, mediante solicitação de resgate no painel do representante, em até 15 dias úteis após a solicitação.</p>
+
+<h3>CLÁUSULA 5ª - DA VIGÊNCIA</h3>
+<p>Este contrato tem vigência por prazo indeterminado, podendo ser rescindido por qualquer das partes mediante aviso prévio de 30 dias.</p>
+
+<h3>CLÁUSULA 6ª - DISPOSIÇÕES GERAIS</h3>
+<p>As partes elegem o foro da comarca de São Paulo/SP para dirimir quaisquer controvérsias oriundas deste contrato.</p>
+"""
+    },
+    "contrato_empresa": {
+        "title": "TERMOS DE USO E CONTRATO DE PRESTAÇÃO DE SERVIÇOS",
+        "version": "1.0",
+        "content": """
+<h2>TERMOS DE USO E CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h2>
+
+<p><strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>CONTRATADA</strong>.</p>
+
+<p>E de outro lado, a empresa qualificada no aceite eletrônico, doravante denominada <strong>CONTRATANTE</strong>.</p>
+
+<h3>CLÁUSULA 1ª - DO OBJETO</h3>
+<p>O presente contrato tem por objeto a prestação de serviços de gestão de conformidade NR-1 Psicossocial através da plataforma digital.</p>
+
+<h3>CLÁUSULA 2ª - DOS SERVIÇOS</h3>
+<p>A CONTRATADA disponibilizará à CONTRATANTE:</p>
+<p>a) Acesso à plataforma de avaliação NR-1 Psicossocial;</p>
+<p>b) Questionários de avaliação de riscos psicossociais;</p>
+<p>c) Geração de relatórios e planos de ação;</p>
+<p>d) Armazenamento de evidências para auditoria;</p>
+<p>e) Treinamentos online para gestores e colaboradores.</p>
+
+<h3>CLÁUSULA 3ª - DO PREÇO E PAGAMENTO</h3>
+<p>O valor da mensalidade será conforme o plano contratado, baseado no número de colaboradores da empresa. O pagamento deverá ser realizado até o dia 10 de cada mês.</p>
+
+<h3>CLÁUSULA 4ª - DA INADIMPLÊNCIA</h3>
+<p>Em caso de atraso no pagamento superior a 15 dias, o acesso à plataforma poderá ser suspenso até a regularização.</p>
+
+<h3>CLÁUSULA 5ª - DA PROTEÇÃO DE DADOS</h3>
+<p>A CONTRATADA compromete-se a tratar os dados pessoais dos colaboradores em conformidade com a LGPD, garantindo anonimato nas avaliações e segurança das informações.</p>
+
+<h3>CLÁUSULA 6ª - DA VIGÊNCIA</h3>
+<p>Este contrato tem vigência mensal, renovado automaticamente enquanto houver pagamento da mensalidade.</p>
+
+<h3>CLÁUSULA 7ª - DISPOSIÇÕES GERAIS</h3>
+<p>As partes elegem o foro da comarca de São Paulo/SP para dirimir quaisquer controvérsias oriundas deste contrato.</p>
+"""
+    }
+}
+
+@api_router.get("/contracts/{contract_type}")
+async def get_contract_text(contract_type: str):
+    """Retorna o texto do contrato para leitura"""
+    if contract_type not in CONTRACT_TEXTS:
+        raise HTTPException(status_code=404, detail="Tipo de contrato não encontrado")
+    
+    return CONTRACT_TEXTS[contract_type]
+
+@api_router.get("/contracts/status/me")
+async def get_my_contract_status(current_user: dict = Depends(get_current_user)):
+    """Verifica se o usuário atual já assinou o contrato"""
+    user_id = current_user["id"]
+    role = current_user["role"]
+    
+    # Mapear role para tipo de contrato
+    contract_type_map = {
+        "contabilidade": "contrato_contabilidade",
+        "representante": "contrato_representante",
+        "empresa": "contrato_empresa"
+    }
+    
+    contract_type = contract_type_map.get(role)
+    if not contract_type:
+        return {"contract_required": False, "contract_signed": True}
+    
+    # Verificar se já assinou
+    signature = await db.contract_signatures.find_one(
+        {"user_id": user_id, "contract_type": contract_type},
+        {"_id": 0}
+    )
+    
+    # Verificar também na collection específica (contabilidades, representantes)
+    if role == "contabilidade":
+        entity = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+        if entity and entity.get("contract_accepted"):
+            return {"contract_required": True, "contract_signed": True, "contract_type": contract_type}
+    elif role == "representante":
+        entity = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+        if entity and entity.get("contract_accepted"):
+            return {"contract_required": True, "contract_signed": True, "contract_type": contract_type}
+    
+    # Verificar no user
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user and user.get("contract_signed"):
+        return {"contract_required": True, "contract_signed": True, "contract_type": contract_type}
+    
+    return {
+        "contract_required": True,
+        "contract_signed": signature is not None,
+        "contract_type": contract_type,
+        "signature": signature
+    }
+
+class ContractSignRequest(BaseModel):
+    signer_name: str
+    signer_document: str  # CPF ou CNPJ
+    terms_accepted: bool
+    privacy_accepted: bool
+
+@api_router.post("/contracts/sign/{contract_type}")
+async def sign_contract(
+    contract_type: str,
+    request: ContractSignRequest,
+    req: Request,
+    current_user: dict = Depends(get_current_user)
+):
+    """Assina contrato digital com captura de dados"""
+    if contract_type not in CONTRACT_TEXTS:
+        raise HTTPException(status_code=400, detail="Tipo de contrato inválido")
+    
+    if not request.terms_accepted or not request.privacy_accepted:
+        raise HTTPException(status_code=400, detail="Você deve aceitar os termos e política de privacidade")
+    
+    if not request.signer_name or len(request.signer_name) < 3:
+        raise HTTPException(status_code=400, detail="Nome completo é obrigatório")
+    
+    if not request.signer_document or len(request.signer_document) < 11:
+        raise HTTPException(status_code=400, detail="CPF ou CNPJ é obrigatório")
+    
+    user_id = current_user["id"]
+    user_email = current_user["email"]
+    user_role = current_user["role"]
+    
+    # Verificar se já assinou
+    existing = await db.contract_signatures.find_one({"user_id": user_id, "contract_type": contract_type})
+    if existing:
+        raise HTTPException(status_code=400, detail="Você já assinou este contrato")
+    
+    # Capturar IP e User-Agent
+    ip_address = req.client.host if req.client else "unknown"
+    forwarded_for = req.headers.get("x-forwarded-for")
+    if forwarded_for:
+        ip_address = forwarded_for.split(",")[0].strip()
+    user_agent = req.headers.get("user-agent", "unknown")
+    
+    # Buscar entity_id (contabilidade, representante ou empresa)
+    entity_id = None
+    if user_role == "contabilidade":
+        entity = await db.contabilidades.find_one({"email": user_email}, {"_id": 0})
+        if entity:
+            entity_id = entity["id"]
+    elif user_role == "representante":
+        entity = await db.representantes.find_one({"email": user_email}, {"_id": 0})
+        if entity:
+            entity_id = entity["id"]
+    elif user_role == "empresa":
+        entity = await db.empresas.find_one({"id": current_user.get("empresa_id")}, {"_id": 0})
+        if entity:
+            entity_id = entity["id"]
+    
+    # Criar registro de assinatura
+    signature = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "user_email": user_email,
+        "user_role": user_role,
+        "entity_id": entity_id,
+        "contract_type": contract_type,
+        "contract_version": CONTRACT_TEXTS[contract_type]["version"],
+        "signer_name": request.signer_name,
+        "signer_document": request.signer_document,
+        "accepted_at": datetime.now(timezone.utc).isoformat(),
+        "ip_address": ip_address,
+        "user_agent": user_agent,
+        "terms_accepted": request.terms_accepted,
+        "privacy_accepted": request.privacy_accepted
+    }
+    await db.contract_signatures.insert_one(signature)
+    
+    # Atualizar status do usuário e entidade
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {
+            "contract_signed": True,
+            "contract_signed_at": datetime.now(timezone.utc).isoformat(),
+            "contract_type": contract_type
+        }}
+    )
+    
+    # Atualizar collection específica
+    if user_role == "contabilidade" and entity_id:
+        await db.contabilidades.update_one(
+            {"id": entity_id},
+            {"$set": {
+                "contract_accepted": True,
+                "contract_accepted_at": datetime.now(timezone.utc).isoformat(),
+                "status": "ativa"  # Muda de pendente para ativa
+            }}
+        )
+    elif user_role == "representante" and entity_id:
+        await db.representantes.update_one(
+            {"id": entity_id},
+            {"$set": {
+                "contract_accepted": True,
+                "contract_accepted_at": datetime.now(timezone.utc).isoformat(),
+                "is_active": True
+            }}
+        )
+    elif user_role == "empresa" and entity_id:
+        await db.empresas.update_one(
+            {"id": entity_id},
+            {"$set": {
+                "contract_accepted": True,
+                "contract_accepted_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+    
+    # Log de evento
+    await db.billing_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "contract_signed",
+        "user_id": user_id,
+        "entity_id": entity_id,
+        "contract_type": contract_type,
+        "message": f"Contrato {contract_type} assinado por {request.signer_name} ({request.signer_document})",
+        "ip_address": ip_address,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {
+        "message": "Contrato assinado com sucesso!",
+        "signature_id": signature["id"],
+        "signed_at": signature["accepted_at"]
+    }
+
+@api_router.get("/contracts/signatures")
+async def list_contract_signatures(
+    contract_type: Optional[str] = None,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista assinaturas de contratos (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if contract_type:
+        query["contract_type"] = contract_type
+    
+    signatures = await db.contract_signatures.find(query, {"_id": 0}).sort("accepted_at", -1).limit(limit).to_list(limit)
+    
+    # Estatísticas
+    stats = {
+        "total": await db.contract_signatures.count_documents({}),
+        "by_type": {
+            "contrato_contabilidade": await db.contract_signatures.count_documents({"contract_type": "contrato_contabilidade"}),
+            "contrato_representante": await db.contract_signatures.count_documents({"contract_type": "contrato_representante"}),
+            "contrato_empresa": await db.contract_signatures.count_documents({"contract_type": "contrato_empresa"})
+        }
+    }
+    
+    return {"signatures": signatures, "stats": stats}
+
 app.include_router(api_router)
 
 app.add_middleware(
