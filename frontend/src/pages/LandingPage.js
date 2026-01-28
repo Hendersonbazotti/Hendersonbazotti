@@ -175,7 +175,7 @@ function LandingPage() {
                 Parceria que Gera Receita
               </h2>
               <p className="text-lg text-slate-600 mb-6">
-                Indique seus clientes para a plataforma e receba <strong>30% de comissão recorrente</strong> 
+                Indique seus clientes para a plataforma e receba <strong>20% de comissão recorrente</strong> 
                 por cada empresa ativa. Sem mensalidade, sem risco.
               </p>
               <ul className="space-y-3 mb-8">
@@ -185,7 +185,7 @@ function LandingPage() {
                 </li>
                 <li className="flex items-center gap-3">
                   <CheckCircle2 className="h-5 w-5 text-green-500" />
-                  <span className="text-slate-700">30% de comissão recorrente</span>
+                  <span className="text-slate-700">20% de comissão recorrente mensal</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <CheckCircle2 className="h-5 w-5 text-green-500" />
