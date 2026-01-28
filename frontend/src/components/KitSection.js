@@ -168,6 +168,24 @@ function KitSection({ kitType, contractSigned, onNeedContract }) {
           )}
         </div>
 
+        {/* Link para biblioteca completa */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="font-semibold text-blue-900">Biblioteca Completa de Marketing</h4>
+              <p className="text-sm text-blue-700">
+                PDFs, scripts de WhatsApp, templates de email, roteiros de ligação e mais.
+              </p>
+            </div>
+            <Link to={`/kits/${kitType}`}>
+              <Button className="bg-blue-600 hover:bg-blue-700" data-testid="open-full-kit-library">
+                Ver Biblioteca
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
         {/* Link de Indicação */}
         {kit?.indicator_link && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
