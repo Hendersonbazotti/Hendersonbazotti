@@ -9131,6 +9131,10 @@ async def generate_relatorio_exemplo_pdf():
         headers={"Content-Disposition": "attachment; filename=relatorio-exemplo-pgr.pdf"}
     )
 
+# Import Lead Magnet router (TAREFA 12 & 13)
+from routers.leadmagnet import router as leadmagnet_router
+api_router.include_router(leadmagnet_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -9146,6 +9150,76 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# ============ SCHEDULER FOR EMAIL SEQUENCES (TAREFA 13) ============
+import asyncio
+from contextlib import asynccontextmanager
+
+async def email_sequence_scheduler():
+    """Background task that runs every hour to process email sequences"""
+    while True:
+        try:
+            await asyncio.sleep(3600)  # Wait 1 hour
+            
+            # Process pending email sequences
+            now = datetime.now(timezone.utc)
+            pending = await db.email_sequences.find({
+                "status": "pending",
+                "scheduled_at": {"$lte": now.isoformat()}
+            }, {"_id": 0}).to_list(100)
+            
+            if pending:
+                logger.info(f"[Scheduler] Processing {len(pending)} pending email sequences")
+                
+                for seq in pending:
+                    lead_id = seq["lead_id"]
+                    
+                    # Check if lead stage should cancel sequence
+                    lead = await db.leads_planner.find_one({"id": lead_id}, {"_id": 0})
+                    if lead and lead.get("stage") in ["reuniao_marcada", "cliente", "perdido"]:
+                        await db.email_sequences.update_many(
+                            {"lead_id": lead_id, "status": "pending"},
+                            {"$set": {"status": "cancelled", "cancelled_at": now.isoformat()}}
+                        )
+                        logger.info(f"[Scheduler] Cancelled sequence for lead {lead_id} (stage: {lead.get('stage')})")
+                        continue
+                    
+                    # Mark as sent (email sending happens via send_email which logs to DB)
+                    app_url = os.environ.get('APP_URL', 'https://contab-oficial.preview.emergentagent.com')
+                    download_url = f"{app_url}/api/public/planner-pdf"
+                    
+                    # Import template function
+                    from routers.leadmagnet import get_planner_email_template
+                    
+                    step = seq["step"]
+                    template = get_planner_email_template(step, seq["lead_nome"], download_url, app_url)
+                    
+                    # Send email
+                    await send_email(
+                        to_email=seq["lead_email"],
+                        to_name=seq["lead_nome"],
+                        subject=seq["subject"],
+                        html_content=template["html"],
+                        text_content=template["text"],
+                        template_type=f"planner_sequence_{step}",
+                        metadata={"lead_id": lead_id, "step": step, "sequence_id": seq["id"]},
+                        db=db
+                    )
+                    
+                    await db.email_sequences.update_one(
+                        {"id": seq["id"]},
+                        {"$set": {"status": "sent", "sent_at": now.isoformat()}}
+                    )
+                    logger.info(f"[Scheduler] Sent email step {step} to {seq['lead_email']}")
+            
+        except Exception as e:
+            logger.error(f"[Scheduler] Error processing email sequences: {e}")
+
+# Start scheduler on app startup
+@app.on_event("startup")
+async def startup_event():
+    asyncio.create_task(email_sequence_scheduler())
+    logger.info("[Scheduler] Email sequence scheduler started (runs every hour)")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
