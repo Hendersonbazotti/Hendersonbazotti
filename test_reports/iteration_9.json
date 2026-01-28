@@ -1,0 +1,114 @@
+{
+  "summary": "TAREFA 7 AJUSTES - P0 Adjustments Testing Complete. 18/18 backend tests passed. All frontend flows verified working correctly.",
+  
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  
+  "test_report_links": [
+    "/app/backend/tests/test_tarefa7_adjustments.py",
+    "/app/test_reports/pytest/pytest_tarefa7_adjustments.xml"
+  ],
+  
+  "action_items": [],
+  
+  "checklist_tarefa7_adjustments": {
+    "employee_count_field": {
+      "status": "PASSED",
+      "tests": [
+        "✅ POST /api/nr1/company/{id}/departments creates with employee_count",
+        "✅ POST /api/nr1/company/{id}/shifts creates with employee_count",
+        "✅ POST /api/nr1/company/{id}/roles creates with employee_count",
+        "✅ GET /api/nr1/company/{id}/structure returns employee_count (with default 0 for legacy data)"
+      ]
+    },
+    "put_endpoints": {
+      "status": "PASSED",
+      "tests": [
+        "✅ PUT /api/nr1/company/{id}/departments/{id} updates employee_count",
+        "✅ PUT /api/nr1/company/{id}/shifts/{id} updates employee_count",
+        "✅ PUT /api/nr1/company/{id}/roles/{id} updates employee_count",
+        "✅ PUT endpoints update both name and employee_count"
+      ]
+    },
+    "realtime_stats_with_targets": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/nr1/campaigns/{id}/realtime returns target_count for departments",
+        "✅ GET /api/nr1/campaigns/{id}/realtime returns completion_percent for departments",
+        "✅ GET /api/nr1/campaigns/{id}/realtime returns by_role array with role statistics",
+        "✅ GET /api/nr1/campaigns/{id}/realtime returns total_employees count"
+      ]
+    },
+    "cargo_required_in_survey": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Survey page shows 'Seu Cargo *' field with required asterisk",
+        "✅ Survey page shows role dropdown (data-testid='select-role')",
+        "✅ Error toast 'Selecione seu cargo' shown when cargo not selected",
+        "✅ Survey submission with role_id succeeds",
+        "✅ Survey blocked until cargo is selected"
+      ]
+    },
+    "evidencias_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/nr1/company/{id}/evidencias returns list of PDFs",
+        "✅ Evidencias have correct structure (id, company_id, type, generated_at)",
+        "✅ PDF generation saves to evidencias with date (generated_at)",
+        "✅ Evidencias include campaign_name for display"
+      ]
+    },
+    "config_page_ui": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Config page shows 'Qtd. colab.' input field when adding items",
+        "✅ Config page shows 'X colaboradores' badge for each item",
+        "✅ Config page shows '*obrigatório' label for Cargos tab",
+        "✅ Edit modal shows 'Total de Colaboradores' input field",
+        "✅ Config page shows total count (e.g., 'Total: 100 colaboradores')"
+      ]
+    }
+  },
+  
+  "critical_code_review_comments": [
+    "Fixed: Structure endpoint now returns default employee_count=0 for legacy data",
+    "All PUT endpoints correctly update employee_count field",
+    "Realtime stats correctly calculate target_count and completion_percent",
+    "Survey page correctly validates cargo selection before proceeding",
+    "Evidencias endpoint correctly lists PDFs with generated_at date",
+    "Email sending is MOCKED (SMTP not configured)"
+  ],
+  
+  "updated_files": [
+    "/app/backend/server.py - Added default employee_count=0 for legacy data in structure endpoint",
+    "/app/backend/tests/test_tarefa7_adjustments.py - New test file for P0 adjustments"
+  ],
+  
+  "success_rate": {
+    "backend": "100% (18/18 tests passed)",
+    "frontend": "100% (all UI flows verified)"
+  },
+  
+  "test_credentials": {
+    "HR User": {"email": "rh@empresa.com", "password": "rh123", "empresa_id": "36079c4d-e490-4234-bcef-c4bd7d659543"}
+  },
+  
+  "seed_data_creation": "Test departments/shifts/roles created with TEST_ prefix during testing",
+  
+  "mocked_apis": {
+    "email_sending": "MOCKED - SMTP not configured, emails are logged but not sent"
+  },
+  
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  
+  "context_for_next_testing_agent": "TAREFA 7 AJUSTES (P0 Adjustments) fully tested and working. Key changes: 1) employee_count field added to Department/Shift/Role models, 2) PUT endpoints update employee_count, 3) Realtime stats include target_count and completion_percent, 4) Cargo is now REQUIRED in survey submission, 5) Evidencias endpoint lists PDFs with generated_at date. Structure endpoint now returns default employee_count=0 for legacy data."
+}
