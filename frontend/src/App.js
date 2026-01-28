@@ -23,6 +23,11 @@ import Parceiros from './pages/Parceiros';
 // TAREFA 8: Checkout e Treinamento Onboarding
 import CheckoutPage from './pages/CheckoutPage';
 import TreinamentoOnboardingPage from './pages/TreinamentoOnboardingPage';
+// TAREFA 10 & 11: Páginas públicas LGPD, Metodologia, Evidências
+import LGPDSegurancaPage from './pages/LGPDSegurancaPage';
+import MetodologiaPage from './pages/MetodologiaPage';
+import EvidenciasPage from './pages/EvidenciasPage';
+import RelatorioExemploPGRPage from './pages/RelatorioExemploPGRPage';
 // Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
