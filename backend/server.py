@@ -1248,6 +1248,304 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
         "shifts_count": len(shifts)
     }
 
+# --- TAREFA 7: Geração de Relatório PDF ---
+
+@api_router.get("/nr1/campaigns/{campaign_id}/report/pdf")
+async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = Depends(get_current_user)):
+    """Gerar relatório PDF da campanha NR-1"""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+    from reportlab.lib.units import cm
+    import io
+    
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    company = await db.empresas.find_one({"id": campaign["company_id"]}, {"_id": 0, "name": 1, "cnpj": 1})
+    min_responses = campaign.get("min_responses_per_group", 5)
+    
+    # Buscar estatísticas
+    departments = await db.nr1_departments.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
+    
+    dept_map = {d["id"]: d["name"] for d in departments}
+    shift_map = {s["id"]: s["name"] for s in shifts}
+    
+    total_responses = await db.nr1_responses.count_documents({"campaign_id": campaign_id})
+    
+    # Estatísticas por setor
+    pipeline_dept = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$department_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"},
+            "risk_levels": {"$push": "$risk_level"}
+        }}
+    ]
+    dept_stats = await db.nr1_responses.aggregate(pipeline_dept).to_list(100)
+    
+    # Estatísticas por turno
+    pipeline_shift = [
+        {"$match": {"campaign_id": campaign_id}},
+        {"$group": {
+            "_id": "$shift_id",
+            "count": {"$sum": 1},
+            "avg_score": {"$avg": "$score_percentage"}
+        }}
+    ]
+    shift_stats = await db.nr1_responses.aggregate(pipeline_shift).to_list(100)
+    
+    # Risco geral
+    all_responses = await db.nr1_responses.find({"campaign_id": campaign_id}, {"risk_level": 1, "score_percentage": 1, "_id": 0}).to_list(1000)
+    risk_dist = {"low": 0, "medium": 0, "high": 0}
+    total_score = 0
+    for r in all_responses:
+        if r["risk_level"] in risk_dist:
+            risk_dist[r["risk_level"]] += 1
+        total_score += r.get("score_percentage", 0)
+    
+    avg_score_geral = total_score / total_responses if total_responses > 0 else 0
+    
+    if total_responses >= min_responses:
+        high_pct = risk_dist["high"] / total_responses
+        medium_pct = risk_dist["medium"] / total_responses
+        if high_pct > 0.3:
+            overall_risk = "ALTO"
+            overall_risk_color = colors.HexColor("#dc2626")
+        elif medium_pct > 0.3 or high_pct > 0.1:
+            overall_risk = "MÉDIO"
+            overall_risk_color = colors.HexColor("#f59e0b")
+        else:
+            overall_risk = "BAIXO"
+            overall_risk_color = colors.HexColor("#16a34a")
+    else:
+        overall_risk = "INSUFICIENTE"
+        overall_risk_color = colors.HexColor("#6b7280")
+    
+    # Gerar PDF
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=2*cm, leftMargin=2*cm, topMargin=2*cm, bottomMargin=2*cm)
+    
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(name='Title2', fontSize=20, spaceAfter=20, alignment=1, textColor=colors.HexColor("#0d9488")))
+    styles.add(ParagraphStyle(name='Subtitle', fontSize=12, spaceAfter=10, alignment=1, textColor=colors.HexColor("#64748b")))
+    styles.add(ParagraphStyle(name='SectionTitle', fontSize=14, spaceAfter=10, spaceBefore=20, textColor=colors.HexColor("#1e293b"), fontName='Helvetica-Bold'))
+    styles.add(ParagraphStyle(name='BodyText2', fontSize=10, spaceAfter=6, textColor=colors.HexColor("#475569")))
+    
+    elements = []
+    
+    # Cabeçalho
+    elements.append(Paragraph("RELATÓRIO DE AVALIAÇÃO NR-1 PSICOSSOCIAL", styles['Title2']))
+    elements.append(Paragraph(f"{company.get('name', 'Empresa')}", styles['Subtitle']))
+    elements.append(Paragraph(f"Campanha: {campaign['name']}", styles['Subtitle']))
+    elements.append(Spacer(1, 20))
+    
+    # Resumo Executivo
+    elements.append(Paragraph("1. RESUMO EXECUTIVO", styles['SectionTitle']))
+    
+    resumo_data = [
+        ["Período", f"{campaign.get('start_date', 'N/D')} a {campaign.get('end_date', 'N/D')}"],
+        ["Total de Respostas", str(total_responses)],
+        ["Taxa de Participação", f"{round(total_responses / max(campaign.get('target_responses', total_responses), 1) * 100, 1)}%" if campaign.get('target_responses') else "N/D"],
+        ["Score Médio Geral", f"{round(avg_score_geral, 1)}%"],
+        ["Nível de Risco Geral", overall_risk],
+    ]
+    
+    resumo_table = Table(resumo_data, colWidths=[6*cm, 10*cm])
+    resumo_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#f1f5f9")),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor("#1e293b")),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+    ]))
+    elements.append(resumo_table)
+    elements.append(Spacer(1, 20))
+    
+    # Distribuição de Risco
+    elements.append(Paragraph("2. DISTRIBUIÇÃO DE RISCO", styles['SectionTitle']))
+    
+    dist_data = [
+        ["Nível", "Quantidade", "Percentual"],
+        ["Baixo", str(risk_dist["low"]), f"{round(risk_dist['low']/max(total_responses,1)*100, 1)}%"],
+        ["Médio", str(risk_dist["medium"]), f"{round(risk_dist['medium']/max(total_responses,1)*100, 1)}%"],
+        ["Alto", str(risk_dist["high"]), f"{round(risk_dist['high']/max(total_responses,1)*100, 1)}%"],
+    ]
+    
+    dist_table = Table(dist_data, colWidths=[5*cm, 5*cm, 5*cm])
+    dist_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0d9488")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('BACKGROUND', (0, 1), (-1, 1), colors.HexColor("#dcfce7")),
+        ('BACKGROUND', (0, 2), (-1, 2), colors.HexColor("#fef3c7")),
+        ('BACKGROUND', (0, 3), (-1, 3), colors.HexColor("#fee2e2")),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+    ]))
+    elements.append(dist_table)
+    elements.append(Spacer(1, 20))
+    
+    # Resultados por Setor
+    elements.append(Paragraph("3. RESULTADOS POR SETOR", styles['SectionTitle']))
+    
+    setor_data = [["Setor", "Respostas", "Score Médio", "Nível de Risco"]]
+    for d in dept_stats:
+        dept_name = dept_map.get(d["_id"], "Desconhecido")
+        count = d["count"]
+        avg_score = round(d["avg_score"], 1) if d["avg_score"] else 0
+        
+        # Calcular risco do setor
+        if count >= min_responses:
+            risk_counts = {"low": 0, "medium": 0, "high": 0}
+            for rl in d.get("risk_levels", []):
+                if rl in risk_counts:
+                    risk_counts[rl] += 1
+            
+            if risk_counts["high"] / count > 0.3:
+                setor_risk = "ALTO"
+            elif risk_counts["medium"] / count > 0.3:
+                setor_risk = "MÉDIO"
+            else:
+                setor_risk = "BAIXO"
+        else:
+            setor_risk = "INSUF."
+        
+        setor_data.append([dept_name, str(count), f"{avg_score}%", setor_risk])
+    
+    setor_table = Table(setor_data, colWidths=[5*cm, 3*cm, 4*cm, 4*cm])
+    setor_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0d9488")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+    ]))
+    elements.append(setor_table)
+    elements.append(Spacer(1, 20))
+    
+    # Resultados por Turno
+    elements.append(Paragraph("4. RESULTADOS POR TURNO", styles['SectionTitle']))
+    
+    turno_data = [["Turno", "Respostas", "Score Médio"]]
+    for s in shift_stats:
+        shift_name = shift_map.get(s["_id"], "Desconhecido")
+        count = s["count"]
+        avg_score = round(s["avg_score"], 1) if s["avg_score"] else 0
+        turno_data.append([shift_name, str(count), f"{avg_score}%"])
+    
+    turno_table = Table(turno_data, colWidths=[6*cm, 4*cm, 5*cm])
+    turno_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0d9488")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+    ]))
+    elements.append(turno_table)
+    elements.append(Spacer(1, 20))
+    
+    # Recomendações
+    elements.append(Paragraph("5. RECOMENDAÇÕES", styles['SectionTitle']))
+    
+    recomendacoes = []
+    if overall_risk == "ALTO":
+        recomendacoes = [
+            "• Implementar programa de apoio psicológico imediato",
+            "• Realizar reuniões individuais com colaboradores de setores críticos",
+            "• Revisar cargas de trabalho e prazos nos setores afetados",
+            "• Capacitar lideranças em gestão de estresse e conflitos",
+            "• Estabelecer canal de escuta ativa e ouvidoria",
+        ]
+    elif overall_risk == "MÉDIO":
+        recomendacoes = [
+            "• Monitorar setores com score abaixo da média",
+            "• Implementar pausas programadas durante a jornada",
+            "• Promover atividades de integração e bem-estar",
+            "• Revisar processos que geram sobrecarga",
+            "• Realizar nova avaliação em 6 meses",
+        ]
+    else:
+        recomendacoes = [
+            "• Manter práticas atuais de gestão de pessoas",
+            "• Implementar ações preventivas para manter o nível baixo",
+            "• Reconhecer boas práticas de liderança",
+            "• Realizar nova avaliação em 12 meses",
+        ]
+    
+    for rec in recomendacoes:
+        elements.append(Paragraph(rec, styles['BodyText2']))
+    
+    elements.append(Spacer(1, 20))
+    
+    # Plano de Ação
+    elements.append(Paragraph("6. PLANO DE AÇÃO SUGERIDO", styles['SectionTitle']))
+    
+    plano_data = [
+        ["Ação", "Responsável", "Prazo"],
+        ["Análise detalhada dos resultados por setor", "RH / SST", "7 dias"],
+        ["Reunião com gestores dos setores críticos", "Diretoria / RH", "15 dias"],
+        ["Definição de intervenções específicas", "RH / SST", "30 dias"],
+        ["Implementação das ações corretivas", "Todos", "60 dias"],
+        ["Avaliação de efetividade das ações", "RH / SST", "90 dias"],
+    ]
+    
+    plano_table = Table(plano_data, colWidths=[8*cm, 4*cm, 3*cm])
+    plano_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1e40af")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+    ]))
+    elements.append(plano_table)
+    elements.append(Spacer(1, 30))
+    
+    # Rodapé
+    elements.append(Paragraph(f"Relatório gerado em: {datetime.now(timezone.utc).strftime('%d/%m/%Y às %H:%M')} UTC", styles['Subtitle']))
+    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 - Plataforma de Gestão de Riscos Psicossociais", styles['Subtitle']))
+    
+    doc.build(elements)
+    buffer.seek(0)
+    
+    # Salvar como evidência
+    evidence_id = str(uuid.uuid4())
+    await db.evidencias.insert_one({
+        "id": evidence_id,
+        "company_id": campaign["company_id"],
+        "campaign_id": campaign_id,
+        "type": "relatorio_nr1",
+        "name": f"Relatório NR-1 - {campaign['name']}",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_by": current_user["id"]
+    })
+    
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=relatorio_nr1_{campaign_id[:8]}.pdf"}
+    )
+
 # --- Kiosk/Survey Public Endpoints (No Auth Required) ---
 
 @api_router.get("/nr1/kiosk/{company_id}/{campaign_id}")
