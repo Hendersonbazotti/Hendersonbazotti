@@ -6635,14 +6635,6 @@ CONTRACT_TEXTS = {
     }
 }
 
-@api_router.get("/contracts/{contract_type}")
-async def get_contract_text(contract_type: str):
-    """Retorna o texto do contrato para leitura"""
-    if contract_type not in CONTRACT_TEXTS:
-        raise HTTPException(status_code=404, detail="Tipo de contrato não encontrado")
-    
-    return CONTRACT_TEXTS[contract_type]
-
 @api_router.get("/contracts/status/me")
 async def get_my_contract_status(current_user: dict = Depends(get_current_user)):
     """Verifica se o usuário atual já assinou o contrato"""
