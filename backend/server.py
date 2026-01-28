@@ -6529,6 +6529,130 @@ async def get_kit_empresa(current_user: dict = Depends(get_current_user)):
 
 # === CONTRATOS DIGITAIS ===
 
+# Diretório dos kits gerados
+KITS_DIR = "/app/backend/generated_kits"
+
+# Mapeamento de kits disponíveis
+KITS_DISPONIVEIS = {
+    "kit_contabilidade": {
+        "filename": "kit_contabilidade_v1.pdf",
+        "title": "Kit Parceira Contábil",
+        "description": "Material completo para contabilidades parceiras",
+        "roles_allowed": ["contabilidade", "admin"]
+    },
+    "kit_representante": {
+        "filename": "kit_representante_v1.pdf",
+        "title": "Kit Representante Comercial",
+        "description": "Playbook e materiais para representantes",
+        "roles_allowed": ["representante", "admin"]
+    },
+    "kit_empresa": {
+        "filename": "kit_empresa_v1.pdf",
+        "title": "Kit Empresa - NR-1 Psicossocial",
+        "description": "Apresentação e informações para empresas",
+        "roles_allowed": ["empresa", "admin", "contabilidade", "representante"]
+    },
+    "kit_telemedicina_empresa": {
+        "filename": "kit_telemedicina_empresa_v1.pdf",
+        "title": "Kit Telemedicina - Para Empresas",
+        "description": "Informações sobre telemedicina corporativa",
+        "roles_allowed": ["empresa", "admin", "contabilidade", "representante"]
+    },
+    "kit_telemedicina_contabilidade": {
+        "filename": "kit_telemedicina_contabilidade_v1.pdf",
+        "title": "Kit Telemedicina - Para Contabilidades",
+        "description": "Cross-sell de telemedicina para contabilidades",
+        "roles_allowed": ["contabilidade", "admin"]
+    },
+    "kit_telemedicina_representante": {
+        "filename": "kit_telemedicina_representante_v1.pdf",
+        "title": "Kit Telemedicina - Para Representantes",
+        "description": "Cross-sell de telemedicina para representantes",
+        "roles_allowed": ["representante", "admin"]
+    }
+}
+
+@api_router.get("/kits/list")
+async def list_available_kits(current_user: dict = Depends(get_current_user)):
+    """Lista kits disponíveis para o usuário baseado no role"""
+    user_role = current_user["role"]
+    
+    available = []
+    for kit_id, kit_info in KITS_DISPONIVEIS.items():
+        if user_role in kit_info["roles_allowed"]:
+            available.append({
+                "id": kit_id,
+                "title": kit_info["title"],
+                "description": kit_info["description"],
+                "download_url": f"/api/kits/download/{kit_id}"
+            })
+    
+    return {"kits": available, "user_role": user_role}
+
+@api_router.get("/kits/download/{kit_id}")
+async def download_kit_pdf(kit_id: str, current_user: dict = Depends(get_current_user)):
+    """Download de kit PDF"""
+    if kit_id not in KITS_DISPONIVEIS:
+        raise HTTPException(status_code=404, detail="Kit não encontrado")
+    
+    kit_info = KITS_DISPONIVEIS[kit_id]
+    user_role = current_user["role"]
+    
+    # Verificar permissão
+    if user_role not in kit_info["roles_allowed"]:
+        raise HTTPException(status_code=403, detail="Você não tem permissão para baixar este kit")
+    
+    # Verificar se contrato foi assinado (exceto admin)
+    if user_role != "admin":
+        user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0})
+        if user and not user.get("contract_signed", False):
+            # Verificar também nas collections específicas
+            if user_role == "contabilidade":
+                entity = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
+                if not (entity and entity.get("contract_accepted", False)):
+                    raise HTTPException(status_code=403, detail="Assine o contrato para baixar os kits")
+            elif user_role == "representante":
+                entity = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
+                if not (entity and entity.get("contract_accepted", False)):
+                    raise HTTPException(status_code=403, detail="Assine o contrato para baixar os kits")
+    
+    file_path = os.path.join(KITS_DIR, kit_info["filename"])
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Arquivo do kit não encontrado")
+    
+    # Log de download
+    await db.billing_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "kit_download",
+        "user_id": current_user["id"],
+        "kit_id": kit_id,
+        "message": f"Kit {kit_info['title']} baixado por {current_user['email']}",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    from fastapi.responses import FileResponse
+    return FileResponse(
+        file_path,
+        filename=kit_info["filename"],
+        media_type="application/pdf"
+    )
+
+@api_router.post("/kits/regenerate")
+async def regenerate_kits(current_user: dict = Depends(get_current_user)):
+    """Regenera todos os PDFs dos kits (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    try:
+        from kit_pdf_generator import gerar_todos_os_kits
+        generated = gerar_todos_os_kits(KITS_DIR)
+        return {
+            "message": "Kits regenerados com sucesso",
+            "generated": generated
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao regenerar kits: {str(e)}")
+
 # Textos dos contratos (fixos no código)
 CONTRACT_TEXTS = {
     "contrato_contabilidade": {
