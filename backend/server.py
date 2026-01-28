@@ -8609,13 +8609,17 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     </div>
     """
     
-    # Enviar email (background)
+    # Enviar email (background) - using correct send_email signature
     background_tasks.add_task(
         send_email,
         to_email=data.email_rh,
+        to_name=data.nome_rh,
         subject=email_subject,
         html_content=email_html,
-        text_content=f"Bem-vindo! Login: {data.email_rh} | Senha: {senha_temp} | Acesse: {app_url}/login"
+        text_content=f"Bem-vindo! Login: {data.email_rh} | Senha: {senha_temp} | Acesse: {app_url}/login",
+        template_type="checkout_welcome",
+        metadata={"empresa_id": empresa_id, "plano": plano["nome"]},
+        db=db
     )
     
     # Notificar parceiros (se houver)
