@@ -885,6 +885,17 @@ async def get_company_structure(company_id: str, current_user: dict = Depends(ge
     roles = await db.nr1_roles.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
     units = await db.nr1_units.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
     
+    # Ensure employee_count field exists (default to 0 for legacy data)
+    for dept in departments:
+        if "employee_count" not in dept:
+            dept["employee_count"] = 0
+    for shift in shifts:
+        if "employee_count" not in shift:
+            shift["employee_count"] = 0
+    for role in roles:
+        if "employee_count" not in role:
+            role["employee_count"] = 0
+    
     return {
         "departments": departments,
         "shifts": shifts,
