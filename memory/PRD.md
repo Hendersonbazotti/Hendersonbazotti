@@ -623,6 +623,29 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 
 ---
 
+## TAREFA 20 — ADITIVO DIGITAL POLÍTICA DE USO DE MARCA ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+1. **Novo tipo de aditivo**: `brand_policy` (Política de Uso de Marca e Materiais)
+
+2. **Conteúdo do aditivo inclui**:
+   - Regras sobre propriedade da marca
+   - Uso permitido (materiais oficiais, menção à parceria, scripts)
+   - Uso proibido (modificar logo, criar materiais sem aprovação, sublicenciar)
+   - Comunicação e abordagem (apresentar-se como parceiro, LGPD)
+   - Redes sociais (hashtags oficiais, não simular canais oficiais)
+   - Violações e penalidades (advertência, suspensão, rescisão)
+
+3. **Frontend atualizado**:
+   - Resumo da Política em card roxo
+   - Lista de "Permitido" (verde) e "Proibido" (vermelho)
+   - Mesmo fluxo de assinatura do aditivo de comissões
+
+4. **Endpoint admin**:
+   - `POST /api/admin/addendums/seed-brand-policy` — Criar aditivo de política de marca
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
