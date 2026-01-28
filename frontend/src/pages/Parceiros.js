@@ -39,7 +39,7 @@ function Parceiros() {
                 Programa de Parceiros
               </h1>
               <p className="text-lg text-slate-600 mb-8" data-testid="parceiros-subtitle">
-                Indique seus clientes para a plataforma NR-1 e receba <strong className="text-green-600">30% de comissão recorrente</strong> por cada empresa ativa. 
+                Indique seus clientes para a plataforma NR-1 e receba <strong className="text-green-600">20% de comissão recorrente</strong> por cada empresa ativa. 
                 Sem mensalidade, sem risco, só ganhos.
               </p>
               
@@ -50,11 +50,11 @@ function Parceiros() {
                   </div>
                   <div>
                     <p className="text-sm text-slate-500">Sua comissão por empresa</p>
-                    <p className="text-3xl font-bold text-green-600">30% Recorrente</p>
+                    <p className="text-3xl font-bold text-green-600">20% Recorrente</p>
                   </div>
                 </div>
                 <p className="text-sm text-slate-600">
-                  Exemplo: Se uma empresa paga R$ 399/mês, você recebe <strong>R$ 119,70/mês</strong> enquanto ela for cliente.
+                  Exemplo: Se uma empresa paga R$ 399/mês, você recebe <strong>R$ 79,80/mês</strong> enquanto ela for cliente.
                 </p>
               </div>
 
