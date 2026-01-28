@@ -20,6 +20,9 @@ import ParaContabilidadesPage from './pages/ParaContabilidadesPage';
 import LandingPage from './pages/LandingPage';
 import Planos from './pages/Planos';
 import Parceiros from './pages/Parceiros';
+// TAREFA 8: Checkout e Treinamento Onboarding
+import CheckoutPage from './pages/CheckoutPage';
+import TreinamentoOnboardingPage from './pages/TreinamentoOnboardingPage';
 // Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
