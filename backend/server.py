@@ -6532,68 +6532,169 @@ async def get_kit_empresa(current_user: dict = Depends(get_current_user)):
 # Textos dos contratos (fixos no código)
 CONTRACT_TEXTS = {
     "contrato_contabilidade": {
-        "title": "CONTRATO DE PARCERIA - CONTABILIDADE",
-        "version": "1.0",
+        "title": "CONTRATO DE PARCERIA COMERCIAL POR INDICAÇÃO — CONTABILIDADE",
+        "version": "2.0",
         "content": """
-<h2>CONTRATO DE PARCERIA COMERCIAL</h2>
+<h2>CONTRATO DE PARCERIA COMERCIAL POR INDICAÇÃO — CONTABILIDADE</h2>
 
-<p><strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>CONTRATANTE</strong>.</p>
+<h3>PARTES</h3>
+<p>De um lado, <strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>"CONTRATADA"</strong>.</p>
+<p>E, de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante denominada <strong>"PARCEIRA"</strong> ou <strong>"CONTABILIDADE"</strong>.</p>
+<p>As partes resolvem celebrar o presente Contrato de Parceria Comercial por Indicação, que se regerá pelas cláusulas e condições a seguir.</p>
 
-<p>E de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante denominada <strong>CONTABILIDADE PARCEIRA</strong>.</p>
+<h3>1. OBJETO</h3>
+<p>1.1. O presente contrato tem por objeto a parceria comercial por indicação, pela qual a PARCEIRA indicará empresas interessadas no serviço "CONTABILIDADE OFICIAL NR-1 — NR-1 Psicossocial, Dashboard, Relatório e Evidências para PGR" e, quando aplicável, serviços complementares de telemedicina corporativa, recebendo comissão recorrente conforme as regras aqui previstas.</p>
+<p>1.2. A indicação poderá ocorrer por link rastreável exclusivo, formulário de cadastro, ou encaminhamento formal, desde que a origem fique registrada no sistema da CONTRATADA.</p>
 
-<h3>CLÁUSULA 1ª - DO OBJETO</h3>
-<p>O presente contrato tem por objeto a parceria comercial para indicação de empresas clientes para a plataforma NR-1 Psicossocial.</p>
+<h3>2. NATUREZA DA RELAÇÃO — AUSÊNCIA DE VÍNCULO</h3>
+<p>2.1. Este contrato não gera sociedade, associação, franquia, vínculo empregatício, exclusividade, solidariedade ou representação entre as partes.</p>
+<p>2.2. A PARCEIRA atua de forma autônoma, por sua conta e risco, respondendo por suas obrigações fiscais, trabalhistas e operacionais.</p>
 
-<h3>CLÁUSULA 2ª - DAS OBRIGAÇÕES DA CONTABILIDADE PARCEIRA</h3>
-<p>a) Indicar empresas potenciais clientes através do link de indicação exclusivo;</p>
-<p>b) Manter sigilo sobre informações comerciais e de clientes;</p>
-<p>c) Não realizar promessas ou garantias não autorizadas em nome da CONTRATANTE;</p>
-<p>d) Atuar de forma ética e profissional na prospecção de clientes.</p>
+<h3>3. CADASTRO, RASTREAMENTO E CONSENTIMENTO (LGPD)</h3>
+<p>3.1. A PARCEIRA terá acesso a um painel e a um link de indicação exclusivo.</p>
+<p>3.2. Para que um lead/empresa seja considerado válido, deverá haver:</p>
+<p>(a) registro de origem no sistema (link/código/registro atribuído à PARCEIRA); e</p>
+<p>(b) consentimento do responsável da empresa indicada para contato ("Aceite de Contato"), registrado por token, data/hora e logs.</p>
+<p>3.3. A PARCEIRA compromete-se a coletar e tratar dados pessoais de forma lícita, transparente e limitada ao necessário, observando a LGPD, devendo orientar que a empresa indicada confirme o aceite no fluxo oficial da CONTRATADA.</p>
 
-<h3>CLÁUSULA 3ª - DA COMISSÃO</h3>
-<p>A CONTABILIDADE PARCEIRA fará jus a uma comissão de <strong>30% (trinta por cento)</strong> sobre o valor da mensalidade de cada empresa indicada, enquanto a empresa permanecer ativa na plataforma.</p>
+<h3>4. DEFINIÇÕES IMPORTANTES (LEADS, ATIVAÇÃO, OWNERSHIP)</h3>
+<p>4.1. <strong>"LEAD"</strong>: empresa cadastrada na plataforma ainda sem contratação/ativação.</p>
+<p>4.2. <strong>"ATIVAÇÃO"</strong>: contratação efetiva com criação de conta "Empresa-RH" ativa e liberação do uso do sistema.</p>
+<p>4.3. <strong>"OWNERSHIP"</strong>: vínculo comercial do lead/empresa a uma PARCEIRA e, quando aplicável, a um REPRESENTANTE (quando a contabilidade tiver sido cadastrada por representante).</p>
+<p>4.4. Atribuição padrão:</p>
+<p>(a) empresa cadastrada via painel/link da PARCEIRA recebe "accounting_owner_id = PARCEIRA".</p>
+<p>(b) se a PARCEIRA for vinculada a um REPRESENTANTE (por ter sido cadastrada por ele), então a empresa também recebe "rep_owner_id = representante vinculado".</p>
 
-<h3>CLÁUSULA 4ª - DO PAGAMENTO</h3>
-<p>As comissões serão pagas mensalmente, mediante solicitação de resgate no painel do parceiro, em até 15 dias úteis após a solicitação.</p>
+<h3>5. JANELA DE ATIVAÇÃO (30 DIAS) E EXPIRAÇÃO</h3>
+<p>5.1. Toda empresa LEAD vinculada à PARCEIRA terá prazo de 30 (trinta) dias corridos, contados do cadastro, para realizar a ATIVAÇÃO.</p>
+<p>5.2. Caso não haja ATIVAÇÃO dentro do prazo, o LEAD será marcado como "EXPIRADO" e deixará de aparecer no painel da PARCEIRA.</p>
+<p>5.3. Regra de comissão após expiração:</p>
+<p>(a) Se o LEAD expirou e for ativado posteriormente por outra origem/canal, a PARCEIRA original NÃO terá direito a comissão.</p>
+<p>(b) Se a empresa nunca esteve vinculada a alguma PARCEIRA (sem accounting_owner_id), nenhuma PARCEIRA terá direito a comissão — ainda que outro canal feche a venda.</p>
 
-<h3>CLÁUSULA 5ª - DA VIGÊNCIA</h3>
-<p>Este contrato tem vigência por prazo indeterminado, podendo ser rescindido por qualquer das partes mediante aviso prévio de 30 dias.</p>
+<h3>6. NÃO INTERFERÊNCIA E PROTEÇÃO DE CARTEIRA</h3>
+<p>6.1. A CONTRATADA manterá política de proteção de carteira e rastreamento por origem.</p>
+<p>6.2. A PARCEIRA reconhece que:</p>
+<p>(a) não terá direito a comissões sobre empresas que não tenham sido atribuídas a ela no sistema; e</p>
+<p>(b) não poderá reivindicar comissões por empresas que apenas "receberam material" sem registro formal/aceite.</p>
 
-<h3>CLÁUSULA 6ª - DISPOSIÇÕES GERAIS</h3>
-<p>As partes elegem o foro da comarca de São Paulo/SP para dirimir quaisquer controvérsias oriundas deste contrato.</p>
+<h3>7. COMISSÕES E PAGAMENTOS</h3>
+<p>7.1. A PARCEIRA fará jus a comissão recorrente de <strong>30% (trinta por cento)</strong> sobre o valor líquido mensal efetivamente recebido pela CONTRATADA referente às empresas ATIVAS indicadas e atribuídas à PARCEIRA.</p>
+<p>7.2. "Valor líquido" é o valor recebido menos estornos, chargebacks, impostos incidentes sobre a operação e taxas do meio de pagamento (quando aplicável).</p>
+<p>7.3. O pagamento das comissões será apurado mensalmente e pago até o dia 15 do mês subsequente, mediante:</p>
+<p>(a) emissão de nota fiscal pela PARCEIRA, quando aplicável; ou</p>
+<p>(b) recibo/forma equivalente, conforme legislação e política de pagamento vigente.</p>
+<p>7.4. A CONTRATADA disponibilizará no painel da PARCEIRA um demonstrativo com "previsto / aprovado / pago".</p>
+
+<h3>8. OBRIGAÇÕES DA CONTRATADA</h3>
+<p>8.1. Fornecer à PARCEIRA:</p>
+<p>(a) painel e link rastreável;</p>
+<p>(b) kit de marketing e materiais de apoio;</p>
+<p>(c) demonstração (demo) e materiais técnicos (LGPD, relatório exemplo);</p>
+<p>(d) suporte comercial básico para onboarding inicial.</p>
+<p>8.2. Manter registro de evidências e logs do sistema, bem como política de segurança compatível com a finalidade.</p>
+
+<h3>9. OBRIGAÇÕES DA PARCEIRA</h3>
+<p>9.1. Indicar empresas de forma ética, transparente e sem promessas enganosas.</p>
+<p>9.2. Não oferecer garantias de resultado técnico, jurídico ou de auditoria.</p>
+<p>9.3. Não usar marca, materiais e conteúdo da CONTRATADA fora do escopo da parceria, nem alterar materiais oficiais sem autorização.</p>
+<p>9.4. Cumprir LGPD e boas práticas de proteção de dados na etapa de indicação.</p>
+
+<h3>10. LIMITAÇÃO DE RESPONSABILIDADE</h3>
+<p>10.1. A CONTRATADA fornece uma plataforma de apoio à gestão e evidências. A implementação interna das ações na empresa cliente é responsabilidade do próprio cliente.</p>
+<p>10.2. A CONTRATADA não se responsabiliza por decisões de gestão do cliente tomadas com base nos relatórios sem validação interna, nem por falhas de coleta de dados causadas por baixa adesão.</p>
+
+<h3>11. VIGÊNCIA E RESCISÃO</h3>
+<p>11.1. Este contrato entra em vigor na data do aceite digital e tem vigência por prazo indeterminado.</p>
+<p>11.2. Qualquer parte poderá rescindir mediante aviso prévio de 30 dias.</p>
+<p>11.3. A CONTRATADA poderá rescindir imediatamente em caso de:</p>
+<p>(a) uso indevido de marca e materiais;</p>
+<p>(b) práticas comerciais abusivas;</p>
+<p>(c) violação à LGPD;</p>
+<p>(d) tentativa de fraude em comissionamento.</p>
+
+<h3>12. CONFIDENCIALIDADE</h3>
+<p>12.1. As partes comprometem-se a manter sigilo sobre informações comerciais, valores, processos e dados não públicos.</p>
+
+<h3>13. DISPOSIÇÕES GERAIS</h3>
+<p>13.1. O aceite digital tem validade jurídica e substitui assinatura física.</p>
+<p>13.2. Alterações de comissão e regras operacionais poderão ocorrer mediante aditivo eletrônico e aceite pela PARCEIRA no painel.</p>
+<p>13.3. Foro: São Paulo/SP, com renúncia de qualquer outro, por mais privilegiado que seja.</p>
 """
     },
     "contrato_representante": {
-        "title": "CONTRATO DE REPRESENTAÇÃO COMERCIAL",
-        "version": "1.0",
+        "title": "CONTRATO DE PARCERIA — REPRESENTANTE COMERCIAL",
+        "version": "2.0",
         "content": """
-<h2>CONTRATO DE REPRESENTAÇÃO COMERCIAL</h2>
+<h2>CONTRATO DE PARCERIA — REPRESENTANTE COMERCIAL</h2>
 
-<p><strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante denominada <strong>CONTRATANTE</strong>.</p>
+<h3>PARTES</h3>
+<p>De um lado, <strong>CONTABILIDADE OFICIAL NR-1</strong>, pessoa jurídica de direito privado, doravante <strong>"CONTRATADA"</strong>.</p>
+<p>E, de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante <strong>"REPRESENTANTE"</strong>.</p>
 
-<p>E de outro lado, a pessoa física ou jurídica qualificada no aceite eletrônico, doravante denominada <strong>REPRESENTANTE</strong>.</p>
+<h3>1. OBJETO</h3>
+<p>1.1. O presente contrato tem por objeto a atuação do REPRESENTANTE na prospecção e desenvolvimento comercial de:</p>
+<p>(a) Contabilidades parceiras; e</p>
+<p>(b) Empresas interessadas no serviço "CONTABILIDADE OFICIAL NR-1 — NR-1 Psicossocial, Dashboard, Relatório e Evidências para PGR" e, quando aplicável, telemedicina corporativa complementar.</p>
+<p>1.2. A atuação ocorrerá por meio de link rastreável, CRM, e fluxos oficiais da CONTRATADA.</p>
 
-<h3>CLÁUSULA 1ª - DO OBJETO</h3>
-<p>O presente contrato tem por objeto a representação comercial para prospecção de contabilidades parceiras e empresas clientes para a plataforma NR-1 Psicossocial.</p>
+<h3>2. AUTONOMIA — AUSÊNCIA DE VÍNCULO</h3>
+<p>2.1. O REPRESENTANTE atua com autonomia, sem exclusividade, sem vínculo empregatício, e sem subordinação.</p>
+<p>2.2. É vedado ao REPRESENTANTE assumir obrigações em nome da CONTRATADA sem autorização formal.</p>
 
-<h3>CLÁUSULA 2ª - DAS OBRIGAÇÕES DO REPRESENTANTE</h3>
-<p>a) Prospectar e cadastrar contabilidades parceiras na plataforma;</p>
-<p>b) Acompanhar e dar suporte às contabilidades da sua rede;</p>
-<p>c) Manter sigilo sobre informações comerciais e de clientes;</p>
-<p>d) Não realizar promessas ou garantias não autorizadas em nome da CONTRATANTE;</p>
-<p>e) Atuar de forma ética e profissional.</p>
+<h3>3. CADASTRO, OWNERSHIP E PROTEÇÃO DE CARTEIRA</h3>
+<p>3.1. O REPRESENTANTE terá um link/código de indicação exclusivo.</p>
+<p>3.2. Quando o REPRESENTANTE cadastrar uma CONTABILIDADE e esta aceitar o contrato:</p>
+<p>(a) a CONTABILIDADE ficará vinculada ao REPRESENTANTE (rep_owner_id).</p>
+<p>3.3. Quando a CONTABILIDADE vinculada cadastrar uma EMPRESA:</p>
+<p>(a) a EMPRESA ficará vinculada à CONTABILIDADE (accounting_owner_id); e</p>
+<p>(b) ficará também vinculada ao REPRESENTANTE dono daquela CONTABILIDADE (rep_owner_id).</p>
+<p>3.4. <strong>Bloqueio comercial:</strong></p>
+<p>O REPRESENTANTE não poderá prospectar/atuar sobre empresas que estejam cadastradas sob ownership de contabilidade não vinculada a ele, nem acessar tais leads no CRM.</p>
 
-<h3>CLÁUSULA 3ª - DA COMISSÃO</h3>
-<p>O REPRESENTANTE fará jus a uma comissão de <strong>10% (dez por cento)</strong> sobre o valor da mensalidade de cada empresa que entre na plataforma através de contabilidades da sua rede, enquanto a empresa permanecer ativa.</p>
+<h3>4. JANELA DE ATIVAÇÃO (30 DIAS) E EXPIRAÇÃO</h3>
+<p>4.1. Toda empresa cadastrada como LEAD terá prazo de 30 dias para ativação.</p>
+<p>4.2. Após expiração, o lead sai do painel do representante e da contabilidade.</p>
+<p>4.3. Comissão após expiração:</p>
+<p>(a) se ativar depois por outra origem, o representante e a contabilidade originais não recebem comissão.</p>
+<p>(b) se nunca houve contabilidade vinculada, contabilidade não recebe em nenhuma hipótese.</p>
 
-<h3>CLÁUSULA 4ª - DO PAGAMENTO</h3>
-<p>As comissões serão pagas mensalmente, mediante solicitação de resgate no painel do representante, em até 15 dias úteis após a solicitação.</p>
+<h3>5. COMISSÕES</h3>
+<p>5.1. O REPRESENTANTE fará jus a comissão recorrente de <strong>10% (dez por cento)</strong> sobre o valor líquido mensal efetivamente recebido pela CONTRATADA referente às empresas ATIVAS atribuídas ao REPRESENTANTE no sistema.</p>
+<p>5.2. Em empresas atribuídas também a uma CONTABILIDADE:</p>
+<p>- aplica-se comissão da contabilidade conforme contrato dela, e a comissão do representante conforme regra do programa.</p>
+<p>5.3. Pagamentos: apuração mensal e pagamento até dia 15 do mês subsequente, com demonstrativo no painel.</p>
+<p>5.4. Estornos/chargebacks e inadimplência reduzem a base de cálculo do mês correspondente.</p>
 
-<h3>CLÁUSULA 5ª - DA VIGÊNCIA</h3>
-<p>Este contrato tem vigência por prazo indeterminado, podendo ser rescindido por qualquer das partes mediante aviso prévio de 30 dias.</p>
+<h3>6. OBRIGAÇÕES DO REPRESENTANTE</h3>
+<p>6.1. Prospectar de forma ética, sem prometer garantias de auditoria, isenção de multa ou resultados clínicos.</p>
+<p>6.2. Usar apenas materiais oficiais (kit) e manter alinhamento de comunicação.</p>
+<p>6.3. Registrar negociações no CRM e seguir o fluxo de aceite LGPD antes de contato ativo (quando aplicável).</p>
+<p>6.4. Apoiar onboarding inicial, orientando uso da demo, relatório exemplo e página LGPD.</p>
 
-<h3>CLÁUSULA 6ª - DISPOSIÇÕES GERAIS</h3>
-<p>As partes elegem o foro da comarca de São Paulo/SP para dirimir quaisquer controvérsias oriundas deste contrato.</p>
+<h3>7. OBRIGAÇÕES DA CONTRATADA</h3>
+<p>7.1. Fornecer painel, CRM, links rastreáveis, kits e materiais atualizados.</p>
+<p>7.2. Disponibilizar demo e suporte de implantação inicial.</p>
+<p>7.3. Manter trilhas de auditoria e segurança do sistema conforme política interna.</p>
+
+<h3>8. CONFIDENCIALIDADE E NÃO DESVIO</h3>
+<p>8.1. O REPRESENTANTE se compromete a não divulgar informações internas (preços especiais, regras, comissões, base de leads).</p>
+<p>8.2. É vedado ao REPRESENTANTE vender/ceder leads a terceiros fora do sistema.</p>
+
+<h3>9. VIGÊNCIA E RESCISÃO</h3>
+<p>9.1. Vigência por prazo indeterminado a partir do aceite.</p>
+<p>9.2. Rescisão por qualquer parte com aviso prévio de 30 dias.</p>
+<p>9.3. Rescisão imediata pela CONTRATADA em caso de:</p>
+<p>(a) fraude/alteração de origem,</p>
+<p>(b) práticas abusivas,</p>
+<p>(c) violação à LGPD,</p>
+<p>(d) uso indevido de marca,</p>
+<p>(e) abordagem com promessas proibidas.</p>
+
+<h3>10. DISPOSIÇÕES GERAIS</h3>
+<p>10.1. Aceite digital tem validade jurídica.</p>
+<p>10.2. Mudanças de regras podem ocorrer via aditivo eletrônico com aceite no painel.</p>
+<p>10.3. Foro: São Paulo/SP.</p>
 """
     },
     "contrato_empresa": {
