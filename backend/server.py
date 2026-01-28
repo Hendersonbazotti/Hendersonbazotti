@@ -8684,6 +8684,230 @@ async def get_treinamento_onboarding():
         "total": len(VIDEOS_TREINAMENTO_ONBOARDING)
     }
 
+# ============ TAREFA 9: SIMULADORES DE GANHOS E COMISSIONAMENTO ============
+
+# Configuração de comissões
+COMMISSION_CONFIG = {
+    "contabilidade": {
+        "nivel_1": 0.30,  # 30% de comissão direta
+        "nivel_2": 0.05,  # 5% de indicações da rede
+        "nivel_3": 0.02   # 2% de indicações de segundo nível
+    },
+    "representante": {
+        "nivel_1": 0.20,  # 20% de comissão direta
+        "nivel_2": 0.05,  # 5% de indicações da rede
+        "nivel_3": 0.02   # 2% de indicações de segundo nível
+    },
+    "preco_por_colaborador": 3.90,  # Preço médio por colaborador
+    "ticket_medio": 299  # Ticket médio por empresa
+}
+
+class SimuladorInput(BaseModel):
+    """Entrada do simulador de ganhos"""
+    num_empresas: int = 10
+    colaboradores_medio: int = 50
+    preco_por_colaborador: float = 3.90
+    comissao_percentual: float = 30.0  # Em percentual (30 = 30%)
+    incluir_niveis: bool = False
+
+@api_router.get("/comissoes/config")
+async def get_commission_config():
+    """Retorna configuração de comissões"""
+    return COMMISSION_CONFIG
+
+@api_router.post("/comissoes/simular")
+async def simular_ganhos(data: SimuladorInput):
+    """
+    Simula ganhos potenciais baseado nos parâmetros
+    Retorna cenários conservador, realista e agressivo
+    """
+    # Receita bruta por empresa = colaboradores * preço
+    receita_por_empresa = data.colaboradores_medio * data.preco_por_colaborador
+    
+    # Receita total mensal
+    receita_total = receita_por_empresa * data.num_empresas
+    
+    # Comissão do parceiro
+    comissao_decimal = data.comissao_percentual / 100
+    comissao_mensal = receita_total * comissao_decimal
+    
+    # Cenários
+    cenarios = {
+        "conservador": {
+            "multiplicador": 0.7,
+            "empresas": int(data.num_empresas * 0.7),
+            "mensal": round(comissao_mensal * 0.7, 2),
+            "anual": round(comissao_mensal * 0.7 * 12, 2)
+        },
+        "realista": {
+            "multiplicador": 1.0,
+            "empresas": data.num_empresas,
+            "mensal": round(comissao_mensal, 2),
+            "anual": round(comissao_mensal * 12, 2)
+        },
+        "agressivo": {
+            "multiplicador": 1.5,
+            "empresas": int(data.num_empresas * 1.5),
+            "mensal": round(comissao_mensal * 1.5, 2),
+            "anual": round(comissao_mensal * 1.5 * 12, 2)
+        }
+    }
+    
+    # Adicionar níveis 2 e 3 se solicitado
+    if data.incluir_niveis:
+        # Assumir que cada empresa indica em média 2 outras
+        empresas_nivel2 = data.num_empresas * 2
+        empresas_nivel3 = empresas_nivel2 * 1.5
+        
+        comissao_nivel2 = empresas_nivel2 * receita_por_empresa * 0.05
+        comissao_nivel3 = empresas_nivel3 * receita_por_empresa * 0.02
+        
+        for cenario in cenarios.values():
+            mult = cenario["multiplicador"]
+            cenario["nivel_2_mensal"] = round(comissao_nivel2 * mult, 2)
+            cenario["nivel_3_mensal"] = round(comissao_nivel3 * mult, 2)
+            cenario["total_com_niveis_mensal"] = round(
+                cenario["mensal"] + cenario["nivel_2_mensal"] + cenario["nivel_3_mensal"], 2
+            )
+            cenario["total_com_niveis_anual"] = round(cenario["total_com_niveis_mensal"] * 12, 2)
+    
+    return {
+        "parametros": {
+            "num_empresas": data.num_empresas,
+            "colaboradores_medio": data.colaboradores_medio,
+            "preco_por_colaborador": data.preco_por_colaborador,
+            "comissao_percentual": data.comissao_percentual,
+            "receita_por_empresa": round(receita_por_empresa, 2)
+        },
+        "cenarios": cenarios
+    }
+
+@api_router.get("/comissoes/meu-ledger")
+async def get_meu_ledger(current_user: dict = Depends(get_current_user)):
+    """
+    Retorna o ledger de comissões do usuário logado
+    - Previsto: comissões de empresas ativas na carteira
+    - Aprovado: comissões confirmadas aguardando saque
+    - Pago: comissões já sacadas
+    """
+    user_id = current_user["id"]
+    user_role = current_user["role"]
+    
+    # Buscar empresas na carteira do usuário
+    if user_role == "contabilidade":
+        empresas = await db.empresas.find({
+            "accounting_owner_id": user_id,
+            "is_active": True
+        }, {"_id": 0}).to_list(500)
+        comissao_percentual = COMMISSION_CONFIG["contabilidade"]["nivel_1"]
+    elif user_role == "representante":
+        empresas = await db.empresas.find({
+            "rep_owner_id": user_id,
+            "is_active": True
+        }, {"_id": 0}).to_list(500)
+        comissao_percentual = COMMISSION_CONFIG["representante"]["nivel_1"]
+    else:
+        return {"error": "Apenas parceiros podem acessar o ledger de comissões"}
+    
+    # Calcular previsto
+    previsto = 0
+    for emp in empresas:
+        try:
+            num_colab = int(emp.get("employees_count", "0").split("-")[0]) or 30
+        except:
+            num_colab = 30
+        receita = num_colab * COMMISSION_CONFIG["preco_por_colaborador"]
+        previsto += receita * comissao_percentual
+    
+    # Buscar comissões aprovadas (aguardando saque)
+    comissoes_aprovadas = await db.commissions.find({
+        "user_id": user_id,
+        "status": "approved"
+    }, {"_id": 0}).to_list(500)
+    aprovado = sum(c.get("amount", 0) for c in comissoes_aprovadas)
+    
+    # Buscar comissões pagas
+    comissoes_pagas = await db.commissions.find({
+        "user_id": user_id,
+        "status": "paid"
+    }, {"_id": 0}).to_list(500)
+    pago = sum(c.get("amount", 0) for c in comissoes_pagas)
+    
+    # Histórico recente
+    historico = await db.commissions.find(
+        {"user_id": user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(10).to_list(10)
+    
+    # Buscar saques
+    saques = await db.payouts.find(
+        {"user_id": user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(5).to_list(5)
+    
+    return {
+        "resumo": {
+            "previsto_mensal": round(previsto, 2),
+            "previsto_anual": round(previsto * 12, 2),
+            "aprovado": round(aprovado, 2),
+            "pago_total": round(pago, 2),
+            "saldo_disponivel": round(aprovado, 2)  # Disponível para saque
+        },
+        "carteira": {
+            "total_empresas": len(empresas),
+            "comissao_percentual": comissao_percentual * 100
+        },
+        "historico": historico,
+        "saques_recentes": saques
+    }
+
+@api_router.get("/comissoes/detalhamento/{mes}")
+async def get_comissoes_detalhamento(mes: str, current_user: dict = Depends(get_current_user)):
+    """
+    Retorna detalhamento das comissões de um mês específico
+    Formato do mês: YYYY-MM (ex: 2026-01)
+    """
+    user_id = current_user["id"]
+    
+    # Buscar comissões do mês
+    try:
+        ano, mes_num = mes.split("-")
+        inicio = datetime(int(ano), int(mes_num), 1, tzinfo=timezone.utc)
+        if int(mes_num) == 12:
+            fim = datetime(int(ano) + 1, 1, 1, tzinfo=timezone.utc)
+        else:
+            fim = datetime(int(ano), int(mes_num) + 1, 1, tzinfo=timezone.utc)
+    except:
+        raise HTTPException(status_code=400, detail="Formato de mês inválido. Use YYYY-MM")
+    
+    comissoes = await db.commissions.find({
+        "user_id": user_id,
+        "created_at": {"$gte": inicio.isoformat(), "$lt": fim.isoformat()}
+    }, {"_id": 0}).to_list(500)
+    
+    # Agrupar por empresa
+    por_empresa = {}
+    for c in comissoes:
+        emp_id = c.get("empresa_id", "unknown")
+        if emp_id not in por_empresa:
+            por_empresa[emp_id] = {
+                "empresa_id": emp_id,
+                "empresa_nome": c.get("empresa_nome", "Empresa"),
+                "total": 0,
+                "transacoes": []
+            }
+        por_empresa[emp_id]["total"] += c.get("amount", 0)
+        por_empresa[emp_id]["transacoes"].append(c)
+    
+    total_mes = sum(c.get("amount", 0) for c in comissoes)
+    
+    return {
+        "mes": mes,
+        "total": round(total_mes, 2),
+        "por_empresa": list(por_empresa.values()),
+        "total_transacoes": len(comissoes)
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
