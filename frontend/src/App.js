@@ -48,6 +48,7 @@ import EmpresaConfiguracoes from './pages/EmpresaConfiguracoes';
 import EmpresaCampanhas from './pages/EmpresaCampanhas';
 import NR1Kiosk from './pages/NR1Kiosk';
 import NR1Resultados from './pages/NR1Resultados';
+import ResponderCampanha from './pages/ResponderCampanha';
 import NotFoundPage from './pages/NotFoundPage';
 import AceitePage from './pages/AceitePage';
 import AdminEmails from './pages/AdminEmails';
