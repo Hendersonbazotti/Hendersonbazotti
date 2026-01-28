@@ -218,6 +218,48 @@ class ContractSignature(BaseModel):
     terms_accepted: bool = True
     privacy_accepted: bool = True
 
+# ============ TAREFA 19: ADITIVOS DIGITAIS DE COMISSÃO ============
+
+class CommissionAddendum(BaseModel):
+    """Aditivo digital de comissão - documento versionado"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    version: str  # "1.0", "1.1", "2.0" etc
+    title: str  # "Aditivo de Comissões v1.0"
+    description: str  # Resumo das mudanças
+    applies_to: List[str]  # ["contabilidade", "representante"]
+    # Conteúdo do aditivo
+    content_html: str  # HTML formatado
+    content_text: str  # Versão texto puro
+    # Regras de comissão
+    commission_rules: Dict[str, Any] = {}  # {"contabilidade": 30, "representante": 10, "telemedicina": {...}}
+    # Status
+    status: str = "draft"  # draft, active, superseded
+    effective_date: Optional[datetime] = None  # Data de entrada em vigor
+    superseded_by: Optional[str] = None  # ID do aditivo que substituiu este
+    # Metadados
+    created_by: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    published_at: Optional[datetime] = None
+    requires_signature: bool = True  # Se parceiros precisam assinar
+
+class AddendumSignature(BaseModel):
+    """Registro de assinatura de aditivo digital"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    addendum_id: str
+    addendum_version: str
+    user_id: str
+    user_email: str
+    user_role: str  # contabilidade, representante
+    entity_id: Optional[str] = None  # ID da contabilidade ou representante
+    # Dados capturados no aceite
+    signer_name: str
+    signer_document: str  # CPF ou CNPJ
+    accepted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    ip_address: str
+    user_agent: str
+
 class TreinamentoProgress(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
