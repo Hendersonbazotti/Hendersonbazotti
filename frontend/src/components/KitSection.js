@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { 
   Download, Copy, FileText, Lock, CheckCircle2, 
-  ExternalLink, FolderOpen, AlertTriangle, Package
+  ExternalLink, FolderOpen, AlertTriangle, Package, ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
