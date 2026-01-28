@@ -118,7 +118,7 @@ class Representante(BaseModel):
     email: EmailStr
     phone: Optional[str] = None
     region: Optional[str] = None
-    commission_rate: float = 0.10
+    commission_rate: float = 0.20  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Contabilidade(BaseModel):
@@ -132,7 +132,8 @@ class Contabilidade(BaseModel):
     state: Optional[str] = None
     rep_id: Optional[str] = None
     status: str = "pre_lead"
-    commission_rate: float = 0.30  # 30% comissão para contabilidades parceiras
+    commission_rate: float = 0.20  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
+    first_activation_bonus_paid: bool = False  # Flag para bônus R$400 do representante
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Empresa(BaseModel):
