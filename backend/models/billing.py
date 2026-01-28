@@ -72,8 +72,9 @@ class CommissionRule(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     type: str
     basis: str = "subscription_payment"
-    percentage: float = 0.10
+    percentage: float = 0.20  # 20% (PADRÃO OFICIAL)
     fixed_amount: Optional[float] = None
+    bonus_primeira_ativacao: float = 400.00  # R$ 400 para representante
     active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
