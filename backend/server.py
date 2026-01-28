@@ -7126,6 +7126,402 @@ async def sign_contract(
         "signed_at": signature["accepted_at"]
     }
 
+# ============ TAREFA 19: ENDPOINTS DE ADITIVOS DIGITAIS ============
+
+# Texto padrão do primeiro aditivo de comissões
+ADDENDUM_COMMISSION_V1 = {
+    "version": "1.0",
+    "title": "Aditivo de Comissões v1.0",
+    "description": "Regras de comissão para parceiros da plataforma CONTABILIDADE OFICIAL NR-1",
+    "content_html": """
+<h2>ADITIVO DE COMISSÕES</h2>
+<p><strong>Versão 1.0</strong> | Vigente a partir da assinatura</p>
+
+<h3>1. COMISSÕES PARA CONTABILIDADES PARCEIRAS</h3>
+<p>1.1. A Contabilidade Parceira receberá <strong>30% (trinta por cento)</strong> do valor da mensalidade de cada empresa cliente indicada, enquanto a empresa mantiver a assinatura ativa.</p>
+<p>1.2. A comissão é calculada sobre o valor efetivamente pago pela empresa, após confirmação do pagamento.</p>
+<p>1.3. A comissão de telemedicina corporativa será de <strong>5% (cinco por cento)</strong> do valor mensal por colaborador ativo no plano de telemedicina.</p>
+
+<h3>2. COMISSÕES PARA REPRESENTANTES COMERCIAIS</h3>
+<p>2.1. O Representante Comercial receberá <strong>10% (dez por cento)</strong> do valor da mensalidade de empresas ativas em sua rede de contabilidades parceiras.</p>
+<p>2.2. A comissão do representante é calculada sobre a receita gerada pelas contabilidades que ele indicou à plataforma.</p>
+<p>2.3. A comissão de telemedicina para representantes será de <strong>2% (dois por cento)</strong> sobre a receita de telemedicina das contabilidades de sua rede.</p>
+
+<h3>3. CONDIÇÕES DE PAGAMENTO</h3>
+<p>3.1. As comissões são consolidadas mensalmente, com fechamento no último dia de cada mês.</p>
+<p>3.2. O pagamento das comissões será realizado até o dia 15 do mês subsequente ao fechamento.</p>
+<p>3.3. O valor mínimo para saque é de R$ 100,00 (cem reais). Valores inferiores serão acumulados para o próximo período.</p>
+<p>3.4. O parceiro deve cadastrar dados bancários válidos para recebimento (conta em seu nome ou da empresa).</p>
+
+<h3>4. REGRAS ESPECIAIS</h3>
+<p>4.1. <strong>Janela de Ownership de 30 dias</strong>: Leads registrados ficam vinculados ao parceiro por 30 dias. Após esse período sem conversão, o lead fica disponível para outros parceiros.</p>
+<p>4.2. <strong>Hierarquia de comissão</strong>: Quando uma empresa é indicada por contabilidade que foi indicada por representante, ambos recebem suas respectivas comissões.</p>
+<p>4.3. <strong>Exclusividade por cliente</strong>: Cada empresa só pode estar vinculada a uma contabilidade para fins de comissão.</p>
+
+<h3>5. TABELA RESUMO</h3>
+<table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+<tr style="background-color: #f0f9ff;">
+<th>Parceiro</th>
+<th>NR-1 Psicossocial</th>
+<th>Telemedicina</th>
+</tr>
+<tr>
+<td>Contabilidade Parceira</td>
+<td>30%</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Representante Comercial</td>
+<td>10%</td>
+<td>2%</td>
+</tr>
+</table>
+
+<h3>6. VIGÊNCIA</h3>
+<p>6.1. Este aditivo entra em vigor na data de sua assinatura digital.</p>
+<p>6.2. Alterações nas regras de comissão serão comunicadas com antecedência mínima de 30 dias através de novo aditivo.</p>
+<p>6.3. A assinatura de novo aditivo substitui automaticamente os termos do aditivo anterior.</p>
+""",
+    "content_text": """ADITIVO DE COMISSÕES - Versão 1.0
+
+1. COMISSÕES PARA CONTABILIDADES PARCEIRAS
+- 30% do valor da mensalidade por empresa indicada
+- 5% sobre telemedicina corporativa
+
+2. COMISSÕES PARA REPRESENTANTES COMERCIAIS
+- 10% sobre receita das contabilidades indicadas
+- 2% sobre telemedicina
+
+3. CONDIÇÕES DE PAGAMENTO
+- Fechamento mensal (último dia do mês)
+- Pagamento até dia 15 do mês seguinte
+- Valor mínimo para saque: R$ 100,00
+
+4. REGRAS ESPECIAIS
+- Janela de Ownership: 30 dias
+- Hierarquia de comissão respeitada
+- Exclusividade por cliente
+
+5. TABELA RESUMO
+| Parceiro | NR-1 | Telemedicina |
+| Contabilidade | 30% | 5% |
+| Representante | 10% | 2% |
+""",
+    "commission_rules": {
+        "contabilidade": {
+            "nr1_percent": 30,
+            "telemedicina_percent": 5
+        },
+        "representante": {
+            "nr1_percent": 10,
+            "telemedicina_percent": 2
+        }
+    }
+}
+
+@api_router.get("/addendums/list")
+async def list_addendums(
+    current_user: dict = Depends(get_current_user),
+    status: Optional[str] = None
+):
+    """Lista todos os aditivos (para admin ou filtra por applies_to para parceiros)"""
+    user_role = current_user["role"]
+    
+    query = {}
+    if status:
+        query["status"] = status
+    
+    # Se não for admin, filtra apenas aditivos ativos que se aplicam ao role do usuário
+    if user_role != "admin":
+        query["status"] = "active"
+        query["applies_to"] = user_role
+    
+    addendums = await db.commission_addendums.find(query, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return {"addendums": addendums}
+
+@api_router.get("/addendums/pending")
+async def get_pending_addendums(current_user: dict = Depends(get_current_user)):
+    """Retorna aditivos ativos que o usuário ainda não assinou"""
+    user_id = current_user["id"]
+    user_role = current_user["role"]
+    
+    # Buscar aditivos ativos que se aplicam ao role do usuário
+    active_addendums = await db.commission_addendums.find({
+        "status": "active",
+        "applies_to": user_role,
+        "requires_signature": True
+    }, {"_id": 0}).to_list(50)
+    
+    if not active_addendums:
+        return {"pending": [], "has_pending": False}
+    
+    # Verificar quais o usuário já assinou
+    signed = await db.addendum_signatures.find({"user_id": user_id}, {"addendum_id": 1, "_id": 0}).to_list(100)
+    signed_ids = {s["addendum_id"] for s in signed}
+    
+    pending = [a for a in active_addendums if a["id"] not in signed_ids]
+    
+    return {
+        "pending": pending,
+        "has_pending": len(pending) > 0
+    }
+
+@api_router.get("/addendums/{addendum_id}")
+async def get_addendum(addendum_id: str, current_user: dict = Depends(get_current_user)):
+    """Retorna detalhes de um aditivo específico"""
+    addendum = await db.commission_addendums.find_one({"id": addendum_id}, {"_id": 0})
+    if not addendum:
+        raise HTTPException(status_code=404, detail="Aditivo não encontrado")
+    
+    # Verificar se usuário já assinou
+    user_id = current_user["id"]
+    signature = await db.addendum_signatures.find_one({
+        "addendum_id": addendum_id,
+        "user_id": user_id
+    }, {"_id": 0})
+    
+    return {
+        "addendum": addendum,
+        "signed": signature is not None,
+        "signature": signature
+    }
+
+class AddendumSignRequest(BaseModel):
+    signer_name: str
+    signer_document: str
+
+@api_router.post("/addendums/{addendum_id}/sign")
+async def sign_addendum(
+    addendum_id: str,
+    request: AddendumSignRequest,
+    req: Request,
+    current_user: dict = Depends(get_current_user)
+):
+    """Assina um aditivo digital"""
+    user_id = current_user["id"]
+    user_email = current_user["email"]
+    user_role = current_user["role"]
+    
+    # Buscar aditivo
+    addendum = await db.commission_addendums.find_one({"id": addendum_id}, {"_id": 0})
+    if not addendum:
+        raise HTTPException(status_code=404, detail="Aditivo não encontrado")
+    
+    if addendum["status"] != "active":
+        raise HTTPException(status_code=400, detail="Este aditivo não está ativo")
+    
+    if user_role not in addendum["applies_to"]:
+        raise HTTPException(status_code=403, detail="Este aditivo não se aplica ao seu perfil")
+    
+    # Verificar se já assinou
+    existing = await db.addendum_signatures.find_one({
+        "addendum_id": addendum_id,
+        "user_id": user_id
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Você já assinou este aditivo")
+    
+    # Validar dados
+    if not request.signer_name or len(request.signer_name) < 3:
+        raise HTTPException(status_code=400, detail="Nome completo é obrigatório")
+    
+    if not request.signer_document or len(request.signer_document) < 11:
+        raise HTTPException(status_code=400, detail="CPF ou CNPJ é obrigatório")
+    
+    # Capturar IP e User-Agent
+    ip_address = req.client.host if req.client else "unknown"
+    forwarded_for = req.headers.get("x-forwarded-for")
+    if forwarded_for:
+        ip_address = forwarded_for.split(",")[0].strip()
+    user_agent = req.headers.get("user-agent", "unknown")
+    
+    # Buscar entity_id
+    entity_id = None
+    if user_role == "contabilidade":
+        entity = await db.contabilidades.find_one({"email": user_email}, {"_id": 0})
+        if entity:
+            entity_id = entity["id"]
+    elif user_role == "representante":
+        entity = await db.representantes.find_one({"email": user_email}, {"_id": 0})
+        if entity:
+            entity_id = entity["id"]
+    
+    # Criar registro de assinatura
+    signature = {
+        "id": str(uuid.uuid4()),
+        "addendum_id": addendum_id,
+        "addendum_version": addendum["version"],
+        "user_id": user_id,
+        "user_email": user_email,
+        "user_role": user_role,
+        "entity_id": entity_id,
+        "signer_name": request.signer_name,
+        "signer_document": request.signer_document,
+        "accepted_at": datetime.now(timezone.utc).isoformat(),
+        "ip_address": ip_address,
+        "user_agent": user_agent
+    }
+    await db.addendum_signatures.insert_one(signature)
+    
+    # Log de evento
+    await db.billing_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "addendum_signed",
+        "user_id": user_id,
+        "entity_id": entity_id,
+        "addendum_id": addendum_id,
+        "addendum_version": addendum["version"],
+        "message": f"Aditivo {addendum['title']} assinado por {request.signer_name}",
+        "ip_address": ip_address,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {
+        "message": "Aditivo assinado com sucesso!",
+        "signature_id": signature["id"],
+        "signed_at": signature["accepted_at"]
+    }
+
+@api_router.get("/addendums/signatures/me")
+async def get_my_addendum_signatures(current_user: dict = Depends(get_current_user)):
+    """Retorna todas as assinaturas de aditivos do usuário"""
+    user_id = current_user["id"]
+    signatures = await db.addendum_signatures.find({"user_id": user_id}, {"_id": 0}).sort("accepted_at", -1).to_list(50)
+    return {"signatures": signatures}
+
+# ============ ADMIN: GERENCIAMENTO DE ADITIVOS ============
+
+class CreateAddendumRequest(BaseModel):
+    version: str
+    title: str
+    description: str
+    applies_to: List[str]
+    content_html: str
+    content_text: str
+    commission_rules: Dict[str, Any] = {}
+    requires_signature: bool = True
+
+@api_router.post("/admin/addendums")
+async def create_addendum(
+    request: CreateAddendumRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Cria um novo aditivo (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    addendum = {
+        "id": str(uuid.uuid4()),
+        "version": request.version,
+        "title": request.title,
+        "description": request.description,
+        "applies_to": request.applies_to,
+        "content_html": request.content_html,
+        "content_text": request.content_text,
+        "commission_rules": request.commission_rules,
+        "status": "draft",
+        "effective_date": None,
+        "superseded_by": None,
+        "created_by": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "published_at": None,
+        "requires_signature": request.requires_signature
+    }
+    await db.commission_addendums.insert_one(addendum)
+    
+    return {"message": "Aditivo criado", "addendum_id": addendum["id"]}
+
+@api_router.post("/admin/addendums/{addendum_id}/publish")
+async def publish_addendum(
+    addendum_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Publica um aditivo, tornando-o ativo (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    addendum = await db.commission_addendums.find_one({"id": addendum_id})
+    if not addendum:
+        raise HTTPException(status_code=404, detail="Aditivo não encontrado")
+    
+    if addendum["status"] == "active":
+        raise HTTPException(status_code=400, detail="Aditivo já está ativo")
+    
+    # Superseder aditivos anteriores do mesmo tipo
+    await db.commission_addendums.update_many(
+        {
+            "status": "active",
+            "applies_to": {"$in": addendum["applies_to"]}
+        },
+        {
+            "$set": {
+                "status": "superseded",
+                "superseded_by": addendum_id
+            }
+        }
+    )
+    
+    # Ativar este aditivo
+    await db.commission_addendums.update_one(
+        {"id": addendum_id},
+        {
+            "$set": {
+                "status": "active",
+                "published_at": datetime.now(timezone.utc).isoformat(),
+                "effective_date": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    return {"message": "Aditivo publicado com sucesso"}
+
+@api_router.get("/admin/addendums/signatures")
+async def get_all_addendum_signatures(
+    current_user: dict = Depends(get_current_user),
+    addendum_id: Optional[str] = None
+):
+    """Lista todas as assinaturas de aditivos (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if addendum_id:
+        query["addendum_id"] = addendum_id
+    
+    signatures = await db.addendum_signatures.find(query, {"_id": 0}).sort("accepted_at", -1).to_list(500)
+    return {"signatures": signatures, "total": len(signatures)}
+
+@api_router.post("/admin/addendums/seed-default")
+async def seed_default_addendum(current_user: dict = Depends(get_current_user)):
+    """Cria o aditivo padrão v1.0 se não existir (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    existing = await db.commission_addendums.find_one({"version": "1.0", "status": "active"})
+    if existing:
+        return {"message": "Aditivo v1.0 já existe", "addendum_id": existing["id"]}
+    
+    addendum = {
+        "id": str(uuid.uuid4()),
+        "version": ADDENDUM_COMMISSION_V1["version"],
+        "title": ADDENDUM_COMMISSION_V1["title"],
+        "description": ADDENDUM_COMMISSION_V1["description"],
+        "applies_to": ["contabilidade", "representante"],
+        "content_html": ADDENDUM_COMMISSION_V1["content_html"],
+        "content_text": ADDENDUM_COMMISSION_V1["content_text"],
+        "commission_rules": ADDENDUM_COMMISSION_V1["commission_rules"],
+        "status": "active",
+        "effective_date": datetime.now(timezone.utc).isoformat(),
+        "superseded_by": None,
+        "created_by": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "published_at": datetime.now(timezone.utc).isoformat(),
+        "requires_signature": True
+    }
+    await db.commission_addendums.insert_one(addendum)
+    
+    return {"message": "Aditivo v1.0 criado e ativado", "addendum_id": addendum["id"]}
+
 app.include_router(api_router)
 
 app.add_middleware(
