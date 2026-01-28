@@ -1117,3 +1117,49 @@ Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melho
 curl /api/comissoes/config
 # Retorna: contabilidade 20%, representante 20%, bonus 400
 ```
+
+---
+
+## ✅ PÁGINA /QUERO-CONTATO MELHORADA (CONCLUÍDO 28/01/2026)
+
+### Rota: `/quero-contato`
+
+### O que foi implementado:
+
+1. **Landing page de contato** com formulário completo:
+   - Nome, Email, WhatsApp (obrigatórios)
+   - Empresa, Colaboradores, UF, Cidade (opcionais)
+   - Principal interesse (dropdown com 7 opções)
+   - Melhor horário para contato
+   - Mensagem livre
+
+2. **Design consistente** com as outras landing pages:
+   - Theme dark (slate/teal)
+   - Header com navegação
+   - Seção de benefícios (Reunião 15min, Análise gratuita, Sem compromisso)
+   - Trust badges (100% Gratuito, 15 minutos, Sem compromisso)
+   - "O que vamos conversar" em bullet points
+   - Footer com links úteis
+
+3. **Captura de UTM params**:
+   - utm_source, utm_campaign, utm_content
+   - Rastreamento de origem (planner, diagnóstico, etc.)
+
+4. **Tela de sucesso** após envio:
+   - Confirmação visual com check verde
+   - Mensagem de prazo (24h úteis)
+   - CTAs para Planner e Diagnóstico
+   - Link para página inicial
+
+5. **Correções técnicas**:
+   - Removido conflito de rotas duplicadas no App.js
+   - Modelo EmpresaLead atualizado com novos campos
+   - `melhor_horario`, `utm_source`, `utm_campaign`, `utm_content`
+   - `empresa` agora é opcional
+
+### Endpoints utilizados:
+- `POST /api/leads/empresa` — Cria lead no CRM
+
+### Testado: ✅ 
+- Lead salvo no banco com todos os campos
+- UTM params rastreados corretamente
