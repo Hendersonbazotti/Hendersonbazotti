@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { 
-  FileSignature, AlertTriangle, CheckCircle2, X, 
-  Loader2, FileText, Calendar, Percent
+  FileSignature, AlertTriangle, CheckCircle2, 
+  Loader2, FileText, Percent, Shield, Check, XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
