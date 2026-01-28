@@ -1,0 +1,237 @@
+{
+  "summary": "TAREFA 6 - Kits e Contratos Digitais Testing Complete. 25/25 backend tests passed. Fixed 2 bugs: route ordering for /contracts/signatures and Form() annotation for material upload. All frontend pages working correctly.",
+  
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  
+  "test_report_links": [
+    "/app/backend/tests/test_tarefa6_kits_contracts.py",
+    "/app/test_reports/pytest/pytest_tarefa6_kits_contracts.xml"
+  ],
+  
+  "action_items": [],
+  
+  "checklist_tarefa6": {
+    "materials_upload_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ POST /api/materials/upload - Admin can upload materials",
+        "✅ Upload validates file types (pdf, doc, docx, xlsx, etc.)",
+        "✅ Upload forbidden for non-admin users",
+        "✅ Form data (title, description, category, tags) correctly received"
+      ]
+    },
+    "materials_admin_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/materials/admin - Returns all materials with stats",
+        "✅ Stats include total, by_category, total_downloads",
+        "✅ Endpoint requires admin role"
+      ]
+    },
+    "materials_filtered_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/materials - Filters by user role",
+        "✅ Contabilidade sees kit_contabilidade and geral",
+        "✅ Representante sees kit_representante and geral",
+        "✅ Empresa sees kit_empresa and geral"
+      ]
+    },
+    "materials_download_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/materials/download/{id} - Downloads material file",
+        "✅ Increments download_count",
+        "✅ Validates user permission based on category"
+      ]
+    },
+    "materials_update_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ PUT /api/materials/{id} - Updates material metadata",
+        "✅ Can update title, description, category, tags, is_active",
+        "✅ Requires admin role"
+      ]
+    },
+    "materials_delete_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ DELETE /api/materials/{id} - Removes material",
+        "✅ Deletes file from filesystem",
+        "✅ Requires admin role"
+      ]
+    },
+    "kit_contabilidade_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/kit/contabilidade - Returns kit with materials and indicator link",
+        "✅ Includes kit_info with title, description, items",
+        "✅ Includes contract_signed status",
+        "✅ Forbidden for representante role"
+      ]
+    },
+    "kit_representante_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/kit/representante - Returns kit with materials and indicator link",
+        "✅ Includes kit_info with title, description, items",
+        "✅ Includes contract_signed status",
+        "✅ Forbidden for contabilidade role"
+      ]
+    },
+    "contracts_text_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/contracts/{contract_type} - Returns contract text",
+        "✅ Supports contrato_contabilidade, contrato_representante, contrato_empresa",
+        "✅ Returns title, version, content (HTML)",
+        "✅ Returns 404 for invalid contract type"
+      ]
+    },
+    "contracts_status_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/contracts/status/me - Returns user's contract status",
+        "✅ Returns contract_required, contract_signed, contract_type",
+        "✅ Checks contract_signatures collection",
+        "✅ Checks entity-specific collections (contabilidades, representantes)"
+      ]
+    },
+    "contracts_sign_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ POST /api/contracts/sign/{contract_type} - Signs contract",
+        "✅ Validates signer_name (min 3 chars)",
+        "✅ Validates signer_document (min 11 chars)",
+        "✅ Validates terms_accepted and privacy_accepted",
+        "✅ Captures IP address (x-forwarded-for) and user-agent",
+        "✅ Creates signature record in contract_signatures",
+        "✅ Updates user.contract_signed",
+        "✅ Updates entity status (contabilidade -> ativa, representante -> is_active)",
+        "✅ Creates billing_event log"
+      ]
+    },
+    "contracts_signatures_endpoint": {
+      "status": "PASSED",
+      "tests": [
+        "✅ GET /api/contracts/signatures - Lists all signatures (admin only)",
+        "✅ Supports contract_type filter",
+        "✅ Returns stats with total and by_type counts",
+        "✅ Forbidden for non-admin users"
+      ]
+    },
+    "frontend_materials_admin_page": {
+      "status": "PASSED",
+      "tests": [
+        "✅ /admin/materials page loads correctly",
+        "✅ Shows stats cards (Total, Kit Contabilidade, Kit Representante, Kit Empresa, Geral)",
+        "✅ Materials table with columns: Material, Categoria, Tags, Tamanho, Downloads, Status, Ações",
+        "✅ 'Novo Material' button present",
+        "✅ Search and category filter working",
+        "✅ Download, Edit, Delete actions available"
+      ]
+    },
+    "frontend_contracts_admin_page": {
+      "status": "PASSED",
+      "tests": [
+        "✅ /admin/contracts page loads correctly",
+        "✅ Shows stats cards (Total Assinados, Contabilidades, Representantes, Empresas)",
+        "✅ Signatures table with columns: Assinante, Tipo, Documento, Data/Hora, IP, Ações",
+        "✅ View details action available",
+        "✅ Search and type filter working"
+      ]
+    },
+    "frontend_dashboard_contabilidade_kit": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Dashboard shows 'Kit do Parceiro' tab",
+        "✅ KitSection component displays materials",
+        "✅ Shows indicator link with copy button",
+        "✅ Shows 'Contrato Assinado' badge when signed",
+        "✅ Download buttons work for signed users"
+      ]
+    },
+    "frontend_dashboard_representante_kit": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Dashboard shows 'Kit do Representante' tab",
+        "✅ KitSection component displays materials",
+        "✅ Shows indicator link with copy button",
+        "✅ Contract modal auto-opens for unsigned users",
+        "✅ Contract pending banner visible"
+      ]
+    },
+    "frontend_contract_modal": {
+      "status": "PASSED",
+      "tests": [
+        "✅ ContractModal displays contract text",
+        "✅ Shows warning about required acceptance",
+        "✅ Form fields for signer_name and signer_document",
+        "✅ Checkboxes for terms and privacy acceptance",
+        "✅ 'Aceitar e Assinar' button",
+        "✅ CPF/CNPJ formatting works"
+      ]
+    }
+  },
+  
+  "bugs_fixed": [
+    {
+      "file": "/app/backend/server.py",
+      "issue": "Route ordering conflict: /contracts/signatures was matched by /contracts/{contract_type}",
+      "fix": "Moved /contracts/signatures and /contracts/status/me routes BEFORE /contracts/{contract_type}",
+      "root_cause": "FastAPI matches routes in order of definition. Parameterized routes should come after specific routes."
+    },
+    {
+      "file": "/app/backend/server.py",
+      "line": 6208,
+      "issue": "Material upload form data not being received (title, category, tags defaulting)",
+      "fix": "Added Form() annotation to upload_material parameters: title: str = Form(''), category: str = Form('geral'), etc.",
+      "root_cause": "FastAPI requires Form() annotation for multipart/form-data parameters when using UploadFile"
+    }
+  ],
+  
+  "critical_code_review_comments": [
+    "Route ordering is critical in FastAPI - specific routes must come before parameterized routes",
+    "Form() annotation is required for multipart/form-data parameters",
+    "Contract signing correctly captures IP from x-forwarded-for header",
+    "User status correctly updated after contract signing (PENDENTE -> ATIVO)",
+    "Materials are stored in /app/backend/uploads/materials/ with UUID filenames",
+    "Email sending is MOCKED (SMTP not configured)"
+  ],
+  
+  "updated_files": [
+    "/app/backend/server.py",
+    "/app/backend/tests/test_tarefa6_kits_contracts.py"
+  ],
+  
+  "success_rate": {
+    "backend": "100% (25/25 tests passed)",
+    "frontend": "100% (all UI elements and flows working)"
+  },
+  
+  "test_credentials": {
+    "admin": {"email": "admin@nr1.com.br", "password": "admin123"},
+    "representante": {"email": "rep@nr1.com.br", "password": "rep123", "contract_signed": false},
+    "contabilidade": {"email": "contab1@example.com", "password": "cont123", "contract_signed": true}
+  },
+  
+  "seed_data_creation": "Created test materials during testing (cleaned up). One contract signature exists for contab1@example.com.",
+  
+  "mocked_apis": {
+    "email_sending": "MOCKED - SMTP not configured, emails are logged but not sent"
+  },
+  
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  
+  "context_for_next_testing_agent": "TAREFA 6 Kits e Contratos Digitais fully tested and working. Materials endpoints: /api/materials/upload, /api/materials, /api/materials/admin, /api/materials/download/{id}, /api/materials/{id} (PUT/DELETE). Kit endpoints: /api/kit/contabilidade, /api/kit/representante, /api/kit/empresa. Contract endpoints: /api/contracts/{type}, /api/contracts/status/me, /api/contracts/sign/{type}, /api/contracts/signatures. Frontend pages: /admin/materials, /admin/contracts. Dashboard tabs: Kit do Parceiro (contabilidade), Kit do Representante. ContractModal and ContractPendingBanner components working. Fixed route ordering bug and Form() annotation bug."
+}
