@@ -263,7 +263,7 @@ function PlanosPage() {
                   Reduza faltas e aumente o bem-estar da equipe.
                 </p>
                 <p className="text-2xl font-bold text-white">
-                  + R$ 10<span className="text-base font-normal text-slate-400">/colaborador/mes</span>
+                  + R$ 24,50<span className="text-base font-normal text-slate-400">/colaborador/mês</span>
                 </p>
               </div>
               <Link to="/telemedicina">

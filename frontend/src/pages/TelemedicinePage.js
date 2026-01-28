@@ -206,8 +206,8 @@ function TelemedicinePage() {
               <p className="text-slate-400 text-sm">Casos resolvidos online</p>
             </div>
             <div>
-              <p className="text-4xl font-bold text-teal-400 mb-2">R$10</p>
-              <p className="text-slate-400 text-sm">Por colaborador/mes</p>
+              <p className="text-4xl font-bold text-teal-400 mb-2">R$24,50</p>
+              <p className="text-slate-400 text-sm">Por colaborador/mês</p>
             </div>
           </div>
         </div>
