@@ -458,6 +458,15 @@ function DashboardRepresentante() {
             </div>
           </TabsContent>
 
+          {/* Tab Kit do Representante */}
+          <TabsContent value="kit" className="p-6">
+            <KitSection 
+              kitType="representante" 
+              contractSigned={contractSigned}
+              onNeedContract={() => setShowContractModal(true)}
+            />
+          </TabsContent>
+
           <TabsContent value="historico" className="p-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-4">Histórico por Competência</h3>
             <div className="overflow-x-auto">
