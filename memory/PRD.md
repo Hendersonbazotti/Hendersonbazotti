@@ -667,25 +667,36 @@ Sistema completo end-to-end para usuários RH gerenciarem campanhas de pesquisa 
 
 3. **Página Pública de Pesquisa** (`/responder/{token}`):
    - Acesso 100% anônimo (sem login)
-   - Seleção de setor e turno obrigatórios
+   - Seleção de setor, turno E CARGO obrigatórios (3 dimensões)
    - 15 perguntas com escala de 5 pontos
    - Progresso visual (pergunta X de 15)
    - Submissão com cálculo automático de risco
 
 4. **Estatísticas em Tempo Real** (API):
-   - Total de respostas
+   - Total de respostas vs total de colaboradores
+   - Taxa de participação (completion_percent) por setor/turno/cargo
    - Distribuição de risco (baixo, médio, alto)
-   - Estatísticas por departamento/turno
+   - Estatísticas por departamento, turno E cargo
    - Atualização em tempo real
 
 5. **Página de Resultados** (`/empresa/nr1/resultados/{id}`):
    - Risco geral com percentual
    - Gráfico de distribuição de riscos
-   - Ranking por grupo (setor + turno)
+   - Ranking por grupo (setor + turno + cargo)
    - Plano de ação automático por nível
    - Geração de relatório PDF
 
-6. **Bug corrigido**: Token não exportado no AuthContext causava erro 401 na página de campanhas.
+6. **Histórico de Evidências**:
+   - PDFs salvos automaticamente com data
+   - Endpoint `/api/nr1/company/{id}/evidencias` lista todos os relatórios
+
+7. **Bug corrigido**: Token não exportado no AuthContext causava erro 401 na página de campanhas.
+
+### Ajustes P0 (28/01/2026):
+- **Meta de colaboradores**: Campo `employee_count` em setores, turnos e cargos
+- **Cargo obrigatório**: 3ª dimensão na pesquisa (Setor + Turno + Cargo)
+- **Taxa de participação**: Dashboard mostra "X de Y responderam (Z%)"
+- **Edição de items**: Endpoints PUT para atualizar nome e quantidade
 
 ### Endpoints de API:
 - `GET /api/nr1/company/{id}/campaigns` — Lista campanhas
@@ -693,13 +704,20 @@ Sistema completo end-to-end para usuários RH gerenciarem campanhas de pesquisa 
 - `PUT /api/nr1/campaigns/{id}/status` — Atualiza status
 - `GET /api/nr1/survey/{token}` — Dados da pesquisa pública
 - `POST /api/nr1/survey/{token}/submit` — Submete respostas
-- `GET /api/nr1/campaigns/{id}/realtime` — Estatísticas em tempo real
+- `GET /api/nr1/campaigns/{id}/realtime` — Estatísticas em tempo real (com metas)
 - `GET /api/nr1/campaigns/{id}/report/pdf` — Relatório PDF
+- `PUT /api/nr1/company/{id}/departments/{id}` — Atualiza setor
+- `PUT /api/nr1/company/{id}/shifts/{id}` — Atualiza turno
+- `PUT /api/nr1/company/{id}/roles/{id}` — Atualiza cargo
+- `GET /api/nr1/company/{id}/evidencias` — Lista evidências/PDFs
 
 ### Testes realizados:
-- 24/24 testes backend passaram
+- 24/24 testes backend passaram (fluxo principal)
+- 18/18 testes backend passaram (ajustes P0)
 - Todos os fluxos frontend funcionando
-- Arquivo de testes: `/app/backend/tests/test_tarefa7_campaign_flow.py`
+- Arquivos de testes: 
+  - `/app/backend/tests/test_tarefa7_campaign_flow.py`
+  - `/app/backend/tests/test_tarefa7_adjustments.py`
 
 ---
 
