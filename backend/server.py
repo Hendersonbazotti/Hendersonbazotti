@@ -895,9 +895,21 @@ async def get_company_structure(company_id: str, current_user: dict = Depends(ge
 @api_router.post("/nr1/company/{company_id}/departments")
 async def create_department(company_id: str, data: DepartmentCreate, current_user: dict = Depends(get_current_user)):
     """Criar setor/departamento"""
-    dept = Department(company_id=company_id, name=data.name)
+    dept = Department(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_departments.insert_one(dept.model_dump())
     return {"message": "Setor criado", "department": dept.model_dump()}
+
+@api_router.put("/nr1/company/{company_id}/departments/{dept_id}")
+async def update_department(company_id: str, dept_id: str, data: DepartmentUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar setor (nome e/ou total de colaboradores)"""
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if update_data:
+        await db.nr1_departments.update_one(
+            {"id": dept_id, "company_id": company_id},
+            {"$set": update_data}
+        )
+    dept = await db.nr1_departments.find_one({"id": dept_id}, {"_id": 0})
+    return {"message": "Setor atualizado", "department": dept}
 
 @api_router.delete("/nr1/company/{company_id}/departments/{dept_id}")
 async def delete_department(company_id: str, dept_id: str, current_user: dict = Depends(get_current_user)):
@@ -911,9 +923,21 @@ async def delete_department(company_id: str, dept_id: str, current_user: dict = 
 @api_router.post("/nr1/company/{company_id}/shifts")
 async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = Depends(get_current_user)):
     """Criar turno"""
-    shift = Shift(company_id=company_id, name=data.name)
+    shift = Shift(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_shifts.insert_one(shift.model_dump())
     return {"message": "Turno criado", "shift": shift.model_dump()}
+
+@api_router.put("/nr1/company/{company_id}/shifts/{shift_id}")
+async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar turno (nome e/ou total de colaboradores)"""
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if update_data:
+        await db.nr1_shifts.update_one(
+            {"id": shift_id, "company_id": company_id},
+            {"$set": update_data}
+        )
+    shift = await db.nr1_shifts.find_one({"id": shift_id}, {"_id": 0})
+    return {"message": "Turno atualizado", "shift": shift}
 
 @api_router.delete("/nr1/company/{company_id}/shifts/{shift_id}")
 async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depends(get_current_user)):
@@ -927,9 +951,21 @@ async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depe
 @api_router.post("/nr1/company/{company_id}/roles")
 async def create_role(company_id: str, data: RoleCreate, current_user: dict = Depends(get_current_user)):
     """Criar cargo macro"""
-    role = Role(company_id=company_id, name=data.name)
+    role = Role(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_roles.insert_one(role.model_dump())
     return {"message": "Cargo criado", "role": role.model_dump()}
+
+@api_router.put("/nr1/company/{company_id}/roles/{role_id}")
+async def update_role(company_id: str, role_id: str, data: RoleUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar cargo (nome e/ou total de colaboradores)"""
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if update_data:
+        await db.nr1_roles.update_one(
+            {"id": role_id, "company_id": company_id},
+            {"$set": update_data}
+        )
+    role = await db.nr1_roles.find_one({"id": role_id}, {"_id": 0})
+    return {"message": "Cargo atualizado", "role": role}
 
 @api_router.delete("/nr1/company/{company_id}/roles/{role_id}")
 async def delete_role(company_id: str, role_id: str, current_user: dict = Depends(get_current_user)):
