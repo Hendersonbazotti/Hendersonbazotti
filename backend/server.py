@@ -1030,7 +1030,7 @@ async def create_campaign(company_id: str, data: CampaignCreate, current_user: d
     empresa_name = empresa["name"] if empresa else "Empresa"
     
     # Gerar mensagem WhatsApp padrão
-    base_url = os.environ.get("APP_URL", "https://nr1-saas.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://contab-oficial.preview.emergentagent.com")
     survey_url = f"{base_url}/responder/{token}"
     
     whatsapp_msg = f"""Olá! 👋
@@ -8559,7 +8559,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     await db.contratacoes.insert_one(contratacao)
     
     # Enviar email de boas-vindas com credenciais
-    app_url = os.environ.get('APP_URL', 'https://nr1-saas.preview.emergentagent.com')
+    app_url = os.environ.get('APP_URL', 'https://contab-oficial.preview.emergentagent.com')
     email_subject = f"🎉 Bem-vindo à Contabilidade Oficial NR-1!"
     email_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
