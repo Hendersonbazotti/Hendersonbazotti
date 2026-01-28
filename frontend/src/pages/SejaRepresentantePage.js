@@ -320,7 +320,7 @@ function SejaRepresentantePage() {
               { icon: Award, title: "Sem limite de ganhos", desc: "Quanto mais escritorios voce trouxer, mais voce ganha. Sem teto" },
               { icon: Shield, title: "Kit de vendas completo", desc: "Materiais, apresentacoes e scripts para facilitar suas vendas" },
               { icon: Users, title: "Suporte dedicado", desc: "Equipe comercial para ajudar em negociacoes complexas" },
-              { icon: TrendingUp, title: "Bonus por meta", desc: "Bonificacoes extras ao atingir metas de novos escritorios" }
+              { icon: TrendingUp, title: "Crescimento continuo", desc: "Comissao recorrente conforme regras do programa e empresas ativas atribuidas" }
             ].map((item, idx) => (
               <div key={idx} className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
                 <item.icon className="w-8 h-8 text-blue-400 mb-4" />
