@@ -124,6 +124,8 @@ function App() {
             <Route path="/relatorio-exemplo-pgr" element={<RelatorioExemploPGRPage />} />
             {/* TAREFA 12 & 13: Lead Magnet Planner NR-1 */}
             <Route path="/planner-nr1" element={<PlannerNR1Page />} />
+            {/* TAREFA 14: Diagnóstico Rápido NR-1 */}
+            <Route path="/diagnostico-rapido" element={<DiagnosticoRapidoPage />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
