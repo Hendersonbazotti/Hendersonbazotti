@@ -898,3 +898,59 @@ Página pública `/lgpd-seguranca` com checklist de conformidade LGPD e PDF para
 - 13/13 testes backend passaram
 - Todos os fluxos frontend verificados
 - Arquivo: `/app/backend/tests/test_tarefa10_11_public_pages.py`
+
+---
+
+## REFATORAÇÃO DO BACKEND ✅ (Iniciada 28/01/2026)
+
+### Objetivo:
+Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melhor manutenibilidade e escalabilidade.
+
+### Estrutura Criada:
+
+```
+/app/backend/
+├── config.py              # Database, JWT settings
+├── dependencies.py        # Auth helpers (get_current_user, hash_password, etc.)
+├── models/
+│   ├── __init__.py        # Exports all models
+│   ├── user.py            # User, UserRegister, UserLogin, TokenResponse
+│   ├── empresa.py         # Empresa, Contabilidade, Representante, Avaliacao
+│   ├── billing.py         # Subscription, Payment, Commission models
+│   ├── crm.py             # CRM lead and task models
+│   └── misc.py            # Treinamento, Material, Contract, Notification
+├── routers/
+│   ├── auth.py            # /auth/* (register, login, me)
+│   ├── checkout.py        # /checkout/* (planos, calcular, contratar)
+│   ├── commissions.py     # /comissoes/* (config, simular, meu-ledger)
+│   ├── dashboard.py       # /dashboard/* (admin, representante, contabilidade)
+│   └── public.py          # /public/*, /treinamento/* (PDFs públicos)
+└── services/
+    ├── __init__.py
+    └── notifications.py   # Notification helpers
+```
+
+### Código Modular Criado: 1519 linhas
+- **Routers**: 969 linhas (5 routers)
+- **Models**: 511 linhas (5 arquivos)
+- **Services**: 39 linhas
+
+### Routers Prontos para Integração:
+| Router | Linhas | Endpoints |
+|--------|--------|-----------|
+| auth.py | 60 | /auth/register, /auth/login, /auth/me |
+| checkout.py | 301 | /checkout/planos, /checkout/calcular, /checkout/contratar |
+| public.py | 271 | /public/lgpd-checklist-pdf, /public/relatorio-exemplo-pdf |
+| commissions.py | 238 | /comissoes/config, /comissoes/simular, /comissoes/meu-ledger |
+| dashboard.py | 99 | /dashboard/admin, /dashboard/representante, /dashboard/contabilidade |
+
+### Próximos Routers a Criar:
+- **P1**: NR1 (campanhas, surveys, reports, kiosk)
+- **P1**: Admin (metrics, stats avançados)
+- **P2**: CRM (leads, tasks, pipeline)
+- **P2**: Billing (subscriptions, payments)
+- **P2**: Leads, Treinamentos, Materials
+- **P3**: Contracts, Ownership, Reports, Asaas, Notifications
+
+### Documentação:
+- `/app/backend/routers/README.md` — Guia completo de integração
