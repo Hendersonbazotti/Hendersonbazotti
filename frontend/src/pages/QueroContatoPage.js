@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Phone, Mail, Building2, Users, MapPin, MessageSquare,
-  CheckCircle2, Send, Loader2, Shield
+  CheckCircle2, Send, Loader2, Shield, Calendar, Clock,
+  Video, FileText, Headphones, User, ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -11,6 +12,11 @@ import axios from 'axios';
 const API = process.env.REACT_APP_BACKEND_URL;
 
 function QueroContatoPage() {
+  const [searchParams] = useSearchParams();
+  const utmSource = searchParams.get('utm_source') || '';
+  const utmCampaign = searchParams.get('utm_campaign') || '';
+  const utmContent = searchParams.get('utm_content') || '';
+  
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
@@ -23,22 +29,40 @@ function QueroContatoPage() {
     uf: '',
     colaboradores: '',
     interesse: '',
+    melhor_horario: '',
     mensagem: ''
   });
 
   const interesses = [
-    { value: 'nr1', label: 'NR-1 Psicossocial' },
+    { value: 'diagnostico', label: 'Diagnóstico da minha empresa' },
+    { value: 'adequacao', label: 'Adequação à NR-1 Psicossocial' },
+    { value: 'plataforma', label: 'Conhecer a plataforma' },
     { value: 'telemedicina', label: 'Telemedicina' },
-    { value: 'ambos', label: 'NR-1 + Telemedicina' },
-    { value: 'demonstracao', label: 'Apenas uma demonstracao' },
-    { value: 'duvida', label: 'Tenho uma duvida' },
+    { value: 'parceria', label: 'Ser parceiro (Contabilidade/Representante)' },
+    { value: 'demonstracao', label: 'Agendar demonstração' },
     { value: 'outro', label: 'Outro assunto' }
+  ];
+
+  const horarios = [
+    { value: 'manha', label: 'Manhã (8h - 12h)' },
+    { value: 'tarde', label: 'Tarde (13h - 18h)' },
+    { value: 'noite', label: 'Noite (18h - 20h)' },
+    { value: 'qualquer', label: 'Qualquer horário' }
   ];
 
   const ufs = [
     'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
     'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
     'SP', 'SE', 'TO'
+  ];
+
+  const faixasColaboradores = [
+    { value: '1-50', label: '1 a 50' },
+    { value: '51-100', label: '51 a 100' },
+    { value: '101-300', label: '101 a 300' },
+    { value: '301-500', label: '301 a 500' },
+    { value: '501-1000', label: '501 a 1000' },
+    { value: '1000+', label: 'Mais de 1000' }
   ];
 
   const handleChange = (e) => {
@@ -49,8 +73,8 @@ function QueroContatoPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.nome || !formData.email || !formData.whatsapp || !formData.empresa) {
-      toast.error('Preencha os campos obrigatorios');
+    if (!formData.nome || !formData.email || !formData.whatsapp) {
+      toast.error('Preencha os campos obrigatórios');
       return;
     }
 
@@ -67,8 +91,12 @@ function QueroContatoPage() {
         uf: formData.uf,
         colaboradores: formData.colaboradores,
         interesse: formData.interesse,
+        melhor_horario: formData.melhor_horario,
         mensagem: formData.mensagem,
-        origem: 'site_quero_contato'
+        origem: utmSource ? `${utmSource}_${utmCampaign}` : 'site_quero_contato',
+        utm_source: utmSource,
+        utm_campaign: utmCampaign,
+        utm_content: utmContent
       });
 
       setSubmitted(true);
@@ -81,32 +109,72 @@ function QueroContatoPage() {
     }
   };
 
+  const benefits = [
+    {
+      icon: Video,
+      title: 'Reunião de 15 minutos',
+      description: 'Diagnóstico rápido e personalizado'
+    },
+    {
+      icon: FileText,
+      title: 'Análise gratuita',
+      description: 'Avaliamos sua situação atual'
+    },
+    {
+      icon: Headphones,
+      title: 'Sem compromisso',
+      description: 'Tire dúvidas sem pressão'
+    }
+  ];
+
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center">
-          <div className="bg-green-500/10 border border-green-500/30 rounded-2xl p-8">
-            <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-white mb-2">Recebemos sua mensagem!</h1>
-            <p className="text-slate-300 mb-6">
-              Nossa equipe entrara em contato em ate 24 horas uteis pelo WhatsApp ou email informado.
-            </p>
-            <div className="bg-slate-800/50 rounded-lg p-4 mb-6 text-left">
-              <p className="text-slate-400 text-sm mb-2">Enviamos um email para:</p>
-              <p className="text-white font-medium">{formData.email}</p>
-              <p className="text-slate-400 text-xs mt-2">
-                Verifique sua caixa de entrada e spam.
-              </p>
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center px-4" data-testid="contato-success">
+        <div className="max-w-lg w-full">
+          <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8 text-center">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-green-500/20 rounded-full mb-6">
+              <CheckCircle2 className="w-10 h-10 text-green-400" />
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link to="/demo">
-                <Button className="bg-teal-500 hover:bg-teal-600 text-white w-full sm:w-auto">
-                  Ver Demo
+            <h1 className="text-2xl font-bold text-white mb-3">Recebemos seu contato!</h1>
+            <p className="text-slate-400 mb-6">
+              Um especialista entrará em contato em até <strong className="text-white">24 horas úteis</strong> pelo WhatsApp ou email informado.
+            </p>
+            
+            <div className="bg-teal-500/10 border border-teal-500/30 rounded-lg p-4 mb-6 text-left">
+              <p className="text-teal-400 font-medium mb-2">Enquanto isso, você pode:</p>
+              <ul className="text-slate-300 text-sm space-y-2">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400" />
+                  Baixar nosso Planner de Adequação NR-1
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400" />
+                  Fazer o Diagnóstico Rápido da sua empresa
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400" />
+                  Conhecer nossa metodologia
+                </li>
+              </ul>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link to="/planner-nr1" className="flex-1">
+                <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                  Baixar Planner
                 </Button>
               </Link>
+              <Link to="/diagnostico-rapido" className="flex-1">
+                <Button variant="outline" className="w-full border-slate-600 text-slate-300 hover:bg-slate-700">
+                  Fazer Diagnóstico
+                </Button>
+              </Link>
+            </div>
+            
+            <div className="mt-6 pt-6 border-t border-slate-700">
               <Link to="/">
-                <Button variant="outline" className="text-white border-slate-600 hover:bg-slate-700 w-full sm:w-auto">
-                  Voltar ao Inicio
+                <Button variant="ghost" className="text-slate-400 hover:text-white">
+                  Voltar para o início
                 </Button>
               </Link>
             </div>
@@ -117,23 +185,23 @@ function QueroContatoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="contato-page">
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="quero-contato-page">
       {/* Header */}
       <header className="border-b border-slate-700/50 sticky top-0 z-50 bg-slate-900/90 backdrop-blur-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="text-xl font-bold text-white">
-              CONTABILIDADE NR-1
+              CONTABILIDADE OFICIAL NR-1
             </Link>
             <nav className="hidden md:flex items-center gap-6">
-              <Link to="/nr1-psicossocial" className="text-slate-300 hover:text-white transition-colors text-sm">
-                NR-1 Psicossocial
+              <Link to="/planner-nr1" className="text-slate-300 hover:text-white transition-colors text-sm">
+                Planner NR-1
               </Link>
-              <Link to="/planos" className="text-slate-300 hover:text-white transition-colors text-sm">
-                Planos
+              <Link to="/diagnostico-rapido" className="text-slate-300 hover:text-white transition-colors text-sm">
+                Diagnóstico
               </Link>
-              <Link to="/demo" className="text-slate-300 hover:text-white transition-colors text-sm">
-                Demo
+              <Link to="/metodologia" className="text-slate-300 hover:text-white transition-colors text-sm">
+                Metodologia
               </Link>
             </nav>
             <Link to="/login">
@@ -145,280 +213,288 @@ function QueroContatoPage() {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 py-16">
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Info */}
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        <div className="grid lg:grid-cols-2 gap-12 items-start">
+          {/* Left - Info */}
           <div>
-            <h1 className="text-4xl font-bold text-white mb-4">
-              Fale com nossa equipe
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-teal-500/20 rounded-full text-teal-400 text-sm mb-6">
+              <Calendar className="w-4 h-4" />
+              Agendamento Gratuito
+            </div>
+
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+              Fale com um<br />
+              <span className="text-teal-400">Especialista NR-1</span>
             </h1>
-            <p className="text-lg text-slate-300 mb-8">
-              Preencha o formulario e entraremos em contato para entender 
-              sua necessidade e apresentar a melhor solucao.
+            
+            <p className="text-xl text-slate-400 mb-8">
+              Tire suas dúvidas sobre a adequação à NR-1 Psicossocial e descubra como podemos ajudar sua empresa.
             </p>
 
-            <div className="space-y-6 mb-8">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-5 h-5 text-teal-400" />
+            {/* Benefits */}
+            <div className="space-y-4 mb-8">
+              {benefits.map((benefit, idx) => (
+                <div key={idx} className="flex items-start gap-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                  <div className="p-2 bg-teal-500/20 rounded-lg">
+                    <benefit.icon className="w-5 h-5 text-teal-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-white">{benefit.title}</h3>
+                    <p className="text-slate-400 text-sm">{benefit.description}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-white font-medium">Resposta rapida</h3>
-                  <p className="text-slate-400 text-sm">Retorno em ate 24h uteis via WhatsApp ou email</p>
-                </div>
-              </div>
+              ))}
+            </div>
 
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Users className="w-5 h-5 text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-medium">Atendimento personalizado</h3>
-                  <p className="text-slate-400 text-sm">Especialistas em NR-1 e saude ocupacional</p>
-                </div>
+            {/* Trust badges */}
+            <div className="flex items-center gap-6 text-slate-500 text-sm mb-8">
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4" />
+                <span>100% Gratuito</span>
               </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Shield className="w-5 h-5 text-purple-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-medium">Seus dados seguros</h3>
-                  <p className="text-slate-400 text-sm">Conformidade total com LGPD</p>
-                </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                <span>15 minutos</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                <span>Sem compromisso</span>
               </div>
             </div>
 
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <h3 className="text-white font-semibold mb-4">Outras formas de contato</h3>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-slate-300">
-                  <Mail className="w-5 h-5 text-slate-400" />
-                  <span>contato@contabilidadenr1.com.br</span>
-                </div>
-                <div className="flex items-center gap-3 text-slate-300">
-                  <MessageSquare className="w-5 h-5 text-slate-400" />
-                  <span>WhatsApp: (11) 99999-9999</span>
-                </div>
-              </div>
+            {/* What we'll discuss */}
+            <div className="p-6 bg-slate-800/30 rounded-xl border border-slate-700/50">
+              <h3 className="font-semibold text-white mb-4">O que vamos conversar:</h3>
+              <ul className="space-y-3 text-slate-300 text-sm">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400 mt-0.5 flex-shrink-0" />
+                  <span>Entender o cenário atual da sua empresa</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400 mt-0.5 flex-shrink-0" />
+                  <span>Identificar gaps na adequação à NR-1</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400 mt-0.5 flex-shrink-0" />
+                  <span>Mostrar como nossa plataforma pode ajudar</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teal-400 mt-0.5 flex-shrink-0" />
+                  <span>Responder todas as suas dúvidas</span>
+                </li>
+              </ul>
             </div>
           </div>
 
-          {/* Form */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Nome */}
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                  Nome completo *
-                </label>
-                <input
-                  type="text"
-                  name="nome"
-                  value={formData.nome}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                  placeholder="Seu nome"
-                  data-testid="input-nome"
-                />
-              </div>
+          {/* Right - Form */}
+          <div className="lg:sticky lg:top-24">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 md:p-8" data-testid="contato-form-card">
+              <h2 className="text-xl font-bold text-white mb-2">Solicitar Contato</h2>
+              <p className="text-slate-400 text-sm mb-6">Preencha o formulário e entraremos em contato</p>
+              
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Nome */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Nome completo *</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <input
+                      type="text"
+                      name="nome"
+                      value={formData.nome}
+                      onChange={handleChange}
+                      required
+                      className="w-full pl-10 px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                      placeholder="Seu nome"
+                      data-testid="input-nome"
+                    />
+                  </div>
+                </div>
 
-              {/* Email e WhatsApp */}
-              <div className="grid md:grid-cols-2 gap-4">
+                {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    Email corporativo *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                    placeholder="email@empresa.com"
-                    data-testid="input-email"
-                  />
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Email corporativo *</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full pl-10 px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                      placeholder="email@empresa.com"
+                      data-testid="input-email"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    WhatsApp *
-                  </label>
-                  <input
-                    type="tel"
-                    name="whatsapp"
-                    value={formData.whatsapp}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                    placeholder="(11) 99999-9999"
-                    data-testid="input-whatsapp"
-                  />
-                </div>
-              </div>
 
-              {/* Empresa e CNPJ */}
-              <div className="grid md:grid-cols-2 gap-4">
+                {/* WhatsApp */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    Nome da empresa *
-                  </label>
-                  <input
-                    type="text"
-                    name="empresa"
-                    value={formData.empresa}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                    placeholder="Empresa LTDA"
-                    data-testid="input-empresa"
-                  />
+                  <label className="block text-sm font-medium text-slate-300 mb-1">WhatsApp *</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <input
+                      type="tel"
+                      name="whatsapp"
+                      value={formData.whatsapp}
+                      onChange={handleChange}
+                      required
+                      className="w-full pl-10 px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                      placeholder="(11) 99999-9999"
+                      data-testid="input-whatsapp"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    CNPJ
-                  </label>
-                  <input
-                    type="text"
-                    name="cnpj"
-                    value={formData.cnpj}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                    placeholder="00.000.000/0001-00"
-                    data-testid="input-cnpj"
-                  />
-                </div>
-              </div>
 
-              {/* Cidade e UF */}
-              <div className="grid md:grid-cols-2 gap-4">
+                {/* Empresa */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    Cidade
-                  </label>
-                  <input
-                    type="text"
-                    name="cidade"
-                    value={formData.cidade}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
-                    placeholder="Sao Paulo"
-                    data-testid="input-cidade"
-                  />
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Empresa</label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <input
+                      type="text"
+                      name="empresa"
+                      value={formData.empresa}
+                      onChange={handleChange}
+                      className="w-full pl-10 px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                      placeholder="Nome da empresa"
+                      data-testid="input-empresa"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    UF
-                  </label>
-                  <select
-                    name="uf"
-                    value={formData.uf}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
-                    data-testid="input-uf"
-                  >
-                    <option value="">Selecione</option>
-                    {ufs.map(uf => (
-                      <option key={uf} value={uf}>{uf}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
 
-              {/* Colaboradores e Interesse */}
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    N de colaboradores
-                  </label>
-                  <select
-                    name="colaboradores"
-                    value={formData.colaboradores}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
-                    data-testid="input-colaboradores"
-                  >
-                    <option value="">Selecione</option>
-                    <option value="1-50">1 a 50</option>
-                    <option value="51-100">51 a 100</option>
-                    <option value="101-300">101 a 300</option>
-                    <option value="301-1000">301 a 1000</option>
-                    <option value="1000+">Mais de 1000</option>
-                  </select>
+                {/* Colaboradores e Cidade */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-1">Colaboradores</label>
+                    <select
+                      name="colaboradores"
+                      value={formData.colaboradores}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
+                    >
+                      <option value="">Selecione...</option>
+                      {faixasColaboradores.map(f => (
+                        <option key={f.value} value={f.value}>{f.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-1">UF</label>
+                    <select
+                      name="uf"
+                      value={formData.uf}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
+                    >
+                      <option value="">UF</option>
+                      {ufs.map(uf => (
+                        <option key={uf} value={uf}>{uf}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
+
+                {/* Interesse */}
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                    Interesse principal
-                  </label>
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Principal interesse</label>
                   <select
                     name="interesse"
                     value={formData.interesse}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
-                    data-testid="input-interesse"
+                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
+                    data-testid="select-interesse"
                   >
-                    <option value="">Selecione</option>
+                    <option value="">Selecione...</option>
                     {interesses.map(i => (
                       <option key={i.value} value={i.value}>{i.label}</option>
                     ))}
                   </select>
                 </div>
-              </div>
 
-              {/* Mensagem */}
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                  Mensagem (opcional)
-                </label>
-                <textarea
-                  name="mensagem"
-                  value={formData.mensagem}
-                  onChange={handleChange}
-                  rows={4}
-                  className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none"
-                  placeholder="Conte um pouco sobre sua necessidade..."
-                  data-testid="input-mensagem"
-                />
-              </div>
+                {/* Melhor horário */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Melhor horário</label>
+                  <select
+                    name="melhor_horario"
+                    value={formData.melhor_horario}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-teal-500"
+                  >
+                    <option value="">Selecione...</option>
+                    {horarios.map(h => (
+                      <option key={h.value} value={h.value}>{h.label}</option>
+                    ))}
+                  </select>
+                </div>
 
-              {/* LGPD Notice */}
-              <div className="text-xs text-slate-500">
-                Ao enviar, voce concorda com nossa{' '}
-                <a href="#" className="text-teal-400 hover:underline">Politica de Privacidade</a>.
-                Enviaremos um email para confirmar seu consentimento (LGPD).
-              </div>
+                {/* Mensagem */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-1">Mensagem <span className="text-slate-500">(opcional)</span></label>
+                  <textarea
+                    name="mensagem"
+                    value={formData.mensagem}
+                    onChange={handleChange}
+                    rows="3"
+                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 resize-none"
+                    placeholder="Conte um pouco sobre sua necessidade..."
+                    data-testid="input-mensagem"
+                  />
+                </div>
 
-              {/* Submit */}
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-teal-500 hover:bg-teal-600 text-white py-6 text-lg"
-                data-testid="submit-contato"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Enviando...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5 mr-2" />
-                    Enviar Mensagem
-                  </>
-                )}
-              </Button>
-            </form>
+                {/* Submit */}
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 text-lg"
+                  data-testid="submit-contato-btn"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Enviando...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5 mr-2" />
+                      Solicitar Contato
+                    </>
+                  )}
+                </Button>
+
+                <p className="text-slate-500 text-xs text-center">
+                  Ao enviar, você concorda com nossa{' '}
+                  <Link to="/lgpd-seguranca" className="text-teal-400 hover:underline">
+                    Política de Privacidade
+                  </Link>
+                </p>
+              </form>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-slate-700/50 py-8 px-4">
-        <div className="max-w-7xl mx-auto text-center text-slate-500 text-sm">
-          <Link to="/" className="text-slate-400 hover:text-white">Voltar para Home</Link>
-          <span className="mx-4">|</span>
-          &copy; {new Date().getFullYear()} CONTABILIDADE NR-1
+      <footer className="border-t border-slate-700/50 mt-12">
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-slate-500 text-sm">
+              © 2026 CONTABILIDADE OFICIAL NR-1
+            </p>
+            <div className="flex items-center gap-6">
+              <Link to="/lgpd-seguranca" className="text-slate-400 hover:text-white text-sm">
+                LGPD & Segurança
+              </Link>
+              <Link to="/metodologia" className="text-slate-400 hover:text-white text-sm">
+                Metodologia
+              </Link>
+              <Link to="/planner-nr1" className="text-slate-400 hover:text-white text-sm">
+                Planner NR-1
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
