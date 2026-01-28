@@ -56,6 +56,12 @@ class SurveyCampaign(BaseModel):
     end_date: Optional[str] = None
     created_by_user_id: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # TAREFA 7: Novos campos
+    token: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])  # Token curto para URL
+    min_responses_per_group: int = 5  # Mínimo de respostas por setor/turno para agregar
+    target_responses: Optional[int] = None  # Meta total de respostas
+    distribution_mode: str = "link"  # link, qrcode, individual
+    whatsapp_message: Optional[str] = None  # Mensagem pronta para WhatsApp
 
 class SurveyResponse(BaseModel):
     """Resposta individual (SEM DADOS PESSOAIS)"""
