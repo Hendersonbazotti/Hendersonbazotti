@@ -14,6 +14,7 @@ class Department(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     company_id: str
     name: str
+    employee_count: int = 0  # Total de colaboradores neste setor
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -23,6 +24,7 @@ class Shift(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     company_id: str
     name: str
+    employee_count: int = 0  # Total de colaboradores neste turno
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -32,6 +34,7 @@ class Role(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     company_id: str
     name: str
+    employee_count: int = 0  # Total de colaboradores neste cargo
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -83,15 +86,30 @@ class SurveyResponse(BaseModel):
 
 class DepartmentCreate(BaseModel):
     name: str
+    employee_count: int = 0
 
 class ShiftCreate(BaseModel):
     name: str
+    employee_count: int = 0
 
 class RoleCreate(BaseModel):
     name: str
+    employee_count: int = 0
 
 class UnitCreate(BaseModel):
     name: str
+
+class DepartmentUpdate(BaseModel):
+    name: Optional[str] = None
+    employee_count: Optional[int] = None
+
+class ShiftUpdate(BaseModel):
+    name: Optional[str] = None
+    employee_count: Optional[int] = None
+
+class RoleUpdate(BaseModel):
+    name: Optional[str] = None
+    employee_count: Optional[int] = None
 
 class CampaignCreate(BaseModel):
     name: str
