@@ -1334,12 +1334,16 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
             "target_responses": campaign.get("target_responses")
         },
         "total_responses": total_responses,
+        "total_employees": total_employees,
+        "completion_percent": round((total_responses / total_employees * 100), 1) if total_employees > 0 else 0,
         "overall_risk": overall_risk,
         "risk_distribution": risk_dist,
         "by_department": dept_stats,
         "by_shift": shift_stats,
+        "by_role": role_stats,
         "departments_count": len(departments),
-        "shifts_count": len(shifts)
+        "shifts_count": len(shifts),
+        "roles_count": len(roles)
     }
 
 # --- TAREFA 7: Geração de Relatório PDF ---
