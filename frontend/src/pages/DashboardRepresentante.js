@@ -432,7 +432,7 @@ function DashboardRepresentante() {
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Plano</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Status</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Ownership</th>
-                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (10%)</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (20%)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -460,7 +460,7 @@ function DashboardRepresentante() {
                           </span>
                         </td>
                         <td className="p-3 text-right font-semibold text-green-600">
-                          R$ {((empresa.plan_amount || 0) * 0.10).toFixed(2)}
+                          R$ {((empresa.plan_amount || 0) * 0.20).toFixed(2)}
                         </td>
                       </tr>
                     );
@@ -477,7 +477,7 @@ function DashboardRepresentante() {
 
           {/* Tab Simulador de Ganhos */}
           <TabsContent value="simulador" className="p-6">
-            <SimuladorGanhos tipo="representante" comissaoPadrao={20} />
+            <SimuladorGanhos tipo="representante" />
           </TabsContent>
 
           {/* Tab Minhas Comissões (Ledger) */}
