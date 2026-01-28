@@ -8744,20 +8744,25 @@ async def get_treinamento_onboarding():
 
 # ============ TAREFA 9: SIMULADORES DE GANHOS E COMISSIONAMENTO ============
 
-# Configuração de comissões
+# Configuração de comissões - REGRAS OFICIAIS PADRONIZADAS
 COMMISSION_CONFIG = {
     "contabilidade": {
-        "nivel_1": 0.30,  # 30% de comissão direta
-        "nivel_2": 0.05,  # 5% de indicações da rede
-        "nivel_3": 0.02   # 2% de indicações de segundo nível
+        "percentual": 0.20,  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
+        "descricao": "20% do valor recorrente mensal das empresas ativas"
     },
     "representante": {
-        "nivel_1": 0.20,  # 20% de comissão direta
-        "nivel_2": 0.05,  # 5% de indicações da rede
-        "nivel_3": 0.02   # 2% de indicações de segundo nível
+        "percentual": 0.20,  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
+        "bonus_primeira_ativacao": 400.00,  # R$ 400 na 1ª empresa da contabilidade
+        "descricao": "20% do valor recorrente mensal + R$ 400 bônus primeira ativação"
     },
     "preco_por_colaborador": 3.90,  # Preço médio por colaborador
-    "ticket_medio": 299  # Ticket médio por empresa
+    "ticket_medio": 299,  # Ticket médio por empresa
+    "regras": {
+        "PERC_CONTABILIDADE": 20,
+        "PERC_REPRESENTANTE": 20,
+        "BONUS_PRIMEIRA_ATIVACAO": 400,
+        "descricao_bonus": "R$ 400 na primeira ativação da primeira empresa de cada contabilidade vinculada"
+    }
 }
 
 class SimuladorInput(BaseModel):
@@ -8765,12 +8770,12 @@ class SimuladorInput(BaseModel):
     num_empresas: int = 10
     colaboradores_medio: int = 50
     preco_por_colaborador: float = 3.90
-    comissao_percentual: float = 30.0  # Em percentual (30 = 30%)
+    comissao_percentual: float = 20.0  # Em percentual (20 = 20%) - PADRÃO OFICIAL
     incluir_niveis: bool = False
 
 @api_router.get("/comissoes/config")
 async def get_commission_config():
-    """Retorna configuração de comissões"""
+    """Retorna configuração de comissões - REGRAS OFICIAIS PADRONIZADAS"""
     return COMMISSION_CONFIG
 
 @api_router.post("/comissoes/simular")
