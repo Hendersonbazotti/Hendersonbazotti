@@ -119,6 +119,7 @@ function App() {
             <Route path="/aceite/lgpd/:token" element={<AceiteLGPDPage />} />
             <Route path="/aceite/contrato/:type/:token" element={<AceitePage />} />
             {/* NR-1 Module Routes */}
+            <Route path="/responder/:token" element={<ResponderCampanha />} />
             <Route path="/nr1/kiosk/:companyId/:campaignId" element={<NR1Kiosk />} />
             <Route path="/nr1/survey/:companyId/:campaignId" element={<NR1Kiosk />} />
             <Route 
