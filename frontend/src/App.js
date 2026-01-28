@@ -30,6 +30,8 @@ import EvidenciasPage from './pages/EvidenciasPage';
 import RelatorioExemploPGRPage from './pages/RelatorioExemploPGRPage';
 // TAREFA 12 & 13: Lead Magnet Planner NR-1
 import PlannerNR1Page from './pages/PlannerNR1Page';
+// TAREFA 14: Diagnóstico Rápido NR-1
+import DiagnosticoRapidoPage from './pages/DiagnosticoRapidoPage';
 // Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
