@@ -105,6 +105,9 @@ function App() {
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/login" element={<Login />} />
+            {/* TAREFA 8: Checkout e Treinamento */}
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/treinamento-inicio" element={<TreinamentoOnboardingPage />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
