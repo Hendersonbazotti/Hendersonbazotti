@@ -363,10 +363,7 @@ function App() {
                 </PrivateRoute>
               } 
             />
-            {/* Rotas publicas adicionais para CTAs da demo */}
-            <Route path="/quero-contato" element={<Contato />} />
-            <Route path="/para-contabilidades" element={<ContabilidadeEstrategica />} />
-            <Route path="/seja-representante" element={<Parceiros />} />
+            {/* Legacy routes removed - already defined above with new pages */}
             {/* 404 - Deve ser a ultima rota */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
