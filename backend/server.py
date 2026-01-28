@@ -22,6 +22,7 @@ from fastapi.responses import StreamingResponse
 from nr1_module import (
     Department, Shift, Role, Unit, SurveyCampaign, SurveyResponse,
     DepartmentCreate, ShiftCreate, RoleCreate, UnitCreate, CampaignCreate, SurveySubmission,
+    DepartmentUpdate, ShiftUpdate, RoleUpdate,
     NR1_QUESTIONS, ANSWER_OPTIONS, ACTION_PLANS,
     calculate_score, calculate_group_aggregate
 )
