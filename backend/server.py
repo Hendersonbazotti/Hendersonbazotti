@@ -7643,7 +7643,7 @@ async def seed_default_addendum(current_user: dict = Depends(get_current_user)):
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
-    existing = await db.commission_addendums.find_one({"version": "1.0", "status": "active"})
+    existing = await db.commission_addendums.find_one({"version": "1.0", "status": "active", "title": {"$regex": "Comissões"}})
     if existing:
         return {"message": "Aditivo v1.0 já existe", "addendum_id": existing["id"]}
     
@@ -7662,11 +7662,47 @@ async def seed_default_addendum(current_user: dict = Depends(get_current_user)):
         "created_by": current_user["id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
         "published_at": datetime.now(timezone.utc).isoformat(),
-        "requires_signature": True
+        "requires_signature": True,
+        "addendum_type": "commission"
     }
     await db.commission_addendums.insert_one(addendum)
     
     return {"message": "Aditivo v1.0 criado e ativado", "addendum_id": addendum["id"]}
+
+@api_router.post("/admin/addendums/seed-brand-policy")
+async def seed_brand_policy_addendum(current_user: dict = Depends(get_current_user)):
+    """Cria o aditivo de Política de Marca v1.0 se não existir (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    existing = await db.commission_addendums.find_one({
+        "status": "active", 
+        "addendum_type": "brand_policy"
+    })
+    if existing:
+        return {"message": "Aditivo de Política de Marca já existe", "addendum_id": existing["id"]}
+    
+    addendum = {
+        "id": str(uuid.uuid4()),
+        "version": ADDENDUM_BRAND_POLICY_V1["version"],
+        "title": ADDENDUM_BRAND_POLICY_V1["title"],
+        "description": ADDENDUM_BRAND_POLICY_V1["description"],
+        "addendum_type": "brand_policy",
+        "applies_to": ["contabilidade", "representante"],
+        "content_html": ADDENDUM_BRAND_POLICY_V1["content_html"],
+        "content_text": ADDENDUM_BRAND_POLICY_V1["content_text"],
+        "policy_rules": ADDENDUM_BRAND_POLICY_V1["policy_rules"],
+        "status": "active",
+        "effective_date": datetime.now(timezone.utc).isoformat(),
+        "superseded_by": None,
+        "created_by": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "published_at": datetime.now(timezone.utc).isoformat(),
+        "requires_signature": True
+    }
+    await db.commission_addendums.insert_one(addendum)
+    
+    return {"message": "Aditivo de Política de Marca v1.0 criado e ativado", "addendum_id": addendum["id"]}
 
 app.include_router(api_router)
 
