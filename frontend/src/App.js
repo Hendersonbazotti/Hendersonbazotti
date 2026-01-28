@@ -312,6 +312,31 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Rotas de Kits de Marketing */}
+            <Route 
+              path="/kits/contabilidade" 
+              element={
+                <PrivateRoute role="contabilidade">
+                  <KitsContabilidadePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/kits/representante" 
+              element={
+                <PrivateRoute role="representante">
+                  <KitsRepresentantePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/kits/empresa" 
+              element={
+                <PrivateRoute role="empresa">
+                  <KitsEmpresaPage />
+                </PrivateRoute>
+              } 
+            />
             {/* Rotas publicas adicionais para CTAs da demo */}
             <Route path="/quero-contato" element={<Contato />} />
             <Route path="/para-contabilidades" element={<ContabilidadeEstrategica />} />
