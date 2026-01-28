@@ -433,14 +433,22 @@ function DashboardContabilidade() {
 
         {/* Tabs */}
         <Tabs defaultValue="empresas" className="bg-white rounded-xl border border-slate-200 shadow-sm">
-          <TabsList className="w-full grid grid-cols-4 bg-slate-100 p-1 rounded-t-xl">
-            <TabsTrigger value="empresas">Empresas Indicadas</TabsTrigger>
+          <TabsList className="w-full grid grid-cols-6 bg-slate-100 p-1 rounded-t-xl">
+            <TabsTrigger value="empresas">Empresas</TabsTrigger>
+            <TabsTrigger value="simulador" data-testid="tab-simulador">
+              <Calculator className="h-4 w-4 mr-1" />
+              Simulador
+            </TabsTrigger>
+            <TabsTrigger value="comissoes" data-testid="tab-comissoes">
+              <Wallet className="h-4 w-4 mr-1" />
+              Comissões
+            </TabsTrigger>
             <TabsTrigger value="kit">
               <FolderOpen className="h-4 w-4 mr-1" />
-              Kit do Parceiro
+              Kit
             </TabsTrigger>
-            <TabsTrigger value="historico">Histórico de Comissões</TabsTrigger>
-            <TabsTrigger value="resgates">Meus Resgates</TabsTrigger>
+            <TabsTrigger value="historico">Histórico</TabsTrigger>
+            <TabsTrigger value="resgates">Resgates</TabsTrigger>
           </TabsList>
 
           <TabsContent value="empresas" className="p-6">
