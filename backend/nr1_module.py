@@ -98,6 +98,9 @@ class CampaignCreate(BaseModel):
     description: Optional[str] = None
     start_date: Optional[str] = None
     end_date: Optional[str] = None
+    min_responses_per_group: int = 5
+    target_responses: Optional[int] = None
+    distribution_mode: str = "link"
 
 class SurveySubmission(BaseModel):
     department_id: str
