@@ -318,7 +318,7 @@ function DashboardContabilidade() {
                 Seu Link de Indicação
               </h3>
               <p className="text-purple-100 text-sm mb-3">
-                Compartilhe este link com seus clientes. Você receberá 30% de comissão recorrente!
+                Compartilhe este link com seus clientes. Você receberá 20% de comissão recorrente!
               </p>
               <code className="bg-white/20 px-3 py-1 rounded text-sm" data-testid="indicator-link">
                 {window.location.origin}{panelData?.indicator_link}
@@ -408,7 +408,7 @@ function DashboardContabilidade() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="bg-white p-4 rounded-lg">
               <p className="text-sm text-green-700">
-                <strong>NR-1 (30% recorrente):</strong> A cada pagamento de uma empresa indicada, 
+                <strong>NR-1 (20% recorrente):</strong> A cada pagamento de uma empresa indicada, 
                 você recebe 30% do valor do plano automaticamente.
               </p>
             </div>
@@ -475,7 +475,7 @@ function DashboardContabilidade() {
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Plano</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Status</th>
                     <th className="text-left p-3 text-sm font-semibold text-slate-600">Ownership</th>
-                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (30%)</th>
+                    <th className="text-right p-3 text-sm font-semibold text-slate-600">Sua Comissão (20%)</th>
                     <th className="text-center p-3 text-sm font-semibold text-slate-600">Ações</th>
                   </tr>
                 </thead>
@@ -504,7 +504,7 @@ function DashboardContabilidade() {
                           </span>
                         </td>
                         <td className="p-3 text-right font-semibold text-green-600">
-                          R$ {((empresa.plan_amount || 0) * 0.30).toFixed(2)}
+                          R$ {((empresa.plan_amount || 0) * 0.20).toFixed(2)}
                         </td>
                         <td className="p-3 text-center">
                           <Link to={`/empresa/${empresa.id}`}>
@@ -882,7 +882,7 @@ function DashboardContabilidade() {
               </h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-slate-600">Comissão NR-1 (30%)</p>
+                  <p className="text-sm text-slate-600">Comissão NR-1 (20%)</p>
                   <p className="text-xl font-bold text-green-600">R$ {simResult.comissaoNR1.toLocaleString('pt-BR')}</p>
                 </div>
                 <div>

@@ -18,7 +18,7 @@ Sou representante comercial de uma plataforma de NR-1 Psicossocial que ajuda con
 
 A partir de 2026, empresas precisarão evidenciar gestão de riscos psicossociais. Com nossa plataforma, seus clientes aplicam avaliação por link/QR, acompanham em tempo real e geram relatório pronto para o PGR.
 
-E o melhor: você recebe 30% de comissão recorrente por empresa ativa.
+E o melhor: você recebe 20% de comissão recorrente por empresa ativa.
 
 Posso te enviar um kit completo e marcar uma demo de 10 minutos?`,
   
@@ -34,7 +34,7 @@ Temos uma plataforma que simplifica todo o processo:
 
 Posso te enviar um planner gratuito e marcar uma demonstração rápida?`,
   
-  email_contabilidade: `Assunto: Parceria NR-1 Psicossocial — 30% de comissão recorrente
+  email_contabilidade: `Assunto: Parceria NR-1 Psicossocial — 20% de comissão recorrente
 
 Olá, [NOME],
 
@@ -50,7 +50,7 @@ Nossa plataforma permite:
 
 PARA A CONTABILIDADE:
 • Sem mensalidade ou taxa de adesão
-• 30% de comissão recorrente por empresa ativa
+• 20% de comissão recorrente por empresa ativa
 • Dashboard para acompanhar carteira e comissões
 • Kit completo de materiais para oferecer aos clientes
 
@@ -67,7 +67,7 @@ Atenciosamente,
 "Estou entrando em contato porque a partir de 2026 entra a obrigatoriedade de gestão de riscos psicossociais. Muitas contabilidades estão se posicionando como parceiras estratégicas para ajudar seus clientes."
 
 [PROPOSTA - 20 segundos]
-"Temos uma plataforma que permite oferecer essa solução de forma simples: aplicação por link/QR, dashboard em tempo real e relatório para o PGR. A contabilidade não paga nada e recebe 30% de comissão recorrente."
+"Temos uma plataforma que permite oferecer essa solução de forma simples: aplicação por link/QR, dashboard em tempo real e relatório para o PGR. A contabilidade não paga nada e recebe 20% de comissão recorrente."
 
 [CTA - 10 segundos]
 "Posso te enviar o kit do parceiro e marcar 10 minutos para te mostrar a plataforma?"
@@ -123,7 +123,7 @@ COMO ENCONTRAR:
 • Indicações de clientes existentes
 
 PITCH RÁPIDO:
-"Ajudo contabilidades a oferecerem NR-1 psicossocial com dashboard e relatório. Sem mensalidade, 30% de comissão. Posso mandar o kit?"`,
+"Ajudo contabilidades a oferecerem NR-1 psicossocial com dashboard e relatório. Sem mensalidade, 20% de comissão. Posso mandar o kit?"`,
   
   simulador_ganhos: `SIMULADOR DE GANHOS — REPRESENTANTE
 
@@ -135,7 +135,7 @@ CENÁRIO CONSERVADOR (3 meses):
 
 CÁLCULO:
 5 cont × 6 emp × 80 colab × R$ 8,90 = R$ 21.360/mês (receita bruta)
-Comissão representante (10%): R$ 2.136/mês
+Comissão representante (20%): R$ 4.272/mês
 
 CENÁRIO OTIMISTA (6 meses):
 • 15 contabilidades ativas
@@ -144,7 +144,7 @@ CENÁRIO OTIMISTA (6 meses):
 
 CÁLCULO:
 15 × 8 × 100 × R$ 8,90 = R$ 106.800/mês (receita bruta)
-Comissão representante (10%): R$ 10.680/mês
+Comissão representante (20%): R$ 21.360/mês
 
 + TELEMEDICINA (CROSS-SELL):
 • R$ 24,50/colaborador/mês
