@@ -828,7 +828,7 @@ function DashboardContabilidade() {
               </div>
 
               <div className="border-t pt-4">
-                <Label className="text-orange-600">Bônus Telemedicina (opcional)</Label>
+                <Label className="text-orange-600">Comissão Telemedicina (opcional)</Label>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
