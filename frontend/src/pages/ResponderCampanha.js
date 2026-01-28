@@ -222,7 +222,7 @@ function ResponderCampanha() {
             </div>
 
             <p className="text-sm text-slate-500 mb-6">
-              Para gerar relatórios por área, precisamos saber seu setor e turno. 
+              Para gerar relatórios por área, precisamos saber seu setor, turno e cargo. 
               Essa informação NÃO identifica você individualmente.
             </p>
 
