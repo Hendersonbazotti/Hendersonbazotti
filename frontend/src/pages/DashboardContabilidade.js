@@ -7,7 +7,7 @@ import {
   Building2, DollarSign, Plus, LogOut, Users, Wallet, 
   CheckCircle2, AlertTriangle, XCircle, Clock, Copy, CreditCard,
   Banknote, PiggyBank, TrendingUp, Link as LinkIcon, Share2,
-  Calculator, Target, Award, Eye
+  Calculator, Target, Award, Eye, FolderOpen, FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NotificationBell from '@/components/NotificationBell';
+import ContractModal, { ContractPendingBanner } from '@/components/ContractModal';
+import KitSection from '@/components/KitSection';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -29,6 +31,8 @@ function DashboardContabilidade() {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showSimulatorModal, setShowSimulatorModal] = useState(false);
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [contractSigned, setContractSigned] = useState(true);
   const [bankData, setBankData] = useState({
     bank_name: '',
     agency: '',
