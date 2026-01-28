@@ -1165,7 +1165,7 @@ async def get_all_action_plans():
 # ============ AUTH ENDPOINTS ============
 
 @api_router.post("/auth/register", response_model=TokenResponse)
-async def register(user_data: UserRegister):
+async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
     existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -1179,6 +1179,16 @@ async def register(user_data: UserRegister):
     
     user = User(**{k: v for k, v in user_dict.items() if k != "password_hash"})
     token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    # TAREFA 16: Enviar email de boas-vindas com kit de marketing
+    if user.role in ["contabilidade", "representante", "empresa"]:
+        background_tasks.add_task(
+            send_welcome_kit_email,
+            db,
+            user.email,
+            user.name,
+            user.role
+        )
     
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
