@@ -646,6 +646,62 @@ Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são 
 
 ---
 
+## TAREFA 7 — FLUXO DE CAMPANHA COMPLETO (RH) ✅ (Concluído 28/01/2026)
+
+### O que foi implementado:
+Sistema completo end-to-end para usuários RH gerenciarem campanhas de pesquisa NR-1 psicossocial.
+
+1. **Gerenciamento de Campanhas** (`/empresa/nr1/campanhas`):
+   - Lista de campanhas com status (Rascunho, Aberta, Encerrada)
+   - Criação de nova campanha (nome, descrição, datas início/fim)
+   - Controle de status: Abrir, Pausar, Encerrar
+   - Token público único de 8 caracteres para cada campanha
+   - Mensagem WhatsApp auto-gerada com link
+
+2. **Distribuição** (Modal de Links):
+   - Link público geral da campanha (`/responder/{token}`)
+   - QR Code dinâmico para impressão
+   - Mensagem WhatsApp pronta para copiar
+   - Modo Kiosk para totens/tablets
+
+3. **Página Pública de Pesquisa** (`/responder/{token}`):
+   - Acesso 100% anônimo (sem login)
+   - Seleção de setor e turno obrigatórios
+   - 15 perguntas com escala de 5 pontos
+   - Progresso visual (pergunta X de 15)
+   - Submissão com cálculo automático de risco
+
+4. **Estatísticas em Tempo Real** (API):
+   - Total de respostas
+   - Distribuição de risco (baixo, médio, alto)
+   - Estatísticas por departamento/turno
+   - Atualização em tempo real
+
+5. **Página de Resultados** (`/empresa/nr1/resultados/{id}`):
+   - Risco geral com percentual
+   - Gráfico de distribuição de riscos
+   - Ranking por grupo (setor + turno)
+   - Plano de ação automático por nível
+   - Geração de relatório PDF
+
+6. **Bug corrigido**: Token não exportado no AuthContext causava erro 401 na página de campanhas.
+
+### Endpoints de API:
+- `GET /api/nr1/company/{id}/campaigns` — Lista campanhas
+- `POST /api/nr1/company/{id}/campaigns` — Cria campanha
+- `PUT /api/nr1/campaigns/{id}/status` — Atualiza status
+- `GET /api/nr1/survey/{token}` — Dados da pesquisa pública
+- `POST /api/nr1/survey/{token}/submit` — Submete respostas
+- `GET /api/nr1/campaigns/{id}/realtime` — Estatísticas em tempo real
+- `GET /api/nr1/campaigns/{id}/report/pdf` — Relatório PDF
+
+### Testes realizados:
+- 24/24 testes backend passaram
+- Todos os fluxos frontend funcionando
+- Arquivo de testes: `/app/backend/tests/test_tarefa7_campaign_flow.py`
+
+---
+
 ## Próximos Passos (Sugestões)
 - ~~**P1**: Botão "Copiar meu link de indicação" nos dashboards de parceiros~~ ✅ IMPLEMENTADO
 - ~~**P1**: Kits de Marketing completos com PDFs e textos~~ ✅ TAREFA 15 IMPLEMENTADA
