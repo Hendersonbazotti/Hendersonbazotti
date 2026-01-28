@@ -745,6 +745,14 @@ function DashboardRepresentante() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Contract Modal */}
+      <ContractModal
+        isOpen={showContractModal}
+        onClose={() => setShowContractModal(false)}
+        onSigned={handleContractSigned}
+        contractType="contrato_representante"
+      />
     </div>
   );
 }
