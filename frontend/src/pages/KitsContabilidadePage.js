@@ -35,7 +35,7 @@ Desenvolvemos uma plataforma que permite:
 ✓ Gerar relatório PDF pronto para o PGR
 ✓ Armazenar trilha de evidências para auditoria
 
-Como contabilidade parceira, você pode oferecer esta solução aos seus clientes de forma ética e ainda gerar receita recorrente (30% de comissão).
+Como contabilidade parceira, você pode oferecer esta solução aos seus clientes de forma ética e ainda gerar receita recorrente (20% de comissão).
 
 Posso enviar um planner gratuito e agendar uma demonstração de 15 minutos?
 
