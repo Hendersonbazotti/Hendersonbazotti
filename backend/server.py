@@ -9292,6 +9292,20 @@ async def email_sequence_scheduler():
 async def startup_event():
     asyncio.create_task(email_sequence_scheduler())
     logger.info("[Scheduler] Email sequence scheduler started (runs every hour)")
+    
+    # Gerar PDFs dos kits se não existirem
+    try:
+        os.makedirs(KITS_DIR, exist_ok=True)
+        kit_files = os.listdir(KITS_DIR) if os.path.exists(KITS_DIR) else []
+        if len(kit_files) < 6:  # Se faltam kits, regenerar todos
+            logger.info("[Startup] Gerando PDFs dos kits de marketing...")
+            from kit_pdf_generator import gerar_todos_os_kits
+            generated = gerar_todos_os_kits(KITS_DIR)
+            logger.info(f"[Startup] {len(generated)} kits gerados: {generated}")
+        else:
+            logger.info(f"[Startup] Kits já existem: {kit_files}")
+    except Exception as e:
+        logger.error(f"[Startup] Erro ao gerar kits: {str(e)}")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
