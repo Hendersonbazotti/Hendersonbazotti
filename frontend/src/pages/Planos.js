@@ -11,9 +11,9 @@ function PlanosPage() {
     {
       faixa: "1-50",
       nome: "Starter",
-      preco: "R$ 4,90",
-      unidade: "/colaborador/mes",
-      minimo: "Min. R$ 149/mes",
+      preco: "R$ 199",
+      unidade: "/mes",
+      minimo: "Ate 50 colaboradores",
       destaque: false,
       recursos: [
         "Avaliacoes ilimitadas",
@@ -25,11 +25,11 @@ function PlanosPage() {
       sla: "48h resposta"
     },
     {
-      faixa: "51-100",
+      faixa: "51-200",
       nome: "Professional",
-      preco: "R$ 3,90",
-      unidade: "/colaborador/mes",
-      minimo: "Min. R$ 199/mes",
+      preco: "R$ 349",
+      unidade: "/mes",
+      minimo: "51 a 200 colaboradores",
       destaque: true,
       recursos: [
         "Tudo do Starter +",
@@ -42,11 +42,11 @@ function PlanosPage() {
       sla: "24h resposta"
     },
     {
-      faixa: "101-300",
+      faixa: "201-300",
       nome: "Business",
-      preco: "R$ 2,90",
-      unidade: "/colaborador/mes",
-      minimo: "Min. R$ 349/mes",
+      preco: "R$ 549",
+      unidade: "/mes",
+      minimo: "201 a 300 colaboradores",
       destaque: false,
       recursos: [
         "Tudo do Professional +",
