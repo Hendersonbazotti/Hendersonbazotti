@@ -60,9 +60,9 @@ function PlanosPage() {
     {
       faixa: "301-1000",
       nome: "Enterprise",
-      preco: "R$ 1,90",
-      unidade: "/colaborador/mes",
-      minimo: "Min. R$ 599/mes",
+      preco: "R$ 849",
+      unidade: "/mes",
+      minimo: "301 a 1000 colaboradores",
       destaque: false,
       recursos: [
         "Tudo do Business +",
