@@ -799,7 +799,9 @@ function DemoPage() {
             </div>
 
             {/* Conteudo do step */}
-            {renderCurrentStep()}
+            <div key={`step-${currentStep}`}>
+              {renderCurrentStep()}
+            </div>
 
             {/* Navegacao inferior */}
             <div className="mt-10 flex items-center justify-between border-t border-slate-700 pt-6">
