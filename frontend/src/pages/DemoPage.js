@@ -900,4 +900,13 @@ function DemoPage() {
   );
 }
 
-export default DemoPage;
+// Exportar com Error Boundary
+function DemoPageWithErrorBoundary() {
+  return (
+    <DemoErrorBoundary>
+      <DemoPage />
+    </DemoErrorBoundary>
+  );
+}
+
+export default DemoPageWithErrorBoundary;
