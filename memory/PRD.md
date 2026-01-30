@@ -1163,3 +1163,43 @@ curl /api/comissoes/config
 ### Testado: ✅ 
 - Lead salvo no banco com todos os campos
 - UTM params rastreados corretamente
+
+---
+
+## ✅ LANDING PAGE SESI/FIEP ESTÁTICA (CONCLUÍDO 28/01/2026)
+
+### Arquivo: `/app/frontend/public/landing-sesi-fiep.html`
+
+### O que foi implementado:
+
+1. **Página HTML estática completamente isolada** da aplicação React
+   - Não contém links para a plataforma principal
+   - Não contém preços ou tabelas de planos
+   - Não contém formulários de contato ou demonstração
+   - Não contém comissões ou informações de parceria
+
+2. **Conteúdo informativo mantido**:
+   - Hero com título "Portal NR-1 SESI/FIEP"
+   - Seção "O Problema" - explicação da NR-1
+   - Seção "A Solução" - features do portal
+   - Seção "Como Funciona" - 4 etapas
+   - Seção "Treinamentos NR-1" - 24 vídeos
+   - Seção "Telemedicina" - benefício opcional
+   - Seção "Modelo por Cidade" - SESI + Gestor Jovem + Contabilidades
+   - Seção "Lei NR-1" - resumo da legislação
+   - Footer com informações básicas
+
+3. **Elementos removidos para isolamento**:
+   - Botões "Ver Demonstração" e "Falar com Especialista" no Hero
+   - Seção de Planos com tabela de preços
+   - Formulário de contato para demonstração
+   - Botão "Quero incluir Telemedicina"
+   - Links de navegação para a plataforma
+
+### Acesso:
+- URL: `/landing-sesi-fiep.html` (servido como arquivo estático)
+
+### Testado: ✅ 
+- Página carrega corretamente
+- Todos os elementos interativos removidos
+- Nenhum link para a plataforma principal
