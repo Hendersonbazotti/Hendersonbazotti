@@ -1,13 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, Component } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   CheckCircle2, AlertTriangle, XCircle, ArrowRight, ArrowLeft, 
   FileText, Building2, Briefcase, Users, TrendingUp, Play, 
   MessageSquare, QrCode, Link2, BarChart3, Shield, Download,
-  Clock, Target, Eye, ChevronRight, Phone, Calendar
+  Clock, Target, Eye, ChevronRight, Phone, Calendar, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+
+// Error Boundary para capturar erros de renderização
+class DemoErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('Demo Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 flex items-center justify-center p-4">
+          <div className="text-center">
+            <AlertTriangle className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-white mb-2">Ops! Algo deu errado</h2>
+            <p className="text-slate-400 mb-6">Por favor, recarregue a página</p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              className="bg-teal-500 hover:bg-teal-600"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Recarregar Página
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // ============ DADOS FICTÍCIOS DA CAMPANHA ============
 const DEMO_CAMPAIGN = {
