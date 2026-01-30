@@ -145,7 +145,7 @@ function PlanosPage() {
       <section className="pt-8 pb-8 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-            Planos e Preços
+            Planos
           </h1>
           <p className="text-lg text-slate-300 max-w-2xl mx-auto">
             Quanto maior sua empresa, menor o custo por colaborador. 
