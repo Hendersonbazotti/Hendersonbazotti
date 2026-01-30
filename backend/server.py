@@ -8484,7 +8484,7 @@ def calcular_plano(num_colaboradores: int) -> dict:
     """Calcula o plano baseado no número de colaboradores"""
     if num_colaboradores <= 50:
         plano = PLANOS_NR1[0]
-    elif num_colaboradores <= 100:
+    elif num_colaboradores <= 200:
         plano = PLANOS_NR1[1]
     elif num_colaboradores <= 300:
         plano = PLANOS_NR1[2]
