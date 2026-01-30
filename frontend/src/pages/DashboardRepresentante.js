@@ -75,9 +75,9 @@ function DashboardRepresentante() {
   const fetchData = async () => {
     try {
       const [panelRes, payoutsRes, bankRes] = await Promise.all([
-        axios.get(`${API}/api/commissions/panel/representante`),
-        axios.get(`${API}/api/payouts/my-requests`),
-        axios.get(`${API}/api/users/bank-data`)
+        axios.get(`${API}/commissions/panel/representante`),
+        axios.get(`${API}/payouts/my-requests`),
+        axios.get(`${API}/users/bank-data`)
       ]);
       setPanelData(panelRes.data);
       setPayoutRequests(payoutsRes.data);
