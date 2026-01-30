@@ -58,10 +58,9 @@ function QueroContatoPage() {
 
   const faixasColaboradores = [
     { value: '1-50', label: '1 a 50' },
-    { value: '51-100', label: '51 a 100' },
-    { value: '101-300', label: '101 a 300' },
-    { value: '301-500', label: '301 a 500' },
-    { value: '501-1000', label: '501 a 1000' },
+    { value: '51-200', label: '51 a 200' },
+    { value: '201-300', label: '201 a 300' },
+    { value: '301-1000', label: '301 a 1000' },
     { value: '1000+', label: 'Mais de 1000' }
   ];
 
