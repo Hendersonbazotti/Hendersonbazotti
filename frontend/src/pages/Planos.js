@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   CheckCircle2, Phone, Users, Building2, Zap, Shield,
-  MessageSquare, Clock, FileText, BarChart3, Award
+  MessageSquare, Clock, FileText, BarChart3, Award,
+  AlertTriangle, XCircle, Skull, Scale, Gavel
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
