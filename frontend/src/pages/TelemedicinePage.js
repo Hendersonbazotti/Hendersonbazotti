@@ -58,20 +58,6 @@ function TelemedicinePage() {
                 Reduza perdas de produtividade com acesso rapido a medicos. 
                 Atendimento 24h, sem filas, direto do celular do colaborador.
               </p>
-
-              <div className="flex flex-wrap gap-4">
-                <Link to="/quero-contato">
-                  <Button size="lg" className="bg-teal-500 hover:bg-teal-600 text-white">
-                    <Phone className="w-5 h-5 mr-2" />
-                    Quero Saber Mais
-                  </Button>
-                </Link>
-                <Link to="/planos">
-                  <Button size="lg" variant="outline" className="text-white border-slate-600 hover:bg-slate-800">
-                    Ver Planos
-                  </Button>
-                </Link>
-              </div>
             </div>
 
             <div className="bg-gradient-to-br from-rose-500/10 to-teal-500/10 border border-rose-500/20 rounded-2xl p-8">
