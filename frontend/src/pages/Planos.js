@@ -315,8 +315,45 @@ function PlanosPage() {
         </div>
       </section>
 
-      {/* Adicional: Telemedicina */}
+      {/* ALERTA 3 - CONSEQUÊNCIAS */}
       <section className="py-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="bg-gradient-to-r from-orange-950 to-red-950 border-2 border-orange-500 rounded-2xl p-8">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-shrink-0">
+                <div className="w-24 h-24 bg-orange-600/30 rounded-full flex items-center justify-center">
+                  <Scale className="w-12 h-12 text-orange-400" />
+                </div>
+              </div>
+              <div className="flex-1 text-center md:text-left">
+                <h3 className="text-2xl font-black text-white mb-4 uppercase">
+                  Você sabia que um processo trabalhista por danos psicológicos pode custar:
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4 mb-6">
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 50.000+</p>
+                    <p className="text-slate-300 text-sm">Indenização por danos morais</p>
+                  </div>
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 100.000+</p>
+                    <p className="text-slate-300 text-sm">Pensão vitalícia</p>
+                  </div>
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 200.000+</p>
+                    <p className="text-slate-300 text-sm">Tratamentos médicos</p>
+                  </div>
+                </div>
+                <p className="text-yellow-400 text-xl font-bold uppercase">
+                  Compare: A partir de R$ 199/mês você documenta e se protege legalmente!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Adicional: Telemedicina */}
+      <section className="py-8 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-gradient-to-r from-rose-500/10 to-teal-500/10 border border-rose-500/20 rounded-2xl p-8">
             <div className="flex flex-col md:flex-row items-center gap-6">
