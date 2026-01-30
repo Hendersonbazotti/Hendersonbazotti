@@ -117,6 +117,9 @@ function App() {
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/login" element={<Login />} />
+            {/* Portal SESI/FIEP */}
+            <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
+            <Route path="/lei-nr1" element={<LeiNR1Page />} />
             {/* TAREFA 8: Checkout e Treinamento */}
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/treinamento-inicio" element={<TreinamentoOnboardingPage />} />
