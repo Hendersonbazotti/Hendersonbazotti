@@ -300,37 +300,6 @@ function PlanosPage() {
         </div>
       </section>
 
-      {/* Adicional: Telemedicina */}
-      <section className="py-8 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-rose-500/10 to-teal-500/10 border border-rose-500/20 rounded-2xl p-8">
-            <div className="flex flex-col md:flex-row items-center gap-6">
-              <div className="flex-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-500/20 rounded-full text-rose-400 text-xs font-medium mb-3">
-                  <Zap className="w-3 h-3" />
-                  ADICIONAL
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-2">
-                  Telemedicina
-                </h3>
-                <p className="text-slate-300 mb-4">
-                  Adicione atendimento medico 24h para seus colaboradores. 
-                  Reduza faltas e aumente o bem-estar da equipe.
-                </p>
-                <p className="text-2xl font-bold text-white">
-                  + R$ 24,50<span className="text-base font-normal text-slate-400">/colaborador/mês</span>
-                </p>
-              </div>
-              <Link to="/telemedicina">
-                <Button variant="outline" className="text-white border-slate-600 hover:bg-slate-800">
-                  Saiba Mais
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* FAQ Pricing */}
       <section className="py-16 px-4 bg-slate-800/30">
         <div className="max-w-4xl mx-auto">
