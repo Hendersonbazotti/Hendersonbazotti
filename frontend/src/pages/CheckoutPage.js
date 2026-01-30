@@ -305,16 +305,19 @@ function CheckoutPage() {
                       />
                     </div>
                     <div>
-                      <Label className="text-slate-300">Nº de Colaboradores *</Label>
-                      <Input
-                        type="number"
-                        min="1"
-                        placeholder="Ex: 50"
-                        value={form.num_colaboradores}
-                        onChange={(e) => handleChange('num_colaboradores', e.target.value)}
-                        className="bg-white/10 border-slate-600 text-white placeholder:text-slate-500"
-                        data-testid="input-colaboradores"
-                      />
+                      <Label className="text-slate-300">Faixa de Colaboradores *</Label>
+                      <Select value={form.faixa_colaboradores} onValueChange={(v) => handleChange('faixa_colaboradores', v)}>
+                        <SelectTrigger className="bg-white/10 border-slate-600 text-white" data-testid="select-colaboradores">
+                          <SelectValue placeholder="Selecione a faixa" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {FAIXAS_COLABORADORES.map(faixa => (
+                            <SelectItem key={faixa.value} value={faixa.value}>
+                              {faixa.label} {faixa.preco ? `- R$ ${faixa.preco}/mês` : '- Sob consulta'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
                       <Label className="text-slate-300">Cidade *</Label>
