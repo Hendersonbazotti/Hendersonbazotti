@@ -182,7 +182,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     await db.contratacoes.insert_one(contratacao)
     
     # Send welcome email with credentials
-    app_url = os.environ.get('APP_URL', 'https://nr1-platform.preview.emergentagent.com')
+    app_url = os.environ.get('APP_URL', 'https://account-platform.preview.emergentagent.com')
     email_subject = f"🎉 Bem-vindo à Contabilidade Oficial NR-1!"
     email_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
