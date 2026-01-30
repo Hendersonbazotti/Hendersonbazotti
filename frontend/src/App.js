@@ -16,6 +16,9 @@ import NR1PsicossocialPage from './pages/NR1PsicossocialPage';
 import QueroContatoPage from './pages/QueroContatoPage';
 import SejaRepresentantePage from './pages/SejaRepresentantePage';
 import ParaContabilidadesPage from './pages/ParaContabilidadesPage';
+// Portal SESI/FIEP
+import PortalSESIFIEP from './pages/PortalSESIFIEP';
+import LeiNR1Page from './pages/LeiNR1Page';
 // Legacy public pages (kept for compatibility)
 import LandingPage from './pages/LandingPage';
 import Planos from './pages/Planos';
