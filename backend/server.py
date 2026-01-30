@@ -8459,9 +8459,9 @@ async def seed_brand_policy_addendum(current_user: dict = Depends(get_current_us
 
 # Planos com faixa regressiva
 PLANOS_NR1 = [
-    {"faixa": "1-50", "nome": "Starter", "preco_por_colaborador": 4.90, "minimo": 149, "recursos": ["Avaliações ilimitadas", "Dashboard em tempo real", "Relatórios PDF", "1 campanha por mês", "Suporte por email"]},
-    {"faixa": "51-100", "nome": "Professional", "preco_por_colaborador": 3.90, "minimo": 199, "recursos": ["Campanhas ilimitadas", "Segmentação por setor/turno", "Planos de ação automáticos", "Treinamentos inclusos", "Suporte prioritário"]},
-    {"faixa": "101-300", "nome": "Business", "preco_por_colaborador": 2.90, "minimo": 349, "recursos": ["Multi-unidades/filiais", "Exportação de dados", "API de integração", "Gerente de conta dedicado"]},
+    {"faixa": "1-50", "nome": "Starter", "preco_por_colaborador": 3.98, "minimo": 199, "recursos": ["Avaliações ilimitadas", "Dashboard em tempo real", "Relatórios PDF", "1 campanha por mês", "Suporte por email"]},
+    {"faixa": "51-200", "nome": "Professional", "preco_por_colaborador": 1.75, "minimo": 349, "recursos": ["Campanhas ilimitadas", "Segmentação por setor/turno", "Planos de ação automáticos", "Treinamentos inclusos", "Suporte prioritário"]},
+    {"faixa": "201-300", "nome": "Business", "preco_por_colaborador": 1.83, "minimo": 549, "recursos": ["Multi-unidades/filiais", "Exportação de dados", "API de integração", "Gerente de conta dedicado"]},
     {"faixa": "301-1000", "nome": "Enterprise", "preco_por_colaborador": 1.90, "minimo": 599, "recursos": ["SSO/SAML", "Customização de relatórios", "Consultoria trimestral", "SLA garantido"]},
     {"faixa": "1000+", "nome": "Corporate", "preco_por_colaborador": None, "minimo": None, "recursos": ["Ambiente dedicado", "Integração ERP/RH", "Treinamento in-company", "Equipe exclusiva"]}
 ]
