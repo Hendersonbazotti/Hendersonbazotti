@@ -32,6 +32,15 @@ const ESTADOS_BR = [
   "SP", "SE", "TO"
 ];
 
+// Faixas de colaboradores com preços fixos
+const FAIXAS_COLABORADORES = [
+  { value: "1-50", label: "1 a 50 colaboradores", preco: 199, plano: "Starter" },
+  { value: "51-200", label: "51 a 200 colaboradores", preco: 349, plano: "Professional" },
+  { value: "201-300", label: "201 a 300 colaboradores", preco: 549, plano: "Business" },
+  { value: "301-1000", label: "301 a 1000 colaboradores", preco: 849, plano: "Enterprise" },
+  { value: "1000+", label: "Mais de 1000 colaboradores", preco: null, plano: "Corporate" }
+];
+
 function CheckoutPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -45,7 +54,7 @@ function CheckoutPage() {
     cnpj: '',
     cidade: '',
     estado: '',
-    num_colaboradores: searchParams.get('colaboradores') || '50',
+    faixa_colaboradores: '1-50',
     email_rh: '',
     nome_rh: '',
     telefone: '',
@@ -53,29 +62,20 @@ function CheckoutPage() {
     rep_id: searchParams.get('rep_id') || ''
   });
 
-  // Calcular plano quando número de colaboradores mudar
+  // Atualizar plano quando faixa mudar
   useEffect(() => {
-    const calcular = async () => {
-      const num = parseInt(form.num_colaboradores) || 1;
-      if (num > 0 && num <= 1000) {
-        try {
-          const res = await axios.post(`${API}/api/checkout/calcular?num_colaboradores=${num}`);
-          setPlano(res.data.plano);
-        } catch (err) {
-          console.error('Erro ao calcular plano:', err);
-        }
-      } else if (num > 1000) {
-        setPlano({
-          nome: 'Corporate',
-          faixa: '1000+',
-          preco_por_colaborador: null,
-          valor_mensal: null,
-          recursos: ['Ambiente dedicado', 'Integração ERP/RH', 'Treinamento in-company']
-        });
-      }
-    };
-    calcular();
-  }, [form.num_colaboradores]);
+    const faixaInfo = FAIXAS_COLABORADORES.find(f => f.value === form.faixa_colaboradores);
+    if (faixaInfo) {
+      setPlano({
+        nome: faixaInfo.plano,
+        faixa: faixaInfo.value,
+        valor_mensal: faixaInfo.preco,
+        recursos: faixaInfo.value === '1000+' 
+          ? ['Ambiente dedicado', 'Integração ERP/RH', 'Treinamento in-company']
+          : ['Avaliações ilimitadas', 'Dashboard em tempo real', 'Relatórios PDF', 'Suporte incluído']
+      });
+    }
+  }, [form.faixa_colaboradores]);
 
   const handleChange = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
