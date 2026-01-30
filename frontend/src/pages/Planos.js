@@ -124,8 +124,29 @@ function PlanosPage() {
         </div>
       </header>
 
+      {/* ALERTA URGENTE 1 - TOPO */}
+      <section className="bg-red-900/90 border-b-4 border-red-500 py-6 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <AlertTriangle className="w-12 h-12 text-red-400 animate-pulse" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black text-white mb-2 flex items-center gap-2">
+                <Gavel className="w-6 h-6" />
+                ATENÇÃO DONO DE EMPRESA!
+              </h2>
+              <p className="text-red-200 text-lg leading-relaxed">
+                A partir de <span className="font-black text-yellow-400 text-xl">MAIO DE 2026</span>, a NR-1 Psicossocial entra em vigor. 
+                Toda empresa com <span className="font-black text-white">pelo menos 1 colaborador CLT</span> precisa estar adequada.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Hero */}
-      <section className="pt-16 pb-12 px-4">
+      <section className="pt-16 pb-8 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
             Planos e Precos
@@ -134,6 +155,54 @@ function PlanosPage() {
             Quanto maior sua empresa, menor o custo por colaborador. 
             Escolha o plano ideal para seu tamanho.
           </p>
+        </div>
+      </section>
+
+      {/* ALERTA IMPACTANTE 2 - CAIXA GRANDE */}
+      <section className="py-8 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="bg-gradient-to-br from-red-950 via-red-900 to-slate-900 border-4 border-red-600 rounded-3xl p-8 shadow-2xl shadow-red-500/20">
+            <div className="text-center mb-6">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-red-600 rounded-full mb-4 animate-bounce">
+                <Skull className="w-10 h-10 text-white" />
+              </div>
+              <h2 className="text-3xl font-black text-white mb-2">
+                PARE E PENSE!
+              </h2>
+            </div>
+            
+            <div className="bg-black/50 rounded-2xl p-6 border-2 border-red-500/50">
+              <p className="text-red-100 text-xl leading-relaxed text-center font-bold uppercase tracking-wide">
+                NÃO SERÁ A FISCALIZAÇÃO QUE SAIRÁ MAIS CARO.
+              </p>
+              <p className="text-yellow-400 text-2xl leading-relaxed text-center font-black mt-4 uppercase">
+                SERÁ APENAS UMA AÇÃO TRABALHISTA ALEGANDO INCAPACITAÇÃO MENTAL PARA TRABALHAR
+              </p>
+              <p className="text-white text-xl leading-relaxed text-center font-bold mt-4 uppercase">
+                E QUE ISSO ACONTECEU NO PERÍODO EM QUE O COLABORADOR ESTAVA NA SUA EMPRESA.
+              </p>
+            </div>
+
+            <div className="mt-6 bg-yellow-500/20 border-2 border-yellow-500/50 rounded-xl p-6">
+              <p className="text-yellow-300 text-xl leading-relaxed text-center font-bold uppercase">
+                COMO NÃO TERÁ DOCUMENTOS QUE COMPROVEM O ACOMPANHAMENTO PSICOSSOCIAL DO COLABORADOR,
+              </p>
+              <p className="text-white text-3xl leading-relaxed text-center font-black mt-4">
+                SUA EMPRESA JÁ PERDEU A AÇÃO!
+              </p>
+              <p className="text-red-400 text-xl leading-relaxed text-center font-bold mt-4 uppercase">
+                E TERÁ QUE PAGAR O QUE FOI PEDIDO + DESPESAS MÉDICAS + TEMPO DE AFASTAMENTO.
+              </p>
+            </div>
+
+            <div className="mt-8 text-center">
+              <Link to="/quero-contato">
+                <Button size="lg" className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-6 h-auto font-bold animate-pulse">
+                  QUERO PROTEGER MINHA EMPRESA AGORA
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
