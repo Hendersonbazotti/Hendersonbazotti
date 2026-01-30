@@ -123,13 +123,30 @@ function CheckoutPage() {
       toast.error('Digite o nome do responsável');
       return;
     }
+    if (form.faixa_colaboradores === '1000+') {
+      toast.error('Para mais de 1000 colaboradores, entre em contato');
+      return;
+    }
     
     setLoading(true);
     try {
+      // Extrair número médio da faixa para o backend
+      const faixaMap = {
+        '1-50': 50,
+        '51-200': 200,
+        '201-300': 300,
+        '301-1000': 1000
+      };
+      const numColab = faixaMap[form.faixa_colaboradores] || 50;
+      
       const payload = {
-        ...form,
-        num_colaboradores: parseInt(form.num_colaboradores),
+        empresa_nome: form.empresa_nome,
         cnpj: form.cnpj.replace(/\D/g, ''),
+        cidade: form.cidade,
+        estado: form.estado,
+        num_colaboradores: numColab,
+        email_rh: form.email_rh,
+        nome_rh: form.nome_rh,
         telefone: form.telefone ? form.telefone.replace(/\D/g, '') : null,
         cont_id: form.cont_id || null,
         rep_id: form.rep_id || null
