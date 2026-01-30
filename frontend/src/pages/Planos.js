@@ -153,34 +153,6 @@ function PlanosPage() {
           </p>
         </div>
       </section>
-              </p>
-              <p className="text-white text-xl leading-relaxed text-center font-bold mt-4 uppercase">
-                E QUE ISSO ACONTECEU NO PERÍODO EM QUE O COLABORADOR ESTAVA NA SUA EMPRESA.
-              </p>
-            </div>
-
-            <div className="mt-6 bg-yellow-500/20 border-2 border-yellow-500/50 rounded-xl p-6">
-              <p className="text-yellow-300 text-xl leading-relaxed text-center font-bold uppercase">
-                COMO NÃO TERÁ DOCUMENTOS QUE COMPROVEM O ACOMPANHAMENTO PSICOSSOCIAL DO COLABORADOR,
-              </p>
-              <p className="text-white text-3xl leading-relaxed text-center font-black mt-4">
-                SUA EMPRESA JÁ PERDEU A AÇÃO!
-              </p>
-              <p className="text-red-400 text-xl leading-relaxed text-center font-bold mt-4 uppercase">
-                E TERÁ QUE PAGAR O QUE FOI PEDIDO + DESPESAS MÉDICAS + TEMPO DE AFASTAMENTO.
-              </p>
-            </div>
-
-            <div className="mt-8 text-center">
-              <Link to="/quero-contato">
-                <Button size="lg" className="bg-green-600 hover:bg-green-700 text-white text-lg px-8 py-6 h-auto font-bold animate-pulse">
-                  QUERO PROTEGER MINHA EMPRESA AGORA
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Pricing Table */}
       <section className="py-12 px-4">
