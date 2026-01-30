@@ -16,7 +16,7 @@ function LandingPage() {
             </Link>
             <div className="hidden md:flex items-center space-x-8">
               <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-home">Home</Link>
-              <Link to="/planos" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-planos">Planos para Empresas</Link>
+              <Link to="/planos" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-planos">Planos</Link>
               <Link to="/parceiros" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-parceiros">Seja Parceiro</Link>
               <Link to="/contato" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-contato">Contato</Link>
               <Link to="/login">
