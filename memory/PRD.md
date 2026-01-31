@@ -1242,3 +1242,41 @@ Avatar humano em vídeo (AI) que "caminha" pela barra inferior da página explic
 6. Configurar sequência de falas por página
 
 **Status:** 📋 GUARDADO - Aguardando scripts e vídeos do usuário
+
+---
+
+### 💡 IDEIAS VENDÁVEIS E ÚTEIS (Brainstorm 28/01/2026)
+
+**Para explorar em sessão futura - ideias de monetização e valor agregado:**
+
+#### 🏢 Para Empresas (upsell):
+1. **Certificado Digital NR-1** - Selo "Empresa Conforme" para site/LinkedIn
+2. **Benchmark Setorial** - "Sua empresa vs média do setor" (dados agregados anônimos)
+3. **Alerta Preventivo** - Notificação quando risco sobe antes de virar problema
+4. **Integração RH** - Conectar com Gupy, Kenoby, sistemas de folha
+5. **App Mobile** - Colaborador responde pelo app (push notification)
+
+#### 💼 Para Contabilidades (ferramentas):
+1. **White Label** - Plataforma com marca da contabilidade
+2. **Relatório Consolidado** - Visão de todos os clientes num dashboard
+3. **Proposta Automática** - Gerar PDF de proposta comercial personalizada
+4. **Calculadora de Multas** - "Quanto sua empresa pode pagar de multa se não se adequar"
+
+#### 🚀 Novos Produtos:
+1. **NR-1 Express** - Versão simplificada para MEI/microempresa (preço baixo, volume alto)
+2. **Consultoria AI** - Chatbot que responde dúvidas sobre NR-1
+3. **Curso Certificador** - Formar "Especialistas NR-1" (contabilidades/RH)
+4. **Marketplace de SST** - Conectar empresas com consultores de segurança do trabalho
+
+#### 📊 Dados como Produto:
+1. **Relatório de Mercado** - Vender insights agregados para sindicatos/associações
+2. **API para Seguradoras** - Score de risco psicossocial para precificação
+
+#### 🎯 Growth Hacks:
+1. **Diagnóstico Gratuito Viral** - Teste rápido compartilhável no LinkedIn
+2. **Ranking Público** - "Melhores empresas para trabalhar (saúde mental)"
+3. **Parceria com Advogados Trabalhistas** - Indicação mútua
+
+**Status:** 📋 GUARDADO - Explorar em sessão dedicada de brainstorm
+
+---
