@@ -1280,3 +1280,54 @@ Avatar humano em vídeo (AI) que "caminha" pela barra inferior da página explic
 **Status:** 📋 GUARDADO - Explorar em sessão dedicada de brainstorm
 
 ---
+
+### 💡 IDEIA: Blog com Avatares + Linha do Tempo (Guardado 28/01/2026)
+
+**Conceito:**
+Seção de conteúdo/blog no rodapé com avatares AI apresentando temas sobre problemas e soluções das empresas relacionados à NR-1.
+
+**Especificações:**
+
+1. **Avatares por Página:**
+   - Cada página tem um avatar diferente (~30 minutos de conteúdo)
+   - Avatar A na página 1 → Avatar B na página 2 → Avatar C na página 3
+   - "Passagem de bastão" entre avatares na transição
+
+2. **Linha do Tempo Visual:**
+   - Barra de progresso mostrando a jornada do cliente
+   - Avatar acompanha o usuário pela timeline
+   - Indicadores visuais de onde o cliente está
+
+3. **Conteúdo dos Avatares:**
+   - Falar sobre **PROBLEMAS** das empresas (dores, riscos, multas)
+   - Apresentar **SOLUÇÕES** (como a plataforma resolve)
+   - Formato: mini-vídeos educativos estilo "podcast visual"
+
+4. **Compartilhamento LinkedIn:**
+   - Botão para compartilhar o conteúdo/arquivo
+   - Preview otimizado para LinkedIn
+   - Avatares aparecem juntos na thumbnail
+
+5. **Temas sugeridos para os vídeos:**
+   - "O que acontece se você ignorar a NR-1?"
+   - "Como o RH pode aplicar a pesquisa em 5 minutos"
+   - "Caso real: empresa multada por não ter evidências"
+   - "3 erros que o RH comete na gestão de riscos"
+   - "Como gerar relatório PDF em 1 clique"
+
+**Interface sugerida:**
+```
+┌─────────────────────────────────────────────────────┐
+│  📺 [VÍDEO AVATAR]  │  Título do Tema              │
+│                     │  "O problema das multas NR-1" │
+│   👩‍💼 Avatar Ana    │                              │
+│                     │  [▶ Assistir] [🔗 LinkedIn]  │
+├─────────────────────────────────────────────────────┤
+│  ○───────●───────○───────○  Linha do Tempo         │
+│  Intro   Problema  Solução  CTA                    │
+└─────────────────────────────────────────────────────┘
+```
+
+**Status:** 📋 GUARDADO - Aguardando criação dos vídeos e roteiros
+
+---
