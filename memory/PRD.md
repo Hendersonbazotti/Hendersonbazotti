@@ -1203,3 +1203,42 @@ curl /api/comissoes/config
 - Página carrega corretamente
 - Todos os elementos interativos removidos
 - Nenhum link para a plataforma principal
+
+---
+
+## 🎯 BACKLOG DE IDEIAS FUTURAS
+
+### 💡 IDEIA: Avatar AI Explicativo nas Páginas (Guardado 28/01/2026)
+
+**Conceito:**
+Avatar humano em vídeo (AI) que "caminha" pela barra inferior da página explicando o conteúdo, sempre com CTA para assinar.
+
+**Especificações:**
+- **Tipo**: Vídeos com avatares AI (2 pessoas alternando: 1 moça + 2 rapazes)
+- **Voz**: ElevenLabs (português brasileiro)
+- **Comportamento**: Avatar anda na barra de baixo, comenta elementos da página
+- **CTA**: Sempre presente com botão "Assinar Agora"
+- **Páginas**: Principais (Home, Landing SESI/FIEP, Planos, Demo, etc.)
+
+**Interface sugerida:**
+- Barra fixa no rodapé (z-index alto)
+- Vídeo do avatar no canto esquerdo
+- Balão de fala com texto ao lado
+- Botão CTA destacado
+- Controles: pausar, fechar, próximo
+- Avatar "anda" da esquerda → direita parando em pontos-chave
+
+**Integrações necessárias:**
+- Plataforma de Avatar AI (usuário já tem acesso)
+- ElevenLabs para vozes
+- Player de vídeo customizado no frontend
+
+**Próximos passos quando for implementar:**
+1. Usuário cria vídeos dos avatares na plataforma dele
+2. Usuário escreve scripts para cada página
+3. Gerar áudios no ElevenLabs
+4. Sincronizar vídeo + áudio
+5. Implementar player/interface no React
+6. Configurar sequência de falas por página
+
+**Status:** 📋 GUARDADO - Aguardando scripts e vídeos do usuário
