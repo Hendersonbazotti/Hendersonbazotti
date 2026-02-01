@@ -963,11 +963,26 @@ function DemoPage() {
       <header className="border-b border-slate-700 sticky top-0 z-50 bg-slate-900/90 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link to="/" className="text-xl font-bold text-white">
-              CONTABILIDADE NR-1
-            </Link>
             <div className="flex items-center gap-4">
-              <span className="text-sm text-slate-400 hidden sm:block">Demo Interativa</span>
+              <Link to="/empresas" className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">DL</span>
+                </div>
+                <span className="text-lg font-bold text-white">Dr. Line</span>
+              </Link>
+              <span className="text-slate-600">|</span>
+              <button 
+                onClick={() => setDemoMode(null)}
+                className="text-sm text-slate-400 hover:text-white flex items-center gap-1"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Voltar
+              </button>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-slate-400 hidden sm:block">
+                Demo {demoMode === 'micro' ? 'Microempresa' : 'PME (50+)'}
+              </span>
               <Link to="/login">
                 <Button variant="outline" className="text-white border-slate-600 hover:bg-slate-700">
                   Acesso
