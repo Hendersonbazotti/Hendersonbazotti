@@ -9327,11 +9327,28 @@ api_router.include_router(diagnostico_router)
 @api_router.get("/rbac/permissions")
 async def get_my_permissions(user: dict = Depends(get_current_user)):
     """Get current user's permissions based on role"""
-    role = UserRole(user.get("role", "empresa"))
-    permissions = get_user_permissions(role)
+    user_role = user.get("role", "empresa")
+    
+    # Map legacy roles to new RBAC roles
+    role_mapping = {
+        "admin": UserRole.SUPER_ADMIN,
+        "empresa": UserRole.RH_ADMIN,  # Default empresa user is rh_admin
+        "contabilidade": UserRole.COMPANY_ADMIN,
+        "representante": UserRole.MANAGER,
+        "super_admin": UserRole.SUPER_ADMIN,
+        "company_admin": UserRole.COMPANY_ADMIN,
+        "rh_admin": UserRole.RH_ADMIN,
+        "manager": UserRole.MANAGER,
+        "auditor_readonly": UserRole.AUDITOR_READONLY,
+    }
+    
+    mapped_role = role_mapping.get(user_role, UserRole.AUDITOR_READONLY)
+    permissions = get_user_permissions(mapped_role)
+    
     return {
         "user_id": user.get("id"),
-        "role": role.value,
+        "role": mapped_role.value,
+        "original_role": user_role,
         "permissions": permissions,
         "tenant_id": user.get("empresa_id") or user.get("contabilidade_id")
     }
