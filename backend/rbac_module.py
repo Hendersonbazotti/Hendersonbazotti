@@ -340,3 +340,115 @@ def create_audit_entry(
         "user_agent": user_agent,
         "timestamp": datetime.now(timezone.utc)
     }
+
+# =============================================================================
+# TENANT ISOLATION HELPERS
+# =============================================================================
+
+class TenantContext:
+    """Context for tenant-aware operations"""
+    
+    def __init__(self, user: dict):
+        self.user = user
+        self.user_id = user.get("id", "")
+        self.user_email = user.get("email", "")
+        self.role = user.get("role", "")
+        self.tenant_id = user.get("empresa_id")  # empresa_id is the tenant_id
+        self.is_admin = self.role == "admin"
+        self.is_super_admin = self.role == UserRole.SUPER_ADMIN.value
+    
+    def get_tenant_filter(self) -> dict:
+        """Get the tenant filter for queries. Admins see all, others see only their tenant."""
+        if self.is_admin or self.is_super_admin:
+            return {}  # No filter for admins
+        if not self.tenant_id:
+            return {"__impossible__": True}  # No results if no tenant
+        return {"company_id": self.tenant_id}
+    
+    def add_tenant_filter(self, query: dict, field_name: str = "company_id") -> dict:
+        """Add tenant filter to an existing query"""
+        if self.is_admin or self.is_super_admin:
+            return query  # No filter for admins
+        if not self.tenant_id:
+            query["__impossible__"] = True  # Force empty result
+            return query
+        query[field_name] = self.tenant_id
+        return query
+    
+    def validate_tenant_access(self, entity: dict, field_name: str = "company_id") -> bool:
+        """Check if user has access to this entity based on tenant"""
+        if self.is_admin or self.is_super_admin:
+            return True
+        entity_tenant = entity.get(field_name)
+        if not entity_tenant:
+            return True  # No tenant restriction on entity
+        return entity_tenant == self.tenant_id
+    
+    def can_access(self, permission: Permission) -> bool:
+        """Check if user has a specific permission"""
+        try:
+            user_role = UserRole(self.role)
+            return has_permission(user_role, permission)
+        except ValueError:
+            # Legacy role handling
+            if self.is_admin:
+                return True
+            return False
+
+
+def get_tenant_context(user: dict) -> TenantContext:
+    """Create a TenantContext from a user dict"""
+    return TenantContext(user)
+
+
+def validate_company_access(user: dict, company_id: str) -> bool:
+    """
+    Validate if a user can access a specific company's data.
+    Returns True if access is allowed, False otherwise.
+    """
+    role = user.get("role", "")
+    user_empresa_id = user.get("empresa_id")
+    
+    # Admin can access everything
+    if role == "admin":
+        return True
+    
+    # Super admin can access everything
+    if role == UserRole.SUPER_ADMIN.value:
+        return True
+    
+    # Company users can only access their own company
+    if role in ["empresa", "rh_admin", "company_admin", "manager", "auditor_readonly"]:
+        return user_empresa_id == company_id
+    
+    # Contabilidade and Representante have different access rules
+    if role in ["contabilidade", "representante"]:
+        # They access through different endpoints, not company data directly
+        return False
+    
+    return False
+
+
+async def log_audit_action(
+    db,
+    tenant_context: TenantContext,
+    action_type: AuditActionType,
+    entity: str,
+    entity_id: Optional[str] = None,
+    metadata: Dict[str, Any] = None,
+    ip_address: Optional[str] = None,
+    user_agent: Optional[str] = None
+):
+    """Log an audit action to the database"""
+    audit_entry = create_audit_entry(
+        tenant_id=tenant_context.tenant_id or "system",
+        user_id=tenant_context.user_id,
+        user_email=tenant_context.user_email,
+        action_type=action_type,
+        entity=entity,
+        entity_id=entity_id,
+        metadata=metadata,
+        ip_address=ip_address,
+        user_agent=user_agent
+    )
+    await db.audit_logs.insert_one(audit_entry)
