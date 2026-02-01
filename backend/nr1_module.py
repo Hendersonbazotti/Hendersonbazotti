@@ -142,6 +142,82 @@ class CSVImportResult(BaseModel):
     errors: List[str] = []
     warnings: List[str] = []
 
+# ============ MÓDULO COLABORADORES (TELEMEDICINA) ============
+
+class Colaborador(BaseModel):
+    """Colaborador para integração com Telemedicina"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    nome_completo: str
+    cpf: str
+    telefone: str
+    cidade: str
+    cep: str
+    endereco: str
+    email: str
+    sexo: str  # M ou F
+    
+    # Status telemedicina
+    telemedicina_status: str = "nao_enviado"  # nao_enviado, pendente, enviado, ativo, erro
+    telemedicina_enviado_em: Optional[str] = None
+    telemedicina_ativado_em: Optional[str] = None
+    telemedicina_erro: Optional[str] = None
+    
+    # Controle
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: Optional[datetime] = None
+
+class ColaboradorCreate(BaseModel):
+    nome_completo: str
+    cpf: str
+    telefone: str
+    cidade: str
+    cep: str
+    endereco: str
+    email: str
+    sexo: str  # M ou F
+
+class ColaboradorUpdate(BaseModel):
+    nome_completo: Optional[str] = None
+    cpf: Optional[str] = None
+    telefone: Optional[str] = None
+    cidade: Optional[str] = None
+    cep: Optional[str] = None
+    endereco: Optional[str] = None
+    email: Optional[str] = None
+    sexo: Optional[str] = None
+
+class FamiliarSolicitacao(BaseModel):
+    """Solicitação de familiar para telemedicina"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    colaborador_id: str
+    familiar_nome: str
+    familiar_cpf: str
+    familiar_parentesco: str  # conjuge, filho, dependente
+    valor_mensal: float = 29.90
+    
+    # Status
+    status: str = "pendente"  # pendente, aprovado, reprovado
+    aprovado_por: Optional[str] = None  # user_id do RH
+    aprovado_em: Optional[str] = None
+    reprovado_em: Optional[str] = None
+    motivo_reprovacao: Optional[str] = None
+    
+    # Competência para desconto em folha
+    competencia_inicio: Optional[str] = None  # MM/YYYY
+    
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class FamiliarSolicitacaoCreate(BaseModel):
+    colaborador_id: str
+    familiar_nome: str
+    familiar_cpf: str
+    familiar_parentesco: str  # conjuge, filho, dependente
+
 class DepartmentUpdate(BaseModel):
     name: Optional[str] = None
     employee_count: Optional[int] = None
