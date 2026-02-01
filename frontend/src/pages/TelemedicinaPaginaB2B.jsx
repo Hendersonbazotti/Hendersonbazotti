@@ -26,21 +26,21 @@ function TelemedicinaPaginaB2B() {
   ];
 
   return (
-    <div className="min-h-screen bg-white" data-testid="telemedicina-b2b-page">
+    <div className="min-h-screen bg-slate-900" data-testid="telemedicina-b2b-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-rose-50 to-pink-50">
+      <section className="pt-24 pb-16 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-rose-100 text-rose-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-rose-500/10 text-rose-400 rounded-full text-sm font-medium mb-6">
               <Heart className="h-4 w-4" />
               Benefício Corporativo
             </div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
+            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-6">
               Telemedicina Empresarial 24/7 para Colaboradores
             </h1>
-            <p className="text-xl text-slate-600 mb-8">
+            <p className="text-xl text-slate-300 mb-8">
               Consultas médicas ilimitadas, a qualquer hora, de qualquer lugar. 
               Um benefício que seus colaboradores vão valorizar de verdade.
             </p>
@@ -52,7 +52,7 @@ function TelemedicinaPaginaB2B() {
                 </Button>
               </Link>
               <Link to="/checkout">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Criar Conta
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -63,16 +63,16 @@ function TelemedicinaPaginaB2B() {
       </section>
 
       {/* O que está incluso */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             O que está incluso
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {incluso.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
+              <div key={i} className="flex items-start gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
                 <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                <span className="text-slate-700">{item}</span>
+                <span className="text-slate-300">{item}</span>
               </div>
             ))}
           </div>
@@ -80,19 +80,19 @@ function TelemedicinaPaginaB2B() {
       </section>
 
       {/* Como o RH ativa */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Como o RH ativa a telemedicina
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {passos.map((p) => (
-              <div key={p.num} className="bg-white rounded-xl p-6 shadow-sm">
+              <div key={p.num} className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
                 <div className="w-10 h-10 bg-rose-600 rounded-full flex items-center justify-center text-white font-bold mb-4">
                   {p.num}
                 </div>
-                <h3 className="font-semibold text-slate-900 mb-2">{p.titulo}</h3>
-                <p className="text-slate-600 text-sm">{p.desc}</p>
+                <h3 className="font-semibold text-white mb-2">{p.titulo}</h3>
+                <p className="text-slate-400 text-sm">{p.desc}</p>
               </div>
             ))}
           </div>
@@ -100,9 +100,9 @@ function TelemedicinaPaginaB2B() {
       </section>
 
       {/* Familiares */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl p-8 lg:p-12 text-white">
+          <div className="bg-gradient-to-br from-rose-600 to-pink-700 rounded-2xl p-8 lg:p-12 text-white">
             <div className="flex items-center gap-3 mb-4">
               <Users className="h-8 w-8" />
               <h2 className="text-2xl font-bold">Familiares por R$ 29,90/mês</h2>
@@ -136,10 +136,10 @@ function TelemedicinaPaginaB2B() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-slate-900 text-white">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Stethoscope className="h-12 w-12 mx-auto mb-6 text-rose-400" />
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Ofereça telemedicina como benefício
           </h2>
           <p className="text-xl text-slate-300 mb-8">

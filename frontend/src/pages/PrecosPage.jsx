@@ -32,16 +32,16 @@ function PrecosPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white" data-testid="precos-page">
+    <div className="min-h-screen bg-slate-900" data-testid="precos-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-12 bg-gradient-to-br from-slate-50 to-teal-50">
+      <section className="pt-24 pb-12 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">
+          <h1 className="text-4xl font-bold text-white mb-4">
             Preços para Empresas
           </h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-300 max-w-2xl mx-auto">
             Telemedicina Empresarial + Conformidade NR-1 com preço único e transparente
           </p>
         </div>
@@ -50,7 +50,7 @@ function PrecosPage() {
       {/* Preço Principal */}
       <section className="py-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-2xl p-8 lg:p-12 text-white text-center mb-12">
+          <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-2xl p-8 lg:p-12 text-white text-center mb-12">
             <p className="text-teal-100 text-lg mb-2">Preço por colaborador</p>
             <div className="flex items-baseline justify-center gap-2 mb-4">
               <span className="text-6xl font-bold">R$ 29,90</span>
@@ -67,15 +67,15 @@ function PrecosPage() {
           </div>
 
           {/* Simulador */}
-          <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-200 mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-              <Calculator className="h-6 w-6 text-teal-600" />
+          <div className="bg-slate-800/50 backdrop-blur rounded-2xl p-8 border border-slate-700 mb-12">
+            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+              <Calculator className="h-6 w-6 text-teal-400" />
               Simulador de Preço
             </h2>
 
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
+                <label className="block text-sm font-medium text-slate-300 mb-2">
                   Quantos colaboradores sua empresa tem?
                 </label>
                 <Input
@@ -83,7 +83,7 @@ function PrecosPage() {
                   min="1"
                   value={colaboradores}
                   onChange={(e) => setColaboradores(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="text-2xl font-semibold text-center h-14"
+                  className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white"
                 />
                 <input
                   type="range"
@@ -91,7 +91,7 @@ function PrecosPage() {
                   max="500"
                   value={colaboradores}
                   onChange={(e) => setColaboradores(parseInt(e.target.value))}
-                  className="w-full mt-3 accent-teal-600"
+                  className="w-full mt-3 accent-teal-500"
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-1">
                   <span>1</span>
@@ -101,9 +101,9 @@ function PrecosPage() {
                 </div>
               </div>
 
-              <div className="bg-teal-50 rounded-xl p-6 text-center">
-                <p className="text-sm text-slate-600 mb-2">Valor mensal estimado</p>
-                <p className="text-5xl font-bold text-teal-600 mb-2">
+              <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-6 text-center">
+                <p className="text-sm text-slate-400 mb-2">Valor mensal estimado</p>
+                <p className="text-5xl font-bold text-teal-400 mb-2">
                   R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </p>
                 <p className="text-sm text-slate-500">
@@ -123,7 +123,7 @@ function PrecosPage() {
                 </Button>
               </Link>
               <Link to="/quero-contato">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   <Phone className="mr-2 h-5 w-5" />
                   Falar com Especialista
                 </Button>
@@ -133,41 +133,41 @@ function PrecosPage() {
 
           {/* O que está incluso */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">
+            <h2 className="text-2xl font-bold text-white mb-6 text-center">
               O que está incluso
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {incluso.map((item, i) => (
-                <div key={i} className="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
-                  <item.icon className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
-                  <span className="text-slate-700">{item.texto}</span>
+                <div key={i} className="flex items-start gap-3 p-4 bg-slate-800/50 border border-slate-700 rounded-lg">
+                  <item.icon className="h-5 w-5 text-teal-400 mt-0.5 flex-shrink-0" />
+                  <span className="text-slate-300">{item.texto}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Excedentes */}
-          <div className="bg-slate-50 rounded-2xl p-8">
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
+          <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8">
+            <h2 className="text-2xl font-bold text-white mb-2">
               Excedentes (quando aplicável)
             </h2>
-            <p className="text-slate-600 mb-6">
+            <p className="text-slate-400 mb-6">
               O painel mostra os limites e consumo em tempo real. Você só paga excedentes se ultrapassar.
             </p>
 
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-200">
-                    <th className="text-left py-3 px-4 font-semibold text-slate-900">Item</th>
-                    <th className="text-right py-3 px-4 font-semibold text-slate-900">Valor</th>
+                  <tr className="border-b border-slate-700">
+                    <th className="text-left py-3 px-4 font-semibold text-white">Item</th>
+                    <th className="text-right py-3 px-4 font-semibold text-white">Valor</th>
                   </tr>
                 </thead>
                 <tbody>
                   {excedentes.map((exc, i) => (
-                    <tr key={i} className="border-b border-slate-200">
-                      <td className="py-3 px-4 text-slate-700">{exc.item}</td>
-                      <td className="py-3 px-4 text-right text-slate-900 font-medium">{exc.valor}</td>
+                    <tr key={i} className="border-b border-slate-700">
+                      <td className="py-3 px-4 text-slate-300">{exc.item}</td>
+                      <td className="py-3 px-4 text-right text-teal-400 font-medium">{exc.valor}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -178,9 +178,9 @@ function PrecosPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-12 bg-slate-900 text-white">
+      <section className="py-12 bg-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Pronto para começar?
           </h2>
           <p className="text-xl text-slate-300 mb-8">
@@ -194,7 +194,7 @@ function PrecosPage() {
               </Button>
             </Link>
             <Link to="/so-nr1">
-              <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
+              <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-700">
                 Quero Apenas NR-1
               </Button>
             </Link>

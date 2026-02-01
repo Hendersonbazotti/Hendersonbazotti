@@ -28,21 +28,21 @@ function NR1PaginaB2B() {
   ];
 
   return (
-    <div className="min-h-screen bg-white" data-testid="nr1-b2b-page">
+    <div className="min-h-screen bg-slate-900" data-testid="nr1-b2b-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <section className="pt-24 pb-16 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/10 text-blue-400 rounded-full text-sm font-medium mb-6">
               <Shield className="h-4 w-4" />
               Gerenciamento de Riscos
             </div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
+            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-6">
               Conformidade NR-1 (Psicossocial) com Campanhas e Evidências
             </h1>
-            <p className="text-xl text-slate-600 mb-8">
+            <p className="text-xl text-slate-300 mb-8">
               A NR-1 exige gerenciamento de riscos ocupacionais, incluindo os psicossociais. 
               Nossa plataforma organiza campanhas, resultados e evidências em um processo auditável.
             </p>
@@ -54,7 +54,7 @@ function NR1PaginaB2B() {
                 </Button>
               </Link>
               <Link to="/so-nr1">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Quero Apenas NR-1
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -65,16 +65,16 @@ function NR1PaginaB2B() {
       </section>
 
       {/* O que a plataforma faz */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             O que a plataforma faz
           </h2>
           <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {oqueFaz.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg">
-                <CheckCircle2 className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                <span className="text-slate-700">{item}</span>
+              <div key={i} className="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                <CheckCircle2 className="h-5 w-5 text-blue-400 mt-0.5 flex-shrink-0" />
+                <span className="text-slate-300">{item}</span>
               </div>
             ))}
           </div>
@@ -82,16 +82,16 @@ function NR1PaginaB2B() {
       </section>
 
       {/* Por que é útil */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Por que isso é útil para a empresa
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {porqueUtil.map((item, i) => (
-              <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
-                <Target className="h-6 w-6 text-blue-600 mb-3" />
-                <p className="text-slate-700">{item}</p>
+              <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                <Target className="h-6 w-6 text-blue-400 mb-3" />
+                <p className="text-slate-300">{item}</p>
               </div>
             ))}
           </div>
@@ -103,26 +103,26 @@ function NR1PaginaB2B() {
       </section>
 
       {/* Para quem é */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Para quem é
           </h2>
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div className="bg-slate-50 rounded-xl p-8">
-              <Building2 className="h-8 w-8 text-blue-600 mb-4" />
-              <h3 className="text-xl font-semibold text-slate-900 mb-4">Microempresas (até 10)</h3>
-              <ul className="space-y-2 text-slate-600">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+              <Building2 className="h-8 w-8 text-blue-400 mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-4">Microempresas (até 10)</h3>
+              <ul className="space-y-2 text-slate-400">
                 <li>• Resultados agregados da empresa</li>
                 <li>• Sem recorte por setor (privacidade)</li>
                 <li>• Plano de ação geral</li>
                 <li>• Dossiê simplificado</li>
               </ul>
             </div>
-            <div className="bg-blue-50 rounded-xl p-8 border-2 border-blue-200">
-              <Users className="h-8 w-8 text-blue-600 mb-4" />
-              <h3 className="text-xl font-semibold text-slate-900 mb-4">PMEs (50+ colaboradores)</h3>
-              <ul className="space-y-2 text-slate-600">
+            <div className="bg-blue-500/10 border-2 border-blue-500/30 rounded-xl p-8">
+              <Users className="h-8 w-8 text-blue-400 mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-4">PMEs (50+ colaboradores)</h3>
+              <ul className="space-y-2 text-slate-300">
                 <li>• Heatmap por setor e cargo</li>
                 <li>• Ranking de áreas críticas</li>
                 <li>• Planos de ação segmentados</li>
@@ -134,10 +134,10 @@ function NR1PaginaB2B() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-blue-600 text-white">
+      <section className="py-16 bg-blue-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Shield className="h-12 w-12 mx-auto mb-6 text-blue-200" />
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Organize sua conformidade NR-1
           </h2>
           <p className="text-xl text-blue-100 mb-8">
