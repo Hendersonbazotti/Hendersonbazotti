@@ -195,8 +195,20 @@ const DEMO_STEPS = [
 ];
 
 function DemoPage() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [demoMode, setDemoMode] = useState(null); // 'micro' or 'pme'
+  const [searchParams] = useSearchParams();
+  const focus = searchParams.get('focus'); // nr1, evidencias, privacidade, ciclos
+  const focusConfig = focus ? DEMO_FOCUS_CONFIG[focus] : null;
+  
+  const [currentStep, setCurrentStep] = useState(focusConfig?.defaultStep || 1);
+  const [demoMode, setDemoMode] = useState(focus ? 'pme' : null); // Auto-select PME when focus is set
+
+  // Se tiver focus, pula a tela de seleção
+  useEffect(() => {
+    if (focus && DEMO_FOCUS_CONFIG[focus]) {
+      setDemoMode('pme');
+      setCurrentStep(DEMO_FOCUS_CONFIG[focus].defaultStep);
+    }
+  }, [focus]);
 
   const getRiskColor = (risk) => {
     switch(risk) {
