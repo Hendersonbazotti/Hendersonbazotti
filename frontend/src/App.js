@@ -78,6 +78,9 @@ import ResponderCampanha from './pages/ResponderCampanha';
 import NotFoundPage from './pages/NotFoundPage';
 import AceitePage from './pages/AceitePage';
 import AdminEmails from './pages/AdminEmails';
+// RBAC Module pages
+import UserManagementPage from './pages/UserManagementPage';
+import AuditLogsPage from './pages/AuditLogsPage';
 import OwnershipAdmin from './pages/OwnershipAdmin';
 import MaterialsAdmin from './pages/MaterialsAdmin';
 import ContractsAdmin from './pages/ContractsAdmin';
