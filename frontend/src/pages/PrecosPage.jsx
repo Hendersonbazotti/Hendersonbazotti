@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  Calculator, CheckCircle2, ArrowRight, Stethoscope, Shield,
+  FileText, Users, HelpCircle, Phone, Zap
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import PublicNavbar from '@/components/PublicNavbar';
+import PublicFooter from '@/components/PublicFooter';
+
+function PrecosPage() {
+  const [colaboradores, setColaboradores] = useState(10);
+
+  const calcularPreco = (num) => Math.max(149.50, num * 29.90);
+  const valorMensal = calcularPreco(colaboradores);
+
+  const incluso = [
+    { icon: Stethoscope, texto: 'Telemedicina 24/7 (clínico geral + pediatria)' },
+    { icon: Shield, texto: 'Módulo completo de Conformidade NR-1' },
+    { icon: Users, texto: 'Campanhas ilimitadas de avaliação psicossocial' },
+    { icon: FileText, texto: 'Dashboard em tempo real com ranking de riscos' },
+    { icon: CheckCircle2, texto: 'Plano de ação automático com responsáveis' },
+    { icon: FileText, texto: 'Trilha de evidências e exportação de dossiê PDF' },
+  ];
+
+  const excedentes = [
+    { item: 'Colaboradores adicionais', valor: 'R$ 29,90/colaborador/mês' },
+    { item: 'Familiares (opcional)', valor: 'R$ 29,90/pessoa/mês' },
+    { item: 'Armazenamento extra de evidências', valor: 'Sob consulta' },
+    { item: 'Export ZIP de arquivos em massa', valor: 'Sob consulta' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white" data-testid="precos-page">
+      <PublicNavbar />
+
+      {/* Hero */}
+      <section className="pt-24 pb-12 bg-gradient-to-br from-slate-50 to-teal-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="text-4xl font-bold text-slate-900 mb-4">
+            Preços para Empresas
+          </h1>
+          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+            Telemedicina Empresarial + Conformidade NR-1 com preço único e transparente
+          </p>
+        </div>
+      </section>
+
+      {/* Preço Principal */}
+      <section className="py-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-2xl p-8 lg:p-12 text-white text-center mb-12">
+            <p className="text-teal-100 text-lg mb-2">Preço por colaborador</p>
+            <div className="flex items-baseline justify-center gap-2 mb-4">
+              <span className="text-6xl font-bold">R$ 29,90</span>
+              <span className="text-2xl text-teal-200">/mês</span>
+            </div>
+            <p className="text-teal-100 mb-6">
+              Mínimo mensal: <strong className="text-white">R$ 149,50</strong> (até 5 colaboradores)
+            </p>
+            <div className="bg-white/10 rounded-lg p-4 max-w-md mx-auto">
+              <p className="text-sm text-teal-100">
+                <strong>Fórmula:</strong> valor_mensal = max(149.50, colaboradores × 29.90)
+              </p>
+            </div>
+          </div>
+
+          {/* Simulador */}
+          <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-200 mb-12">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <Calculator className="h-6 w-6 text-teal-600" />
+              Simulador de Preço
+            </h2>
+
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Quantos colaboradores sua empresa tem?
+                </label>
+                <Input
+                  type="number"
+                  min="1"
+                  value={colaboradores}
+                  onChange={(e) => setColaboradores(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="text-2xl font-semibold text-center h-14"
+                />
+                <input
+                  type="range"
+                  min="1"
+                  max="500"
+                  value={colaboradores}
+                  onChange={(e) => setColaboradores(parseInt(e.target.value))}
+                  className="w-full mt-3 accent-teal-600"
+                />
+                <div className="flex justify-between text-xs text-slate-500 mt-1">
+                  <span>1</span>
+                  <span>100</span>
+                  <span>250</span>
+                  <span>500</span>
+                </div>
+              </div>
+
+              <div className="bg-teal-50 rounded-xl p-6 text-center">
+                <p className="text-sm text-slate-600 mb-2">Valor mensal estimado</p>
+                <p className="text-5xl font-bold text-teal-600 mb-2">
+                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </p>
+                <p className="text-sm text-slate-500">
+                  {colaboradores <= 5 
+                    ? 'Valor mínimo (até 5 colaboradores)' 
+                    : `${colaboradores} colaboradores × R$ 29,90`
+                  }
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link to="/checkout">
+                <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
+                  Criar Conta e Começar
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link to="/quero-contato">
+                <Button size="lg" variant="outline">
+                  <Phone className="mr-2 h-5 w-5" />
+                  Falar com Especialista
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* O que está incluso */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">
+              O que está incluso
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {incluso.map((item, i) => (
+                <div key={i} className="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
+                  <item.icon className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                  <span className="text-slate-700">{item.texto}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Excedentes */}
+          <div className="bg-slate-50 rounded-2xl p-8">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              Excedentes (quando aplicável)
+            </h2>
+            <p className="text-slate-600 mb-6">
+              O painel mostra os limites e consumo em tempo real. Você só paga excedentes se ultrapassar.
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-slate-200">
+                    <th className="text-left py-3 px-4 font-semibold text-slate-900">Item</th>
+                    <th className="text-right py-3 px-4 font-semibold text-slate-900">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {excedentes.map((exc, i) => (
+                    <tr key={i} className="border-b border-slate-200">
+                      <td className="py-3 px-4 text-slate-700">{exc.item}</td>
+                      <td className="py-3 px-4 text-right text-slate-900 font-medium">{exc.valor}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-12 bg-slate-900 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl font-bold mb-4">
+            Pronto para começar?
+          </h2>
+          <p className="text-xl text-slate-300 mb-8">
+            Crie sua conta em minutos e comece a usar hoje mesmo
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link to="/checkout">
+              <Button size="lg" className="bg-teal-500 hover:bg-teal-600">
+                Criar Conta
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/so-nr1">
+              <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
+                Quero Apenas NR-1
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <PublicFooter />
+    </div>
+  );
+}
+
+export default PrecosPage;
