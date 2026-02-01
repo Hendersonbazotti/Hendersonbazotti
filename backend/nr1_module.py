@@ -47,6 +47,32 @@ class Unit(BaseModel):
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class Team(BaseModel):
+    """Equipe (opcional) - Agrupamento dentro de um setor"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    company_id: str
+    department_id: Optional[str] = None  # Vinculado a um setor (opcional)
+    name: str
+    employee_count: int = 0
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CompanyPrivacySettings(BaseModel):
+    """Configurações de privacidade da empresa (k-anonimato)"""
+    model_config = ConfigDict(extra="ignore")
+    company_id: str
+    n_min: int = 5  # Mínimo de respostas para mostrar detalhamento
+    microenterprise_mode: bool = False  # Modo microempresa (só agregado)
+    microenterprise_threshold: int = 10  # Limiar para sugerir modo microempresa
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PrivacySettingsUpdate(BaseModel):
+    """Atualização de configurações de privacidade"""
+    n_min: Optional[int] = None
+    microenterprise_mode: Optional[bool] = None
+    microenterprise_threshold: Optional[int] = None
+
 class SurveyCampaign(BaseModel):
     """Rodada/Campanha de avaliação NR-1"""
     model_config = ConfigDict(extra="ignore")
