@@ -79,23 +79,23 @@ function SoNR1Page() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-white" data-testid="so-nr1-page">
+      <div className="min-h-screen bg-slate-900" data-testid="so-nr1-page">
         <PublicNavbar />
         <div className="pt-24 pb-16">
           <div className="max-w-2xl mx-auto px-4 text-center">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="h-10 w-10 text-green-600" />
+            <div className="w-20 h-20 bg-green-500/20 border border-green-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="h-10 w-10 text-green-400" />
             </div>
-            <h1 className="text-3xl font-bold text-slate-900 mb-4">
+            <h1 className="text-3xl font-bold text-white mb-4">
               Solicitação Recebida!
             </h1>
-            <p className="text-lg text-slate-600 mb-8">
+            <p className="text-lg text-slate-300 mb-8">
               Nossa equipe analisará sua solicitação e entrará em contato em até 24 horas úteis 
               com uma proposta personalizada para conformidade NR-1.
             </p>
             <div className="flex justify-center gap-4">
               <Link to="/demo">
-                <Button variant="outline">
+                <Button variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Ver Demonstração
                 </Button>
               </Link>
@@ -113,21 +113,21 @@ function SoNR1Page() {
   }
 
   return (
-    <div className="min-h-screen bg-white" data-testid="so-nr1-page">
+    <div className="min-h-screen bg-slate-900" data-testid="so-nr1-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-12 bg-gradient-to-br from-slate-50 to-blue-50">
+      <section className="pt-24 pb-12 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/10 text-blue-400 rounded-full text-sm font-medium mb-6">
               <Shield className="h-4 w-4" />
               Apenas Conformidade NR-1
             </div>
-            <h1 className="text-4xl font-bold text-slate-900 mb-4">
+            <h1 className="text-4xl font-bold text-white mb-4">
               Quero Apenas NR-1
             </h1>
-            <p className="text-xl text-slate-600">
+            <p className="text-xl text-slate-300">
               Precisa apenas do módulo de conformidade NR-1 (riscos psicossociais), 
               sem a telemedicina? Solicite uma proposta personalizada.
             </p>
@@ -141,7 +141,7 @@ function SoNR1Page() {
           <div className="grid lg:grid-cols-2 gap-12">
             {/* O que está incluso */}
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-6">
+              <h2 className="text-2xl font-bold text-white mb-6">
                 O que está incluso no módulo NR-1
               </h2>
               <ul className="space-y-4">
@@ -156,17 +156,17 @@ function SoNR1Page() {
                   'Ciclos: baseline, pulso e pós-ação',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-slate-700">{item}</span>
+                    <CheckCircle2 className="h-5 w-5 text-green-400 mt-0.5 flex-shrink-0" />
+                    <span className="text-slate-300">{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-8 p-6 bg-slate-50 rounded-xl">
-                <h3 className="font-semibold text-slate-900 mb-3">
+              <div className="mt-8 p-6 bg-slate-800/50 border border-slate-700 rounded-xl">
+                <h3 className="font-semibold text-white mb-3">
                   Por que solicitar proposta?
                 </h3>
-                <p className="text-slate-600 text-sm">
+                <p className="text-slate-400 text-sm">
                   O preço do módulo NR-1 isolado depende do número de colaboradores e da 
                   frequência de campanhas. Nossa equipe vai analisar sua necessidade e 
                   enviar uma proposta com o melhor custo-benefício.
@@ -175,12 +175,12 @@ function SoNR1Page() {
 
               <div className="mt-6 flex gap-4">
                 <Link to="/demo">
-                  <Button variant="outline">
+                  <Button variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                     Ver Demonstração
                   </Button>
                 </Link>
                 <Link to="/nr1">
-                  <Button variant="ghost">
+                  <Button variant="ghost" className="text-slate-400 hover:text-white">
                     Saiba mais sobre NR-1
                   </Button>
                 </Link>
@@ -188,53 +188,57 @@ function SoNR1Page() {
             </div>
 
             {/* Formulário */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-slate-200">
-              <h2 className="text-xl font-bold text-slate-900 mb-6">
+            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-2xl p-8">
+              <h2 className="text-xl font-bold text-white mb-6">
                 Solicitar Proposta
               </h2>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="empresa">Empresa *</Label>
+                    <Label className="text-slate-300">Empresa *</Label>
                     <Input
                       id="empresa"
                       value={formData.empresa}
                       onChange={(e) => setFormData({...formData, empresa: e.target.value})}
                       placeholder="Nome da empresa"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="cnpj">CNPJ</Label>
+                    <Label className="text-slate-300">CNPJ</Label>
                     <Input
                       id="cnpj"
                       value={formData.cnpj}
                       onChange={(e) => setFormData({...formData, cnpj: e.target.value})}
                       placeholder="00.000.000/0000-00"
+                      className="bg-slate-700 border-slate-600 text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="nome">Seu Nome *</Label>
+                    <Label className="text-slate-300">Seu Nome *</Label>
                     <Input
                       id="nome"
                       value={formData.nome}
                       onChange={(e) => setFormData({...formData, nome: e.target.value})}
                       placeholder="Nome completo"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="email">E-mail *</Label>
+                    <Label className="text-slate-300">E-mail *</Label>
                     <Input
                       id="email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
                       placeholder="seu@email.com"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
@@ -242,23 +246,25 @@ function SoNR1Page() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="whatsapp">WhatsApp *</Label>
+                    <Label className="text-slate-300">WhatsApp *</Label>
                     <Input
                       id="whatsapp"
                       value={formData.whatsapp}
                       onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
                       placeholder="(00) 00000-0000"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="colaboradores">Nº Colaboradores *</Label>
+                    <Label className="text-slate-300">Nº Colaboradores *</Label>
                     <Input
                       id="colaboradores"
                       type="number"
                       value={formData.colaboradores}
                       onChange={(e) => setFormData({...formData, colaboradores: e.target.value})}
                       placeholder="Ex: 50"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
@@ -266,22 +272,23 @@ function SoNR1Page() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="cidade_uf">Cidade/UF *</Label>
+                    <Label className="text-slate-300">Cidade/UF *</Label>
                     <Input
                       id="cidade_uf"
                       value={formData.cidade_uf}
                       onChange={(e) => setFormData({...formData, cidade_uf: e.target.value})}
                       placeholder="Ex: São Paulo/SP"
+                      className="bg-slate-700 border-slate-600 text-white"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="segmento">Segmento</Label>
+                    <Label className="text-slate-300">Segmento</Label>
                     <Select
                       value={formData.segmento}
                       onValueChange={(value) => setFormData({...formData, segmento: value})}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                         <SelectValue placeholder="Selecione..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -294,12 +301,13 @@ function SoNR1Page() {
                 </div>
 
                 <div>
-                  <Label htmlFor="observacoes">Observações</Label>
+                  <Label className="text-slate-300">Observações</Label>
                   <Textarea
                     id="observacoes"
                     value={formData.observacoes}
                     onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
                     placeholder="Descreva sua necessidade, dúvidas ou informações adicionais..."
+                    className="bg-slate-700 border-slate-600 text-white"
                     rows={3}
                   />
                 </div>
@@ -314,7 +322,7 @@ function SoNR1Page() {
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                   <Link to="/quero-contato" className="flex-1">
-                    <Button type="button" variant="outline" className="w-full">
+                    <Button type="button" variant="outline" className="w-full border-slate-600 text-white hover:bg-slate-800">
                       <Calendar className="mr-2 h-4 w-4" />
                       Agendar Demonstração
                     </Button>
