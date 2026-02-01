@@ -1132,6 +1132,72 @@ function DemoPage() {
         {/* Conteudo Principal */}
         <main className="flex-1 p-6 lg:p-10">
           <div className="max-w-4xl mx-auto">
+            {/* Banner Contextual quando vem de outra página */}
+            {focusConfig && (
+              <div className={`mb-6 p-6 rounded-xl border bg-${focusConfig.color}-500/10 border-${focusConfig.color}-500/30`}
+                   style={{
+                     backgroundColor: focusConfig.color === 'blue' ? 'rgba(59, 130, 246, 0.1)' :
+                                     focusConfig.color === 'teal' ? 'rgba(20, 184, 166, 0.1)' :
+                                     focusConfig.color === 'purple' ? 'rgba(168, 85, 247, 0.1)' :
+                                     'rgba(245, 158, 11, 0.1)',
+                     borderColor: focusConfig.color === 'blue' ? 'rgba(59, 130, 246, 0.3)' :
+                                 focusConfig.color === 'teal' ? 'rgba(20, 184, 166, 0.3)' :
+                                 focusConfig.color === 'purple' ? 'rgba(168, 85, 247, 0.3)' :
+                                 'rgba(245, 158, 11, 0.3)'
+                   }}>
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0`}
+                       style={{
+                         backgroundColor: focusConfig.color === 'blue' ? 'rgba(59, 130, 246, 0.2)' :
+                                         focusConfig.color === 'teal' ? 'rgba(20, 184, 166, 0.2)' :
+                                         focusConfig.color === 'purple' ? 'rgba(168, 85, 247, 0.2)' :
+                                         'rgba(245, 158, 11, 0.2)'
+                       }}>
+                    <focusConfig.icon className={`w-6 h-6`} 
+                                      style={{
+                                        color: focusConfig.color === 'blue' ? '#60a5fa' :
+                                               focusConfig.color === 'teal' ? '#2dd4bf' :
+                                               focusConfig.color === 'purple' ? '#c084fc' :
+                                               '#fbbf24'
+                                      }} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs uppercase tracking-wider font-semibold"
+                            style={{
+                              color: focusConfig.color === 'blue' ? '#60a5fa' :
+                                     focusConfig.color === 'teal' ? '#2dd4bf' :
+                                     focusConfig.color === 'purple' ? '#c084fc' :
+                                     '#fbbf24'
+                            }}>
+                        Demonstração
+                      </span>
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-1">{focusConfig.title}</h3>
+                    <p className="text-slate-300 text-sm mb-4">{focusConfig.banner}</p>
+                    
+                    <div className="bg-slate-800/50 rounded-lg p-4">
+                      <p className="text-xs uppercase tracking-wider text-slate-500 mb-2 font-semibold">O que observar aqui:</p>
+                      <ul className="space-y-2">
+                        {focusConfig.observar.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-sm text-slate-300">
+                            <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" 
+                                         style={{
+                                           color: focusConfig.color === 'blue' ? '#60a5fa' :
+                                                  focusConfig.color === 'teal' ? '#2dd4bf' :
+                                                  focusConfig.color === 'purple' ? '#c084fc' :
+                                                  '#fbbf24'
+                                         }} />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Mobile: Step indicator */}
             <div className="md:hidden mb-6">
               <div className="flex items-center justify-between mb-2">
