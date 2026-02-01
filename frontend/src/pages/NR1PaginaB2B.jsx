@@ -47,7 +47,7 @@ function NR1PaginaB2B() {
               Nossa plataforma organiza campanhas, resultados e evidências em um processo auditável.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/demo">
+              <Link to="/demo?focus=nr1">
                 <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
                   <Play className="mr-2 h-5 w-5" />
                   Ver Demonstração

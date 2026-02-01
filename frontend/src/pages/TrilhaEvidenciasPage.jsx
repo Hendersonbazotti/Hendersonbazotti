@@ -58,7 +58,7 @@ function TrilhaEvidenciasPage() {
               Tudo exportável em PDF para apresentar em auditorias ou fiscalizações.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/demo">
+              <Link to="/demo?focus=evidencias">
                 <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
                   <Play className="mr-2 h-5 w-5" />
                   Ver Demonstração
