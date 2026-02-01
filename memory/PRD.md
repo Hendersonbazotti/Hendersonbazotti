@@ -1578,3 +1578,78 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 
 ---
 
+
+## ✅ FASE 1 - DEMO CONTEXTUAL + TELEMEDICINA + COLABORADORES (01/02/2026)
+
+### 1. Demo Contextual
+**Alterações nas páginas B2B:**
+- `/nr1` → link para `/demo?focus=nr1`
+- `/trilha-evidencias` → link para `/demo?focus=evidencias`
+- `/privacidade-lgpd` → link para `/demo?focus=privacidade`
+- `/periodicidade` → link para `/demo?focus=ciclos`
+
+**DemoPage atualizado:**
+- Lê querystring `focus` usando `useSearchParams`
+- Mostra banner contextual com:
+  - Título e subtítulo do modo
+  - Banner colorido com foco específico
+  - Card "O que observar aqui" com 3 bullets
+- Pula automaticamente para o step apropriado
+- 4 configurações de modo: `nr1`, `evidencias`, `privacidade`, `ciclos`
+
+### 2. Página /telemedicina Reescrita
+**Completamente refeita sem NR-1:**
+- Hero: "Dr. Line Telemedicina Empresarial 24/7"
+- Seção 1: 8 benefícios para o colaborador (24/7, clínico/pediatria, vídeo, receita digital, etc.)
+- Seção 2: Timeline "Como funciona na prática" (6 passos)
+- Seção 3: Para o RH (cadastro, envio, relatórios)
+- Seção 4: Familiares por R$ 29,90/mês
+- Seção 5: CTAs finais
+- FAQ rápido
+
+### 3. Módulo Colaboradores (Telemedicina)
+**Backend (server.py):**
+- 15+ novos endpoints:
+  - `GET/POST /empresa/{id}/colaboradores` - CRUD
+  - `PUT/DELETE /empresa/{id}/colaboradores/{id}`
+  - `POST /empresa/{id}/colaboradores/import` - Importação CSV
+  - `GET /empresa/{id}/colaboradores/template` - Download template
+  - `POST /empresa/{id}/colaboradores/{id}/enviar-telemedicina` - Envio individual
+  - `POST /empresa/{id}/colaboradores/enviar-lote` - Envio em lote
+  - `GET /empresa/{id}/colaboradores/stats` - Estatísticas
+  - Endpoints de familiares (criar, aprovar, reprovar, export)
+
+**Modelo Colaborador:**
+```
+- id, company_id
+- nome_completo, cpf, telefone, cidade, cep, endereco, email, sexo
+- telemedicina_status: nao_enviado | pendente | enviado | ativo | erro
+- telemedicina_enviado_em, telemedicina_ativado_em
+```
+
+**Frontend (ColaboradoresPage.jsx):**
+- Cards de estatísticas (Total, Não Enviados, Enviados, Ativos, Erros)
+- Tabela com busca e filtro por status
+- Seleção múltipla para envio em lote
+- Modal de adicionar colaborador (todos os campos)
+- Modal de editar
+- Modal de importação CSV com template
+- Botões de ação: Enviar, Editar, Excluir
+
+**Integração no Dashboard:**
+- Link "Colaboradores" no sidebar com ícone de coração rosa
+- Seção "Telemedicina" no menu lateral
+
+### Testado: ✅
+- Demo contextual funcionando com banners
+- Página /telemedicina renderizando corretamente
+- Página de Colaboradores carregando sem erros
+- Link no sidebar funcionando
+
+### MOCKADO:
+- Envio para telemedicina (não há API real integrada)
+- Email ao colaborador (apenas registrado no banco)
+
+---
+
+
