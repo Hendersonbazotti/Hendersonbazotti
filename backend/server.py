@@ -1131,6 +1131,12 @@ async def update_campaign_status(campaign_id: str, status: str, current_user: di
     if status not in ["draft", "open", "closed"]:
         raise HTTPException(status_code=400, detail="Status inválido")
     
+    # Get campaign to validate tenant access
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    await require_company_access(campaign["company_id"], current_user)
+    
     await db.nr1_campaigns.update_one(
         {"id": campaign_id},
         {"$set": {"status": status}}
@@ -1143,6 +1149,9 @@ async def get_campaign(campaign_id: str, current_user: dict = Depends(get_curren
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Validate tenant access
+    await require_company_access(campaign["company_id"], current_user)
     
     # Estatísticas básicas
     campaign["response_count"] = await db.nr1_responses.count_documents({"campaign_id": campaign_id})
