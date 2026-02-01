@@ -1548,12 +1548,16 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 1. ~~**Completar isolamento Multi-Tenant**: Adicionar filtro `tenant_id` em todas as queries do banco~~ ✅ IMPLEMENTADO
 2. ~~**Implementar AuditLog funcional**: Registrar ações em todas as operações críticas~~ ✅ BÁSICO IMPLEMENTADO
 3. ~~**Estrutura Organizacional + Regra Microempresa**: Módulo de estrutura com k-anonimato~~ ✅ IMPLEMENTADO
-4. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
+4. ~~**Biblioteca de Perguntas + Versionamento**: Questionários customizáveis~~ ✅ IMPLEMENTADO (01/02/2026)
+5. ~~**Plano de Ação + Workflow + Evidências**: Status, evidências, assinatura digital~~ ✅ IMPLEMENTADO (01/02/2026)
+6. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
 
 ### P2 - Média Prioridade:
 1. **Sistema de Filas**: Implementar limitação de usuários simultâneos (resolver tela branca)
 2. **Redesenhar PDFs dos Kits**: Arte profissional (aguardando assets)
 3. **Ativar SendGrid**: Configurar envio real de emails (aguardando credenciais)
+4. **Módulo de Cobrança**: Planos, franquias, excedentes, faturas
+5. **Treinamentos Completo**: Lista presença, certificados, relatório consolidado
 
 ### P3 - Backlog:
 - Avatares AI para navegação
