@@ -926,13 +926,8 @@ async def get_nr1_questions():
 @api_router.get("/nr1/company/{company_id}/structure")
 async def get_company_structure(company_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
-    # Verify access
-    if current_user["role"] == "empresa":
-        user_empresa = await db.users.find_one({"id": current_user["id"]}, {"_id": 0})
-        if user_empresa.get("empresa_id") != company_id:
-            raise HTTPException(status_code=403, detail="Access denied")
-    elif current_user["role"] not in ["admin"]:
-        raise HTTPException(status_code=403, detail="Access denied")
+    # Multi-tenant validation
+    await require_company_access(company_id, current_user)
     
     departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
     shifts = await db.nr1_shifts.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
@@ -960,6 +955,7 @@ async def get_company_structure(company_id: str, current_user: dict = Depends(ge
 @api_router.post("/nr1/company/{company_id}/departments")
 async def create_department(company_id: str, data: DepartmentCreate, current_user: dict = Depends(get_current_user)):
     """Criar setor/departamento"""
+    await require_company_access(company_id, current_user)
     dept = Department(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_departments.insert_one(dept.model_dump())
     return {"message": "Setor criado", "department": dept.model_dump()}
@@ -967,6 +963,7 @@ async def create_department(company_id: str, data: DepartmentCreate, current_use
 @api_router.put("/nr1/company/{company_id}/departments/{dept_id}")
 async def update_department(company_id: str, dept_id: str, data: DepartmentUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar setor (nome e/ou total de colaboradores)"""
+    await require_company_access(company_id, current_user)
     update_data = {k: v for k, v in data.model_dump().items() if v is not None}
     if update_data:
         await db.nr1_departments.update_one(
@@ -979,6 +976,7 @@ async def update_department(company_id: str, dept_id: str, data: DepartmentUpdat
 @api_router.delete("/nr1/company/{company_id}/departments/{dept_id}")
 async def delete_department(company_id: str, dept_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar setor (não apaga para manter histórico)"""
+    await require_company_access(company_id, current_user)
     await db.nr1_departments.update_one(
         {"id": dept_id, "company_id": company_id},
         {"$set": {"is_active": False}}
@@ -988,6 +986,7 @@ async def delete_department(company_id: str, dept_id: str, current_user: dict = 
 @api_router.post("/nr1/company/{company_id}/shifts")
 async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = Depends(get_current_user)):
     """Criar turno"""
+    await require_company_access(company_id, current_user)
     shift = Shift(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_shifts.insert_one(shift.model_dump())
     return {"message": "Turno criado", "shift": shift.model_dump()}
