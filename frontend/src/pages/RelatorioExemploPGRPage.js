@@ -14,6 +14,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from '@/components/ui/progress';
+import PublicNavbar from '@/components/PublicNavbar';
+import PublicFooter from '@/components/PublicFooter';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -62,28 +64,9 @@ function RelatorioExemploPGRPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="relatorio-exemplo-page">
-      {/* Header */}
-      <header className="border-b border-slate-700/50 bg-slate-900/90 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="text-xl font-bold text-white">
-              Dr. Line
-            </Link>
-            <div className="flex items-center gap-4">
-              <Button 
-                onClick={handleDownloadPDF}
-                className="bg-teal-600 hover:bg-teal-700"
-                data-testid="btn-download-pdf"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Baixar PDF
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="max-w-4xl mx-auto px-4 py-8 pt-24">
         {/* Warning Banner */}
         <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4 mb-8 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
@@ -325,17 +308,7 @@ function RelatorioExemploPGRPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 mt-16 py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>Dr. Line — Gestão de Riscos Psicossociais</p>
-          <div className="flex items-center justify-center gap-6 mt-4">
-            <Link to="/lgpd-seguranca" className="text-teal-400 hover:underline">LGPD & Segurança</Link>
-            <Link to="/metodologia" className="text-teal-400 hover:underline">Metodologia</Link>
-            <Link to="/evidencias" className="text-teal-400 hover:underline">Evidências</Link>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
