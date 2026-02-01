@@ -54,7 +54,7 @@ function PrivacidadeLGPDPageB2B() {
               e como aplicamos regras de privacidade para proteger grupos pequenos.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/demo">
+              <Link to="/demo?focus=privacidade">
                 <Button size="lg" className="bg-purple-600 hover:bg-purple-700">
                   <Play className="mr-2 h-5 w-5" />
                   Ver Demonstração

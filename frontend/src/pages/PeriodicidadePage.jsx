@@ -71,7 +71,7 @@ function PeriodicidadePage() {
               contínuo dos riscos psicossociais.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/demo">
+              <Link to="/demo?focus=ciclos">
                 <Button size="lg" className="bg-amber-600 hover:bg-amber-700">
                   <Play className="mr-2 h-5 w-5" />
                   Ver Demonstração
