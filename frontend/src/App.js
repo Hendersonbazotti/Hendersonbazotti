@@ -1,21 +1,32 @@
 import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
-// Public Pages (new)
+// Public Pages - Dr. Line B2B
 import HomePage from './pages/HomePage';
 import DemoPage from './pages/DemoPage';
-import EmpresasPage from './pages/EmpresasPage';
+import EmpresasPageB2B from './pages/EmpresasPageB2B';
 import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
 import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import Contato from './pages/Contato';
 import Login from './pages/Login';
 import RefRedirect from './pages/RefRedirect';
-// New public pages
+// New B2B public pages
+import TelemedicinaPaginaB2B from './pages/TelemedicinaPaginaB2B';
+import NR1PaginaB2B from './pages/NR1PaginaB2B';
+import TrilhaEvidenciasPage from './pages/TrilhaEvidenciasPage';
+import PrivacidadeLGPDPageB2B from './pages/PrivacidadeLGPDPageB2B';
+import PeriodicidadePage from './pages/PeriodicidadePage';
+import PrecosPage from './pages/PrecosPage';
+import SoNR1Page from './pages/SoNR1Page';
+import QueroContatoPage from './pages/QueroContatoPage';
+import SejaRepresentantePageB2B from './pages/SejaRepresentantePageB2B';
+import ParaContabilidadesPageB2B from './pages/ParaContabilidadesPageB2B';
+// Legacy pages (kept for compatibility)
 import TelemedicinePage from './pages/TelemedicinePage';
 import NR1PsicossocialPage from './pages/NR1PsicossocialPage';
-import QueroContatoPage from './pages/QueroContatoPage';
 import SejaRepresentantePage from './pages/SejaRepresentantePage';
 import ParaContabilidadesPage from './pages/ParaContabilidadesPage';
+import EmpresasPage from './pages/EmpresasPage';
 // Portal SESI/FIEP
 import PortalSESIFIEP from './pages/PortalSESIFIEP';
 import LeiNR1Page from './pages/LeiNR1Page';
