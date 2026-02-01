@@ -1123,6 +1123,19 @@ RH"""
         whatsapp_message=whatsapp_msg
     )
     await db.nr1_campaigns.insert_one(campaign.model_dump())
+    
+    # Audit log - Campaign created
+    audit_entry = create_audit_entry(
+        tenant_id=company_id,
+        user_id=current_user["id"],
+        user_email=current_user.get("email", ""),
+        action_type=AuditActionType.CAMPAIGN_CREATED,
+        entity="campaign",
+        entity_id=campaign.id,
+        metadata={"campaign_name": data.name, "token": token}
+    )
+    await db.audit_logs.insert_one(audit_entry)
+    
     return {"message": "Campanha criada", "campaign": campaign.model_dump()}
 
 @api_router.put("/nr1/campaigns/{campaign_id}/status")
