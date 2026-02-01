@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#1e293b"/>
+  <rect x="20" y="20" width="760" height="60" rx="8" fill="#334155"/>
+  <text x="40" y="58" fill="#f1f5f9" font-family="system-ui" font-size="18" font-weight="600">Histórico de Ciclos</text>
+  
+  <!-- Cycle cards -->
+  <rect x="20" y="100" width="240" height="150" rx="12" fill="#3b82f6" opacity="0.15" stroke="#3b82f6"/>
+  <text x="40" y="130" fill="#3b82f6" font-family="system-ui" font-size="11" font-weight="600">BASELINE</text>
+  <text x="40" y="155" fill="#f1f5f9" font-family="system-ui" font-size="14" font-weight="500">Diagnóstico Inicial</text>
+  <text x="40" y="180" fill="#94a3b8" font-family="system-ui" font-size="12">Outubro 2025</text>
+  <text x="40" y="210" fill="#ef4444" font-family="system-ui" font-size="24" font-weight="700">45%</text>
+  <text x="95" y="210" fill="#ef4444" font-family="system-ui" font-size="12">Alto Risco</text>
+  
+  <rect x="280" y="100" width="240" height="150" rx="12" fill="#0d9488" opacity="0.15" stroke="#0d9488"/>
+  <text x="300" y="130" fill="#0d9488" font-family="system-ui" font-size="11" font-weight="600">PULSO</text>
+  <text x="300" y="155" fill="#f1f5f9" font-family="system-ui" font-size="14" font-weight="500">Reavaliação Q4</text>
+  <text x="300" y="180" fill="#94a3b8" font-family="system-ui" font-size="12">Dezembro 2025</text>
+  <text x="300" y="210" fill="#f59e0b" font-family="system-ui" font-size="24" font-weight="700">58%</text>
+  <text x="360" y="210" fill="#f59e0b" font-family="system-ui" font-size="12">Médio</text>
+  <text x="300" y="235" fill="#10b981" font-family="system-ui" font-size="11">↑ +13 pontos</text>
+  
+  <rect x="540" y="100" width="240" height="150" rx="12" fill="#10b981" opacity="0.15" stroke="#10b981"/>
+  <text x="560" y="130" fill="#10b981" font-family="system-ui" font-size="11" font-weight="600">PÓS-AÇÃO</text>
+  <text x="560" y="155" fill="#f1f5f9" font-family="system-ui" font-size="14" font-weight="500">Pós Intervenção</text>
+  <text x="560" y="180" fill="#94a3b8" font-family="system-ui" font-size="12">Janeiro 2026</text>
+  <text x="560" y="210" fill="#10b981" font-family="system-ui" font-size="24" font-weight="700">68%</text>
+  <text x="620" y="210" fill="#10b981" font-family="system-ui" font-size="12">Baixo</text>
+  <text x="560" y="235" fill="#10b981" font-family="system-ui" font-size="11">↑ +10 pontos</text>
+  
+  <!-- Next evaluation -->
+  <rect x="20" y="280" width="760" height="80" rx="12" fill="#f59e0b" opacity="0.1" stroke="#f59e0b"/>
+  <text x="40" y="310" fill="#f59e0b" font-family="system-ui" font-size="12" font-weight="600">⏰ PRÓXIMA AVALIAÇÃO RECOMENDADA</text>
+  <text x="40" y="335" fill="#f1f5f9" font-family="system-ui" font-size="14">Pulso em Abril 2026 (90 dias após última campanha)</text>
+  <rect x="640" y="300" width="120" height="36" rx="6" fill="#f59e0b"/>
+  <text x="665" y="324" fill="white" font-family="system-ui" font-size="12">Criar Agora</text>
+  
+  <!-- Evolution chart placeholder -->
+  <rect x="20" y="380" width="760" height="50" rx="8" fill="#334155"/>
+  <text x="40" y="410" fill="#94a3b8" font-family="system-ui" font-size="12">📈 Evolução: Baseline (45%) → Pulso (58%) → Pós-Ação (68%) | Melhoria total: +23 pontos em 3 meses</text>
+</svg>
