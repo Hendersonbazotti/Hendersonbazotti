@@ -44,7 +44,8 @@ from rbac_module import (
     TenantUser, TenantUserCreate, TenantUserUpdate, TenantUserResponse,
     AuditLog, AuditLogResponse,
     has_permission, get_user_permissions, can_access_department,
-    filter_by_tenant, create_audit_entry
+    filter_by_tenant, create_audit_entry,
+    TenantContext, get_tenant_context, validate_company_access, log_audit_action
 )
 
 ROOT_DIR = Path(__file__).parent
