@@ -1502,7 +1502,8 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 ### P1 - Alta Prioridade:
 1. ~~**Completar isolamento Multi-Tenant**: Adicionar filtro `tenant_id` em todas as queries do banco~~ ✅ IMPLEMENTADO
 2. ~~**Implementar AuditLog funcional**: Registrar ações em todas as operações críticas~~ ✅ BÁSICO IMPLEMENTADO
-3. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
+3. ~~**Estrutura Organizacional + Regra Microempresa**: Módulo de estrutura com k-anonimato~~ ✅ IMPLEMENTADO
+4. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
 
 ### P2 - Média Prioridade:
 1. **Sistema de Filas**: Implementar limitação de usuários simultâneos (resolver tela branca)
@@ -1515,6 +1516,65 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 - Ideias vendáveis documentadas (16 ideias)
 - Certificado automático de treinamento
 - Gráfico histórico de comissões
+
+---
+
+## ✅ ESTRUTURA ORGANIZACIONAL + K-ANONIMATO (CONCLUÍDO 01/02/2026)
+
+### O que foi implementado:
+
+**1. Modelos de dados (nr1_module.py):**
+- `Team`: Modelo para equipes (opcional)
+- `CompanyPrivacySettings`: Configurações de privacidade por empresa
+- `PrivacySettingsUpdate`: Schema para atualização
+- `CSVImportResult`: Resultado de importação
+
+**2. Endpoints novos (server.py):**
+- `GET /nr1/company/{id}/teams` - Listar equipes
+- `POST /nr1/company/{id}/teams` - Criar equipe
+- `PUT /nr1/company/{id}/teams/{team_id}` - Atualizar equipe
+- `DELETE /nr1/company/{id}/teams/{team_id}` - Remover equipe
+- `GET /nr1/company/{id}/privacy-settings` - Obter config de privacidade
+- `PUT /nr1/company/{id}/privacy-settings` - Atualizar config de privacidade
+- `POST /nr1/company/{id}/import/departments` - Importar setores via CSV
+- `POST /nr1/company/{id}/import/shifts` - Importar turnos via CSV
+- `POST /nr1/company/{id}/import/roles` - Importar cargos via CSV
+- `GET /nr1/company/{id}/import/template` - Baixar template CSV
+
+**3. Regras de k-anonimato:**
+- `N_MIN` configurável por empresa (padrão: 5)
+- Relatórios por setor/turno/cargo só exibidos se respostas >= N_MIN
+- Se < N_MIN: exibe apenas contagem e mensagem de privacidade
+- Modo microempresa: se total colaboradores <= threshold, sugere modo agregado
+
+**4. Modo Microempresa:**
+- Threshold configurável (padrão: 10 colaboradores)
+- Toggle para ativar modo "Somente Agregado"
+- Quando ativo, oculta detalhamento por setor/turno/cargo
+
+**5. Frontend (EmpresaConfiguracoes.js):**
+- Nova aba "Privacidade" com:
+  - Campo N_MIN
+  - Switch Modo Microempresa
+  - Campo Threshold Microempresa
+  - Status atual (total colaboradores, classificação)
+- Botão "Importar CSV" em cada lista (Setores, Turnos, Cargos)
+- Modal de importação com:
+  - Instruções do formato
+  - Download de template
+  - Upload de arquivo
+
+**6. Endpoint realtime atualizado:**
+- Usa `privacy_settings.n_min` da empresa
+- Aplica modo microempresa quando ativo
+- Retorna `privacy_message` quando há restrições
+- Oculta `avg_score` e `risk_distribution` quando < N_MIN
+
+### Testado: ✅
+- API de privacy-settings funcionando
+- Template CSV baixando corretamente
+- Interface de Privacidade renderizando
+- Validação multi-tenant nos novos endpoints
 
 ---
 
