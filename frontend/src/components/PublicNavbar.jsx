@@ -54,9 +54,9 @@ function PublicNavbar() {
             <Link to="/login">
               <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">Acesso</Button>
             </Link>
-            <Link to="/checkout">
+            <Link to="/quero-contato">
               <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
-                Criar Conta
+                Solicitar Acesso
               </Button>
             </Link>
           </div>
@@ -92,9 +92,9 @@ function PublicNavbar() {
                 <Link to="/login" className="flex-1">
                   <Button variant="outline" size="sm" className="w-full border-slate-700 text-white">Acesso</Button>
                 </Link>
-                <Link to="/checkout" className="flex-1">
+                <Link to="/quero-contato" className="flex-1">
                   <Button size="sm" className="w-full bg-teal-600 hover:bg-teal-700">
-                    Criar Conta
+                    Solicitar Acesso
                   </Button>
                 </Link>
               </div>
