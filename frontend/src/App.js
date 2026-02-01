@@ -156,7 +156,7 @@ function App() {
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
             <Route path="/lei-nr1" element={<LeiNR1Page />} />
-            {/* TAREFA 8: Checkout e Treinamento */}
+            {/* TAREFA 8: Checkout (acesso direto somente) e Treinamento */}
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/treinamento-inicio" element={<TreinamentoOnboardingPage />} />
             {/* TAREFA 10 & 11: Páginas públicas LGPD, Metodologia, Evidências */}
