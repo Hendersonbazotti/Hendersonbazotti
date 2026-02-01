@@ -1447,6 +1447,9 @@ async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = De
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
+    # Validate tenant access
+    await require_company_access(campaign["company_id"], current_user)
+    
     company = await db.empresas.find_one({"id": campaign["company_id"]}, {"_id": 0, "name": 1, "cnpj": 1})
     min_responses = campaign.get("min_responses_per_group", 5)
     
