@@ -55,8 +55,16 @@ function SoNR1Page() {
     setLoading(true);
     try {
       await axios.post(`${API}/api/leads/empresa`, {
-        ...formData,
-        tipo: 'so_nr1',
+        empresa: formData.empresa,
+        responsavel: formData.nome,
+        email: formData.email,
+        whatsapp: formData.whatsapp,
+        cnpj: formData.cnpj,
+        cidade: formData.cidade_uf.split('/')[0] || formData.cidade_uf,
+        uf: formData.cidade_uf.split('/')[1] || '',
+        colaboradores: formData.colaboradores,
+        interesse: 'so_nr1',
+        mensagem: formData.observacoes,
         origem: 'pagina_so_nr1'
       });
       setSubmitted(true);
