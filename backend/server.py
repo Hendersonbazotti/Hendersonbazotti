@@ -10416,6 +10416,16 @@ api_router.include_router(leadmagnet_router)
 from routers.diagnostico import router as diagnostico_router
 api_router.include_router(diagnostico_router)
 
+# Import Questionnaire router (Biblioteca de Perguntas + Versionamento)
+from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db
+set_questionnaire_db(db)
+api_router.include_router(questionnaire_router)
+
+# Import Action Plans router (Plano de Ação + Evidências)
+from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db
+set_action_plans_db(db)
+api_router.include_router(action_plans_router)
+
 # =============================================================================
 # RBAC & MULTI-TENANT ENDPOINTS
 # =============================================================================
