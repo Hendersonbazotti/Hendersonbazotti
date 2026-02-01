@@ -94,6 +94,45 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid token")
 
+# =============================================================================
+# TENANT ISOLATION - Access Validation Helper
+# =============================================================================
+
+async def require_company_access(company_id: str, current_user: dict) -> TenantContext:
+    """
+    Validate that the current user has access to the specified company.
+    Returns TenantContext if access is granted, raises HTTPException if denied.
+    
+    Usage:
+        ctx = await require_company_access(company_id, current_user)
+        # Now use ctx.tenant_id, ctx.can_access(), etc.
+    """
+    ctx = get_tenant_context(current_user)
+    
+    # Admin has access to everything
+    if current_user["role"] == "admin":
+        return ctx
+    
+    # Empresa users can only access their own company
+    if current_user["role"] == "empresa":
+        if current_user.get("empresa_id") != company_id:
+            raise HTTPException(status_code=403, detail="Acesso negado: você não tem permissão para acessar dados desta empresa")
+        return ctx
+    
+    # Other roles with empresa_id (rh_admin, company_admin, manager, auditor_readonly)
+    if current_user.get("empresa_id"):
+        if current_user.get("empresa_id") != company_id:
+            raise HTTPException(status_code=403, detail="Acesso negado: você não tem permissão para acessar dados desta empresa")
+        return ctx
+    
+    # Contabilidade and Representante don't have direct company access
+    if current_user["role"] in ["contabilidade", "representante"]:
+        raise HTTPException(status_code=403, detail="Acesso negado: parceiros não têm acesso direto aos dados da empresa")
+    
+    raise HTTPException(status_code=403, detail="Acesso negado")
+
+# =============================================================================
+
 class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
