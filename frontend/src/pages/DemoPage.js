@@ -1,13 +1,74 @@
-import React, { useState, Component } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, Component } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   CheckCircle2, AlertTriangle, XCircle, ArrowRight, ArrowLeft, 
   FileText, Building2, Briefcase, Users, TrendingUp, Play, 
   MessageSquare, QrCode, Link2, BarChart3, Shield, Download,
-  Clock, Target, Eye, ChevronRight, Phone, Calendar, RefreshCw
+  Clock, Target, Eye, ChevronRight, Phone, Calendar, RefreshCw,
+  Layers, Lock, History, Clipboard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+
+// Configurações dos modos de demonstração contextual
+const DEMO_FOCUS_CONFIG = {
+  nr1: {
+    title: "Campanha NR-1 + Resultados",
+    subtitle: "Avaliação Psicossocial Completa",
+    color: "blue",
+    icon: BarChart3,
+    banner: "Foco: Campanha → Resultados → PDF de Relatório",
+    observar: [
+      "Como o RH configura e dispara uma campanha de avaliação",
+      "Dashboard de riscos por setor, cargo e turno em tempo real",
+      "Geração automática do Relatório NR-1 Psicossocial em PDF"
+    ],
+    defaultStep: 1,
+    pdfLabel: "Relatório NR-1 Completo"
+  },
+  evidencias: {
+    title: "Trilha de Evidências",
+    subtitle: "Plano de Ação e Dossiê",
+    color: "teal",
+    icon: Clipboard,
+    banner: "Foco: Plano de Ação + Evidências + Validação/Assinatura + Export",
+    observar: [
+      "Plano de ação gerado automaticamente com responsáveis e prazos",
+      "Anexação de evidências com validação interna e assinatura",
+      "Exportação do dossiê completo para auditorias"
+    ],
+    defaultStep: 5,
+    pdfLabel: "Dossiê de Evidências"
+  },
+  privacidade: {
+    title: "Privacidade e Anonimato",
+    subtitle: "Regras de k-Anonimato",
+    color: "purple",
+    icon: Lock,
+    banner: "Foco: Regras de N mínimo + Recortes Ocultados + Transparência no PDF",
+    observar: [
+      "Configuração de N_MIN (mínimo de respostas por grupo)",
+      "Recortes com menos respostas aparecem ocultos automaticamente",
+      "Transparência: o PDF indica quais grupos foram ocultados"
+    ],
+    defaultStep: 4,
+    pdfLabel: "Nota Técnica de Privacidade"
+  },
+  ciclos: {
+    title: "Ciclos de Avaliação",
+    subtitle: "Baseline → Pulso → Pós-Ação",
+    color: "amber",
+    icon: History,
+    banner: "Foco: Linha do Tempo com 3 campanhas fictícias e comparação visual",
+    observar: [
+      "Visualização de múltiplos ciclos de avaliação (histórico)",
+      "Comparação entre Baseline, Pulso e Pós-Ação",
+      "Relatório Comparativo mostrando evolução dos indicadores"
+    ],
+    defaultStep: 5,
+    pdfLabel: "Relatório Comparativo de Ciclos"
+  }
+};
 
 // Error Boundary para capturar erros de renderização
 class DemoErrorBoundary extends Component {
