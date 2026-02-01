@@ -1065,6 +1065,280 @@ async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depend
     )
     return {"message": "Unidade desativada"}
 
+# --- Teams (Optional) ---
+
+@api_router.get("/nr1/company/{company_id}/teams")
+async def list_teams(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Listar equipes da empresa"""
+    await require_company_access(company_id, current_user)
+    teams = await db.nr1_teams.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    return teams
+
+@api_router.post("/nr1/company/{company_id}/teams")
+async def create_team(company_id: str, data: TeamCreate, current_user: dict = Depends(get_current_user)):
+    """Criar equipe"""
+    await require_company_access(company_id, current_user)
+    team = Team(company_id=company_id, name=data.name, department_id=data.department_id, employee_count=data.employee_count)
+    await db.nr1_teams.insert_one(team.model_dump())
+    return {"message": "Equipe criada", "team": team.model_dump()}
+
+@api_router.put("/nr1/company/{company_id}/teams/{team_id}")
+async def update_team(company_id: str, team_id: str, data: TeamUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar equipe"""
+    await require_company_access(company_id, current_user)
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if update_data:
+        await db.nr1_teams.update_one({"id": team_id, "company_id": company_id}, {"$set": update_data})
+    team = await db.nr1_teams.find_one({"id": team_id}, {"_id": 0})
+    return {"message": "Equipe atualizada", "team": team}
+
+@api_router.delete("/nr1/company/{company_id}/teams/{team_id}")
+async def delete_team(company_id: str, team_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar equipe"""
+    await require_company_access(company_id, current_user)
+    await db.nr1_teams.update_one({"id": team_id, "company_id": company_id}, {"$set": {"is_active": False}})
+    return {"message": "Equipe desativada"}
+
+# --- Privacy Settings (k-anonimato) ---
+
+@api_router.get("/nr1/company/{company_id}/privacy-settings")
+async def get_privacy_settings(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Obter configurações de privacidade da empresa"""
+    await require_company_access(company_id, current_user)
+    
+    settings = await db.company_privacy_settings.find_one({"company_id": company_id}, {"_id": 0})
+    if not settings:
+        # Retornar defaults
+        settings = {
+            "company_id": company_id,
+            "n_min": 5,
+            "microenterprise_mode": False,
+            "microenterprise_threshold": 10
+        }
+    
+    # Calcular total de colaboradores
+    departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
+    total_employees = sum(d.get("employee_count", 0) for d in departments)
+    
+    settings["total_employees"] = total_employees
+    settings["is_microenterprise"] = total_employees <= settings.get("microenterprise_threshold", 10)
+    settings["microenterprise_suggested"] = settings["is_microenterprise"] and not settings.get("microenterprise_mode", False)
+    
+    return settings
+
+@api_router.put("/nr1/company/{company_id}/privacy-settings")
+async def update_privacy_settings(company_id: str, data: PrivacySettingsUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar configurações de privacidade da empresa"""
+    await require_company_access(company_id, current_user)
+    
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.company_privacy_settings.update_one(
+        {"company_id": company_id},
+        {"$set": update_data},
+        upsert=True
+    )
+    
+    return {"message": "Configurações de privacidade atualizadas"}
+
+# --- CSV Import ---
+
+@api_router.post("/nr1/company/{company_id}/import/departments")
+async def import_departments_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    """Importar setores via CSV (colunas: nome, quantidade_colaboradores)"""
+    await require_company_access(company_id, current_user)
+    
+    import csv
+    import io
+    
+    content = await file.read()
+    try:
+        decoded = content.decode('utf-8-sig')  # Handle BOM
+    except:
+        decoded = content.decode('latin-1')
+    
+    reader = csv.DictReader(io.StringIO(decoded), delimiter=';')
+    
+    imported = 0
+    errors = []
+    warnings = []
+    
+    for idx, row in enumerate(reader, start=2):
+        try:
+            # Aceita variações de nome da coluna
+            name = row.get('nome') or row.get('name') or row.get('setor') or row.get('Setor') or row.get('Nome')
+            emp_count_str = row.get('quantidade_colaboradores') or row.get('colaboradores') or row.get('qtd') or row.get('employee_count') or '0'
+            
+            if not name:
+                errors.append(f"Linha {idx}: Nome do setor não encontrado")
+                continue
+            
+            name = name.strip()
+            if not name:
+                continue
+            
+            try:
+                emp_count = int(emp_count_str.strip() or '0')
+            except:
+                emp_count = 0
+                warnings.append(f"Linha {idx}: Quantidade inválida, usando 0")
+            
+            # Verificar duplicado
+            existing = await db.nr1_departments.find_one({"company_id": company_id, "name": name, "is_active": True})
+            if existing:
+                warnings.append(f"Linha {idx}: Setor '{name}' já existe, ignorado")
+                continue
+            
+            dept = Department(company_id=company_id, name=name, employee_count=emp_count)
+            await db.nr1_departments.insert_one(dept.model_dump())
+            imported += 1
+            
+        except Exception as e:
+            errors.append(f"Linha {idx}: Erro - {str(e)}")
+    
+    return {
+        "success": len(errors) == 0,
+        "imported_count": imported,
+        "errors": errors,
+        "warnings": warnings
+    }
+
+@api_router.post("/nr1/company/{company_id}/import/shifts")
+async def import_shifts_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    """Importar turnos via CSV (colunas: nome, quantidade_colaboradores)"""
+    await require_company_access(company_id, current_user)
+    
+    import csv
+    import io
+    
+    content = await file.read()
+    try:
+        decoded = content.decode('utf-8-sig')
+    except:
+        decoded = content.decode('latin-1')
+    
+    reader = csv.DictReader(io.StringIO(decoded), delimiter=';')
+    
+    imported = 0
+    errors = []
+    warnings = []
+    
+    for idx, row in enumerate(reader, start=2):
+        try:
+            name = row.get('nome') or row.get('name') or row.get('turno') or row.get('Turno') or row.get('Nome')
+            emp_count_str = row.get('quantidade_colaboradores') or row.get('colaboradores') or row.get('qtd') or row.get('employee_count') or '0'
+            
+            if not name:
+                errors.append(f"Linha {idx}: Nome do turno não encontrado")
+                continue
+            
+            name = name.strip()
+            if not name:
+                continue
+            
+            try:
+                emp_count = int(emp_count_str.strip() or '0')
+            except:
+                emp_count = 0
+                warnings.append(f"Linha {idx}: Quantidade inválida, usando 0")
+            
+            existing = await db.nr1_shifts.find_one({"company_id": company_id, "name": name, "is_active": True})
+            if existing:
+                warnings.append(f"Linha {idx}: Turno '{name}' já existe, ignorado")
+                continue
+            
+            shift = Shift(company_id=company_id, name=name, employee_count=emp_count)
+            await db.nr1_shifts.insert_one(shift.model_dump())
+            imported += 1
+            
+        except Exception as e:
+            errors.append(f"Linha {idx}: Erro - {str(e)}")
+    
+    return {
+        "success": len(errors) == 0,
+        "imported_count": imported,
+        "errors": errors,
+        "warnings": warnings
+    }
+
+@api_router.post("/nr1/company/{company_id}/import/roles")
+async def import_roles_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    """Importar cargos via CSV (colunas: nome, quantidade_colaboradores)"""
+    await require_company_access(company_id, current_user)
+    
+    import csv
+    import io
+    
+    content = await file.read()
+    try:
+        decoded = content.decode('utf-8-sig')
+    except:
+        decoded = content.decode('latin-1')
+    
+    reader = csv.DictReader(io.StringIO(decoded), delimiter=';')
+    
+    imported = 0
+    errors = []
+    warnings = []
+    
+    for idx, row in enumerate(reader, start=2):
+        try:
+            name = row.get('nome') or row.get('name') or row.get('cargo') or row.get('Cargo') or row.get('Nome')
+            emp_count_str = row.get('quantidade_colaboradores') or row.get('colaboradores') or row.get('qtd') or row.get('employee_count') or '0'
+            
+            if not name:
+                errors.append(f"Linha {idx}: Nome do cargo não encontrado")
+                continue
+            
+            name = name.strip()
+            if not name:
+                continue
+            
+            try:
+                emp_count = int(emp_count_str.strip() or '0')
+            except:
+                emp_count = 0
+                warnings.append(f"Linha {idx}: Quantidade inválida, usando 0")
+            
+            existing = await db.nr1_roles.find_one({"company_id": company_id, "name": name, "is_active": True})
+            if existing:
+                warnings.append(f"Linha {idx}: Cargo '{name}' já existe, ignorado")
+                continue
+            
+            role = Role(company_id=company_id, name=name, employee_count=emp_count)
+            await db.nr1_roles.insert_one(role.model_dump())
+            imported += 1
+            
+        except Exception as e:
+            errors.append(f"Linha {idx}: Erro - {str(e)}")
+    
+    return {
+        "success": len(errors) == 0,
+        "imported_count": imported,
+        "errors": errors,
+        "warnings": warnings
+    }
+
+@api_router.get("/nr1/company/{company_id}/import/template")
+async def get_csv_template(company_id: str, type: str = "departments"):
+    """Baixar template CSV para importação"""
+    import io
+    
+    templates = {
+        "departments": "nome;quantidade_colaboradores\nProducao;50\nAdministrativo;20\nLogistica;15",
+        "shifts": "nome;quantidade_colaboradores\nManha;30\nTarde;25\nNoite;20",
+        "roles": "nome;quantidade_colaboradores\nOperacional;50\nAdministrativo;20\nLideranca;10\nDiretoria;5"
+    }
+    
+    content = templates.get(type, templates["departments"])
+    
+    return StreamingResponse(
+        io.BytesIO(content.encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=template_{type}.csv"}
+    )
+
 # --- Campaign Management ---
 
 @api_router.get("/nr1/company/{company_id}/campaigns")
