@@ -90,6 +90,17 @@ import KitsRepresentantePage from './pages/KitsRepresentantePage';
 import KitsEmpresaPage from './pages/KitsEmpresaPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
+// ScrollToTop component - Scrolls to top on route change
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 function PrivateRoute({ children, role }) {
   const { user, loading } = useAuth();
   
