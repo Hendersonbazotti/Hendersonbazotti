@@ -161,7 +161,7 @@ function PrivacidadeLGPDPageB2B() {
             Respostas anônimas, resultados confiáveis
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/demo">
+            <Link to="/demo?focus=privacidade">
               <Button size="lg" variant="secondary" className="text-purple-700">
                 Ver Demonstração
               </Button>

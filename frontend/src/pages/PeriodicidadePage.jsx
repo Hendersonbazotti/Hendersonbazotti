@@ -173,7 +173,7 @@ function PeriodicidadePage() {
             Ciclos organizados, histórico completo
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/demo">
+            <Link to="/demo?focus=ciclos">
               <Button size="lg" variant="secondary" className="text-amber-700">
                 Ver Demonstração
               </Button>
