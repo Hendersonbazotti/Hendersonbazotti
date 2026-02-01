@@ -1150,10 +1150,28 @@ async def update_campaign_status(campaign_id: str, status: str, current_user: di
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     await require_company_access(campaign["company_id"], current_user)
     
+    old_status = campaign.get("status", "draft")
+    
     await db.nr1_campaigns.update_one(
         {"id": campaign_id},
         {"$set": {"status": status}}
     )
+    
+    # Audit log - Campaign status changed
+    action_type = AuditActionType.CAMPAIGN_STARTED if status == "open" else (
+        AuditActionType.CAMPAIGN_CLOSED if status == "closed" else AuditActionType.CAMPAIGN_UPDATED
+    )
+    audit_entry = create_audit_entry(
+        tenant_id=campaign["company_id"],
+        user_id=current_user["id"],
+        user_email=current_user.get("email", ""),
+        action_type=action_type,
+        entity="campaign",
+        entity_id=campaign_id,
+        metadata={"old_status": old_status, "new_status": status}
+    )
+    await db.audit_logs.insert_one(audit_entry)
+    
     return {"message": f"Campanha atualizada para {status}"}
 
 @api_router.get("/nr1/campaigns/{campaign_id}")
