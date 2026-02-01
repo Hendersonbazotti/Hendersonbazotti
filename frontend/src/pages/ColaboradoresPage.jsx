@@ -420,12 +420,12 @@ function ColaboradoresPage() {
             </div>
           </div>
           
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); fetchData(companyId); }}>
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); fetchData(companyId); }}>
             <SelectTrigger className="w-[180px]" data-testid="status-filter">
               <SelectValue placeholder="Filtrar por status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Todos</SelectItem>
+              <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="nao_enviado">Não Enviado</SelectItem>
               <SelectItem value="pendente">Pendente</SelectItem>
               <SelectItem value="enviado">Enviado</SelectItem>
