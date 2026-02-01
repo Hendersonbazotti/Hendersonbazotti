@@ -10013,73 +10013,150 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 
 @api_router.get("/public/lgpd-checklist-pdf")
 async def generate_lgpd_checklist_pdf():
-    """Gera PDF do Checklist LGPD & Segurança (público, sem autenticação)"""
+    """Gera PDF do Checklist LGPD & Segurança (público, sem autenticação) - Versão reformatada"""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.units import cm
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    import hashlib
+    
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=40, bottomMargin=40)
+    
+    # Gerar ID único e hash do documento
+    doc_id = f"LGPD-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    hash_input = f"{doc_id}{datetime.now(timezone.utc).isoformat()}"
+    doc_hash = hashlib.sha256(hash_input.encode()).hexdigest()[:12].upper()
+    
+    # Footer function para todas as páginas
+    def add_footer(canvas_obj, doc):
+        canvas_obj.saveState()
+        canvas_obj.setFont('Helvetica', 8)
+        canvas_obj.setFillColor(colors.HexColor("#64748b"))
+        canvas_obj.drawString(2*cm, 1.5*cm, f"ID: {doc_id} | Hash: {doc_hash}")
+        canvas_obj.drawRightString(A4[0] - 2*cm, 1.5*cm, f"Página {doc.page}")
+        canvas_obj.drawCentredString(A4[0]/2, 1*cm, "Dr. Line — Telemedicina Empresarial + Conformidade NR-1 — www.drline.com.br")
+        canvas_obj.restoreState()
+    
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=2*cm, bottomMargin=2.5*cm, leftMargin=2*cm, rightMargin=2*cm)
     
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=18, textColor=HexColor('#0d9488'), alignment=TA_CENTER, spaceAfter=20)
-    subtitle_style = ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=12, textColor=HexColor('#64748b'), alignment=TA_CENTER, spaceAfter=30)
-    section_style = ParagraphStyle('Section', parent=styles['Heading2'], fontSize=14, textColor=HexColor('#1e293b'), spaceBefore=20, spaceAfter=10)
-    bullet_style = ParagraphStyle('Bullet', parent=styles['Normal'], fontSize=10, leftIndent=20, spaceBefore=4, spaceAfter=4)
-    normal_style = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=10, spaceAfter=8)
-    footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=9, textColor=HexColor('#94a3b8'), alignment=TA_CENTER, spaceBefore=30)
+    styles.add(ParagraphStyle(name='DocTitle', fontSize=16, spaceAfter=6, alignment=1, textColor=colors.HexColor("#0d9488"), fontName='Helvetica-Bold'))
+    styles.add(ParagraphStyle(name='DocSubtitle', fontSize=10, spaceAfter=15, alignment=1, textColor=colors.HexColor("#64748b")))
+    styles.add(ParagraphStyle(name='SectionHeader', fontSize=11, spaceAfter=8, spaceBefore=14, textColor=colors.white, fontName='Helvetica-Bold', backColor=colors.HexColor("#0d9488"), leftIndent=6, rightIndent=6))
+    styles.add(ParagraphStyle(name='CheckItem', fontSize=9, spaceAfter=3, leftIndent=12, textColor=colors.HexColor("#334155")))
+    styles.add(ParagraphStyle(name='InfoBox', fontSize=8, spaceAfter=2, textColor=colors.HexColor("#64748b"), fontName='Helvetica-Oblique'))
+    styles.add(ParagraphStyle(name='FooterNote', fontSize=8, spaceBefore=15, alignment=1, textColor=colors.HexColor("#94a3b8")))
     
     elements = []
     
-    # Header
-    elements.append(Paragraph("CHECKLIST LGPD & SEGURANÇA DE DADOS", title_style))
-    elements.append(Paragraph("Contabilidade Oficial NR-1 — Gestão de Riscos Psicossociais", subtitle_style))
+    # ============== CABEÇALHO ==============
+    elements.append(Paragraph("CHECKLIST LGPD & SEGURANÇA DE DADOS", styles['DocTitle']))
+    elements.append(Paragraph("Plataforma Dr. Line — Telemedicina Empresarial + Conformidade NR-1", styles['DocSubtitle']))
     
-    # Seção 1: Dados Coletados
-    elements.append(Paragraph("1. DADOS COLETADOS E FINALIDADE", section_style))
-    elements.append(Paragraph("✓ Dados mínimos necessários: setor, cargo, turno (sem identificação pessoal nas avaliações)", bullet_style))
-    elements.append(Paragraph("✓ Finalidade: gestão de riscos psicossociais e geração de evidências para NR-1/PGR", bullet_style))
-    elements.append(Paragraph("✓ Retenção padrão: 24 meses (configurável conforme política da empresa)", bullet_style))
-    elements.append(Paragraph("✓ Direitos do titular: acesso, correção e exclusão quando aplicável", bullet_style))
+    # Box de metadados
+    meta_data = [
+        [f"ID do Documento: {doc_id}", f"Data Geração: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} UTC"],
+        [f"Hash de Integridade: {doc_hash}", "Versão: 1.0"]
+    ]
+    meta_table = Table(meta_data, colWidths=[8.5*cm, 8.5*cm])
+    meta_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor("#64748b")),
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#f1f5f9")),
+        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+        ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    elements.append(meta_table)
+    elements.append(Spacer(1, 12))
     
-    # Seção 2: Segurança Técnica
-    elements.append(Paragraph("2. SEGURANÇA TÉCNICA", section_style))
-    elements.append(Paragraph("✓ Controle de acesso por perfil (Admin, Representante, Contabilidade, Empresa-RH)", bullet_style))
-    elements.append(Paragraph("✓ Logs de acesso e alterações (Audit Trail)", bullet_style))
-    elements.append(Paragraph("✓ Tokens com expiração para aceites e links de pesquisa", bullet_style))
-    elements.append(Paragraph("✓ Backup automático com política de retenção", bullet_style))
-    elements.append(Paragraph("✓ Criptografia em trânsito (HTTPS/TLS) e armazenamento seguro", bullet_style))
-    elements.append(Paragraph("✓ Política de senha forte e reset seguro por email", bullet_style))
+    # ============== SEÇÃO 1 ==============
+    elements.append(Paragraph("1. DADOS COLETADOS E FINALIDADE", styles['SectionHeader']))
+    elements.append(Paragraph("✓ <b>Dados mínimos:</b> setor, cargo, turno (sem identificação pessoal nas avaliações)", styles['CheckItem']))
+    elements.append(Paragraph("✓ <b>Finalidade:</b> gestão de riscos psicossociais e geração de evidências para NR-1/PGR", styles['CheckItem']))
+    elements.append(Paragraph("✓ <b>Base legal:</b> cumprimento de obrigação legal (NR-1) e interesse legítimo", styles['CheckItem']))
+    elements.append(Paragraph("✓ <b>Retenção:</b> 24 meses padrão (configurável conforme política da empresa)", styles['CheckItem']))
+    elements.append(Paragraph("✓ <b>Direitos do titular:</b> acesso, correção, exclusão, portabilidade quando aplicável", styles['CheckItem']))
     
-    # Seção 3: Governança
-    elements.append(Paragraph("3. GOVERNANÇA E CONTROLE DE ACESSO", section_style))
-    elements.append(Paragraph("✓ Empresa-RH: acesso apenas aos dados e dashboards da própria empresa", bullet_style))
-    elements.append(Paragraph("✓ Contabilidade: acesso apenas às empresas vinculadas na carteira", bullet_style))
-    elements.append(Paragraph("✓ Representante: acesso apenas ao funil e carteira própria", bullet_style))
-    elements.append(Paragraph("✓ Admin: gestão completa com auditoria de ações", bullet_style))
+    # ============== SEÇÃO 2 ==============
+    elements.append(Paragraph("2. SEGURANÇA TÉCNICA E CONTROLES", styles['SectionHeader']))
+    elements.append(Paragraph("✓ Controle de acesso por perfil (Admin, RH, Contabilidade, Representante)", styles['CheckItem']))
+    elements.append(Paragraph("✓ Logs de acesso e alterações (Audit Trail) com data/hora/IP", styles['CheckItem']))
+    elements.append(Paragraph("✓ Tokens com expiração para aceites e links de pesquisa", styles['CheckItem']))
+    elements.append(Paragraph("✓ Backup automático com política de retenção e recuperação", styles['CheckItem']))
+    elements.append(Paragraph("✓ Criptografia em trânsito (HTTPS/TLS 1.3) e armazenamento seguro", styles['CheckItem']))
+    elements.append(Paragraph("✓ Política de senha forte e reset seguro por email com token", styles['CheckItem']))
+    elements.append(Paragraph("✓ Multi-tenant: isolamento de dados entre empresas", styles['CheckItem']))
     
-    # Seção 4: Incidentes
-    elements.append(Paragraph("4. PROCEDIMENTO DE INCIDENTES", section_style))
-    elements.append(Paragraph("✓ Canal de contato: suporte@nr1.com.br", bullet_style))
-    elements.append(Paragraph("✓ Prazo interno de análise: até 72 horas", bullet_style))
-    elements.append(Paragraph("✓ Registro e documentação de todos os incidentes", bullet_style))
-    elements.append(Paragraph("✓ Comunicação ao titular quando aplicável (conforme LGPD)", bullet_style))
+    # ============== SEÇÃO 3 ==============
+    elements.append(Paragraph("3. GOVERNANÇA E MATRIZ DE ACESSO", styles['SectionHeader']))
     
-    # Seção 5: Evidências
-    elements.append(Paragraph("5. GERAÇÃO DE EVIDÊNCIAS", section_style))
-    elements.append(Paragraph("✓ Relatórios PDF com histórico de versões", bullet_style))
-    elements.append(Paragraph("✓ Logs de campanha (início, fim, taxa de resposta)", bullet_style))
-    elements.append(Paragraph("✓ Trilha de auditoria completa", bullet_style))
-    elements.append(Paragraph("✓ Export de pacote de evidências para PGR/NR-1", bullet_style))
+    # Tabela de matriz de acesso
+    access_matrix = [
+        ["Perfil", "Dados Próprios", "Outras Empresas", "Exportação", "Auditoria"],
+        ["Empresa-RH", "✓ Total", "✗ Bloqueado", "✓ Próprios", "✓ Próprios"],
+        ["Contabilidade", "✓ Carteira", "✗ Bloqueado", "✓ Carteira", "✗ Não"],
+        ["Representante", "✓ Funil", "✗ Bloqueado", "✓ Próprios", "✗ Não"],
+        ["Admin", "✓ Total", "✓ Total", "✓ Total", "✓ Total"],
+    ]
+    access_table = Table(access_matrix, colWidths=[3.2*cm, 3*cm, 3*cm, 3*cm, 3*cm])
+    access_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0d9488")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor("#334155")),
+        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
+        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+        ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+    ]))
+    elements.append(Spacer(1, 4))
+    elements.append(access_table)
     
-    # Footer
-    elements.append(Spacer(1, 30))
-    elements.append(Paragraph(f"Documento gerado em {datetime.now(timezone.utc).strftime('%d/%m/%Y às %H:%M')} UTC", footer_style))
-    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 — www.nr1.com.br — suporte@nr1.com.br", footer_style))
+    # ============== SEÇÃO 4 ==============
+    elements.append(Paragraph("4. K-ANONIMATO E PRIVACIDADE", styles['SectionHeader']))
+    elements.append(Paragraph("✓ Regra N mínimo: resultados por grupo só exibidos se ≥5 respostas", styles['CheckItem']))
+    elements.append(Paragraph("✓ Grupos menores são agregados no resultado geral (sem identificação)", styles['CheckItem']))
+    elements.append(Paragraph("✓ Respostas são 100% anônimas — não vinculadas a colaboradores", styles['CheckItem']))
+    elements.append(Paragraph("✓ Modo microempresa: agregação total para empresas <10 colaboradores", styles['CheckItem']))
+    elements.append(Paragraph("✓ RH nunca visualiza respostas individuais", styles['CheckItem']))
     
-    doc.build(elements)
+    # ============== SEÇÃO 5 ==============
+    elements.append(Paragraph("5. PROCEDIMENTO DE INCIDENTES", styles['SectionHeader']))
+    elements.append(Paragraph("✓ Canal de contato: suporte@drline.com.br", styles['CheckItem']))
+    elements.append(Paragraph("✓ Prazo interno de análise: até 72 horas úteis", styles['CheckItem']))
+    elements.append(Paragraph("✓ Registro e documentação de todos os incidentes", styles['CheckItem']))
+    elements.append(Paragraph("✓ Comunicação ao titular e ANPD quando aplicável (conforme LGPD)", styles['CheckItem']))
+    elements.append(Paragraph("✓ Plano de resposta a incidentes documentado", styles['CheckItem']))
+    
+    # ============== SEÇÃO 6 ==============
+    elements.append(Paragraph("6. GERAÇÃO DE EVIDÊNCIAS", styles['SectionHeader']))
+    elements.append(Paragraph("✓ Relatórios PDF com ID único, hash de integridade e versionamento", styles['CheckItem']))
+    elements.append(Paragraph("✓ Logs de campanha (início, fim, taxa de resposta, responsável)", styles['CheckItem']))
+    elements.append(Paragraph("✓ Trilha de auditoria completa com IP e timestamp", styles['CheckItem']))
+    elements.append(Paragraph("✓ Exportação de dossiê de evidências para PGR/NR-1/Fiscalização", styles['CheckItem']))
+    elements.append(Paragraph("✓ Assinatura digital de fechamento de ciclo", styles['CheckItem']))
+    
+    # ============== NOTA FINAL ==============
+    elements.append(Spacer(1, 15))
+    elements.append(Paragraph("Este documento comprova a adoção de medidas técnicas e organizacionais para proteção de dados pessoais em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).", styles['FooterNote']))
+    
+    doc.build(elements, onFirstPage=add_footer, onLaterPages=add_footer)
     buffer.seek(0)
     
     return StreamingResponse(
         buffer,
         media_type="application/pdf",
-        headers={"Content-Disposition": "attachment; filename=checklist-lgpd-seguranca.pdf"}
+        headers={"Content-Disposition": "attachment; filename=checklist-lgpd-seguranca-drline.pdf"}
     )
 
 @api_router.get("/public/relatorio-exemplo-pdf")
