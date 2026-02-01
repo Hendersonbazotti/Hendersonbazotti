@@ -1542,6 +1542,57 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 
 ---
 
+## ✅ MÓDULOS IMPLEMENTADOS (01/02/2026)
+
+### 1. Biblioteca de Perguntas + Versionamento
+**Arquivo**: `/app/backend/questionnaire_module.py`
+**Router**: `/app/backend/routers/questionnaire.py`
+
+**Funcionalidades:**
+- 20 perguntas padrão NR-1 com pesos e categorias
+- 15 categorias/dimensões (demanda, controle, apoio social, assédio, etc.)
+- Questionários customizáveis por tenant
+- Clonagem de questionário padrão
+- Versionamento imutável para campanhas
+- Hash de integridade por versão
+
+**Endpoints:**
+- `GET /api/questionnaires/` - Listar questionários
+- `GET /api/questionnaires/system/default` - Questionário padrão NR-1
+- `POST /api/questionnaires/clone/{id}` - Clonar questionário
+- `POST /api/questionnaires/` - Criar custom
+- `PUT /api/questionnaires/{id}` - Editar (cria nova versão)
+- `POST /api/questionnaires/{id}/publish` - Publicar
+- `POST /api/questionnaires/{id}/questions` - Adicionar pergunta
+- `GET /api/questionnaires/meta/categories` - Listar categorias
+
+### 2. Plano de Ação + Workflow + Evidências
+**Arquivo**: `/app/backend/action_plan_module.py`
+**Router**: `/app/backend/routers/action_plans.py`
+
+**Funcionalidades:**
+- Status workflow: planned → in_progress → completed → verified
+- 5 níveis de prioridade (low, medium, high, critical)
+- 8 tipos de ação (treinamento, processo, comunicação, etc.)
+- Geração automática de ações por nível de risco
+- Upload de evidências (documento, imagem, link, checklist)
+- Assinatura digital com hash de integridade
+- Notas/diário de bordo por ação
+- Resumo do plano de ação por campanha
+
+**Endpoints:**
+- `GET /api/action-plans/campaigns/{id}/actions` - Listar ações
+- `POST /api/action-plans/campaigns/{id}/actions` - Criar ação
+- `POST /api/action-plans/campaigns/{id}/generate-defaults` - Gerar ações automáticas
+- `PUT /api/action-plans/actions/{id}` - Editar ação
+- `PUT /api/action-plans/actions/{id}/status` - Mudar status
+- `POST /api/action-plans/actions/{id}/complete` - Concluir com assinatura
+- `POST /api/action-plans/actions/{id}/evidences` - Adicionar evidência
+- `POST /api/action-plans/actions/{id}/notes` - Adicionar nota
+- `GET /api/action-plans/campaigns/{id}/summary` - Resumo do plano
+
+
+
 ## 📋 PRÓXIMAS TAREFAS PENDENTES
 
 ### P1 - Alta Prioridade:
