@@ -151,6 +151,33 @@ function PrivacidadeLGPDPageB2B() {
         </div>
       </section>
 
+      {/* Veja o painel por dentro */}
+      <VejaPainelSection 
+        accentColor="purple"
+        ctaLink="/demo?focus=privacidade"
+        ctaText="Ver Como Funciona"
+        screenshots={[
+          {
+            src: null,
+            alt: 'Configuração de privacidade',
+            title: 'Configuração de N Mínimo',
+            description: 'Defina quantas respostas são necessárias para exibir resultados por grupo. Padrão: 5 respostas.'
+          },
+          {
+            src: null,
+            alt: 'Resultado agregado',
+            title: 'Resultados Agregados',
+            description: 'Quando um grupo tem menos respostas que o N mínimo, os dados são incluídos apenas no resultado geral.'
+          },
+          {
+            src: null,
+            alt: 'Modo microempresa',
+            title: 'Modo Microempresa',
+            description: 'Para empresas com até 10 colaboradores, o sistema sugere automaticamente o modo agregado.'
+          }
+        ]}
+      />
+
       {/* CTA */}
       <section className="py-16 bg-purple-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

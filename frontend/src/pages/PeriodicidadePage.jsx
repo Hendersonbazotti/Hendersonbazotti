@@ -163,6 +163,33 @@ function PeriodicidadePage() {
         </div>
       </section>
 
+      {/* Veja o painel por dentro */}
+      <VejaPainelSection 
+        accentColor="amber"
+        ctaLink="/demo?focus=ciclos"
+        ctaText="Ver Demonstração de Ciclos"
+        screenshots={[
+          {
+            src: null,
+            alt: 'Histórico de campanhas',
+            title: 'Histórico de Campanhas',
+            description: 'Visualize todas as campanhas realizadas com data, tipo (baseline/pulso/pós-ação) e resultados.'
+          },
+          {
+            src: null,
+            alt: 'Comparativo entre ciclos',
+            title: 'Comparativo Entre Ciclos',
+            description: 'Compare resultados entre campanhas para acompanhar a evolução dos indicadores ao longo do tempo.'
+          },
+          {
+            src: null,
+            alt: 'Calendário de reavaliações',
+            title: 'Próximas Reavaliações',
+            description: 'O sistema sugere quando realizar a próxima campanha com base no último resultado e tempo decorrido.'
+          }
+        ]}
+      />
+
       {/* CTA */}
       <section className="py-16 bg-amber-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

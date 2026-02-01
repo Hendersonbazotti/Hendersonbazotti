@@ -139,6 +139,33 @@ function TrilhaEvidenciasPage() {
         </div>
       </section>
 
+      {/* Veja o painel por dentro */}
+      <VejaPainelSection 
+        accentColor="teal"
+        ctaLink="/demo?focus=evidencias"
+        ctaText="Ver Demonstração"
+        screenshots={[
+          {
+            src: null,
+            alt: 'Linha do tempo de evidências',
+            title: 'Linha do Tempo Completa',
+            description: 'Cada ação registrada com data, hora e responsável. Histórico completo para apresentar em auditorias.'
+          },
+          {
+            src: null,
+            alt: 'Geração de PDF',
+            title: 'Dossiê PDF Completo',
+            description: 'Exporte relatórios em PDF com todas as evidências: campanhas, resultados, ações executadas e assinaturas.'
+          },
+          {
+            src: null,
+            alt: 'Logs de auditoria',
+            title: 'Trilha de Auditoria',
+            description: 'Registro detalhado de todas as ações no sistema: criação, edição, exportação e fechamento de ciclos.'
+          }
+        ]}
+      />
+
       {/* CTA */}
       <section className="py-16 bg-teal-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

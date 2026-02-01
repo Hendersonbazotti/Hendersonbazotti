@@ -134,6 +134,33 @@ function NR1PaginaB2B() {
         </div>
       </section>
 
+      {/* Veja o painel por dentro */}
+      <VejaPainelSection 
+        accentColor="blue"
+        ctaLink="/demo?focus=nr1"
+        ctaText="Ver Demo Interativa"
+        screenshots={[
+          {
+            src: null,
+            alt: 'Dashboard de Campanhas NR-1',
+            title: 'Dashboard de Campanhas',
+            description: 'Crie e gerencie campanhas de avaliação psicossocial. Acompanhe status, token de acesso e taxa de participação em tempo real.'
+          },
+          {
+            src: null,
+            alt: 'Ranking de Riscos por Setor',
+            title: 'Ranking de Áreas Críticas',
+            description: 'Visualize quais setores, cargos e turnos apresentam maior risco. Priorize suas ações com base em dados reais.'
+          },
+          {
+            src: null,
+            alt: 'Plano de Ação Automático',
+            title: 'Plano de Ação Integrado',
+            description: 'Receba recomendações automáticas baseadas no nível de risco, com responsáveis e prazos sugeridos.'
+          }
+        ]}
+      />
+
       {/* CTA */}
       <section className="py-16 bg-blue-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
