@@ -125,6 +125,23 @@ class RoleCreate(BaseModel):
 class UnitCreate(BaseModel):
     name: str
 
+class TeamCreate(BaseModel):
+    name: str
+    department_id: Optional[str] = None
+    employee_count: int = 0
+
+class TeamUpdate(BaseModel):
+    name: Optional[str] = None
+    department_id: Optional[str] = None
+    employee_count: Optional[int] = None
+
+class CSVImportResult(BaseModel):
+    """Resultado da importação de CSV"""
+    success: bool
+    imported_count: int
+    errors: List[str] = []
+    warnings: List[str] = []
+
 class DepartmentUpdate(BaseModel):
     name: Optional[str] = None
     employee_count: Optional[int] = None
