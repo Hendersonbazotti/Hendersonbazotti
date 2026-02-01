@@ -1934,13 +1934,8 @@ async def get_all_action_plans():
 @api_router.get("/nr1/company/{company_id}/evidencias")
 async def list_company_evidencias(company_id: str, current_user: dict = Depends(get_current_user)):
     """Lista todas as evidências (PDFs gerados) de uma empresa"""
-    # Verificar acesso
-    if current_user["role"] == "empresa":
-        user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0})
-        if user.get("empresa_id") != company_id:
-            raise HTTPException(status_code=403, detail="Acesso negado")
-    elif current_user["role"] not in ["admin", "contabilidade"]:
-        raise HTTPException(status_code=403, detail="Acesso negado")
+    # Multi-tenant validation
+    await require_company_access(company_id, current_user)
     
     evidencias = await db.evidencias.find(
         {"company_id": company_id},
@@ -1958,6 +1953,9 @@ async def list_company_evidencias(company_id: str, current_user: dict = Depends(
 @api_router.get("/nr1/company/{company_id}/evidencias/{evidence_id}/download")
 async def download_evidencia(company_id: str, evidence_id: str, current_user: dict = Depends(get_current_user)):
     """Regenera e baixa o PDF de uma evidência"""
+    # Multi-tenant validation
+    await require_company_access(company_id, current_user)
+    
     evidencia = await db.evidencias.find_one({"id": evidence_id, "company_id": company_id}, {"_id": 0})
     if not evidencia:
         raise HTTPException(status_code=404, detail="Evidência não encontrada")
