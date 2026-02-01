@@ -1414,3 +1414,53 @@ Seção de conteúdo/blog no rodapé com avatares AI apresentando temas sobre pr
 **Status:** 📋 GUARDADO - Aguardando criação dos vídeos e roteiros
 
 ---
+
+
+## ✅ LINKS RBAC NO SIDEBAR (CONCLUÍDO 01/02/2026)
+
+### O que foi implementado:
+Adicionados links de navegação para as páginas de RBAC no menu lateral do Dashboard da Empresa.
+
+**Alterações no `/app/frontend/src/pages/DashboardEmpresa.js`:**
+1. **Novos imports**: `Users`, `ClipboardList` do lucide-react
+2. **Nova seção "Administração"** no sidebar com:
+   - Link "Gestão de Usuários" (`/empresa/usuarios`) - ícone Users
+   - Link "Logs de Auditoria" (`/empresa/auditoria`) - ícone ClipboardList
+3. **Bloqueio condicional**: Links ficam inacessíveis quando empresa está bloqueada
+
+**Test IDs adicionados:**
+- `data-testid="sidebar-user-management"`
+- `data-testid="sidebar-audit-logs"`
+
+### Rotas existentes utilizadas:
+- `/empresa/usuarios` → `UserManagementPage.jsx`
+- `/empresa/auditoria` → `AuditLogsPage.jsx`
+
+### Testado: ✅
+- Links aparecem corretamente no sidebar
+- Navegação funciona após login
+- Páginas carregam com conteúdo correto
+
+---
+
+## 📋 PRÓXIMAS TAREFAS PENDENTES
+
+### P1 - Alta Prioridade:
+1. **Completar isolamento Multi-Tenant**: Adicionar filtro `tenant_id` em todas as queries do banco
+2. **Implementar AuditLog funcional**: Registrar ações em todas as operações críticas
+3. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
+
+### P2 - Média Prioridade:
+1. **Sistema de Filas**: Implementar limitação de usuários simultâneos (resolver tela branca)
+2. **Redesenhar PDFs dos Kits**: Arte profissional (aguardando assets)
+3. **Ativar SendGrid**: Configurar envio real de emails (aguardando credenciais)
+
+### P3 - Backlog:
+- Avatares AI para navegação
+- Blog com timeline
+- Ideias vendáveis documentadas (16 ideias)
+- Certificado automático de treinamento
+- Gráfico histórico de comissões
+
+---
+
