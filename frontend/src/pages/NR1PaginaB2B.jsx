@@ -141,19 +141,19 @@ function NR1PaginaB2B() {
         ctaText="Ver Demo Interativa"
         screenshots={[
           {
-            src: null,
+            src: '/screenshots/dashboard-campanhas.svg',
             alt: 'Dashboard de Campanhas NR-1',
             title: 'Dashboard de Campanhas',
             description: 'Crie e gerencie campanhas de avaliação psicossocial. Acompanhe status, token de acesso e taxa de participação em tempo real.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-resultados.svg',
             alt: 'Ranking de Riscos por Setor',
             title: 'Ranking de Áreas Críticas',
             description: 'Visualize quais setores, cargos e turnos apresentam maior risco. Priorize suas ações com base em dados reais.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-plano-acao.svg',
             alt: 'Plano de Ação Automático',
             title: 'Plano de Ação Integrado',
             description: 'Receba recomendações automáticas baseadas no nível de risco, com responsáveis e prazos sugeridos.'

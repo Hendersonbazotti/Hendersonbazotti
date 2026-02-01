@@ -146,19 +146,19 @@ function TrilhaEvidenciasPage() {
         ctaText="Ver Demonstração"
         screenshots={[
           {
-            src: null,
+            src: '/screenshots/dashboard-evidencias.svg',
             alt: 'Linha do tempo de evidências',
             title: 'Linha do Tempo Completa',
             description: 'Cada ação registrada com data, hora e responsável. Histórico completo para apresentar em auditorias.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-resultados.svg',
             alt: 'Geração de PDF',
             title: 'Dossiê PDF Completo',
             description: 'Exporte relatórios em PDF com todas as evidências: campanhas, resultados, ações executadas e assinaturas.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-campanhas.svg',
             alt: 'Logs de auditoria',
             title: 'Trilha de Auditoria',
             description: 'Registro detalhado de todas as ações no sistema: criação, edição, exportação e fechamento de ciclos.'

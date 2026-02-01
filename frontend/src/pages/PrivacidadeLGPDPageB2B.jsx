@@ -158,19 +158,19 @@ function PrivacidadeLGPDPageB2B() {
         ctaText="Ver Como Funciona"
         screenshots={[
           {
-            src: null,
+            src: '/screenshots/dashboard-privacidade.svg',
             alt: 'Configuração de privacidade',
             title: 'Configuração de N Mínimo',
             description: 'Defina quantas respostas são necessárias para exibir resultados por grupo. Padrão: 5 respostas.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-resultados.svg',
             alt: 'Resultado agregado',
             title: 'Resultados Agregados',
             description: 'Quando um grupo tem menos respostas que o N mínimo, os dados são incluídos apenas no resultado geral.'
           },
           {
-            src: null,
+            src: '/screenshots/dashboard-campanhas.svg',
             alt: 'Modo microempresa',
             title: 'Modo Microempresa',
             description: 'Para empresas com até 10 colaboradores, o sistema sugere automaticamente o modo agregado.'
