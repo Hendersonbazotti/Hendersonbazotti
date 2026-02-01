@@ -1,13 +1,43 @@
-# PRD - CONTABILIDADE OFICIAL NR-1
+# PRD - Dr. Line Telemedicina Empresarial + Conformidade NR-1
 
 ## Visão Geral
-Plataforma SaaS para gestão de conformidade NR-1 Psicossocial. **EMPRESAS são os clientes pagantes**. Contabilidades são parceiras que indicam clientes e recebem comissão.
+Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. A marca foi atualizada de "Contabilidade NR-1" para **"Dr. Line"** em 01/02/2026.
 
-## Modelo de Negócio
-- **EMPRESAS PAGAM**: Planos por faixa de colaboradores
-- **CONTABILIDADES SÃO PARCEIRAS**: Sem mensalidade, 30% de comissão recorrente por empresa indicada
+## Modelo de Negócio - ATUALIZADO 01/02/2026
+- **Preço único**: R$ 29,90 por colaborador/mês
+- **Mínimo mensal**: R$ 149,50 (até 5 colaboradores)
+- **Fórmula**: `valor_mensal = max(149.50, colaboradores × 29.90)`
+- **Inclui**: Telemedicina 24/7 + Conformidade NR-1 (riscos psicossociais)
+- **Familiares**: +R$ 29,90/mês por pessoa (opcional)
 
-## Planos para Empresas (por número de colaboradores)
+## Site Público B2B - REFORMULADO 01/02/2026
+
+### Menu Principal
+- `/empresas` - Home B2B (antes era `/`)
+- `/telemedicina` - Telemedicina Empresarial 24/7
+- `/nr1` - Conformidade NR-1
+- `/trilha-evidencias` - Trilha de Evidências
+- `/privacidade-lgpd` - Privacidade & LGPD
+- `/periodicidade` - Periodicidade e Ciclos
+- `/precos` - Preços com simulador
+- `/so-nr1` - Quero Apenas NR-1 (formulário)
+- `/demo` - Demonstração com 2 cenários
+
+### Páginas de Parceiros (apenas no footer)
+- `/para-contabilidades` - Programa para Contabilidades
+- `/seja-representante` - Representantes Comerciais
+
+### Página /demo
+- Tela inicial de escolha com 2 botões:
+  - "Microempresa (até 10)" - resultados agregados, sem recorte por setor
+  - "PME (50+)" - heatmap por setor, plano de ação segmentado
+- Card explicando "Demonstração ilustrativa" e k-anonimato
+- Seção de Telemedicina Empresarial integrada
+- Mini-FAQ
+
+---
+
+## [LEGADO] Modelo Anterior de Planos (referência)
 | Plano | Colaboradores | Preço |
 |-------|---------------|-------|
 | Start | Até 30 | R$ 199/mês |
