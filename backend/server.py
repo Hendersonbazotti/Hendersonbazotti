@@ -1253,6 +1253,9 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
+    # Validate tenant access
+    await require_company_access(campaign["company_id"], current_user)
+    
     company_id = campaign["company_id"]
     min_responses = campaign.get("min_responses_per_group", 5)
     
