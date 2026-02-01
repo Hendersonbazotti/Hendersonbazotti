@@ -135,6 +135,7 @@ const DEMO_STEPS = [
 
 function DemoPage() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [demoMode, setDemoMode] = useState(null); // 'micro' or 'pme'
 
   const getRiskColor = (risk) => {
     switch(risk) {
@@ -162,6 +163,222 @@ function DemoPage() {
       default: return AlertTriangle;
     }
   };
+
+  // ============ TELA INICIAL - ESCOLHA DO CENÁRIO ============
+  if (!demoMode) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800">
+        {/* Header */}
+        <header className="border-b border-slate-800/50 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <Link to="/empresas" className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">DL</span>
+              </div>
+              <span className="text-lg font-bold text-white">Dr. Line</span>
+            </Link>
+            <div className="flex items-center gap-3">
+              <Link to="/precos">
+                <Button variant="ghost" className="text-slate-300 hover:text-white">Preços</Button>
+              </Link>
+              <Link to="/checkout">
+                <Button className="bg-teal-600 hover:bg-teal-700">Criar Conta</Button>
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-5xl mx-auto px-4 py-12">
+          {/* Título */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-white mb-4">
+              Demonstração do Painel
+            </h1>
+            <p className="text-xl text-slate-300 mb-2">
+              Dr. Line Telemedicina Empresarial + Conformidade NR-1
+            </p>
+          </div>
+
+          {/* Card de Aviso - Demonstração Ilustrativa */}
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 mb-10">
+            <div className="flex items-start gap-4">
+              <AlertTriangle className="h-6 w-6 text-amber-400 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="text-lg font-semibold text-white mb-2">
+                  Demonstração ilustrativa
+                </h3>
+                <p className="text-slate-300 text-sm mb-3">
+                  Esta é uma demonstração com dados fictícios para mostrar as funcionalidades do painel. 
+                  A plataforma real aplica <strong className="text-amber-400">regra de privacidade (k-anonimato)</strong>: 
+                  só mostramos resultados por setor, cargo ou turno quando há pelo menos 5 respostas no grupo.
+                </p>
+                <p className="text-slate-400 text-sm">
+                  Grupos com menos de 5 respostas aparecem apenas no resultado agregado da empresa, 
+                  garantindo que não seja possível identificar quem respondeu o quê.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Escolha do Cenário */}
+          <h2 className="text-2xl font-bold text-white text-center mb-8">
+            Escolha o tamanho da empresa para ver a demonstração
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-6 mb-12">
+            {/* Microempresa */}
+            <button
+              onClick={() => setDemoMode('micro')}
+              className="group bg-slate-800/50 border border-slate-700 hover:border-teal-500 rounded-2xl p-8 text-left transition-all hover:shadow-lg hover:shadow-teal-500/10"
+              data-testid="demo-microempresa-btn"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-teal-500/20 rounded-xl flex items-center justify-center">
+                  <Building2 className="h-6 w-6 text-teal-400" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">Microempresa</h3>
+                  <p className="text-slate-400 text-sm">Até 10 colaboradores</p>
+                </div>
+              </div>
+              <ul className="space-y-2 text-slate-300 text-sm mb-6">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Resultados agregados da empresa</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Recortes por setor ficam ocultos (privacidade)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Plano de ação geral + dossiê simplificado</span>
+                </li>
+              </ul>
+              <div className="flex items-center text-teal-400 font-medium group-hover:gap-2 transition-all">
+                Ver Demo Microempresa <ArrowRight className="h-4 w-4 ml-2" />
+              </div>
+            </button>
+
+            {/* PME */}
+            <button
+              onClick={() => setDemoMode('pme')}
+              className="group bg-slate-800/50 border border-slate-700 hover:border-blue-500 rounded-2xl p-8 text-left transition-all hover:shadow-lg hover:shadow-blue-500/10"
+              data-testid="demo-pme-btn"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                  <Users className="h-6 w-6 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">PME</h3>
+                  <p className="text-slate-400 text-sm">50+ colaboradores</p>
+                </div>
+              </div>
+              <ul className="space-y-2 text-slate-300 text-sm mb-6">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Heatmap por setor, cargo e turno</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Planos de ação segmentados por área</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                  <span>Dossiê completo para auditorias</span>
+                </li>
+              </ul>
+              <div className="flex items-center text-blue-400 font-medium group-hover:gap-2 transition-all">
+                Ver Demo PME <ArrowRight className="h-4 w-4 ml-2" />
+              </div>
+            </button>
+          </div>
+
+          {/* Seção Telemedicina */}
+          <div className="bg-gradient-to-br from-rose-500/10 to-pink-500/10 border border-rose-500/30 rounded-xl p-8 mb-10">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-rose-500/20 rounded-lg flex items-center justify-center">
+                <Target className="h-5 w-5 text-rose-400" />
+              </div>
+              <h3 className="text-xl font-bold text-white">Telemedicina Empresarial integrada</h3>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-3 text-slate-300 text-sm">
+                <p><strong className="text-white">Como funciona:</strong></p>
+                <ul className="space-y-2">
+                  <li className="flex items-start gap-2">
+                    <span className="text-rose-400">1.</span>
+                    <span>RH cadastra colaboradores no módulo interno</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-rose-400">2.</span>
+                    <span>Sistema envia e-mail automático com acesso à telemedicina</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-rose-400">3.</span>
+                    <span>Colaborador usa consultas 24/7 ilimitadas</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-3 text-slate-300 text-sm">
+                <p><strong className="text-white">Familiares:</strong></p>
+                <ul className="space-y-2">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                    <span>R$ 29,90/mês por familiar adicional</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                    <span>Colaborador solicita inclusão + aceite digital</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-rose-400 mt-0.5 flex-shrink-0" />
+                    <span>RH controla desconto em folha</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Mini FAQ */}
+          <div className="bg-slate-800/50 rounded-xl p-8">
+            <h3 className="text-xl font-bold text-white mb-6">Perguntas Frequentes</h3>
+            <div className="space-y-4">
+              <div>
+                <h4 className="font-semibold text-white mb-1">Os dados da demo são reais?</h4>
+                <p className="text-slate-400 text-sm">Não. Todos os dados mostrados são fictícios para fins de demonstração.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-1">O que é k-anonimato?</h4>
+                <p className="text-slate-400 text-sm">É a regra que oculta resultados de grupos com menos de 5 respostas, garantindo anonimato.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-white mb-1">Posso testar com minha empresa?</h4>
+                <p className="text-slate-400 text-sm">Sim! Crie uma conta e faça uma campanha piloto. Os primeiros 7 dias são grátis.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* CTAs */}
+          <div className="flex justify-center gap-4 mt-10">
+            <Link to="/precos">
+              <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
+                <Target className="mr-2 h-5 w-5" />
+                Simular Preço
+              </Button>
+            </Link>
+            <Link to="/quero-contato">
+              <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
+                <Phone className="mr-2 h-5 w-5" />
+                Falar com Especialista
+              </Button>
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   // ============ STEP 1: VISAO GERAL ============
   const renderStep1 = () => (
