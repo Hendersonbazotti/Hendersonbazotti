@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from 'sonner';
 import axios from 'axios';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
