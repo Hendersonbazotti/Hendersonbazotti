@@ -150,7 +150,7 @@ function TelemedicinaPaginaB2B() {
                   Simular Preço
                 </Button>
               </Link>
-              <Link to="/checkout">
+              <Link to="/quero-contato">
                 <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800 text-lg px-8 py-6">
                   Criar Conta e Começar
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -382,7 +382,7 @@ function TelemedicinaPaginaB2B() {
                   Simular Preço
                 </Button>
               </Link>
-              <Link to="/checkout">
+              <Link to="/quero-contato">
                 <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-lg px-8 py-6">
                   Criar Conta e Começar
                   <ArrowRight className="ml-2 h-5 w-5" />

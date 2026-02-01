@@ -317,7 +317,7 @@ function RelatorioExemploPGRPage() {
           </Button>
           <p className="text-slate-400 text-sm mt-4">
             Este é um exemplo com dados fictícios. 
-            <Link to="/checkout" className="text-teal-400 hover:underline ml-1">
+            <Link to="/quero-contato" className="text-teal-400 hover:underline ml-1">
               Contrate agora
             </Link>
             {' '}e gere relatórios reais da sua empresa.

@@ -254,7 +254,7 @@ function DemoPage() {
               <Link to="/precos">
                 <Button variant="ghost" className="text-slate-300 hover:text-white">Preços</Button>
               </Link>
-              <Link to="/checkout">
+              <Link to="/quero-contato">
                 <Button className="bg-teal-600 hover:bg-teal-700">Criar Conta</Button>
               </Link>
             </div>

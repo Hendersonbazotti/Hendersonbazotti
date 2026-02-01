@@ -78,7 +78,7 @@ function PeriodicidadePage() {
                   Ver Demonstração
                 </Button>
               </Link>
-              <Link to="/checkout">
+              <Link to="/quero-contato">
                 <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Criar Conta
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -206,7 +206,7 @@ function PeriodicidadePage() {
                 Ver Demonstração
               </Button>
             </Link>
-            <Link to="/checkout">
+            <Link to="/quero-contato">
               <Button size="lg" variant="outline" className="border-amber-400 text-white hover:bg-amber-700">
                 Criar Conta
               </Button>

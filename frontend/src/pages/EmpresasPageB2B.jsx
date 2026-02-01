@@ -79,9 +79,9 @@ function EmpresasPageB2B() {
                     Simular Preço
                   </Button>
                 </a>
-                <Link to="/checkout">
+                <Link to="/quero-contato">
                   <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
-                    Criar Conta e Começar
+                    Solicitar Acesso
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
@@ -148,9 +148,9 @@ function EmpresasPageB2B() {
                 </p>
               </div>
 
-              <Link to="/checkout" className="block mt-6">
+              <Link to="/quero-contato" className="block mt-6">
                 <Button className="w-full bg-teal-600 hover:bg-teal-700" size="lg">
-                  Criar Conta e Começar
+                  Solicitar Acesso
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -363,9 +363,9 @@ function EmpresasPageB2B() {
             Mínimo R$ 149,50/mês (até 5 colaboradores) • Telemedicina + Conformidade NR-1
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/checkout">
+            <Link to="/quero-contato">
               <Button size="lg" className="bg-teal-500 hover:bg-teal-600">
-                Criar Conta e Começar
+                Solicitar Acesso
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>

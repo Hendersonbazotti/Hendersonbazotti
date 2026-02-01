@@ -116,9 +116,9 @@ function PrecosPage() {
             </div>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-              <Link to="/checkout">
+              <Link to="/quero-contato">
                 <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
-                  Criar Conta e Começar
+                  Solicitar Acesso e Começar
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -187,9 +187,9 @@ function PrecosPage() {
             Crie sua conta em minutos e comece a usar hoje mesmo
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/checkout">
+            <Link to="/quero-contato">
               <Button size="lg" className="bg-teal-500 hover:bg-teal-600">
-                Criar Conta
+                Solicitar Acesso
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
