@@ -144,7 +144,7 @@ function NR1PaginaB2B() {
             Campanhas, resultados e evidências em um só lugar
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/demo">
+            <Link to="/demo?focus=nr1">
               <Button size="lg" variant="secondary" className="text-blue-700">
                 Ver Demonstração
               </Button>

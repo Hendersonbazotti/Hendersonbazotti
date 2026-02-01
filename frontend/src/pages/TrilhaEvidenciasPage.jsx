@@ -149,7 +149,7 @@ function TrilhaEvidenciasPage() {
             Tudo registrado, tudo exportável
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/demo">
+            <Link to="/demo?focus=evidencias">
               <Button size="lg" variant="secondary" className="text-teal-700">
                 Ver Demonstração
               </Button>
