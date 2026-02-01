@@ -1701,6 +1701,20 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 
 **Nota:** As imagens são placeholders. Screenshots reais do painel podem ser adicionados posteriormente passando `screenshots` prop com URLs das imagens.
 
+### SVG Screenshots Criados (01/02/2026)
+Foram criados 6 SVGs ilustrativos mostrando as funcionalidades do painel:
+
+| Arquivo | Descrição |
+|---------|-----------|
+| `dashboard-campanhas.svg` | Lista de campanhas com status e respostas |
+| `dashboard-resultados.svg` | Score geral, distribuição de risco, ranking por setor |
+| `dashboard-privacidade.svg` | Configurações N_MIN e modo microempresa |
+| `dashboard-evidencias.svg` | Timeline de ações com datas e responsáveis |
+| `dashboard-ciclos.svg` | Histórico Baseline → Pulso → Pós-Ação com evolução |
+| `dashboard-plano-acao.svg` | Ações com responsáveis, prazos e status |
+
+**Localização:** `/app/frontend/public/screenshots/`
+
 ### Arquivos Modificados:
 - `/app/backend/server.py` - PDF LGPD reformatado
 - `/app/frontend/src/components/VejaPainelSection.jsx` - Novo componente
