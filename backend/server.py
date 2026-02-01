@@ -4112,6 +4112,449 @@ async def use_coupon(code: str, company_id: Optional[str] = None):
     
     return {"message": "Cupom utilizado com sucesso"}
 
+# ===== MÓDULO COLABORADORES (TELEMEDICINA) =====
+
+@api_router.get("/empresa/{empresa_id}/colaboradores")
+async def list_colaboradores(empresa_id: str, search: Optional[str] = None, status: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    """Listar colaboradores da empresa com busca e filtros"""
+    await require_company_access(empresa_id, current_user)
+    
+    query = {"company_id": empresa_id, "is_active": True}
+    
+    if status:
+        query["telemedicina_status"] = status
+    
+    colaboradores = await db.colaboradores.find(query, {"_id": 0}).sort("nome_completo", 1).to_list(1000)
+    
+    # Aplicar busca se fornecido
+    if search:
+        search_lower = search.lower()
+        colaboradores = [c for c in colaboradores if 
+                        search_lower in c.get("nome_completo", "").lower() or
+                        search_lower in c.get("cpf", "") or
+                        search_lower in c.get("email", "").lower()]
+    
+    return colaboradores
+
+@api_router.post("/empresa/{empresa_id}/colaboradores")
+async def create_colaborador(empresa_id: str, data: ColaboradorCreate, current_user: dict = Depends(get_current_user)):
+    """Criar novo colaborador"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Verificar CPF duplicado
+    existing = await db.colaboradores.find_one({"company_id": empresa_id, "cpf": data.cpf, "is_active": True})
+    if existing:
+        raise HTTPException(status_code=400, detail="CPF já cadastrado para esta empresa")
+    
+    colaborador = Colaborador(
+        company_id=empresa_id,
+        **data.model_dump()
+    )
+    await db.colaboradores.insert_one(colaborador.model_dump())
+    
+    # Audit log
+    audit_entry = create_audit_entry(
+        tenant_id=empresa_id,
+        user_id=current_user["id"],
+        user_email=current_user.get("email", ""),
+        action_type=AuditActionType.USER_CREATED,
+        entity="colaborador",
+        entity_id=colaborador.id,
+        metadata={"nome": data.nome_completo, "cpf": data.cpf}
+    )
+    await db.audit_logs.insert_one(audit_entry)
+    
+    return {"message": "Colaborador cadastrado", "colaborador": colaborador.model_dump()}
+
+@api_router.put("/empresa/{empresa_id}/colaboradores/{colaborador_id}")
+async def update_colaborador(empresa_id: str, colaborador_id: str, data: ColaboradorUpdate, current_user: dict = Depends(get_current_user)):
+    """Atualizar colaborador"""
+    await require_company_access(empresa_id, current_user)
+    
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.colaboradores.update_one(
+        {"id": colaborador_id, "company_id": empresa_id},
+        {"$set": update_data}
+    )
+    
+    colaborador = await db.colaboradores.find_one({"id": colaborador_id}, {"_id": 0})
+    return {"message": "Colaborador atualizado", "colaborador": colaborador}
+
+@api_router.delete("/empresa/{empresa_id}/colaboradores/{colaborador_id}")
+async def delete_colaborador(empresa_id: str, colaborador_id: str, current_user: dict = Depends(get_current_user)):
+    """Desativar colaborador (soft delete)"""
+    await require_company_access(empresa_id, current_user)
+    
+    await db.colaboradores.update_one(
+        {"id": colaborador_id, "company_id": empresa_id},
+        {"$set": {"is_active": False, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"message": "Colaborador removido"}
+
+@api_router.post("/empresa/{empresa_id}/colaboradores/import")
+async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    """Importar colaboradores via CSV"""
+    await require_company_access(empresa_id, current_user)
+    
+    import csv
+    import io
+    
+    content = await file.read()
+    try:
+        decoded = content.decode('utf-8-sig')
+    except:
+        decoded = content.decode('latin-1')
+    
+    reader = csv.DictReader(io.StringIO(decoded), delimiter=';')
+    
+    imported = 0
+    errors = []
+    warnings = []
+    
+    for idx, row in enumerate(reader, start=2):
+        try:
+            # Campos obrigatórios
+            nome = row.get('nome_completo') or row.get('nome') or row.get('Nome')
+            cpf = row.get('cpf') or row.get('CPF')
+            telefone = row.get('telefone') or row.get('Telefone') or ''
+            cidade = row.get('cidade') or row.get('Cidade') or ''
+            cep = row.get('cep') or row.get('CEP') or ''
+            endereco = row.get('endereco') or row.get('Endereco') or ''
+            email = row.get('email') or row.get('Email') or ''
+            sexo = (row.get('sexo') or row.get('Sexo') or 'M').upper()[:1]
+            
+            if not nome or not cpf:
+                errors.append(f"Linha {idx}: Nome e CPF são obrigatórios")
+                continue
+            
+            nome = nome.strip()
+            cpf = cpf.strip().replace('.', '').replace('-', '')
+            
+            # Verificar duplicado
+            existing = await db.colaboradores.find_one({"company_id": empresa_id, "cpf": cpf, "is_active": True})
+            if existing:
+                warnings.append(f"Linha {idx}: CPF {cpf} já cadastrado, ignorado")
+                continue
+            
+            colaborador = Colaborador(
+                company_id=empresa_id,
+                nome_completo=nome,
+                cpf=cpf,
+                telefone=telefone.strip(),
+                cidade=cidade.strip(),
+                cep=cep.strip(),
+                endereco=endereco.strip(),
+                email=email.strip(),
+                sexo=sexo if sexo in ['M', 'F'] else 'M'
+            )
+            await db.colaboradores.insert_one(colaborador.model_dump())
+            imported += 1
+            
+        except Exception as e:
+            errors.append(f"Linha {idx}: Erro - {str(e)}")
+    
+    return {
+        "success": len(errors) == 0,
+        "imported_count": imported,
+        "errors": errors,
+        "warnings": warnings
+    }
+
+@api_router.get("/empresa/{empresa_id}/colaboradores/template")
+async def get_colaboradores_template(empresa_id: str):
+    """Baixar template CSV para importação de colaboradores"""
+    import io
+    
+    template = "nome_completo;cpf;telefone;cidade;cep;endereco;email;sexo\n"
+    template += "João da Silva;123.456.789-00;11999998888;São Paulo;01310-100;Av Paulista 1000;joao@email.com;M\n"
+    template += "Maria Santos;987.654.321-00;11988887777;São Paulo;01311-200;Rua Augusta 500;maria@email.com;F"
+    
+    return StreamingResponse(
+        io.BytesIO(template.encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=template_colaboradores.csv"}
+    )
+
+@api_router.post("/empresa/{empresa_id}/colaboradores/{colaborador_id}/enviar-telemedicina")
+async def enviar_para_telemedicina(empresa_id: str, colaborador_id: str, current_user: dict = Depends(get_current_user)):
+    """Enviar colaborador para a telemedicina"""
+    await require_company_access(empresa_id, current_user)
+    
+    colaborador = await db.colaboradores.find_one({"id": colaborador_id, "company_id": empresa_id}, {"_id": 0})
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    if colaborador.get("telemedicina_status") == "ativo":
+        raise HTTPException(status_code=400, detail="Colaborador já está ativo na telemedicina")
+    
+    # Atualizar status para pendente
+    await db.colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {
+            "telemedicina_status": "pendente",
+            "telemedicina_enviado_em": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc)
+        }}
+    )
+    
+    # MOCK: Simular envio para API de telemedicina
+    # Em produção, isso seria uma chamada real para a API da telemedicina
+    
+    # Gerar senha temporária
+    import secrets
+    senha_temp = secrets.token_urlsafe(8)
+    
+    # Atualizar para enviado
+    await db.colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {
+            "telemedicina_status": "enviado",
+            "telemedicina_senha_temp": senha_temp
+        }}
+    )
+    
+    # Preparar email (MOCKADO)
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0, "name": 1})
+    empresa_nome = empresa.get("name", "Sua Empresa") if empresa else "Sua Empresa"
+    
+    email_html = f"""
+    <h2>Bem-vindo à Telemedicina Dr. Line!</h2>
+    <p>Olá {colaborador['nome_completo']},</p>
+    <p>A empresa <strong>{empresa_nome}</strong> ativou seu acesso à telemedicina 24h.</p>
+    <p><strong>Seus dados de acesso:</strong></p>
+    <ul>
+        <li>Login: {colaborador['email']}</li>
+        <li>Senha temporária: {senha_temp}</li>
+    </ul>
+    <p>Acesse em: <a href="https://telemedicina.drline.com.br">telemedicina.drline.com.br</a></p>
+    <p>Você poderá alterar sua senha no primeiro acesso.</p>
+    """
+    
+    # Registrar email enviado (MOCKADO)
+    email_log = {
+        "id": str(uuid.uuid4()),
+        "to_email": colaborador["email"],
+        "to_name": colaborador["nome_completo"],
+        "subject": "Acesso à Telemedicina Dr. Line ativado!",
+        "template_type": "telemedicina_acesso",
+        "status": "mocked",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "metadata": {"colaborador_id": colaborador_id, "empresa_id": empresa_id}
+    }
+    await db.email_logs.insert_one(email_log)
+    
+    # Audit log
+    audit_entry = create_audit_entry(
+        tenant_id=empresa_id,
+        user_id=current_user["id"],
+        user_email=current_user.get("email", ""),
+        action_type=AuditActionType.USER_UPDATED,
+        entity="colaborador_telemedicina",
+        entity_id=colaborador_id,
+        metadata={"action": "enviar_telemedicina", "status": "enviado"}
+    )
+    await db.audit_logs.insert_one(audit_entry)
+    
+    return {
+        "message": "Colaborador enviado para telemedicina (MOCKADO)",
+        "email_enviado": True,
+        "status": "enviado",
+        "aviso": "Em produção, o colaborador receberá email real com instruções de acesso"
+    }
+
+@api_router.post("/empresa/{empresa_id}/colaboradores/enviar-lote")
+async def enviar_lote_telemedicina(empresa_id: str, colaborador_ids: List[str], current_user: dict = Depends(get_current_user)):
+    """Enviar múltiplos colaboradores para telemedicina"""
+    await require_company_access(empresa_id, current_user)
+    
+    enviados = 0
+    erros = []
+    
+    for cid in colaborador_ids:
+        try:
+            colaborador = await db.colaboradores.find_one({"id": cid, "company_id": empresa_id}, {"_id": 0})
+            if not colaborador:
+                erros.append(f"ID {cid}: não encontrado")
+                continue
+            
+            if colaborador.get("telemedicina_status") == "ativo":
+                erros.append(f"{colaborador['nome_completo']}: já ativo")
+                continue
+            
+            # Atualizar status
+            import secrets
+            senha_temp = secrets.token_urlsafe(8)
+            
+            await db.colaboradores.update_one(
+                {"id": cid},
+                {"$set": {
+                    "telemedicina_status": "enviado",
+                    "telemedicina_enviado_em": datetime.now(timezone.utc).isoformat(),
+                    "telemedicina_senha_temp": senha_temp,
+                    "updated_at": datetime.now(timezone.utc)
+                }}
+            )
+            enviados += 1
+            
+        except Exception as e:
+            erros.append(f"ID {cid}: {str(e)}")
+    
+    return {
+        "enviados": enviados,
+        "total_solicitado": len(colaborador_ids),
+        "erros": erros,
+        "message": f"{enviados} colaboradores enviados para telemedicina (MOCKADO)"
+    }
+
+@api_router.get("/empresa/{empresa_id}/colaboradores/stats")
+async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Estatísticas de colaboradores e telemedicina"""
+    await require_company_access(empresa_id, current_user)
+    
+    total = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True})
+    nao_enviado = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "nao_enviado"})
+    pendente = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "pendente"})
+    enviado = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "enviado"})
+    ativo = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "ativo"})
+    erro = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "erro"})
+    
+    return {
+        "total": total,
+        "por_status": {
+            "nao_enviado": nao_enviado,
+            "pendente": pendente,
+            "enviado": enviado,
+            "ativo": ativo,
+            "erro": erro
+        }
+    }
+
+# ===== FAMILIARES TELEMEDICINA =====
+
+@api_router.get("/empresa/{empresa_id}/familiares")
+async def list_familiares(empresa_id: str, status: Optional[str] = None, competencia: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    """Listar solicitações de familiares"""
+    await require_company_access(empresa_id, current_user)
+    
+    query = {"company_id": empresa_id}
+    if status:
+        query["status"] = status
+    if competencia:
+        query["competencia_inicio"] = competencia
+    
+    familiares = await db.familiares_solicitacoes.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    
+    # Enriquecer com nome do colaborador
+    for f in familiares:
+        colaborador = await db.colaboradores.find_one({"id": f["colaborador_id"]}, {"_id": 0, "nome_completo": 1})
+        f["colaborador_nome"] = colaborador.get("nome_completo") if colaborador else "N/A"
+    
+    return familiares
+
+@api_router.post("/empresa/{empresa_id}/familiares")
+async def criar_solicitacao_familiar(empresa_id: str, data: FamiliarSolicitacaoCreate, current_user: dict = Depends(get_current_user)):
+    """Criar solicitação de familiar (feito pelo colaborador)"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Verificar se colaborador existe
+    colaborador = await db.colaboradores.find_one({"id": data.colaborador_id, "company_id": empresa_id})
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # Verificar se familiar já não foi solicitado
+    existing = await db.familiares_solicitacoes.find_one({
+        "company_id": empresa_id,
+        "colaborador_id": data.colaborador_id,
+        "familiar_cpf": data.familiar_cpf,
+        "status": {"$in": ["pendente", "aprovado"]}
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Familiar já possui solicitação pendente ou aprovada")
+    
+    solicitacao = FamiliarSolicitacao(
+        company_id=empresa_id,
+        **data.model_dump()
+    )
+    await db.familiares_solicitacoes.insert_one(solicitacao.model_dump())
+    
+    return {"message": "Solicitação criada", "solicitacao": solicitacao.model_dump()}
+
+@api_router.put("/empresa/{empresa_id}/familiares/{solicitacao_id}/aprovar")
+async def aprovar_familiar(empresa_id: str, solicitacao_id: str, competencia: str, current_user: dict = Depends(get_current_user)):
+    """Aprovar solicitação de familiar (RH)"""
+    await require_company_access(empresa_id, current_user)
+    
+    await db.familiares_solicitacoes.update_one(
+        {"id": solicitacao_id, "company_id": empresa_id},
+        {"$set": {
+            "status": "aprovado",
+            "aprovado_por": current_user["id"],
+            "aprovado_em": datetime.now(timezone.utc).isoformat(),
+            "competencia_inicio": competencia
+        }}
+    )
+    
+    return {"message": "Familiar aprovado", "competencia_inicio": competencia}
+
+@api_router.put("/empresa/{empresa_id}/familiares/{solicitacao_id}/reprovar")
+async def reprovar_familiar(empresa_id: str, solicitacao_id: str, motivo: str, current_user: dict = Depends(get_current_user)):
+    """Reprovar solicitação de familiar (RH)"""
+    await require_company_access(empresa_id, current_user)
+    
+    await db.familiares_solicitacoes.update_one(
+        {"id": solicitacao_id, "company_id": empresa_id},
+        {"$set": {
+            "status": "reprovado",
+            "reprovado_em": datetime.now(timezone.utc).isoformat(),
+            "motivo_reprovacao": motivo
+        }}
+    )
+    
+    return {"message": "Familiar reprovado"}
+
+@api_router.get("/empresa/{empresa_id}/familiares/export")
+async def export_familiares_folha(empresa_id: str, competencia: str, current_user: dict = Depends(get_current_user)):
+    """Exportar familiares aprovados para folha de pagamento"""
+    await require_company_access(empresa_id, current_user)
+    
+    import io
+    import csv
+    
+    # Buscar aprovados na competência
+    familiares = await db.familiares_solicitacoes.find({
+        "company_id": empresa_id,
+        "status": "aprovado",
+        "competencia_inicio": {"$lte": competencia}
+    }, {"_id": 0}).to_list(500)
+    
+    # Gerar CSV
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    
+    # Header
+    writer.writerow(["colaborador_nome", "colaborador_cpf", "familiar_nome", "familiar_cpf", "parentesco", "valor", "competencia_inicio"])
+    
+    for f in familiares:
+        colaborador = await db.colaboradores.find_one({"id": f["colaborador_id"]}, {"_id": 0})
+        writer.writerow([
+            colaborador.get("nome_completo", "N/A") if colaborador else "N/A",
+            colaborador.get("cpf", "N/A") if colaborador else "N/A",
+            f["familiar_nome"],
+            f["familiar_cpf"],
+            f["familiar_parentesco"],
+            f["valor_mensal"],
+            f["competencia_inicio"]
+        ])
+    
+    return StreamingResponse(
+        io.BytesIO(output.getvalue().encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=familiares_folha_{competencia.replace('/', '_')}.csv"}
+    )
+
 # ===== MÓDULO DE TREINAMENTOS =====
 
 class TreinamentoCreate(BaseModel):
