@@ -175,6 +175,21 @@ function DashboardEmpresa() {
               Financeiro
             </Link>
             
+            {/* Telemedicina */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Telemedicina</p>
+              <Link 
+                to="/empresa/colaboradores" 
+                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => isBlocked && e.preventDefault()}
+                data-testid="sidebar-colaboradores"
+              >
+                <Heart className="h-4 w-4 mr-2 text-rose-400" />
+                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                Colaboradores
+              </Link>
+            </div>
+            
             {/* Administração */}
             <div className="pt-4 mt-4 border-t border-slate-700">
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
