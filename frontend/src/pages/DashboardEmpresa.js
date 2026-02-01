@@ -174,6 +174,31 @@ function DashboardEmpresa() {
             <Link to={`/empresa/${user.empresa_id}/financeiro`} className="block px-4 py-2 hover:bg-slate-800 rounded">
               Financeiro
             </Link>
+            
+            {/* Administração */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
+              <Link 
+                to="/empresa/user-management" 
+                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => isBlocked && e.preventDefault()}
+                data-testid="sidebar-user-management"
+              >
+                <Users className="h-4 w-4 mr-2" />
+                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                Gestão de Usuários
+              </Link>
+              <Link 
+                to="/empresa/audit-logs" 
+                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => isBlocked && e.preventDefault()}
+                data-testid="sidebar-audit-logs"
+              >
+                <ClipboardList className="h-4 w-4 mr-2" />
+                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                Logs de Auditoria
+              </Link>
+            </div>
           </nav>
         </div>
         <div className="absolute bottom-0 w-full p-6">
