@@ -238,17 +238,7 @@ function LGPDSegurancaPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 mt-16 py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>Dr. Line — Gestão de Riscos Psicossociais</p>
-          <div className="flex items-center justify-center gap-6 mt-4">
-            <Link to="/metodologia" className="text-teal-400 hover:underline">Metodologia</Link>
-            <Link to="/evidencias" className="text-teal-400 hover:underline">Evidências</Link>
-            <Link to="/planos" className="text-teal-400 hover:underline">Planos</Link>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
