@@ -1556,7 +1556,7 @@ async def submit_survey_by_token(token: str, data: SurveySubmission):
 
 @api_router.get("/nr1/campaigns/{campaign_id}/realtime")
 async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(get_current_user)):
-    """Estatísticas em tempo real da campanha"""
+    """Estatísticas em tempo real da campanha com regras de k-anonimato"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
@@ -1565,7 +1565,11 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
     await require_company_access(campaign["company_id"], current_user)
     
     company_id = campaign["company_id"]
-    min_responses = campaign.get("min_responses_per_group", 5)
+    
+    # Buscar configurações de privacidade da empresa (k-anonimato)
+    privacy_settings = await db.company_privacy_settings.find_one({"company_id": company_id}, {"_id": 0})
+    n_min = privacy_settings.get("n_min", 5) if privacy_settings else campaign.get("min_responses_per_group", 5)
+    microenterprise_mode = privacy_settings.get("microenterprise_mode", False) if privacy_settings else False
     
     # Buscar estrutura da empresa (com employee_count)
     departments = await db.nr1_departments.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
@@ -1582,123 +1586,173 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
     # Calcular meta total de colaboradores
     total_employees = sum(d.get("employee_count", 0) for d in departments)
     
-    # Respostas por setor
-    pipeline_dept = [
-        {"$match": {"campaign_id": campaign_id}},
-        {"$group": {
-            "_id": "$department_id",
-            "count": {"$sum": 1},
-            "avg_score": {"$avg": "$score_percentage"},
-            "risk_counts": {"$push": "$risk_level"}
-        }}
-    ]
-    dept_stats_raw = await db.nr1_responses.aggregate(pipeline_dept).to_list(100)
+    # Verificar modo microempresa
+    is_microenterprise = total_employees <= (privacy_settings.get("microenterprise_threshold", 10) if privacy_settings else 10)
+    aggregate_only_mode = microenterprise_mode or is_microenterprise
+    
+    # Mensagem de privacidade quando aplicável
+    privacy_message = None
+    if aggregate_only_mode:
+        privacy_message = "Resultados detalhados por setor/turno/cargo ocultados para preservar anonimato em grupos pequenos."
     
     dept_stats = []
-    for d in dept_stats_raw:
-        risk_counts = {"low": 0, "medium": 0, "high": 0}
-        for r in d.get("risk_counts", []):
-            if r in risk_counts:
-                risk_counts[r] += 1
-        
-        dept_info = dept_map.get(d["_id"], {"name": "Desconhecido", "employee_count": 0})
-        target = dept_info["employee_count"]
-        
-        # Determinar risco do setor (só se tiver mínimo de respostas)
-        if d["count"] >= min_responses:
-            if risk_counts["high"] / d["count"] > 0.3:
-                sector_risk = "high"
-            elif risk_counts["medium"] / d["count"] > 0.3:
-                sector_risk = "medium"
-            else:
-                sector_risk = "low"
-        else:
-            sector_risk = "insufficient"
-        
-        dept_stats.append({
-            "department_id": d["_id"],
-            "department_name": dept_info["name"],
-            "response_count": d["count"],
-            "target_count": target,
-            "completion_percent": round((d["count"] / target * 100), 1) if target > 0 else 0,
-            "avg_score": round(d["avg_score"], 1) if d["avg_score"] else 0,
-            "risk_level": sector_risk,
-            "has_minimum": d["count"] >= min_responses,
-            "risk_distribution": risk_counts
-        })
-    
-    # Respostas por turno
-    pipeline_shift = [
-        {"$match": {"campaign_id": campaign_id}},
-        {"$group": {
-            "_id": "$shift_id",
-            "count": {"$sum": 1},
-            "avg_score": {"$avg": "$score_percentage"}
-        }}
-    ]
-    shift_stats_raw = await db.nr1_responses.aggregate(pipeline_shift).to_list(100)
-    
     shift_stats = []
-    for s in shift_stats_raw:
-        shift_info = shift_map.get(s["_id"], {"name": "Desconhecido", "employee_count": 0})
-        target = shift_info["employee_count"]
-        shift_stats.append({
-            "shift_id": s["_id"],
-            "shift_name": shift_info["name"],
-            "response_count": s["count"],
-            "target_count": target,
-            "completion_percent": round((s["count"] / target * 100), 1) if target > 0 else 0,
-            "avg_score": round(s["avg_score"], 1) if s["avg_score"] else 0,
-            "has_minimum": s["count"] >= min_responses
-        })
-    
-    # Respostas por cargo
-    pipeline_role = [
-        {"$match": {"campaign_id": campaign_id, "role_id": {"$ne": None}}},
-        {"$group": {
-            "_id": "$role_id",
-            "count": {"$sum": 1},
-            "avg_score": {"$avg": "$score_percentage"},
-            "risk_counts": {"$push": "$risk_level"}
-        }}
-    ]
-    role_stats_raw = await db.nr1_responses.aggregate(pipeline_role).to_list(100)
-    
     role_stats = []
-    for r in role_stats_raw:
-        risk_counts = {"low": 0, "medium": 0, "high": 0}
-        for risk in r.get("risk_counts", []):
-            if risk in risk_counts:
-                risk_counts[risk] += 1
-        
-        role_info = role_map.get(r["_id"], {"name": "Desconhecido", "employee_count": 0})
-        target = role_info["employee_count"]
-        
-        # Determinar risco do cargo
-        if r["count"] >= min_responses:
-            if risk_counts["high"] / r["count"] > 0.3:
-                role_risk = "high"
-            elif risk_counts["medium"] / r["count"] > 0.3:
-                role_risk = "medium"
-            else:
-                role_risk = "low"
-        else:
-            role_risk = "insufficient"
-        
-        role_stats.append({
-            "role_id": r["_id"],
-            "role_name": role_info["name"],
-            "response_count": r["count"],
-            "target_count": target,
-            "completion_percent": round((r["count"] / target * 100), 1) if target > 0 else 0,
-            "avg_score": round(r["avg_score"], 1) if r["avg_score"] else 0,
-            "risk_level": role_risk,
-            "has_minimum": r["count"] >= min_responses,
-            "risk_distribution": risk_counts
-        })
     
-    # Risco geral
-    if total_responses >= min_responses:
+    # Se NÃO estiver em modo agregado, calcular estatísticas detalhadas
+    if not aggregate_only_mode:
+        # Respostas por setor
+        pipeline_dept = [
+            {"$match": {"campaign_id": campaign_id}},
+            {"$group": {
+                "_id": "$department_id",
+                "count": {"$sum": 1},
+                "avg_score": {"$avg": "$score_percentage"},
+                "risk_counts": {"$push": "$risk_level"}
+            }}
+        ]
+        dept_stats_raw = await db.nr1_responses.aggregate(pipeline_dept).to_list(100)
+        
+        for d in dept_stats_raw:
+            risk_counts = {"low": 0, "medium": 0, "high": 0}
+            for r in d.get("risk_counts", []):
+                if r in risk_counts:
+                    risk_counts[r] += 1
+            
+            dept_info = dept_map.get(d["_id"], {"name": "Desconhecido", "employee_count": 0})
+            target = dept_info["employee_count"]
+            has_minimum = d["count"] >= n_min
+            
+            # Determinar risco do setor (só se tiver mínimo de respostas)
+            if has_minimum:
+                if risk_counts["high"] / d["count"] > 0.3:
+                    sector_risk = "high"
+                elif risk_counts["medium"] / d["count"] > 0.3:
+                    sector_risk = "medium"
+                else:
+                    sector_risk = "low"
+                
+                dept_stats.append({
+                    "department_id": d["_id"],
+                    "department_name": dept_info["name"],
+                    "response_count": d["count"],
+                    "target_count": target,
+                    "completion_percent": round((d["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": round(d["avg_score"], 1) if d["avg_score"] else 0,
+                    "risk_level": sector_risk,
+                    "has_minimum": True,
+                    "risk_distribution": risk_counts
+                })
+            else:
+                # Não mostrar detalhes, apenas contagem
+                dept_stats.append({
+                    "department_id": d["_id"],
+                    "department_name": dept_info["name"],
+                    "response_count": d["count"],
+                    "target_count": target,
+                    "completion_percent": round((d["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": None,  # Oculto
+                    "risk_level": "insufficient",
+                    "has_minimum": False,
+                    "risk_distribution": None,  # Oculto
+                    "privacy_notice": f"Mínimo de {n_min} respostas necessário para exibir detalhes"
+                })
+        
+        # Respostas por turno
+        pipeline_shift = [
+            {"$match": {"campaign_id": campaign_id}},
+            {"$group": {
+                "_id": "$shift_id",
+                "count": {"$sum": 1},
+                "avg_score": {"$avg": "$score_percentage"}
+            }}
+        ]
+        shift_stats_raw = await db.nr1_responses.aggregate(pipeline_shift).to_list(100)
+        
+        for s in shift_stats_raw:
+            shift_info = shift_map.get(s["_id"], {"name": "Desconhecido", "employee_count": 0})
+            target = shift_info["employee_count"]
+            has_minimum = s["count"] >= n_min
+            
+            if has_minimum:
+                shift_stats.append({
+                    "shift_id": s["_id"],
+                    "shift_name": shift_info["name"],
+                    "response_count": s["count"],
+                    "target_count": target,
+                    "completion_percent": round((s["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": round(s["avg_score"], 1) if s["avg_score"] else 0,
+                    "has_minimum": True
+                })
+            else:
+                shift_stats.append({
+                    "shift_id": s["_id"],
+                    "shift_name": shift_info["name"],
+                    "response_count": s["count"],
+                    "target_count": target,
+                    "completion_percent": round((s["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": None,
+                    "has_minimum": False,
+                    "privacy_notice": f"Mínimo de {n_min} respostas necessário para exibir detalhes"
+                })
+        
+        # Respostas por cargo
+        pipeline_role = [
+            {"$match": {"campaign_id": campaign_id, "role_id": {"$ne": None}}},
+            {"$group": {
+                "_id": "$role_id",
+                "count": {"$sum": 1},
+                "avg_score": {"$avg": "$score_percentage"},
+                "risk_counts": {"$push": "$risk_level"}
+            }}
+        ]
+        role_stats_raw = await db.nr1_responses.aggregate(pipeline_role).to_list(100)
+        
+        for r in role_stats_raw:
+            risk_counts = {"low": 0, "medium": 0, "high": 0}
+            for risk in r.get("risk_counts", []):
+                if risk in risk_counts:
+                    risk_counts[risk] += 1
+            
+            role_info = role_map.get(r["_id"], {"name": "Desconhecido", "employee_count": 0})
+            target = role_info["employee_count"]
+            has_minimum = r["count"] >= n_min
+            
+            if has_minimum:
+                if risk_counts["high"] / r["count"] > 0.3:
+                    role_risk = "high"
+                elif risk_counts["medium"] / r["count"] > 0.3:
+                    role_risk = "medium"
+                else:
+                    role_risk = "low"
+                
+                role_stats.append({
+                    "role_id": r["_id"],
+                    "role_name": role_info["name"],
+                    "response_count": r["count"],
+                    "target_count": target,
+                    "completion_percent": round((r["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": round(r["avg_score"], 1) if r["avg_score"] else 0,
+                    "risk_level": role_risk,
+                    "has_minimum": True,
+                    "risk_distribution": risk_counts
+                })
+            else:
+                role_stats.append({
+                    "role_id": r["_id"],
+                    "role_name": role_info["name"],
+                    "response_count": r["count"],
+                    "target_count": target,
+                    "completion_percent": round((r["count"] / target * 100), 1) if target > 0 else 0,
+                    "avg_score": None,
+                    "risk_level": "insufficient",
+                    "has_minimum": False,
+                    "risk_distribution": None,
+                    "privacy_notice": f"Mínimo de {n_min} respostas necessário para exibir detalhes"
+                })
+    
+    # Risco geral (sempre calculado se tiver n_min respostas)
+    if total_responses >= n_min:
         all_responses = await db.nr1_responses.find({"campaign_id": campaign_id}, {"risk_level": 1, "_id": 0}).to_list(1000)
         risk_dist = {"low": 0, "medium": 0, "high": 0}
         for r in all_responses:
@@ -1717,23 +1771,31 @@ async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(g
     else:
         overall_risk = "insufficient"
         risk_dist = {"low": 0, "medium": 0, "high": 0}
+        if not privacy_message:
+            privacy_message = f"Mínimo de {n_min} respostas necessário para exibir resultados agregados."
     
     return {
         "campaign": {
             "id": campaign["id"],
             "name": campaign["name"],
             "status": campaign["status"],
-            "min_responses_per_group": min_responses,
+            "min_responses_per_group": n_min,
             "target_responses": campaign.get("target_responses")
         },
+        "privacy_settings": {
+            "n_min": n_min,
+            "is_microenterprise": is_microenterprise,
+            "aggregate_only_mode": aggregate_only_mode
+        },
+        "privacy_message": privacy_message,
         "total_responses": total_responses,
         "total_employees": total_employees,
-        "completion_percent": round((total_responses / total_employees * 100), 1) if total_employees > 0 else 0,
+        "participation_rate": round((total_responses / total_employees * 100), 1) if total_employees > 0 else 0,
         "overall_risk": overall_risk,
-        "risk_distribution": risk_dist,
-        "by_department": dept_stats,
-        "by_shift": shift_stats,
-        "by_role": role_stats,
+        "risk_distribution": risk_dist if total_responses >= n_min else None,
+        "by_department": dept_stats if not aggregate_only_mode else [],
+        "by_shift": shift_stats if not aggregate_only_mode else [],
+        "by_role": role_stats if not aggregate_only_mode else [],
         "departments_count": len(departments),
         "shifts_count": len(shifts),
         "roles_count": len(roles)
