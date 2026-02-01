@@ -5,13 +5,24 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Building2, Calculator, Users, Stethoscope } from 'lucide-react';
+import PublicNavbar from '@/components/PublicNavbar';
+import PublicFooter from '@/components/PublicFooter';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('empresa');
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const tabs = [
+    { id: 'empresa', label: 'Painel Empresa', icon: Building2, description: 'Acesso para RH e gestores' },
+    { id: 'contabilidade', label: 'Painel Contabilidade', icon: Calculator, description: 'Acesso para contadores parceiros' },
+    { id: 'representante', label: 'Painel Representante', icon: Users, description: 'Acesso para representantes comerciais' },
+    { id: 'admin', label: 'Painel Dr. Line', icon: Stethoscope, description: 'Acesso administrativo' },
+  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,64 +50,122 @@ function Login() {
     }
   };
 
+  const currentTab = tabs.find(t => t.id === activeTab);
+
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4" data-testid="login-page">
-      <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <Link to="/" className="text-2xl font-bold text-slate-900" data-testid="login-logo">
-            CONTABILIDADE OFICIAL NR-1
-          </Link>
-          <p className="text-slate-600 mt-2">Entre na sua conta</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg border border-slate-200 shadow-sm" data-testid="login-form">
-          <div className="space-y-6">
-            <div>
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="seu@email.com"
-                data-testid="login-email-input"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="password">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                placeholder="••••••••"
-                data-testid="login-password-input"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-              data-testid="login-submit-btn"
-            >
-              {loading ? 'Entrando...' : 'Entrar'}
-            </Button>
+    <div className="min-h-screen bg-slate-900" data-testid="login-page">
+      <PublicNavbar />
+      
+      <div className="pt-24 pb-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">Acessar Plataforma</h1>
+            <p className="text-slate-400">Selecione o tipo de acesso e entre com suas credenciais</p>
           </div>
-        </form>
 
-        <div className="mt-6 text-center">
-          <p className="text-sm text-slate-600">
-            Não tem uma conta?{' '}
-            <Link to="/registrar-empresa" className="text-blue-600 hover:text-blue-700 font-semibold" data-testid="login-register-link">
-              Registrar empresa
-            </Link>
-          </p>
+          <div className="grid lg:grid-cols-12 gap-6">
+            {/* Sidebar Tabs */}
+            <div className="lg:col-span-4 space-y-2">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full text-left p-4 rounded-xl border transition-all ${
+                      activeTab === tab.id
+                        ? 'bg-teal-500/10 border-teal-500/50 text-white'
+                        : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300'
+                    }`}
+                    data-testid={`tab-${tab.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        activeTab === tab.id ? 'bg-teal-500/20 text-teal-400' : 'bg-slate-700 text-slate-400'
+                      }`}>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">{tab.label}</p>
+                        <p className="text-xs text-slate-500">{tab.description}</p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Login Form */}
+            <div className="lg:col-span-8">
+              <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8">
+                <div className="flex items-center gap-3 mb-6">
+                  {currentTab && (
+                    <>
+                      <div className="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                        <currentTab.icon className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-semibold text-white">{currentTab.label}</h2>
+                        <p className="text-sm text-slate-400">{currentTab.description}</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-6" data-testid="login-form">
+                  <div>
+                    <Label htmlFor="email" className="text-slate-300">E-mail</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      placeholder="seu@email.com"
+                      className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                      data-testid="login-email-input"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="password" className="text-slate-300">Senha</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      placeholder="••••••••"
+                      className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                      data-testid="login-password-input"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                    data-testid="login-submit-btn"
+                  >
+                    {loading ? 'Entrando...' : 'Entrar'}
+                  </Button>
+                </form>
+
+                <div className="mt-6 pt-6 border-t border-slate-700">
+                  <p className="text-sm text-slate-400 text-center">
+                    Empresa ainda não cadastrada?{' '}
+                    <Link to="/quero-contato" className="text-teal-400 hover:text-teal-300 font-semibold" data-testid="login-register-link">
+                      Solicitar acesso
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+      
+      <PublicFooter />
     </div>
   );
 }

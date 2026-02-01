@@ -37,7 +37,6 @@ function EmpresasPageB2B() {
   ];
 
   const faqItems = [
-    { q: 'O que está incluso no valor por colaborador?', a: 'Telemedicina 24/7 (clínico geral e pediatria), módulo completo de conformidade NR-1 (campanhas, dashboard, plano de ação), trilha de evidências e exportação de dossiê para auditoria.' },
     { q: 'Como funciona o mínimo de R$ 149,50?', a: 'O valor mínimo mensal é R$ 149,50, equivalente a até 5 colaboradores. A partir de 6 colaboradores, o valor é calculado multiplicando R$ 29,90 pelo número total.' },
     { q: 'A plataforma garante blindagem jurídica?', a: 'A plataforma oferece um processo auditável com evidências organizadas. Isso demonstra que a empresa adotou medidas de gerenciamento de riscos psicossociais, mas não substitui assessoria jurídica específica.' },
     { q: 'Como funciona o anonimato dos colaboradores?', a: 'Aplicamos regra de privacidade (k-anonimato): só mostramos resultados por setor/cargo quando há no mínimo 5 respostas no grupo. Grupos menores aparecem apenas no agregado geral.' },
