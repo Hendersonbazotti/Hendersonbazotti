@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
+import VejaPainelSection from '@/components/VejaPainelSection';
 
 function PrivacidadeLGPDPageB2B() {
   const comoProtegemos = [
