@@ -1500,8 +1500,8 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 ## 📋 PRÓXIMAS TAREFAS PENDENTES
 
 ### P1 - Alta Prioridade:
-1. **Completar isolamento Multi-Tenant**: Adicionar filtro `tenant_id` em todas as queries do banco
-2. **Implementar AuditLog funcional**: Registrar ações em todas as operações críticas
+1. ~~**Completar isolamento Multi-Tenant**: Adicionar filtro `tenant_id` em todas as queries do banco~~ ✅ IMPLEMENTADO
+2. ~~**Implementar AuditLog funcional**: Registrar ações em todas as operações críticas~~ ✅ BÁSICO IMPLEMENTADO
 3. **Refatorar `server.py`**: Migrar rotas restantes para módulos em `/routers`
 
 ### P2 - Média Prioridade:
