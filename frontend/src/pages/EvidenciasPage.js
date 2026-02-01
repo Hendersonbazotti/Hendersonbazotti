@@ -13,6 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import PublicNavbar from '@/components/PublicNavbar';
+import PublicFooter from '@/components/PublicFooter';
 
 function EvidenciasPage() {
   const evidenceTypes = [
@@ -79,25 +81,9 @@ function EvidenciasPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="evidencias-page">
-      {/* Header */}
-      <header className="border-b border-slate-700/50 bg-slate-900/90 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="text-xl font-bold text-white">
-              Dr. Line
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link to="/login">
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
-                  Entrar
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
 
-      <main className="max-w-5xl mx-auto px-4 py-12">
+      <main className="max-w-5xl mx-auto px-4 py-12 pt-24">
         {/* Hero */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-purple-500/20 rounded-2xl mb-6">
@@ -237,17 +223,7 @@ function EvidenciasPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 mt-16 py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>Dr. Line — Gestão de Riscos Psicossociais</p>
-          <div className="flex items-center justify-center gap-6 mt-4">
-            <Link to="/lgpd-seguranca" className="text-teal-400 hover:underline">LGPD & Segurança</Link>
-            <Link to="/metodologia" className="text-teal-400 hover:underline">Metodologia</Link>
-            <Link to="/planos" className="text-teal-400 hover:underline">Planos</Link>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
