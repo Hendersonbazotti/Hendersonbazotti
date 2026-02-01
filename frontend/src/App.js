@@ -128,6 +128,7 @@ function App() {
     <AuthProvider>
       <div className="App">
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             {/* Dr. Line B2B Public Routes */}
             <Route path="/" element={<Navigate to="/empresas" replace />} />
