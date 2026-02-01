@@ -183,6 +183,22 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/usuarios" 
+              element={
+                <PrivateRoute role="empresa">
+                  <UserManagementPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/empresa/auditoria" 
+              element={
+                <PrivateRoute role="empresa">
+                  <AuditLogsPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/nr1/campanhas" 
               element={
                 <PrivateRoute role="empresa">
