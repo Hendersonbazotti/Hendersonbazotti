@@ -1,6 +1,7 @@
 import '@/App.css';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { useEffect } from 'react';
 // Public Pages - Dr. Line B2B
 import HomePage from './pages/HomePage';
 import DemoPage from './pages/DemoPage';
