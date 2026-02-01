@@ -114,20 +114,28 @@ function App() {
       <div className="App">
         <BrowserRouter>
           <Routes>
-            {/* New Public Site Routes */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/telemedicina" element={<TelemedicinePage />} />
-            <Route path="/nr1-psicossocial" element={<NR1PsicossocialPage />} />
-            <Route path="/planos" element={<Planos />} />
+            {/* Dr. Line B2B Public Routes */}
+            <Route path="/" element={<Navigate to="/empresas" replace />} />
+            <Route path="/empresas" element={<EmpresasPageB2B />} />
+            <Route path="/telemedicina" element={<TelemedicinaPaginaB2B />} />
+            <Route path="/nr1" element={<NR1PaginaB2B />} />
+            <Route path="/trilha-evidencias" element={<TrilhaEvidenciasPage />} />
+            <Route path="/privacidade-lgpd" element={<PrivacidadeLGPDPageB2B />} />
+            <Route path="/periodicidade" element={<PeriodicidadePage />} />
+            <Route path="/precos" element={<PrecosPage />} />
+            <Route path="/so-nr1" element={<SoNR1Page />} />
             <Route path="/quero-contato" element={<QueroContatoPage />} />
-            <Route path="/seja-representante" element={<SejaRepresentantePage />} />
-            <Route path="/para-contabilidades" element={<ParaContabilidadesPage />} />
-            <Route path="/contabilidade-estrategica" element={<ParaContabilidadesPage />} />
-            <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
-            <Route path="/empresas" element={<EmpresasPage />} />
             <Route path="/demo" element={<DemoPage />} />
-            <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/login" element={<Login />} />
+            {/* Partner Pages (footer links only, not in main menu) */}
+            <Route path="/para-contabilidades" element={<ParaContabilidadesPageB2B />} />
+            <Route path="/seja-representante" element={<SejaRepresentantePageB2B />} />
+            {/* Legacy routes kept for compatibility */}
+            <Route path="/nr1-psicossocial" element={<NR1PaginaB2B />} />
+            <Route path="/planos" element={<PrecosPage />} />
+            <Route path="/contabilidade-estrategica" element={<ParaContabilidadesPageB2B />} />
+            <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
+            <Route path="/contato" element={<QueroContatoPage />} />
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
             <Route path="/lei-nr1" element={<LeiNR1Page />} />
