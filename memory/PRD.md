@@ -1443,6 +1443,60 @@ Adicionados links de navegação para as páginas de RBAC no menu lateral do Das
 
 ---
 
+## ✅ MULTI-TENANT ISOLATION (CONCLUÍDO 01/02/2026)
+
+### O que foi implementado:
+Sistema de isolamento de dados por empresa (tenant) para garantir que cada empresa só veja seus próprios dados.
+
+**Arquivos modificados:**
+
+1. **`/app/backend/rbac_module.py`** - Novos helpers:
+   - `TenantContext`: Classe para gerenciar contexto de tenant
+   - `get_tenant_context()`: Cria contexto a partir do usuário
+   - `validate_company_access()`: Valida acesso a uma empresa
+   - `log_audit_action()`: Helper para registrar ações no audit log
+
+2. **`/app/backend/server.py`** - Nova função + endpoints atualizados:
+   - `require_company_access()`: Valida acesso e retorna TenantContext ou 403
+   - 20+ endpoints atualizados com validação de tenant
+
+**Endpoints com validação Multi-Tenant:**
+- `GET /nr1/company/{company_id}/structure` - Estrutura da empresa
+- `POST/PUT/DELETE /nr1/company/{company_id}/departments` - Setores
+- `POST/PUT/DELETE /nr1/company/{company_id}/shifts` - Turnos
+- `POST/PUT/DELETE /nr1/company/{company_id}/roles` - Cargos
+- `POST/DELETE /nr1/company/{company_id}/units` - Unidades
+- `GET/POST /nr1/company/{company_id}/campaigns` - Campanhas
+- `PUT /nr1/campaigns/{campaign_id}/status` - Status da campanha
+- `GET /nr1/campaigns/{campaign_id}` - Detalhes da campanha
+- `GET /nr1/campaigns/{campaign_id}/realtime` - Estatísticas em tempo real
+- `GET /nr1/campaigns/{campaign_id}/report/pdf` - Relatório PDF
+- `GET /nr1/company/{company_id}/evidencias` - Evidências
+- `GET /nr1/company/{company_id}/evidencias/{id}/download` - Download de evidências
+- `GET /treinamentos/empresa/{empresa_id}/access` - Acesso a treinamentos
+- `POST /treinamentos/progress` - Progresso de treinamento
+- `GET /treinamentos/progress/{empresa_id}` - Buscar progresso
+- `GET /treinamentos/stats/{empresa_id}` - Estatísticas de treinamentos
+
+**Regras de acesso:**
+| Role | Acesso |
+|------|--------|
+| `admin` | Todas as empresas |
+| `empresa` | Apenas sua própria empresa (`empresa_id`) |
+| `rh_admin`, `company_admin`, `manager`, `auditor_readonly` | Apenas sua empresa |
+| `contabilidade`, `representante` | Não têm acesso direto (usam outros endpoints) |
+
+**Audit Logging adicionado em:**
+- Criação de campanhas (`CAMPAIGN_CREATED`)
+- Alteração de status de campanhas (`CAMPAIGN_STARTED`, `CAMPAIGN_CLOSED`, `CAMPAIGN_UPDATED`)
+
+### Testado: ✅
+- Usuário empresa consegue acessar própria empresa
+- Usuário empresa recebe HTTP 403 ao tentar acessar outra empresa
+- Mensagem de erro em português: "Acesso negado: você não tem permissão para acessar dados desta empresa"
+
+---
+
 ## 📋 PRÓXIMAS TAREFAS PENDENTES
 
 ### P1 - Alta Prioridade:
