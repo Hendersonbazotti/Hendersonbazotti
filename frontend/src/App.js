@@ -72,6 +72,7 @@ import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
 // NR-1 Module pages
 import EmpresaConfiguracoes from './pages/EmpresaConfiguracoes';
+import ColaboradoresPage from './pages/ColaboradoresPage';
 import EmpresaCampanhas from './pages/EmpresaCampanhas';
 import NR1Kiosk from './pages/NR1Kiosk';
 import NR1Resultados from './pages/NR1Resultados';
