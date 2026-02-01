@@ -179,7 +179,7 @@ function DashboardEmpresa() {
             <div className="pt-4 mt-4 border-t border-slate-700">
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
               <Link 
-                to="/empresa/user-management" 
+                to="/empresa/usuarios" 
                 className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
                 onClick={(e) => isBlocked && e.preventDefault()}
                 data-testid="sidebar-user-management"
@@ -189,7 +189,7 @@ function DashboardEmpresa() {
                 Gestão de Usuários
               </Link>
               <Link 
-                to="/empresa/audit-logs" 
+                to="/empresa/auditoria" 
                 className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
                 onClick={(e) => isBlocked && e.preventDefault()}
                 data-testid="sidebar-audit-logs"
