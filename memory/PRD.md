@@ -37,6 +37,51 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ CORREÇÕES DE PADRONIZAÇÃO (01/02/2026)
+
+### 1. Página de Login Redesenhada
+- Agora tem abas laterais: Painel Empresa, Painel Contabilidade, Painel Representante, Painel Dr. Line
+- Cada aba mostra descrição do tipo de acesso
+- Layout dark theme consistente com navbar e footer padronizados
+- Botão "Solicitar acesso" em vez de "Registrar empresa"
+
+### 2. Footer Atualizado
+O PublicFooter agora inclui 5 seções:
+- **Para Empresas**: Visão Geral, Telemedicina 24/7, Conformidade NR-1, Trilha de Evidências, Preços, Demonstração
+- **Recursos**: Privacidade & LGPD, Periodicidade & Ciclos, Quero Apenas NR-1, Falar com Especialista, Diagnóstico Rápido, Planner NR-1
+- **Documentos**: Checklist LGPD & Segurança, Metodologia de Avaliação, Tipos de Evidências, Exemplo de Relatório PGR, Texto da Lei NR-1
+- **Parceiros**: Programa para Contabilidades, Representantes Comerciais, Portal do Parceiro
+
+### 3. Links /checkout Removidos
+- Todos os links para `/checkout` foram substituídos por `/quero-contato`
+- Botões alterados de "Criar Conta" para "Solicitar Acesso"
+- Rota `/checkout` ainda existe mas não é exposta no menu (acesso direto apenas)
+
+### 4. Páginas Padronizadas com PublicNavbar + PublicFooter
+- `/lgpd-seguranca` 
+- `/metodologia`
+- `/evidencias`
+- `/relatorio-exemplo-pgr`
+
+### 5. Textos "CONTABILIDADE OFICIAL" Corrigidos
+- Substituído por "Dr. Line" em todas as páginas
+
+### 6. FAQ da Página /empresas
+- Removida primeira pergunta conforme solicitado
+
+### Arquivos Modificados:
+- `/app/frontend/src/components/PublicNavbar.jsx`
+- `/app/frontend/src/components/PublicFooter.jsx`
+- `/app/frontend/src/pages/Login.js` - Completamente redesenhado
+- `/app/frontend/src/pages/EmpresasPageB2B.jsx` - FAQ e links
+- `/app/frontend/src/pages/LGPDSegurancaPage.js` - +Navbar/Footer
+- `/app/frontend/src/pages/MetodologiaPage.js` - +Navbar/Footer
+- `/app/frontend/src/pages/EvidenciasPage.js` - +Navbar/Footer
+- `/app/frontend/src/pages/RelatorioExemploPGRPage.js` - +Navbar/Footer
+- Várias outras páginas com links /checkout atualizados
+
+---
+
 ## Multi-Tenant + RBAC + Auditoria (Implementado 01/02/2026)
 
 ### Modelo Multi-Tenant
