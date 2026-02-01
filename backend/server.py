@@ -994,6 +994,7 @@ async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = 
 @api_router.put("/nr1/company/{company_id}/shifts/{shift_id}")
 async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar turno (nome e/ou total de colaboradores)"""
+    await require_company_access(company_id, current_user)
     update_data = {k: v for k, v in data.model_dump().items() if v is not None}
     if update_data:
         await db.nr1_shifts.update_one(
@@ -1006,6 +1007,7 @@ async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, curren
 @api_router.delete("/nr1/company/{company_id}/shifts/{shift_id}")
 async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar turno"""
+    await require_company_access(company_id, current_user)
     await db.nr1_shifts.update_one(
         {"id": shift_id, "company_id": company_id},
         {"$set": {"is_active": False}}
@@ -1015,6 +1017,7 @@ async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depe
 @api_router.post("/nr1/company/{company_id}/roles")
 async def create_role(company_id: str, data: RoleCreate, current_user: dict = Depends(get_current_user)):
     """Criar cargo macro"""
+    await require_company_access(company_id, current_user)
     role = Role(company_id=company_id, name=data.name, employee_count=data.employee_count)
     await db.nr1_roles.insert_one(role.model_dump())
     return {"message": "Cargo criado", "role": role.model_dump()}
@@ -1022,6 +1025,7 @@ async def create_role(company_id: str, data: RoleCreate, current_user: dict = De
 @api_router.put("/nr1/company/{company_id}/roles/{role_id}")
 async def update_role(company_id: str, role_id: str, data: RoleUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar cargo (nome e/ou total de colaboradores)"""
+    await require_company_access(company_id, current_user)
     update_data = {k: v for k, v in data.model_dump().items() if v is not None}
     if update_data:
         await db.nr1_roles.update_one(
@@ -1034,6 +1038,7 @@ async def update_role(company_id: str, role_id: str, data: RoleUpdate, current_u
 @api_router.delete("/nr1/company/{company_id}/roles/{role_id}")
 async def delete_role(company_id: str, role_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar cargo"""
+    await require_company_access(company_id, current_user)
     await db.nr1_roles.update_one(
         {"id": role_id, "company_id": company_id},
         {"$set": {"is_active": False}}
@@ -1043,6 +1048,7 @@ async def delete_role(company_id: str, role_id: str, current_user: dict = Depend
 @api_router.post("/nr1/company/{company_id}/units")
 async def create_unit(company_id: str, data: UnitCreate, current_user: dict = Depends(get_current_user)):
     """Criar unidade"""
+    await require_company_access(company_id, current_user)
     unit = Unit(company_id=company_id, name=data.name)
     await db.nr1_units.insert_one(unit.model_dump())
     return {"message": "Unidade criada", "unit": unit.model_dump()}
@@ -1050,6 +1056,7 @@ async def create_unit(company_id: str, data: UnitCreate, current_user: dict = De
 @api_router.delete("/nr1/company/{company_id}/units/{unit_id}")
 async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar unidade"""
+    await require_company_access(company_id, current_user)
     await db.nr1_units.update_one(
         {"id": unit_id, "company_id": company_id},
         {"$set": {"is_active": False}}
@@ -1061,6 +1068,7 @@ async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depend
 @api_router.get("/nr1/company/{company_id}/campaigns")
 async def get_campaigns(company_id: str, current_user: dict = Depends(get_current_user)):
     """Listar campanhas/rodadas da empresa"""
+    await require_company_access(company_id, current_user)
     campaigns = await db.nr1_campaigns.find(
         {"company_id": company_id},
         {"_id": 0}
@@ -1075,6 +1083,7 @@ async def get_campaigns(company_id: str, current_user: dict = Depends(get_curren
 @api_router.post("/nr1/company/{company_id}/campaigns")
 async def create_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
     """Criar nova campanha/rodada"""
+    await require_company_access(company_id, current_user)
     # Gerar token único curto
     token = str(uuid.uuid4())[:8].upper()
     
