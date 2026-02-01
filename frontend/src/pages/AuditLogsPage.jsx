@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import axios from 'axios';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
