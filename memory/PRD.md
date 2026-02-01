@@ -1652,4 +1652,69 @@ Sistema de isolamento de dados por empresa (tenant) para garantir que cada empre
 
 ---
 
+## ✅ FASE 2 - PDF AJUSTES + SEÇÃO "VEJA O PAINEL" (01/02/2026)
+
+### 1. PDF NR-1 - Cabeçalho Detalhado
+**Já implementado anteriormente. Testado e verificado:**
+- ✅ ID do Relatório (RPT-2026-XXXXXXXX)
+- ✅ Hash de Integridade (12 caracteres)
+- ✅ Competência (mês/ano da campanha)
+- ✅ Data/Hora de Geração (UTC)
+- ✅ Versão do Questionário (v1.0)
+- ✅ Nota de privacidade (k-anonimato)
+- ✅ Footer com ID e Hash em todas as páginas
+
+### 2. PDF LGPD Reformatado
+**Completamente reescrito para melhor legibilidade:**
+- Formato A4 com margens adequadas
+- Cabeçalho com metadados (ID, Hash, Data, Versão)
+- 6 seções com headers coloridos:
+  1. Dados Coletados e Finalidade
+  2. Segurança Técnica e Controles
+  3. Governança e Matriz de Acesso (tabela)
+  4. K-Anonimato e Privacidade
+  5. Procedimento de Incidentes
+  6. Geração de Evidências
+- Tabela de Matriz de Acesso por perfil
+- Footer com ID/Hash e branding Dr. Line
+- Nota final sobre conformidade LGPD
+
+**Endpoint:** `GET /api/public/lgpd-checklist-pdf`
+
+### 3. Seção "Veja o painel por dentro"
+**Novo componente reutilizável criado:**
+- Arquivo: `/app/frontend/src/components/VejaPainelSection.jsx`
+- Carousel de screenshots com navegação
+- Placeholders para imagens (a serem adicionadas depois)
+- Títulos e descrições por slide
+- Suporte a cores de tema (blue, teal, purple, amber)
+- CTA configurável
+
+**Páginas atualizadas (4 páginas B2B):**
+
+| Página | Cor | Screenshots |
+|--------|-----|-------------|
+| `/nr1` | Azul | Dashboard de Campanhas, Ranking de Riscos, Plano de Ação |
+| `/trilha-evidencias` | Teal | Linha do Tempo, Dossiê PDF, Logs de Auditoria |
+| `/privacidade-lgpd` | Roxo | Config N Mínimo, Resultados Agregados, Modo Microempresa |
+| `/periodicidade` | Âmbar | Histórico de Campanhas, Comparativo, Próximas Reavaliações |
+
+**Nota:** As imagens são placeholders. Screenshots reais do painel podem ser adicionados posteriormente passando `screenshots` prop com URLs das imagens.
+
+### Arquivos Modificados:
+- `/app/backend/server.py` - PDF LGPD reformatado
+- `/app/frontend/src/components/VejaPainelSection.jsx` - Novo componente
+- `/app/frontend/src/pages/NR1PaginaB2B.jsx` - +VejaPainelSection
+- `/app/frontend/src/pages/TrilhaEvidenciasPage.jsx` - +VejaPainelSection
+- `/app/frontend/src/pages/PrivacidadeLGPDPageB2B.jsx` - +VejaPainelSection
+- `/app/frontend/src/pages/PeriodicidadePage.jsx` - +VejaPainelSection
+
+### Testado: ✅
+- PDF LGPD gera corretamente com novo formato
+- Todas as 4 páginas B2B renderizam a seção
+- Carousel funciona com navegação
+- data-testid="veja-painel-section" presente
+
+---
+
 
