@@ -13,6 +13,10 @@ from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 import uuid
 import os
+import sys
+
+# Add parent directory to path for imports
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from action_plan_module import (
     Action, ActionCreate, ActionUpdate, ActionStatus, ActionStatusUpdate,
