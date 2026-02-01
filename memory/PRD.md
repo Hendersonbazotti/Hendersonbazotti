@@ -37,6 +37,59 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## Multi-Tenant + RBAC + Auditoria (Implementado 01/02/2026)
+
+### Modelo Multi-Tenant
+- Cada empresa (tenant) enxerga somente seus dados
+- Tabelas principais contêm `tenant_id`
+- Isolamento de dados no backend garantido por filtros
+
+### Perfis RBAC Implementados
+| Perfil | Acesso |
+|--------|--------|
+| `super_admin` | Toda a plataforma |
+| `company_admin` | Tudo da empresa + cobrança + integrações |
+| `rh_admin` | Campanhas, relatórios, planos, evidências, colaboradores |
+| `manager` | Apenas setor(es) atribuídos + ações atribuídas |
+| `auditor_readonly` | Ver tudo, sem editar |
+
+### Permissões Granulares
+- manage_company, manage_billing, manage_integrations
+- manage_users, view_users
+- create/edit/view/delete_campaign
+- view_results, view_results_all, view_results_assigned
+- export_reports
+- create/edit/view_action_plan, complete_action
+- create/view/delete_evidence
+- manage/import/export/view_employees
+- manage/view_structure
+- view_audit_log
+
+### Trilha de Auditoria (AuditLog)
+Registra automaticamente:
+- Criação/edição/exclusão de campanhas
+- Ações e evidências
+- Exportações (relatórios, dossiês, colaboradores)
+- Importações (colaboradores)
+- Mudanças de usuários e planos
+- Estrutura organizacional
+
+### Arquivos Criados
+- `/app/backend/rbac_module.py` - Módulo RBAC completo
+- `/app/frontend/src/pages/UserManagementPage.jsx` - Gerenciamento de usuários
+- `/app/frontend/src/pages/AuditLogsPage.jsx` - Trilha de auditoria
+
+### Endpoints de API
+- `GET /api/rbac/permissions` - Permissões do usuário atual
+- `GET /api/rbac/roles` - Lista de perfis disponíveis
+- `GET /api/tenant/users` - Listar usuários do tenant
+- `POST /api/tenant/users` - Criar usuário
+- `PUT /api/tenant/users/{id}` - Atualizar usuário
+- `DELETE /api/tenant/users/{id}` - Remover usuário (soft delete)
+- `GET /api/tenant/audit-logs` - Listar logs de auditoria
+
+---
+
 ## [LEGADO] Modelo Anterior de Planos (referência)
 | Plano | Colaboradores | Preço |
 |-------|---------------|-------|
