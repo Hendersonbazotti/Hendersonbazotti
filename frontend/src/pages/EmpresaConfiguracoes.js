@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { 
   Building2, Users, Clock, Briefcase, MapPin, Plus, Trash2, 
-  Settings, ChevronRight, CheckCircle2, AlertCircle, Save, Edit2
+  Settings, ChevronRight, CheckCircle2, AlertCircle, Save, Edit2,
+  Upload, Download, FileSpreadsheet, Shield, AlertTriangle, Info
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Card,
   CardContent,
@@ -31,6 +33,11 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -41,17 +48,33 @@ function EmpresaConfiguracoes() {
     departments: [],
     shifts: [],
     roles: [],
-    units: []
+    units: [],
+    teams: []
   });
   const [newItems, setNewItems] = useState({
     department: { name: '', employee_count: '' },
     shift: { name: '', employee_count: '' },
     role: { name: '', employee_count: '' },
-    unit: { name: '' }
+    unit: { name: '' },
+    team: { name: '', department_id: '', employee_count: '' }
   });
   const [companyId, setCompanyId] = useState(null);
   const [editModal, setEditModal] = useState({ open: false, type: '', item: null });
   const [editData, setEditData] = useState({ name: '', employee_count: '' });
+  const [importModal, setImportModal] = useState({ open: false, type: '' });
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef(null);
+  
+  // Privacy settings
+  const [privacySettings, setPrivacySettings] = useState({
+    n_min: 5,
+    microenterprise_mode: false,
+    microenterprise_threshold: 10,
+    total_employees: 0,
+    is_microenterprise: false,
+    microenterprise_suggested: false
+  });
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
 
   useEffect(() => {
     fetchCompanyId();
@@ -64,7 +87,10 @@ function EmpresaConfiguracoes() {
       });
       if (res.data.empresa_id) {
         setCompanyId(res.data.empresa_id);
-        fetchStructure(res.data.empresa_id);
+        await Promise.all([
+          fetchStructure(res.data.empresa_id),
+          fetchPrivacySettings(res.data.empresa_id)
+        ]);
       }
     } catch (error) {
       console.error('Error fetching company ID:', error);
@@ -74,14 +100,51 @@ function EmpresaConfiguracoes() {
 
   const fetchStructure = async (cId) => {
     try {
-      const res = await axios.get(`${API}/api/nr1/company/${cId}/structure`, {
-        headers: { Authorization: `Bearer ${token}` }
+      const [structRes, teamsRes] = await Promise.all([
+        axios.get(`${API}/api/nr1/company/${cId}/structure`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`${API}/api/nr1/company/${cId}/teams`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: [] }))
+      ]);
+      setStructure({
+        ...structRes.data,
+        teams: teamsRes.data || []
       });
-      setStructure(res.data);
     } catch (error) {
       console.error('Error fetching structure:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPrivacySettings = async (cId) => {
+    try {
+      const res = await axios.get(`${API}/api/nr1/company/${cId}/privacy-settings`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPrivacySettings(res.data);
+    } catch (error) {
+      console.error('Error fetching privacy settings:', error);
+    }
+  };
+
+  const savePrivacySettings = async () => {
+    setSavingPrivacy(true);
+    try {
+      await axios.put(`${API}/api/nr1/company/${companyId}/privacy-settings`, {
+        n_min: privacySettings.n_min,
+        microenterprise_mode: privacySettings.microenterprise_mode,
+        microenterprise_threshold: privacySettings.microenterprise_threshold
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Configurações de privacidade salvas!');
+    } catch (error) {
+      toast.error('Erro ao salvar configurações');
+    } finally {
+      setSavingPrivacy(false);
     }
   };
 
@@ -95,11 +158,15 @@ function EmpresaConfiguracoes() {
     try {
       const endpoint = type === 'department' ? 'departments' :
                        type === 'shift' ? 'shifts' :
-                       type === 'role' ? 'roles' : 'units';
+                       type === 'role' ? 'roles' : 
+                       type === 'team' ? 'teams' : 'units';
       
       const payload = { name: data.name };
       if (type !== 'unit') {
         payload.employee_count = parseInt(data.employee_count) || 0;
+      }
+      if (type === 'team' && data.department_id) {
+        payload.department_id = data.department_id;
       }
       
       await axios.post(
@@ -108,13 +175,14 @@ function EmpresaConfiguracoes() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       
-      const labels = { department: 'Setor', shift: 'Turno', role: 'Cargo', unit: 'Unidade' };
+      const labels = { department: 'Setor', shift: 'Turno', role: 'Cargo', unit: 'Unidade', team: 'Equipe' };
       toast.success(`${labels[type]} criado!`);
       setNewItems({ 
         ...newItems, 
-        [type]: type === 'unit' ? { name: '' } : { name: '', employee_count: '' }
+        [type]: type === 'unit' ? { name: '' } : type === 'team' ? { name: '', department_id: '', employee_count: '' } : { name: '', employee_count: '' }
       });
       fetchStructure(companyId);
+      fetchPrivacySettings(companyId);
     } catch (error) {
       toast.error('Erro ao criar item');
     }
@@ -124,7 +192,8 @@ function EmpresaConfiguracoes() {
     try {
       const endpoint = type === 'department' ? 'departments' :
                        type === 'shift' ? 'shifts' :
-                       type === 'role' ? 'roles' : 'units';
+                       type === 'role' ? 'roles' :
+                       type === 'team' ? 'teams' : 'units';
       
       await axios.delete(
         `${API}/api/nr1/company/${companyId}/${endpoint}/${id}`,
@@ -133,6 +202,7 @@ function EmpresaConfiguracoes() {
       
       toast.success('Item removido');
       fetchStructure(companyId);
+      fetchPrivacySettings(companyId);
     } catch (error) {
       toast.error('Erro ao remover item');
     }
@@ -147,7 +217,8 @@ function EmpresaConfiguracoes() {
     try {
       const endpoint = editModal.type === 'department' ? 'departments' :
                        editModal.type === 'shift' ? 'shifts' :
-                       editModal.type === 'role' ? 'roles' : 'units';
+                       editModal.type === 'role' ? 'roles' : 
+                       editModal.type === 'team' ? 'teams' : 'units';
       
       const payload = { name: editData.name };
       if (editModal.type !== 'unit') {
@@ -163,33 +234,105 @@ function EmpresaConfiguracoes() {
       toast.success('Atualizado com sucesso!');
       setEditModal({ open: false, type: '', item: null });
       fetchStructure(companyId);
+      fetchPrivacySettings(companyId);
     } catch (error) {
       toast.error('Erro ao atualizar');
     }
   };
 
-  const renderItemList = (type, items, label, Icon, required = false, showEmployeeCount = false) => {
+  // CSV Import functions
+  const downloadTemplate = async (type) => {
+    try {
+      window.open(`${API}/api/nr1/company/${companyId}/import/template?type=${type}`, '_blank');
+    } catch (error) {
+      toast.error('Erro ao baixar template');
+    }
+  };
+
+  const handleFileImport = async (event, type) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setImporting(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await axios.post(
+        `${API}/api/nr1/company/${companyId}/import/${type}`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          }
+        }
+      );
+
+      if (res.data.imported_count > 0) {
+        toast.success(`${res.data.imported_count} itens importados!`);
+      }
+      
+      if (res.data.warnings?.length > 0) {
+        res.data.warnings.forEach(w => toast.warning(w));
+      }
+      
+      if (res.data.errors?.length > 0) {
+        res.data.errors.forEach(e => toast.error(e));
+      }
+
+      setImportModal({ open: false, type: '' });
+      fetchStructure(companyId);
+      fetchPrivacySettings(companyId);
+    } catch (error) {
+      toast.error('Erro ao importar arquivo');
+    } finally {
+      setImporting(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const renderItemList = (type, items, label, Icon, required = false, showEmployeeCount = false, allowImport = false) => {
     const totalEmployees = showEmployeeCount ? items.reduce((sum, item) => sum + (item.employee_count || 0), 0) : 0;
     
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Icon className="w-5 h-5" />
-            {label}
-            {required && <span className="text-red-500 text-sm">*obrigatório</span>}
-          </CardTitle>
-          <CardDescription>
-            {type === 'department' && 'Setores ou departamentos da empresa para segmentação'}
-            {type === 'shift' && 'Turnos de trabalho (Manhã, Tarde, Noite, etc.)'}
-            {type === 'role' && 'Categorias macro de cargos (Operacional, Administrativo, Liderança)'}
-            {type === 'unit' && 'Unidades ou filiais (opcional)'}
-            {showEmployeeCount && totalEmployees > 0 && (
-              <span className="ml-2 text-teal-600 font-medium">
-                • Total: {totalEmployees} colaboradores
-              </span>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Icon className="w-5 h-5" />
+                {label}
+                {required && <span className="text-red-500 text-sm">*obrigatório</span>}
+              </CardTitle>
+              <CardDescription>
+                {type === 'department' && 'Setores ou departamentos da empresa para segmentação'}
+                {type === 'shift' && 'Turnos de trabalho (Manhã, Tarde, Noite, etc.)'}
+                {type === 'role' && 'Categorias macro de cargos (Operacional, Administrativo, Liderança)'}
+                {type === 'unit' && 'Unidades ou filiais (opcional)'}
+                {type === 'team' && 'Equipes dentro dos setores (opcional)'}
+                {showEmployeeCount && totalEmployees > 0 && (
+                  <span className="ml-2 text-teal-600 font-medium">
+                    • Total: {totalEmployees} colaboradores
+                  </span>
+                )}
+              </CardDescription>
+            </div>
+            {allowImport && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setImportModal({ open: true, type })}
+                className="flex items-center gap-2"
+                data-testid={`import-${type}-btn`}
+              >
+                <Upload className="w-4 h-4" />
+                Importar CSV
+              </Button>
             )}
-          </CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -203,6 +346,7 @@ function EmpresaConfiguracoes() {
                   [type]: { ...newItems[type], name: e.target.value }
                 })}
                 className="flex-1"
+                data-testid={`input-${type}-name`}
               />
               {showEmployeeCount && (
                 <Input
@@ -215,6 +359,7 @@ function EmpresaConfiguracoes() {
                   })}
                   className="w-28"
                   min="0"
+                  data-testid={`input-${type}-count`}
                 />
               )}
               <Button onClick={() => addItem(type)} size="icon" data-testid={`add-${type}-btn`}>
@@ -328,6 +473,18 @@ function EmpresaConfiguracoes() {
           )}
         </div>
 
+        {/* Microenterprise Alert */}
+        {privacySettings.microenterprise_suggested && (
+          <Alert className="mb-6 border-amber-200 bg-amber-50">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <AlertTitle className="text-amber-800">Modo Microempresa Sugerido</AlertTitle>
+            <AlertDescription className="text-amber-700">
+              Sua empresa tem {privacySettings.total_employees} colaboradores. Para preservar o anonimato,
+              recomendamos ativar o "Modo Somente Agregado" nas configurações de privacidade abaixo.
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* Info Banner */}
         <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <div className="flex items-start gap-3">
@@ -343,7 +500,7 @@ function EmpresaConfiguracoes() {
         </div>
 
         <Tabs defaultValue="departments" className="space-y-6">
-          <TabsList className="grid grid-cols-4 w-full">
+          <TabsList className="grid grid-cols-5 w-full">
             <TabsTrigger value="departments" className="flex items-center gap-2" data-testid="tab-departments">
               <Building2 className="w-4 h-4" />
               <span className="hidden sm:inline">Setores</span>
@@ -375,22 +532,156 @@ function EmpresaConfiguracoes() {
               <MapPin className="w-4 h-4" />
               <span className="hidden sm:inline">Unidades</span>
             </TabsTrigger>
+            <TabsTrigger value="privacy" className="flex items-center gap-2" data-testid="tab-privacy">
+              <Shield className="w-4 h-4" />
+              <span className="hidden sm:inline">Privacidade</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="departments">
-            {renderItemList('department', structure.departments, 'Setores', Building2, true, true)}
+            {renderItemList('department', structure.departments, 'Setores', Building2, true, true, true)}
           </TabsContent>
 
           <TabsContent value="shifts">
-            {renderItemList('shift', structure.shifts, 'Turnos', Clock, true, true)}
+            {renderItemList('shift', structure.shifts, 'Turnos', Clock, true, true, true)}
           </TabsContent>
 
           <TabsContent value="roles">
-            {renderItemList('role', structure.roles, 'Cargos', Briefcase, true, true)}
+            {renderItemList('role', structure.roles, 'Cargos', Briefcase, true, true, true)}
           </TabsContent>
 
           <TabsContent value="units">
-            {renderItemList('unit', structure.units, 'Unidades', MapPin, false, false)}
+            {renderItemList('unit', structure.units, 'Unidades', MapPin, false, false, false)}
+          </TabsContent>
+
+          <TabsContent value="privacy">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="w-5 h-5" />
+                  Configurações de Privacidade (k-anonimato)
+                </CardTitle>
+                <CardDescription>
+                  Configure as regras de privacidade para proteger o anonimato dos colaboradores nos relatórios.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* N_MIN Setting */}
+                <div className="space-y-2">
+                  <Label htmlFor="n_min" className="text-base font-medium">
+                    Mínimo de respostas para exibir detalhes (N_MIN)
+                  </Label>
+                  <div className="flex items-center gap-4">
+                    <Input
+                      id="n_min"
+                      type="number"
+                      min="1"
+                      max="20"
+                      value={privacySettings.n_min}
+                      onChange={(e) => setPrivacySettings({ ...privacySettings, n_min: parseInt(e.target.value) || 5 })}
+                      className="w-24"
+                      data-testid="input-n-min"
+                    />
+                    <span className="text-sm text-slate-500">respostas</span>
+                  </div>
+                  <p className="text-sm text-slate-500">
+                    Relatórios por setor/turno/cargo só serão exibidos se tiverem pelo menos este número de respostas.
+                    Valor recomendado: 5.
+                  </p>
+                </div>
+
+                {/* Microenterprise Mode */}
+                <div className="space-y-2 pt-4 border-t">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="microenterprise_mode" className="text-base font-medium">
+                        Modo Somente Agregado (Microempresa)
+                      </Label>
+                      <p className="text-sm text-slate-500">
+                        Quando ativo, exibe apenas o resultado geral da empresa, sem detalhamento por setor/turno/cargo.
+                      </p>
+                    </div>
+                    <Switch
+                      id="microenterprise_mode"
+                      checked={privacySettings.microenterprise_mode}
+                      onCheckedChange={(checked) => setPrivacySettings({ ...privacySettings, microenterprise_mode: checked })}
+                      data-testid="switch-microenterprise"
+                    />
+                  </div>
+                </div>
+
+                {/* Microenterprise Threshold */}
+                <div className="space-y-2">
+                  <Label htmlFor="microenterprise_threshold" className="text-base font-medium">
+                    Limiar para sugerir modo microempresa
+                  </Label>
+                  <div className="flex items-center gap-4">
+                    <Input
+                      id="microenterprise_threshold"
+                      type="number"
+                      min="5"
+                      max="50"
+                      value={privacySettings.microenterprise_threshold}
+                      onChange={(e) => setPrivacySettings({ ...privacySettings, microenterprise_threshold: parseInt(e.target.value) || 10 })}
+                      className="w-24"
+                      data-testid="input-microenterprise-threshold"
+                    />
+                    <span className="text-sm text-slate-500">colaboradores</span>
+                  </div>
+                  <p className="text-sm text-slate-500">
+                    Se a empresa tiver menos colaboradores que este número, será sugerido ativar o modo somente agregado.
+                  </p>
+                </div>
+
+                {/* Current Status */}
+                <div className="pt-4 border-t">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Info className="w-4 h-4 text-blue-600" />
+                    <span className="font-medium text-slate-700">Status Atual</span>
+                  </div>
+                  <div className="bg-slate-50 p-4 rounded-lg space-y-2">
+                    <p className="text-sm">
+                      <span className="text-slate-500">Total de colaboradores cadastrados:</span>{' '}
+                      <span className="font-medium">{privacySettings.total_employees}</span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="text-slate-500">Classificação:</span>{' '}
+                      <span className={`font-medium ${privacySettings.is_microenterprise ? 'text-amber-600' : 'text-green-600'}`}>
+                        {privacySettings.is_microenterprise ? 'Microempresa' : 'Empresa regular'}
+                      </span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="text-slate-500">Modo atual:</span>{' '}
+                      <span className="font-medium">
+                        {privacySettings.microenterprise_mode ? 'Somente agregado' : 'Detalhado com k-anonimato'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Save Button */}
+                <div className="pt-4">
+                  <Button 
+                    onClick={savePrivacySettings} 
+                    disabled={savingPrivacy}
+                    className="w-full"
+                    data-testid="save-privacy-btn"
+                  >
+                    {savingPrivacy ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-2" />
+                        Salvar Configurações de Privacidade
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </main>
@@ -399,7 +690,7 @@ function EmpresaConfiguracoes() {
       <Dialog open={editModal.open} onOpenChange={(open) => !open && setEditModal({ open: false, type: '', item: null })}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Editar {editModal.type === 'department' ? 'Setor' : editModal.type === 'shift' ? 'Turno' : editModal.type === 'role' ? 'Cargo' : 'Unidade'}</DialogTitle>
+            <DialogTitle>Editar {editModal.type === 'department' ? 'Setor' : editModal.type === 'shift' ? 'Turno' : editModal.type === 'role' ? 'Cargo' : editModal.type === 'team' ? 'Equipe' : 'Unidade'}</DialogTitle>
             <DialogDescription>
               Atualize as informações abaixo
             </DialogDescription>
@@ -439,6 +730,68 @@ function EmpresaConfiguracoes() {
             <Button onClick={saveEdit} data-testid="save-edit-btn">
               <Save className="w-4 h-4 mr-2" />
               Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Import CSV Modal */}
+      <Dialog open={importModal.open} onOpenChange={(open) => !open && setImportModal({ open: false, type: '' })}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="w-5 h-5" />
+              Importar {importModal.type === 'departments' ? 'Setores' : importModal.type === 'shifts' ? 'Turnos' : 'Cargos'} via CSV
+            </DialogTitle>
+            <DialogDescription>
+              Faça upload de um arquivo CSV para importar múltiplos itens de uma vez.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="bg-slate-50 p-4 rounded-lg space-y-2">
+              <p className="text-sm font-medium text-slate-700">Formato do arquivo:</p>
+              <p className="text-sm text-slate-600">
+                O arquivo CSV deve ter as colunas separadas por ponto e vírgula (;):
+              </p>
+              <code className="block bg-slate-200 p-2 rounded text-xs">
+                nome;quantidade_colaboradores<br/>
+                Produção;50<br/>
+                Administrativo;20
+              </code>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => downloadTemplate(importModal.type)}
+                className="flex-1"
+                data-testid="download-template-btn"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Baixar Template
+              </Button>
+            </div>
+
+            <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+              <input
+                type="file"
+                accept=".csv"
+                ref={fileInputRef}
+                onChange={(e) => handleFileImport(e, importModal.type)}
+                className="hidden"
+                id="csv-upload"
+              />
+              <label htmlFor="csv-upload" className="cursor-pointer">
+                <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600">
+                  {importing ? 'Importando...' : 'Clique para selecionar o arquivo CSV'}
+                </p>
+              </label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImportModal({ open: false, type: '' })}>
+              Cancelar
             </Button>
           </DialogFooter>
         </DialogContent>
