@@ -38,6 +38,15 @@ from email_module import (
     send_welcome_kit_email
 )
 
+# Import RBAC Module for Multi-Tenant + Permissions
+from rbac_module import (
+    UserRole, Permission, AuditActionType, ROLE_PERMISSIONS,
+    TenantUser, TenantUserCreate, TenantUserUpdate, TenantUserResponse,
+    AuditLog, AuditLogResponse,
+    has_permission, get_user_permissions, can_access_department,
+    filter_by_tenant, create_audit_entry
+)
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
