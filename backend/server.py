@@ -3832,6 +3832,9 @@ async def delete_treinamento(treino_id: str, current_user: dict = Depends(get_cu
 @api_router.get("/treinamentos/empresa/{empresa_id}/access")
 async def check_treinamento_access(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Verificar se empresa tem acesso aos treinamentos (assinatura ativa)"""
+    # Multi-tenant validation
+    await require_company_access(empresa_id, current_user)
+    
     subscription = await db.subscriptions.find_one({"company_id": empresa_id}, {"_id": 0})
     
     if not subscription:
@@ -3865,6 +3868,9 @@ async def check_treinamento_access(empresa_id: str, current_user: dict = Depends
 @api_router.post("/treinamentos/progress")
 async def update_progress(progress: TreinamentoProgress, current_user: dict = Depends(get_current_user)):
     """Atualizar progresso de treinamento"""
+    # Multi-tenant validation
+    await require_company_access(progress.empresa_id, current_user)
+    
     existing = await db.treinamento_progress.find_one({
         "empresa_id": progress.empresa_id,
         "treinamento_id": progress.treinamento_id,
@@ -3890,6 +3896,9 @@ async def update_progress(progress: TreinamentoProgress, current_user: dict = De
 @api_router.get("/treinamentos/progress/{empresa_id}")
 async def get_progress(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Buscar progresso de treinamentos da empresa"""
+    # Multi-tenant validation
+    await require_company_access(empresa_id, current_user)
+    
     # Se for usuário de empresa, filtrar pelo user_id
     query = {"empresa_id": empresa_id}
     if current_user.get("role") == "empresa":
@@ -3901,6 +3910,8 @@ async def get_progress(empresa_id: str, current_user: dict = Depends(get_current
 @api_router.get("/treinamentos/stats/{empresa_id}")
 async def get_treinamento_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de treinamentos da empresa"""
+    # Multi-tenant validation
+    await require_company_access(empresa_id, current_user)
     total_treinos = await db.treinamentos.count_documents({"is_active": True})
     total_gestores = await db.treinamentos.count_documents({"is_active": True, "tipo": "gestores"})
     total_colaboradores = await db.treinamentos.count_documents({"is_active": True, "tipo": "colaboradores"})
