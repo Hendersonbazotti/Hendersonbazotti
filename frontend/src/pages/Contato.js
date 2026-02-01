@@ -45,7 +45,7 @@ function Contato() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="text-xl font-bold text-slate-900" data-testid="logo-link">
-              CONTABILIDADE OFICIAL NR-1
+              Dr. Line
             </Link>
             <div className="hidden md:flex items-center space-x-8">
               <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors">Home</Link>
@@ -145,7 +145,7 @@ function Contato() {
       {/* Footer */}
       <footer className="bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
-          <p className="text-sm text-slate-600">© 2025 CONTABILIDADE OFICIAL NR-1. Todos os direitos reservados.</p>
+          <p className="text-sm text-slate-600">© 2025 Dr. Line. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>

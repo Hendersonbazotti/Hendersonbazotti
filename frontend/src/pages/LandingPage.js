@@ -12,7 +12,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="text-xl font-bold text-slate-900" data-testid="logo-link">
-              CONTABILIDADE OFICIAL NR-1
+              Dr. Line
             </Link>
             <div className="hidden md:flex items-center space-x-8">
               <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-home">Home</Link>
@@ -316,7 +316,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <h3 className="font-bold text-slate-900 mb-4">CONTABILIDADE OFICIAL NR-1</h3>
+              <h3 className="font-bold text-slate-900 mb-4">Dr. Line</h3>
               <p className="text-sm text-slate-600">Plataforma completa para gestão de NR-1 Psicossocial.</p>
             </div>
             <div>
@@ -342,7 +342,7 @@ function LandingPage() {
             </div>
           </div>
           <div className="mt-8 pt-8 border-t border-slate-200 text-center">
-            <p className="text-sm text-slate-600">© 2025 CONTABILIDADE OFICIAL NR-1. Todos os direitos reservados.</p>
+            <p className="text-sm text-slate-600">© 2025 Dr. Line. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

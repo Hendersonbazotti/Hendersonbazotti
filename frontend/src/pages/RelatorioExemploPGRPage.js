@@ -67,7 +67,7 @@ function RelatorioExemploPGRPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="text-xl font-bold text-white">
-              CONTABILIDADE OFICIAL NR-1
+              Dr. Line
             </Link>
             <div className="flex items-center gap-4">
               <Button 
@@ -297,7 +297,7 @@ function RelatorioExemploPGRPage() {
           {/* Footer do documento */}
           <div className="bg-slate-100 p-4 text-center border-t border-slate-200">
             <p className="text-sm text-slate-500">
-              CONTABILIDADE OFICIAL NR-1 — Gestão de Riscos Psicossociais
+              Dr. Line — Gestão de Riscos Psicossociais
             </p>
             <p className="text-xs text-slate-400 mt-1">
               Documento gerado automaticamente pelo sistema
@@ -328,7 +328,7 @@ function RelatorioExemploPGRPage() {
       {/* Footer */}
       <footer className="border-t border-slate-800 mt-16 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>CONTABILIDADE OFICIAL NR-1 — Gestão de Riscos Psicossociais</p>
+          <p>Dr. Line — Gestão de Riscos Psicossociais</p>
           <div className="flex items-center justify-center gap-6 mt-4">
             <Link to="/lgpd-seguranca" className="text-teal-400 hover:underline">LGPD & Segurança</Link>
             <Link to="/metodologia" className="text-teal-400 hover:underline">Metodologia</Link>

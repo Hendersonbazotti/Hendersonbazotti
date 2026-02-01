@@ -995,7 +995,7 @@ function DemoPage() {
 
           {/* Rodape */}
           <div className="border-t pt-4 text-center text-xs text-slate-500">
-            <p>Este documento foi gerado automaticamente pela plataforma CONTABILIDADE OFICIAL NR-1.</p>
+            <p>Este documento foi gerado automaticamente pela plataforma Dr. Line.</p>
             <p>Data de geracao: 15/01/2025 14:32 - Valido como evidencia de conformidade.</p>
           </div>
         </div>

@@ -45,7 +45,7 @@ function RegistrarEmpresa() {
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <Link to="/" className="text-2xl font-bold text-slate-900" data-testid="register-logo">
-            CONTABILIDADE OFICIAL NR-1
+            Dr. Line
           </Link>
           <p className="text-slate-600 mt-2">Registre sua contabilidade</p>
           {(formData.rep_id || formData.cont_id) && (

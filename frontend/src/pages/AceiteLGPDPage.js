@@ -59,7 +59,7 @@ function AceiteLGPDPage() {
       <div className="max-w-lg w-full">
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">CONTABILIDADE OFICIAL NR-1</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Dr. Line</h1>
           <p className="text-slate-600">Gestão de Riscos Psicossociais</p>
         </div>
 
@@ -195,7 +195,7 @@ function AceiteLGPDPage() {
 
         {/* Footer */}
         <p className="text-center text-sm text-slate-500 mt-6">
-          © 2026 CONTABILIDADE OFICIAL NR-1. Todos os direitos reservados.
+          © 2026 Dr. Line. Todos os direitos reservados.
         </p>
       </div>
     </div>
