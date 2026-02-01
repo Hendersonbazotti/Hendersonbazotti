@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
-function PrivacidadeLGPDPage() {
+function PrivacidadeLGPDPageB2B() {
   const comoProtegemos = [
     'Respostas são anônimas — não vinculamos resposta a colaborador',
     'Regra de N mínimo: só mostramos resultados por grupo se houver pelo menos 5 respostas',
@@ -35,21 +35,21 @@ function PrivacidadeLGPDPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white" data-testid="privacidade-lgpd-page">
+    <div className="min-h-screen bg-slate-900" data-testid="privacidade-lgpd-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-purple-50 to-indigo-50">
+      <section className="pt-24 pb-16 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 text-purple-400 rounded-full text-sm font-medium mb-6">
               <Lock className="h-4 w-4" />
               Privacidade
             </div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
+            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-6">
               Privacidade, Anonimato e LGPD (na prática)
             </h1>
-            <p className="text-xl text-slate-600 mb-8">
+            <p className="text-xl text-slate-300 mb-8">
               Entenda como garantimos que as respostas dos colaboradores permaneçam anônimas 
               e como aplicamos regras de privacidade para proteger grupos pequenos.
             </p>
@@ -61,7 +61,7 @@ function PrivacidadeLGPDPage() {
                 </Button>
               </Link>
               <Link to="/checkout">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Criar Conta
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -72,29 +72,29 @@ function PrivacidadeLGPDPage() {
       </section>
 
       {/* Como protegemos */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Como protegemos o anonimato
           </h2>
           <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {comoProtegemos.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 bg-purple-50 rounded-lg">
-                <EyeOff className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
-                <span className="text-slate-700">{item}</span>
+              <div key={i} className="flex items-start gap-3 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                <EyeOff className="h-5 w-5 text-purple-400 mt-0.5 flex-shrink-0" />
+                <span className="text-slate-300">{item}</span>
               </div>
             ))}
           </div>
 
           {/* Destaque k-anonimato */}
-          <div className="mt-8 max-w-2xl mx-auto bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+          <div className="mt-8 max-w-2xl mx-auto bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-6">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-6 w-6 text-yellow-600 flex-shrink-0" />
+              <AlertTriangle className="h-6 w-6 text-yellow-400 flex-shrink-0" />
               <div>
-                <h3 className="font-semibold text-slate-900 mb-2">
+                <h3 className="font-semibold text-white mb-2">
                   Regra de N mínimo (k-anonimato)
                 </h3>
-                <p className="text-slate-700 text-sm">
+                <p className="text-slate-300 text-sm">
                   Se um setor, cargo ou turno tem menos de 5 respostas, os resultados daquele 
                   grupo específico ficam ocultos. Isso evita que seja possível inferir quem 
                   respondeu o quê. Os dados ainda contam no resultado geral da empresa.
@@ -106,16 +106,16 @@ function PrivacidadeLGPDPage() {
       </section>
 
       {/* Por que é importante */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Por que isso é importante
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {porqueImportante.map((item, i) => (
-              <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
-                <Shield className="h-6 w-6 text-purple-600 mb-3" />
-                <p className="text-slate-700">{item}</p>
+              <div key={i} className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                <Shield className="h-6 w-6 text-purple-400 mb-3" />
+                <p className="text-slate-300">{item}</p>
               </div>
             ))}
           </div>
@@ -123,16 +123,16 @@ function PrivacidadeLGPDPage() {
       </section>
 
       {/* Transparência no relatório */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+            <h2 className="text-3xl font-bold text-white mb-8 text-center">
               O que sempre aparece no relatório
             </h2>
-            <div className="bg-slate-800 rounded-2xl p-8 text-white">
+            <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8">
               <div className="flex items-center gap-2 mb-6">
                 <Eye className="h-6 w-6 text-purple-400" />
-                <span className="font-semibold">Transparência com privacidade</span>
+                <span className="font-semibold text-white">Transparência com privacidade</span>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 {transparencia.map((item, i) => (
@@ -142,7 +142,7 @@ function PrivacidadeLGPDPage() {
                   </div>
                 ))}
               </div>
-              <p className="text-slate-400 text-sm mt-6">
+              <p className="text-slate-500 text-sm mt-6">
                 O RH tem visibilidade do que precisa para agir, sem comprometer a privacidade individual.
               </p>
             </div>
@@ -151,10 +151,10 @@ function PrivacidadeLGPDPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-purple-600 text-white">
+      <section className="py-16 bg-purple-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Lock className="h-12 w-12 mx-auto mb-6 text-purple-200" />
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Privacidade de verdade
           </h2>
           <p className="text-xl text-purple-100 mb-8">
@@ -180,4 +180,4 @@ function PrivacidadeLGPDPage() {
   );
 }
 
-export default PrivacidadeLGPDPage;
+export default PrivacidadeLGPDPageB2B;

@@ -39,21 +39,21 @@ function TrilhaEvidenciasPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white" data-testid="trilha-evidencias-page">
+    <div className="min-h-screen bg-slate-900" data-testid="trilha-evidencias-page">
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-teal-50 to-emerald-50">
+      <section className="pt-24 pb-16 bg-gradient-to-b from-slate-900 to-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-100 text-teal-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 text-teal-400 rounded-full text-sm font-medium mb-6">
               <History className="h-4 w-4" />
               Registro Completo
             </div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
+            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-6">
               Trilha de Evidências: O que Prova Execução e Acompanhamento
             </h1>
-            <p className="text-xl text-slate-600 mb-8">
+            <p className="text-xl text-slate-300 mb-8">
               Cada ação no sistema é registrada com data, hora e responsável. 
               Tudo exportável em PDF para apresentar em auditorias ou fiscalizações.
             </p>
@@ -65,7 +65,7 @@ function TrilhaEvidenciasPage() {
                 </Button>
               </Link>
               <Link to="/checkout">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
                   Criar Conta
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -76,16 +76,16 @@ function TrilhaEvidenciasPage() {
       </section>
 
       {/* O que entra como evidência */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             O que entra como evidência
           </h2>
           <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {evidencias.map((item, i) => (
-              <div key={i} className="flex items-start gap-3 p-4 bg-teal-50 rounded-lg">
-                <CheckCircle2 className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
-                <span className="text-slate-700">{item}</span>
+              <div key={i} className="flex items-start gap-3 p-4 bg-teal-500/10 border border-teal-500/30 rounded-lg">
+                <CheckCircle2 className="h-5 w-5 text-teal-400 mt-0.5 flex-shrink-0" />
+                <span className="text-slate-300">{item}</span>
               </div>
             ))}
           </div>
@@ -93,19 +93,19 @@ function TrilhaEvidenciasPage() {
       </section>
 
       {/* Como funciona no painel */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Como funciona no painel
           </h2>
           <div className="grid md:grid-cols-5 gap-4 max-w-5xl mx-auto">
             {passos.map((p) => (
-              <div key={p.num} className="bg-white rounded-xl p-5 shadow-sm text-center">
+              <div key={p.num} className="bg-slate-800/50 border border-slate-700 rounded-xl p-5 text-center">
                 <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-3">
                   {p.num}
                 </div>
-                <h3 className="font-semibold text-slate-900 mb-2 text-sm">{p.titulo}</h3>
-                <p className="text-slate-600 text-xs">{p.desc}</p>
+                <h3 className="font-semibold text-white mb-2 text-sm">{p.titulo}</h3>
+                <p className="text-slate-400 text-xs">{p.desc}</p>
               </div>
             ))}
           </div>
@@ -113,10 +113,10 @@ function TrilhaEvidenciasPage() {
       </section>
 
       {/* O que o PDF mostra */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-slate-800/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
-            <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-8 lg:p-12 text-white">
+            <div className="bg-gradient-to-br from-slate-700 to-slate-800 rounded-2xl p-8 lg:p-12 text-white border border-slate-600">
               <div className="flex items-center gap-3 mb-6">
                 <Download className="h-8 w-8 text-teal-400" />
                 <h2 className="text-2xl font-bold">O que o PDF/Dossiê mostra</h2>
@@ -139,10 +139,10 @@ function TrilhaEvidenciasPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-teal-600 text-white">
+      <section className="py-16 bg-teal-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <History className="h-12 w-12 mx-auto mb-6 text-teal-200" />
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Organize suas evidências
           </h2>
           <p className="text-xl text-teal-100 mb-8">
