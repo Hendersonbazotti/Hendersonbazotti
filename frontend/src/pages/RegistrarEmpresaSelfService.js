@@ -1,20 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  Building2, Users, CreditCard, 
-  Loader2, ArrowRight, ArrowLeft, FileText,
-  Calculator, Shield, Clock
+  Building2, Users, CreditCard, Loader2, ArrowRight, 
+  FileText, Calculator, Shield, Clock, Phone, CheckCircle2,
+  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
+import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import axios from 'axios';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
 const API = process.env.REACT_APP_BACKEND_URL;
+
+// Constantes de preço
+const PRICE_PER_EMPLOYEE = 39.90;
+const MINIMUM_EMPLOYEES = 5;
+const MAXIMUM_EMPLOYEES = 500;
+const SETUP_FEE = 499.00;
+const WHATSAPP_SPECIALIST = '5549999142747';
+
+// Dr. Line Company Data
+const DR_LINE = {
+  razao_social: 'DR LINE TELEMEDICINA LTDA',
+  cnpj: '63.836.511/0001-68',
+  endereco: 'Rua Pedro Américo, 640, APT 237, Bloco B',
+  bairro: 'Capão Raso',
+  cidade: 'Curitiba',
+  uf: 'PR',
+  cep: '81110-010',
+  representantes: ['Henderson Bazotti', 'Evandro Rogerio Roman']
+};
 
 // Utility: Format CNPJ
 const formatCNPJ = (value) => {
@@ -35,125 +55,164 @@ const formatPhone = (value) => {
   return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
 };
 
-// Price calculation
-const PRICE_PER_EMPLOYEE = 29.90;
-const MINIMUM_EMPLOYEES = 5;
-const SETUP_FEE = 499.00;
+// Validate password: 1 uppercase, 1 lowercase, 4 numbers
+const validatePassword = (password) => {
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const numbers = password.match(/\d/g);
+  const hasEnoughNumbers = numbers && numbers.length >= 4;
+  return hasUppercase && hasLowercase && hasEnoughNumbers;
+};
 
 function RegistrarEmpresaSelfService() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1); // 1: dados, 2: plano, 3: pagamento, 4: sucesso
+  const contractRef = useRef(null);
+  const [step, setStep] = useState(1); // 1: cadastro, 2: contrato, 3: documento final
   const [loading, setLoading] = useState(false);
-  const [paymentData, setPaymentData] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [contractAccepted, setContractAccepted] = useState(false);
+  const [registrationData, setRegistrationData] = useState(null);
   
   const [formData, setFormData] = useState({
     cnpj: '',
     razao_social: '',
     nome_fantasia: '',
     email: '',
-    telefone: '',
     whatsapp: '',
-    cep: '',
     cidade: '',
     uf: '',
-    endereco: '',
     responsavel_nome: '',
     responsavel_cargo: '',
-    num_colaboradores: '',
-    apenas_nr1: false
+    responsavel_cpf: '',
+    num_colaboradores: MINIMUM_EMPLOYEES,
+    senha: '',
+    confirmar_senha: ''
   });
 
   const [errors, setErrors] = useState({});
 
-  // Calculate monthly value
-  const numColaboradores = parseInt(formData.num_colaboradores) || 0;
-  const monthlyValue = Math.max(MINIMUM_EMPLOYEES, numColaboradores) * PRICE_PER_EMPLOYEE;
-  const isValidEmployeeCount = numColaboradores >= MINIMUM_EMPLOYEES;
+  // Calculate values
+  const numColaboradores = formData.num_colaboradores;
+  const monthlyValue = numColaboradores * PRICE_PER_EMPLOYEE;
+  const annualValue = monthlyValue * 12;
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    
+    const { name, value } = e.target;
     let formattedValue = value;
     
     if (name === 'cnpj') {
       formattedValue = formatCNPJ(value);
-    } else if (name === 'telefone' || name === 'whatsapp') {
+    } else if (name === 'whatsapp') {
       formattedValue = formatPhone(value);
-    } else if (name === 'num_colaboradores') {
-      formattedValue = value.replace(/\D/g, '');
+    } else if (name === 'uf') {
+      formattedValue = value.toUpperCase().slice(0, 2);
+    } else if (name === 'responsavel_cpf') {
+      // Format CPF
+      const numbers = value.replace(/\D/g, '').slice(0, 11);
+      formattedValue = numbers
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})/, '$1-$2');
     }
 
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : formattedValue
-    }));
-
-    // Clear error when field is edited
+    setFormData(prev => ({ ...prev, [name]: formattedValue }));
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: null }));
     }
   };
 
-  const validateStep1 = () => {
+  const handleSliderChange = (value) => {
+    setFormData(prev => ({ ...prev, num_colaboradores: value[0] }));
+  };
+
+  const validateForm = () => {
     const newErrors = {};
     
+    // CNPJ - only format validation
     if (!formData.cnpj || formData.cnpj.replace(/\D/g, '').length !== 14) {
-      newErrors.cnpj = 'CNPJ inválido';
+      newErrors.cnpj = 'CNPJ deve ter 14 dígitos';
     }
-    if (!formData.razao_social) newErrors.razao_social = 'Razão social obrigatória';
-    if (!formData.email) newErrors.email = 'Email obrigatório';
-    if (!formData.whatsapp) newErrors.whatsapp = 'WhatsApp obrigatório';
-    if (!formData.responsavel_nome) newErrors.responsavel_nome = 'Nome do responsável obrigatório';
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const validateStep2 = () => {
-    const newErrors = {};
     
-    if (!formData.num_colaboradores || parseInt(formData.num_colaboradores) < MINIMUM_EMPLOYEES) {
-      newErrors.num_colaboradores = `Mínimo de ${MINIMUM_EMPLOYEES} colaboradores`;
+    if (!formData.razao_social.trim()) {
+      newErrors.razao_social = 'Razão social obrigatória';
+    }
+    
+    if (!formData.email || !formData.email.includes('@')) {
+      newErrors.email = 'Email válido obrigatório';
+    }
+    
+    if (!formData.whatsapp || formData.whatsapp.replace(/\D/g, '').length < 10) {
+      newErrors.whatsapp = 'WhatsApp obrigatório';
+    }
+    
+    if (!formData.cidade.trim()) {
+      newErrors.cidade = 'Cidade obrigatória';
+    }
+    
+    if (!formData.uf || formData.uf.length !== 2) {
+      newErrors.uf = 'UF obrigatório';
+    }
+    
+    if (!formData.responsavel_nome.trim()) {
+      newErrors.responsavel_nome = 'Nome do responsável obrigatório';
+    }
+    
+    if (!formData.responsavel_cpf || formData.responsavel_cpf.replace(/\D/g, '').length !== 11) {
+      newErrors.responsavel_cpf = 'CPF do responsável obrigatório';
+    }
+    
+    // Password validation
+    if (!formData.senha) {
+      newErrors.senha = 'Senha obrigatória';
+    } else if (!validatePassword(formData.senha)) {
+      newErrors.senha = 'Senha deve ter 1 maiúscula, 1 minúscula e 4 números';
+    }
+    
+    if (formData.senha !== formData.confirmar_senha) {
+      newErrors.confirmar_senha = 'Senhas não conferem';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNextStep = () => {
-    if (step === 1 && validateStep1()) {
-      setStep(2);
-    } else if (step === 2 && validateStep2()) {
-      handleSubmitRegistration();
+  const handleSubmitForm = () => {
+    if (validateForm()) {
+      setStep(2); // Go to contract
     }
   };
 
-  const handleSubmitRegistration = async () => {
+  const handleAcceptContract = async () => {
+    if (!contractAccepted) {
+      toast.error('Você precisa aceitar o contrato para continuar');
+      return;
+    }
+
     setLoading(true);
-    
     try {
-      const response = await axios.post(`${API}/api/self-registration/create`, {
+      const response = await axios.post(`${API}/api/self-registration/create-with-contract`, {
         cnpj: formData.cnpj.replace(/\D/g, ''),
         razao_social: formData.razao_social,
         nome_fantasia: formData.nome_fantasia,
-        email: formData.email,
-        telefone: formData.telefone,
+        email: formData.email.toLowerCase(),
         whatsapp: formData.whatsapp,
-        cep: formData.cep,
         cidade: formData.cidade,
         uf: formData.uf,
-        endereco: formData.endereco,
         responsavel_nome: formData.responsavel_nome,
         responsavel_cargo: formData.responsavel_cargo,
-        num_colaboradores: parseInt(formData.num_colaboradores),
-        apenas_nr1: formData.apenas_nr1,
+        responsavel_cpf: formData.responsavel_cpf.replace(/\D/g, ''),
+        num_colaboradores: numColaboradores,
+        senha: formData.senha,
         monthly_value: monthlyValue,
-        setup_fee: SETUP_FEE
+        setup_fee: SETUP_FEE,
+        contract_accepted: true,
+        contract_accepted_at: new Date().toISOString()
       });
 
-      setPaymentData(response.data);
-      setStep(3);
-      toast.success('Cadastro iniciado! Complete o pagamento.');
+      setRegistrationData(response.data);
+      setStep(3); // Go to final document
+      toast.success('Cadastro realizado com sucesso!');
     } catch (error) {
       console.error('Registration error:', error);
       toast.error(error.response?.data?.detail || 'Erro ao criar cadastro. Tente novamente.');
@@ -162,15 +221,23 @@ function RegistrarEmpresaSelfService() {
     }
   };
 
-  // Render Step 1: Company Data
+  const handleFinish = () => {
+    navigate('/login');
+  };
+
+  const openWhatsApp = () => {
+    window.open(`https://wa.me/${WHATSAPP_SPECIALIST}?text=Olá! Acabei de fazer o cadastro da minha empresa na plataforma Dr. Line e gostaria de tirar algumas dúvidas.`, '_blank');
+  };
+
+  // ============ STEP 1: Registration Form ============
   const renderStep1 = () => (
     <div className="space-y-6">
       <div className="text-center mb-8">
         <div className="w-16 h-16 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <Building2 className="w-8 h-8 text-teal-400" />
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2">Dados da Empresa</h2>
-        <p className="text-slate-400">Preencha os dados para criar sua conta</p>
+        <h2 className="text-2xl font-bold text-white mb-2">Cadastre sua Empresa</h2>
+        <p className="text-slate-400">Preencha os dados para começar a usar a plataforma</p>
       </div>
 
       <div className="space-y-4">
@@ -188,33 +255,33 @@ function RegistrarEmpresaSelfService() {
           {errors.cnpj && <p className="text-red-400 text-sm mt-1">{errors.cnpj}</p>}
         </div>
 
-        {/* Razão Social */}
-        <div>
-          <Label className="text-slate-300">Razão Social *</Label>
-          <Input
-            name="razao_social"
-            value={formData.razao_social}
-            onChange={handleChange}
-            placeholder="Razão social da empresa"
-            className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.razao_social ? 'border-red-500' : ''}`}
-            data-testid="reg-razao-social"
-          />
-          {errors.razao_social && <p className="text-red-400 text-sm mt-1">{errors.razao_social}</p>}
+        {/* Razão Social & Nome Fantasia */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-slate-300">Razão Social *</Label>
+            <Input
+              name="razao_social"
+              value={formData.razao_social}
+              onChange={handleChange}
+              placeholder="Razão social da empresa"
+              className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.razao_social ? 'border-red-500' : ''}`}
+              data-testid="reg-razao-social"
+            />
+            {errors.razao_social && <p className="text-red-400 text-sm mt-1">{errors.razao_social}</p>}
+          </div>
+          <div>
+            <Label className="text-slate-300">Nome Fantasia</Label>
+            <Input
+              name="nome_fantasia"
+              value={formData.nome_fantasia}
+              onChange={handleChange}
+              placeholder="Nome fantasia (opcional)"
+              className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+            />
+          </div>
         </div>
 
-        {/* Nome Fantasia */}
-        <div>
-          <Label className="text-slate-300">Nome Fantasia</Label>
-          <Input
-            name="nome_fantasia"
-            value={formData.nome_fantasia}
-            onChange={handleChange}
-            placeholder="Nome fantasia (opcional)"
-            className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-          />
-        </div>
-
-        {/* Email e WhatsApp */}
+        {/* Email & WhatsApp */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label className="text-slate-300">Email *</Label>
@@ -243,33 +310,35 @@ function RegistrarEmpresaSelfService() {
           </div>
         </div>
 
-        {/* Cidade e UF */}
+        {/* Cidade & UF */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-2">
-            <Label className="text-slate-300">Cidade</Label>
+            <Label className="text-slate-300">Cidade *</Label>
             <Input
               name="cidade"
               value={formData.cidade}
               onChange={handleChange}
               placeholder="Cidade"
-              className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+              className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.cidade ? 'border-red-500' : ''}`}
             />
+            {errors.cidade && <p className="text-red-400 text-sm mt-1">{errors.cidade}</p>}
           </div>
           <div>
-            <Label className="text-slate-300">UF</Label>
+            <Label className="text-slate-300">UF *</Label>
             <Input
               name="uf"
               value={formData.uf}
               onChange={handleChange}
               placeholder="UF"
               maxLength={2}
-              className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 uppercase"
+              className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 uppercase ${errors.uf ? 'border-red-500' : ''}`}
             />
+            {errors.uf && <p className="text-red-400 text-sm mt-1">{errors.uf}</p>}
           </div>
         </div>
 
         {/* Responsável */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label className="text-slate-300">Nome do Responsável *</Label>
             <Input
@@ -292,272 +361,528 @@ function RegistrarEmpresaSelfService() {
               className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
             />
           </div>
+          <div>
+            <Label className="text-slate-300">CPF do Responsável *</Label>
+            <Input
+              name="responsavel_cpf"
+              value={formData.responsavel_cpf}
+              onChange={handleChange}
+              placeholder="000.000.000-00"
+              className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.responsavel_cpf ? 'border-red-500' : ''}`}
+            />
+            {errors.responsavel_cpf && <p className="text-red-400 text-sm mt-1">{errors.responsavel_cpf}</p>}
+          </div>
+        </div>
+
+        {/* Slider - Número de Colaboradores */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-teal-400" />
+              <Label className="text-white font-semibold">Número de Colaboradores</Label>
+            </div>
+            <span className="text-2xl font-bold text-teal-400">{numColaboradores}</span>
+          </div>
+          
+          <Slider
+            value={[numColaboradores]}
+            onValueChange={handleSliderChange}
+            min={MINIMUM_EMPLOYEES}
+            max={MAXIMUM_EMPLOYEES}
+            step={1}
+            className="my-4"
+          />
+          
+          <div className="flex justify-between text-sm text-slate-500">
+            <span>{MINIMUM_EMPLOYEES} (mínimo)</span>
+            <span>{MAXIMUM_EMPLOYEES}+</span>
+          </div>
+
+          {/* Price Summary */}
+          <div className="mt-4 pt-4 border-t border-slate-700 space-y-2">
+            <div className="flex justify-between text-slate-300">
+              <span>{numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}</span>
+              <span className="font-semibold">R$ {monthlyValue.toFixed(2)}/mês</span>
+            </div>
+            <div className="flex justify-between text-slate-400 text-sm">
+              <span>Valor anual estimado (12 meses)</span>
+              <span>R$ {annualValue.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Senha */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-slate-300">Senha de Acesso *</Label>
+            <div className="relative">
+              <Input
+                name="senha"
+                type={showPassword ? 'text' : 'password'}
+                value={formData.senha}
+                onChange={handleChange}
+                placeholder="Ex: Abc1234"
+                className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 pr-10 ${errors.senha ? 'border-red-500' : ''}`}
+                data-testid="reg-senha"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {errors.senha && <p className="text-red-400 text-sm mt-1">{errors.senha}</p>}
+            <p className="text-slate-500 text-xs mt-1">1 maiúscula + 1 minúscula + 4 números</p>
+          </div>
+          <div>
+            <Label className="text-slate-300">Confirmar Senha *</Label>
+            <div className="relative">
+              <Input
+                name="confirmar_senha"
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={formData.confirmar_senha}
+                onChange={handleChange}
+                placeholder="Repita a senha"
+                className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 pr-10 ${errors.confirmar_senha ? 'border-red-500' : ''}`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {errors.confirmar_senha && <p className="text-red-400 text-sm mt-1">{errors.confirmar_senha}</p>}
+          </div>
+        </div>
+
+        {/* Setup Fee Info */}
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <CreditCard className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-amber-400 font-medium">Taxa de Setup + Treinamento: R$ {SETUP_FEE.toFixed(2)}</p>
+              <p className="text-slate-400 text-sm mt-1">
+                Pagamento único com boleto de 7 dias. Após confirmação, você terá acesso completo à plataforma.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* WhatsApp Contact */}
+        <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-start gap-3">
+              <MessageCircle className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-green-400 font-medium">Dúvidas?</p>
+                <p className="text-slate-400 text-sm">Fale com um especialista</p>
+              </div>
+            </div>
+            <Button
+              onClick={openWhatsApp}
+              variant="outline"
+              size="sm"
+              className="border-green-500 text-green-400 hover:bg-green-500/20"
+            >
+              <Phone className="w-4 h-4 mr-2" />
+              WhatsApp
+            </Button>
+          </div>
         </div>
       </div>
 
       <Button
-        onClick={handleNextStep}
-        className="w-full bg-teal-600 hover:bg-teal-700 text-white"
-        data-testid="reg-next-step1"
+        onClick={handleSubmitForm}
+        className="w-full bg-teal-600 hover:bg-teal-700 text-white py-6 text-lg"
+        data-testid="reg-next-step"
       >
-        Próximo: Escolher Plano
-        <ArrowRight className="w-4 h-4 ml-2" />
+        Continuar para Contrato
+        <ArrowRight className="w-5 h-5 ml-2" />
       </Button>
     </div>
   );
 
-  // Render Step 2: Plan Selection
-  const renderStep2 = () => (
-    <div className="space-y-6">
-      <div className="text-center mb-8">
-        <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Users className="w-8 h-8 text-blue-400" />
-        </div>
-        <h2 className="text-2xl font-bold text-white mb-2">Defina seu Plano</h2>
-        <p className="text-slate-400">Informe o número de colaboradores</p>
-      </div>
+  // ============ STEP 2: Digital Contract ============
+  const renderStep2 = () => {
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 
+    return (
       <div className="space-y-6">
-        {/* Número de Colaboradores */}
-        <div>
-          <Label className="text-slate-300">Número de Colaboradores *</Label>
-          <Input
-            name="num_colaboradores"
-            value={formData.num_colaboradores}
-            onChange={handleChange}
-            placeholder="Ex: 50"
-            type="text"
-            className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 text-2xl text-center ${errors.num_colaboradores ? 'border-red-500' : ''}`}
-            data-testid="reg-num-colaboradores"
-          />
-          {errors.num_colaboradores && <p className="text-red-400 text-sm mt-1">{errors.num_colaboradores}</p>}
-          <p className="text-slate-500 text-sm mt-1">Mínimo: {MINIMUM_EMPLOYEES} colaboradores</p>
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <FileText className="w-8 h-8 text-blue-400" />
+          </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Contrato de Prestação de Serviços</h2>
+          <p className="text-slate-400">Leia e aceite o contrato para finalizar o cadastro</p>
         </div>
 
-        {/* Price Calculator */}
-        {numColaboradores > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Calculator className="w-5 h-5 text-teal-400" />
-              <h3 className="text-lg font-semibold text-white">Cálculo do Valor</h3>
-            </div>
-            
-            <div className="space-y-3">
-              <div className="flex justify-between text-slate-300">
-                <span>{Math.max(MINIMUM_EMPLOYEES, numColaboradores)} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}</span>
-                <span className="font-semibold">R$ {monthlyValue.toFixed(2)}/mês</span>
-              </div>
-              
-              <div className="border-t border-slate-700 pt-3">
-                <div className="flex justify-between text-slate-300">
-                  <span>Taxa de Setup + Treinamento</span>
-                  <span className="font-semibold">R$ {SETUP_FEE.toFixed(2)}</span>
-                </div>
-                <p className="text-slate-500 text-xs mt-1">Pagamento único na ativação</p>
-              </div>
-            </div>
+        {/* Contract Document */}
+        <div ref={contractRef} className="bg-white text-slate-900 rounded-xl p-8 max-h-[500px] overflow-y-auto">
+          <div className="text-center mb-6">
+            <h3 className="text-xl font-bold">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h3>
+            <h4 className="text-lg font-semibold text-slate-600">TELEMEDICINA E CONFORMIDADE NR-1</h4>
+            <p className="text-sm text-slate-500 mt-2">Vigência: 12 meses</p>
+          </div>
 
-            <div className="mt-4 pt-4 border-t border-slate-700">
-              <div className="flex justify-between items-center">
-                <span className="text-white font-semibold">Valor mensal estimado</span>
-                <span className="text-2xl font-bold text-teal-400">R$ {monthlyValue.toFixed(2)}</span>
+          <div className="space-y-4 text-sm leading-relaxed">
+            <p><strong>CONTRATADA:</strong></p>
+            <p className="pl-4">
+              {DR_LINE.razao_social}, pessoa jurídica de direito privado, inscrita no CNPJ sob nº {DR_LINE.cnpj}, 
+              com sede em {DR_LINE.endereco}, {DR_LINE.bairro}, {DR_LINE.cidade}/{DR_LINE.uf}, CEP {DR_LINE.cep}, 
+              neste ato representada por seus administradores {DR_LINE.representantes.join(' e ')}.
+            </p>
+
+            <p><strong>CONTRATANTE:</strong></p>
+            <p className="pl-4">
+              {formData.razao_social || '[RAZÃO SOCIAL]'}, pessoa jurídica de direito privado, 
+              inscrita no CNPJ sob nº {formData.cnpj || '[CNPJ]'}, 
+              com sede em {formData.cidade || '[CIDADE]'}/{formData.uf || '[UF]'}, 
+              neste ato representada por {formData.responsavel_nome || '[RESPONSÁVEL]'}, 
+              CPF {formData.responsavel_cpf || '[CPF]'}, 
+              {formData.responsavel_cargo ? `ocupando o cargo de ${formData.responsavel_cargo}` : 'representante legal'}.
+            </p>
+
+            <p><strong>CLÁUSULA PRIMEIRA - DO OBJETO</strong></p>
+            <p className="pl-4">
+              O presente contrato tem por objeto a prestação de serviços de telemedicina empresarial e 
+              plataforma de conformidade NR-1 (riscos psicossociais) pela CONTRATADA à CONTRATANTE, 
+              incluindo:
+            </p>
+            <ul className="pl-8 list-disc space-y-1">
+              <li>Acesso ilimitado à telemedicina 24/7 para colaboradores</li>
+              <li>Consultas por videochamada com mais de 1.400 médicos</li>
+              <li>Receitas digitais com QR Code válido em farmácias</li>
+              <li>Pediatra 24 horas disponível</li>
+              <li>2 consultas mensais com psicólogo por colaborador</li>
+              <li>Plataforma completa de gestão NR-1 Psicossocial</li>
+              <li>Relatórios e evidências para PGR</li>
+              <li>Suporte técnico e treinamento</li>
+            </ul>
+
+            <p><strong>CLÁUSULA SEGUNDA - DO VALOR E FORMA DE PAGAMENTO</strong></p>
+            <p className="pl-4">
+              2.1. Taxa de Setup e Treinamento: R$ {SETUP_FEE.toFixed(2)} (pagamento único, boleto com vencimento em 7 dias).<br/>
+              2.2. Valor mensal: R$ {monthlyValue.toFixed(2)} ({numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}), 
+              com boleto de 40 dias de vencimento.<br/>
+              2.3. O valor mensal será reajustado proporcionalmente conforme entrada de novos colaboradores ou familiares.<br/>
+              2.4. Campanhas extras e funcionalidades adicionais serão cobradas separadamente mediante boleto específico.
+            </p>
+
+            <p><strong>CLÁUSULA TERCEIRA - DO PRAZO</strong></p>
+            <p className="pl-4">
+              O presente contrato tem vigência de 12 (doze) meses a partir da confirmação do pagamento da taxa de setup, 
+              renovando-se automaticamente por igual período, salvo manifestação contrária de qualquer das partes 
+              com antecedência mínima de 30 (trinta) dias.
+            </p>
+
+            <p><strong>CLÁUSULA QUARTA - DAS OBRIGAÇÕES DA CONTRATANTE</strong></p>
+            <ul className="pl-8 list-disc space-y-1">
+              <li>Efetuar o pagamento da taxa de setup em até 7 dias após o cadastro</li>
+              <li>Fornecer a listagem de colaboradores em até 5 dias úteis após a confirmação do pagamento</li>
+              <li>Manter os dados cadastrais atualizados</li>
+              <li>Informar entrada e saída de colaboradores</li>
+            </ul>
+
+            <p><strong>CLÁUSULA QUINTA - DAS OBRIGAÇÕES DA CONTRATADA</strong></p>
+            <ul className="pl-8 list-disc space-y-1">
+              <li>Disponibilizar acesso à plataforma em até 5 dias úteis após recebimento da listagem</li>
+              <li>Enviar credenciais de acesso aos colaboradores por email</li>
+              <li>Manter o serviço de telemedicina disponível 24/7</li>
+              <li>Fornecer suporte técnico em horário comercial</li>
+            </ul>
+
+            <p><strong>CLÁUSULA SEXTA - DA RESCISÃO</strong></p>
+            <p className="pl-4">
+              6.1. O não pagamento da taxa de setup em 7 dias implicará no bloqueio do acesso à plataforma.<br/>
+              6.2. O não pagamento das mensalidades por período superior a 30 dias autoriza a suspensão dos serviços.
+            </p>
+
+            <p><strong>CLÁUSULA SÉTIMA - DO FORO</strong></p>
+            <p className="pl-4">
+              Fica eleito o foro da Comarca de Curitiba/PR para dirimir quaisquer dúvidas ou controvérsias 
+              oriundas do presente contrato.
+            </p>
+
+            <p className="mt-6 text-center text-slate-500">
+              {formData.cidade || 'Local'}, {formattedDate}
+            </p>
+
+            <div className="grid grid-cols-2 gap-8 mt-8 pt-8 border-t">
+              <div className="text-center">
+                <div className="border-b border-slate-400 pb-2 mb-2">
+                  {DR_LINE.razao_social}
+                </div>
+                <p className="text-xs text-slate-500">CONTRATADA</p>
+              </div>
+              <div className="text-center">
+                <div className="border-b border-slate-400 pb-2 mb-2">
+                  {formData.razao_social || '[RAZÃO SOCIAL]'}
+                </div>
+                <p className="text-xs text-slate-500">CONTRATANTE</p>
               </div>
             </div>
           </div>
-        )}
+        </div>
 
-        {/* Option: Only NR-1 */}
-        <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              name="apenas_nr1"
-              checked={formData.apenas_nr1}
-              onChange={handleChange}
-              className="mt-1 w-5 h-5 rounded border-slate-600 bg-slate-700 text-purple-500"
-            />
-            <div>
-              <p className="text-white font-medium">Quero apenas o sistema NR-1</p>
-              <p className="text-slate-400 text-sm">
-                Sem telemedicina integrada. Você receberá um PDF com os planos disponíveis após o cadastro.
-              </p>
-            </div>
+        {/* Accept Contract Checkbox */}
+        <div className="flex items-start space-x-3 bg-slate-800/50 border border-slate-700 rounded-xl p-4">
+          <Checkbox
+            id="accept-contract"
+            checked={contractAccepted}
+            onCheckedChange={setContractAccepted}
+            className="mt-1"
+          />
+          <label htmlFor="accept-contract" className="text-slate-300 text-sm cursor-pointer">
+            Li e aceito os termos do contrato de prestação de serviços. Declaro que as informações 
+            fornecidas são verdadeiras e que tenho poderes para representar a empresa CONTRATANTE.
           </label>
         </div>
 
-        {/* Info Box */}
-        <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-teal-400 flex-shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <p className="text-white font-medium mb-1">O que está incluso:</p>
-              <ul className="text-slate-300 space-y-1">
-                <li>• Telemedicina 24/7 ilimitada para colaboradores</li>
-                <li>• Plataforma completa NR-1 Psicossocial</li>
-                <li>• Relatórios e evidências para PGR</li>
-                <li>• Treinamento inicial + suporte</li>
-              </ul>
-            </div>
+        {/* Buttons */}
+        <div className="flex gap-3">
+          <Button
+            onClick={() => setStep(1)}
+            variant="outline"
+            className="flex-1 border-slate-600 text-white hover:bg-slate-700"
+          >
+            Voltar
+          </Button>
+          <Button
+            onClick={handleAcceptContract}
+            disabled={loading || !contractAccepted}
+            className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
+            data-testid="reg-accept-contract"
+          >
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                Aceitar e Cadastrar
+                <CheckCircle2 className="w-4 h-4 ml-2" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // ============ STEP 3: Final Document ============
+  const renderStep3 = () => {
+    const setupDueDate = new Date();
+    setupDueDate.setDate(setupDueDate.getDate() + 7);
+    
+    const monthlyDueDate = new Date();
+    monthlyDueDate.setDate(monthlyDueDate.getDate() + 40);
+
+    return (
+      <div className="space-y-6">
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-8 h-8 text-green-400" />
           </div>
+          <h2 className="text-2xl font-bold text-white mb-2">Cadastro Realizado!</h2>
+          <p className="text-slate-400">Confira os dados e efetue o pagamento</p>
         </div>
-      </div>
 
-      <div className="flex gap-3">
-        <Button
-          onClick={() => setStep(1)}
-          variant="outline"
-          className="flex-1 border-slate-600 text-white hover:bg-slate-700"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Voltar
-        </Button>
-        <Button
-          onClick={handleNextStep}
-          disabled={loading || !isValidEmployeeCount}
-          className="flex-1 bg-teal-600 hover:bg-teal-700 text-white"
-          data-testid="reg-submit"
-        >
-          {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <>
-              Criar Conta
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </>
-          )}
-        </Button>
-      </div>
-    </div>
-  );
+        {/* Summary Document */}
+        <div className="bg-white text-slate-900 rounded-xl p-6 space-y-4">
+          <div className="text-center border-b pb-4">
+            <h3 className="text-lg font-bold text-teal-600">DR LINE TELEMEDICINA</h3>
+            <p className="text-sm text-slate-500">Resumo do Cadastro</p>
+          </div>
 
-  // Render Step 3: Payment
-  const renderStep3 = () => (
-    <div className="space-y-6">
-      <div className="text-center mb-8">
-        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CreditCard className="w-8 h-8 text-green-400" />
-        </div>
-        <h2 className="text-2xl font-bold text-white mb-2">Efetue o Pagamento</h2>
-        <p className="text-slate-400">Taxa de setup + treinamento</p>
-      </div>
-
-      {paymentData && (
-        <div className="space-y-6">
-          {/* Payment Info Card */}
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-            <div className="text-center mb-6">
-              <p className="text-slate-400 mb-2">Valor a pagar</p>
-              <p className="text-4xl font-bold text-white">R$ {SETUP_FEE.toFixed(2)}</p>
-              <p className="text-slate-500 text-sm mt-1">Setup + Treinamento (pagamento único)</p>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="text-slate-500">Empresa</p>
+              <p className="font-semibold">{formData.razao_social}</p>
             </div>
-
-            {/* Payment Methods */}
-            <div className="space-y-4">
-              {paymentData.pix_code && (
-                <div className="bg-slate-900/50 rounded-lg p-4">
-                  <p className="text-white font-medium mb-2">PIX Copia e Cola</p>
-                  <div className="bg-slate-800 rounded p-3 break-all">
-                    <code className="text-xs text-slate-300">{paymentData.pix_code}</code>
-                  </div>
-                  <Button
-                    onClick={() => {
-                      navigator.clipboard.writeText(paymentData.pix_code);
-                      toast.success('Código PIX copiado!');
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="mt-2 w-full border-slate-600 text-white"
-                  >
-                    Copiar código PIX
-                  </Button>
-                </div>
-              )}
-
-              {paymentData.boleto_url && (
-                <a
-                  href={paymentData.boleto_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  <Button variant="outline" className="w-full border-slate-600 text-white hover:bg-slate-700">
-                    <FileText className="w-4 h-4 mr-2" />
-                    Ver Boleto
-                  </Button>
-                </a>
-              )}
+            <div>
+              <p className="text-slate-500">CNPJ</p>
+              <p className="font-semibold">{formData.cnpj}</p>
+            </div>
+            <div>
+              <p className="text-slate-500">Responsável</p>
+              <p className="font-semibold">{formData.responsavel_nome}</p>
+            </div>
+            <div>
+              <p className="text-slate-500">Email</p>
+              <p className="font-semibold">{formData.email}</p>
+            </div>
+            <div>
+              <p className="text-slate-500">Colaboradores</p>
+              <p className="font-semibold">{numColaboradores}</p>
+            </div>
+            <div>
+              <p className="text-slate-500">Localização</p>
+              <p className="font-semibold">{formData.cidade}/{formData.uf}</p>
             </div>
           </div>
 
-          {/* Warning */}
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <Clock className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-amber-400 font-medium">Prazo de pagamento: 7 dias</p>
-                <p className="text-slate-400 text-sm">
-                  Após o pagamento, entraremos em contato em até 5 dias úteis para agendar o treinamento.
+          <div className="border-t border-b py-4 space-y-2">
+            <div className="flex justify-between">
+              <span>Taxa de Setup + Treinamento</span>
+              <span className="font-bold">R$ {SETUP_FEE.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-teal-600">
+              <span>Valor Mensal ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2)})</span>
+              <span className="font-bold">R$ {monthlyValue.toFixed(2)}/mês</span>
+            </div>
+          </div>
+
+          {/* Important Notice */}
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold text-amber-800">Importante</p>
+                <p className="text-amber-700">
+                  A empresa será ativada somente após a confirmação do pagamento da taxa de setup.
+                  Você tem <strong>7 dias</strong> para efetuar o pagamento. Após este prazo, 
+                  o acesso à plataforma será bloqueado.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Next Steps */}
-          <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-4">
-            <p className="text-white font-medium mb-3">Próximos passos após o pagamento:</p>
-            <ol className="text-slate-300 text-sm space-y-2">
-              <li className="flex items-start gap-2">
-                <span className="bg-teal-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0">1</span>
-                <span>Contato em até 5 dias úteis para treinamento</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="bg-teal-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0">2</span>
-                <span>15 dias para cadastrar colaboradores na plataforma</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="bg-teal-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0">3</span>
-                <span>10 dias úteis para liberação do acesso médico</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="bg-teal-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0">4</span>
-                <span>Primeira cobrança mensal 30 dias após liberação</span>
-              </li>
-            </ol>
+          {/* Payment Info */}
+          <div className="space-y-3">
+            <div className="bg-slate-100 rounded-lg p-4">
+              <p className="text-sm text-slate-600 mb-1">Boleto Setup (7 dias)</p>
+              <p className="font-bold text-lg">R$ {SETUP_FEE.toFixed(2)}</p>
+              <p className="text-xs text-slate-500">Vencimento: {setupDueDate.toLocaleDateString('pt-BR')}</p>
+              {registrationData?.boleto_url && (
+                <a href={registrationData.boleto_url} target="_blank" rel="noopener noreferrer">
+                  <Button size="sm" variant="outline" className="mt-2">
+                    <Download className="w-4 h-4 mr-2" />
+                    Baixar Boleto
+                  </Button>
+                </a>
+              )}
+            </div>
+
+            <div className="bg-slate-100 rounded-lg p-4 opacity-60">
+              <p className="text-sm text-slate-600 mb-1">Boleto Mensal (disponível após ativação)</p>
+              <p className="font-bold text-lg">R$ {monthlyValue.toFixed(2)}</p>
+              <p className="text-xs text-slate-500">Vencimento: {monthlyDueDate.toLocaleDateString('pt-BR')} (40 dias)</p>
+            </div>
           </div>
 
-          <div className="text-center">
-            <p className="text-slate-400 text-sm mb-4">
-              Enviamos os dados de pagamento para <span className="text-white">{formData.email}</span>
-            </p>
+          {/* PIX Code */}
+          {registrationData?.pix_code && (
+            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
+              <p className="text-sm text-teal-700 font-medium mb-2">PIX Copia e Cola</p>
+              <div className="bg-white rounded p-2 text-xs break-all font-mono">
+                {registrationData.pix_code}
+              </div>
+              <Button
+                onClick={() => {
+                  navigator.clipboard.writeText(registrationData.pix_code);
+                  toast.success('Código PIX copiado!');
+                }}
+                size="sm"
+                variant="outline"
+                className="mt-2 border-teal-300 text-teal-700"
+              >
+                Copiar PIX
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* WhatsApp Contact */}
+        <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-green-400 font-medium">Dúvidas nos próximos 7 dias?</p>
+              <p className="text-slate-400 text-sm">Fale com um especialista pelo WhatsApp</p>
+            </div>
             <Button
-              onClick={() => navigate('/login')}
-              className="bg-teal-600 hover:bg-teal-700 text-white"
+              onClick={openWhatsApp}
+              className="bg-green-600 hover:bg-green-700 text-white"
             >
-              Ir para Login
+              <Phone className="w-4 h-4 mr-2" />
+              WhatsApp
             </Button>
           </div>
         </div>
-      )}
-    </div>
-  );
+
+        {/* Timeline */}
+        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4">
+          <h4 className="text-white font-semibold mb-3">Próximos Passos</h4>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-teal-500 flex items-center justify-center text-white text-xs font-bold">1</div>
+              <div>
+                <p className="text-white">Pague o boleto de setup em até 7 dias</p>
+                <p className="text-slate-400 text-xs">Você pode acessar a plataforma em modo leitura enquanto isso</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">2</div>
+              <div>
+                <p className="text-slate-300">Após pagamento: envie a lista de colaboradores (5 dias úteis)</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">3</div>
+              <div>
+                <p className="text-slate-300">Dr. Line libera acesso aos colaboradores (5 dias úteis)</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">4</div>
+              <div>
+                <p className="text-slate-300">Primeira cobrança mensal em 40 dias</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Button
+          onClick={handleFinish}
+          className="w-full bg-teal-600 hover:bg-teal-700 text-white py-6 text-lg"
+          data-testid="reg-finish"
+        >
+          Ir para Login
+          <ArrowRight className="w-5 h-5 ml-2" />
+        </Button>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-slate-900" data-testid="self-registration-page">
       <PublicNavbar />
       
       <div className="pt-24 pb-16 px-4">
-        <div className="max-w-xl mx-auto">
-          {/* Progress */}
+        <div className="max-w-2xl mx-auto">
+          {/* Progress Indicator */}
           <div className="mb-8">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-slate-400 text-sm">Passo {step} de 3</span>
-              <span className="text-teal-400 text-sm">
-                {step === 1 && 'Dados da Empresa'}
-                {step === 2 && 'Escolher Plano'}
-                {step === 3 && 'Pagamento'}
-              </span>
+            <div className="flex items-center justify-center gap-2 mb-4">
+              {[1, 2, 3].map((s) => (
+                <div key={s} className="flex items-center">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                    step >= s ? 'bg-teal-500 text-white' : 'bg-slate-700 text-slate-400'
+                  }`}>
+                    {step > s ? <CheckCircle2 className="w-5 h-5" /> : s}
+                  </div>
+                  {s < 3 && (
+                    <div className={`w-16 h-1 mx-2 ${step > s ? 'bg-teal-500' : 'bg-slate-700'}`} />
+                  )}
+                </div>
+              ))}
             </div>
-            <Progress value={(step / 3) * 100} className="h-2 bg-slate-700" />
+            <div className="text-center text-slate-400 text-sm">
+              {step === 1 && 'Dados da Empresa'}
+              {step === 2 && 'Contrato Digital'}
+              {step === 3 && 'Confirmação'}
+            </div>
           </div>
 
           {/* Form Card */}
@@ -568,14 +893,16 @@ function RegistrarEmpresaSelfService() {
           </div>
 
           {/* Already have account */}
-          <div className="mt-6 text-center">
-            <p className="text-slate-400 text-sm">
-              Já tem uma conta?{' '}
-              <Link to="/login" className="text-teal-400 hover:text-teal-300">
-                Fazer login
-              </Link>
-            </p>
-          </div>
+          {step === 1 && (
+            <div className="mt-6 text-center">
+              <p className="text-slate-400 text-sm">
+                Já tem uma conta?{' '}
+                <Link to="/login" className="text-teal-400 hover:text-teal-300">
+                  Fazer login
+                </Link>
+              </p>
+            </div>
+          )}
         </div>
       </div>
       
