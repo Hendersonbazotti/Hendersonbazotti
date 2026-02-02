@@ -695,6 +695,16 @@ function DashboardEmpresa() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Modal Guia do Colaborador */}
+      <Dialog open={showGuideModal} onOpenChange={setShowGuideModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+          <GuiaColaborador 
+            companyName={empresa?.name || trialInfo?.razao_social || 'Sua Empresa'} 
+            showSendInstructions={!isReadOnly} 
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
