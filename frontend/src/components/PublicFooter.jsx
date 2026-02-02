@@ -74,13 +74,6 @@ function PublicFooter() {
           <p className="text-sm text-slate-500">
             © {new Date().getFullYear()} Dr. Line Telemedicina Empresarial. Todos os direitos reservados.
           </p>
-          <div className="flex gap-4 text-sm text-slate-500">
-            <Link to="/privacidade-lgpd" className="hover:text-white transition-colors">Privacidade</Link>
-            <span>•</span>
-            <Link to="/lgpd-seguranca" className="hover:text-white transition-colors">Segurança</Link>
-            <span>•</span>
-            <Link to="/quero-contato" className="hover:text-white transition-colors">Contato</Link>
-          </div>
         </div>
       </div>
     </footer>
