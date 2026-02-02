@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   Building2, Users, CreditCard, Loader2, ArrowRight, 
   FileText, Calculator, Shield, Clock, Phone, CheckCircle2,
-  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle
+  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle, BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
