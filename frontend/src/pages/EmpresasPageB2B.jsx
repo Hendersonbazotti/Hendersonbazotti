@@ -73,16 +73,16 @@ function EmpresasPageB2B() {
 
               {/* CTAs */}
               <div className="flex flex-wrap gap-3">
-                <a href="#simulador">
+                <Link to="/registrar">
                   <Button size="lg" className="bg-teal-600 hover:bg-teal-700">
-                    <Calculator className="mr-2 h-5 w-5" />
-                    Simular Preço
+                    Cadastrar Empresa
+                    <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
-                </a>
+                </Link>
                 <Link to="/quero-contato">
                   <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
-                    Solicitar Acesso
-                    <ArrowRight className="ml-2 h-5 w-5" />
+                    Falar com Especialista
+                    <Phone className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
               </div>
