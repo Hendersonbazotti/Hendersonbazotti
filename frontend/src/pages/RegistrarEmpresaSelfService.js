@@ -112,9 +112,8 @@ function RegistrarEmpresaSelfService() {
 
       toast.success('Dados preenchidos automaticamente!');
     } catch (error) {
-      console.error('CNPJ validation error:', error);
-      // If API fails, just continue without auto-fill
-      toast.info('Não foi possível validar o CNPJ automaticamente. Preencha os dados manualmente.');
+      // If API fails, just continue without auto-fill - no error message
+      console.log('CNPJ auto-fill skipped:', error.message);
     } finally {
       setValidatingCNPJ(false);
     }
