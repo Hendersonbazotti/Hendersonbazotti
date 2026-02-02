@@ -1208,7 +1208,7 @@ function DemoPage() {
             <div className="mt-10 flex items-center justify-between border-t border-slate-700 pt-6">
               <Button
                 variant="ghost"
-                onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
+                onClick={() => handleStepChange(Math.max(1, currentStep - 1))}
                 disabled={currentStep === 1}
                 className="text-slate-400 hover:text-white disabled:opacity-30"
                 data-testid="demo-prev-btn"
@@ -1219,7 +1219,7 @@ function DemoPage() {
 
               {currentStep < 6 ? (
                 <Button
-                  onClick={() => setCurrentStep(currentStep + 1)}
+                  onClick={() => handleStepChange(currentStep + 1)}
                   className="bg-teal-500 hover:bg-teal-600 text-white"
                   data-testid="demo-next-btn"
                 >
