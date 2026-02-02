@@ -48,6 +48,8 @@ import RelatorioExemploPGRPage from './pages/RelatorioExemploPGRPage';
 import PlannerNR1Page from './pages/PlannerNR1Page';
 // TAREFA 14: Diagnóstico Rápido NR-1
 import DiagnosticoRapidoPage from './pages/DiagnosticoRapidoPage';
+// Self-Service Registration
+import RegistrarEmpresaSelfService from './pages/RegistrarEmpresaSelfService';
 // Internal app pages
 import RegistrarEmpresa from './pages/RegistrarEmpresa';
 import CadastroEmpresa from './pages/CadastroEmpresa';
