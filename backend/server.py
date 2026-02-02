@@ -7117,6 +7117,357 @@ async def deactivate_token(token_id: str, current_user: dict = Depends(get_curre
     return {"message": "Token deactivated"}
 
 
+# =============================================================================
+# SELF-SERVICE REGISTRATION MODULE
+# =============================================================================
+
+class SelfRegistrationCreate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    cnpj: str
+    razao_social: str
+    nome_fantasia: Optional[str] = None
+    email: str
+    telefone: Optional[str] = None
+    whatsapp: str
+    cep: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    endereco: Optional[str] = None
+    responsavel_nome: str
+    responsavel_cargo: Optional[str] = None
+    num_colaboradores: int
+    apenas_nr1: bool = False
+    monthly_value: float
+    setup_fee: float
+
+class SelfRegistration(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    cnpj: str
+    razao_social: str
+    nome_fantasia: Optional[str] = None
+    email: str
+    telefone: Optional[str] = None
+    whatsapp: str
+    cep: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    endereco: Optional[str] = None
+    responsavel_nome: str
+    responsavel_cargo: Optional[str] = None
+    num_colaboradores: int
+    apenas_nr1: bool = False
+    monthly_value: float
+    setup_fee: float
+    # Status tracking
+    status: str = "pending_payment"  # pending_payment, payment_received, training_scheduled, registering_employees, pending_activation, active, blocked, cancelled
+    payment_id: Optional[str] = None
+    payment_status: Optional[str] = None
+    payment_due_date: Optional[datetime] = None
+    payment_received_at: Optional[datetime] = None
+    # Timeline
+    training_contact_date: Optional[datetime] = None
+    employees_deadline: Optional[datetime] = None
+    employees_finalized_at: Optional[datetime] = None
+    txt_generated_at: Optional[datetime] = None
+    activation_date: Optional[datetime] = None
+    first_billing_date: Optional[datetime] = None
+    # User account
+    tenant_id: Optional[str] = None
+    user_id: Optional[str] = None
+    # Timestamps
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+@api_router.post("/self-registration/create")
+async def create_self_registration(data: SelfRegistrationCreate):
+    """Create a new self-service company registration"""
+    
+    # Check if CNPJ already exists
+    existing = await db.self_registrations.find_one({"cnpj": data.cnpj, "status": {"$nin": ["cancelled"]}})
+    if existing:
+        raise HTTPException(status_code=400, detail="CNPJ já cadastrado no sistema")
+    
+    # Check if email already exists as user
+    existing_user = await db.users.find_one({"email": data.email.lower()})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email já cadastrado. Faça login ou use outro email.")
+    
+    # Validate minimum employees
+    if data.num_colaboradores < 5:
+        raise HTTPException(status_code=400, detail="Mínimo de 5 colaboradores")
+    
+    # Create registration record
+    registration = SelfRegistration(
+        cnpj=data.cnpj,
+        razao_social=data.razao_social,
+        nome_fantasia=data.nome_fantasia,
+        email=data.email.lower(),
+        telefone=data.telefone,
+        whatsapp=data.whatsapp,
+        cep=data.cep,
+        cidade=data.cidade,
+        uf=data.uf,
+        endereco=data.endereco,
+        responsavel_nome=data.responsavel_nome,
+        responsavel_cargo=data.responsavel_cargo,
+        num_colaboradores=data.num_colaboradores,
+        apenas_nr1=data.apenas_nr1,
+        monthly_value=data.monthly_value,
+        setup_fee=data.setup_fee,
+        payment_due_date=datetime.now(timezone.utc) + timedelta(days=7)
+    )
+    
+    # Try to create Asaas payment
+    pix_code = None
+    boleto_url = None
+    
+    try:
+        asaas_config = await db.asaas_config.find_one({"is_active": True})
+        
+        if asaas_config is not None:
+            # Create customer in Asaas
+            customer_id = await create_asaas_customer({
+                "name": data.razao_social,
+                "email": data.email,
+                "cpfCnpj": data.cnpj,
+                "phone": data.whatsapp.replace("(", "").replace(")", "").replace("-", "").replace(" ", "")
+            }, asaas_config)
+            
+            if customer_id:
+                # Create charge for setup fee
+                charge_data = {
+                    "customer": customer_id,
+                    "billingType": "UNDEFINED",  # Allow PIX and Boleto
+                    "value": data.setup_fee,
+                    "dueDate": (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%d"),
+                    "description": f"Setup + Treinamento - {data.razao_social}",
+                    "externalReference": registration.id
+                }
+                
+                charge_result = await create_asaas_charge(charge_data, customer_id, asaas_config)
+                
+                if charge_result:
+                    registration.payment_id = charge_result.get("id")
+                    registration.payment_status = charge_result.get("status")
+                    pix_code = charge_result.get("pixQrCode") or charge_result.get("pix", {}).get("payload")
+                    boleto_url = charge_result.get("bankSlipUrl")
+                    
+                    # Try to get PIX code if not in initial response
+                    if not pix_code and registration.payment_id:
+                        try:
+                            base_url = "https://sandbox.asaas.com/api/v3" if asaas_config["environment"] == "sandbox" else "https://api.asaas.com/v3"
+                            headers = {"access_token": asaas_config["api_key"]}
+                            pix_response = requests.get(f"{base_url}/payments/{registration.payment_id}/pixQrCode", headers=headers, timeout=10)
+                            if pix_response.status_code == 200:
+                                pix_data = pix_response.json()
+                                pix_code = pix_data.get("payload")
+                        except Exception as pix_err:
+                            logger.warning(f"Could not fetch PIX code: {pix_err}")
+    except Exception as e:
+        logger.error(f"Asaas integration error: {str(e)}")
+        # Continue without payment - will need manual follow-up
+    
+    # Save registration
+    reg_dict = registration.model_dump()
+    await db.self_registrations.insert_one(reg_dict)
+    
+    # Create notification for admin
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "new_registration",
+        "title": "Nova Empresa Self-Service",
+        "message": f"{data.razao_social} ({data.num_colaboradores} colaboradores) iniciou cadastro. Aguardando pagamento de R$ {data.setup_fee:.2f}",
+        "data": {"registration_id": registration.id},
+        "read": False,
+        "created_at": datetime.now(timezone.utc)
+    })
+    
+    return {
+        "registration_id": registration.id,
+        "status": registration.status,
+        "setup_fee": data.setup_fee,
+        "monthly_value": data.monthly_value,
+        "payment_due_date": registration.payment_due_date.isoformat() if registration.payment_due_date else None,
+        "pix_code": pix_code,
+        "boleto_url": boleto_url,
+        "message": "Cadastro criado! Efetue o pagamento para ativar sua conta."
+    }
+
+@api_router.get("/self-registration/{registration_id}/status")
+async def get_registration_status(registration_id: str):
+    """Get status of a self-service registration"""
+    reg = await db.self_registrations.find_one({"id": registration_id}, {"_id": 0})
+    if not reg:
+        raise HTTPException(status_code=404, detail="Cadastro não encontrado")
+    
+    return {
+        "status": reg.get("status"),
+        "payment_status": reg.get("payment_status"),
+        "payment_due_date": reg.get("payment_due_date"),
+        "employees_deadline": reg.get("employees_deadline"),
+        "activation_date": reg.get("activation_date")
+    }
+
+@api_router.get("/admin/self-registrations")
+async def list_self_registrations(
+    status: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """List all self-service registrations (Admin only)"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    query = {}
+    if status:
+        query["status"] = status
+    
+    registrations = await db.self_registrations.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return registrations
+
+@api_router.post("/admin/self-registrations/{registration_id}/confirm-payment")
+async def confirm_registration_payment(registration_id: str, current_user: dict = Depends(get_current_user)):
+    """Manually confirm payment for a registration (Admin only)"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    reg = await db.self_registrations.find_one({"id": registration_id})
+    if not reg:
+        raise HTTPException(status_code=404, detail="Cadastro não encontrado")
+    
+    # Calculate deadlines
+    now = datetime.now(timezone.utc)
+    training_contact = now + timedelta(days=5)
+    employees_deadline = now + timedelta(days=15)
+    
+    # Update registration
+    await db.self_registrations.update_one(
+        {"id": registration_id},
+        {
+            "$set": {
+                "status": "payment_received",
+                "payment_status": "CONFIRMED",
+                "payment_received_at": now,
+                "training_contact_date": training_contact,
+                "employees_deadline": employees_deadline,
+                "updated_at": now
+            }
+        }
+    )
+    
+    # Create tenant and user account
+    tenant_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
+    
+    # Generate temporary password
+    temp_password = generate_temp_password()
+    hashed_pw = hash_password(temp_password)
+    
+    # Create tenant
+    await db.tenants.insert_one({
+        "id": tenant_id,
+        "name": reg.get("razao_social"),
+        "cnpj": reg.get("cnpj"),
+        "email": reg.get("email"),
+        "phone": reg.get("whatsapp"),
+        "status": "pending_employees",
+        "plan": "nr1_telemedicina" if not reg.get("apenas_nr1") else "nr1_only",
+        "num_colaboradores": reg.get("num_colaboradores"),
+        "monthly_value": reg.get("monthly_value"),
+        "registration_id": registration_id,
+        "created_at": now
+    })
+    
+    # Create RH admin user
+    await db.users.insert_one({
+        "id": user_id,
+        "email": reg.get("email"),
+        "password": hashed_pw,
+        "name": reg.get("responsavel_nome"),
+        "role": "rh_admin",
+        "tenant_id": tenant_id,
+        "status": "active",
+        "must_change_password": True,
+        "created_at": now
+    })
+    
+    # Update registration with tenant/user
+    await db.self_registrations.update_one(
+        {"id": registration_id},
+        {"$set": {"tenant_id": tenant_id, "user_id": user_id}}
+    )
+    
+    # Create notification
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "payment_confirmed",
+        "title": "Pagamento Confirmado",
+        "message": f"Pagamento de {reg.get('razao_social')} confirmado. Credenciais criadas.",
+        "data": {"registration_id": registration_id, "tenant_id": tenant_id},
+        "read": False,
+        "created_at": now
+    })
+    
+    # TODO: Send email with credentials
+    logger.info(f"[MOCK EMAIL] Credentials for {reg.get('email')}: password={temp_password}")
+    
+    return {
+        "message": "Pagamento confirmado! Conta criada.",
+        "tenant_id": tenant_id,
+        "temp_password": temp_password,  # In production, this would only be sent via email
+        "training_contact_date": training_contact.isoformat(),
+        "employees_deadline": employees_deadline.isoformat()
+    }
+
+@api_router.post("/admin/self-registrations/{registration_id}/block")
+async def block_registration(registration_id: str, current_user: dict = Depends(get_current_user)):
+    """Block a registration for non-payment"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    await db.self_registrations.update_one(
+        {"id": registration_id},
+        {"$set": {"status": "blocked", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"message": "Cadastro bloqueado"}
+
+@api_router.post("/admin/self-registrations/{registration_id}/cancel")
+async def cancel_registration(registration_id: str, current_user: dict = Depends(get_current_user)):
+    """Cancel a registration"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    await db.self_registrations.update_one(
+        {"id": registration_id},
+        {"$set": {"status": "cancelled", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"message": "Cadastro cancelado"}
+
+@api_router.get("/admin/notifications")
+async def get_admin_notifications(current_user: dict = Depends(get_current_user)):
+    """Get admin notifications"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    notifications = await db.notifications.find({}, {"_id": 0}).sort("created_at", -1).limit(50).to_list(50)
+    return notifications
+
+@api_router.post("/admin/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark notification as read"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    await db.notifications.update_one(
+        {"id": notification_id},
+        {"$set": {"read": True}}
+    )
+    
+    return {"message": "Notificação marcada como lida"}
+
+
 # ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
 
 class AsaasConfig(BaseModel):
