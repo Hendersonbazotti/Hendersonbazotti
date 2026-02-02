@@ -66,58 +66,15 @@ function RegistrarEmpresaSelfService() {
   });
 
   const [errors, setErrors] = useState({});
+  const [cnpjChecked, setCnpjChecked] = useState(''); // Track which CNPJ was already checked
 
   // Calculate monthly value
   const numColaboradores = parseInt(formData.num_colaboradores) || 0;
   const monthlyValue = Math.max(MINIMUM_EMPLOYEES, numColaboradores) * PRICE_PER_EMPLOYEE;
   const isValidEmployeeCount = numColaboradores >= MINIMUM_EMPLOYEES;
 
-  // Try to auto-fill CNPJ data (optional - doesn't block if fails)
-  useEffect(() => {
-    const cleanCNPJ = formData.cnpj.replace(/\D/g, '');
-    if (cleanCNPJ.length === 14 && !cnpjData && !validatingCNPJ) {
-      tryAutoFillCNPJ(cleanCNPJ);
-    }
-  }, [formData.cnpj]);
-
-  const tryAutoFillCNPJ = async (cnpj) => {
-    setValidatingCNPJ(true);
-    try {
-      // Try to fetch from ReceitaWS (free API) - OPTIONAL
-      const response = await axios.get(`https://receitaws.com.br/v1/cnpj/${cnpj}`, {
-        timeout: 3000
-      });
-      
-      if (response.data.status === 'ERROR' || !response.data.nome) {
-        // Just skip auto-fill, don't show error
-        setCnpjData(null);
-        setValidatingCNPJ(false);
-        return;
-      }
-
-      setCnpjData(response.data);
-      
-      // Auto-fill form with CNPJ data
-      setFormData(prev => ({
-        ...prev,
-        razao_social: response.data.nome || prev.razao_social,
-        nome_fantasia: response.data.fantasia || prev.nome_fantasia,
-        email: response.data.email || prev.email,
-        telefone: response.data.telefone || prev.telefone,
-        cep: response.data.cep?.replace(/\D/g, '') || prev.cep,
-        cidade: response.data.municipio || prev.cidade,
-        uf: response.data.uf || prev.uf,
-        endereco: `${response.data.logradouro || ''}, ${response.data.numero || ''} - ${response.data.bairro || ''}`.trim()
-      }));
-
-      toast.success('Dados preenchidos automaticamente!');
-    } catch (error) {
-      // If API fails, just continue without auto-fill - no error message
-      console.log('CNPJ auto-fill skipped:', error.message);
-    } finally {
-      setValidatingCNPJ(false);
-    }
-  };
+  // CNPJ auto-fill completely disabled to avoid CORS and React DOM issues
+  // Users will fill data manually - this is more reliable
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
