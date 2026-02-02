@@ -10431,6 +10431,11 @@ from routers.billing import router as billing_router, set_db as set_billing_db
 set_billing_db(db)
 api_router.include_router(billing_router)
 
+# Import Training router (Treinamentos + Certificados)
+from routers.training import router as training_router, set_db as set_training_db
+set_training_db(db)
+api_router.include_router(training_router)
+
 # =============================================================================
 # RBAC & MULTI-TENANT ENDPOINTS
 # =============================================================================
