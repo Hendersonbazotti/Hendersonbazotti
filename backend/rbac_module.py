@@ -202,6 +202,12 @@ class AuditActionType(str, Enum):
     
     # Structure actions
     STRUCTURE_UPDATED = "structure_updated"
+    
+    # Billing actions
+    BILLING_UPDATED = "billing_updated"
+    INVOICE_GENERATED = "invoice_generated"
+    PAYMENT_RECEIVED = "payment_received"
+    PACKAGE_PURCHASED = "package_purchased"
 
 # =============================================================================
 # PYDANTIC MODELS
