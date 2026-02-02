@@ -148,6 +148,7 @@ function App() {
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/esqueci-senha" element={<ForgotPassword />} />
+            <Route path="/registrar" element={<RegistrarEmpresaSelfService />} />
             {/* Partner Pages (footer links only, not in main menu) */}
             <Route path="/para-contabilidades" element={<ParaContabilidadesPageB2B />} />
             <Route path="/seja-representante" element={<SejaRepresentantePageB2B />} />
