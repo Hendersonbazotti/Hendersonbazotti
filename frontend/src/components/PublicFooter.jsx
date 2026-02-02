@@ -63,8 +63,8 @@ function PublicFooter() {
           <div>
             <h4 className="text-white font-semibold mb-4">Parceiros</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/para-contabilidades" className="hover:text-white transition-colors">Programa para Contabilidades</Link></li>
-              <li><Link to="/seja-representante" className="hover:text-white transition-colors">Representantes Comerciais</Link></li>
+              <li><Link to="/para-contabilidades" className="hover:text-white transition-colors">Programa de Parceiros</Link></li>
+              <li><Link to="/seja-representante" className="hover:text-white transition-colors">Seja um Representante</Link></li>
               <li><Link to="/login" className="hover:text-white transition-colors">Portal do Parceiro</Link></li>
             </ul>
           </div>
