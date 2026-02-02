@@ -50,26 +50,35 @@ function DashboardEmpresa() {
       console.log('Trial info not found');
     }
   };
-  }, [user]);
 
   const fetchData = async () => {
     try {
-      const empresaId = user.empresa_id;
+      const empresaId = user.empresa_id || user.tenant_id;
       
-      const [empresaRes, subRes, paymentsRes, treinoStatsRes] = await Promise.all([
-        axios.get(`${API}/empresas/${empresaId}`),
-        axios.get(`${API}/subscriptions/empresa/${empresaId}`),
-        axios.get(`${API}/payments/empresa/${empresaId}`),
+      // For trial users, we might not have empresa data yet
+      if (!empresaId) {
+        setLoading(false);
+        return;
+      }
+      
+      const requests = [
+        axios.get(`${API}/empresas/${empresaId}`).catch(() => ({ data: null })),
+        axios.get(`${API}/subscriptions/empresa/${empresaId}`).catch(() => ({ data: null })),
+        axios.get(`${API}/payments/empresa/${empresaId}`).catch(() => ({ data: [] })),
         axios.get(`${API}/treinamentos/stats/${empresaId}`).catch(() => ({ data: null }))
-      ]);
+      ];
+
+      const [empresaRes, subRes, paymentsRes, treinoStatsRes] = await Promise.all(requests);
 
       setEmpresa(empresaRes.data);
       setSubscription(subRes.data);
       setStats(treinoStatsRes.data);
       
       // Buscar pagamento pendente mais recente
-      const pending = paymentsRes.data.find(p => p.status === 'pending' || p.status === 'overdue');
-      setPendingPayment(pending);
+      if (Array.isArray(paymentsRes.data)) {
+        const pending = paymentsRes.data.find(p => p.status === 'pending' || p.status === 'overdue');
+        setPendingPayment(pending);
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
