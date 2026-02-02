@@ -7187,16 +7187,27 @@ class SelfRegistration(BaseModel):
     endereco: Optional[str] = None
     responsavel_nome: str
     responsavel_cargo: Optional[str] = None
+    responsavel_cpf: Optional[str] = None
     num_colaboradores: int
     apenas_nr1: bool = False
     monthly_value: float
     setup_fee: float
+    # Password (hashed)
+    password_hash: Optional[str] = None
+    # Contract
+    contract_accepted: bool = False
+    contract_accepted_at: Optional[datetime] = None
+    contract_html: Optional[str] = None
     # Status tracking
-    status: str = "pending_payment"  # pending_payment, payment_received, training_scheduled, registering_employees, pending_activation, active, blocked, cancelled
+    status: str = "pending_payment"  # pending_payment, trial_active, payment_received, training_scheduled, registering_employees, pending_activation, active, blocked, cancelled
+    trial_expires_at: Optional[datetime] = None  # 7 days trial
     payment_id: Optional[str] = None
     payment_status: Optional[str] = None
     payment_due_date: Optional[datetime] = None
     payment_received_at: Optional[datetime] = None
+    # Monthly billing
+    monthly_payment_id: Optional[str] = None
+    monthly_payment_due_date: Optional[datetime] = None
     # Timeline
     training_contact_date: Optional[datetime] = None
     employees_deadline: Optional[datetime] = None
