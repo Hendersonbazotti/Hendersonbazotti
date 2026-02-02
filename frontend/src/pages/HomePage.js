@@ -13,30 +13,9 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="home-page">
       <PublicNavbar />
-                Contabilidades
-              </Link>
-              <Link to="/demo" className="text-teal-400 hover:text-teal-300 transition-colors text-sm font-medium">
-                Ver Demo
-              </Link>
-            </nav>
-            <div className="flex items-center gap-3">
-              <Link to="/quero-contato">
-                <Button variant="ghost" className="text-slate-300 hover:text-white hidden sm:flex">
-                  Contato
-                </Button>
-              </Link>
-              <Link to="/login">
-                <Button className="bg-teal-500 hover:bg-teal-600 text-white">
-                  Acesso
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Hero Section */}
-      <section className="pt-20 pb-24 px-4">
+      <section className="pt-24 pb-24 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 text-sm font-medium mb-8">
             <Zap className="w-4 h-4" />
