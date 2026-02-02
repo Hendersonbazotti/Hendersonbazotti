@@ -2557,7 +2557,24 @@ async def login(credentials: UserLogin):
 
 @api_router.get("/auth/me", response_model=User)
 async def get_me(current_user: dict = Depends(get_current_user)):
-    return User(**current_user)
+    # Calculate trial days left
+    trial_days_left = None
+    is_trial = current_user.get("is_trial", False)
+    trial_expires_at = current_user.get("trial_expires_at")
+    
+    if is_trial and trial_expires_at:
+        if isinstance(trial_expires_at, str):
+            trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        now = datetime.now(timezone.utc)
+        if trial_expires_at > now:
+            trial_days_left = (trial_expires_at - now).days
+        else:
+            trial_days_left = 0
+    
+    user_data = {**current_user}
+    user_data["trial_days_left"] = trial_days_left
+    
+    return User(**user_data)
 
 # =============================================================================
 # PASSWORD RECOVERY ENDPOINTS
