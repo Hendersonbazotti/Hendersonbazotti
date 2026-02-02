@@ -1371,7 +1371,7 @@ async def create_campaign(company_id: str, data: CampaignCreate, current_user: d
     empresa_name = empresa["name"] if empresa else "Empresa"
     
     # Gerar mensagem WhatsApp padrão
-    base_url = os.environ.get("APP_URL", "https://medline-portal.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://healthnorm1.preview.emergentagent.com")
     survey_url = f"{base_url}/responder/{token}"
     
     whatsapp_msg = f"""Olá! 👋
@@ -9649,7 +9649,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     await db.contratacoes.insert_one(contratacao)
     
     # Enviar email de boas-vindas com credenciais
-    app_url = os.environ.get('APP_URL', 'https://medline-portal.preview.emergentagent.com')
+    app_url = os.environ.get('APP_URL', 'https://healthnorm1.preview.emergentagent.com')
     email_subject = f"🎉 Bem-vindo à Contabilidade Oficial NR-1!"
     email_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -10753,7 +10753,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://medline-portal.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://healthnorm1.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function
