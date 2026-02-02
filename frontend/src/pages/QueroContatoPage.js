@@ -452,27 +452,7 @@ function QueroContatoPage() {
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-700/50 mt-12">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-slate-500 text-sm">
-              © 2026 Dr. Line
-            </p>
-            <div className="flex items-center gap-6">
-              <Link to="/lgpd-seguranca" className="text-slate-400 hover:text-white text-sm">
-                LGPD & Segurança
-              </Link>
-              <Link to="/metodologia" className="text-slate-400 hover:text-white text-sm">
-                Metodologia
-              </Link>
-              <Link to="/planner-nr1" className="text-slate-400 hover:text-white text-sm">
-                Planner NR-1
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
