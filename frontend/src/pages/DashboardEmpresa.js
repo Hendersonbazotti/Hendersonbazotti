@@ -26,6 +26,7 @@ function DashboardEmpresa() {
   const [loading, setLoading] = useState(true);
   const [showPayModal, setShowPayModal] = useState(false);
   const [trialInfo, setTrialInfo] = useState(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   // Check if user is in trial mode
   const isTrial = user?.is_trial || false;
