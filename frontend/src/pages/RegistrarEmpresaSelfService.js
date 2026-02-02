@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  Building2, Users, CreditCard, CheckCircle2, AlertTriangle,
-  Loader2, ArrowRight, ArrowLeft, FileText, Phone, Mail,
-  MapPin, Hash, Calculator, Shield, Clock, Download
+  Building2, Users, CreditCard, 
+  Loader2, ArrowRight, ArrowLeft, FileText,
+  Calculator, Shield, Clock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
