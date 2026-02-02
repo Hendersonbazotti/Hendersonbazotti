@@ -7579,6 +7579,40 @@ async def create_self_registration_with_contract(data: SelfRegistrationWithContr
         "message": "Cadastro realizado! Você tem 7 dias para efetuar o pagamento do setup."
     }
 
+@api_router.get("/self-registration/by-tenant/{tenant_id}")
+async def get_registration_by_tenant(tenant_id: str):
+    """Get self-registration info by tenant_id"""
+    reg = await db.self_registrations.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    if not reg:
+        raise HTTPException(status_code=404, detail="Cadastro não encontrado")
+    
+    # Calculate days left
+    trial_expires = reg.get("trial_expires_at")
+    days_left = None
+    if trial_expires:
+        if isinstance(trial_expires, str):
+            trial_expires = datetime.fromisoformat(trial_expires.replace('Z', '+00:00'))
+        now = datetime.now(timezone.utc)
+        if trial_expires > now:
+            days_left = (trial_expires - now).days
+        else:
+            days_left = 0
+    
+    return {
+        "id": reg.get("id"),
+        "razao_social": reg.get("razao_social"),
+        "cnpj": reg.get("cnpj"),
+        "status": reg.get("status"),
+        "setup_fee": reg.get("setup_fee"),
+        "monthly_value": reg.get("monthly_value"),
+        "num_colaboradores": reg.get("num_colaboradores"),
+        "trial_expires_at": reg.get("trial_expires_at"),
+        "trial_days_left": days_left,
+        "payment_due_date": reg.get("payment_due_date"),
+        "pix_code": None,  # Would need to re-fetch from Asaas if needed
+        "boleto_url": None
+    }
+
 def generate_contract_html(data: SelfRegistrationWithContract, contract_date: datetime) -> str:
     """Generate HTML contract content"""
     formatted_date = contract_date.strftime("%d de %B de %Y")
