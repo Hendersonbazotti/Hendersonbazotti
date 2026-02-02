@@ -18,7 +18,7 @@ import PublicFooter from '@/components/PublicFooter';
 const API = process.env.REACT_APP_BACKEND_URL;
 
 // Constantes de preço
-const PRICE_PER_EMPLOYEE = 39.90;
+const PRICE_PER_EMPLOYEE = 29.90;
 const MINIMUM_EMPLOYEES = 5;
 const MAXIMUM_EMPLOYEES = 500;
 const SETUP_FEE = 499.00;
