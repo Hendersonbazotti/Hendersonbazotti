@@ -92,9 +92,9 @@ function PublicNavbar() {
                 <Link to="/login" className="flex-1">
                   <Button variant="outline" size="sm" className="w-full border-slate-700 text-white">Acesso</Button>
                 </Link>
-                <Link to="/quero-contato" className="flex-1">
+                <Link to="/registrar" className="flex-1">
                   <Button size="sm" className="w-full bg-teal-600 hover:bg-teal-700">
-                    Solicitar Acesso
+                    Criar Conta
                   </Button>
                 </Link>
               </div>
