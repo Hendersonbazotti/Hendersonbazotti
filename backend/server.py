@@ -2517,6 +2517,225 @@ async def login(credentials: UserLogin):
 async def get_me(current_user: dict = Depends(get_current_user)):
     return User(**current_user)
 
+# =============================================================================
+# PASSWORD RECOVERY ENDPOINTS
+# =============================================================================
+
+class ForgotPasswordInit(BaseModel):
+    email: str
+
+class ForgotPasswordVerifyPhone(BaseModel):
+    email: str
+    phone_last_4: str
+
+class ForgotPasswordVerifyCode(BaseModel):
+    email: str
+    reset_token: str
+    code: str
+
+class ForgotPasswordResend(BaseModel):
+    email: str
+    reset_token: str
+
+@api_router.post("/auth/forgot-password/init")
+async def forgot_password_init(data: ForgotPasswordInit):
+    """Step 1: Verify email exists and return phone hint"""
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    if len(phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado. Contate o suporte.")
+    
+    # Return last 2 digits as hint
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    return {
+        "phone_last_2": clean_phone[-2:] if len(clean_phone) >= 2 else "**"
+    }
+
+@api_router.post("/auth/forgot-password/verify-phone")
+async def forgot_password_verify_phone(data: ForgotPasswordVerifyPhone):
+    """Step 2: Verify phone last 4 digits and send SMS code"""
+    import random
+    
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    if len(clean_phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado")
+    
+    # Verify last 4 digits
+    if clean_phone[-4:] != data.phone_last_4:
+        raise HTTPException(status_code=400, detail="Dígitos incorretos")
+    
+    # Generate 4-digit code
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    
+    # Generate reset token
+    reset_token = str(uuid.uuid4())
+    
+    # Store reset request
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email": data.email.lower(),
+                "code": code,
+                "reset_token": reset_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        },
+        upsert=True
+    )
+    
+    # TODO: Send SMS via Twilio/integration
+    # For now, log the code (in production, this would send SMS)
+    print(f"[MOCK SMS] Code for {data.email}: {code} (sent to {clean_phone})")
+    
+    return {
+        "reset_token": reset_token,
+        "message": "Código enviado por SMS"
+    }
+
+@api_router.post("/auth/forgot-password/verify-code")
+async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
+    """Step 3: Verify SMS code and send password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida ou expirada")
+    
+    # Check expiration
+    if reset_doc.get("expires_at") and reset_doc["expires_at"] < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Código expirado. Solicite um novo.")
+    
+    # Check attempts
+    attempts = reset_doc.get("attempts", 0)
+    if attempts >= 5:
+        raise HTTPException(status_code=400, detail="Muitas tentativas. Solicite um novo código.")
+    
+    # Verify code
+    if reset_doc.get("code") != data.code:
+        await db.password_resets.update_one(
+            {"email": data.email.lower()},
+            {"$inc": {"attempts": 1}}
+        )
+        raise HTTPException(status_code=400, detail="Código inválido")
+    
+    # Generate email reset token
+    email_token = str(uuid.uuid4())
+    
+    # Store email token
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email with reset link
+    # For now, log it
+    reset_link = f"https://drline.com.br/reset-password?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {
+        "message": "Email de recuperação enviado",
+        "email_sent": True
+    }
+
+@api_router.post("/auth/forgot-password/resend-code")
+async def forgot_password_resend_code(data: ForgotPasswordResend):
+    """Resend SMS code"""
+    import random
+    
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    # Generate new code
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    new_token = str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "code": code,
+                "reset_token": new_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        }
+    )
+    
+    # TODO: Send SMS
+    print(f"[MOCK SMS] New code for {data.email}: {code}")
+    
+    return {
+        "reset_token": new_token,
+        "message": "Novo código enviado"
+    }
+
+@api_router.post("/auth/forgot-password/resend-email")
+async def forgot_password_resend_email(data: ForgotPasswordResend):
+    """Resend password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email
+    reset_link = f"https://drline.com.br/reset-password?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link resent for {data.email}: {reset_link}")
+    
+    return {"message": "Email reenviado"}
+
+# =============================================================================
+# END PASSWORD RECOVERY
+# =============================================================================
+
 @api_router.get("/dashboard/admin")
 async def get_admin_dashboard(current_user: dict = Depends(get_current_user)):
     if current_user["role"] != "admin":
