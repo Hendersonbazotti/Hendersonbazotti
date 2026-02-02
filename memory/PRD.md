@@ -69,7 +69,66 @@ O PublicFooter agora inclui 5 seções:
 ### 6. FAQ da Página /empresas
 - Removida primeira pergunta conforme solicitado
 
-### Arquivos Modificados:
+---
+
+## ✅ FASE 1 - CORREÇÕES UI/UX (02/02/2026)
+
+### 1. Scroll para o Topo
+- ScrollToTop component já existente no App.js funcionando
+- Todas as páginas abrem no topo
+
+### 2. Botões Removidos da Página /demo
+- Removidos "Sou Empresa" e "Sou Contabilidade" do final do demo
+- Substituídos por "Criar Conta Grátis" + "Ver Preços" / "Falar com Especialista"
+
+### 3. Padronização Header/Footer Adicional
+- `/app/frontend/src/pages/DemoPage.js` - Usa PublicNavbar/PublicFooter
+- `/app/frontend/src/pages/QueroContatoPage.js` - Usa PublicNavbar/PublicFooter  
+- `/app/frontend/src/pages/DiagnosticoRapidoPage.js` - Usa PublicNavbar/PublicFooter
+- `/app/frontend/src/pages/PlannerNR1Page.js` - Usa PublicNavbar/PublicFooter
+
+### 4. Sistema "Esqueci Minha Senha" (NOVO)
+- Nova página `/esqueci-senha` com fluxo seguro
+- **Etapa 1**: Digita email
+- **Etapa 2**: Mostra últimos 2 dígitos do celular, pede os 4 últimos
+- **Etapa 3**: Código SMS de 4 dígitos em 4 caixas
+- **Etapa 4**: Confirmação de email enviado
+
+**Endpoints criados:**
+- `POST /api/auth/forgot-password/init`
+- `POST /api/auth/forgot-password/verify-phone`
+- `POST /api/auth/forgot-password/verify-code`
+- `POST /api/auth/forgot-password/resend-code`
+- `POST /api/auth/forgot-password/resend-email`
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/ForgotPassword.js`
+
+**Nota**: SMS está mockado (print no console). Integração com Twilio pendente.
+
+### 5. Link "Esqueci minha senha" no Login
+- Adicionado abaixo do campo de senha na página de login
+
+---
+
+## 🔜 PRÓXIMAS TAREFAS (PENDENTES)
+
+### Fase 2 - Sistema de Senha Segura
+- [ ] Integrar Twilio para envio de SMS real
+- [ ] Criar página de reset de senha com validação
+- [ ] Requisitos de senha: 1 maiúscula + 1 minúscula + 4 números
+
+### Fase 3 - Cadastro Self-Service Empresa  
+- [ ] Formulário self-service com validação CNPJ
+- [ ] Cálculo: R$ 29,90 x colaboradores (mínimo 5)
+- [ ] Setup R$ 499,00 com pagamento via Asaas
+- [ ] Prazo 7 dias para pagar (bloqueia, depois cancela)
+- [ ] Fluxo pós-pagamento com 15 dias para cadastrar colaboradores
+- [ ] Geração de TXT para Dr. Line com dados dos colaboradores
+- [ ] Dashboard com notificações de pagamento
+- [ ] Cobrança mensal após 30 dias da liberação
+
+---
 - `/app/frontend/src/components/PublicNavbar.jsx`
 - `/app/frontend/src/components/PublicFooter.jsx`
 - `/app/frontend/src/pages/Login.js` - Completamente redesenhado
