@@ -7479,6 +7479,194 @@ async def mark_notification_read(notification_id: str, current_user: dict = Depe
     
     return {"message": "Notificação marcada como lida"}
 
+@api_router.post("/empresa/finalize-employees")
+async def finalize_employee_registration(current_user: dict = Depends(get_current_user)):
+    """RH finalizes employee registration, generates TXT file for Dr. Line"""
+    tenant_id = current_user.get("tenant_id")
+    if not tenant_id:
+        raise HTTPException(status_code=400, detail="Usuário não vinculado a empresa")
+    
+    # Get tenant
+    tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Get all employees
+    employees = await db.employees.find({"tenant_id": tenant_id, "status": "active"}, {"_id": 0}).to_list(10000)
+    
+    if len(employees) < 5:
+        raise HTTPException(status_code=400, detail="Mínimo de 5 colaboradores necessários")
+    
+    # Generate TXT content
+    txt_lines = [
+        f"EMPRESA: {tenant.get('name')}",
+        f"CNPJ: {tenant.get('cnpj')}",
+        f"DATA GERACAO: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')}",
+        f"TOTAL COLABORADORES: {len(employees)}",
+        "",
+        "=" * 80,
+        ""
+    ]
+    
+    for i, emp in enumerate(employees, 1):
+        txt_lines.append(f"COLABORADOR #{i}")
+        txt_lines.append(f"Nome Completo: {emp.get('name', 'N/A')}")
+        txt_lines.append(f"CPF: {emp.get('cpf', 'N/A')}")
+        txt_lines.append(f"Telefone: {emp.get('phone', 'N/A')}")
+        txt_lines.append(f"Email: {emp.get('email', 'N/A')}")
+        txt_lines.append(f"CEP: {emp.get('cep', 'N/A')}")
+        txt_lines.append(f"Cidade/Estado: {emp.get('city', 'N/A')} / {emp.get('state', 'N/A')}")
+        txt_lines.append(f"Data Nascimento: {emp.get('birth_date', 'N/A')}")
+        txt_lines.append("-" * 40)
+        txt_lines.append("")
+    
+    txt_content = "\n".join(txt_lines)
+    
+    # Store TXT file info
+    file_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    
+    await db.employee_exports.insert_one({
+        "id": file_id,
+        "tenant_id": tenant_id,
+        "filename": f"colaboradores_{tenant.get('cnpj')}_{now.strftime('%Y%m%d_%H%M%S')}.txt",
+        "content": txt_content,
+        "employee_count": len(employees),
+        "created_at": now
+    })
+    
+    # Update tenant status
+    await db.tenants.update_one(
+        {"id": tenant_id},
+        {
+            "$set": {
+                "status": "pending_activation",
+                "employees_finalized_at": now
+            }
+        }
+    )
+    
+    # Update self registration if exists
+    reg = await db.self_registrations.find_one({"tenant_id": tenant_id})
+    if reg:
+        await db.self_registrations.update_one(
+            {"tenant_id": tenant_id},
+            {
+                "$set": {
+                    "status": "pending_activation",
+                    "employees_finalized_at": now,
+                    "txt_generated_at": now,
+                    "updated_at": now
+                }
+            }
+        )
+    
+    # Create notification for admin
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "employees_finalized",
+        "title": "Colaboradores Finalizados",
+        "message": f"{tenant.get('name')} finalizou cadastro de {len(employees)} colaboradores. Liberar acesso em 10 dias úteis.",
+        "data": {"tenant_id": tenant_id, "employee_count": len(employees), "file_id": file_id},
+        "read": False,
+        "created_at": now
+    })
+    
+    return {
+        "message": "Cadastro de colaboradores finalizado! Aguarde até 10 dias úteis para liberação do acesso médico.",
+        "employee_count": len(employees),
+        "file_id": file_id
+    }
+
+@api_router.get("/admin/employee-exports")
+async def list_employee_exports(current_user: dict = Depends(get_current_user)):
+    """List all employee export files (Admin only)"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    exports = await db.employee_exports.find({}, {"_id": 0, "content": 0}).sort("created_at", -1).to_list(100)
+    
+    # Add tenant info
+    for exp in exports:
+        tenant = await db.tenants.find_one({"id": exp.get("tenant_id")}, {"_id": 0, "name": 1, "cnpj": 1})
+        if tenant:
+            exp["tenant_name"] = tenant.get("name")
+            exp["tenant_cnpj"] = tenant.get("cnpj")
+    
+    return exports
+
+@api_router.get("/admin/employee-exports/{file_id}/download")
+async def download_employee_export(file_id: str, current_user: dict = Depends(get_current_user)):
+    """Download employee export TXT file"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    export = await db.employee_exports.find_one({"id": file_id}, {"_id": 0})
+    if not export:
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado")
+    
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse(
+        content=export.get("content", ""),
+        media_type="text/plain",
+        headers={"Content-Disposition": f'attachment; filename="{export.get("filename", "colaboradores.txt")}"'}
+    )
+
+@api_router.post("/admin/tenants/{tenant_id}/activate")
+async def activate_tenant(tenant_id: str, current_user: dict = Depends(get_current_user)):
+    """Activate tenant after Dr. Line enables medical access (Admin only)"""
+    if current_user.get("role") not in ["super_admin", "admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    tenant = await db.tenants.find_one({"id": tenant_id})
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    now = datetime.now(timezone.utc)
+    first_billing = now + timedelta(days=30)
+    
+    # Update tenant
+    await db.tenants.update_one(
+        {"id": tenant_id},
+        {
+            "$set": {
+                "status": "active",
+                "activation_date": now,
+                "first_billing_date": first_billing
+            }
+        }
+    )
+    
+    # Update self registration if exists
+    await db.self_registrations.update_one(
+        {"tenant_id": tenant_id},
+        {
+            "$set": {
+                "status": "active",
+                "activation_date": now,
+                "first_billing_date": first_billing,
+                "updated_at": now
+            }
+        }
+    )
+    
+    # Create notification
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "tenant_activated",
+        "title": "Empresa Ativada",
+        "message": f"{tenant.get('name')} foi ativada. Primeira cobrança em {first_billing.strftime('%d/%m/%Y')}.",
+        "data": {"tenant_id": tenant_id},
+        "read": False,
+        "created_at": now
+    })
+    
+    return {
+        "message": "Empresa ativada com sucesso!",
+        "activation_date": now.isoformat(),
+        "first_billing_date": first_billing.isoformat()
+    }
+
 
 # ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
 
