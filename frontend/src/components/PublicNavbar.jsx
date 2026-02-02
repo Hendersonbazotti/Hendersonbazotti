@@ -54,9 +54,9 @@ function PublicNavbar() {
             <Link to="/login">
               <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">Acesso</Button>
             </Link>
-            <Link to="/quero-contato">
+            <Link to="/registrar">
               <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
-                Solicitar Acesso
+                Criar Conta
               </Button>
             </Link>
           </div>
