@@ -230,6 +230,14 @@ function App() {
               } 
             />
             <Route 
+              path="/portal-colaborador" 
+              element={
+                <PrivateRoute>
+                  <PortalColaborador />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/nr1/campanhas" 
               element={
                 <PrivateRoute role="empresa">
