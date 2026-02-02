@@ -472,27 +472,7 @@ function PlannerNR1Page() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-700/50 mt-20">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-slate-500 text-sm">
-              © 2026 Dr. Line. Todos os direitos reservados.
-            </p>
-            <div className="flex items-center gap-6">
-              <Link to="/lgpd-seguranca" className="text-slate-400 hover:text-white text-sm">
-                LGPD & Segurança
-              </Link>
-              <Link to="/metodologia" className="text-slate-400 hover:text-white text-sm">
-                Metodologia
-              </Link>
-              <Link to="/quero-contato" className="text-slate-400 hover:text-white text-sm">
-                Contato
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
