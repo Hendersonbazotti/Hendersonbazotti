@@ -7668,6 +7668,207 @@ async def activate_tenant(tenant_id: str, current_user: dict = Depends(get_curre
     }
 
 
+# =============================================================================
+# PORTAL DO COLABORADOR - FAMILY MEMBERS
+# =============================================================================
+
+class FamilyMemberRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    nome_completo: str
+    cpf: str
+    data_nascimento: str
+    parentesco: str
+    telefone: Optional[str] = None
+    email: Optional[str] = None
+
+@api_router.get("/colaborador/me")
+async def get_colaborador_profile(current_user: dict = Depends(get_current_user)):
+    """Get current employee profile"""
+    # For employees, their user account IS their profile
+    return {
+        "id": current_user.get("id"),
+        "name": current_user.get("name"),
+        "email": current_user.get("email"),
+        "role": current_user.get("role"),
+        "tenant_id": current_user.get("tenant_id")
+    }
+
+@api_router.get("/colaborador/family-members")
+async def get_family_members(current_user: dict = Depends(get_current_user)):
+    """Get approved family members for current employee"""
+    user_id = current_user.get("id")
+    
+    members = await db.family_members.find({
+        "employee_user_id": user_id,
+        "status": "active"
+    }, {"_id": 0}).to_list(50)
+    
+    return members
+
+@api_router.get("/colaborador/family-requests")
+async def get_family_requests(current_user: dict = Depends(get_current_user)):
+    """Get pending family member requests"""
+    user_id = current_user.get("id")
+    
+    requests = await db.family_requests.find({
+        "employee_user_id": user_id,
+        "status": "pending"
+    }, {"_id": 0}).to_list(50)
+    
+    return requests
+
+@api_router.post("/colaborador/family-request")
+async def create_family_request(data: FamilyMemberRequest, current_user: dict = Depends(get_current_user)):
+    """Request to add a family member to the plan"""
+    user_id = current_user.get("id")
+    tenant_id = current_user.get("tenant_id")
+    
+    # Check if CPF already exists
+    existing = await db.family_members.find_one({"cpf": data.cpf})
+    if existing:
+        raise HTTPException(status_code=400, detail="CPF já cadastrado no sistema")
+    
+    existing_request = await db.family_requests.find_one({
+        "cpf": data.cpf,
+        "status": "pending"
+    })
+    if existing_request:
+        raise HTTPException(status_code=400, detail="Já existe uma solicitação pendente para este CPF")
+    
+    request_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    
+    request_doc = {
+        "id": request_id,
+        "employee_user_id": user_id,
+        "tenant_id": tenant_id,
+        "nome_completo": data.nome_completo,
+        "cpf": data.cpf,
+        "data_nascimento": data.data_nascimento,
+        "parentesco": data.parentesco,
+        "telefone": data.telefone,
+        "email": data.email,
+        "status": "pending",
+        "monthly_cost": 29.90,
+        "created_at": now
+    }
+    
+    await db.family_requests.insert_one(request_doc)
+    
+    # Notify RH
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "family_request",
+        "title": "Nova Solicitação de Familiar",
+        "message": f"{current_user.get('name')} solicitou inclusão de {data.nome_completo} ({data.parentesco}) no plano.",
+        "data": {"request_id": request_id, "tenant_id": tenant_id},
+        "tenant_id": tenant_id,
+        "read": False,
+        "created_at": now
+    })
+    
+    return {"message": "Solicitação enviada com sucesso", "request_id": request_id}
+
+@api_router.delete("/colaborador/family-request/{request_id}")
+async def cancel_family_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    """Cancel a pending family member request"""
+    user_id = current_user.get("id")
+    
+    result = await db.family_requests.delete_one({
+        "id": request_id,
+        "employee_user_id": user_id,
+        "status": "pending"
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    return {"message": "Solicitação cancelada"}
+
+@api_router.get("/rh/family-requests")
+async def list_family_requests_rh(current_user: dict = Depends(get_current_user)):
+    """List all pending family requests for RH approval"""
+    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    tenant_id = current_user.get("tenant_id")
+    
+    query = {"status": "pending"}
+    if tenant_id:
+        query["tenant_id"] = tenant_id
+    
+    requests = await db.family_requests.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    # Add employee info
+    for req in requests:
+        user = await db.users.find_one({"id": req.get("employee_user_id")}, {"_id": 0, "name": 1, "email": 1})
+        if user:
+            req["employee_name"] = user.get("name")
+            req["employee_email"] = user.get("email")
+    
+    return requests
+
+@api_router.post("/rh/family-requests/{request_id}/approve")
+async def approve_family_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    """Approve a family member request"""
+    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    request = await db.family_requests.find_one({"id": request_id}, {"_id": 0})
+    if not request:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if request.get("status") != "pending":
+        raise HTTPException(status_code=400, detail="Solicitação já processada")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Create family member
+    member_id = str(uuid.uuid4())
+    member_doc = {
+        "id": member_id,
+        "employee_user_id": request.get("employee_user_id"),
+        "tenant_id": request.get("tenant_id"),
+        "nome_completo": request.get("nome_completo"),
+        "cpf": request.get("cpf"),
+        "data_nascimento": request.get("data_nascimento"),
+        "parentesco": request.get("parentesco"),
+        "telefone": request.get("telefone"),
+        "email": request.get("email"),
+        "status": "active",
+        "monthly_cost": request.get("monthly_cost", 29.90),
+        "approved_by": current_user.get("id"),
+        "approved_at": now,
+        "created_at": now
+    }
+    
+    await db.family_members.insert_one(member_doc)
+    
+    # Update request status
+    await db.family_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "approved", "processed_at": now, "processed_by": current_user.get("id")}}
+    )
+    
+    return {"message": "Familiar aprovado com sucesso", "member_id": member_id}
+
+@api_router.post("/rh/family-requests/{request_id}/reject")
+async def reject_family_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    """Reject a family member request"""
+    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    result = await db.family_requests.update_one(
+        {"id": request_id, "status": "pending"},
+        {"$set": {"status": "rejected", "processed_at": datetime.now(timezone.utc), "processed_by": current_user.get("id")}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    return {"message": "Solicitação rejeitada"}
+
+
 # ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
 
 class AsaasConfig(BaseModel):
