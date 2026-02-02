@@ -139,6 +139,15 @@ function Login() {
                       className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
                       data-testid="login-password-input"
                     />
+                    <div className="text-right mt-1">
+                      <Link 
+                        to="/esqueci-senha" 
+                        className="text-sm text-teal-400 hover:text-teal-300"
+                        data-testid="forgot-password-link"
+                      >
+                        Esqueci minha senha
+                      </Link>
+                    </div>
                   </div>
 
                   <Button
