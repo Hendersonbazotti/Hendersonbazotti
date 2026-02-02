@@ -410,6 +410,14 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            <Route 
+              path="/admin/self-registrations" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminSelfRegistrations />
+                </PrivateRoute>
+              } 
+            />
             {/* Rotas de Kits de Marketing */}
             <Route 
               path="/kits/contabilidade" 
