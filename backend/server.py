@@ -7949,7 +7949,83 @@ async def asaas_webhook(webhook_token: str, payload: dict):
         external_id = payment_data.get("externalReference")
         asaas_payment_id = payment_data.get("id")
         
-        # Buscar pagamento pelo external_reference ou charge_id
+        # Check if this is a self-registration payment
+        self_reg = None
+        if external_id:
+            self_reg = await db.self_registrations.find_one({"id": external_id}, {"_id": 0})
+        
+        if self_reg and self_reg.get("status") == "pending_payment":
+            # Process self-registration payment confirmation
+            now = datetime.now(timezone.utc)
+            training_contact = now + timedelta(days=5)
+            employees_deadline = now + timedelta(days=15)
+            
+            # Generate temp password and create account
+            tenant_id = str(uuid.uuid4())
+            user_id = str(uuid.uuid4())
+            temp_password = generate_temp_password()
+            hashed_pw = hash_password(temp_password)
+            
+            # Create tenant
+            await db.tenants.insert_one({
+                "id": tenant_id,
+                "name": self_reg.get("razao_social"),
+                "cnpj": self_reg.get("cnpj"),
+                "email": self_reg.get("email"),
+                "phone": self_reg.get("whatsapp"),
+                "status": "pending_employees",
+                "plan": "nr1_telemedicina" if not self_reg.get("apenas_nr1") else "nr1_only",
+                "num_colaboradores": self_reg.get("num_colaboradores"),
+                "monthly_value": self_reg.get("monthly_value"),
+                "registration_id": external_id,
+                "created_at": now
+            })
+            
+            # Create RH admin user
+            await db.users.insert_one({
+                "id": user_id,
+                "email": self_reg.get("email"),
+                "password": hashed_pw,
+                "name": self_reg.get("responsavel_nome"),
+                "role": "rh_admin",
+                "tenant_id": tenant_id,
+                "status": "active",
+                "must_change_password": True,
+                "created_at": now
+            })
+            
+            # Update self registration
+            await db.self_registrations.update_one(
+                {"id": external_id},
+                {
+                    "$set": {
+                        "status": "payment_received",
+                        "payment_status": "CONFIRMED",
+                        "payment_received_at": now,
+                        "training_contact_date": training_contact,
+                        "employees_deadline": employees_deadline,
+                        "tenant_id": tenant_id,
+                        "user_id": user_id,
+                        "updated_at": now
+                    }
+                }
+            )
+            
+            # Create notification
+            await db.notifications.insert_one({
+                "id": str(uuid.uuid4()),
+                "type": "payment_confirmed_auto",
+                "title": "Pagamento Confirmado (Automático)",
+                "message": f"{self_reg.get('razao_social')} - Pagamento setup confirmado via Asaas. Conta criada automaticamente.",
+                "data": {"registration_id": external_id, "tenant_id": tenant_id, "temp_password": temp_password},
+                "read": False,
+                "created_at": now
+            })
+            
+            logger.info(f"Self-registration {external_id} payment confirmed via webhook. Tenant created: {tenant_id}")
+            return {"status": "received", "action": "self_registration_activated"}
+        
+        # Existing payment_records logic
         payment = None
         if external_id:
             payment = await db.payment_records.find_one({"id": external_id}, {"_id": 0})
