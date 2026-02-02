@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Stethoscope, Clock, Users, Heart, Baby, CheckCircle2,
-  ArrowRight, Phone, Shield, Smartphone, Mail, Calculator,
+  ArrowRight, Phone, Shield, Smartphone, Mail,
   Video, FileText, MapPin, Calendar, Download, Upload,
   CreditCard, UserPlus, ClipboardList, MessageSquare, Globe,
   Activity, Lock, History, Zap, ChevronRight, Star
