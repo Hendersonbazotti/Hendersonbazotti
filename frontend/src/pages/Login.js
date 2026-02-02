@@ -163,8 +163,8 @@ function Login() {
                 <div className="mt-6 pt-6 border-t border-slate-700">
                   <p className="text-sm text-slate-400 text-center">
                     Empresa ainda não cadastrada?{' '}
-                    <Link to="/quero-contato" className="text-teal-400 hover:text-teal-300 font-semibold" data-testid="login-register-link">
-                      Solicitar acesso
+                    <Link to="/registrar" className="text-teal-400 hover:text-teal-300 font-semibold" data-testid="login-register-link">
+                      Criar conta agora
                     </Link>
                   </p>
                 </div>
