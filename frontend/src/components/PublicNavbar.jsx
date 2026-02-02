@@ -1,21 +1,32 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  const navLinks = [
+  const mainLinks = [
     { href: '/empresas', label: 'Para Empresas' },
     { href: '/telemedicina', label: 'Telemedicina' },
-    { href: '/nr1', label: 'Conformidade NR-1' },
-    { href: '/trilha-evidencias', label: 'Trilha de Evidências' },
-    { href: '/privacidade-lgpd', label: 'Privacidade' },
-    { href: '/periodicidade', label: 'Periodicidade' },
+    { href: '/nr1', label: 'NR-1' },
     { href: '/precos', label: 'Preços' },
+  ];
+
+  const moreLinks = [
+    { href: '/trilha-evidencias', label: 'Trilha de Evidências' },
+    { href: '/privacidade-lgpd', label: 'Privacidade & LGPD' },
+    { href: '/periodicidade', label: 'Periodicidade' },
     { href: '/so-nr1', label: 'Só NR-1' },
+    { href: '/ajuda', label: 'Central de Ajuda' },
+    { href: '/demo', label: 'Demonstração' },
   ];
 
   const isActive = (href) => location.pathname === href;
@@ -34,7 +45,7 @@ function PublicNavbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => (
+            {mainLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
@@ -47,6 +58,28 @@ function PublicNavbar() {
                 {link.label}
               </Link>
             ))}
+            
+            {/* More Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="px-3 py-2 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-1">
+                  Mais
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
+                {moreLinks.map((link) => (
+                  <DropdownMenuItem key={link.href} asChild>
+                    <Link 
+                      to={link.href}
+                      className="text-slate-200 hover:text-white cursor-pointer"
+                    >
+                      {link.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
           {/* CTA Button */}
@@ -74,7 +107,7 @@ function PublicNavbar() {
         {mobileMenuOpen && (
           <div className="lg:hidden py-4 border-t border-slate-800">
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => (
+              {[...mainLinks, ...moreLinks].map((link) => (
                 <Link
                   key={link.href}
                   to={link.href}
