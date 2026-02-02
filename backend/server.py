@@ -2567,8 +2567,12 @@ async def get_me(current_user: dict = Depends(get_current_user)):
     trial_expires_at = current_user.get("trial_expires_at")
     
     if is_trial and trial_expires_at:
+        # Ensure trial_expires_at is timezone-aware
         if isinstance(trial_expires_at, str):
             trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        elif isinstance(trial_expires_at, datetime) and trial_expires_at.tzinfo is None:
+            trial_expires_at = trial_expires_at.replace(tzinfo=timezone.utc)
+        
         now = datetime.now(timezone.utc)
         if trial_expires_at > now:
             trial_days_left = (trial_expires_at - now).days
