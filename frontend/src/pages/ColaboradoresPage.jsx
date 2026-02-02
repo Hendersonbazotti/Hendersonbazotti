@@ -219,6 +219,28 @@ function ColaboradoresPage() {
     }
   };
 
+  const handleFinalizeEmployees = async () => {
+    if (stats.total < 5) {
+      toast.error('Mínimo de 5 colaboradores necessários para finalizar');
+      return;
+    }
+    
+    setFinalizing(true);
+    try {
+      const res = await axios.post(
+        `${API}/api/empresa/finalize-employees`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success(res.data.message);
+      setShowFinalizeModal(false);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao finalizar cadastros');
+    } finally {
+      setFinalizing(false);
+    }
+  };
+
   const handleImport = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
