@@ -164,6 +164,7 @@ function App() {
             <Route path="/guia-colaborador" element={<GuiaColaboradorPage />} />
             {/* Partner Pages (footer links only, not in main menu) */}
             <Route path="/para-contabilidades" element={<ParaContabilidadesPageB2B />} />
+            <Route path="/parceiros" element={<ParaContabilidadesPageB2B />} />
             <Route path="/seja-representante" element={<SejaRepresentantePageB2B />} />
             {/* Legacy routes kept for compatibility */}
             <Route path="/nr1-psicossocial" element={<NR1PaginaB2B />} />
