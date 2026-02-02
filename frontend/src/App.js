@@ -125,6 +125,11 @@ function PrivateRoute({ children, role }) {
     return <Navigate to="/login" />;
   }
   
+  // Allow both 'empresa' and 'rh' roles for empresa routes
+  if (role === 'empresa' && (user.role === 'empresa' || user.role === 'rh')) {
+    return children;
+  }
+  
   if (role && user.role !== role) {
     return <Navigate to="/login" />;
   }
