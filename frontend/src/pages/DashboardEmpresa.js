@@ -331,9 +331,40 @@ function DashboardEmpresa() {
       </div>
 
       {/* Main Content */}
-      <div className="ml-64 p-8">
-        {/* Alerta de Bloqueio */}
-        {isBlocked && (
+      <div className={`ml-64 p-8 ${isTrial ? 'pt-4' : ''}`}>
+        {/* Trial Read-Only Notice */}
+        {isTrial && !isTrialExpired && (
+          <TrialReadOnlyNotice />
+        )}
+
+        {/* Alerta de Trial Expirado */}
+        {isTrialExpired && (
+          <div className="bg-red-600 text-white rounded-xl p-6 mb-8 shadow-lg" data-testid="trial-expired-alert">
+            <div className="flex items-start gap-4">
+              <div className="bg-white/20 p-3 rounded-full">
+                <Lock className="h-8 w-8" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-xl font-bold mb-2">Período de Teste Expirado</h3>
+                <p className="mb-4">
+                  Seu período de teste de 7 dias terminou. 
+                  Efetue o pagamento do setup para ativar sua conta e cadastrar colaboradores.
+                </p>
+                <Button 
+                  onClick={() => setShowPayModal(true)}
+                  className="bg-white text-red-600 hover:bg-red-50"
+                  data-testid="pay-setup-btn"
+                >
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Pagar Setup
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Alerta de Bloqueio (non-trial) */}
+        {isBlocked && !isTrialExpired && (
           <div className="bg-red-600 text-white rounded-xl p-6 mb-8 shadow-lg" data-testid="blocked-alert">
             <div className="flex items-start gap-4">
               <div className="bg-white/20 p-3 rounded-full">
