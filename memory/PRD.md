@@ -111,22 +111,84 @@ O PublicFooter agora inclui 5 seções:
 
 ---
 
+## ✅ FASE 3 - CADASTRO SELF-SERVICE (02/02/2026) - IMPLEMENTADO
+
+### Fluxo Completo Implementado:
+
+**1. Página de Cadastro Self-Service (`/registrar`)**
+- Formulário em 3 etapas com validação
+- Etapa 1: Dados da empresa (CNPJ com validação automática via ReceitaWS)
+- Etapa 2: Plano e número de colaboradores (mínimo 5)
+- Etapa 3: Pagamento setup R$ 499,00
+
+**2. Cálculo de Preços**
+- R$ 29,90 por colaborador/mês
+- Mínimo 5 colaboradores
+- Setup + Treinamento: R$ 499,00 (pagamento único)
+
+**3. Integração Asaas**
+- Criação automática de cliente
+- Geração de cobrança com PIX e Boleto
+- Prazo de 7 dias para pagamento
+
+**4. Fluxo Pós-Pagamento**
+- Admin confirma pagamento manualmente
+- Sistema cria tenant e usuário RH
+- Prazo 15 dias para cadastrar colaboradores
+- Contato de treinamento em 5 dias úteis
+
+**5. Finalização de Colaboradores**
+- Botão "Finalizar Cadastros" na página de colaboradores
+- Gera arquivo TXT com dados para Dr. Line
+- Notificação automática para admin
+- Mensagem: "10 dias úteis para liberação do acesso médico"
+
+**6. Ativação e Cobrança**
+- Admin ativa tenant após liberação médica
+- Primeira cobrança 30 dias após ativação
+
+**Endpoints criados:**
+- `POST /api/self-registration/create` - Criar registro self-service
+- `GET /api/self-registration/{id}/status` - Status do registro
+- `GET /api/admin/self-registrations` - Listar registros (Admin)
+- `POST /api/admin/self-registrations/{id}/confirm-payment` - Confirmar pagamento
+- `POST /api/admin/self-registrations/{id}/block` - Bloquear
+- `POST /api/admin/self-registrations/{id}/cancel` - Cancelar
+- `GET /api/admin/notifications` - Notificações admin
+- `POST /api/empresa/finalize-employees` - Finalizar cadastro colaboradores
+- `GET /api/admin/employee-exports` - Listar arquivos TXT
+- `GET /api/admin/employee-exports/{id}/download` - Download TXT
+- `POST /api/admin/tenants/{id}/activate` - Ativar empresa
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js`
+
+**Arquivos modificados:**
+- `/app/frontend/src/components/PublicNavbar.jsx` - Botão "Criar Conta"
+- `/app/frontend/src/pages/Login.js` - Link "Criar conta agora"
+- `/app/frontend/src/pages/ColaboradoresPage.jsx` - Botão "Finalizar Cadastros" + modal + mensagem sobre dados
+- `/app/backend/server.py` - Novos endpoints e módulo self-registration
+
+---
+
 ## 🔜 PRÓXIMAS TAREFAS (PENDENTES)
 
 ### Fase 2 - Sistema de Senha Segura
-- [ ] Integrar Twilio para envio de SMS real
+- [ ] Integrar Twilio/Emergent Key para envio de SMS real
 - [ ] Criar página de reset de senha com validação
 - [ ] Requisitos de senha: 1 maiúscula + 1 minúscula + 4 números
 
-### Fase 3 - Cadastro Self-Service Empresa  
-- [ ] Formulário self-service com validação CNPJ
-- [ ] Cálculo: R$ 29,90 x colaboradores (mínimo 5)
-- [ ] Setup R$ 499,00 com pagamento via Asaas
-- [ ] Prazo 7 dias para pagar (bloqueia, depois cancela)
-- [ ] Fluxo pós-pagamento com 15 dias para cadastrar colaboradores
-- [ ] Geração de TXT para Dr. Line com dados dos colaboradores
-- [ ] Dashboard com notificações de pagamento
-- [ ] Cobrança mensal após 30 dias da liberação
+### Dashboard Admin - Self-Service
+- [ ] Criar página de listagem de registros self-service
+- [ ] Botões para confirmar pagamento, bloquear, cancelar
+- [ ] Visualizar e baixar arquivos TXT de colaboradores
+- [ ] Ativar empresa após liberação médica
+
+### Melhorias no Fluxo
+- [ ] Webhook Asaas para confirmação automática de pagamento
+- [ ] Email automático com credenciais após confirmação
+- [ ] Bloqueio automático após 7 dias sem pagamento (job scheduler)
+- [ ] Cancelamento automático após bloqueio
 
 ---
 - `/app/frontend/src/components/PublicNavbar.jsx`
