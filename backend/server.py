@@ -2531,8 +2531,12 @@ async def login(credentials: UserLogin):
     trial_expires_at = user_doc.get("trial_expires_at")
     
     if is_trial and trial_expires_at:
+        # Ensure trial_expires_at is timezone-aware
         if isinstance(trial_expires_at, str):
             trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        elif isinstance(trial_expires_at, datetime) and trial_expires_at.tzinfo is None:
+            trial_expires_at = trial_expires_at.replace(tzinfo=timezone.utc)
+        
         now = datetime.now(timezone.utc)
         if trial_expires_at > now:
             trial_days_left = (trial_expires_at - now).days
@@ -2548,7 +2552,7 @@ async def login(credentials: UserLogin):
     user_data = {k: v for k, v in user_doc.items() if k not in ["password_hash", "password"]}
     user_data["trial_days_left"] = trial_days_left
     user_data["is_trial"] = is_trial
-    user_data["trial_expires_at"] = trial_expires_at
+    user_data["trial_expires_at"] = trial_expires_at.isoformat() if isinstance(trial_expires_at, datetime) else trial_expires_at
     
     user = User(**user_data)
     token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
