@@ -6,12 +6,13 @@ import { toast } from 'sonner';
 import { 
   Building2, FileText, GraduationCap, CreditCard, AlertTriangle, 
   CheckCircle2, XCircle, LogOut, Clock, ArrowRight, Lock,
-  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye
+  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye, BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TrialBanner, TrialReadOnlyNotice } from '@/components/TrialBanner';
+import { GuiaColaborador } from '@/components/GuiaColaborador';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
