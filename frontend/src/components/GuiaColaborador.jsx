@@ -98,7 +98,7 @@ Aproveite este benefício! Sua saúde em primeiro lugar. 💚
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">4</div>
             <div>
-              <p className="font-medium">Clique em "PLANTÃO"</p>
+              <p className="font-medium">Clique em &quot;PLANTÃO&quot;</p>
               <p className="text-sm text-slate-600">Para iniciar uma consulta, basta clicar no botão de plantão. Em até 5 minutos um médico entrará na videochamada.</p>
             </div>
           </div>
