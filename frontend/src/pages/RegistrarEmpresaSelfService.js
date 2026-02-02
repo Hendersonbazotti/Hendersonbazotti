@@ -81,7 +81,6 @@ function RegistrarEmpresaSelfService() {
     
     if (name === 'cnpj') {
       formattedValue = formatCNPJ(value);
-      setCnpjData(null); // Reset CNPJ data when changing
     } else if (name === 'telefone' || name === 'whatsapp') {
       formattedValue = formatPhone(value);
     } else if (name === 'num_colaboradores') {
