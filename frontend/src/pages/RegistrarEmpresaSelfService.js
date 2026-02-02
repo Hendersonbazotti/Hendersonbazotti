@@ -44,8 +44,6 @@ function RegistrarEmpresaSelfService() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1); // 1: dados, 2: plano, 3: pagamento, 4: sucesso
   const [loading, setLoading] = useState(false);
-  const [validatingCNPJ, setValidatingCNPJ] = useState(false);
-  const [cnpjData, setCnpjData] = useState(null);
   const [paymentData, setPaymentData] = useState(null);
   
   const [formData, setFormData] = useState({
