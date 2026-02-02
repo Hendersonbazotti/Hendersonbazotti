@@ -10429,6 +10429,9 @@ api_router.include_router(action_plans_router)
 # Import Billing router (Cobrança + Limites + Créditos)
 from routers.billing import router as billing_router, set_db as set_billing_db
 set_billing_db(db)
+# Inject get_current_user dependency
+import routers.billing as billing_router_module
+billing_router_module.get_current_user = get_current_user
 api_router.include_router(billing_router)
 
 # Import Training router (Treinamentos + Certificados)
