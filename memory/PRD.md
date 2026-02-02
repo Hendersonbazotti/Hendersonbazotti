@@ -194,18 +194,83 @@ O PublicFooter agora inclui 5 seções:
 
 ---
 
+## ✅ WEBHOOK ASAAS + JOB SCHEDULER (02/02/2026) - IMPLEMENTADO
+
+### Webhook Asaas Atualizado
+- Processa pagamentos de self-registration automaticamente
+- Cria tenant e usuário ao confirmar pagamento
+- Gera notificação para admin
+
+### Job Scheduler
+- `self_registration_payment_checker()` - Roda a cada hora
+- **Após 3 dias sem pagamento**: Bloqueia o cadastro
+- **Após 7 dias sem pagamento**: Cancela o cadastro
+- Verifica prazos de cadastro de colaboradores (15 dias)
+- Gera notificações automáticas
+
+**Logs de startup confirmam:**
+```
+[Scheduler] Self-registration payment checker started (runs every hour)
+```
+
+---
+
+## ✅ PORTAL DO COLABORADOR (02/02/2026) - IMPLEMENTADO
+
+### Página `/portal-colaborador`
+- Visualizar familiares no plano
+- Solicitar inclusão de novos familiares
+- Cancelar solicitações pendentes
+- Resumo de desconto em folha (R$ 29,90/familiar)
+
+### Endpoints Backend:
+- `GET /api/colaborador/me` - Perfil do colaborador
+- `GET /api/colaborador/family-members` - Familiares ativos
+- `GET /api/colaborador/family-requests` - Solicitações pendentes
+- `POST /api/colaborador/family-request` - Nova solicitação
+- `DELETE /api/colaborador/family-request/{id}` - Cancelar
+- `GET /api/rh/family-requests` - Listar para RH
+- `POST /api/rh/family-requests/{id}/approve` - Aprovar
+- `POST /api/rh/family-requests/{id}/reject` - Rejeitar
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/PortalColaborador.jsx`
+
+---
+
+## ✅ CENTRAL DE AJUDA (02/02/2026) - IMPLEMENTADO
+
+### Página `/ajuda`
+- Hero com busca
+- Quick links: Demonstração, Metodologia, LGPD, Suporte
+- 6 categorias expandíveis com 24 artigos
+- FAQ com 6 perguntas frequentes
+- CTA para contato
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/CentralAjuda.jsx`
+
+**Modificados:**
+- `/app/frontend/src/components/PublicFooter.jsx` - Link adicionado
+
+---
+
 ## 🔜 PRÓXIMAS TAREFAS (PENDENTES)
 
 ### Fase 2 - Sistema de Senha Segura
-- [ ] Integrar Twilio/Emergent Key para envio de SMS real
+- [ ] Integrar Twilio para envio de SMS real (requer credenciais)
 - [ ] Criar página de reset de senha com validação
 - [ ] Requisitos de senha: 1 maiúscula + 1 minúscula + 4 números
 
-### Melhorias no Fluxo Self-Service
-- [ ] Webhook Asaas para confirmação automática de pagamento
-- [ ] Email automático com credenciais após confirmação
-- [ ] Bloqueio automático após 7 dias sem pagamento (job scheduler)
-- [ ] Cancelamento automático após bloqueio
+### Email Automático
+- [ ] Integrar SendGrid para envio de emails
+- [ ] Template de email com credenciais após pagamento
+- [ ] Email de lembrete de prazo de colaboradores
+
+### Melhorias Futuras
+- [ ] Problema de telas em branco (produção)
+- [ ] Conteúdo real nos artigos da Central de Ajuda
+- [ ] Vídeos tutoriais
 
 ---
 - `/app/frontend/src/components/PublicNavbar.jsx`
