@@ -384,16 +384,21 @@ function RegistrarEmpresaSelfService() {
             <span className="text-2xl font-bold text-teal-400">{numColaboradores}</span>
           </div>
           
-          <Slider
-            value={[numColaboradores]}
-            onValueChange={handleSliderChange}
+          <input
+            type="range"
             min={MINIMUM_EMPLOYEES}
             max={MAXIMUM_EMPLOYEES}
-            step={1}
-            className="my-4"
+            step="1"
+            value={numColaboradores}
+            onChange={(e) => setFormData(prev => ({ ...prev, num_colaboradores: parseInt(e.target.value) }))}
+            className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+            style={{
+              background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${((numColaboradores - MINIMUM_EMPLOYEES) / (MAXIMUM_EMPLOYEES - MINIMUM_EMPLOYEES)) * 100}%, #475569 ${((numColaboradores - MINIMUM_EMPLOYEES) / (MAXIMUM_EMPLOYEES - MINIMUM_EMPLOYEES)) * 100}%, #475569 100%)`
+            }}
+            data-testid="reg-slider"
           />
           
-          <div className="flex justify-between text-sm text-slate-500">
+          <div className="flex justify-between text-sm text-slate-500 mt-2">
             <span>{MINIMUM_EMPLOYEES} (mínimo)</span>
             <span>{MAXIMUM_EMPLOYEES}+</span>
           </div>
@@ -402,7 +407,7 @@ function RegistrarEmpresaSelfService() {
           <div className="mt-4 pt-4 border-t border-slate-700 space-y-2">
             <div className="flex justify-between text-slate-300">
               <span>{numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}</span>
-              <span className="font-semibold">R$ {monthlyValue.toFixed(2)}/mês</span>
+              <span className="font-semibold text-teal-400">R$ {monthlyValue.toFixed(2)}/mês</span>
             </div>
             <div className="flex justify-between text-slate-400 text-sm">
               <span>Valor anual estimado (12 meses)</span>
