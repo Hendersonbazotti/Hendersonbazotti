@@ -7152,6 +7152,26 @@ class SelfRegistrationCreate(BaseModel):
     monthly_value: float
     setup_fee: float
 
+class SelfRegistrationWithContract(BaseModel):
+    """New registration model with contract acceptance and password"""
+    model_config = ConfigDict(extra="ignore")
+    cnpj: str
+    razao_social: str
+    nome_fantasia: Optional[str] = None
+    email: str
+    whatsapp: str
+    cidade: str
+    uf: str
+    responsavel_nome: str
+    responsavel_cargo: Optional[str] = None
+    responsavel_cpf: str
+    num_colaboradores: int
+    senha: str
+    monthly_value: float
+    setup_fee: float
+    contract_accepted: bool
+    contract_accepted_at: str
+
 class SelfRegistration(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
