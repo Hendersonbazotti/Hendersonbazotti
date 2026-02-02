@@ -80,21 +80,25 @@ function PrecosPage() {
                 </label>
                 <Input
                   type="number"
-                  min="1"
+                  min="5"
                   value={colaboradores}
-                  onChange={(e) => setColaboradores(Math.max(1, parseInt(e.target.value) || 1))}
+                  onChange={(e) => setColaboradores(Math.max(5, parseInt(e.target.value) || 5))}
                   className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white"
+                  data-testid="colaboradores-input"
                 />
                 <input
                   type="range"
-                  min="1"
+                  min="5"
                   max="500"
+                  step="1"
                   value={colaboradores}
                   onChange={(e) => setColaboradores(parseInt(e.target.value))}
-                  className="w-full mt-3 accent-teal-500"
+                  onInput={(e) => setColaboradores(parseInt(e.target.value))}
+                  className="w-full mt-3 h-3 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-500"
+                  data-testid="colaboradores-slider"
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-1">
-                  <span>1</span>
+                  <span>5</span>
                   <span>100</span>
                   <span>250</span>
                   <span>500</span>
