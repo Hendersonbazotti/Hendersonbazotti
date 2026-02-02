@@ -42,11 +42,13 @@ function Login() {
           targetPath = '/dashboard/representante';
         } else if (user.role === 'contabilidade') {
           targetPath = '/dashboard/contabilidade';
+        } else if (user.role === 'rh' || user.role === 'empresa') {
+          targetPath = '/dashboard/empresa';
         }
         
         // Use window.location for more reliable redirect
         window.location.href = targetPath;
-      }, 500);
+      }, 100);
     } catch (error) {
       console.error('Login error:', error);
       toast.error('Credenciais inválidas. Tente novamente.');
