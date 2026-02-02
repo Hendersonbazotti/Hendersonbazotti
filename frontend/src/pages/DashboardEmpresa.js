@@ -247,12 +247,17 @@ function DashboardEmpresa() {
             <Link 
               to={`/empresa/${user.empresa_id || user.tenant_id}/treinamentos`} 
               className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => isBlocked && e.preventDefault()}
+              onClick={(e) => {
+                if (isBlocked || isReadOnly) {
+                  e.preventDefault();
+                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                }
+              }}
             >
-              {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
+              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
               Treinamentos
             </Link>
-            <Link to={`/empresa/${user.empresa_id}/financeiro`} className="block px-4 py-2 hover:bg-slate-800 rounded">
+            <Link to={`/empresa/${user.empresa_id || user.tenant_id}/financeiro`} className="block px-4 py-2 hover:bg-slate-800 rounded">
               Financeiro
             </Link>
             
@@ -261,12 +266,17 @@ function DashboardEmpresa() {
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Telemedicina</p>
               <Link 
                 to="/empresa/colaboradores" 
-                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-                onClick={(e) => isBlocked && e.preventDefault()}
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Cadastro de colaboradores disponível após pagamento do setup');
+                  }
+                }}
                 data-testid="sidebar-colaboradores"
               >
                 <Heart className="h-4 w-4 mr-2 text-rose-400" />
-                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Colaboradores
               </Link>
             </div>
@@ -276,22 +286,32 @@ function DashboardEmpresa() {
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
               <Link 
                 to="/empresa/usuarios" 
-                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-                onClick={(e) => isBlocked && e.preventDefault()}
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
                 data-testid="sidebar-user-management"
               >
                 <Users className="h-4 w-4 mr-2" />
-                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Gestão de Usuários
               </Link>
               <Link 
                 to="/empresa/auditoria" 
-                className={`flex items-center px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-                onClick={(e) => isBlocked && e.preventDefault()}
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
                 data-testid="sidebar-audit-logs"
               >
                 <ClipboardList className="h-4 w-4 mr-2" />
-                {isBlocked && <Lock className="inline h-3 w-3 mr-1" />}
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Logs de Auditoria
               </Link>
             </div>
@@ -301,7 +321,7 @@ function DashboardEmpresa() {
           <div className="mb-4">
             <p className="text-sm text-slate-400">Logado como:</p>
             <p className="font-semibold truncate">{user?.name}</p>
-            <p className="text-xs text-slate-400 truncate">{empresa?.name}</p>
+            <p className="text-xs text-slate-400 truncate">{empresa?.name || trialInfo?.razao_social || 'Empresa'}</p>
           </div>
           <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
             <LogOut className="h-4 w-4 mr-2" />
