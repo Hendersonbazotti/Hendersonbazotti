@@ -79,26 +79,31 @@ function PrecosPage() {
                 <label className="block text-sm font-medium text-slate-300 mb-2">
                   Quantos colaboradores sua empresa tem?
                 </label>
-                <Input
-                  type="number"
-                  min="5"
-                  value={colaboradores}
-                  onChange={(e) => setColaboradores(Math.max(5, parseInt(e.target.value) || 5))}
-                  className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white"
-                  data-testid="colaboradores-input"
-                />
-                <input
-                  type="range"
-                  min="5"
-                  max="500"
-                  step="1"
-                  value={colaboradores}
-                  onChange={(e) => setColaboradores(parseInt(e.target.value))}
-                  onInput={(e) => setColaboradores(parseInt(e.target.value))}
-                  className="w-full mt-3 h-3 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-500"
+                <div className="flex items-center gap-4 mb-4">
+                  <Input
+                    type="number"
+                    min="5"
+                    max="500"
+                    value={colaboradores}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value) || 5;
+                      setColaboradores(Math.min(500, Math.max(5, val)));
+                    }}
+                    className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white w-32"
+                    data-testid="colaboradores-input"
+                  />
+                  <span className="text-slate-400 text-lg">colaboradores</span>
+                </div>
+                <Slider
+                  value={[colaboradores]}
+                  onValueChange={(value) => setColaboradores(value[0])}
+                  min={5}
+                  max={500}
+                  step={1}
+                  className="w-full"
                   data-testid="colaboradores-slider"
                 />
-                <div className="flex justify-between text-xs text-slate-500 mt-1">
+                <div className="flex justify-between text-xs text-slate-500 mt-2">
                   <span>5</span>
                   <span>100</span>
                   <span>250</span>
