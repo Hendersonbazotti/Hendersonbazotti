@@ -72,25 +72,26 @@ function RegistrarEmpresaSelfService() {
   const monthlyValue = Math.max(MINIMUM_EMPLOYEES, numColaboradores) * PRICE_PER_EMPLOYEE;
   const isValidEmployeeCount = numColaboradores >= MINIMUM_EMPLOYEES;
 
-  // Validate CNPJ when it has 14 digits
+  // Try to auto-fill CNPJ data (optional - doesn't block if fails)
   useEffect(() => {
     const cleanCNPJ = formData.cnpj.replace(/\D/g, '');
-    if (cleanCNPJ.length === 14 && !cnpjData) {
-      validateCNPJ(cleanCNPJ);
+    if (cleanCNPJ.length === 14 && !cnpjData && !validatingCNPJ) {
+      tryAutoFillCNPJ(cleanCNPJ);
     }
   }, [formData.cnpj]);
 
-  const validateCNPJ = async (cnpj) => {
+  const tryAutoFillCNPJ = async (cnpj) => {
     setValidatingCNPJ(true);
     try {
-      // Try to fetch from ReceitaWS (free API)
+      // Try to fetch from ReceitaWS (free API) - OPTIONAL
       const response = await axios.get(`https://receitaws.com.br/v1/cnpj/${cnpj}`, {
-        timeout: 5000
+        timeout: 3000
       });
       
-      if (response.data.status === 'ERROR') {
-        toast.error('CNPJ não encontrado ou inválido');
+      if (response.data.status === 'ERROR' || !response.data.nome) {
+        // Just skip auto-fill, don't show error
         setCnpjData(null);
+        setValidatingCNPJ(false);
         return;
       }
 
@@ -109,7 +110,7 @@ function RegistrarEmpresaSelfService() {
         endereco: `${response.data.logradouro || ''}, ${response.data.numero || ''} - ${response.data.bairro || ''}`.trim()
       }));
 
-      toast.success('CNPJ validado com sucesso!');
+      toast.success('Dados preenchidos automaticamente!');
     } catch (error) {
       console.error('CNPJ validation error:', error);
       // If API fails, just continue without auto-fill
