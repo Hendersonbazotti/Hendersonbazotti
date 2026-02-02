@@ -121,10 +121,6 @@ function RegistrarEmpresaSelfService() {
     }
   };
 
-  const handleSliderChange = (value) => {
-    setFormData(prev => ({ ...prev, num_colaboradores: value[0] }));
-  };
-
   const validateForm = () => {
     const newErrors = {};
     
