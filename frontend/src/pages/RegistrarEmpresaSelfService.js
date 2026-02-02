@@ -838,9 +838,38 @@ function RegistrarEmpresaSelfService() {
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">4</div>
               <div>
+                <p className="text-slate-300">Envie o guia de uso aos colaboradores após 10 dias</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">5</div>
+              <div>
                 <p className="text-slate-300">Primeira cobrança mensal em 40 dias</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Guia do Colaborador */}
+        <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-start gap-3">
+              <BookOpen className="w-5 h-5 text-teal-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-teal-400 font-medium">Guia do Colaborador</p>
+                <p className="text-slate-400 text-sm">Instruções de uso da telemedicina para enviar aos funcionários</p>
+              </div>
+            </div>
+            <Link to="/guia-colaborador" target="_blank">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-teal-500 text-teal-400 hover:bg-teal-500/20"
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                Ver Guia
+              </Button>
+            </Link>
           </div>
         </div>
 
