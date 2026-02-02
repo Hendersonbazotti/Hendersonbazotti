@@ -537,7 +537,7 @@ function DemoPage() {
           <div className="bg-slate-900/50 rounded-lg p-4">
             <p className="text-xs text-slate-500 mb-2">Exemplo de mensagem:</p>
             <p className="text-sm text-slate-300 italic">
-              "Ola! Participe da avaliacao de bem-estar da empresa. E anonimo e leva 3 minutos: [link]"
+              &quot;Ola! Participe da avaliacao de bem-estar da empresa. E anonimo e leva 3 minutos: [link]&quot;
             </p>
           </div>
         </div>
