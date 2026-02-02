@@ -101,69 +101,23 @@ function EmpresasPageB2B() {
               </div>
             </div>
 
-            {/* Simulador */}
+            {/* Preço Simples */}
             <div id="simulador" className="bg-slate-800/50 backdrop-blur rounded-2xl p-8 border border-slate-700">
-              <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-                <Calculator className="h-6 w-6 text-teal-400" />
-                Simulador de Preço
-              </h3>
-              
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Número de colaboradores
-                </label>
-                <Input
-                  type="number"
-                  min="5"
-                  max="500"
-                  value={colaboradores}
-                  onChange={(e) => {
-                    const val = Math.max(5, Math.min(500, parseInt(e.target.value) || 5));
-                    setColaboradores(val);
-                  }}
-                  className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white"
-                />
-                <input
-                  type="range"
-                  min="5"
-                  max="500"
-                  step={1}
-                  value={colaboradores}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    console.log('Slider:', val);
-                    setColaboradores(val);
-                  }}
-                  className="w-full mt-3 h-3 rounded-lg appearance-none cursor-pointer"
-                  style={{
-                    background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${((colaboradores - 5) / 495) * 100}%, #475569 ${((colaboradores - 5) / 495) * 100}%, #475569 100%)`
-                  }}
-                />
-                <div className="flex justify-between text-xs text-slate-500 mt-1">
-                  <span>5</span>
-                  <span>100</span>
-                  <span>250</span>
-                  <span>500</span>
-                </div>
+              <div className="text-center mb-6">
+                <p className="text-slate-400 mb-2">Preço por colaborador</p>
+                <p className="text-5xl font-bold text-teal-400">R$ 29,90</p>
+                <p className="text-slate-500 text-sm mt-2">por mês (mínimo R$ 149,50)</p>
               </div>
 
-              <div className="bg-teal-500/10 border-2 border-teal-500/50 rounded-xl p-6 text-center">
-                <p className="text-sm text-slate-400 mb-2">Valor mensal estimado</p>
-                <p className="text-4xl font-bold text-teal-400">
-                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </p>
-                <p className="text-xs text-slate-500 mt-2">
-                  {colaboradores <= 5 
-                    ? 'Valor mínimo (até 5 colaboradores)' 
-                    : `${colaboradores} colaboradores × R$ 29,90`
-                  }
-                </p>
-              </div>
-
-              <Link to="/quero-contato" className="block mt-6">
+              <Link to="/quero-contato" className="block">
                 <Button className="w-full bg-teal-600 hover:bg-teal-700" size="lg">
                   Solicitar Acesso
                   <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link to="/precos" className="block mt-3">
+                <Button variant="outline" className="w-full border-slate-600 text-white hover:bg-slate-800">
+                  Ver detalhes de preço
                 </Button>
               </Link>
             </div>
