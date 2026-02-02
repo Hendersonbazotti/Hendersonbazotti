@@ -167,25 +167,9 @@ function PlannerNR1Page() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="planner-page">
-      {/* Header */}
-      <header className="border-b border-slate-700/50 bg-slate-900/90 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="text-xl font-bold text-white">
-              Dr. Line
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link to="/login">
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
-                  Entrar
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
 
-      <main className="max-w-6xl mx-auto px-4 py-12">
+      <main className="max-w-6xl mx-auto px-4 py-12 pt-24">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           {/* Left Column - Benefits */}
           <div>
