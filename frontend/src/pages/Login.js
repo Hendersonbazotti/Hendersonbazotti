@@ -39,7 +39,10 @@ function Login() {
         navigate('/dashboard/representante');
       } else if (user.role === 'contabilidade') {
         navigate('/dashboard/contabilidade');
-      } else if (user.role === 'empresa') {
+      } else if (user.role === 'empresa' || user.role === 'rh') {
+        navigate('/dashboard/empresa');
+      } else {
+        // Default redirect for unknown roles
         navigate('/dashboard/empresa');
       }
     } catch (error) {
