@@ -179,7 +179,7 @@ function SoNR1Page() {
                     Ver Demonstração
                   </Button>
                 </Link>
-                <Link to="/nr1">
+                <Link to="/nr1-saiba-mais">
                   <Button variant="ghost" className="text-slate-400 hover:text-white">
                     Saiba mais sobre NR-1
                   </Button>
