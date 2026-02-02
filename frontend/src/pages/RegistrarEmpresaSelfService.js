@@ -369,14 +369,11 @@ function RegistrarEmpresaSelfService() {
           </div>
         </div>
 
-        {/* Slider - Número de Colaboradores */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-teal-400" />
-              <Label className="text-white font-semibold">Número de Colaboradores</Label>
-            </div>
-            <input
+        {/* Número de Colaboradores - Simples */}
+        <div>
+          <Label className="text-slate-300">Número de Colaboradores *</Label>
+          <div className="flex items-center gap-3 mt-1">
+            <Input
               type="number"
               min={MINIMUM_EMPLOYEES}
               max={MAXIMUM_EMPLOYEES}
@@ -385,44 +382,14 @@ function RegistrarEmpresaSelfService() {
                 const val = parseInt(e.target.value) || MINIMUM_EMPLOYEES;
                 setFormData(prev => ({ ...prev, num_colaboradores: Math.max(MINIMUM_EMPLOYEES, Math.min(MAXIMUM_EMPLOYEES, val)) }));
               }}
-              className="text-2xl font-bold text-teal-400 bg-transparent border-none text-right w-20 focus:outline-none focus:ring-0"
+              className="w-32 bg-slate-700 border-slate-600 text-white text-center text-lg"
+              data-testid="reg-colaboradores"
             />
+            <span className="text-slate-400">colaboradores (mínimo {MINIMUM_EMPLOYEES})</span>
           </div>
-          
-          <input
-            type="range"
-            min={MINIMUM_EMPLOYEES}
-            max={MAXIMUM_EMPLOYEES}
-            step={1}
-            value={numColaboradores}
-            onChange={(e) => {
-              const val = parseInt(e.target.value, 10);
-              console.log('Slider value:', val);
-              setFormData(prev => ({ ...prev, num_colaboradores: val }));
-            }}
-            className="w-full h-3 rounded-lg appearance-none cursor-pointer"
-            style={{
-              background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${((numColaboradores - MINIMUM_EMPLOYEES) / (MAXIMUM_EMPLOYEES - MINIMUM_EMPLOYEES)) * 100}%, #475569 ${((numColaboradores - MINIMUM_EMPLOYEES) / (MAXIMUM_EMPLOYEES - MINIMUM_EMPLOYEES)) * 100}%, #475569 100%)`
-            }}
-            data-testid="reg-slider"
-          />
-          
-          <div className="flex justify-between text-sm text-slate-500 mt-2">
-            <span>{MINIMUM_EMPLOYEES} (mínimo)</span>
-            <span>{MAXIMUM_EMPLOYEES}+</span>
-          </div>
-
-          {/* Price Summary */}
-          <div className="mt-4 pt-4 border-t border-slate-700 space-y-2">
-            <div className="flex justify-between text-slate-300">
-              <span>{numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}</span>
-              <span className="font-semibold text-teal-400" data-testid="reg-monthly-value">R$ {monthlyValue.toFixed(2)}/mês</span>
-            </div>
-            <div className="flex justify-between text-slate-400 text-sm">
-              <span>Valor anual estimado (12 meses)</span>
-              <span data-testid="reg-annual-value">R$ {annualValue.toFixed(2)}</span>
-            </div>
-          </div>
+          <p className="text-sm text-slate-500 mt-2">
+            Valor mensal: <span className="text-teal-400 font-semibold">R$ {monthlyValue.toFixed(2)}</span> ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2)})
+          </p>
         </div>
 
         {/* Senha */}
