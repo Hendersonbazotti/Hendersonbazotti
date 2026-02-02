@@ -145,7 +145,7 @@ Aproveite este benefício! Sua saúde em primeiro lugar. 💚
           </div>
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
             <p className="text-amber-800 text-sm">
-              <strong>Importante:</strong> Não é necessário agendar! Basta acessar a plataforma e clicar em "Plantão" a qualquer momento do dia ou da noite.
+              <strong>Importante:</strong> Não é necessário agendar! Basta acessar a plataforma e clicar em &quot;Plantão&quot; a qualquer momento do dia ou da noite.
             </p>
           </div>
         </div>
