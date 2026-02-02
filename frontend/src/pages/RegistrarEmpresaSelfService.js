@@ -64,15 +64,11 @@ function RegistrarEmpresaSelfService() {
   });
 
   const [errors, setErrors] = useState({});
-  const [cnpjChecked, setCnpjChecked] = useState(''); // Track which CNPJ was already checked
 
   // Calculate monthly value
   const numColaboradores = parseInt(formData.num_colaboradores) || 0;
   const monthlyValue = Math.max(MINIMUM_EMPLOYEES, numColaboradores) * PRICE_PER_EMPLOYEE;
   const isValidEmployeeCount = numColaboradores >= MINIMUM_EMPLOYEES;
-
-  // CNPJ auto-fill completely disabled to avoid CORS and React DOM issues
-  // Users will fill data manually - this is more reliable
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
