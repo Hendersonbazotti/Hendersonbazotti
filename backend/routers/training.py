@@ -46,8 +46,17 @@ def set_db(database):
     global db
     db = database
 
+# Dependency placeholder - will be injected by main app
+_get_current_user_fn = None
+
+def set_get_current_user(fn):
+    global _get_current_user_fn
+    _get_current_user_fn = fn
+
 async def get_current_user():
-    pass
+    if _get_current_user_fn is None:
+        raise Exception("get_current_user not injected")
+    return await _get_current_user_fn()
 
 # =============================================================================
 # CATALOG ENDPOINTS
