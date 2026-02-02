@@ -158,7 +158,11 @@ class User(BaseModel):
     name: str
     role: str
     empresa_id: Optional[str] = None  # Para usuários do tipo "empresa"
+    tenant_id: Optional[str] = None  # For self-registered companies
     phone: Optional[str] = None
+    is_trial: Optional[bool] = False  # Trial mode flag
+    trial_expires_at: Optional[datetime] = None  # Trial expiration date
+    trial_days_left: Optional[int] = None  # Calculated field
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserRegister(BaseModel):
