@@ -114,31 +114,43 @@ function EmpresasPageB2B() {
                 </label>
                 <Input
                   type="number"
-                  min="1"
+                  min="5"
+                  max="500"
                   value={colaboradores}
-                  onChange={(e) => setColaboradores(Math.max(1, parseInt(e.target.value) || 1))}
+                  onChange={(e) => {
+                    const val = Math.max(5, Math.min(500, parseInt(e.target.value) || 5));
+                    setColaboradores(val);
+                  }}
                   className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white"
                 />
                 <input
                   type="range"
-                  min="1"
+                  min="5"
                   max="500"
+                  step={1}
                   value={colaboradores}
-                  onChange={(e) => setColaboradores(parseInt(e.target.value))}
-                  className="w-full mt-3 accent-teal-500"
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value, 10);
+                    console.log('Slider:', val);
+                    setColaboradores(val);
+                  }}
+                  className="w-full mt-3 h-3 rounded-lg appearance-none cursor-pointer"
+                  style={{
+                    background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${((colaboradores - 5) / 495) * 100}%, #475569 ${((colaboradores - 5) / 495) * 100}%, #475569 100%)`
+                  }}
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-1">
-                  <span>1</span>
+                  <span>5</span>
                   <span>100</span>
                   <span>250</span>
                   <span>500</span>
                 </div>
               </div>
 
-              <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-6 text-center">
+              <div className="bg-teal-500/10 border-2 border-teal-500/50 rounded-xl p-6 text-center">
                 <p className="text-sm text-slate-400 mb-2">Valor mensal estimado</p>
                 <p className="text-4xl font-bold text-teal-400">
-                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-slate-500 mt-2">
                   {colaboradores <= 5 
