@@ -191,33 +191,62 @@ function DashboardEmpresa() {
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="dashboard-empresa">
+      {/* Trial Banner */}
+      {isTrial && trialDaysLeft !== null && (
+        <TrialBanner 
+          daysLeft={trialDaysLeft} 
+          onPayClick={() => setShowPayModal(true)} 
+        />
+      )}
+
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
+      <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white`}>
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8">DR LINE</h1>
+          
+          {/* Trial Badge in Sidebar */}
+          {isTrial && (
+            <div className="mb-4 px-3 py-2 bg-blue-500/20 border border-blue-500/30 rounded-lg">
+              <div className="flex items-center gap-2 text-blue-400">
+                <Eye className="w-4 h-4" />
+                <span className="text-sm font-medium">Modo Visualização</span>
+              </div>
+            </div>
+          )}
+          
           <nav className="space-y-2">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded">
               Dashboard
             </a>
             <Link 
               to="/empresa/nr1/campanhas" 
-              className={`block px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => isBlocked && e.preventDefault()}
+              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+              onClick={(e) => {
+                if (isBlocked || isReadOnly) {
+                  e.preventDefault();
+                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                }
+              }}
             >
-              {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
+              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
               Avaliações NR-1
             </Link>
             <Link 
               to="/empresa/configuracoes" 
-              className={`block px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => isBlocked && e.preventDefault()}
+              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+              onClick={(e) => {
+                if (isBlocked || isReadOnly) {
+                  e.preventDefault();
+                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                }
+              }}
             >
-              {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
+              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
               Configurações
             </Link>
             <Link 
-              to={`/empresa/${user.empresa_id}/treinamentos`} 
-              className={`block px-4 py-2 rounded ${isBlocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+              to={`/empresa/${user.empresa_id || user.tenant_id}/treinamentos`} 
+              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
               onClick={(e) => isBlocked && e.preventDefault()}
             >
               {isBlocked && <Lock className="inline h-4 w-4 mr-2" />}
