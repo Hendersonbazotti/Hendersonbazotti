@@ -10417,35 +10417,27 @@ from routers.diagnostico import router as diagnostico_router
 api_router.include_router(diagnostico_router)
 
 # Import Questionnaire router (Biblioteca de Perguntas + Versionamento)
-from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db
+from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db, set_get_current_user as set_questionnaire_auth
 set_questionnaire_db(db)
-# Inject get_current_user dependency
-import routers.questionnaire as questionnaire_router_module
-questionnaire_router_module.get_current_user = get_current_user
+set_questionnaire_auth(get_current_user)
 api_router.include_router(questionnaire_router)
 
 # Import Action Plans router (Plano de Ação + Evidências)
-from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db
+from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db, set_get_current_user as set_action_plans_auth
 set_action_plans_db(db)
-# Inject get_current_user dependency
-import routers.action_plans as action_plans_router_module
-action_plans_router_module.get_current_user = get_current_user
+set_action_plans_auth(get_current_user)
 api_router.include_router(action_plans_router)
 
 # Import Billing router (Cobrança + Limites + Créditos)
-from routers.billing import router as billing_router, set_db as set_billing_db
+from routers.billing import router as billing_router, set_db as set_billing_db, set_get_current_user as set_billing_auth
 set_billing_db(db)
-# Inject get_current_user dependency
-import routers.billing as billing_router_module
-billing_router_module.get_current_user = get_current_user
+set_billing_auth(get_current_user)
 api_router.include_router(billing_router)
 
 # Import Training router (Treinamentos + Certificados)
-from routers.training import router as training_router, set_db as set_training_db
+from routers.training import router as training_router, set_db as set_training_db, set_get_current_user as set_training_auth
 set_training_db(db)
-# Inject get_current_user dependency
-import routers.training as training_router_module
-training_router_module.get_current_user = get_current_user
+set_training_auth(get_current_user)
 api_router.include_router(training_router)
 
 # =============================================================================
