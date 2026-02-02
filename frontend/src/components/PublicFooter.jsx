@@ -38,12 +38,12 @@ function PublicFooter() {
             <h4 className="text-white font-semibold mb-4">Recursos</h4>
             <ul className="space-y-2 text-sm">
               <li><Link to="/ajuda" className="hover:text-white transition-colors">Central de Ajuda</Link></li>
+              <li><Link to="/nr1-saiba-mais" className="hover:text-white transition-colors">Saiba mais sobre NR-1</Link></li>
+              <li><Link to="/guia-colaborador" className="hover:text-white transition-colors">Guia do Colaborador</Link></li>
               <li><Link to="/privacidade-lgpd" className="hover:text-white transition-colors">Privacidade & LGPD</Link></li>
               <li><Link to="/periodicidade" className="hover:text-white transition-colors">Periodicidade & Ciclos</Link></li>
               <li><Link to="/so-nr1" className="hover:text-white transition-colors">Quero Apenas NR-1</Link></li>
               <li><Link to="/quero-contato" className="hover:text-white transition-colors">Falar com Especialista</Link></li>
-              <li><Link to="/diagnostico-rapido" className="hover:text-white transition-colors">Diagnóstico Rápido</Link></li>
-              <li><Link to="/planner-nr1" className="hover:text-white transition-colors">Planner NR-1</Link></li>
             </ul>
           </div>
 
