@@ -1074,7 +1074,7 @@ function DemoPage() {
                 return (
                   <button
                     key={step.id}
-                    onClick={() => setCurrentStep(step.id)}
+                    onClick={() => handleStepChange(step.id)}
                     className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all text-left ${
                       isActive 
                         ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30' 
