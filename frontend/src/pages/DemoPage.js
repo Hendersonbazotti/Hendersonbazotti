@@ -243,27 +243,9 @@ function DemoPage() {
   if (!demoMode) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800">
-        {/* Header */}
-        <header className="border-b border-slate-800/50 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-            <Link to="/empresas" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">DL</span>
-              </div>
-              <span className="text-lg font-bold text-white">Dr. Line</span>
-            </Link>
-            <div className="flex items-center gap-3">
-              <Link to="/precos">
-                <Button variant="ghost" className="text-slate-300 hover:text-white">Preços</Button>
-              </Link>
-              <Link to="/quero-contato">
-                <Button className="bg-teal-600 hover:bg-teal-700">Criar Conta</Button>
-              </Link>
-            </div>
-          </div>
-        </header>
+        <PublicNavbar />
 
-        <main className="max-w-5xl mx-auto px-4 py-12">
+        <main className="max-w-5xl mx-auto px-4 py-12 pt-24">
           {/* Título */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-white mb-4">
