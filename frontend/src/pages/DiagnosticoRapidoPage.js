@@ -506,6 +506,8 @@ function DiagnosticoRapidoPage() {
           </p>
         </div>
       </main>
+      
+      <PublicFooter />
     </div>
   );
 }
