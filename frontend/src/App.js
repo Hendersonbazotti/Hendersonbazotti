@@ -71,6 +71,8 @@ import Comissoes from './pages/Comissoes';
 import DashboardResgates from './pages/DashboardResgates';
 import DashboardRelatorios from './pages/DashboardRelatorios';
 import AdminSelfRegistrations from './pages/AdminSelfRegistrations';
+import PortalColaborador from './pages/PortalColaborador';
+import CentralAjuda from './pages/CentralAjuda';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
