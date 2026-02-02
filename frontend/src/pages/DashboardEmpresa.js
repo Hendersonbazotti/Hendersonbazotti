@@ -281,6 +281,14 @@ function DashboardEmpresa() {
                 {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Colaboradores
               </Link>
+              <button 
+                onClick={() => setShowGuideModal(true)}
+                className="flex items-center w-full px-4 py-2 rounded hover:bg-slate-800 text-left"
+                data-testid="sidebar-guia-colaborador"
+              >
+                <BookOpen className="h-4 w-4 mr-2 text-teal-400" />
+                Guia do Colaborador
+              </button>
             </div>
             
             {/* Administração */}
