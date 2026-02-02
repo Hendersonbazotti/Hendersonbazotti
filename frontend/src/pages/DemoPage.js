@@ -204,6 +204,12 @@ function DemoPage() {
   const [currentStep, setCurrentStep] = useState(focusConfig?.defaultStep || 1);
   const [demoMode, setDemoMode] = useState(focus ? 'pme' : null); // Auto-select PME when focus is set
 
+  // Função para mudar de step com scroll to top
+  const handleStepChange = (newStep) => {
+    setCurrentStep(newStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // Se tiver focus, pula a tela de seleção
   useEffect(() => {
     if (focus && DEMO_FOCUS_CONFIG[focus]) {
