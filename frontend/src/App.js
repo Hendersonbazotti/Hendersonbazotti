@@ -15,6 +15,7 @@ import RefRedirect from './pages/RefRedirect';
 // New B2B public pages
 import TelemedicinaPaginaB2B from './pages/TelemedicinaPaginaB2B';
 import NR1PaginaB2B from './pages/NR1PaginaB2B';
+import NR1SaibaMaisPage from './pages/NR1SaibaMaisPage';
 import TrilhaEvidenciasPage from './pages/TrilhaEvidenciasPage';
 import PrivacidadeLGPDPageB2B from './pages/PrivacidadeLGPDPageB2B';
 import PeriodicidadePage from './pages/PeriodicidadePage';
