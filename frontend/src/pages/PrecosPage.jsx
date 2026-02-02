@@ -58,15 +58,15 @@ function PrecosPage() {
           <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-2xl p-8 lg:p-12 text-white text-center mb-12">
             <p className="text-teal-100 text-lg mb-2">Preço por colaborador</p>
             <div className="flex items-baseline justify-center gap-2 mb-4">
-              <span className="text-6xl font-bold">R$ 29,90</span>
+              <span className="text-6xl font-bold">R$ 39,90</span>
               <span className="text-2xl text-teal-200">/mês</span>
             </div>
             <p className="text-teal-100 mb-6">
-              Mínimo mensal: <strong className="text-white">R$ 149,50</strong> (até 5 colaboradores)
+              Mínimo mensal: <strong className="text-white">R$ 199,50</strong> (até 5 colaboradores)
             </p>
             <div className="bg-white/10 rounded-lg p-4 max-w-md mx-auto">
               <p className="text-sm text-teal-100">
-                <strong>Fórmula:</strong> valor_mensal = max(149.50, colaboradores × 29.90)
+                <strong>Fórmula:</strong> valor_mensal = max(199.50, colaboradores × 39.90)
               </p>
             </div>
           </div>
