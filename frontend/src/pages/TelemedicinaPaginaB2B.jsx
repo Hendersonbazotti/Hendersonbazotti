@@ -375,16 +375,15 @@ function TelemedicinaPaginaB2B() {
               Configuração rápida, uso imediato.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link to="/precos">
+              <Link to="/registrar">
                 <Button size="lg" className="bg-rose-600 hover:bg-rose-700 text-lg px-8 py-6">
-                  <Calculator className="mr-2 h-5 w-5" />
-                  Simular Preço
+                  Cadastrar Empresa
+                  <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
-              <Link to="/quero-contato">
+              <Link to="/precos">
                 <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-lg px-8 py-6">
-                  Criar Conta e Começar
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  Ver Preços
                 </Button>
               </Link>
               <Link to="/quero-contato">
