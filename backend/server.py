@@ -10434,6 +10434,9 @@ api_router.include_router(billing_router)
 # Import Training router (Treinamentos + Certificados)
 from routers.training import router as training_router, set_db as set_training_db
 set_training_db(db)
+# Inject get_current_user dependency
+import routers.training as training_router_module
+training_router_module.get_current_user = get_current_user
 api_router.include_router(training_router)
 
 # =============================================================================
