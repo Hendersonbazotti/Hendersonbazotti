@@ -11629,11 +11629,97 @@ async def email_sequence_scheduler():
         except Exception as e:
             logger.error(f"[Scheduler] Error processing email sequences: {e}")
 
+async def self_registration_payment_checker():
+    """Background job to check and block/cancel pending self-registrations"""
+    while True:
+        await asyncio.sleep(3600)  # Run every hour
+        
+        try:
+            now = datetime.now(timezone.utc)
+            
+            # Find registrations past payment due date (7 days)
+            pending_regs = await db.self_registrations.find({
+                "status": "pending_payment",
+                "payment_due_date": {"$lt": now}
+            }, {"_id": 0}).to_list(100)
+            
+            for reg in pending_regs:
+                days_overdue = (now - reg.get("payment_due_date", now)).days
+                
+                if days_overdue >= 7:
+                    # Cancel after 7 days
+                    await db.self_registrations.update_one(
+                        {"id": reg["id"]},
+                        {"$set": {"status": "cancelled", "updated_at": now}}
+                    )
+                    
+                    await db.notifications.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "type": "registration_cancelled_auto",
+                        "title": "Cadastro Cancelado (Automático)",
+                        "message": f"{reg.get('razao_social')} - Cancelado por não pagamento após 7 dias.",
+                        "data": {"registration_id": reg["id"]},
+                        "read": False,
+                        "created_at": now
+                    })
+                    
+                    logger.info(f"[Scheduler] Self-registration {reg['id']} cancelled (7+ days overdue)")
+                    
+                elif days_overdue >= 3:
+                    # Block after 3 days (warning state)
+                    if reg.get("status") != "blocked":
+                        await db.self_registrations.update_one(
+                            {"id": reg["id"]},
+                            {"$set": {"status": "blocked", "updated_at": now}}
+                        )
+                        
+                        await db.notifications.insert_one({
+                            "id": str(uuid.uuid4()),
+                            "type": "registration_blocked_auto",
+                            "title": "Cadastro Bloqueado (Automático)",
+                            "message": f"{reg.get('razao_social')} - Bloqueado por atraso no pagamento ({days_overdue} dias).",
+                            "data": {"registration_id": reg["id"]},
+                            "read": False,
+                            "created_at": now
+                        })
+                        
+                        logger.info(f"[Scheduler] Self-registration {reg['id']} blocked ({days_overdue} days overdue)")
+            
+            # Check for employee registration deadlines (15 days after payment)
+            deadline_regs = await db.self_registrations.find({
+                "status": "payment_received",
+                "employees_deadline": {"$lt": now}
+            }, {"_id": 0}).to_list(100)
+            
+            for reg in deadline_regs:
+                await db.notifications.insert_one({
+                    "id": str(uuid.uuid4()),
+                    "type": "employee_deadline_passed",
+                    "title": "Prazo de Cadastro Expirado",
+                    "message": f"{reg.get('razao_social')} - Prazo de 15 dias para cadastrar colaboradores expirou.",
+                    "data": {"registration_id": reg["id"]},
+                    "read": False,
+                    "created_at": now
+                })
+                
+                # Mark deadline as processed to avoid repeated notifications
+                await db.self_registrations.update_one(
+                    {"id": reg["id"]},
+                    {"$set": {"deadline_notification_sent": True}}
+                )
+                
+                logger.info(f"[Scheduler] Employee deadline notification sent for {reg['id']}")
+                    
+        except Exception as e:
+            logger.error(f"[Scheduler] Error in payment checker: {e}")
+
 # Start scheduler on app startup
 @app.on_event("startup")
 async def startup_event():
     asyncio.create_task(email_sequence_scheduler())
+    asyncio.create_task(self_registration_payment_checker())
     logger.info("[Scheduler] Email sequence scheduler started (runs every hour)")
+    logger.info("[Scheduler] Self-registration payment checker started (runs every hour)")
     
     # Gerar PDFs dos kits se não existirem
     try:
