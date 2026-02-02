@@ -433,6 +433,8 @@ function DemoPage() {
             </Link>
           </div>
         </main>
+        
+        <PublicFooter />
       </div>
     );
   }
