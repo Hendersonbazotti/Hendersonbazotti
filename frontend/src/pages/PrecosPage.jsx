@@ -123,7 +123,7 @@ function PrecosPage() {
                 <p className="text-sm text-slate-500">
                   {colaboradores <= 5 
                     ? 'Valor mínimo (até 5 colaboradores)' 
-                    : `${colaboradores} colaboradores × R$ 29,90`
+                    : `${colaboradores} colaboradores × R$ ${PRECO_POR_COLABORADOR.toFixed(2)}`
                   }
                 </p>
               </div>
