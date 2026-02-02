@@ -2522,10 +2522,35 @@ async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
     user_doc = await db.users.find_one({"email": credentials.email}, {"_id": 0})
-    if not user_doc or not verify_password(credentials.password, user_doc["password_hash"]):
+    if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    user = User(**{k: v for k, v in user_doc.items() if k != "password_hash"})
+    # Calculate trial days left if in trial mode
+    trial_days_left = None
+    is_trial = user_doc.get("is_trial", False)
+    trial_expires_at = user_doc.get("trial_expires_at")
+    
+    if is_trial and trial_expires_at:
+        if isinstance(trial_expires_at, str):
+            trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        now = datetime.now(timezone.utc)
+        if trial_expires_at > now:
+            trial_days_left = (trial_expires_at - now).days
+        else:
+            trial_days_left = 0
+            # Mark user as blocked if trial expired
+            await db.users.update_one(
+                {"id": user_doc["id"]},
+                {"$set": {"is_trial": False, "is_blocked": True}}
+            )
+    
+    # Prepare user data
+    user_data = {k: v for k, v in user_doc.items() if k not in ["password_hash", "password"]}
+    user_data["trial_days_left"] = trial_days_left
+    user_data["is_trial"] = is_trial
+    user_data["trial_expires_at"] = trial_expires_at
+    
+    user = User(**user_data)
     token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
     
     return TokenResponse(access_token=token, token_type="bearer", user=user)
