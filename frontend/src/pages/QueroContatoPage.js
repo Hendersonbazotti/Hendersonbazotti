@@ -187,34 +187,9 @@ function QueroContatoPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="quero-contato-page">
-      {/* Header */}
-      <header className="border-b border-slate-700/50 sticky top-0 z-50 bg-slate-900/90 backdrop-blur-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="text-xl font-bold text-white">
-              Dr. Line
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
-              <Link to="/planner-nr1" className="text-slate-300 hover:text-white transition-colors text-sm">
-                Planner NR-1
-              </Link>
-              <Link to="/diagnostico-rapido" className="text-slate-300 hover:text-white transition-colors text-sm">
-                Diagnóstico
-              </Link>
-              <Link to="/metodologia" className="text-slate-300 hover:text-white transition-colors text-sm">
-                Metodologia
-              </Link>
-            </nav>
-            <Link to="/login">
-              <Button className="bg-teal-500 hover:bg-teal-600 text-white">
-                Acesso
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-4 py-12 pt-24">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           {/* Left - Info */}
           <div>
