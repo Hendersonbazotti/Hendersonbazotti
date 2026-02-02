@@ -1,32 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Calculator, CheckCircle2, ArrowRight, Stethoscope, Shield,
   FileText, Users, HelpCircle, Phone, Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
+const PRECO_POR_COLABORADOR = 29.90;
+const MINIMO_COLABORADORES = 5;
+const MAXIMO_COLABORADORES = 500;
+const VALOR_MINIMO = MINIMO_COLABORADORES * PRECO_POR_COLABORADOR;
+
 function PrecosPage() {
-  const [colaboradores, setColaboradores] = useState(5);
+  const [numColaboradores, setNumColaboradores] = useState(5);
 
-  const PRECO_POR_COLABORADOR = 29.90;
-  const MINIMO_COLABORADORES = 5;
-  const VALOR_MINIMO = MINIMO_COLABORADORES * PRECO_POR_COLABORADOR; // R$ 149,50
-  
-  const calcularPreco = (num) => Math.max(VALOR_MINIMO, num * PRECO_POR_COLABORADOR);
-  const valorMensal = calcularPreco(colaboradores);
+  // Calcula o preço baseado no número de colaboradores
+  const valorMensal = Math.max(VALOR_MINIMO, numColaboradores * PRECO_POR_COLABORADOR);
 
-  const handleSliderChange = (e) => {
-    setColaboradores(parseInt(e.target.value));
-  };
+  // Handler para o slider
+  const onSliderChange = useCallback((event) => {
+    const newValue = parseInt(event.target.value, 10);
+    console.log('Slider changed to:', newValue);
+    setNumColaboradores(newValue);
+  }, []);
 
-  const handleInputChange = (e) => {
-    const val = parseInt(e.target.value) || 5;
-    setColaboradores(Math.min(500, Math.max(5, val)));
-  };
+  // Handler para o input
+  const onInputChange = useCallback((event) => {
+    let newValue = parseInt(event.target.value, 10) || MINIMO_COLABORADORES;
+    newValue = Math.max(MINIMO_COLABORADORES, Math.min(MAXIMO_COLABORADORES, newValue));
+    console.log('Input changed to:', newValue);
+    setNumColaboradores(newValue);
+  }, []);
 
   const incluso = [
     { icon: Stethoscope, texto: 'Telemedicina 24/7 (clínico geral + pediatria)' },
@@ -43,6 +49,9 @@ function PrecosPage() {
     { item: 'Armazenamento extra de evidências', valor: 'Sob consulta' },
     { item: 'Export ZIP de arquivos em massa', valor: 'Sob consulta' },
   ];
+
+  // Calcula a porcentagem para a barra de progresso
+  const progressPercent = ((numColaboradores - MINIMO_COLABORADORES) / (MAXIMO_COLABORADORES - MINIMO_COLABORADORES)) * 100;
 
   return (
     <div className="min-h-screen bg-slate-900" data-testid="precos-page">
@@ -88,33 +97,41 @@ function PrecosPage() {
 
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
+                <label className="block text-sm font-medium text-slate-300 mb-4">
                   Quantos colaboradores sua empresa tem?
                 </label>
-                <Input
-                  type="number"
-                  min="5"
-                  max="500"
-                  value={colaboradores}
-                  onChange={handleInputChange}
-                  className="text-2xl font-semibold text-center h-14 bg-slate-700 border-slate-600 text-white mb-4"
-                  data-testid="colaboradores-input"
-                />
-                <div className="relative pt-2">
+                
+                {/* Input numérico */}
+                <div className="flex items-center gap-4 mb-6">
+                  <input
+                    type="number"
+                    min={MINIMO_COLABORADORES}
+                    max={MAXIMO_COLABORADORES}
+                    value={numColaboradores}
+                    onChange={onInputChange}
+                    className="text-3xl font-bold text-center h-16 w-32 bg-slate-700 border border-slate-600 text-white rounded-lg focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none"
+                    data-testid="colaboradores-input"
+                  />
+                  <span className="text-slate-400 text-lg">colaboradores</span>
+                </div>
+                
+                {/* Slider */}
+                <div className="relative">
                   <input
                     type="range"
-                    min="5"
-                    max="500"
-                    step="1"
-                    value={colaboradores}
-                    onChange={handleSliderChange}
-                    className="w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer slider-teal"
-                    data-testid="colaboradores-slider"
+                    min={MINIMO_COLABORADORES}
+                    max={MAXIMO_COLABORADORES}
+                    step={1}
+                    value={numColaboradores}
+                    onChange={onSliderChange}
+                    className="w-full h-3 rounded-lg appearance-none cursor-pointer"
                     style={{
-                      background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${((colaboradores - 5) / 495) * 100}%, #475569 ${((colaboradores - 5) / 495) * 100}%, #475569 100%)`
+                      background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${progressPercent}%, #475569 ${progressPercent}%, #475569 100%)`
                     }}
+                    data-testid="colaboradores-slider"
                   />
                 </div>
+                
                 <div className="flex justify-between text-xs text-slate-500 mt-2">
                   <span>5</span>
                   <span>100</span>
@@ -123,15 +140,16 @@ function PrecosPage() {
                 </div>
               </div>
 
-              <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-6 text-center">
+              {/* Box de resultado */}
+              <div className="bg-teal-500/10 border-2 border-teal-500/50 rounded-xl p-6 text-center">
                 <p className="text-sm text-slate-400 mb-2">Valor mensal estimado</p>
-                <p className="text-5xl font-bold text-teal-400 mb-2">
-                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                <p className="text-5xl font-bold text-teal-400 mb-2" data-testid="valor-mensal">
+                  R$ {valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
-                <p className="text-sm text-slate-500">
-                  {colaboradores <= 5 
+                <p className="text-sm text-slate-500" data-testid="valor-descricao">
+                  {numColaboradores <= MINIMO_COLABORADORES 
                     ? 'Valor mínimo (até 5 colaboradores)' 
-                    : `${colaboradores} colaboradores × R$ 29,90`
+                    : `${numColaboradores} colaboradores × R$ ${PRECO_POR_COLABORADOR.toFixed(2)}`
                   }
                 </p>
               </div>
@@ -139,13 +157,13 @@ function PrecosPage() {
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/registrar">
-                <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white">
+                <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto">
                   Cadastrar Empresa
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Link to="/quero-contato">
-                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800 w-full sm:w-auto">
                   <Phone className="mr-2 h-5 w-5" />
                   Falar com Especialista
                 </Button>
@@ -230,13 +248,13 @@ function PrecosPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/registrar">
-                <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white">
+                <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto">
                   <Zap className="mr-2 h-5 w-5" />
                   Cadastrar Agora
                 </Button>
               </Link>
               <Link to="/demo">
-                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800">
+                <Button size="lg" variant="outline" className="border-slate-600 text-white hover:bg-slate-800 w-full sm:w-auto">
                   Ver Demonstração
                 </Button>
               </Link>
