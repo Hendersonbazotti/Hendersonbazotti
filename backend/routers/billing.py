@@ -307,16 +307,20 @@ async def get_billing_summary(
         usage = create_monthly_usage(ctx.tenant_id, now.month, now.year)
     
     # Get employee count
-    employee_count = await db.employees.count_documents({
-        "tenant_id": ctx.tenant_id,
-        "status": "active"
-    }) if db.employees else subscription.get("active_employees", 0)
+    employee_count = subscription.get("active_employees", 0)
+    if db.employees is not None:
+        employee_count = await db.employees.count_documents({
+            "tenant_id": ctx.tenant_id,
+            "status": "active"
+        })
     
     # Get family count
-    family_count = await db.family_members.count_documents({
-        "tenant_id": ctx.tenant_id,
-        "status": "active"
-    }) if db.family_members else subscription.get("family_members", 0)
+    family_count = subscription.get("family_members", 0)
+    if db.family_members is not None:
+        family_count = await db.family_members.count_documents({
+            "tenant_id": ctx.tenant_id,
+            "status": "active"
+        })
     
     # Calculate costs
     base_cost = calculate_monthly_base(employee_count)

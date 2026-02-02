@@ -1235,31 +1235,23 @@ function DemoPage() {
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               ) : (
-                <div className="flex gap-3">
-                  <Link to="/empresas">
-                    <Button className="bg-teal-500 hover:bg-teal-600 text-white" data-testid="demo-sou-empresa">
-                      <Building2 className="w-4 h-4 mr-2" />
-                      Sou Empresa
-                    </Button>
-                  </Link>
-                  <Link to="/contabilidade-estrategica">
-                    <Button variant="outline" className="text-white border-slate-600 hover:bg-slate-700" data-testid="demo-sou-contabilidade">
-                      <Briefcase className="w-4 h-4 mr-2" />
-                      Sou Contabilidade
-                    </Button>
-                  </Link>
-                </div>
+                <Link to="/quero-contato">
+                  <Button className="bg-teal-500 hover:bg-teal-600 text-white" data-testid="demo-criar-conta">
+                    <Target className="w-4 h-4 mr-2" />
+                    Criar Conta Grátis
+                  </Button>
+                </Link>
               )}
             </div>
 
             {/* Links adicionais no final */}
             {currentStep === 6 && (
               <div className="mt-6 text-center space-x-4">
-                <Link to="/parceiros" className="text-teal-400 hover:text-teal-300 text-sm" data-testid="demo-seja-representante">
-                  Seja um Representante
+                <Link to="/precos" className="text-teal-400 hover:text-teal-300 text-sm" data-testid="demo-ver-precos">
+                  Ver Preços
                 </Link>
                 <span className="text-slate-600">|</span>
-                <Link to="/contato" className="text-slate-400 hover:text-white text-sm">
+                <Link to="/quero-contato" className="text-slate-400 hover:text-white text-sm">
                   Falar com Especialista
                 </Link>
               </div>
