@@ -94,6 +94,26 @@ function DashboardEmpresa() {
   };
 
   const getStatusInfo = () => {
+    // Check trial status first
+    if (isTrial) {
+      if (isTrialExpired) {
+        return { 
+          status: 'trial_expired', 
+          label: 'TRIAL EXPIRADO', 
+          color: 'bg-red-100 text-red-700',
+          icon: XCircle,
+          alert: true
+        };
+      }
+      return { 
+        status: 'trial', 
+        label: `TRIAL (${trialDaysLeft} dias)`, 
+        color: 'bg-blue-100 text-blue-700',
+        icon: Eye,
+        alert: false
+      };
+    }
+
     if (!subscription) {
       return { 
         status: 'no_subscription', 
@@ -150,13 +170,14 @@ function DashboardEmpresa() {
 
   const statusInfo = getStatusInfo();
   const StatusIcon = statusInfo.icon;
-  const isBlocked = subscription?.status === 'blocked';
+  const isBlocked = subscription?.status === 'blocked' || isTrialExpired;
 
   if (loading) {
     return <div className="flex items-center justify-center min-h-screen">Carregando...</div>;
   }
 
-  if (!user?.empresa_id) {
+  // Allow trial users without empresa_id
+  if (!user?.empresa_id && !user?.tenant_id) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
