@@ -350,6 +350,16 @@ function ColaboradoresPage() {
                 <Plus className="h-4 w-4 mr-2" />
                 Adicionar
               </Button>
+              {stats.total >= 5 && (
+                <Button 
+                  onClick={() => setShowFinalizeModal(true)} 
+                  className="bg-green-600 hover:bg-green-700"
+                  data-testid="finalize-btn"
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  Finalizar Cadastros
+                </Button>
+              )}
             </div>
           </div>
         </div>
