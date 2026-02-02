@@ -19,9 +19,43 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 - `/trilha-evidencias` - Trilha de Evidências
 - `/privacidade-lgpd` - Privacidade & LGPD
 - `/periodicidade` - Periodicidade e Ciclos
-- `/precos` - Preços com simulador
+- `/precos` - Preços fixos (simuladores removidos 02/02/2026)
 - `/so-nr1` - Quero Apenas NR-1 (formulário)
 - `/demo` - Demonstração com 2 cenários
+- `/registrar` - Cadastro Self-Service (novo fluxo 02/02/2026)
+
+---
+
+## ✅ CORREÇÕES SESSÃO 02/02/2026
+
+### 1. Simuladores de Preço REMOVIDOS
+- Removidos de `/precos`, `/empresas`, `/registrar` conforme solicitação do usuário
+- Preço fixo R$ 29,90/colaborador exibido estaticamente
+- Botão "Simular Preço" substituído por "Cadastrar Empresa" e "Falar com Especialista"
+
+### 2. Fluxo de Auto-Cadastro Completo
+- Página `/registrar` com 3 etapas funcionando end-to-end:
+  - **Etapa 1**: Dados da empresa (CNPJ, razão social, responsável, senha)
+  - **Etapa 2**: Contrato digital com aceite
+  - **Etapa 3**: Confirmação com instruções de pagamento
+- Endpoint `/api/self-registration/create-with-contract` funcional
+- Usuário e tenant criados imediatamente com `is_trial=true`
+- Trial de 7 dias em modo read-only
+
+### 3. Correção de Redirecionamento de Login
+- Usuários com role "rh" agora podem acessar `/dashboard/empresa`
+- PrivateRoute corrigido para aceitar roles "empresa" e "rh"
+- Timeout de redirect reduzido de 500ms para 100ms
+
+### 4. Dashboard Empresa em Modo Trial
+- Banner de trial exibido: "Período de Teste - X dias restantes"
+- Indicador "Modo de Visualização" na sidebar
+- Elementos interativos desabilitados durante trial
+
+### 5. Validação de Senha
+- Regra: 1 maiúscula + 1 minúscula + 4 números
+- Mensagem de erro clara quando inválida
+- Função `validatePassword()` implementada no frontend
 
 ### Páginas de Parceiros (apenas no footer)
 - `/para-contabilidades` - Programa para Contabilidades
