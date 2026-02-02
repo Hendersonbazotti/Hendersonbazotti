@@ -13,11 +13,15 @@ import PublicFooter from '@/components/PublicFooter';
 function PrecosPage() {
   const [colaboradores, setColaboradores] = useState(5);
 
-  const calcularPreco = (num) => Math.max(149.50, num * 29.90);
+  const PRECO_POR_COLABORADOR = 39.90;
+  const MINIMO_COLABORADORES = 5;
+  const VALOR_MINIMO = MINIMO_COLABORADORES * PRECO_POR_COLABORADOR; // R$ 199,50
+  
+  const calcularPreco = (num) => Math.max(VALOR_MINIMO, num * PRECO_POR_COLABORADOR);
   const valorMensal = calcularPreco(colaboradores);
 
   const incluso = [
-    { icon: Stethoscope, texto: 'Telemedicina 24/7 (clínico geral + pediatria)' },
+    { icon: Stethoscope, texto: 'Telemedicina 24/7 (clínico geral + pediatra + psicólogo)' },
     { icon: Shield, texto: 'Módulo completo de Conformidade NR-1' },
     { icon: Users, texto: 'Campanhas ilimitadas de avaliação psicossocial' },
     { icon: FileText, texto: 'Dashboard em tempo real com ranking de riscos' },
@@ -26,8 +30,8 @@ function PrecosPage() {
   ];
 
   const excedentes = [
-    { item: 'Colaboradores adicionais', valor: 'R$ 29,90/colaborador/mês' },
-    { item: 'Familiares (opcional)', valor: 'R$ 29,90/pessoa/mês' },
+    { item: 'Colaboradores adicionais', valor: `R$ ${PRECO_POR_COLABORADOR.toFixed(2)}/colaborador/mês` },
+    { item: 'Familiares (opcional)', valor: `R$ ${PRECO_POR_COLABORADOR.toFixed(2)}/pessoa/mês` },
     { item: 'Armazenamento extra de evidências', valor: 'Sob consulta' },
     { item: 'Export ZIP de arquivos em massa', valor: 'Sob consulta' },
   ];
