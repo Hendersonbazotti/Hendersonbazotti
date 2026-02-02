@@ -225,45 +225,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-700/50 py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <h4 className="text-white font-bold mb-4">CONTABILIDADE NR-1</h4>
-              <p className="text-slate-400 text-sm">
-                Plataforma completa para gestao de riscos psicossociais conforme NR-1.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Produto</h4>
-              <div className="space-y-2">
-                <Link to="/nr1-psicossocial" className="block text-slate-400 hover:text-white text-sm">NR-1 Psicossocial</Link>
-                <Link to="/telemedicina" className="block text-slate-400 hover:text-white text-sm">Telemedicina</Link>
-                <Link to="/planos" className="block text-slate-400 hover:text-white text-sm">Planos</Link>
-                <Link to="/demo" className="block text-slate-400 hover:text-white text-sm">Demo</Link>
-              </div>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Parceiros</h4>
-              <div className="space-y-2">
-                <Link to="/para-contabilidades" className="block text-slate-400 hover:text-white text-sm">Para Contabilidades</Link>
-                <Link to="/seja-representante" className="block text-slate-400 hover:text-white text-sm">Seja Representante</Link>
-              </div>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-4">Contato</h4>
-              <div className="space-y-2">
-                <Link to="/quero-contato" className="block text-slate-400 hover:text-white text-sm">Fale Conosco</Link>
-                <Link to="/login" className="block text-slate-400 hover:text-white text-sm">Acessar Plataforma</Link>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-slate-700/50 pt-8 text-center text-slate-500 text-sm">
-            &copy; {new Date().getFullYear()} CONTABILIDADE NR-1. Todos os direitos reservados.
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
