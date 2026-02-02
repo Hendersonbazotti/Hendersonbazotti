@@ -149,6 +149,7 @@ function App() {
             <Route path="/periodicidade" element={<PeriodicidadePage />} />
             <Route path="/precos" element={<PrecosPage />} />
             <Route path="/so-nr1" element={<SoNR1Page />} />
+            <Route path="/nr1-saiba-mais" element={<NR1SaibaMaisPage />} />
             <Route path="/quero-contato" element={<QueroContatoPage />} />
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/login" element={<Login />} />
