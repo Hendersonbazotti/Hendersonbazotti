@@ -32,23 +32,24 @@ function Login() {
       const user = await login(email, password);
       toast.success('Login realizado com sucesso!');
       
-      // Redirect based on role
-      if (user.role === 'admin') {
-        navigate('/dashboard/admin');
-      } else if (user.role === 'representante') {
-        navigate('/dashboard/representante');
-      } else if (user.role === 'contabilidade') {
-        navigate('/dashboard/contabilidade');
-      } else if (user.role === 'empresa' || user.role === 'rh') {
-        navigate('/dashboard/empresa');
-      } else {
-        // Default redirect for unknown roles
-        navigate('/dashboard/empresa');
-      }
+      // Small delay to ensure state is updated
+      setTimeout(() => {
+        // Redirect based on role
+        let targetPath = '/dashboard/empresa';
+        if (user.role === 'admin') {
+          targetPath = '/dashboard/admin';
+        } else if (user.role === 'representante') {
+          targetPath = '/dashboard/representante';
+        } else if (user.role === 'contabilidade') {
+          targetPath = '/dashboard/contabilidade';
+        }
+        
+        // Use window.location for more reliable redirect
+        window.location.href = targetPath;
+      }, 500);
     } catch (error) {
       console.error('Login error:', error);
       toast.error('Credenciais inválidas. Tente novamente.');
-    } finally {
       setLoading(false);
     }
   };
