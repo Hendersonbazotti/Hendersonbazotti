@@ -181,26 +181,14 @@ function RegistrarEmpresaSelfService() {
         {/* CNPJ */}
         <div>
           <Label className="text-slate-300">CNPJ *</Label>
-          <div className="relative">
-            <Input
-              name="cnpj"
-              value={formData.cnpj}
-              onChange={handleChange}
-              placeholder="00.000.000/0000-00"
-              className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.cnpj ? 'border-red-500' : ''}`}
-              data-testid="reg-cnpj"
-            />
-            {validatingCNPJ && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <Loader2 className="w-4 h-4 text-teal-400 animate-spin" />
-              </div>
-            )}
-            {cnpjData && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-              </div>
-            )}
-          </div>
+          <Input
+            name="cnpj"
+            value={formData.cnpj}
+            onChange={handleChange}
+            placeholder="00.000.000/0000-00"
+            className={`mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 ${errors.cnpj ? 'border-red-500' : ''}`}
+            data-testid="reg-cnpj"
+          />
           {errors.cnpj && <p className="text-red-400 text-sm mt-1">{errors.cnpj}</p>}
         </div>
 
