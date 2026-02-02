@@ -556,6 +556,14 @@ function ColaboradoresPage() {
               Preencha os dados do colaborador para cadastro
             </DialogDescription>
           </DialogHeader>
+          
+          {/* Info about data usage */}
+          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-2">
+            <p className="text-blue-400 text-sm">
+              <strong>Importante:</strong> Estes dados são necessários para realizar consultas na plataforma médica da Dr. Line e constarão nas receitas médicas do colaborador.
+            </p>
+          </div>
+          
           <div className="grid grid-cols-2 gap-4 py-4">
             <div className="col-span-2">
               <Label>Nome Completo *</Label>
