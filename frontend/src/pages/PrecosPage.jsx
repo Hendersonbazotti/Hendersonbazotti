@@ -10,7 +10,7 @@ import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
 function PrecosPage() {
-  const [colaboradores, setColaboradores] = useState(10);
+  const [colaboradores, setColaboradores] = useState(5);
 
   const calcularPreco = (num) => Math.max(149.50, num * 29.90);
   const valorMensal = calcularPreco(colaboradores);
