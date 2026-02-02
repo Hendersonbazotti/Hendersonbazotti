@@ -10,6 +10,7 @@ import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
 import ContabilidadeObrigado from './pages/ContabilidadeObrigado';
 import Contato from './pages/Contato';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
 import RefRedirect from './pages/RefRedirect';
 // New B2B public pages
 import TelemedicinaPaginaB2B from './pages/TelemedicinaPaginaB2B';
