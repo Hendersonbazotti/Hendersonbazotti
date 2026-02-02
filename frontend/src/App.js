@@ -73,6 +73,7 @@ import DashboardRelatorios from './pages/DashboardRelatorios';
 import AdminSelfRegistrations from './pages/AdminSelfRegistrations';
 import PortalColaborador from './pages/PortalColaborador';
 import CentralAjuda from './pages/CentralAjuda';
+import GuiaColaboradorPage from './pages/GuiaColaboradorPage';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
