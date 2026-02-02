@@ -6,11 +6,12 @@ import { toast } from 'sonner';
 import { 
   Building2, FileText, GraduationCap, CreditCard, AlertTriangle, 
   CheckCircle2, XCircle, LogOut, Clock, ArrowRight, Lock,
-  QrCode, Copy, Wallet, Users, ClipboardList, Heart
+  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { TrialBanner, TrialReadOnlyNotice } from '@/components/TrialBanner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -23,11 +24,32 @@ function DashboardEmpresa() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showPayModal, setShowPayModal] = useState(false);
+  const [trialInfo, setTrialInfo] = useState(null);
+
+  // Check if user is in trial mode
+  const isTrial = user?.is_trial || false;
+  const trialDaysLeft = user?.trial_days_left ?? null;
+  const isTrialExpired = isTrial && trialDaysLeft !== null && trialDaysLeft <= 0;
+  const isReadOnly = isTrial; // In trial mode, everything is read-only
 
   useEffect(() => {
-    if (user?.empresa_id) {
+    if (user?.empresa_id || user?.tenant_id) {
       fetchData();
     }
+    // Fetch trial info if in trial mode
+    if (isTrial && user?.tenant_id) {
+      fetchTrialInfo();
+    }
+  }, [user]);
+
+  const fetchTrialInfo = async () => {
+    try {
+      const res = await axios.get(`${API}/self-registration/by-tenant/${user.tenant_id}`);
+      setTrialInfo(res.data);
+    } catch (error) {
+      console.log('Trial info not found');
+    }
+  };
   }, [user]);
 
   const fetchData = async () => {
