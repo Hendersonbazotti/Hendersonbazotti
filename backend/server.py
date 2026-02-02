@@ -10417,27 +10417,27 @@ from routers.diagnostico import router as diagnostico_router
 api_router.include_router(diagnostico_router)
 
 # Import Questionnaire router (Biblioteca de Perguntas + Versionamento)
-from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db, set_get_current_user as set_questionnaire_auth
+from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db, set_jwt_config as set_questionnaire_jwt
 set_questionnaire_db(db)
-set_questionnaire_auth(get_current_user)
+set_questionnaire_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(questionnaire_router)
 
 # Import Action Plans router (Plano de Ação + Evidências)
-from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db, set_get_current_user as set_action_plans_auth
+from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db, set_jwt_config as set_action_plans_jwt
 set_action_plans_db(db)
-set_action_plans_auth(get_current_user)
+set_action_plans_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(action_plans_router)
 
 # Import Billing router (Cobrança + Limites + Créditos)
-from routers.billing import router as billing_router, set_db as set_billing_db, set_get_current_user as set_billing_auth
+from routers.billing import router as billing_router, set_db as set_billing_db, set_jwt_config as set_billing_jwt
 set_billing_db(db)
-set_billing_auth(get_current_user)
+set_billing_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(billing_router)
 
 # Import Training router (Treinamentos + Certificados)
-from routers.training import router as training_router, set_db as set_training_db, set_get_current_user as set_training_auth
+from routers.training import router as training_router, set_db as set_training_db, set_jwt_config as set_training_jwt
 set_training_db(db)
-set_training_auth(get_current_user)
+set_training_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(training_router)
 
 # =============================================================================
