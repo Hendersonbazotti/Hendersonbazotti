@@ -2,21 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Stethoscope, Shield, FileText, Users, BarChart3, CheckCircle2,
-  ArrowRight, Play, ClipboardCheck, History, Building2, Calculator,
+  ArrowRight, Play, ClipboardCheck, History, Building2,
   Lock, Calendar, Download, Eye, MessageSquare, Phone, Zap,
   Target, TrendingUp, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
 function EmpresasPageB2B() {
-  const [colaboradores, setColaboradores] = useState(5);
   const [openFaq, setOpenFaq] = useState(null);
-
-  const calcularPreco = (num) => Math.max(149.50, num * 29.90);
-  const valorMensal = calcularPreco(colaboradores);
 
   const passos = [
     { num: 1, titulo: 'Cadastre a estrutura', desc: 'Setores, cargos, turnos e colaboradores' },
