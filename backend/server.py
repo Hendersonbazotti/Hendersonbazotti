@@ -7337,7 +7337,249 @@ async def create_self_registration(data: SelfRegistrationCreate):
         "message": "Cadastro criado! Efetue o pagamento para ativar sua conta."
     }
 
-@api_router.get("/self-registration/{registration_id}/status")
+@api_router.post("/self-registration/create-with-contract")
+async def create_self_registration_with_contract(data: SelfRegistrationWithContract):
+    """Create a new self-service company registration with contract acceptance and password"""
+    
+    # Check if CNPJ already exists
+    existing = await db.self_registrations.find_one({"cnpj": data.cnpj, "status": {"$nin": ["cancelled"]}})
+    if existing:
+        raise HTTPException(status_code=400, detail="CNPJ já cadastrado no sistema")
+    
+    # Check if email already exists as user
+    existing_user = await db.users.find_one({"email": data.email.lower()})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email já cadastrado. Faça login ou use outro email.")
+    
+    # Validate minimum employees
+    if data.num_colaboradores < 5:
+        raise HTTPException(status_code=400, detail="Mínimo de 5 colaboradores")
+    
+    # Validate contract acceptance
+    if not data.contract_accepted:
+        raise HTTPException(status_code=400, detail="É necessário aceitar o contrato")
+    
+    # Hash password
+    hashed_pw = hash_password(data.senha)
+    
+    # Calculate dates
+    now = datetime.now(timezone.utc)
+    trial_expires = now + timedelta(days=7)
+    setup_due_date = now + timedelta(days=7)
+    monthly_due_date = now + timedelta(days=40)
+    
+    # Generate contract HTML
+    contract_html = generate_contract_html(data, now)
+    
+    # Create registration record
+    registration = SelfRegistration(
+        cnpj=data.cnpj,
+        razao_social=data.razao_social,
+        nome_fantasia=data.nome_fantasia,
+        email=data.email.lower(),
+        whatsapp=data.whatsapp,
+        cidade=data.cidade,
+        uf=data.uf,
+        responsavel_nome=data.responsavel_nome,
+        responsavel_cargo=data.responsavel_cargo,
+        responsavel_cpf=data.responsavel_cpf,
+        num_colaboradores=data.num_colaboradores,
+        monthly_value=data.monthly_value,
+        setup_fee=data.setup_fee,
+        password_hash=hashed_pw,
+        contract_accepted=True,
+        contract_accepted_at=now,
+        contract_html=contract_html,
+        status="trial_active",
+        trial_expires_at=trial_expires,
+        payment_due_date=setup_due_date,
+        monthly_payment_due_date=monthly_due_date
+    )
+    
+    # Create tenant immediately (for trial access)
+    tenant_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
+    
+    await db.tenants.insert_one({
+        "id": tenant_id,
+        "name": data.razao_social,
+        "cnpj": data.cnpj,
+        "cidade": data.cidade,
+        "uf": data.uf,
+        "is_active": True,
+        "is_trial": True,
+        "trial_expires_at": trial_expires,
+        "created_at": now,
+        "updated_at": now
+    })
+    
+    # Create RH user (with trial/read-only mode)
+    await db.users.insert_one({
+        "id": user_id,
+        "email": data.email.lower(),
+        "password": hashed_pw,
+        "name": data.responsavel_nome,
+        "role": "rh",
+        "tenant_id": tenant_id,
+        "cpf": data.responsavel_cpf,
+        "cargo": data.responsavel_cargo,
+        "is_active": True,
+        "is_trial": True,
+        "trial_expires_at": trial_expires,
+        "created_at": now,
+        "updated_at": now
+    })
+    
+    registration.tenant_id = tenant_id
+    registration.user_id = user_id
+    
+    # Try to create Asaas payment for setup
+    pix_code = None
+    boleto_url = None
+    
+    try:
+        asaas_config = await db.asaas_config.find_one({"is_active": True})
+        
+        if asaas_config is not None:
+            # Create customer in Asaas
+            customer_id = await create_asaas_customer({
+                "name": data.razao_social,
+                "email": data.email,
+                "cpfCnpj": data.cnpj,
+                "phone": data.whatsapp.replace("(", "").replace(")", "").replace("-", "").replace(" ", "")
+            }, asaas_config)
+            
+            if customer_id:
+                # Create charge for setup fee (7 days)
+                charge_data = {
+                    "customer": customer_id,
+                    "billingType": "UNDEFINED",
+                    "value": data.setup_fee,
+                    "dueDate": setup_due_date.strftime("%Y-%m-%d"),
+                    "description": f"Setup + Treinamento - {data.razao_social}",
+                    "externalReference": registration.id
+                }
+                
+                charge_result = await create_asaas_charge(charge_data, customer_id, asaas_config)
+                
+                if charge_result:
+                    registration.payment_id = charge_result.get("id")
+                    registration.payment_status = charge_result.get("status")
+                    pix_code = charge_result.get("pixQrCode") or charge_result.get("pix", {}).get("payload")
+                    boleto_url = charge_result.get("bankSlipUrl")
+                    
+                    # Try to get PIX code if not in initial response
+                    if not pix_code and registration.payment_id:
+                        try:
+                            base_url = "https://sandbox.asaas.com/api/v3" if asaas_config["environment"] == "sandbox" else "https://api.asaas.com/v3"
+                            headers = {"access_token": asaas_config["api_key"]}
+                            pix_response = requests.get(f"{base_url}/payments/{registration.payment_id}/pixQrCode", headers=headers, timeout=10)
+                            if pix_response.status_code == 200:
+                                pix_data = pix_response.json()
+                                pix_code = pix_data.get("payload")
+                        except Exception as pix_err:
+                            logger.warning(f"Could not fetch PIX code: {pix_err}")
+    except Exception as e:
+        logger.error(f"Asaas integration error: {str(e)}")
+    
+    # Save registration
+    reg_dict = registration.model_dump()
+    await db.self_registrations.insert_one(reg_dict)
+    
+    # Store contract in contracts collection
+    await db.contracts.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "service_contract",
+        "registration_id": registration.id,
+        "tenant_id": tenant_id,
+        "client_cnpj": data.cnpj,
+        "client_razao_social": data.razao_social,
+        "client_responsavel": data.responsavel_nome,
+        "client_cpf": data.responsavel_cpf,
+        "num_colaboradores": data.num_colaboradores,
+        "monthly_value": data.monthly_value,
+        "setup_fee": data.setup_fee,
+        "contract_html": contract_html,
+        "accepted_at": now,
+        "signed_by_ip": None,
+        "status": "active",
+        "created_at": now
+    })
+    
+    # Create notification for admin
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "type": "new_registration_with_contract",
+        "title": "Nova Empresa Cadastrada (Com Contrato)",
+        "message": f"{data.razao_social} ({data.num_colaboradores} colaboradores) aceitou contrato. Valor mensal: R$ {data.monthly_value:.2f}. Aguardando pagamento setup R$ {data.setup_fee:.2f}",
+        "data": {"registration_id": registration.id, "tenant_id": tenant_id},
+        "read": False,
+        "created_at": now
+    })
+    
+    return {
+        "registration_id": registration.id,
+        "tenant_id": tenant_id,
+        "user_id": user_id,
+        "status": registration.status,
+        "setup_fee": data.setup_fee,
+        "monthly_value": data.monthly_value,
+        "trial_expires_at": trial_expires.isoformat(),
+        "payment_due_date": setup_due_date.isoformat(),
+        "monthly_payment_due_date": monthly_due_date.isoformat(),
+        "pix_code": pix_code,
+        "boleto_url": boleto_url,
+        "message": "Cadastro realizado! Você tem 7 dias para efetuar o pagamento do setup."
+    }
+
+def generate_contract_html(data: SelfRegistrationWithContract, contract_date: datetime) -> str:
+    """Generate HTML contract content"""
+    formatted_date = contract_date.strftime("%d de %B de %Y")
+    
+    return f"""
+    <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+        <h1 style="text-align: center;">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
+        <h2 style="text-align: center; color: #666;">TELEMEDICINA E CONFORMIDADE NR-1</h2>
+        <p style="text-align: center;">Vigência: 12 meses</p>
+        
+        <h3>CONTRATADA:</h3>
+        <p>DR LINE TELEMEDICINA LTDA, pessoa jurídica de direito privado, inscrita no CNPJ sob nº 63.836.511/0001-68, 
+        com sede em Rua Pedro Américo, 640, APT 237, Bloco B, Capão Raso, Curitiba/PR, CEP 81110-010, 
+        neste ato representada por seus administradores Henderson Bazotti e Evandro Rogerio Roman.</p>
+        
+        <h3>CONTRATANTE:</h3>
+        <p>{data.razao_social}, pessoa jurídica de direito privado, inscrita no CNPJ sob nº {data.cnpj}, 
+        com sede em {data.cidade}/{data.uf}, neste ato representada por {data.responsavel_nome}, 
+        CPF {data.responsavel_cpf}{', ocupando o cargo de ' + data.responsavel_cargo if data.responsavel_cargo else ''}.</p>
+        
+        <h3>CLÁUSULA PRIMEIRA - DO OBJETO</h3>
+        <p>Prestação de serviços de telemedicina empresarial e plataforma de conformidade NR-1.</p>
+        
+        <h3>CLÁUSULA SEGUNDA - DO VALOR</h3>
+        <p>Taxa de Setup: R$ {data.setup_fee:.2f} (pagamento único)</p>
+        <p>Valor Mensal: R$ {data.monthly_value:.2f} ({data.num_colaboradores} colaboradores × R$ 39,90)</p>
+        
+        <h3>CLÁUSULA TERCEIRA - DO PRAZO</h3>
+        <p>Vigência de 12 meses com renovação automática.</p>
+        
+        <p style="text-align: center; margin-top: 40px;">{data.cidade}, {formatted_date}</p>
+        
+        <div style="display: flex; justify-content: space-between; margin-top: 60px;">
+            <div style="text-align: center; width: 45%;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">DR LINE TELEMEDICINA LTDA</div>
+                <p style="font-size: 12px; color: #666;">CONTRATADA</p>
+            </div>
+            <div style="text-align: center; width: 45%;">
+                <div style="border-top: 1px solid #000; padding-top: 10px;">{data.razao_social}</div>
+                <p style="font-size: 12px; color: #666;">CONTRATANTE</p>
+            </div>
+        </div>
+        
+        <p style="font-size: 10px; color: #999; text-align: center; margin-top: 40px;">
+            Contrato aceito digitalmente em {contract_date.strftime("%d/%m/%Y às %H:%M")} UTC
+        </p>
+    </div>
+    """
 async def get_registration_status(registration_id: str):
     """Get status of a self-service registration"""
     reg = await db.self_registrations.find_one({"id": registration_id}, {"_id": 0})
