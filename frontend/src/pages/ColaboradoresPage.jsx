@@ -64,6 +64,8 @@ function ColaboradoresPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
   const [companyId, setCompanyId] = useState(null);
+  const [finalizing, setFinalizing] = useState(false);
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   
   // Modals
   const [addModal, setAddModal] = useState(false);
