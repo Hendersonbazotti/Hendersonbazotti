@@ -810,6 +810,62 @@ function ColaboradoresPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Finalize Employees Modal */}
+      <Dialog open={showFinalizeModal} onOpenChange={setShowFinalizeModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+              Finalizar Cadastro de Colaboradores
+            </DialogTitle>
+            <DialogDescription>
+              Confirme que todos os colaboradores foram cadastrados corretamente.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-4">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <p className="text-green-800 font-medium mb-2">
+                Total de colaboradores: {stats.total}
+              </p>
+              <p className="text-green-700 text-sm">
+                Um arquivo TXT será gerado com os dados de todos os colaboradores para 
+                integração com a plataforma médica Dr. Line.
+              </p>
+            </div>
+            
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-blue-800 font-medium mb-1">Próximos passos:</p>
+              <ul className="text-blue-700 text-sm space-y-1">
+                <li>• Temos <strong>10 dias úteis</strong> para liberar o acesso médico</li>
+                <li>• Você receberá uma notificação quando estiver pronto</li>
+                <li>• A primeira cobrança mensal será gerada 30 dias após a liberação</li>
+              </ul>
+            </div>
+            
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+              <p className="text-amber-800 text-sm">
+                <strong>Atenção:</strong> Após finalizar, novos colaboradores poderão ser 
+                adicionados a qualquer momento, mas serão incluídos no próximo ciclo de faturamento.
+              </p>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowFinalizeModal(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              onClick={handleFinalizeEmployees} 
+              disabled={finalizing}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {finalizing ? 'Finalizando...' : 'Confirmar e Finalizar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
