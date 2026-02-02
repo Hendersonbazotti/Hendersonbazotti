@@ -171,6 +171,29 @@ O PublicFooter agora inclui 5 seções:
 
 ---
 
+## ✅ DASHBOARD ADMIN SELF-SERVICE (02/02/2026) - IMPLEMENTADO
+
+### Página `/admin/self-registrations`
+- **Stats Cards**: Total, Aguardando Pagamento, Aguardando Ativação, Ativos
+- **3 Tabs**: Cadastros, Notificações, Arquivos TXT
+- **Funcionalidades**:
+  - Listar todos os cadastros self-service
+  - Filtrar por status
+  - Buscar por razão social, CNPJ ou email
+  - Ver detalhes completos (modal)
+  - **Ações**: Confirmar Pagamento, Bloquear, Cancelar, Ativar
+  - Visualizar notificações e marcar como lidas
+  - Download de arquivos TXT de colaboradores
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/AdminSelfRegistrations.jsx`
+
+**Arquivos modificados:**
+- `/app/frontend/src/App.js` - Nova rota
+- `/app/frontend/src/pages/DashboardAdmin.js` - Link no sidebar
+
+---
+
 ## 🔜 PRÓXIMAS TAREFAS (PENDENTES)
 
 ### Fase 2 - Sistema de Senha Segura
@@ -178,13 +201,7 @@ O PublicFooter agora inclui 5 seções:
 - [ ] Criar página de reset de senha com validação
 - [ ] Requisitos de senha: 1 maiúscula + 1 minúscula + 4 números
 
-### Dashboard Admin - Self-Service
-- [ ] Criar página de listagem de registros self-service
-- [ ] Botões para confirmar pagamento, bloquear, cancelar
-- [ ] Visualizar e baixar arquivos TXT de colaboradores
-- [ ] Ativar empresa após liberação médica
-
-### Melhorias no Fluxo
+### Melhorias no Fluxo Self-Service
 - [ ] Webhook Asaas para confirmação automática de pagamento
 - [ ] Email automático com credenciais após confirmação
 - [ ] Bloqueio automático após 7 dias sem pagamento (job scheduler)
