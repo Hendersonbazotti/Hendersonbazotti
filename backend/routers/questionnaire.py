@@ -41,17 +41,41 @@ def set_db(database):
     global db
     db = database
 
-# Dependency placeholder - will be injected by main app
-_get_current_user_fn = None
+# Dependency will be injected directly from the main app's security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import jwt
 
-def set_get_current_user(fn):
-    global _get_current_user_fn
-    _get_current_user_fn = fn
+security = HTTPBearer()
 
-async def get_current_user():
-    if _get_current_user_fn is None:
-        raise Exception("get_current_user not injected")
-    return await _get_current_user_fn()
+# Settings will be injected
+_jwt_secret = None
+_jwt_algorithm = "HS256"
+
+def set_jwt_config(secret, algorithm="HS256"):
+    global _jwt_secret, _jwt_algorithm
+    _jwt_secret = secret
+    _jwt_algorithm = algorithm
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Authenticate user from JWT token"""
+    if _jwt_secret is None:
+        raise HTTPException(status_code=500, detail="JWT not configured")
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, _jwt_secret, algorithms=[_jwt_algorithm])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 # =============================================================================
 # ENDPOINTS
