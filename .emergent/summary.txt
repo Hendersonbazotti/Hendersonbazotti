@@ -1,191 +1,175 @@
 <analysis>
 **original_problem_statement:**
-The user initially requested a B2B website redesign for Dr. Line Telemedicina Empresarial + Conformidade NR-1. After completing that, the user provided a massive list of new features and requirements to build out a full-featured, multi-tenant SaaS platform.
+The user's initial request was for a B2B website redesign. This quickly evolved into a large-scale project to build a full-featured, multi-tenant SaaS platform for Dr. Line Telemedicina Empresarial + Conformidade NR-1.
 
 **PRODUCT REQUIREMENTS:**
-The user provided a comprehensive list of modules and features to be built, effectively defining the entire application's scope. This includes:
-- **Core Architecture:** Full multi-tenant implementation with RBAC (super_admin, company_admin, rh_admin, manager, auditor_readonly), data isolation by , and a detailed audit log.
-- **NR-1 Compliance Module:**
-    - **Organizational Structure:** Manage units, departments, roles, and teams, with CSV import.
-    - **Privacy Rules:** Implement k-anonymity (N_MIN) to hide results from small groups.
-    - **Questionnaire Library:** A versioned library of questions and questionnaires, allowing for system-wide standards and tenant-specific customizations.
-    - **Campaigns:** Create and manage assessment campaigns (baseline, pulse, post-action) with unique links/QR codes for respondents.
-    - **Dashboards & PDF Reports:** Rich visualizations and detailed, auditable PDF reports.
-    - **Action Plans & Evidence:** A workflow for creating action plans based on results, tracking tasks, and uploading evidence of completion with digital signatures.
-- **HR & Employee Management:**
-    - **Colaboradores Module:** Full CRUD for employees, CSV import, and integration/export for the Dr. Line Telemedicina service.
-    - **Portal do Colaborador:** An optional portal for employees to add family members to the plan, generating payroll deduction requests.
-- **Platform Features:**
-    - **Training Module:** A catalog of trainings, session scheduling, and attendance tracking.
-    - **Billing & Subscriptions:** A module to manage plans, calculate monthly usage (per active employee), handle overages, and generate invoices.
-    - **Help Center:** A section with tutorials and guides for platform users.
-
-The user also requested a major UI/UX standardization, including removing obsolete pages, creating a consistent header and footer across all public-facing pages, and redesigning the login page.
+The scope expanded significantly based on a long list of user requirements, which can be summarized as:
+- **Core SaaS Architecture:** Multi-tenancy, RBAC, audit logs.
+- **NR-1 Compliance Module:** Full suite for managing organizational structures, questionnaires, campaigns, dashboards, and action plans.
+- **HR & Employee Management:** A Colaboradores module with CRUD and CSV import/export.
+- **New Major Features (added during this session):**
+    1.  **Full Self-Service Registration:** A complete, automated flow for new companies to sign up, choose a plan, pay a setup fee, and get activated. This includes an admin dashboard to manage these registrations.
+    2.  **Forgot Password System:** A secure password recovery flow involving email and SMS verification (SMS part is currently mocked).
+    3.  **UI/UX Overhaul:** Numerous requests to standardize headers/footers, fix navigation menus, correct page scrolling, and resolve UI glitches across the application.
+- **Backlog Features:** Portal do Colaborador (for family members), Training Module, Help Center, and Billing/Subscription management.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application is a full-stack React/FastAPI system. The initial B2B website redesign is complete. Significant progress has been made on the backend architecture and UI standardization:
-- **Backend Refactoring:** The monolithic  is being broken down into a modular structure using FastAPI routers. Routers and modules have been created for **Questionnaires, Action Plans, Billing, and Trainings**.
-- **UI Standardization:** A consistent  and  have been applied across all B2B pages. The  page has been redesigned with tabs for different user roles. Obsolete pages/links like  have been removed from the main navigation.
-- **Veja o Painel Sections:** The B2B marketing pages now feature carousel sections with professional-looking SVG placeholders to showcase the platform's dashboards.
+The application is a full-stack React/FastAPI/MongoDB system. Key existing components are:
+-   **Modular Backend (In Progress):** FastAPI routers exist for Questionnaires, Action Plans, Billing, and Training. However, a lot of new logic was added directly to .
+-   **Standardized UI:** A  and  are used across most B2B pages. The login page has been redesigned.
+-   **Self-Service Flow:** A new  page allows companies to sign up. It includes a multi-step form, plan calculation, and a (mocked) payment step. An associated admin dashboard () was built to manage these sign-ups.
+-   **Forgot Password Flow:** A functional, multi-step password recovery process exists at , with backend logic in place. The actual SMS sending is mocked.
+-   **Price Simulator:** The  page has a working price calculator slider.
+-   **Placeholder Pages:** Skeleton pages for  and  have been created.
 
 **Last working item**:
-- **Last item agent was working**: The agent was debugging an authentication and dependency injection issue affecting the newly created backend routers (, , , ). After several attempts, the agent fixed the authentication flow but uncovered a new  in the  router when calculating the subscription summary. The error happens because a MongoDB collection object was being checked with a boolean condition (e.g., ) instead of .
-- **Status**: IN PROGRESS
-- **Agent Testing Done**: N (Testing was in progress and failing).
-- **Which testing method agent to use?**: Backend testing agent. Use  to test the new endpoints (, , etc.) with a valid auth token to ensure they return correct data without errors.
-- **User Testing Done**: N
+-   **Last item agent was working**: The user reported that the self-service registration form was throwing an error (CNPJ não foi encontrado), blocking them from proceeding. The agent identified this was caused by a strict external API check for CNPJ validation. The agent fixed this by modifying  to make the validation non-blocking. The form now attempts to auto-fill company data but allows the user to proceed with manual entry if the API fails, without showing an error.
+-   **Status**: USER VERIFICATION PENDING
+-   **Agent Testing Done**: Y
+-   **Which testing method agent to use?**: Manual testing by user. The user needs to confirm they can complete the registration on the  page without getting blocked by the CNPJ error.
+-   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-- **Issue 1: (P0)  in Billing Router.**
-    - **Attempted fixes:** The agent identified the root cause in the logs: . No fix has been applied yet.
-    - **Next debug checklist:**
-        - Open .
-        - Search for boolean checks on database collection objects (e.g., ).
-        - Replace them with the correct  check (e.g., ).
-        - Restart the backend and re-run the  test for the  endpoint.
-    - **Why fix this issue and what will be achieved with the fix?**: This is a blocker preventing the completion of the backend billing module. Fixing it will allow the billing logic to execute correctly.
-    - **Status**: IN PROGRESS
-    - **Is recurring issue?**: N
-    - **Should Test frontend/backend/both after fix?**: Backend.
-    - **Blocked on other issue**: None.
+-   **Issue 1: (P0) User cannot register a new company due to CNPJ error.**
+    -   **Attempted fixes:** The agent modified  to prevent the external API failure from blocking the user. The form should now allow manual data entry if the CNPJ is not found.
+    -   **Next debug checklist:** The user needs to re-test the  page. If the issue persists, check the browser's developer console for errors and the backend logs to see what happens on form submission.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical blocker for the entire self-service customer acquisition flow, a top business priority.
+    -   **Status**: USER VERIFICATION PENDING
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
+    -   **Blocked on other issue**: None.
 
-- **Issue 2: (P2) Intermittent blank screens on the live deployed application.**
-    - **Attempted fixes:** None in this session. The user previously suggested a queuing system to manage memory.
-    - **Next debug checklist:** Investigate and implement a queuing system (like Celery with Redis) to offload memory-intensive tasks like PDF generation from the main web process.
-    - **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that harms user experience.
-    - **Status**: NOT STARTED
-    - **Is recurring issue?**: Y
-    - **Should Test frontend/backend/both after fix?**: Both.
-    - **Blocked on other issue**: None.
+-   **Issue 2: (P2) Intermittent blank screens on the live application.**
+    -   **Attempted fixes:** None in this session. This is a known recurring issue from a previous fork.
+    -   **Next debug checklist:** Investigate and implement a background job queue (e.g., Celery with Redis) to offload memory-intensive tasks from the main web process.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely impacts user experience.
+    -   **Status**: NOT STARTED
+    -   **Is recurring issue?**: Y
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on other issue**: None.
 
 **In progress Task List**:
-- **Task 1: (P0) Complete Backend Modularization and Implementation.**
-    - **Where to resume**: After fixing the  in , the agent must:
-        1. Verify that all newly created backend modules (Questionnaire, Action Plan, Billing, Training) are fully functional with authentication.
-        2. Continue refactoring the remaining endpoints from  into their respective router files. This includes CRM, commissions, and other legacy routes.
-        3. Implement the frontend UI for the newly created backend modules.
-    - **What will be achieved with this?**: This will complete the foundational backend work for the main application features and significantly improve code maintainability.
-    - **Status**: IN PROGRESS
-    - **Should Test frontend/backend/both after fix?**: Both.
-    - **Blocked on something**: Issue 1 (Billing Router Error).
+-   **Task 1: (P0) Complete and verify the Self-Service Registration Flow.**
+    -   **Where to resume**: Awaiting user confirmation that the CNPJ validation fix works. Once confirmed, the next steps are to implement the real payment integration (Asaas webhook) and the automated account activation process.
+    -   **What will be achieved with this?**: A fully automated, end-to-end flow for new customers to sign up and pay for the service without manual intervention.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on something**: Issue 1 (CNPJ registration error).
 
 **Upcoming and Future Tasks**
-- **Upcoming Tasks (High Priority - P1):**
-    - **UI for Backend Modules**: Build the React components and pages for:
-        - Questionnaire Library Management.
-        - Action Plan creation and tracking.
-        - Billing & Subscription dashboard.
-        - Training management and scheduling.
-    - **Enforce Full Multi-Tenant Isolation**: Audit all remaining endpoints in  and apply the  helper to guarantee data isolation.
-- **Future Tasks (Backlog - P2/P3):**
-    - **Portal do Colaborador**: Implement the frontend and backend for employees to add family members to their plan.
-    - **Central de Ajuda**: Create the static pages for the internal help center/tutorials.
-    - **AI Features**: Implement AI Avatars for site navigation and a blog with a timeline.
-    - **Email Automation**: Activate SendGrid integration for sending reminders and notifications.
-    - **Finalize vendaveis uteis**: Implement the remaining ideas from the user's brainstorm list.
+-   **Upcoming Tasks (P1):**
+    -   **SMS Integration for Forgot Password**: The flow is complete, but SMS sending is mocked. This requires integrating a service like Twilio (user's credentials needed).
+    -   **Implement Asaas Webhook**: Enhance the existing webhook in  to listen for payments from the self-service flow and automatically update the registration status to trigger account activation.
+    -   **Build out Portal do Colaborador**: Develop the UI and backend logic for the placeholder page, allowing employees to add family members.
+    -   **Populate Central de Ajuda**: Add actual articles and FAQs to the help center page.
+
+-   **Future Tasks (Backlog - P2/P3):**
+    -   **Complete Backend Modularization**: Refactor the new logic for self-registration, password recovery, and file generation from  into their own dedicated FastAPI router files.
+    -   **Enforce Full Multi-Tenant Isolation**: Audit all database queries and API endpoints to ensure strict data separation using .
+    -   **AI Features**: Implement user-requested AI avatars and a blog.
+    -   **Activate SendGrid**: Replace all mocked email notifications with a real email integration.
 
 **Completed work in this session**
-- **Fase 2 Completion:**
-    - Tested the enhanced NR-1 PDF header.
-    - Reformatted the LGPD checklist PDF for better readability.
-    - Created a reusable  component and added it to four key B2B marketing pages.
-- **UI/UX Standardization Spree:**
-    - **Navigation:** Removed the  page from the main navbar and standardized the header () and footer () across all public pages.
-    - **Footer Enrichment:** Added links to previously hidden pages (, , etc.) in the main footer under a Documentos section.
-    - **Login Page Redesign:** Rebuilt the  page to include sidebar tabs for different user roles (Empresa, Contabilidade, Representante, Dr. Line).
-    - **Content Cleanup:** Removed an irrelevant FAQ question from the  page as requested.
-- **Backend Refactoring & Feature Implementation (In Progress):**
-    - Created backend modules and API routers for **Questionnaires, Action Plans, Billing, and Trainings**.
-    - Integrated these new routers into the main FastAPI application ().
+-   **UI/UX Overhaul & Bug Fixes:**
+    -   Fixed  in the backend billing module.
+    -   Standardized  and  across numerous public-facing pages (, , , etc.), fixing layout and scrolling issues.
+    -   Corrected the price simulator on  to enforce a minimum of 5 collaborators and improve slider responsiveness.
+    -   Resolved multiple user complaints about the navigation menu, including abbreviating items to fit and removing a dropdown menu.
+    -   Removed duplicate links that appeared below the main footer on some pages.
+-   **Forgot Password Feature:**
+    -   Created the  page and a full multi-step recovery flow.
+    -   Implemented backend endpoints to handle email verification, SMS code generation (mocked), and password reset.
+-   **Self-Service Registration Feature:**
+    -   Built the  page with a multi-step form for new company sign-ups.
+    -   Created backend endpoints to handle registration, calculate setup fees, and generate a (mocked) payment request.
+    -   Developed an admin dashboard at  to view and manage new sign-ups.
+    -   Added functionality for RH admins to finalize collaborator onboarding, which triggers a TXT file generation on the backend.
 
 **Earlier issues found/mentioned but not fixed**
-- The **Intermittent blank screens** issue remains the most critical unresolved problem from previous sessions.
+-   The critical **intermittent blank screens** issue remains unresolved and has been carried over from previous sessions.
 
 **Known issue recurrence from previous fork**
-- **Issue recurrence in previous fork**: Intermittent blank screens.
-- **Recurrence count**: 2+
-- **Status**: NOT STARTED
+-   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
+-   **Recurrence count**: 2+
+-   **Status**: NOT STARTED
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Backend**: FastAPI modular routing, Pydantic, MongoDB, , Dependency Injection for authentication ().
-- **Frontend**: React, React Router, TailwindCSS,  (implicitly used), SVG placeholders.
-- **Architecture**: Multi-Tenancy (in progress), RBAC, Monolith-to-Microservices refactoring pattern.
+-   **Backend**: FastAPI, Pydantic, MongoDB,  for background jobs.
+-   **Frontend**: React, React Router, TailwindCSS, ,  for toasts.
+-   **Key Flows**: Self-service user onboarding, secure password recovery.
 
 **key DB schema**
-- **Questionnaire**: 
-- **ActionPlan**: 
-- **Evidence**: 
-- **Subscription**: 
-- **TrainingSession**: 
+-   **self_registrations**: 
+-   **users**: New fields added to support password recovery tokens and timestamps.
 
 **All files of reference**
-- **New Backend Modules**: , , , 
-- **New Backend Routers**: , , , 
-- **Core Backend File**:  (modified to integrate routers).
-- **New Frontend Component**: 
-- **Standardized UI Components**: , 
-- **Redesigned Page**: 
-- **New Assets**: 
+-    (Core of the last worked-on issue)
+-    (Contains most of the new backend logic)
+-    (Fixed price simulator)
+-    (Heavily modified component)
+-    (New feature page)
 
 **Areas that need refactoring**:
-- ****: The refactoring is in progress but incomplete. A large number of legacy endpoints still reside in this file and must be migrated to the  directory to complete the technical debt payment.
+-   ****: This file has become monolithic again. The logic for self-registration, password recovery, and collaborator file generation was added directly to it and should be extracted into separate, dedicated FastAPI routers to improve maintainability.
 
 **key api endpoints**
-- : Create a new questionnaire.
-- : Get the default system questionnaire.
-- : Create a new action plan for a campaign.
-- : Get the current billing summary for a tenant.
-- : Create a new training session.
-- : Get the catalog of available trainings.
+-   : Initiates the new company registration process.
+-   : Starts the password recovery flow.
+-   : Listens for payment confirmations (needs enhancement).
+-   : Fetches data for the admin sign-up dashboard.
+-   : Activates a company account.
 
 **Critical Info for New Agent**
-- Your immediate task is to resolve the  in . This is a straightforward fix related to checking for a collection's existence.
-- After fixing the bug, thoroughly test all new backend routers (, , , ) to ensure they work with user authentication.
-- The user has provided a very large and detailed roadmap. Your next major phase of work, after stabilizing the backend, will be to build the frontend interfaces for these new modules.
-- Do not forget about the persistent blank screen stability issue. It is a high-priority problem that needs to be addressed once the current feature development phase is complete.
+-   Your immediate priority is to engage with the user to verify if the fix for the CNPJ registration error on the  page is successful. This is a blocker for them.
+-   The user is very direct and can get frustrated with UI/UX issues or slow progress. Be prepared to address user-reported bugs immediately and communicate clearly.
+-   The  file is a source of technical debt. Plan to refactor new logic out of it as soon as the current high-priority tasks are stable.
+-   The SMS part of the Forgot Password feature is mocked. The user deferred this, but it is a pending task. You will need to ask the user for their Twilio (or similar service) credentials to implement it, as Emergent Key does not support SMS.
 
 **documents and test reports created in this job**
--  (updated with progress on standardization and new backend modules).
+-    (updated extensively with new features and completed tasks).
 
 **Last 10 User Messages and any pending HUMAN messages**
-10.  - User approved continuing with the planned tasks. (Status: Addressed)
-9. Agent finished implementing the Training module backend and was debugging an auth issue.
-8.  - User gave the agent autonomy to choose the order of implementation for the large feature list. (Status: Addressed)
-7. Agent presented a structured plan to tackle the user's massive feature request list, organized by priority.
-6. User pasted a very large, comprehensive list of all desired features and modules for the entire application, asking the agent to organize and execute them. (Status: In Progress)
-5. Agent summarized the successful UI standardization work.
-4.  - User approved the agent's suggestion to use automated screenshots (which was later pivoted to SVGs). (Status: Addressed)
-3. Agent completed Fase 2 (PDFs and Veja o Painel sections) and suggested an enhancement to use real screenshots.
-2.  - User approved the initial plan to start Fase 2. (Status: Addressed)
-1. User asked to delete the  page and made a large number of requests related to UI/UX standardization (footer links, consistent headers, login page redesign, etc.). (Status: Resolved)
+10.  - Report of the CNPJ validation error, which was just fixed. **(Status: Addressed, awaiting user verification)**
+9.   - Initial report of the registration error. (Status: Addressed)
+8.   - Report that the price simulator fix wasn't visible due to cache. (Status: Resolved)
+7.   - Bug report for the price simulator. (Status: Resolved)
+6.   - Request to remove duplicate footer links. (Status: Resolved)
+5.   - Frustrated feedback on UI issues with the navbar and footer. (Status: Resolved)
+4.   - Initial UI bug report about the navbar. (Status: Resolved)
+3.   - User delegating task prioritization. (Status: Addressed)
+2.   - User confirming they want all suggested features. (Status: Addressed)
+1.   - User choosing to mock the SMS integration for now. (Status: Addressed)
 
 **Project Health Check:**
-- **Broken**: The new backend modules (, ) are partially non-functional due to authentication and code errors.
-- **Mocked**: SendGrid integration remains mocked. The Veja o Painel sections use SVG placeholders instead of real images.
-- **Technical Debt**: The  refactoring is a major ongoing effort to reduce technical debt.
+-   **Broken**: The self-service registration flow is blocked pending user verification of the CNPJ fix.
+-   **Mocked**: SMS sending for password recovery; Asaas payment confirmation and subsequent account activation.
+-   **Technical Debt**: The  file has become bloated with new features and requires significant refactoring.
 
 **3rd Party Integrations**
-- Asaas (Payment processing)
-- reportlab (PDF generation)
-- qrcode (QR code generation)
-- apscheduler (Background jobs)
-- SendGrid (Planned, currently mocked)
+-   Asaas (Payment Processing)
+-   reportlab (PDF Generation)
+-   qrcode (QR Code Generation)
+-   apscheduler (Background Jobs)
+-   SendGrid (Planned, currently mocked)
+-   Twilio (Planned for SMS, currently mocked)
+-   ReceitaWS (External API for CNPJ lookup, now non-blocking)
 
 **Testing status**
-- **Testing agent used after significant changes**: NO
-- **Troubleshoot agent used after agent stuck in loop**: NO
-- **Test files created**: None.
-- **Known regressions**: None.
+-   **Testing agent used after significant changes**: NO
+-   **Troubleshoot agent used after agent stuck in loop**: NO
+-   **Test files created**: None.
+-   **Known regressions**: None.
 
 **Credentials to test flow:**
-- **Admin**:  / 
-- **Company (RH User)**:  / 
+-   **Admin**:  / 
+-   **Company (RH User)**:  / 
 
 **What agent forgot to execute**
-The agent has been diligent in following the user's explicit and lengthy requests. The main deferred task remains the critical production stability issue (blank screens), which has been acknowledged but not yet addressed in favor of implementing the large batch of new features requested by the user.
+-   The long-standing intermittent blank screens issue remains unaddressed.
+-   The new logic added to  was not refactored into modular routers, increasing technical debt.
 </analysis>
