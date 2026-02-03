@@ -291,6 +291,71 @@ function DashboardEmpresa() {
               </button>
             </div>
             
+            {/* Evidências RH / Diligência NR-1 */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Evidências RH</p>
+              <Link 
+                to="/dashboard/empresa/politicas" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-politicas"
+              >
+                <FileText className="h-4 w-4 mr-2 text-blue-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Políticas & Comunicados
+              </Link>
+              <Link 
+                to="/dashboard/empresa/plano-acao" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-plano-acao"
+              >
+                <ClipboardList className="h-4 w-4 mr-2 text-green-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Plano de Ação
+              </Link>
+              <Link 
+                to="/dashboard/empresa/eventos" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-eventos"
+              >
+                <GraduationCap className="h-4 w-4 mr-2 text-purple-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Eventos & Presença
+              </Link>
+              <Link 
+                to="/dashboard/empresa/alertas" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-alertas"
+              >
+                <AlertTriangle className="h-4 w-4 mr-2 text-amber-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Alertas de Pendências
+              </Link>
+            </div>
+            
             {/* Administração */}
             <div className="pt-4 mt-4 border-t border-slate-700">
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
