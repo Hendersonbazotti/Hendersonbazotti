@@ -11774,8 +11774,10 @@ async def create_complaint(data: ComplaintCreate, request: Request):
     if not tenant_id:
         raise HTTPException(status_code=400, detail="tenant_id é obrigatório")
     
-    # Verify tenant exists
-    tenant = await db.tenants.find_one({"_id": tenant_id})
+    # Verify tenant exists (check both tenants and empresas collections)
+    tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        tenant = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
     if not tenant:
         raise HTTPException(status_code=404, detail="Empresa não encontrada")
     
