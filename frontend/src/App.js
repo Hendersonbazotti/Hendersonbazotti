@@ -350,6 +350,48 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Dashboard Colaborador */}
+            <Route 
+              path="/dashboard/colaborador" 
+              element={
+                <PrivateRoute role="colaborador">
+                  <DashboardColaborador />
+                </PrivateRoute>
+              } 
+            />
+            {/* Evidências RH Routes */}
+            <Route 
+              path="/dashboard/empresa/politicas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaPoliticas />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/plano-acao" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaPlanoAcao />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/eventos" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaEventos />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/alertas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaAlertas />
+                </PrivateRoute>
+              } 
+            />
             <Route 
               path="/empresa/:empresaId" 
               element={
