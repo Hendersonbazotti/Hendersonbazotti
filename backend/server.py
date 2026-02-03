@@ -54,6 +54,19 @@ from rbac_module import (
     TenantContext, get_tenant_context, validate_company_access, log_audit_action
 )
 
+# Import Complaints Module for Canal de Denúncias
+from complaints_module import (
+    ComplaintCategory, ComplaintUrgency, ComplaintStatus, ComplaintType,
+    ContactPreference, AuditAction,
+    ComplaintAttachment, ComplaintMessage, ComplaintAuditEntry,
+    ComplaintCreate, ComplaintStatusUpdate, ComplaintMessageCreate, ComplaintSupplementCreate,
+    ComplaintCreatedResponse, ComplaintTrackingResponse, ComplaintDetailResponse,
+    ComplaintListItem, OuvidoriaStats,
+    generate_protocol, generate_tracking_password, hash_tracking_password, verify_tracking_password,
+    encrypt_sensitive_data, decrypt_sensitive_data,
+    RateLimitTracker, CATEGORY_LABELS, STATUS_LABELS, URGENCY_LABELS
+)
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
