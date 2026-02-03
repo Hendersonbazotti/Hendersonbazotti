@@ -268,9 +268,10 @@ class TestConvocations:
         # Send convocation to first one - colaborador_ids is a List in body
         colab_id = without_convocation[0]["colaborador_id"]
         
+        # The endpoint expects colaborador_ids as JSON body (List[str])
         response = requests.post(
             f"{BASE_URL}/api/nr1/preventive-plan/{EXISTING_PLAN_ID}/invite",
-            params={"colaborador_ids": [colab_id]},
+            json=[colab_id],
             headers=self.headers
         )
         assert response.status_code == 200, f"Failed: {response.text}"
