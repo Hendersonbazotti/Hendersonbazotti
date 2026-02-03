@@ -1,0 +1,150 @@
+{
+  "summary": "Completed comprehensive testing of Telepsicologia Module (Setores Alto Risco NR-1). All 18 backend API tests pass. Frontend pages working correctly with full workflow functionality.",
+  
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  
+  "test_results": {
+    "backend_api_tests": {
+      "status": "PASSED (18/18)",
+      "tests": [
+        "✅ RH user login (rh@empresa.com / rh123)",
+        "✅ Admin user login (admin@nr1.com.br / admin123)",
+        "✅ GET /api/company/telepsico-config - Returns telepsicologia config",
+        "✅ PUT /api/company/telepsico-config?enabled=true - Enable telepsicologia",
+        "✅ PUT /api/company/telepsico-config - Update consultations_per_month",
+        "✅ GET /api/nr1/high-risk-sectors - Lists high-risk sectors (2 sectors found)",
+        "✅ GET /api/nr1/high-risk-sectors - Requires authentication",
+        "✅ GET /api/nr1/preventive-plan/{id} - Returns plan details with convocations",
+        "✅ GET /api/nr1/preventive-plan/{id} - Returns 404 for invalid plan",
+        "✅ GET /api/nr1/preventive-plan/{id}/colaboradores - Returns sector colaboradores",
+        "✅ POST /api/nr1/preventive-plan/{id}/checklist/complete - Completes checklist item",
+        "✅ POST /api/nr1/preventive-plan/{id}/invite - Sends convocations (JSON body)",
+        "✅ PUT /api/nr1/convocation/{id} - Updates to wants_scheduling",
+        "✅ PUT /api/nr1/convocation/{id} - Schedules consultation with date/link",
+        "✅ POST /api/nr1/convocation/{id}/complete - Marks consultation as completed",
+        "✅ PUT /api/nr1/convocation/{id} - Marks convocation as declined",
+        "✅ POST /api/nr1/preventive-plan/create - Creates new preventive plan",
+        "✅ All endpoints require authentication"
+      ]
+    },
+    "frontend_setores_risco_page": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Page loads at /dashboard/empresa/setores-risco",
+        "✅ Stats cards displayed (Setores Identificados: 2, Risco Crítico: 0, Risco Alto: 2, Com Plano Ativo: 2)",
+        "✅ Sectors list shows Setor Operacional and Setor Comercial",
+        "✅ Risk level badges displayed (Alto)",
+        "✅ Score badges displayed (77.5)",
+        "✅ 'Plano Ativo' badge for sectors with preventive plans",
+        "✅ 'Ver Plano' button navigates to plan details",
+        "✅ 'Atualizar' button available in header",
+        "✅ 'Voltar' link returns to empresa dashboard"
+      ]
+    },
+    "frontend_plano_preventivo_page": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Page loads at /dashboard/empresa/setores-risco/{planId}",
+        "✅ Header shows sector name (Setor Operacional) with risk badge (Alto)",
+        "✅ Stats cards displayed (Colaboradores: 5, Convocados: 1, Agendadas: 0, Realizadas: 1, Checklist: 75%)",
+        "✅ Tabs: 'Convocações' and 'Checklist Operacional'",
+        "✅ 'Enviar Convocações' button opens modal",
+        "✅ Convocations list shows colaborador with status badges",
+        "✅ Completed convocation shows consultation date and link",
+        "✅ Checklist shows 4 items (3 completed, 1 pending)",
+        "✅ 'Concluir' button available for pending checklist items",
+        "✅ Progress bar shows 75% completion"
+      ]
+    },
+    "frontend_invite_modal": {
+      "status": "PASSED",
+      "tests": [
+        "✅ Modal opens on 'Enviar Convocações' click",
+        "✅ Default message displayed",
+        "✅ Colaboradores list with checkboxes",
+        "✅ Already convocated colaboradores show status badge and disabled checkbox",
+        "✅ 'Selecionar Todos' button available",
+        "✅ 'Cancelar' and 'Enviar' buttons available"
+      ]
+    }
+  },
+  
+  "test_report_links": [
+    "/app/backend/tests/test_telepsico_module.py",
+    "/app/test_reports/pytest/pytest_telepsico.xml"
+  ],
+  
+  "action_items": [],
+  
+  "critical_code_review_comments": [
+    "POST /api/nr1/preventive-plan/{id}/invite expects colaborador_ids as JSON body (List[str]), not query params. Frontend uses paramsSerializer workaround.",
+    "PUT /api/company/telepsico-config requires 'enabled' parameter (not optional)",
+    "All endpoints properly require authentication and validate tenant access",
+    "Convocation workflow: pending → sent → wants_scheduling → scheduled → completed (or declined)"
+  ],
+  
+  "mocked_apis": {
+    "has_mocked_apis": true,
+    "mocked_apis_list": ["Twilio SMS notifications", "SendGrid Email notifications"],
+    "note": "SMS/Email notifications are MOCKED - convocations are created in database but no actual messages sent"
+  },
+  
+  "updated_files": [
+    "/app/backend/tests/test_telepsico_module.py (created)"
+  ],
+  
+  "success_rate": {
+    "backend": "100% (18/18 tests passed)",
+    "frontend": "100% (all pages and flows working)"
+  },
+  
+  "test_credentials": {
+    "rh_user": {
+      "email": "rh@empresa.com",
+      "password": "rh123"
+    },
+    "admin_user": {
+      "email": "admin@nr1.com.br",
+      "password": "admin123"
+    },
+    "tenant_id": "36079c4d-e490-4234-bcef-c4bd7d659543"
+  },
+  
+  "seed_data_verified": {
+    "high_risk_sectors": [
+      {"name": "Setor Operacional", "risk_level": "alto", "score": 77.5, "has_plan": true},
+      {"name": "Setor Comercial", "risk_level": "alto", "score": 77.5, "has_plan": true}
+    ],
+    "existing_plan": {
+      "id": "d310fb06-7625-4fed-a5aa-7df42916d1c9",
+      "sector": "Setor Operacional",
+      "round": "Rodada Fevereiro 2026",
+      "colaboradores": 5,
+      "convocations_sent": 1,
+      "convocations_completed": 1,
+      "checklist_progress": "75%"
+    }
+  },
+  
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  
+  "context_for_next_testing_agent": "Telepsicologia module (Módulo 2) is fully functional. Backend APIs tested with pytest (18/18 passed). Frontend tested with Playwright - both pages (Setores Risco list and Plano Preventivo detail) working correctly. The workflow allows RH to: 1) View high-risk sectors from NR-1 rounds, 2) Create preventive plans, 3) Send convocations to colaboradores, 4) Track convocation status (sent → wants_scheduling → scheduled → completed), 5) Complete operational checklist items. SMS/Email notifications are MOCKED.",
+  
+  "screenshots": [
+    ".screenshots/rh_dashboard_telepsico.png - Dashboard with Setores Alto Risco menu",
+    ".screenshots/setores_risco_page.png - List of high-risk sectors with stats",
+    ".screenshots/plano_preventivo_page.png - Convocations tab with colaborador status",
+    ".screenshots/plano_checklist_tab.png - Checklist tab with progress",
+    ".screenshots/plano_invite_modal.png - Send convocations modal"
+  ]
+}
