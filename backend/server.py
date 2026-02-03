@@ -12822,6 +12822,1200 @@ async def startup_event():
     except Exception as e:
         logger.error(f"[Startup] Erro ao gerar kits: {str(e)}")
 
+# =============================================================================
+# MÓDULO EVIDÊNCIAS RH / DILIGÊNCIA NR-1
+# =============================================================================
+
+# ==================== POLÍTICAS & COMUNICADOS ====================
+
+@api_router.post("/policies/create")
+async def create_policy(
+    policy: PolicyCreate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create a new policy - RH/admin only"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    if not tenant_id:
+        raise HTTPException(status_code=400, detail="Tenant não identificado")
+    
+    policy_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    
+    policy_doc = {
+        "_id": policy_id,
+        "id": policy_id,
+        "tenant_id": tenant_id,
+        "title": policy.title,
+        "policy_type": policy.policy_type.value,
+        "description": policy.description,
+        "content": policy.content,
+        "status": PolicyStatus.DRAFT.value,
+        "requires_ack": policy.requires_ack,
+        "ack_deadline_days": policy.ack_deadline_days,
+        "target_departments": policy.target_departments,
+        "target_roles": policy.target_roles,
+        "attachments": [],
+        "published_at": None,
+        "created_by": user.get("id"),
+        "created_by_name": user.get("name") or user.get("email"),
+        "created_at": now,
+        "updated_at": None
+    }
+    
+    await db.policies.insert_one(policy_doc)
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "action": "policy_created",
+        "entity_type": "policy",
+        "entity_id": policy_id,
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"title": policy.title},
+        "created_at": now
+    })
+    
+    return {"success": True, "id": policy_id, "message": "Política criada com sucesso"}
+
+@api_router.get("/policies/list")
+async def list_policies(
+    status: Optional[str] = None,
+    policy_type: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """List policies for tenant"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    query = {"tenant_id": tenant_id}
+    if status:
+        query["status"] = status
+    if policy_type:
+        query["policy_type"] = policy_type
+    
+    policies = await db.policies.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    # Add ack stats for each policy
+    for policy in policies:
+        if policy.get("status") == PolicyStatus.PUBLISHED.value and policy.get("requires_ack"):
+            ack_stats = await db.policy_acks.aggregate([
+                {"$match": {"policy_id": policy["id"]}},
+                {"$group": {
+                    "_id": "$status",
+                    "count": {"$sum": 1}
+                }}
+            ]).to_list(10)
+            
+            stats = {"total": 0, "acknowledged": 0, "pending": 0}
+            for s in ack_stats:
+                stats["total"] += s["count"]
+                if s["_id"] == AckStatus.ACKNOWLEDGED.value:
+                    stats["acknowledged"] = s["count"]
+                elif s["_id"] == AckStatus.PENDING.value:
+                    stats["pending"] = s["count"]
+            stats["rate"] = round(stats["acknowledged"] / stats["total"] * 100, 1) if stats["total"] > 0 else 0
+            policy["ack_stats"] = stats
+    
+    return policies
+
+@api_router.get("/policies/{policy_id}")
+async def get_policy(
+    policy_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get policy details"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not policy:
+        raise HTTPException(status_code=404, detail="Política não encontrada")
+    
+    return policy
+
+@api_router.put("/policies/{policy_id}/update")
+async def update_policy(
+    policy_id: str,
+    update: PolicyUpdate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update policy - only if in draft status"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
+    if not policy:
+        raise HTTPException(status_code=404, detail="Política não encontrada")
+    
+    if policy.get("status") != PolicyStatus.DRAFT.value:
+        raise HTTPException(status_code=400, detail="Apenas políticas em rascunho podem ser editadas")
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.policies.update_one({"id": policy_id}, {"$set": update_data})
+    
+    return {"success": True, "message": "Política atualizada"}
+
+@api_router.post("/policies/{policy_id}/publish")
+async def publish_policy(
+    policy_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Publish policy and create ack records for target colaboradores"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
+    if not policy:
+        raise HTTPException(status_code=404, detail="Política não encontrada")
+    
+    if policy.get("status") != PolicyStatus.DRAFT.value:
+        raise HTTPException(status_code=400, detail="Política já foi publicada ou arquivada")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Update policy status
+    await db.policies.update_one(
+        {"id": policy_id},
+        {"$set": {"status": PolicyStatus.PUBLISHED.value, "published_at": now, "updated_at": now}}
+    )
+    
+    # Create ack records for all target colaboradores if requires_ack
+    if policy.get("requires_ack"):
+        # Build query for target colaboradores
+        colab_query = {"tenant_id": tenant_id, "ativo": True}
+        if policy.get("target_departments"):
+            colab_query["setor_id"] = {"$in": policy["target_departments"]}
+        if policy.get("target_roles"):
+            colab_query["cargo_id"] = {"$in": policy["target_roles"]}
+        
+        colaboradores = await db.colaboradores.find(colab_query, {"_id": 0}).to_list(10000)
+        
+        ack_records = []
+        for colab in colaboradores:
+            ack_records.append({
+                "id": str(uuid.uuid4()),
+                "policy_id": policy_id,
+                "tenant_id": tenant_id,
+                "colaborador_id": colab["id"],
+                "colaborador_name": colab.get("nome", ""),
+                "colaborador_email": colab.get("email", ""),
+                "status": AckStatus.PENDING.value,
+                "acked_at": None,
+                "created_at": now
+            })
+        
+        if ack_records:
+            await db.policy_acks.insert_many(ack_records)
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "action": "policy_published",
+        "entity_type": "policy",
+        "entity_id": policy_id,
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"title": policy.get("title"), "target_count": len(ack_records) if policy.get("requires_ack") else 0},
+        "created_at": now
+    })
+    
+    return {"success": True, "message": f"Política publicada. {len(ack_records) if policy.get('requires_ack') else 0} aceites criados."}
+
+@api_router.post("/policies/{policy_id}/archive")
+async def archive_policy(
+    policy_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Archive a policy"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    await db.policies.update_one(
+        {"id": policy_id, "tenant_id": tenant_id},
+        {"$set": {"status": PolicyStatus.ARCHIVED.value, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"success": True, "message": "Política arquivada"}
+
+@api_router.get("/policies/pending")
+async def get_pending_policies(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get pending policies for current colaborador"""
+    user = await get_current_user(credentials)
+    
+    # Get pending acks for this user (by email or colaborador_id)
+    pending = await db.policy_acks.find({
+        "$or": [
+            {"colaborador_email": user.get("email")},
+            {"colaborador_id": user.get("colaborador_id")}
+        ],
+        "status": AckStatus.PENDING.value
+    }, {"_id": 0}).to_list(100)
+    
+    # Enrich with policy details
+    result = []
+    for ack in pending:
+        policy = await db.policies.find_one({"id": ack["policy_id"]}, {"_id": 0})
+        if policy and policy.get("status") == PolicyStatus.PUBLISHED.value:
+            result.append({
+                "ack_id": ack["id"],
+                "policy_id": policy["id"],
+                "title": policy["title"],
+                "policy_type": policy["policy_type"],
+                "description": policy["description"],
+                "published_at": policy.get("published_at"),
+                "deadline": calculate_ack_deadline(
+                    policy.get("published_at") or datetime.now(timezone.utc),
+                    policy.get("ack_deadline_days", 7)
+                )
+            })
+    
+    return result
+
+@api_router.post("/policies/{policy_id}/ack")
+async def acknowledge_policy(
+    policy_id: str,
+    request: Request,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Acknowledge a policy"""
+    user = await get_current_user(credentials)
+    now = datetime.now(timezone.utc)
+    
+    # Find the ack record
+    ack = await db.policy_acks.find_one({
+        "policy_id": policy_id,
+        "$or": [
+            {"colaborador_email": user.get("email")},
+            {"colaborador_id": user.get("colaborador_id")}
+        ],
+        "status": AckStatus.PENDING.value
+    })
+    
+    if not ack:
+        raise HTTPException(status_code=404, detail="Aceite não encontrado ou já realizado")
+    
+    # Update ack
+    await db.policy_acks.update_one(
+        {"id": ack["id"]},
+        {"$set": {
+            "status": AckStatus.ACKNOWLEDGED.value,
+            "acked_at": now,
+            "ip_address": request.client.host if request.client else None,
+            "user_agent": request.headers.get("user-agent", "")[:500]
+        }}
+    )
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": ack.get("tenant_id"),
+        "action": "policy_acknowledged",
+        "entity_type": "policy_ack",
+        "entity_id": ack["id"],
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"policy_id": policy_id},
+        "created_at": now
+    })
+    
+    return {"success": True, "message": "Política aceita com sucesso"}
+
+@api_router.get("/policies/{policy_id}/ack-report")
+async def get_policy_ack_report(
+    policy_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get acknowledgment report for a policy"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "auditor_readonly"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not policy:
+        raise HTTPException(status_code=404, detail="Política não encontrada")
+    
+    acks = await db.policy_acks.find({"policy_id": policy_id}, {"_id": 0}).to_list(10000)
+    
+    acknowledged = [a for a in acks if a["status"] == AckStatus.ACKNOWLEDGED.value]
+    pending = [a for a in acks if a["status"] == AckStatus.PENDING.value]
+    
+    return {
+        "policy": policy,
+        "stats": {
+            "total": len(acks),
+            "acknowledged": len(acknowledged),
+            "pending": len(pending),
+            "rate": round(len(acknowledged) / len(acks) * 100, 1) if acks else 0
+        },
+        "acknowledged_list": acknowledged,
+        "pending_list": pending
+    }
+
+# ==================== CHECKLISTS / PLANO DE AÇÃO ====================
+
+@api_router.post("/action-items/create")
+async def create_action_item(
+    item: ActionItemCreate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create action item - RH/admin only"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    item_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    
+    item_doc = {
+        "_id": item_id,
+        "id": item_id,
+        "tenant_id": tenant_id,
+        "title": item.title,
+        "description": item.description,
+        "priority": item.priority.value,
+        "category": item.category,
+        "status": ActionItemStatus.PENDING.value,
+        "due_date": item.due_date,
+        "assigned_to": item.assigned_to,
+        "assigned_to_name": item.assigned_to_name,
+        "department_id": item.department_id,
+        "requires_evidence": item.requires_evidence,
+        "evidences": [],
+        "related_campaign_id": item.related_campaign_id,
+        "related_sector": item.related_sector,
+        "completion_comment": None,
+        "completed_at": None,
+        "completed_by": None,
+        "created_by": user.get("id"),
+        "created_by_name": user.get("name") or user.get("email"),
+        "created_at": now,
+        "updated_at": None
+    }
+    
+    await db.action_items.insert_one(item_doc)
+    
+    return {"success": True, "id": item_id, "message": "Ação criada com sucesso"}
+
+@api_router.get("/action-items/list")
+async def list_action_items(
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    priority: Optional[str] = None,
+    assigned_to: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """List action items for tenant"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    query = {"tenant_id": tenant_id}
+    if status:
+        query["status"] = status
+    if category:
+        query["category"] = category
+    if priority:
+        query["priority"] = priority
+    if assigned_to:
+        query["assigned_to"] = assigned_to
+    
+    items = await db.action_items.find(query, {"_id": 0}).sort("due_date", 1).to_list(500)
+    
+    # Check for overdue items
+    now = datetime.now(timezone.utc)
+    for item in items:
+        if item["status"] in [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]:
+            if item["due_date"] < now:
+                item["is_overdue"] = True
+    
+    return items
+
+@api_router.get("/action-items/{item_id}")
+async def get_action_item(
+    item_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get action item details"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    item = await db.action_items.find_one({"id": item_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Ação não encontrada")
+    
+    return item
+
+@api_router.put("/action-items/{item_id}/update")
+async def update_action_item(
+    item_id: str,
+    update: ActionItemUpdate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update action item"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.action_items.update_one(
+        {"id": item_id, "tenant_id": tenant_id},
+        {"$set": update_data}
+    )
+    
+    return {"success": True, "message": "Ação atualizada"}
+
+@api_router.put("/action-items/{item_id}/status")
+async def update_action_item_status(
+    item_id: str,
+    status_update: ActionItemStatusUpdate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update action item status with required evidence"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    item = await db.action_items.find_one({"id": item_id, "tenant_id": tenant_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Ação não encontrada")
+    
+    # Check evidence requirement for completion
+    if status_update.status == ActionItemStatus.COMPLETED:
+        if item.get("requires_evidence") and status_update.evidence_required:
+            if not item.get("evidences") or len(item["evidences"]) == 0:
+                raise HTTPException(status_code=400, detail="Ação requer evidência para ser concluída")
+    
+    update_data = {
+        "status": status_update.status.value,
+        "updated_at": now
+    }
+    
+    if status_update.status == ActionItemStatus.COMPLETED:
+        update_data["completed_at"] = now
+        update_data["completed_by"] = user.get("id")
+        update_data["completion_comment"] = status_update.completion_comment
+    
+    await db.action_items.update_one({"id": item_id}, {"$set": update_data})
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "action": f"action_item_{status_update.status.value}",
+        "entity_type": "action_item",
+        "entity_id": item_id,
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"title": item.get("title"), "new_status": status_update.status.value},
+        "created_at": now
+    })
+    
+    return {"success": True, "message": f"Status atualizado para {ACTION_STATUS_LABELS.get(status_update.status, status_update.status.value)}"}
+
+@api_router.post("/action-items/{item_id}/evidence")
+async def add_action_item_evidence(
+    item_id: str,
+    filename: str,
+    file_url: str,
+    file_type: str = "document",
+    comment: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Add evidence to action item"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    evidence = {
+        "id": str(uuid.uuid4()),
+        "filename": filename,
+        "file_url": file_url,
+        "file_type": file_type,
+        "uploaded_by": user.get("id"),
+        "uploaded_by_name": user.get("name") or user.get("email"),
+        "uploaded_at": datetime.now(timezone.utc),
+        "comment": comment
+    }
+    
+    await db.action_items.update_one(
+        {"id": item_id, "tenant_id": tenant_id},
+        {"$push": {"evidences": evidence}, "$set": {"updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"success": True, "evidence_id": evidence["id"], "message": "Evidência adicionada"}
+
+@api_router.get("/action-items/stats")
+async def get_action_items_stats(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get action items statistics"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    pipeline = [
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {
+            "_id": "$status",
+            "count": {"$sum": 1}
+        }}
+    ]
+    
+    by_status = await db.action_items.aggregate(pipeline).to_list(10)
+    
+    # Count overdue
+    overdue_count = await db.action_items.count_documents({
+        "tenant_id": tenant_id,
+        "status": {"$in": [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]},
+        "due_date": {"$lt": now}
+    })
+    
+    # By priority
+    by_priority = await db.action_items.aggregate([
+        {"$match": {"tenant_id": tenant_id, "status": {"$nin": [ActionItemStatus.COMPLETED.value, ActionItemStatus.CANCELLED.value]}}},
+        {"$group": {"_id": "$priority", "count": {"$sum": 1}}}
+    ]).to_list(10)
+    
+    # By category
+    by_category = await db.action_items.aggregate([
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {"_id": "$category", "count": {"$sum": 1}}}
+    ]).to_list(20)
+    
+    return {
+        "by_status": {s["_id"]: s["count"] for s in by_status},
+        "by_priority": {p["_id"]: p["count"] for p in by_priority},
+        "by_category": {c["_id"]: c["count"] for c in by_category},
+        "overdue_count": overdue_count,
+        "total": sum(s["count"] for s in by_status)
+    }
+
+# ==================== EVENTOS + PRESENÇA ====================
+
+@api_router.post("/events/create")
+async def create_event(
+    event: EventCreate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create event - RH/admin only"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    event_id = str(uuid.uuid4())
+    public_id = generate_event_public_id()
+    now = datetime.now(timezone.utc)
+    
+    event_doc = {
+        "_id": event_id,
+        "id": event_id,
+        "tenant_id": tenant_id,
+        "public_id": public_id,
+        "title": event.title,
+        "event_type": event.event_type.value,
+        "description": event.description,
+        "status": EventStatus.SCHEDULED.value,
+        "scheduled_date": event.scheduled_date,
+        "duration_minutes": event.duration_minutes,
+        "location": event.location,
+        "instructor": event.instructor,
+        "max_participants": event.max_participants,
+        "target_departments": event.target_departments,
+        "requires_attendance": event.requires_attendance,
+        "requires_ata": event.requires_ata,
+        "has_ata": False,
+        "attachments": [],
+        "attendance": [],
+        "created_by": user.get("id"),
+        "created_by_name": user.get("name") or user.get("email"),
+        "created_at": now,
+        "closed_at": None
+    }
+    
+    await db.events.insert_one(event_doc)
+    
+    return {"success": True, "id": event_id, "public_id": public_id, "message": "Evento criado com sucesso"}
+
+@api_router.get("/events/list")
+async def list_events(
+    status: Optional[str] = None,
+    event_type: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """List events for tenant"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    query = {"tenant_id": tenant_id}
+    if status:
+        query["status"] = status
+    if event_type:
+        query["event_type"] = event_type
+    
+    events = await db.events.find(query, {"_id": 0}).sort("scheduled_date", -1).to_list(200)
+    
+    # Add attendance count
+    for event in events:
+        event["attendance_count"] = len(event.get("attendance", []))
+    
+    return events
+
+@api_router.get("/events/{event_id}")
+async def get_event(
+    event_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get event details"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    event["attendance_count"] = len(event.get("attendance", []))
+    return event
+
+@api_router.put("/events/{event_id}/update")
+async def update_event(
+    event_id: str,
+    update: EventUpdate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update event"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.events.update_one(
+        {"id": event_id, "tenant_id": tenant_id},
+        {"$set": update_data}
+    )
+    
+    return {"success": True, "message": "Evento atualizado"}
+
+@api_router.post("/events/{event_id}/attachments")
+async def add_event_attachment(
+    event_id: str,
+    filename: str,
+    file_url: str,
+    file_type: str = "material",
+    description: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Add attachment to event (ata, material, photo, certificate)"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    attachment = {
+        "id": str(uuid.uuid4()),
+        "filename": filename,
+        "file_url": file_url,
+        "file_type": file_type,
+        "description": description,
+        "uploaded_by": user.get("id"),
+        "uploaded_at": now
+    }
+    
+    update_data = {"$push": {"attachments": attachment}, "$set": {"updated_at": now}}
+    
+    # If it's an ata, mark has_ata as true
+    if file_type == "ata":
+        update_data["$set"]["has_ata"] = True
+    
+    await db.events.update_one(
+        {"id": event_id, "tenant_id": tenant_id},
+        update_data
+    )
+    
+    return {"success": True, "attachment_id": attachment["id"], "message": "Anexo adicionado"}
+
+@api_router.post("/events/{event_id}/close")
+async def close_event(
+    event_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Close/complete an event"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    # Check if ata is required
+    if event.get("requires_ata") and not event.get("has_ata"):
+        raise HTTPException(status_code=400, detail="Evento requer ata para ser encerrado")
+    
+    await db.events.update_one(
+        {"id": event_id},
+        {"$set": {"status": EventStatus.COMPLETED.value, "closed_at": now, "updated_at": now}}
+    )
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "action": "event_closed",
+        "entity_type": "event",
+        "entity_id": event_id,
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"title": event.get("title"), "attendance_count": len(event.get("attendance", []))},
+        "created_at": now
+    })
+    
+    return {"success": True, "message": "Evento encerrado"}
+
+@api_router.get("/events/{event_id}/attendance")
+async def get_event_attendance(
+    event_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get event attendance list"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    return {
+        "event_id": event_id,
+        "title": event.get("title"),
+        "attendance": event.get("attendance", []),
+        "total": len(event.get("attendance", []))
+    }
+
+@api_router.get("/events/{event_id}/attendance-export")
+async def export_event_attendance(
+    event_id: str,
+    format: str = "csv",
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Export event attendance as CSV"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    attendance = event.get("attendance", [])
+    
+    if format == "csv":
+        import csv
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(["Nome", "Email", "Setor", "Método Check-in", "Data/Hora"])
+        for a in attendance:
+            writer.writerow([
+                a.get("colaborador_name", ""),
+                a.get("colaborador_email", ""),
+                a.get("department", ""),
+                a.get("check_in_method", ""),
+                a.get("check_in_at", "")
+            ])
+        
+        output.seek(0)
+        return StreamingResponse(
+            iter([output.getvalue()]),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename=presenca_{event_id}.csv"}
+        )
+    
+    return {"attendance": attendance}
+
+# PUBLIC ENDPOINTS FOR CHECK-IN
+
+@api_router.get("/events/public/{event_public_id}/info")
+async def get_public_event_info(event_public_id: str):
+    """Get public event info for check-in page"""
+    event = await db.events.find_one({"public_id": event_public_id}, {"_id": 0})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    if event.get("status") not in [EventStatus.SCHEDULED.value, EventStatus.IN_PROGRESS.value]:
+        raise HTTPException(status_code=400, detail="Evento não está aberto para check-in")
+    
+    # Get tenant name
+    tenant = await db.tenants.find_one({"id": event["tenant_id"]}, {"_id": 0})
+    if not tenant:
+        tenant = await db.empresas.find_one({"id": event["tenant_id"]}, {"_id": 0})
+    
+    return {
+        "public_id": event["public_id"],
+        "title": event["title"],
+        "event_type": event["event_type"],
+        "scheduled_date": event["scheduled_date"],
+        "location": event["location"],
+        "company_name": tenant.get("name") or tenant.get("razao_social", "Empresa") if tenant else "Empresa"
+    }
+
+@api_router.post("/events/checkin")
+async def event_checkin(
+    event_public_id: str,
+    colaborador_email: str,
+    colaborador_name: str,
+    check_in_method: str = "portal",
+    request: Request = None
+):
+    """Public check-in for event"""
+    event = await db.events.find_one({"public_id": event_public_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    if event.get("status") not in [EventStatus.SCHEDULED.value, EventStatus.IN_PROGRESS.value]:
+        raise HTTPException(status_code=400, detail="Evento não está aberto para check-in")
+    
+    # Check if already checked in
+    existing = [a for a in event.get("attendance", []) if a.get("colaborador_email") == colaborador_email]
+    if existing:
+        raise HTTPException(status_code=400, detail="Check-in já realizado")
+    
+    # Check max participants
+    if event.get("max_participants") and len(event.get("attendance", [])) >= event["max_participants"]:
+        raise HTTPException(status_code=400, detail="Evento lotado")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Try to find colaborador in database
+    colab = await db.colaboradores.find_one({"email": colaborador_email, "tenant_id": event["tenant_id"]}, {"_id": 0})
+    
+    attendance_record = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": colab.get("id") if colab else None,
+        "colaborador_name": colaborador_name,
+        "colaborador_email": colaborador_email,
+        "department": colab.get("setor_nome") if colab else None,
+        "check_in_method": check_in_method,
+        "check_in_at": now,
+        "device_info": request.headers.get("user-agent", "")[:200] if request else None,
+        "ip_address": request.client.host if request and request.client else None
+    }
+    
+    await db.events.update_one(
+        {"id": event["id"]},
+        {"$push": {"attendance": attendance_record}, "$set": {"status": EventStatus.IN_PROGRESS.value}}
+    )
+    
+    return {"success": True, "message": "Check-in realizado com sucesso!", "name": colaborador_name}
+
+@api_router.post("/events/kiosk-checkin")
+async def kiosk_event_checkin(
+    event_public_id: str,
+    colaborador_cpf: str,
+    request: Request = None
+):
+    """Kiosk check-in using CPF"""
+    event = await db.events.find_one({"public_id": event_public_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    if event.get("status") not in [EventStatus.SCHEDULED.value, EventStatus.IN_PROGRESS.value]:
+        raise HTTPException(status_code=400, detail="Evento não está aberto para check-in")
+    
+    # Find colaborador by CPF
+    colab = await db.colaboradores.find_one({"cpf": colaborador_cpf, "tenant_id": event["tenant_id"]}, {"_id": 0})
+    if not colab:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado. Verifique o CPF.")
+    
+    # Check if already checked in
+    existing = [a for a in event.get("attendance", []) if a.get("colaborador_id") == colab["id"]]
+    if existing:
+        raise HTTPException(status_code=400, detail="Check-in já realizado")
+    
+    now = datetime.now(timezone.utc)
+    
+    attendance_record = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": colab["id"],
+        "colaborador_name": colab.get("nome", ""),
+        "colaborador_email": colab.get("email", ""),
+        "department": colab.get("setor_nome"),
+        "check_in_method": CheckInMethod.KIOSK.value,
+        "check_in_at": now,
+        "device_info": request.headers.get("user-agent", "")[:200] if request else None,
+        "ip_address": request.client.host if request and request.client else None
+    }
+    
+    await db.events.update_one(
+        {"id": event["id"]},
+        {"$push": {"attendance": attendance_record}, "$set": {"status": EventStatus.IN_PROGRESS.value}}
+    )
+    
+    return {"success": True, "message": f"Check-in realizado! Bem-vindo(a), {colab.get('nome', '')}!", "name": colab.get("nome", "")}
+
+# ==================== ALERTAS ====================
+
+@api_router.get("/alerts/list")
+async def list_alerts(
+    is_resolved: Optional[bool] = None,
+    alert_type: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """List alerts for tenant"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    query = {"tenant_id": tenant_id}
+    if is_resolved is not None:
+        query["is_resolved"] = is_resolved
+    if alert_type:
+        query["alert_type"] = alert_type
+    
+    alerts = await db.alert_instances.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
+    return alerts
+
+@api_router.post("/alerts/rules/create")
+async def create_alert_rule(
+    rule: AlertRuleCreate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create alert rule - RH/admin only"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    rule_id = str(uuid.uuid4())
+    
+    rule_doc = {
+        "_id": rule_id,
+        "id": rule_id,
+        "tenant_id": tenant_id,
+        "alert_type": rule.alert_type.value,
+        "severity": rule.severity.value,
+        "is_active": True,
+        "threshold_days": rule.threshold_days,
+        "notify_roles": rule.notify_roles,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.alert_rules.insert_one(rule_doc)
+    
+    return {"success": True, "id": rule_id, "message": "Regra de alerta criada"}
+
+@api_router.put("/alerts/rules/{rule_id}")
+async def update_alert_rule(
+    rule_id: str,
+    is_active: bool,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Enable/disable alert rule"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    await db.alert_rules.update_one(
+        {"id": rule_id, "tenant_id": tenant_id},
+        {"$set": {"is_active": is_active}}
+    )
+    
+    return {"success": True, "message": "Regra atualizada"}
+
+@api_router.post("/alerts/run")
+async def run_alerts_check(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Manually run alerts check"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    alerts_created = 0
+    
+    # Get active rules
+    rules = await db.alert_rules.find({"tenant_id": tenant_id, "is_active": True}, {"_id": 0}).to_list(50)
+    
+    for rule in rules:
+        alert_type = rule["alert_type"]
+        
+        if alert_type == AlertType.ACTION_OVERDUE.value:
+            # Check overdue actions
+            overdue_actions = await db.action_items.find({
+                "tenant_id": tenant_id,
+                "status": {"$in": [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]},
+                "due_date": {"$lt": now - timedelta(days=rule.get("threshold_days", 0))}
+            }, {"_id": 0}).to_list(100)
+            
+            for action in overdue_actions:
+                # Check if alert already exists
+                existing = await db.alert_instances.find_one({
+                    "related_entity_id": action["id"],
+                    "alert_type": alert_type,
+                    "is_resolved": False
+                })
+                if not existing:
+                    await db.alert_instances.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "tenant_id": tenant_id,
+                        "alert_type": alert_type,
+                        "severity": rule["severity"],
+                        "title": f"Ação atrasada: {action['title']}",
+                        "message": f"A ação '{action['title']}' está atrasada desde {action['due_date']}",
+                        "related_entity_type": "action_item",
+                        "related_entity_id": action["id"],
+                        "is_read": False,
+                        "is_resolved": False,
+                        "created_at": now
+                    })
+                    alerts_created += 1
+        
+        elif alert_type == AlertType.POLICY_NO_ACK.value:
+            # Check policies with pending acks past deadline
+            policies = await db.policies.find({
+                "tenant_id": tenant_id,
+                "status": PolicyStatus.PUBLISHED.value,
+                "requires_ack": True
+            }, {"_id": 0}).to_list(100)
+            
+            for policy in policies:
+                deadline = calculate_ack_deadline(
+                    policy.get("published_at") or now,
+                    policy.get("ack_deadline_days", 7)
+                )
+                if now > deadline + timedelta(days=rule.get("threshold_days", 0)):
+                    pending_count = await db.policy_acks.count_documents({
+                        "policy_id": policy["id"],
+                        "status": AckStatus.PENDING.value
+                    })
+                    if pending_count > 0:
+                        existing = await db.alert_instances.find_one({
+                            "related_entity_id": policy["id"],
+                            "alert_type": alert_type,
+                            "is_resolved": False
+                        })
+                        if not existing:
+                            await db.alert_instances.insert_one({
+                                "id": str(uuid.uuid4()),
+                                "tenant_id": tenant_id,
+                                "alert_type": alert_type,
+                                "severity": rule["severity"],
+                                "title": f"Política sem aceites: {policy['title']}",
+                                "message": f"{pending_count} colaboradores ainda não aceitaram a política '{policy['title']}'",
+                                "related_entity_type": "policy",
+                                "related_entity_id": policy["id"],
+                                "is_read": False,
+                                "is_resolved": False,
+                                "created_at": now
+                            })
+                            alerts_created += 1
+        
+        elif alert_type == AlertType.EVENT_NO_ATA.value:
+            # Check completed events without ata
+            events = await db.events.find({
+                "tenant_id": tenant_id,
+                "status": EventStatus.COMPLETED.value,
+                "requires_ata": True,
+                "has_ata": False
+            }, {"_id": 0}).to_list(100)
+            
+            for event in events:
+                existing = await db.alert_instances.find_one({
+                    "related_entity_id": event["id"],
+                    "alert_type": alert_type,
+                    "is_resolved": False
+                })
+                if not existing:
+                    await db.alert_instances.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "tenant_id": tenant_id,
+                        "alert_type": alert_type,
+                        "severity": rule["severity"],
+                        "title": f"Evento sem ata: {event['title']}",
+                        "message": f"O evento '{event['title']}' foi encerrado mas não possui ata anexada",
+                        "related_entity_type": "event",
+                        "related_entity_id": event["id"],
+                        "is_read": False,
+                        "is_resolved": False,
+                        "created_at": now
+                    })
+                    alerts_created += 1
+    
+    return {"success": True, "alerts_created": alerts_created, "message": f"{alerts_created} alertas criados"}
+
+@api_router.put("/alerts/{alert_id}/resolve")
+async def resolve_alert(
+    alert_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Mark alert as resolved"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    await db.alert_instances.update_one(
+        {"id": alert_id, "tenant_id": tenant_id},
+        {"$set": {"is_resolved": True, "resolved_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"success": True, "message": "Alerta resolvido"}
+
+@api_router.put("/alerts/{alert_id}/read")
+async def mark_alert_read(
+    alert_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Mark alert as read"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    await db.alert_instances.update_one(
+        {"id": alert_id, "tenant_id": tenant_id},
+        {"$set": {"is_read": True}}
+    )
+    
+    return {"success": True}
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
