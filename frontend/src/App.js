@@ -395,6 +395,23 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Telepsicologia Routes */}
+            <Route 
+              path="/dashboard/empresa/setores-risco" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaSetoresRisco />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/setores-risco/:planId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaPlanoPreventivo />
+                </PrivateRoute>
+              } 
+            />
             <Route 
               path="/empresa/:empresaId" 
               element={
