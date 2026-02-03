@@ -21,6 +21,7 @@ function Login() {
     { id: 'empresa', label: 'Painel Empresa', icon: Building2, description: 'Acesso para RH e gestores' },
     { id: 'contabilidade', label: 'Painel Parceiro', icon: Handshake, description: 'Acesso para parceiros' },
     { id: 'representante', label: 'Painel Representante', icon: Users, description: 'Acesso para representantes comerciais' },
+    { id: 'ouvidoria', label: 'Painel Ouvidoria', icon: Shield, description: 'Acesso para ouvidores' },
     { id: 'admin', label: 'Painel Dr. Line', icon: Stethoscope, description: 'Acesso administrativo' },
   ];
 
