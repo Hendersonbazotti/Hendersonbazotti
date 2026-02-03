@@ -203,6 +203,7 @@ function App() {
             <Route path="/diagnostico-rapido" element={<DiagnosticoRapidoPage />} />
             {/* Canal de Denúncias */}
             <Route path="/canal-denuncias/:tenantId" element={<CanalDenunciasPage />} />
+            <Route path="/canal-denuncias/:tenantId/acompanhar" element={<CanalDenunciasPage />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
