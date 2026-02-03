@@ -12831,7 +12831,7 @@ async def startup_event():
 
 # ==================== POLÍTICAS & COMUNICADOS ====================
 
-@api_router.post("/policies/create")
+@evidencias_router.post("/policies/create")
 async def create_policy(
     policy: PolicyCreate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
