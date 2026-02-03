@@ -90,6 +90,23 @@ function EmpresaSetoresRisco() {
     }
   };
 
+  const handleEnableTelepsico = async () => {
+    try {
+      setEnabling(true);
+      await axios.put(`${API}/api/company/telepsico-config`, null, {
+        params: { enabled: true },
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      toast.success('Telepsicologia habilitada!');
+      fetchData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao habilitar telepsicologia');
+    } finally {
+      setEnabling(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
