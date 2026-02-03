@@ -100,6 +100,12 @@ import KitsEmpresaPage from './pages/KitsEmpresaPage';
 // Canal de Denúncias
 import CanalDenunciasPage from './pages/CanalDenunciasPage';
 import DashboardOuvidoria from './pages/DashboardOuvidoria';
+// Evidências RH
+import DashboardColaborador from './pages/DashboardColaborador';
+import EmpresaPoliticas from './pages/EmpresaPoliticas';
+import EmpresaPlanoAcao from './pages/EmpresaPlanoAcao';
+import EmpresaEventos from './pages/EmpresaEventos';
+import EmpresaAlertas from './pages/EmpresaAlertas';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // ScrollToTop component - Scrolls to top on route change
