@@ -133,11 +133,22 @@ function PrivateRoute({ children, role }) {
     return children;
   }
   
+  // Allow ouvidoria role
+  if (role === 'ouvidoria' && user.role === 'ouvidoria') {
+    return children;
+  }
+  
   if (role && user.role !== role) {
     return <Navigate to="/login" />;
   }
   
   return children;
+}
+
+// Wrapper for DashboardOuvidoria to pass token
+function DashboardOuvidoriaWrapper() {
+  const { token } = useAuth();
+  return <DashboardOuvidoria token={token} />;
 }
 
 function App() {
