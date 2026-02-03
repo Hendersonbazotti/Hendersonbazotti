@@ -12205,12 +12205,17 @@ async def get_ouvidoria_stats(
 @api_router.get("/complaints/tenant-info/{tenant_id}")
 async def get_complaint_tenant_info(tenant_id: str):
     """Get basic tenant info for complaint form"""
-    tenant = await db.tenants.find_one({"_id": tenant_id})
+    # Try to find in tenants collection first (self-registered companies)
+    tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        # Fallback to empresas collection (legacy companies)
+        tenant = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    
     if not tenant:
         raise HTTPException(status_code=404, detail="Empresa não encontrada")
     
     return {
-        "id": tenant["_id"],
+        "id": tenant.get("id"),
         "name": tenant.get("name") or tenant.get("razao_social", "Empresa"),
         "has_complaints_enabled": tenant.get("complaints_enabled", True)
     }
