@@ -1491,6 +1491,97 @@ Sistema completo de Canal de Denúncias para conformidade com NR-1 e boas práti
   - Segmentação de Riscos
   - Planejamento NR-1
 
+
+---
+
+## ✅ MÓDULO EVIDÊNCIAS RH / DILIGÊNCIA NR-1 - P0 IMPLEMENTADO (03/02/2026)
+
+### O que foi implementado:
+Sistema completo de Evidências RH para facilitar a rotina de RH/gestores com registros auditáveis.
+
+### 1. Políticas & Comunicados com Aceite
+- **Rota:** `/dashboard/empresa/politicas`
+- **Funcionalidades:**
+  - Criar políticas/comunicados/procedimentos/regulamentos
+  - Publicar com geração automática de aceites para colaboradores
+  - Relatório de aceites (quem aceitou, quem está pendente)
+  - Arquivar políticas
+  - Filtros por status e tipo
+- **Endpoints:**
+  - `POST /api/policies/create`
+  - `GET /api/policies/list`
+  - `POST /api/policies/{id}/publish`
+  - `POST /api/policies/{id}/archive`
+  - `GET /api/policies/{id}/ack-report`
+
+### 2. Checklists do Plano de Ação
+- **Rota:** `/dashboard/empresa/plano-acao`
+- **Funcionalidades:**
+  - Criar ações com título, descrição, prioridade, categoria, prazo
+  - Atualizar status: Pendente → Em Andamento → Concluída
+  - Exigir evidência para conclusão
+  - Estatísticas por status, prioridade, categoria
+  - Filtros e busca
+- **Endpoints:**
+  - `POST /api/action-items/create`
+  - `GET /api/action-items/list`
+  - `PUT /api/action-items/{id}/status`
+  - `POST /api/action-items/{id}/evidence`
+  - `GET /api/action-items/stats`
+
+### 3. Eventos + Presença Digital (QR/Kiosk/Portal)
+- **Rota:** `/dashboard/empresa/eventos`
+- **Funcionalidades:**
+  - Criar eventos: Treinamento, Workshop, SIPAT, DDS, Reunião, Palestra
+  - Gerar QR Code com public_id para check-in
+  - Check-in via Portal (email/nome) ou Kiosk (CPF)
+  - Lista de presenças com exportação CSV
+  - Anexar ata obrigatória para encerrar
+- **Endpoints:**
+  - `POST /api/events/create`
+  - `GET /api/events/list`
+  - `GET /api/events/public/{public_id}/info`
+  - `POST /api/events/checkin`
+  - `POST /api/events/kiosk-checkin`
+  - `GET /api/events/{id}/attendance-export`
+
+### 4. Alertas de Pendências
+- **Rota:** `/dashboard/empresa/alertas`
+- **Funcionalidades:**
+  - Tipos de alerta: Ação Atrasada, Política sem Aceite, Evento sem Presença, Evento sem Ata
+  - Verificação manual ou automática
+  - Resolver/marcar como lido
+  - Filtros por tipo e status
+- **Endpoints:**
+  - `GET /api/alerts/list`
+  - `POST /api/alerts/rules/create`
+  - `POST /api/alerts/run`
+  - `PUT /api/alerts/{id}/resolve`
+
+### Arquivos Criados:
+- `/app/backend/evidencias_rh_module.py` - Módulo com models e enums
+- `/app/frontend/src/pages/EmpresaPoliticas.jsx`
+- `/app/frontend/src/pages/EmpresaPlanoAcao.jsx`
+- `/app/frontend/src/pages/EmpresaEventos.jsx`
+- `/app/frontend/src/pages/EmpresaAlertas.jsx`
+- `/app/frontend/src/pages/DashboardColaborador.jsx` (scaffolding)
+
+### Arquivos Modificados:
+- `/app/backend/server.py` - Endpoints de Evidências RH (linhas 12830-14020)
+- `/app/frontend/src/App.js` - Rotas das novas páginas
+- `/app/frontend/src/pages/DashboardEmpresa.js` - Menu "Evidências RH" no sidebar
+
+### Testes Realizados:
+- 28/28 testes backend passaram
+- Todas as 4 páginas frontend verificadas via Playwright
+- Relatório: `/app/test_reports/iteration_18.json`
+
+### Bugs Corrigidos Durante Teste:
+1. **Datetime comparison** - Corrigido comparação de datas com/sem timezone
+2. **Route ordering** - Movido /action-items/stats antes de /action-items/{id}
+
+
+
 ### Sistema de Pontuação (Semáforo):
 | Cor | Score | Percentual | Título |
 |-----|-------|------------|--------|
