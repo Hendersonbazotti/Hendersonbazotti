@@ -25,11 +25,11 @@ function PublicNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/empresas" className="flex items-center gap-2">
+          <Link to="/empresas" className="flex items-center gap-2 notranslate">
             <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">DL</span>
             </div>
-            <span className="text-lg font-bold text-white">Dr. Line</span>
+            <span className="text-lg font-bold text-white notranslate" translate="no">Dr. Line</span>
           </Link>
 
           {/* Desktop Navigation */}
