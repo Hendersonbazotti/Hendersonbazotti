@@ -13250,8 +13250,13 @@ async def list_action_items(
     now = datetime.now(timezone.utc)
     for item in items:
         if item["status"] in [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]:
-            if item["due_date"] < now:
-                item["is_overdue"] = True
+            due_date = item.get("due_date")
+            if due_date:
+                # Handle both timezone-aware and naive datetimes
+                if due_date.tzinfo is None:
+                    due_date = due_date.replace(tzinfo=timezone.utc)
+                if due_date < now:
+                    item["is_overdue"] = True
     
     return items
 
