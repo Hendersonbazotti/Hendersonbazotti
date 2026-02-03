@@ -1,0 +1,76 @@
+# Dr. Line Telemedicina - CHANGELOG
+
+## [2026-01-29] Módulo 2: Setor Alto Risco → Telepsicologia - COMPLETO ✅
+
+### Implementado
+- **Backend APIs (18 endpoints)**:
+  - `GET /api/nr1/high-risk-sectors` - Lista setores com alto risco psicossocial
+  - `GET /api/company/telepsico-config` - Configuração de telepsicologia
+  - `PUT /api/company/telepsico-config` - Atualizar configuração
+  - `POST /api/nr1/preventive-plan/create` - Criar plano preventivo
+  - `GET /api/nr1/preventive-plan/{id}` - Detalhes do plano
+  - `GET /api/nr1/preventive-plan/{id}/colaboradores` - Colaboradores do setor
+  - `POST /api/nr1/preventive-plan/{id}/invite` - Enviar convocações
+  - `POST /api/nr1/preventive-plan/{id}/checklist/complete` - Completar item checklist
+  - `PUT /api/nr1/convocation/{id}` - Atualizar convocação
+  - `POST /api/nr1/convocation/{id}/complete` - Marcar como realizada
+  - `GET /api/telepsico/my-appointments` - Consultas do colaborador
+
+- **Frontend Pages**:
+  - `EmpresaSetoresRisco.jsx` - Lista setores de alto risco com estatísticas
+  - `EmpresaPlanoPreventivo.jsx` - Gestão completa do plano preventivo
+  - `DashboardColaborador.jsx` - Portal do colaborador com consultas
+
+### Fluxo Implementado
+1. RH visualiza setores identificados como alto risco nas campanhas NR-1
+2. RH cria plano preventivo para cada setor
+3. RH envia convocações para colaboradores do setor
+4. Colaboradores podem aceitar ou recusar acompanhamento
+5. RH agenda consultas para colaboradores interessados
+6. RH completa checklist operacional (4 items obrigatórios)
+7. RH marca consultas como realizadas
+
+### Testes
+- **Backend**: 18/18 testes passaram
+- **Frontend**: 100% funcional (Playwright)
+- **Relatório**: `/app/test_reports/iteration_19.json`
+
+---
+
+## [2026-01-28] Módulo 1 P0: Evidências RH - COMPLETO ✅
+
+### Implementado
+- Políticas e Comunicados com Aceite Digital
+- Plano de Ação com Evidências Obrigatórias
+- Eventos e Presença Digital (QR Code)
+- Alertas de Pendências
+
+### Testes
+- **Backend**: 28/28 testes passaram
+- **Relatório**: `/app/test_reports/iteration_18.json`
+
+---
+
+## [2026-01-27] Canal de Denúncias (Ouvidoria) - COMPLETO ✅
+
+### Implementado
+- Formulário público de denúncias (anônimas/identificadas)
+- Página de acompanhamento por protocolo
+- Dashboard de gestão para role "ouvidoria"
+- Atualização de status e interações
+
+### Testes
+- **Relatório**: `/app/test_reports/iteration_17.json`
+
+---
+
+## Issues Conhecidas
+
+### 🔴 Crítica: Telas em Branco Intermitentes
+- **Status**: NÃO RESOLVIDA
+- **Descrição**: Usuários reportam telas em branco esporadicamente
+- **Próximos passos**: Investigar logs, implementar job queue (Celery)
+
+### 🟡 Menor: SMS/Email MOCKADOS
+- **Status**: Planejado para P1
+- **Afeta**: Convocações de telepsicologia, notificações de denúncias
