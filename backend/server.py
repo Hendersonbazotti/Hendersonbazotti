@@ -68,6 +68,22 @@ from complaints_module import (
     RateLimitTracker, CATEGORY_LABELS, STATUS_LABELS, URGENCY_LABELS
 )
 
+# Import Evidências RH Module
+from evidencias_rh_module import (
+    PolicyStatus, PolicyType, AckStatus,
+    ActionItemStatus, ActionItemPriority,
+    EventType, EventStatus, CheckInMethod,
+    AlertType, AlertSeverity,
+    PolicyAttachment, PolicyCreate, PolicyUpdate, PolicyAck, PolicyResponse,
+    ActionItemEvidence, ActionItemCreate, ActionItemUpdate, ActionItemStatusUpdate, ActionItemResponse,
+    EventAttachment, EventAttendance, EventCreate, EventUpdate, EventResponse,
+    AlertRule, AlertInstance, AlertRuleCreate,
+    POLICY_TYPE_LABELS, POLICY_STATUS_LABELS,
+    ACTION_STATUS_LABELS, ACTION_PRIORITY_LABELS,
+    EVENT_TYPE_LABELS, EVENT_STATUS_LABELS, ALERT_TYPE_LABELS,
+    generate_event_public_id, calculate_ack_deadline, check_action_overdue
+)
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
