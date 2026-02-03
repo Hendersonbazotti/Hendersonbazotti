@@ -8,11 +8,11 @@ function PublicFooter() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-4 notranslate">
               <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">DL</span>
               </div>
-              <span className="text-lg font-bold text-white">Dr. Line</span>
+              <span className="text-lg font-bold text-white" translate="no">Dr. Line</span>
             </div>
             <p className="text-sm text-slate-400">
               Telemedicina Empresarial + Conformidade NR-1.
