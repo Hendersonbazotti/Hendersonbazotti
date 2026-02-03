@@ -2247,4 +2247,70 @@ Foram criados 6 SVGs ilustrativos mostrando as funcionalidades do painel:
 
 ---
 
+## ✅ MÓDULO 2: SETOR ALTO RISCO → TELEPSICOLOGIA (2026-01-29)
+
+### Descrição
+Protocolo simplificado onde o RH identifica setores com alto risco psicossocial (baseado em campanhas NR-1 fechadas) e gerencia um fluxo de acompanhamento preventivo através de convocações para consultas de telepsicologia.
+
+### Backend APIs Implementadas
+- `GET /api/nr1/high-risk-sectors` - Lista setores com alto risco
+- `GET /api/company/telepsico-config` - Configuração de telepsicologia
+- `PUT /api/company/telepsico-config` - Atualizar configuração
+- `POST /api/nr1/preventive-plan/create` - Criar plano preventivo
+- `GET /api/nr1/preventive-plan/{id}` - Detalhes do plano
+- `GET /api/nr1/preventive-plan/{id}/colaboradores` - Colaboradores do setor
+- `POST /api/nr1/preventive-plan/{id}/invite` - Enviar convocações
+- `POST /api/nr1/preventive-plan/{id}/checklist/complete` - Completar checklist
+- `PUT /api/nr1/convocation/{id}` - Atualizar convocação
+- `POST /api/nr1/convocation/{id}/complete` - Marcar como realizada
+- `GET /api/telepsico/my-appointments` - Consultas do colaborador
+
+### Frontend Pages
+- `EmpresaSetoresRisco.jsx` - Lista setores de alto risco
+- `EmpresaPlanoPreventivo.jsx` - Gestão do plano preventivo
+- `DashboardColaborador.jsx` - Portal do colaborador
+
+### Fluxo de Status das Convocações
+```
+pending → sent → wants_scheduling → scheduled → completed
+                ↘ declined
+```
+
+### Testes: ✅
+- Backend: 18/18 testes passaram
+- Frontend: 100% funcional
+- Relatório: `/app/test_reports/iteration_19.json`
+
+### MOCKADO
+- SMS/Email notifications não são enviados (Twilio/SendGrid mockados)
+
+---
+
+## STATUS ATUAL DA PLATAFORMA (2026-01-29)
+
+### ✅ Completo e Testado
+1. Site B2B público (todas as páginas)
+2. Canal de Denúncias (Ouvidoria)
+3. Módulo 1 P0 - Evidências RH (Políticas, Plano de Ação, Eventos, Alertas)
+4. Módulo 2 - Setor Alto Risco → Telepsicologia
+
+### 🔴 Issue Crítica Pendente
+- **Telas em branco intermitentes** - Não investigada nesta sessão
+
+### 📋 Próximas Tarefas (P1)
+- Evidências RH P1 (Atas, Treinamentos)
+- Asaas Webhook
+- SMS/Email reais
+- Validação de senha
+
+### Arquivos de Referência
+- **CHANGELOG.md** - Histórico de implementações
+- **ROADMAP.md** - Tarefas futuras priorizadas
+
+### Credenciais de Teste
+- Admin: admin@nr1.com.br / admin123
+- RH: rh@empresa.com / rh123
+- Ouvidoria: ouvidoria@empresa.com / ouvidoria123
+
+
 
