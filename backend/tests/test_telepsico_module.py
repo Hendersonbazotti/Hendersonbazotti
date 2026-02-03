@@ -79,9 +79,10 @@ class TestTelePsicoConfig:
     
     def test_update_telepsico_config_consultations(self):
         """PUT /api/company/telepsico-config - Update consultations per month"""
+        # enabled is required, so we include it
         response = requests.put(
             f"{BASE_URL}/api/company/telepsico-config",
-            params={"consultations_per_month": 3},
+            params={"enabled": True, "consultations_per_month": 3},
             headers=self.headers
         )
         assert response.status_code == 200, f"Failed: {response.text}"
@@ -264,12 +265,12 @@ class TestConvocations:
             print("✅ All colaboradores already have convocations - skipping test")
             return
         
-        # Send convocation to first one
+        # Send convocation to first one - colaborador_ids is a List in body
         colab_id = without_convocation[0]["colaborador_id"]
         
         response = requests.post(
             f"{BASE_URL}/api/nr1/preventive-plan/{EXISTING_PLAN_ID}/invite",
-            params={"colaborador_ids": colab_id},
+            params={"colaborador_ids": [colab_id]},
             headers=self.headers
         )
         assert response.status_code == 200, f"Failed: {response.text}"
