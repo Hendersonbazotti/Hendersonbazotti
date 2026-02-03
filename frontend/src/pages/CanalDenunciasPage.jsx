@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { 
   Shield, AlertTriangle, Eye, EyeOff, FileText, Send, Loader2,
   CheckCircle2, Lock, Calendar, Upload, X, ArrowRight, MessageSquare
@@ -40,9 +40,13 @@ const CONTACT_PREFERENCES = [
 function CanalDenunciasPage() {
   const { tenantId } = useParams();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const mode = searchParams.get('mode'); // 'anonimo' or 'identificado'
   
-  const [step, setStep] = useState(mode ? 'form' : 'home'); // home, form, success, track
+  // Check if we're on the tracking route
+  const isTrackingRoute = location.pathname.includes('/acompanhar');
+  
+  const [step, setStep] = useState(isTrackingRoute ? 'track' : (mode ? 'form' : 'home'));
   const [complaintType, setComplaintType] = useState(mode || null);
   const [loading, setLoading] = useState(false);
   const [tenantInfo, setTenantInfo] = useState(null);
