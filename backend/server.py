@@ -12886,7 +12886,7 @@ async def create_policy(
     
     return {"success": True, "id": policy_id, "message": "Política criada com sucesso"}
 
-@evidencias_router.get("//policies/list")
+@evidencias_router.get("/policies/list")
 async def list_policies(
     status: Optional[str] = None,
     policy_type: Optional[str] = None,
@@ -12927,7 +12927,7 @@ async def list_policies(
     
     return policies
 
-@evidencias_router.get("//policies/{policy_id}")
+@evidencias_router.get("/policies/{policy_id}")
 async def get_policy(
     policy_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -12942,7 +12942,7 @@ async def get_policy(
     
     return policy
 
-@evidencias_router.put("//policies/{policy_id}/update")
+@evidencias_router.put("/policies/{policy_id}/update")
 async def update_policy(
     policy_id: str,
     update: PolicyUpdate,
@@ -12969,7 +12969,7 @@ async def update_policy(
     
     return {"success": True, "message": "Política atualizada"}
 
-@evidencias_router.post("//policies/{policy_id}/publish")
+@evidencias_router.post("/policies/{policy_id}/publish")
 async def publish_policy(
     policy_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13039,7 +13039,7 @@ async def publish_policy(
     
     return {"success": True, "message": f"Política publicada. {len(ack_records) if policy.get('requires_ack') else 0} aceites criados."}
 
-@evidencias_router.post("//policies/{policy_id}/archive")
+@evidencias_router.post("/policies/{policy_id}/archive")
 async def archive_policy(
     policy_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13058,7 +13058,7 @@ async def archive_policy(
     
     return {"success": True, "message": "Política arquivada"}
 
-@evidencias_router.get("//policies/pending")
+@evidencias_router.get("/policies/pending")
 async def get_pending_policies(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
@@ -13094,7 +13094,7 @@ async def get_pending_policies(
     
     return result
 
-@evidencias_router.post("//policies/{policy_id}/ack")
+@evidencias_router.post("/policies/{policy_id}/ack")
 async def acknowledge_policy(
     policy_id: str,
     request: Request,
@@ -13143,7 +13143,7 @@ async def acknowledge_policy(
     
     return {"success": True, "message": "Política aceita com sucesso"}
 
-@evidencias_router.get("//policies/{policy_id}/ack-report")
+@evidencias_router.get("/policies/{policy_id}/ack-report")
 async def get_policy_ack_report(
     policy_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13178,7 +13178,7 @@ async def get_policy_ack_report(
 
 # ==================== CHECKLISTS / PLANO DE AÇÃO ====================
 
-@evidencias_router.post("//action-items/create")
+@evidencias_router.post("/action-items/create")
 async def create_action_item(
     item: ActionItemCreate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13222,7 +13222,7 @@ async def create_action_item(
     
     return {"success": True, "id": item_id, "message": "Ação criada com sucesso"}
 
-@evidencias_router.get("//action-items/list")
+@evidencias_router.get("/action-items/list")
 async def list_action_items(
     status: Optional[str] = None,
     category: Optional[str] = None,
@@ -13255,7 +13255,7 @@ async def list_action_items(
     
     return items
 
-@evidencias_router.get("//action-items/{item_id}")
+@evidencias_router.get("/action-items/{item_id}")
 async def get_action_item(
     item_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13270,7 +13270,7 @@ async def get_action_item(
     
     return item
 
-@evidencias_router.put("//action-items/{item_id}/update")
+@evidencias_router.put("/action-items/{item_id}/update")
 async def update_action_item(
     item_id: str,
     update: ActionItemUpdate,
@@ -13293,7 +13293,7 @@ async def update_action_item(
     
     return {"success": True, "message": "Ação atualizada"}
 
-@evidencias_router.put("//action-items/{item_id}/status")
+@evidencias_router.put("/action-items/{item_id}/status")
 async def update_action_item_status(
     item_id: str,
     status_update: ActionItemStatusUpdate,
@@ -13344,7 +13344,7 @@ async def update_action_item_status(
     
     return {"success": True, "message": f"Status atualizado para {ACTION_STATUS_LABELS.get(status_update.status, status_update.status.value)}"}
 
-@evidencias_router.post("//action-items/{item_id}/evidence")
+@evidencias_router.post("/action-items/{item_id}/evidence")
 async def add_action_item_evidence(
     item_id: str,
     filename: str,
@@ -13378,7 +13378,7 @@ async def add_action_item_evidence(
     
     return {"success": True, "evidence_id": evidence["id"], "message": "Evidência adicionada"}
 
-@evidencias_router.get("//action-items/stats")
+@evidencias_router.get("/action-items/stats")
 async def get_action_items_stats(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
@@ -13426,7 +13426,7 @@ async def get_action_items_stats(
 
 # ==================== EVENTOS + PRESENÇA ====================
 
-@evidencias_router.post("//events/create")
+@evidencias_router.post("/events/create")
 async def create_event(
     event: EventCreate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13471,7 +13471,7 @@ async def create_event(
     
     return {"success": True, "id": event_id, "public_id": public_id, "message": "Evento criado com sucesso"}
 
-@evidencias_router.get("//events/list")
+@evidencias_router.get("/events/list")
 async def list_events(
     status: Optional[str] = None,
     event_type: Optional[str] = None,
@@ -13495,7 +13495,7 @@ async def list_events(
     
     return events
 
-@evidencias_router.get("//events/{event_id}")
+@evidencias_router.get("/events/{event_id}")
 async def get_event(
     event_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13511,7 +13511,7 @@ async def get_event(
     event["attendance_count"] = len(event.get("attendance", []))
     return event
 
-@evidencias_router.put("//events/{event_id}/update")
+@evidencias_router.put("/events/{event_id}/update")
 async def update_event(
     event_id: str,
     update: EventUpdate,
@@ -13534,7 +13534,7 @@ async def update_event(
     
     return {"success": True, "message": "Evento atualizado"}
 
-@evidencias_router.post("//events/{event_id}/attachments")
+@evidencias_router.post("/events/{event_id}/attachments")
 async def add_event_attachment(
     event_id: str,
     filename: str,
@@ -13574,7 +13574,7 @@ async def add_event_attachment(
     
     return {"success": True, "attachment_id": attachment["id"], "message": "Anexo adicionado"}
 
-@evidencias_router.post("//events/{event_id}/close")
+@evidencias_router.post("/events/{event_id}/close")
 async def close_event(
     event_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13615,7 +13615,7 @@ async def close_event(
     
     return {"success": True, "message": "Evento encerrado"}
 
-@evidencias_router.get("//events/{event_id}/attendance")
+@evidencias_router.get("/events/{event_id}/attendance")
 async def get_event_attendance(
     event_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13635,7 +13635,7 @@ async def get_event_attendance(
         "total": len(event.get("attendance", []))
     }
 
-@evidencias_router.get("//events/{event_id}/attendance-export")
+@evidencias_router.get("/events/{event_id}/attendance-export")
 async def export_event_attendance(
     event_id: str,
     format: str = "csv",
@@ -13676,7 +13676,7 @@ async def export_event_attendance(
 
 # PUBLIC ENDPOINTS FOR CHECK-IN
 
-@evidencias_router.get("//events/public/{event_public_id}/info")
+@evidencias_router.get("/events/public/{event_public_id}/info")
 async def get_public_event_info(event_public_id: str):
     """Get public event info for check-in page"""
     event = await db.events.find_one({"public_id": event_public_id}, {"_id": 0})
@@ -13700,7 +13700,7 @@ async def get_public_event_info(event_public_id: str):
         "company_name": tenant.get("name") or tenant.get("razao_social", "Empresa") if tenant else "Empresa"
     }
 
-@evidencias_router.post("//events/checkin")
+@evidencias_router.post("/events/checkin")
 async def event_checkin(
     event_public_id: str,
     colaborador_email: str,
@@ -13749,7 +13749,7 @@ async def event_checkin(
     
     return {"success": True, "message": "Check-in realizado com sucesso!", "name": colaborador_name}
 
-@evidencias_router.post("//events/kiosk-checkin")
+@evidencias_router.post("/events/kiosk-checkin")
 async def kiosk_event_checkin(
     event_public_id: str,
     colaborador_cpf: str,
@@ -13796,7 +13796,7 @@ async def kiosk_event_checkin(
 
 # ==================== ALERTAS ====================
 
-@evidencias_router.get("//alerts/list")
+@evidencias_router.get("/alerts/list")
 async def list_alerts(
     is_resolved: Optional[bool] = None,
     alert_type: Optional[str] = None,
@@ -13815,7 +13815,7 @@ async def list_alerts(
     alerts = await db.alert_instances.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
     return alerts
 
-@evidencias_router.post("//alerts/rules/create")
+@evidencias_router.post("/alerts/rules/create")
 async def create_alert_rule(
     rule: AlertRuleCreate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -13844,7 +13844,7 @@ async def create_alert_rule(
     
     return {"success": True, "id": rule_id, "message": "Regra de alerta criada"}
 
-@evidencias_router.put("//alerts/rules/{rule_id}")
+@evidencias_router.put("/alerts/rules/{rule_id}")
 async def update_alert_rule(
     rule_id: str,
     is_active: bool,
@@ -13864,7 +13864,7 @@ async def update_alert_rule(
     
     return {"success": True, "message": "Regra atualizada"}
 
-@evidencias_router.post("//alerts/run")
+@evidencias_router.post("/alerts/run")
 async def run_alerts_check(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
@@ -13987,7 +13987,7 @@ async def run_alerts_check(
     
     return {"success": True, "alerts_created": alerts_created, "message": f"{alerts_created} alertas criados"}
 
-@evidencias_router.put("//alerts/{alert_id}/resolve")
+@evidencias_router.put("/alerts/{alert_id}/resolve")
 async def resolve_alert(
     alert_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -14003,7 +14003,7 @@ async def resolve_alert(
     
     return {"success": True, "message": "Alerta resolvido"}
 
-@evidencias_router.put("//alerts/{alert_id}/read")
+@evidencias_router.put("/alerts/{alert_id}/read")
 async def mark_alert_read(
     alert_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
