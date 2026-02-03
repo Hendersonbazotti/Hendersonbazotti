@@ -7,7 +7,7 @@ import requests
 import os
 import time
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://medcompliance-6.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://telepsico-nr1.preview.emergentagent.com').rstrip('/')
 
 # Test credentials
 OUVIDORIA_EMAIL = "ouvidoria@drline.com.br"

@@ -1,71 +1,79 @@
 <analysis>
 **original_problem_statement:**
-The user's initial request was for a B2B website redesign. This evolved into a large-scale project to build a full-featured, multi-tenant SaaS platform for Dr. Line Telemedicina Empresarial + Conformidade NR-1.
+The user's initial request for a B2B website redesign has evolved into building a comprehensive, multi-tenant SaaS platform, Dr. Line Telemedicina Empresarial + Conformidade NR-1.
 
 **PRODUCT REQUIREMENTS:**
--   **Self-Service Registration Flow:** A simplified registration () with CNPJ validation, a digital contract, a 7-day read-only trial, and a post-registration summary with payment instructions. Price simulators were removed.
--   **Content Pages:** Guia do Colaborador (Employee Guide) and Saiba Mais sobre NR-1 (NR-1 Info).
--   **Forgot Password System:** A planned secure recovery flow.
--   **Canal de Denúncias (Whistleblower Channel):** A newly requested major feature for employees to submit anonymous or identified complaints, which are managed by a restricted Ouvidoria (Ombudsman) role. This includes a public form, a tracking page (via protocol/password), and a secure management dashboard.
+1.  **Canal de Denúncias (Whistleblower Channel):** A complete module for anonymous/identified complaints, managed by a restricted Ouvidoria (Ombudsman) role. This was completed in the session.
+2.  **Evidências RH / Diligência NR-1 Package:** A new, large-scale feature set to be implemented in phases (P0, P1, P2) to create auditable records for HR routines.
+    *   **P0 (Completed):**
+        *   Policies & Communications with Digital Acknowledgement.
+        *   Action Plan Checklists with mandatory evidence.
+        *   Events & Digital Presence Management (QR Code/Kiosk).
+        *   Basic Alerts for pending tasks.
+    *   **P1/P2 (Upcoming):** E-signatures, training modules, diligence dossiers, etc.
+3.  **Protocolo Setor em Alto Risco → Telepsicologia:** A simplified workflow (requested by the user to deviate from the initial spec) where the HR department identifies employees in high-risk sectors and facilitates scheduling psychology appointments through a new dashboard, without a dedicated psychologist role in the system.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
--   A full-stack application with a React frontend and a FastAPI backend.
--   The end-to-end self-service registration flow is complete and functional, including the 7-day trial mode logic in the dashboard.
--   Several public-facing pages have been redesigned with a modern, professional UI/UX, including ,  (formerly ), , , , , and .
--   The basic scaffolding for the new Canal de Denúncias feature has been created, including the backend module (), frontend pages (, ), and routes in  and .
--   A bug causing Dr. Line to be auto-translated to Dra. Line by browsers has been fixed by implementing anti-translation HTML attributes.
+-   A full-stack application with a React frontend and a FastAPI backend using MongoDB.
+-   The **Canal de Denúncias (Whistleblower Channel)** is fully implemented and tested, including public forms, a tracking page, and a secure management dashboard.
+-   **Módulo 1 P0 - Evidências RH** is fully implemented and tested. This includes the backend APIs and frontend pages for:
+    *   Policies & Communications ()
+    *   Action Plan Checklists ()
+    *   Events & Presence ()
+    *   Alerts ()
+-   The initial scaffolding for **Módulo 2: Setor Alto Risco** has been created, including the backend module (), FastAPI router, and frontend placeholder pages ().
 
 **Last working item**:
--   **Last item agent was working**: The agent began the initial implementation of the Canal de Denúncias (Whistleblower Channel). This involved creating the necessary file structure and routes to support this new large-scale feature.
+-   **Last item agent was working**: Initiating the implementation of **Módulo 2: Setor em Alto Risco → Telepsicologia**. The agent created the necessary backend module, router, and frontend page scaffolds. A new menu item Setores Alto Risco was successfully added to the company dashboard.
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: both. The feature is large and will require dedicated testing for the frontend (UI/UX of forms and dashboards) and backend (API endpoints, data storage, security). The testing agent should be used upon completion of each major phase (e.g., anonymous submission, ombudsman dashboard).
+-   **Agent Testing Done**: N (Only a visual check of the new menu item was performed).
+-   **Which testing method agent to use?**: both. This new module will require comprehensive backend API testing (curl/python scripts) and frontend functional testing (using the testing agent) once the logic is implemented.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P2) Intermittent blank screens on the live application.**
+-   **Issue 1: (P1) Intermittent blank screens on the live application.**
     -   **Attempted fixes:** None in this session.
-    -   **Next debug checklist:** Investigate and implement a background job queue (e.g., Celery with Redis) to offload memory-intensive tasks from the main web process, which is the likely cause.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely impacts user experience and has been reported across multiple sessions.
+    -   **Next debug checklist:**
+        -   Investigate server logs () for memory-related errors or long-running requests that coincide with reports of the issue.
+        -   Implement a background job queue (e.g., Celery with Redis) to offload heavy tasks like PDF generation or large data queries from the main web process.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely degrades the user experience. Fixing it is essential for the application's reliability.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: Y
     -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement the Canal de Denúncias (Whistleblower Channel).**
-    -   **Where to resume**: The file and route scaffolding is done. The next step is to build out the backend logic in  (Pydantic models, database collections, API endpoint for anonymous submission) and the initial UI in  (the landing page with Fazer denúncia ANÔNIMA and Fazer denúncia IDENTIFICADA buttons).
-    -   **What will be achieved with this?**: The foundational structure for the whistleblower feature, paving the way for implementing the detailed user requirements.
+-   **Task 1: (P0) Implement Módulo 2: Setor em Alto Risco → Telepsicologia.**
+    -   **Where to resume**: The file scaffolding is complete. The next steps are to:
+        1.  Implement the backend logic in  and the corresponding endpoints in  for managing high-risk sectors and scheduling requests.
+        2.  Build the user interface in  to allow HR to view high-risk sectors and manage employees.
+        3.  Develop the employee-facing dashboard component () to show appointment information.
+    -   **What will be achieved with this?**: This will deliver the user-requested simplified workflow for managing mental health support for employees in high-risk sectors.
     -   **Status**: IN PROGRESS
     -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on something**: None.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks (P1):**
-    -   **Implement Canal de Denúncias - Phase 2 (Anonymous Flow):** Build the anonymous submission form with CAPTCHA, backend logic to generate a protocol/password, and the confirmation screen.
-    -   **Implement Canal de Denúncias - Phase 3 (Accompaniment Page):** Build the public page where users can track their complaint status using the protocol and password.
-    -   **Implement Canal de Denúncias - Phase 4 (Ombudsman Dashboard):** Build the restricted-access dashboard for the OUVIDORIA role to manage complaints.
-    -   **Implement Asaas Webhook:** Enhance the webhook to listen for setup fee payments and automatically activate the user's account (remove trial mode).
-    -   **Password Validation:** Implement frontend and backend validation for password complexity on the registration form.
-    -   **SMS Integration for Forgot Password**: Integrate Twilio for password recovery.
+    -   **Implement Evidências RH - Phase P1:**
+        -   Electronic meeting minutes () with internal signatures.
+        -   Training modules () with quizzes and certificates.
+    -   **Asaas Webhook Integration:** Automate account activation upon payment.
+    -   **Password Validation:** Add complexity rules to the registration form.
+    -   **Real Integrations:** Replace mocked SMS (Twilio) and Email (SendGrid) services.
 
 -   **Future Tasks (P2/P3):**
-    -   **Complete Backend Modularization**: Refactor remaining monolithic logic from  into dedicated FastAPI router files.
-    -   **Build out Portal do Colaborador**.
-    -   **Populate Central de Ajuda**.
-    -   **Enforce Full Multi-Tenant Isolation**: Audit all database queries and API endpoints to ensure strict data separation using .
+    -   **Complete Evidências RH - Phase P2:** Implement external signature integration and consolidated Diligence Dossier.
+    -   **Backend Modularization**: Continue refactoring the monolithic  file.
+    -   **Build Portal do Colaborador**: Expand the basic collaborator dashboard into a full-featured portal.
+    -   **Enforce Full Multi-Tenant Isolation**: Audit all database queries to ensure strict data separation.
 
 **Completed work in this session**
--   **Self-Service Registration Flow:** The entire flow, from form entry to contract acceptance and the final payment instruction page, was implemented, tested, and confirmed to be fully functional.
--   **Major UI/UX Modernization:**
-    -   Redesigned , , , , , , and  with a consistent, modern, and professional aesthetic.
--   **Bug Fixes & Refinements:**
-    -   **Dra. Line Auto-Translation Bug:** Resolved a persistent issue where browsers were incorrectly translating Dr. Line by adding  attributes to the HTML, which prevents automatic translation.
-    -   **Demo Page Scroll:** Fixed a bug where the multi-step demo page would not scroll to the top when navigating between steps.
-    -   **Login Page UI Update:** Updated tab labels on the login page as per user request (e.g., Painel Contabilidade to Painel Parceiro).
-    -   **Testing Agent Fix:** A critical bug preventing  role users from accessing the company dashboard was identified and fixed by the testing agent.
+-   **Canal de Denúncias (Whistleblower Channel) (DONE):** A complete end-to-end implementation, from public submission forms to the secure ombudsman management dashboard. The feature was fully validated by the testing agent.
+-   **Módulo 1 P0 - Evidências RH (DONE):** A complete implementation of the first phase of the HR Evidence module, including Policies, Action Plans, Events, and Alerts. All backend APIs and frontend pages were created and validated by the testing agent.
+-   **Backend Refactoring Pattern Established:** Solved a critical route-loading bug in FastAPI by creating new, separate  instances for new modules and including them at the end of , after the main router has been defined.
 
 **Earlier issues found/mentioned but not fixed**
 -   The critical **intermittent blank screens** issue remains unresolved and has been carried over from previous sessions. This is a high-priority stability problem.
@@ -79,77 +87,87 @@ The user's initial request was for a B2B website redesign. This evolved into a l
 
 
 **Key Technical Concepts**
--   **Backend**: FastAPI, Pydantic, MongoDB. Modular architecture is being adopted.
--   **Frontend**: React, React Router, TailwindCSS, .
--   **Key Debugging**: Identified and resolved a browser-specific auto-translation issue, demonstrating an understanding of client-side environmental factors.
+-   **Backend**: FastAPI, Pydantic, MongoDB. The agent adopted a crucial pattern of using separate  instances for new modules (, ) and including them at the end of  to avoid route registration issues caused by the file's monolithic nature.
+-   **Frontend**: React, React Router, TailwindCSS, ,  for icons.
+-   **Authentication**: JWT-based, with role-based access control (RBAC) checks in backend endpoints.
 
 **key DB schema**
--   **A new data model for the whistleblower channel will be required:**
-    -   : To store report details (tenant_id, category, description, status, attachments, protocol_key, etc.).
-    -   : To store the message thread between the reporter and the ombudsman.
-    -   : To track all actions performed by the ombudsman on a case.
+-   ****: Stores whistleblower reports.
+-   **, **: Manages company policies and employee acknowledgements.
+-   ****: Tracks checklist items from NR-1 action plans.
+-   **, **: Manages company events and attendance.
+-   ****: Stores generated alerts for pending items.
+-   **To be created for Módulo 2:** , .
 
 **All files of reference**
--    (New module for the next major task)
--    (New page for the next major task)
--    (Contains the critical fix for the translation issue)
--    (Represents the now-completed registration flow)
--    (Contains the fix for the scroll-on-navigate bug)
+-    (Main server file, heavily modified)
+-    (New module for the completed P0 task)
+-    (New module for the current task)
+-    (Central navigation hub, modified)
+-    (Main routing file, modified)
 
 **Areas that need refactoring**:
--   ****: While new features are being modularized correctly, the main  file still contains a large amount of legacy logic (like the self-registration flow) that should be extracted into separate FastAPI routers to reduce technical debt.
+-   ****: This file is now over 14,000 lines long. While new modules are being created separately, the legacy code within this file is a significant source of technical debt and makes development and debugging difficult. A dedicated refactoring effort is highly recommended.
 
 **key api endpoints**
--   **New endpoints to be created in :**
-    -   
-    -   
-    -    (to retrieve status with protocol/password)
-    -   A new set of authenticated endpoints for the Ombudsman dashboard.
+-   **New Endpoints Created (Evidências RH):**
+    -   , , 
+    -   , , 
+    -   , , 
+    -   , 
+-   **New Endpoints to be Created (Telepsicologia):**
+    -   , , , etc.
 
 **Critical Info for New Agent**
--   Your highest priority is to implement the Canal de Denúncias feature as detailed in the user's comprehensive prompt. Break this large task into smaller, manageable phases: 1) Anonymous submission & protocol generation, 2) Tracking page, 3) Ombudsman dashboard.
--   The user is highly attentive to UI/UX details and appreciates a modern, professional aesthetic. Continue applying the established design language to new features.
--   The intermittent blank screens is a long-standing, critical stability issue. While not the immediate task, it should be kept in mind for a future work session to improve the application's reliability.
+-   Your immediate priority is **Task 1: Implement Módulo 2: Setor em Alto Risco → Telepsicologia**. Follow the simplified workflow requested by the user (HR-managed, no psicologo role).
+-   When adding new backend modules, follow the established pattern: create a new  in  (e.g., ) and add  at the very end of the file, just before the  event. This is critical to ensure your new routes are registered correctly.
+-   The user is highly responsive and provides detailed, evolving requirements. Always break down large requests into smaller parts, confirm the plan, and proceed incrementally.
 
 **documents and test reports created in this job**
--   
+-    (Validation for Canal de Denúncias)
+-    (Validation for Módulo 1 P0 - Evidências RH)
+-    (Updated with details of the new completed modules)
 
 **Last 10 User Messages and any pending HUMAN messages**
-10. **Request**: Implement the Canal de Denúncias (Whistleblower Channel) with a detailed PRD. (Status: **IN PROGRESS**)
-9.  **Instruction**: Complete item 3 (self-registration flow). (Status: **Completed**)
-8.  **Confirmation**: The Dra. Line fix is working correctly. (Status: **Resolved**)
-7.  **Clue**: Provided the critical clue that the Dra. Line bug was language-dependent. (Status: **Resolved**)
-6.  **Frustration**: Sent a screenshot proving the Dra. Line issue was real on their end. (Status: **Acknowledged**)
-5.  **Frustration**: Re-reported the Dra. Line issue on the logo. (Status: **Investigated**)
-4.  **Frustration**: Expressed frustration about the recurring Dra. Line bug. (Status: **Investigated**)
-3.  **Bug Report**: Reported that the demo page wasn't scrolling to the top and that Dra. Line was appearing. (Status: **Both Fixed**)
-2.  **Bug Report**: Reported an error in the  flow. (Status: **Investigated, no error found**)
-1.  **Approval & Instruction**: Approved continuing modernization and reported the  bug. (Status: **Addressed**)
+10. **Request**: Follow order A, B, C for the next modules. (Status: **Acknowledged**)
+9.  **Confirmation**: User confirms sim (yes) to the agent's proposed plan for Módulo 1 P0. (Status: **Completed**)
+8.  **Request**: New complex feature request for Evidências RH and Telepsicologia protocol. (Status: **In Progress**)
+7.  **Request**: Create a Evidências RH package (P0, P1, P2). (Status: **P0 Completed**)
+6.  **Confirmation**: User said sim (yes) to proceed with implementing missing endpoints for Canal de Denúncias. (Status: **Completed**)
+5.  **Request**: Asked for a summary of the entire platform and what was left to do. (Status: **Completed**)
+4.  **Confirmation**: sim (yes). (Status: **Acknowledged**)
+3.  **User Message**: voce conseue reunir um sumario de tudo que tem a plataforma ate agora mes com o que tem que acabar (can you gather a summary of everything the platform has so far along with what needs to be finished). (Status: **Completed**)
+2.  **User Message**: segue A B C (follow A B C). (Status: **Acknowledged**)
+1.  **Request**: ordem de trabalho Modulo 1 PO Modulo 2 criar um dashboard para colaboradores junto a esses modulos... - Provided a simplified workflow for the telepsychology module, removing the psychologist role and making it HR-driven. Also provided an order of work. (Status: **Acknowledged, In Progress**)
 
 **Project Health Check:**
--   **Broken**: The intermittent blank screens issue persists, representing a critical stability risk.
--   **Mocked**: SMS sending (Twilio), Asaas payment confirmation and subsequent account activation.
--   **Technical Debt**: The main  file remains monolithic and needs refactoring.
+-   **Broken**: The intermittent blank screens issue is a critical, unresolved stability risk.
+-   **Mocked**: SMS sending (Twilio), transactional emails (SendGrid), and automatic account activation via Asaas payment webhook.
+-   **Technical Debt**: The main  file has grown to over 14,000 lines and is a major liability.
 
 **3rd Party Integrations**
--   Asaas (Payment Processing - Planned for webhook activation)
--   reportlab (PDF Generation)
+-   Asaas (Payment Processing)
+-   ReportLab (PDF Generation)
 -   qrcode (QR Code Generation)
 -   apscheduler (Background Jobs)
--   Twilio (Planned for SMS)
+-   Twilio (SMS - Planned/Mocked)
+-   SendGrid (Email - Planned/Mocked)
 
 **Testing status**
--   **Testing agent used after significant changes**: YES (Fixed a critical role-based access bug).
+-   **Testing agent used after significant changes**: YES. The agent was used successfully to validate the Canal de Denúncias and Módulo 1 P0 features.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: None.
+-   **Test files created**:
+    -   
+    -   
 -   **Known regressions**: None.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
 -   **Company (RH User)**:  / 
--   **New User for Testing Trial:** Can be created via the  page.
+-   **Ouvidoria (Ombudsman)**:  / 
 
 **What agent forgot to execute**
 -   The agent has not yet addressed the long-standing critical issue of intermittent blank screens.
--   The agent did not add password validation complexity rules to the registration form, which was an upcoming task from the previous handoff.
+-   Password validation complexity rules for registration have not been implemented.
+-   The Asaas webhook for automatic account activation after payment remains a pending task.
 </analysis>
