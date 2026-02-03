@@ -288,14 +288,80 @@ function DashboardColaborador() {
                 <CardDescription>Consultas agendadas de telemedicina/telepsicologia</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8">
-                  <Bell className="h-12 w-12 text-slate-500 mx-auto mb-4" />
-                  <p className="text-slate-400">Nenhuma consulta agendada</p>
-                  <p className="text-sm text-slate-500 mt-2">
-                    Quando seu setor for identificado para acompanhamento preventivo,
-                    você receberá uma notificação para agendar consulta.
-                  </p>
-                </div>
+                {myConsultas.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Bell className="h-12 w-12 text-slate-500 mx-auto mb-4" />
+                    <p className="text-slate-400">Nenhuma consulta agendada</p>
+                    <p className="text-sm text-slate-500 mt-2">
+                      Quando seu setor for identificado para acompanhamento preventivo,
+                      você receberá uma notificação para agendar consulta.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {myConsultas.map((consulta) => (
+                      <div 
+                        key={consulta.id}
+                        className="bg-slate-700/50 rounded-lg p-4"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-center gap-4">
+                            <div className={`p-2 rounded-lg ${
+                              consulta.status === 'completed' 
+                                ? 'bg-green-500/20' 
+                                : 'bg-purple-500/20'
+                            }`}>
+                              {consulta.status === 'completed' ? (
+                                <CheckCircle2 className="h-5 w-5 text-green-400" />
+                              ) : (
+                                <Calendar className="h-5 w-5 text-purple-400" />
+                              )}
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-white">
+                                Consulta de Telepsicologia
+                              </h4>
+                              <p className="text-sm text-slate-400">
+                                Setor: {consulta.sector_name}
+                              </p>
+                              {consulta.consultation_date && (
+                                <p className="text-sm text-purple-400 mt-1">
+                                  <Clock className="h-3 w-3 inline mr-1" />
+                                  {formatDate(consulta.consultation_date)}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col items-end gap-2">
+                            <Badge className={`${
+                              consulta.status === 'completed' 
+                                ? 'bg-green-500' 
+                                : consulta.status === 'scheduled' 
+                                  ? 'bg-purple-500' 
+                                  : 'bg-slate-500'
+                            } text-white`}>
+                              {consulta.status === 'completed' ? 'Realizada' : 
+                               consulta.status === 'scheduled' ? 'Agendada' : 
+                               consulta.status}
+                            </Badge>
+                            {consulta.consultation_link && consulta.status === 'scheduled' && (
+                              <a
+                                href={consulta.consultation_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-teal-400 hover:underline flex items-center gap-1"
+                              >
+                                Acessar Teleconsulta
+                                <ChevronRight className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
