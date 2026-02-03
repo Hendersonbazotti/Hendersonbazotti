@@ -38,13 +38,9 @@ function DashboardColaborador() {
       const policiesRes = await axios.get(`${API}/api/policies/pending`, { headers }).catch(() => ({ data: [] }));
       setPendingPolicies(policiesRes.data || []);
       
-      // Fetch upcoming events (future)
-      // const eventsRes = await axios.get(`${API}/api/colaborador/events`, { headers }).catch(() => ({ data: [] }));
-      // setUpcomingEvents(eventsRes.data || []);
-      
-      // Fetch telepsico consultations (future)
-      // const consultasRes = await axios.get(`${API}/api/telepsico/my-appointments`, { headers }).catch(() => ({ data: [] }));
-      // setMyConsultas(consultasRes.data || []);
+      // Fetch telepsico consultations
+      const consultasRes = await axios.get(`${API}/api/telepsico/my-appointments`, { headers }).catch(() => ({ data: [] }));
+      setMyConsultas(consultasRes.data || []);
       
     } catch (error) {
       console.error('Error fetching data:', error);
