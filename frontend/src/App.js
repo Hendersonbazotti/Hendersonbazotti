@@ -325,6 +325,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/ouvidoria" 
+              element={
+                <PrivateRoute role="ouvidoria">
+                  <DashboardOuvidoriaWrapper />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/:empresaId" 
               element={
                 <PrivateRoute>
