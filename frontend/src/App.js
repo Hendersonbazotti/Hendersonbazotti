@@ -97,6 +97,9 @@ import ContractsAdmin from './pages/ContractsAdmin';
 import KitsContabilidadePage from './pages/KitsContabilidadePage';
 import KitsRepresentantePage from './pages/KitsRepresentantePage';
 import KitsEmpresaPage from './pages/KitsEmpresaPage';
+// Canal de Denúncias
+import CanalDenunciasPage from './pages/CanalDenunciasPage';
+import DashboardOuvidoria from './pages/DashboardOuvidoria';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // ScrollToTop component - Scrolls to top on route change
