@@ -14033,6 +14033,642 @@ async def mark_alert_read(
     
     return {"success": True}
 
+# =============================================================================
+# MÓDULO TELEPSICOLOGIA - SETORES ALTO RISCO
+# =============================================================================
+
+# ==================== CONFIGURAÇÃO ====================
+
+@evidencias_router.get("/company/telepsico-config")
+async def get_telepsico_config(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get telepsicologia configuration for company"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    
+    if not config:
+        # Return default config
+        default_config = TelePsicoConfig()
+        return {
+            "tenant_id": tenant_id,
+            "enabled": default_config.enabled,
+            "consultations_per_month": default_config.consultations_per_month,
+            "scheduling_window_days": default_config.scheduling_window_days,
+            "auto_detect_high_risk": default_config.auto_detect_high_risk,
+            "risk_threshold": default_config.risk_threshold.value,
+            "default_message": default_config.default_message
+        }
+    
+    return config
+
+@evidencias_router.put("/company/telepsico-config")
+async def update_telepsico_config(
+    enabled: bool,
+    consultations_per_month: int = 2,
+    scheduling_window_days: int = 30,
+    auto_detect_high_risk: bool = True,
+    risk_threshold: str = "alto",
+    default_message: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update telepsicologia configuration"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    config_data = {
+        "tenant_id": tenant_id,
+        "enabled": enabled,
+        "consultations_per_month": consultations_per_month,
+        "scheduling_window_days": scheduling_window_days,
+        "auto_detect_high_risk": auto_detect_high_risk,
+        "risk_threshold": risk_threshold,
+        "default_message": default_message or TelePsicoConfig().default_message,
+        "updated_at": now
+    }
+    
+    await db.telepsico_configs.update_one(
+        {"tenant_id": tenant_id},
+        {"$set": config_data},
+        upsert=True
+    )
+    
+    return {"success": True, "message": "Configuração atualizada"}
+
+# ==================== SETORES ALTO RISCO ====================
+
+@evidencias_router.get("/nr1/high-risk-sectors")
+async def get_high_risk_sectors(
+    round_id: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get sectors with high psychosocial risk from NR-1 rounds"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    # Get config for risk threshold
+    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    threshold = config.get("risk_threshold", "alto") if config else "alto"
+    
+    # Build query for campaigns (rounds)
+    campaign_query = {"tenant_id": tenant_id, "status": "closed"}
+    if round_id:
+        campaign_query["id"] = round_id
+    
+    # Get closed campaigns
+    campaigns = await db.survey_campaigns.find(campaign_query, {"_id": 0}).sort("end_date", -1).to_list(10)
+    
+    high_risk_sectors = []
+    
+    for campaign in campaigns:
+        # Get responses grouped by sector
+        pipeline = [
+            {"$match": {"campaign_id": campaign["id"], "tenant_id": tenant_id}},
+            {"$group": {
+                "_id": "$setor_id",
+                "setor_nome": {"$first": "$setor_nome"},
+                "total_responses": {"$sum": 1},
+                "avg_score": {"$avg": "$score"},
+                "risk_factors": {"$push": "$risk_factors"}
+            }}
+        ]
+        
+        sector_results = await db.survey_responses.aggregate(pipeline).to_list(100)
+        
+        for sector in sector_results:
+            if not sector["_id"]:
+                continue
+                
+            # Calculate risk level
+            avg_score = sector.get("avg_score", 0)
+            risk_level = calculate_risk_level(avg_score)
+            
+            # Check if meets threshold
+            threshold_levels = {
+                "baixo": [RiskLevel.BAIXO, RiskLevel.MODERADO, RiskLevel.ALTO, RiskLevel.CRITICO],
+                "moderado": [RiskLevel.MODERADO, RiskLevel.ALTO, RiskLevel.CRITICO],
+                "alto": [RiskLevel.ALTO, RiskLevel.CRITICO],
+                "critico": [RiskLevel.CRITICO],
+            }
+            
+            if risk_level not in threshold_levels.get(threshold, [RiskLevel.ALTO, RiskLevel.CRITICO]):
+                continue
+            
+            # Get employee count for this sector
+            employee_count = await db.colaboradores.count_documents({
+                "tenant_id": tenant_id,
+                "setor_id": sector["_id"],
+                "ativo": True
+            })
+            
+            # Check if preventive plan exists
+            existing_plan = await db.preventive_plans.find_one({
+                "tenant_id": tenant_id,
+                "sector_id": sector["_id"],
+                "round_id": campaign["id"]
+            }, {"_id": 0})
+            
+            high_risk_sectors.append({
+                "sector_id": sector["_id"],
+                "sector_name": sector.get("setor_nome", "Setor"),
+                "round_id": campaign["id"],
+                "round_name": campaign.get("name", "Rodada"),
+                "risk_level": risk_level.value,
+                "risk_score": round(avg_score, 1),
+                "employee_count": employee_count,
+                "response_count": sector["total_responses"],
+                "detected_at": campaign.get("end_date"),
+                "has_preventive_plan": existing_plan is not None,
+                "preventive_plan_id": existing_plan.get("id") if existing_plan else None,
+                "preventive_plan_status": existing_plan.get("status") if existing_plan else None
+            })
+    
+    return high_risk_sectors
+
+# ==================== PLANO PREVENTIVO ====================
+
+@evidencias_router.post("/nr1/preventive-plan/create")
+async def create_preventive_plan(
+    sector_id: str,
+    sector_name: str,
+    round_id: str,
+    round_name: str,
+    risk_level: str,
+    risk_score: float,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create preventive plan for high-risk sector"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    # Check if plan already exists
+    existing = await db.preventive_plans.find_one({
+        "tenant_id": tenant_id,
+        "sector_id": sector_id,
+        "round_id": round_id
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Plano preventivo já existe para este setor/rodada")
+    
+    plan_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    
+    # Get employee count
+    employee_count = await db.colaboradores.count_documents({
+        "tenant_id": tenant_id,
+        "setor_id": sector_id,
+        "ativo": True
+    })
+    
+    plan_doc = {
+        "_id": plan_id,
+        "id": plan_id,
+        "tenant_id": tenant_id,
+        "sector_id": sector_id,
+        "sector_name": sector_name,
+        "round_id": round_id,
+        "round_name": round_name,
+        "status": PreventivePlanStatus.OPEN.value,
+        "risk_level": risk_level,
+        "risk_score": risk_score,
+        "employee_count": employee_count,
+        "convocations_sent": 0,
+        "convocations_scheduled": 0,
+        "convocations_completed": 0,
+        "checklist": DEFAULT_PREVENTIVE_CHECKLIST.copy(),
+        "created_by": user.get("id"),
+        "created_at": now,
+        "updated_at": None,
+        "completed_at": None
+    }
+    
+    await db.preventive_plans.insert_one(plan_doc)
+    
+    # Audit log
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "action": "preventive_plan_created",
+        "entity_type": "preventive_plan",
+        "entity_id": plan_id,
+        "user_id": user.get("id"),
+        "user_email": user.get("email"),
+        "details": {"sector": sector_name, "round": round_name, "risk_level": risk_level},
+        "created_at": now
+    })
+    
+    return {"success": True, "id": plan_id, "message": "Plano preventivo criado"}
+
+@evidencias_router.get("/nr1/preventive-plan/{plan_id}")
+async def get_preventive_plan(
+    plan_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get preventive plan details"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    # Get convocations for this plan
+    convocations = await db.telepsico_convocations.find({
+        "tenant_id": tenant_id,
+        "sector_id": plan["sector_id"],
+        "round_id": plan["round_id"]
+    }, {"_id": 0}).to_list(1000)
+    
+    plan["convocations"] = convocations
+    
+    return plan
+
+@evidencias_router.put("/nr1/preventive-plan/{plan_id}/status")
+async def update_preventive_plan_status(
+    plan_id: str,
+    status: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update preventive plan status"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    update_data = {"status": status, "updated_at": now}
+    if status == PreventivePlanStatus.COMPLETED.value:
+        update_data["completed_at"] = now
+    
+    await db.preventive_plans.update_one(
+        {"id": plan_id, "tenant_id": tenant_id},
+        {"$set": update_data}
+    )
+    
+    return {"success": True, "message": "Status atualizado"}
+
+@evidencias_router.post("/nr1/preventive-plan/{plan_id}/checklist/complete")
+async def complete_checklist_item(
+    plan_id: str,
+    item_id: str,
+    evidence_url: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Complete a checklist item in preventive plan"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    # Update checklist item
+    checklist = plan.get("checklist", [])
+    for item in checklist:
+        if item["id"] == item_id:
+            item["completed"] = True
+            item["completed_at"] = now.isoformat()
+            item["completed_by"] = user.get("name") or user.get("email")
+            if evidence_url:
+                item["evidence_url"] = evidence_url
+            break
+    
+    await db.preventive_plans.update_one(
+        {"id": plan_id},
+        {"$set": {"checklist": checklist, "updated_at": now}}
+    )
+    
+    return {"success": True, "message": "Item concluído"}
+
+# ==================== CONVOCAÇÕES ====================
+
+@evidencias_router.get("/nr1/preventive-plan/{plan_id}/colaboradores")
+async def get_sector_colaboradores(
+    plan_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get colaboradores from sector for convocation"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    # Get colaboradores from sector
+    colaboradores = await db.colaboradores.find({
+        "tenant_id": tenant_id,
+        "setor_id": plan["sector_id"],
+        "ativo": True
+    }, {"_id": 0}).to_list(1000)
+    
+    # Get existing convocations
+    convocations = await db.telepsico_convocations.find({
+        "tenant_id": tenant_id,
+        "sector_id": plan["sector_id"],
+        "round_id": plan["round_id"]
+    }, {"_id": 0}).to_list(1000)
+    
+    convocation_map = {c["colaborador_id"]: c for c in convocations}
+    
+    result = []
+    for colab in colaboradores:
+        conv = convocation_map.get(colab["id"])
+        result.append({
+            "colaborador_id": colab["id"],
+            "name": colab.get("nome", ""),
+            "email": colab.get("email", ""),
+            "cargo": colab.get("cargo_nome", ""),
+            "has_convocation": conv is not None,
+            "convocation_status": conv.get("status") if conv else None,
+            "convocation_id": conv.get("id") if conv else None
+        })
+    
+    return result
+
+@evidencias_router.post("/nr1/preventive-plan/{plan_id}/invite")
+async def send_convocations(
+    plan_id: str,
+    colaborador_ids: List[str],
+    custom_message: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Send convocations to colaboradores"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    # Get config for default message
+    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    message = custom_message or (config.get("default_message") if config else TelePsicoConfig().default_message)
+    
+    created_count = 0
+    
+    for colab_id in colaborador_ids:
+        # Check if already has convocation
+        existing = await db.telepsico_convocations.find_one({
+            "tenant_id": tenant_id,
+            "colaborador_id": colab_id,
+            "round_id": plan["round_id"]
+        })
+        
+        if existing:
+            continue
+        
+        # Get colaborador info
+        colab = await db.colaboradores.find_one({"id": colab_id, "tenant_id": tenant_id}, {"_id": 0})
+        if not colab:
+            continue
+        
+        conv_id = str(uuid.uuid4())
+        convocation = {
+            "_id": conv_id,
+            "id": conv_id,
+            "tenant_id": tenant_id,
+            "colaborador_id": colab_id,
+            "colaborador_name": colab.get("nome", ""),
+            "colaborador_email": colab.get("email", ""),
+            "sector_id": plan["sector_id"],
+            "sector_name": plan["sector_name"],
+            "round_id": plan["round_id"],
+            "status": ConvocationStatus.SENT.value,
+            "message": message,
+            "message_sent_at": now,
+            "wants_scheduling": None,
+            "scheduling_notes": None,
+            "consultation_date": None,
+            "consultation_link": None,
+            "created_at": now
+        }
+        
+        await db.telepsico_convocations.insert_one(convocation)
+        created_count += 1
+    
+    # Update plan stats
+    await db.preventive_plans.update_one(
+        {"id": plan_id},
+        {"$inc": {"convocations_sent": created_count}, "$set": {"updated_at": now, "status": PreventivePlanStatus.IN_PROGRESS.value}}
+    )
+    
+    return {"success": True, "created": created_count, "message": f"{created_count} convocações enviadas"}
+
+@evidencias_router.put("/nr1/convocation/{convocation_id}")
+async def update_convocation(
+    convocation_id: str,
+    status: Optional[str] = None,
+    wants_scheduling: Optional[bool] = None,
+    scheduling_notes: Optional[str] = None,
+    consultation_date: Optional[str] = None,
+    consultation_link: Optional[str] = None,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update convocation (scheduling, notes, etc.)"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    convocation = await db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
+    if not convocation:
+        raise HTTPException(status_code=404, detail="Convocação não encontrada")
+    
+    update_data = {"updated_at": now}
+    
+    if status:
+        update_data["status"] = status
+    if wants_scheduling is not None:
+        update_data["wants_scheduling"] = wants_scheduling
+        if wants_scheduling:
+            update_data["status"] = ConvocationStatus.WANTS_SCHEDULING.value
+    if scheduling_notes is not None:
+        update_data["scheduling_notes"] = scheduling_notes
+    if consultation_date:
+        update_data["consultation_date"] = datetime.fromisoformat(consultation_date.replace('Z', '+00:00'))
+        update_data["status"] = ConvocationStatus.SCHEDULED.value
+    if consultation_link:
+        update_data["consultation_link"] = consultation_link
+    
+    await db.telepsico_convocations.update_one({"id": convocation_id}, {"$set": update_data})
+    
+    # Update plan stats if status changed to scheduled or completed
+    if status in [ConvocationStatus.SCHEDULED.value, ConvocationStatus.COMPLETED.value]:
+        inc_field = "convocations_scheduled" if status == ConvocationStatus.SCHEDULED.value else "convocations_completed"
+        await db.preventive_plans.update_one(
+            {"sector_id": convocation["sector_id"], "round_id": convocation["round_id"], "tenant_id": tenant_id},
+            {"$inc": {inc_field: 1}}
+        )
+    
+    return {"success": True, "message": "Convocação atualizada"}
+
+@evidencias_router.post("/nr1/convocation/{convocation_id}/complete")
+async def complete_consultation(
+    convocation_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Mark consultation as completed"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    convocation = await db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
+    if not convocation:
+        raise HTTPException(status_code=404, detail="Convocação não encontrada")
+    
+    await db.telepsico_convocations.update_one(
+        {"id": convocation_id},
+        {"$set": {
+            "status": ConvocationStatus.COMPLETED.value,
+            "consultation_completed_at": now,
+            "updated_at": now
+        }}
+    )
+    
+    # Update plan stats
+    await db.preventive_plans.update_one(
+        {"sector_id": convocation["sector_id"], "round_id": convocation["round_id"], "tenant_id": tenant_id},
+        {"$inc": {"convocations_completed": 1}}
+    )
+    
+    return {"success": True, "message": "Consulta marcada como realizada"}
+
+# ==================== COLABORADOR - MINHAS CONSULTAS ====================
+
+@evidencias_router.get("/telepsico/my-appointments")
+async def get_my_appointments(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get appointments for current colaborador"""
+    user = await get_current_user(credentials)
+    
+    # Find convocations by email
+    convocations = await db.telepsico_convocations.find({
+        "colaborador_email": user.get("email"),
+        "status": {"$in": [ConvocationStatus.SCHEDULED.value, ConvocationStatus.COMPLETED.value]}
+    }, {"_id": 0}).sort("consultation_date", -1).to_list(20)
+    
+    return convocations
+
+# ==================== RELATÓRIOS ====================
+
+@evidencias_router.get("/nr1/preventive-plan/{plan_id}/stats-aggregate")
+async def get_plan_aggregate_stats(
+    plan_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get aggregate stats for preventive plan (no individual data exposed)"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    # Aggregate stats
+    pipeline = [
+        {"$match": {"tenant_id": tenant_id, "sector_id": plan["sector_id"], "round_id": plan["round_id"]}},
+        {"$group": {
+            "_id": "$status",
+            "count": {"$sum": 1}
+        }}
+    ]
+    
+    status_stats = await db.telepsico_convocations.aggregate(pipeline).to_list(10)
+    
+    by_status = {s["_id"]: s["count"] for s in status_stats}
+    
+    return {
+        "plan_id": plan_id,
+        "sector_name": plan["sector_name"],
+        "round_name": plan["round_name"],
+        "risk_level": plan["risk_level"],
+        "total_employees": plan["employee_count"],
+        "convocations_sent": plan["convocations_sent"],
+        "by_status": by_status,
+        "checklist_progress": sum(1 for item in plan.get("checklist", []) if item.get("completed")) / len(plan.get("checklist", [1])) * 100,
+        "plan_status": plan["status"]
+    }
+
+@evidencias_router.get("/telepsico/monthly-report")
+async def get_monthly_report(
+    month: int,
+    year: int,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get monthly report of telepsicologia consultations"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa", "auditor_readonly"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    # Date range for the month
+    start_date = datetime(year, month, 1, tzinfo=timezone.utc)
+    if month == 12:
+        end_date = datetime(year + 1, 1, 1, tzinfo=timezone.utc)
+    else:
+        end_date = datetime(year, month + 1, 1, tzinfo=timezone.utc)
+    
+    # Get convocations for the month
+    convocations = await db.telepsico_convocations.find({
+        "tenant_id": tenant_id,
+        "message_sent_at": {"$gte": start_date, "$lt": end_date}
+    }, {"_id": 0}).to_list(10000)
+    
+    # Aggregate by sector
+    sector_stats = {}
+    for conv in convocations:
+        sector = conv.get("sector_name", "Desconhecido")
+        if sector not in sector_stats:
+            sector_stats[sector] = {"sent": 0, "scheduled": 0, "completed": 0, "declined": 0}
+        
+        sector_stats[sector]["sent"] += 1
+        if conv["status"] == ConvocationStatus.SCHEDULED.value:
+            sector_stats[sector]["scheduled"] += 1
+        elif conv["status"] == ConvocationStatus.COMPLETED.value:
+            sector_stats[sector]["completed"] += 1
+        elif conv["status"] == ConvocationStatus.DECLINED.value:
+            sector_stats[sector]["declined"] += 1
+    
+    by_sector = [{"sector": k, **v} for k, v in sector_stats.items()]
+    
+    return {
+        "month": month,
+        "year": year,
+        "tenant_id": tenant_id,
+        "total_convocations": len(convocations),
+        "total_scheduled": sum(1 for c in convocations if c["status"] == ConvocationStatus.SCHEDULED.value),
+        "total_completed": sum(1 for c in convocations if c["status"] == ConvocationStatus.COMPLETED.value),
+        "total_declined": sum(1 for c in convocations if c["status"] == ConvocationStatus.DECLINED.value),
+        "by_sector": by_sector
+    }
+
 # Include Evidências RH router
 app.include_router(evidencias_router)
 
