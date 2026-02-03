@@ -14112,13 +14112,9 @@ async def get_high_risk_sectors(
     user = await get_current_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    print(f"[high-risk-sectors] tenant_id: {tenant_id}")
-    
     # Get config for risk threshold
     config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
     threshold = config.get("risk_threshold", "alto") if config else "alto"
-    
-    print(f"[high-risk-sectors] threshold: {threshold}, config enabled: {config.get('enabled') if config else 'N/A'}")
     
     # Build query for campaigns (rounds)
     campaign_query = {"tenant_id": tenant_id, "status": "closed"}
@@ -14127,8 +14123,6 @@ async def get_high_risk_sectors(
     
     # Get closed campaigns
     campaigns = await db.survey_campaigns.find(campaign_query, {"_id": 0}).sort("end_date", -1).to_list(10)
-    
-    print(f"[high-risk-sectors] found {len(campaigns)} closed campaigns")
     
     high_risk_sectors = []
     
