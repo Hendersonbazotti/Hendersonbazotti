@@ -12636,6 +12636,9 @@ async def log_audit_action(
     )
     await db.audit_logs.insert_one(audit_entry)
 
+# Create secondary router for new modules (loaded after api_router)
+evidencias_router = APIRouter(prefix="/api")
+
 app.include_router(api_router)
 
 app.add_middleware(
