@@ -1378,6 +1378,94 @@ Dividir o monolítico `server.py` (9151 linhas) em módulos separados para melho
 - `/app/frontend/src/pages/PlannerNR1Page.js` — Landing page (~430 linhas)
 
 **Status do Email:** MOCKED (aguardando SendGrid)
+
+
+---
+
+## ✅ CANAL DE DENÚNCIAS (WHISTLEBLOWER CHANNEL) - IMPLEMENTADO 03/02/2026
+
+### O que foi implementado:
+Sistema completo de Canal de Denúncias para conformidade com NR-1 e boas práticas de governança corporativa.
+
+### Funcionalidades:
+
+**1. Página Pública do Canal (`/canal-denuncias/{tenant_id}`)**
+- Landing page com nome da empresa
+- Opção de denúncia anônima ou identificada
+- Link para acompanhamento de denúncia existente
+- Avisos de confidencialidade e LGPD
+
+**2. Formulário de Denúncia**
+- Tipo: Anônimo ou Identificado
+- Categorias: Assédio moral, Assédio sexual, Discriminação, Conflito grave, Conduta antiética, Segurança/ameaças, Outros
+- Campos: Setor, Descrição (min 50 chars), Data do incidente, Urgência, Partes envolvidas (opcional)
+- Para identificado: Nome, Email, Telefone, Preferência de contato
+- Declaração obrigatória de veracidade
+- Geração de protocolo (DL-YYYY-NNNNNN) e senha de 10 caracteres
+
+**3. Página de Acompanhamento (`/canal-denuncias/{tenant_id}/acompanhar`)**
+- Consulta por protocolo + senha
+- Exibe status atual: Recebida, Em análise, Em apuração, Concluída, Arquivada
+- Timeline de mensagens entre denunciante e ouvidoria
+- Formulário para envio de complementos/informações adicionais
+
+**4. Dashboard da Ouvidoria (`/dashboard/ouvidoria`)**
+- Cards de estatísticas: Total, Recebidas, Em análise, Em apuração, Concluídas
+- Filtros por status, urgência e busca por texto
+- Lista de denúncias com indicador de complementos não lidos
+- Painel de detalhes com informações completas
+- Atualização de status com dropdown
+- Envio de respostas ao denunciante
+- Opção de nota interna (não visível ao denunciante)
+- Histórico completo de interações
+
+**5. Segurança e Privacidade**
+- Criptografia opcional de dados sensíveis (COMPLAINT_ENCRYPTION_KEY no .env)
+- Rate limiting: 3 denúncias por sessão/hora
+- Logs de auditoria para cada ação da ouvidoria
+- Senha de acompanhamento gerada aleatoriamente
+
+### Endpoints de API:
+
+**Públicos (sem autenticação):**
+- `GET /api/complaints/tenant-info/{tenant_id}` - Info da empresa para o formulário
+- `POST /api/complaints/create?tenant_id=X` - Criar denúncia
+- `POST /api/complaints/track?protocol=X&password=Y` - Consultar status
+- `POST /api/complaints/supplement?protocol=X&password=Y` - Enviar complemento
+
+**Ouvidoria (autenticados, role=ouvidoria):**
+- `GET /api/ouvidoria/stats` - Estatísticas do tenant
+- `GET /api/ouvidoria/complaints` - Listar denúncias (com filtros)
+- `GET /api/ouvidoria/complaints/{id}` - Detalhes da denúncia
+- `PUT /api/ouvidoria/complaints/{id}/status` - Atualizar status
+- `POST /api/ouvidoria/complaints/{id}/message` - Enviar mensagem/resposta
+
+### Arquivos Criados:
+- `/app/backend/complaints_module.py` - Módulo com models, enums e funções utilitárias
+- `/app/frontend/src/pages/CanalDenunciasPage.jsx` - Página pública completa
+- `/app/frontend/src/pages/DashboardOuvidoria.jsx` - Dashboard do ouvidor
+
+### Arquivos Modificados:
+- `/app/backend/server.py` - Endpoints de complaints (import do módulo + rotas)
+- `/app/frontend/src/App.js` - Rotas do canal e dashboard
+- `/app/frontend/src/pages/Login.js` - Tab de Painel Ouvidoria
+
+### Credenciais de Teste:
+- **Ouvidoria**: ouvidoria@drline.com.br / ouvidoria123
+- **Tenant de teste**: 3430687c-748a-42cc-8d5e-20c5876e5bbc
+
+### Testes Realizados:
+- 19/19 testes backend passaram
+- Todos os fluxos frontend verificados via screenshots e Playwright
+- Arquivo de teste: `/app/backend/tests/test_complaints_module.py`
+- Relatório: `/app/test_reports/iteration_17.json`
+
+### Observações:
+- Criptografia desabilitada em desenvolvimento (sem COMPLAINT_ENCRYPTION_KEY)
+- Para habilitar criptografia em produção, definir `COMPLAINT_ENCRYPTION_KEY` no .env com chave de 32 bytes
+- Notificações por email para ouvidoria ainda não implementadas (futuro)
+
+
 - Emails são logados no console e banco de dados
 - Não são enviados realmente até configurar SMTP
 
