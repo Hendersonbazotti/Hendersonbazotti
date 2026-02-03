@@ -65,20 +65,27 @@ class AuditAction(str, Enum):
 
 # ============== ENCRYPTION ==============
 
+# Flag to enable/disable encryption (disabled by default for development)
+ENCRYPTION_ENABLED = os.environ.get('COMPLAINT_ENCRYPTION_KEY') is not None
+
 def get_encryption_key():
-    """Get or generate encryption key for sensitive data"""
+    """Get encryption key for sensitive data"""
     key = os.environ.get('COMPLAINT_ENCRYPTION_KEY')
     if not key:
-        # Generate a key if not set (in production, this should be set in env)
-        key = Fernet.generate_key().decode()
+        return None
     return key.encode() if isinstance(key, str) else key
 
 def encrypt_sensitive_data(data: str) -> str:
-    """Encrypt sensitive complaint data"""
+    """Encrypt sensitive complaint data (if encryption is enabled)"""
     if not data:
+        return data
+    if not ENCRYPTION_ENABLED:
+        # In development mode, store data as-is
         return data
     try:
         key = get_encryption_key()
+        if not key:
+            return data
         # Ensure key is valid Fernet key (32 url-safe base64-encoded bytes)
         if len(key) != 44:
             key = base64.urlsafe_b64encode(hashlib.sha256(key).digest())
@@ -92,14 +99,19 @@ def decrypt_sensitive_data(encrypted_data: str) -> str:
     """Decrypt sensitive complaint data"""
     if not encrypted_data:
         return encrypted_data
+    if not ENCRYPTION_ENABLED:
+        # In development mode, data is not encrypted
+        return encrypted_data
     try:
         key = get_encryption_key()
+        if not key:
+            return encrypted_data
         if len(key) != 44:
             key = base64.urlsafe_b64encode(hashlib.sha256(key).digest())
         f = Fernet(key)
         return f.decrypt(encrypted_data.encode()).decode()
     except Exception:
-        # If decryption fails, return as-is
+        # If decryption fails, return as-is (might be unencrypted data)
         return encrypted_data
 
 # ============== PROTOCOL GENERATION ==============
