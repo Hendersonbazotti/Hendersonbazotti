@@ -13260,6 +13260,52 @@ async def list_action_items(
     
     return items
 
+@evidencias_router.get("/action-items/stats")
+async def get_action_items_stats(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get action items statistics"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    pipeline = [
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {
+            "_id": "$status",
+            "count": {"$sum": 1}
+        }}
+    ]
+    
+    by_status = await db.action_items.aggregate(pipeline).to_list(10)
+    
+    # Count overdue
+    overdue_count = await db.action_items.count_documents({
+        "tenant_id": tenant_id,
+        "status": {"$in": [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]},
+        "due_date": {"$lt": now}
+    })
+    
+    # By priority
+    by_priority = await db.action_items.aggregate([
+        {"$match": {"tenant_id": tenant_id, "status": {"$nin": [ActionItemStatus.COMPLETED.value, ActionItemStatus.CANCELLED.value]}}},
+        {"$group": {"_id": "$priority", "count": {"$sum": 1}}}
+    ]).to_list(10)
+    
+    # By category
+    by_category = await db.action_items.aggregate([
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {"_id": "$category", "count": {"$sum": 1}}}
+    ]).to_list(20)
+    
+    return {
+        "by_status": {s["_id"]: s["count"] for s in by_status},
+        "by_priority": {p["_id"]: p["count"] for p in by_priority},
+        "by_category": {c["_id"]: c["count"] for c in by_category},
+        "overdue_count": overdue_count,
+        "total": sum(s["count"] for s in by_status)
+    }
+
 @evidencias_router.get("/action-items/{item_id}")
 async def get_action_item(
     item_id: str,
