@@ -84,6 +84,15 @@ from evidencias_rh_module import (
     generate_event_public_id, calculate_ack_deadline, check_action_overdue
 )
 
+# Import Telepsicologia Module
+from telepsico_module import (
+    RiskLevel, ConvocationStatus, PreventivePlanStatus,
+    TelePsicoConfig, HighRiskSector, ColaboradorConvocation, PreventivePlan,
+    ConvocationCreate, ConvocationUpdate, MonthlyReport,
+    RISK_LEVEL_LABELS, CONVOCATION_STATUS_LABELS, PREVENTIVE_STATUS_LABELS,
+    DEFAULT_PREVENTIVE_CHECKLIST, get_risk_color, calculate_risk_level
+)
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
