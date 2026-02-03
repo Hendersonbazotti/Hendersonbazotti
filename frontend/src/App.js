@@ -190,6 +190,8 @@ function App() {
             <Route path="/planner-nr1" element={<PlannerNR1Page />} />
             {/* TAREFA 14: Diagnóstico Rápido NR-1 */}
             <Route path="/diagnostico-rapido" element={<DiagnosticoRapidoPage />} />
+            {/* Canal de Denúncias */}
+            <Route path="/canal-denuncias/:tenantId" element={<CanalDenunciasPage />} />
             {/* Referral Routes (Clean URLs for Partners) */}
             <Route path="/c/:refCode" element={<RefRedirect />} />
             <Route path="/r/:refCode" element={<RefRedirect />} />
