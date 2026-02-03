@@ -43,6 +43,7 @@ function EmpresaSetoresRisco() {
   const [loading, setLoading] = useState(true);
   const [sectors, setSectors] = useState([]);
   const [config, setConfig] = useState(null);
+  const [enabling, setEnabling] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -125,15 +126,25 @@ function EmpresaSetoresRisco() {
         {!config?.enabled && (
           <Card className="bg-amber-500/10 border-amber-500/30 mb-6">
             <CardContent className="p-4">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
-                <div>
-                  <p className="text-amber-400 font-medium">Telepsicologia não habilitada</p>
-                  <p className="text-sm text-slate-400 mt-1">
-                    O benefício de telepsicologia não está ativo para sua empresa. 
-                    Entre em contato com o suporte para contratar este módulo.
-                  </p>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
+                  <div>
+                    <p className="text-amber-400 font-medium">Telepsicologia não habilitada</p>
+                    <p className="text-sm text-slate-400 mt-1">
+                      O benefício de telepsicologia não está ativo para sua empresa. 
+                      Habilite para gerenciar setores de alto risco psicossocial.
+                    </p>
+                  </div>
                 </div>
+                <Button 
+                  onClick={handleEnableTelepsico}
+                  disabled={enabling}
+                  className="bg-teal-600 hover:bg-teal-700"
+                  data-testid="enable-telepsico-btn"
+                >
+                  {enabling ? 'Habilitando...' : 'Habilitar Telepsicologia'}
+                </Button>
               </div>
             </CardContent>
           </Card>
