@@ -14019,6 +14019,9 @@ async def mark_alert_read(
     
     return {"success": True}
 
+# Include Evidências RH router
+app.include_router(evidencias_router)
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
