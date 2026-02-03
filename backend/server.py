@@ -12838,7 +12838,7 @@ async def create_policy(
 ):
     """Create a new policy - RH/admin only"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -12950,7 +12950,7 @@ async def update_policy(
 ):
     """Update policy - only if in draft status"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -12976,7 +12976,7 @@ async def publish_policy(
 ):
     """Publish policy and create ack records for target colaboradores"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13046,7 +13046,7 @@ async def archive_policy(
 ):
     """Archive a policy"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13185,7 +13185,7 @@ async def create_action_item(
 ):
     """Create action item - RH/admin only"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13278,7 +13278,7 @@ async def update_action_item(
 ):
     """Update action item"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13301,7 +13301,7 @@ async def update_action_item_status(
 ):
     """Update action item status with required evidence"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13355,7 +13355,7 @@ async def add_action_item_evidence(
 ):
     """Add evidence to action item"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13433,7 +13433,7 @@ async def create_event(
 ):
     """Create event - RH/admin only"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13519,7 +13519,7 @@ async def update_event(
 ):
     """Update event"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13545,7 +13545,7 @@ async def add_event_attachment(
 ):
     """Add attachment to event (ata, material, photo, certificate)"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13581,7 +13581,7 @@ async def close_event(
 ):
     """Close/complete an event"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13822,7 +13822,7 @@ async def create_alert_rule(
 ):
     """Create alert rule - RH/admin only"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13852,7 +13852,7 @@ async def update_alert_rule(
 ):
     """Enable/disable alert rule"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
@@ -13870,7 +13870,7 @@ async def run_alerts_check(
 ):
     """Manually run alerts check"""
     user = await get_current_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
