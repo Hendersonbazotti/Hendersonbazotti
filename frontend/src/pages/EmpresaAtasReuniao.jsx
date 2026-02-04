@@ -47,11 +47,18 @@ export default function EmpresaAtasReuniao() {
   const [atas, setAtas] = useState([]);
   const [trainings, setTrainings] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [modalMode, setModalMode] = useState('create'); // create, edit, view, sign
+  const [modalMode, setModalMode] = useState('create'); // create, edit, view, sign, qrcode, import
   const [selectedItem, setSelectedItem] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [saving, setSaving] = useState(false);
+  
+  // QR Code and Import states
+  const [qrCodeData, setQrCodeData] = useState(null);
+  const [collaborators, setCollaborators] = useState([]);
+  const [selectedCollaborators, setSelectedCollaborators] = useState([]);
+  const [loadingCollaborators, setLoadingCollaborators] = useState(false);
+  const [generatingDossier, setGeneratingDossier] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -78,6 +85,28 @@ export default function EmpresaAtasReuniao() {
       loadData();
     }
   }, [tenantId, token]);
+
+  const loadCollaborators = async () => {
+    setLoadingCollaborators(true);
+    try {
+      const res = await axios.get(`${API}/api/evidencias/collaborators/${tenantId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCollaborators(res.data || []);
+    } catch (error) {
+      console.error('Error loading collaborators:', error);
+      // Demo data
+      setCollaborators([
+        { id: '1', name: 'Maria Silva', email: 'maria@empresa.com', sector: 'RH' },
+        { id: '2', name: 'João Santos', email: 'joao@empresa.com', sector: 'Produção' },
+        { id: '3', name: 'Ana Costa', email: 'ana@empresa.com', sector: 'Administrativo' },
+        { id: '4', name: 'Carlos Oliveira', email: 'carlos@empresa.com', sector: 'TI' },
+        { id: '5', name: 'Fernanda Lima', email: 'fernanda@empresa.com', sector: 'Comercial' },
+      ]);
+    } finally {
+      setLoadingCollaborators(false);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
