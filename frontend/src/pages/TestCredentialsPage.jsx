@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Key, ArrowLeft, Copy, Check, Building2, Users, 
   Briefcase, HeadphonesIcon, UserCircle, Shield,
-  ExternalLink, Eye, EyeOff
+  ExternalLink, Eye, EyeOff, Loader2
 } from 'lucide-react';
 import { toast } from 'sonner';
+import axios from 'axios';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
