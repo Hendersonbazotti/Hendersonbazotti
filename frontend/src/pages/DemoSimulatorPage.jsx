@@ -252,24 +252,6 @@ export default function DemoSimulatorPage() {
     }));
   }, [sectorStates, simulatorData, campaignId]);
 
-  const submitResponse = async (sectorId, state) => {
-    try {
-      const employee = state.employees[state.current_employee_index];
-      if (!employee) return;
-      
-      await axios.post(`${API}/api/demo/campaign/${campaignId}/submit-response`, {
-        employee_id: employee.id,
-        department_id: sectorId,
-        shift_id: employee.shift_id,
-        role_id: employee.role_id,
-        answers: state.current_answers,
-        target_risk: employee.assigned_risk
-      });
-    } catch (err) {
-      console.error('Error submitting response:', err);
-    }
-  };
-
   // Check if all sectors completed
   useEffect(() => {
     if (!simulatorData || !isRunning) return;
