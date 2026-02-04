@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import TestLoginButton from './TestLoginButton';
 
 function PublicFooter() {
   return (
@@ -74,6 +75,7 @@ function PublicFooter() {
           <p className="text-sm text-slate-500">
             © {new Date().getFullYear()} Dr. Line Telemedicina Empresarial. Todos os direitos reservados.
           </p>
+          <TestLoginButton />
         </div>
       </div>
     </footer>
