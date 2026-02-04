@@ -268,6 +268,15 @@ NR1_QUESTIONS = [
     {"id": "q15", "text": "Como você avalia o suporte da liderança em situações difíceis?", "category": "lideranca", "inverted": True}
 ]
 
+# Pulse Survey Questions (reduced set - 5 core questions)
+NR1_PULSE_QUESTIONS = [
+    {"id": "p1", "text": "Como você avalia seu nível de estresse no trabalho atualmente?", "category": "saude_mental", "inverted": False},
+    {"id": "p2", "text": "Você está conseguindo equilibrar trabalho e vida pessoal?", "category": "equilibrio", "inverted": True},
+    {"id": "p3", "text": "Como está o relacionamento com sua equipe e liderança?", "category": "relacionamento", "inverted": True},
+    {"id": "p4", "text": "Você sente que as melhorias prometidas estão sendo implementadas?", "category": "percepcao_mudanca", "inverted": True},
+    {"id": "p5", "text": "De modo geral, como você avalia seu bem-estar no trabalho?", "category": "bem_estar_geral", "inverted": True}
+]
+
 # Scale: 0=Nunca, 1=Raramente, 2=Às vezes, 3=Frequentemente, 4=Sempre
 ANSWER_OPTIONS = [
     {"value": 0, "label": "Nunca"},
