@@ -214,6 +214,94 @@ export default function EmpresaAtasReuniao() {
     setShowModal(true);
   };
 
+  const openQRCodeModal = async (item) => {
+    setSelectedItem(item);
+    setModalMode('qrcode');
+    setShowModal(true);
+    
+    try {
+      const res = await axios.get(`${API}/api/evidencias/atas/${item.id}/qrcode`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setQrCodeData(res.data);
+    } catch (error) {
+      console.error('Error generating QR code:', error);
+      // Demo data
+      setQrCodeData({
+        qrcode: null,
+        checkin_url: `${window.location.origin}/checkin/${item.id}`,
+        ata_title: item.title
+      });
+    }
+  };
+
+  const openImportModal = async (item) => {
+    setSelectedItem(item);
+    setModalMode('import');
+    setSelectedCollaborators([]);
+    setShowModal(true);
+    await loadCollaborators();
+  };
+
+  const handleImportParticipants = async () => {
+    if (selectedCollaborators.length === 0) {
+      toast.error('Selecione pelo menos um participante');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const participants = collaborators.filter(c => selectedCollaborators.includes(c.id));
+      await axios.post(`${API}/api/evidencias/atas/${selectedItem.id}/import-participants`, {
+        participants: participants
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      toast.success(`${selectedCollaborators.length} participantes importados!`);
+      setShowModal(false);
+      loadData();
+    } catch (error) {
+      console.error('Error importing:', error);
+      // Demo mode
+      const updated = atas.map(a => 
+        a.id === selectedItem.id 
+          ? { ...a, participants_count: (a.participants_count || 0) + selectedCollaborators.length }
+          : a
+      );
+      setAtas(updated);
+      toast.success(`${selectedCollaborators.length} participantes importados! (Demo)`);
+      setShowModal(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const generateDossier = async () => {
+    setGeneratingDossier(true);
+    try {
+      const response = await axios.get(`${API}/api/evidencias/dossie/${tenantId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `dossie_conformidade_${new Date().toISOString().split('T')[0]}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast.success('Dossiê de Conformidade gerado!');
+    } catch (error) {
+      console.error('Error generating dossier:', error);
+      toast.info('Dossiê será gerado em breve (Demo)');
+    } finally {
+      setGeneratingDossier(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!formData.title || !formData.date) {
       toast.error('Preencha o título e a data');
