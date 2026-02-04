@@ -1565,6 +1565,9 @@ async def get_survey_by_token(token: str):
     shifts = await db.nr1_shifts.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
     roles = await db.nr1_roles.find({"company_id": campaign["company_id"], "is_active": True}, {"_id": 0}).to_list(100)
     
+    # Check if this is demo company - add flag for frontend redirect
+    is_demo = campaign["company_id"] == DEMO_COMPANY_ID
+    
     return {
         "company": company,
         "campaign": {
@@ -1577,8 +1580,11 @@ async def get_survey_by_token(token: str):
         "shifts": shifts,
         "roles": roles,
         "questions": NR1_QUESTIONS,
-        "options": ANSWER_OPTIONS
+        "options": ANSWER_OPTIONS,
+        "is_demo": is_demo,
+        "redirect_to_simulator": is_demo
     }
+
 
 @api_router.post("/nr1/survey/{token}/submit")
 async def submit_survey_by_token(token: str, data: SurveySubmission):
