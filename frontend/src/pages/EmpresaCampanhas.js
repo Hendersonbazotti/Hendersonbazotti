@@ -61,6 +61,7 @@ function EmpresaCampanhas() {
       });
       if (meRes.data.empresa_id) {
         setCompanyId(meRes.data.empresa_id);
+        setIsDemo(meRes.data.empresa_id === DEMO_COMPANY_ID);
         
         const [campaignsRes, structureRes] = await Promise.all([
           axios.get(`${API}/api/nr1/company/${meRes.data.empresa_id}/campaigns`, {
