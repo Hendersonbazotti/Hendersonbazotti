@@ -109,6 +109,7 @@ import EmpresaAlertas from './pages/EmpresaAlertas';
 // Telepsicologia
 import EmpresaSetoresRisco from './pages/EmpresaSetoresRisco';
 import EmpresaPlanoPreventivo from './pages/EmpresaPlanoPreventivo';
+import EmpresaRelatorioTelepsico from './pages/EmpresaRelatorioTelepsico';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // ScrollToTop component - Scrolls to top on route change
