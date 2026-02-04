@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { 
   Plus, Play, Pause, CheckCircle2, Clock, Users, BarChart3,
-  ChevronRight, Copy, QrCode, ExternalLink, Calendar
+  ChevronRight, Copy, QrCode, ExternalLink, Calendar, Smartphone, Settings
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,8 +26,10 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import DemoGuidePanel from '@/components/DemoGuidePanel';
 
 const API = process.env.REACT_APP_BACKEND_URL;
+const DEMO_COMPANY_ID = "demo-teste-guiado-001";
 
 function EmpresaCampanhas() {
   const { user, token } = useAuth();
