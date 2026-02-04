@@ -15155,6 +15155,117 @@ async def seed_demo_company(credentials: HTTPAuthorizationCredentials = Depends(
     }
 
 
+# Demo Complaints - for demonstrating the Canal de Denúncias module
+class DemoComplaintCreate(BaseModel):
+    """Create demo complaint request"""
+    complaint_type: str  # "anonimo" or "identificado"
+    category: str
+    sector: str
+    description: str
+    incident_date: Optional[str] = None
+    incident_date_unknown: bool = True
+    urgency: str = "media"
+    involved_parties: Optional[str] = None
+    # Identified only
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    contact_preference: Optional[str] = "email"
+
+
+@demo_router.post("/complaints/create")
+async def create_demo_complaint(data: DemoComplaintCreate):
+    """
+    Create a demo complaint for the Canal de Denúncias demonstration.
+    These complaints are marked with is_demo=True and use a demo tenant.
+    """
+    
+    # Validate description length
+    if len(data.description) < 50:
+        raise HTTPException(status_code=400, detail="Descrição deve ter pelo menos 50 caracteres")
+    
+    # For identified complaints, require name and email
+    if data.complaint_type == "identificado":
+        if not data.name or not data.email:
+            raise HTTPException(status_code=400, detail="Nome e email são obrigatórios para denúncia identificada")
+    
+    # Use demo tenant (test-tenant-plataforma or create one)
+    demo_tenant_id = "test-tenant-plataforma"
+    
+    # Check if demo tenant exists, if not create it
+    demo_empresa = await db.empresas.find_one({"id": demo_tenant_id})
+    if not demo_empresa:
+        demo_empresa = {
+            "id": demo_tenant_id,
+            "name": "Empresa Teste Demo",
+            "cnpj": "00.000.000/0001-99",
+            "is_demo": True,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.empresas.insert_one(demo_empresa)
+    
+    # Generate protocol and tracking password
+    year = datetime.now(timezone.utc).year
+    sequence = await get_next_complaint_sequence(demo_tenant_id)
+    protocol = generate_protocol(year, sequence)
+    tracking_password = generate_tracking_password(10)
+    password_hash = hash_tracking_password(tracking_password)
+    
+    # Encrypt sensitive data
+    encrypted_description = encrypt_sensitive_data(data.description)
+    encrypted_involved = encrypt_sensitive_data(data.involved_parties) if data.involved_parties else None
+    
+    # Create complaint document
+    complaint_id = str(uuid.uuid4())
+    complaint = {
+        "_id": complaint_id,
+        "protocol": protocol,
+        "tracking_password_hash": password_hash,
+        "tenant_id": demo_tenant_id,
+        "complaint_type": data.complaint_type,
+        "category": data.category,
+        "sector": data.sector,
+        "description_encrypted": encrypted_description,
+        "incident_date": data.incident_date,
+        "incident_date_unknown": data.incident_date_unknown,
+        "urgency": data.urgency,
+        "involved_parties_encrypted": encrypted_involved,
+        "status": "recebida",
+        "attachments": [],
+        "messages": [],
+        "is_demo": True,  # Mark as demo complaint
+        "audit_log": [{
+            "id": secrets.token_hex(16),
+            "action": "criada",
+            "details": f"Denúncia demo {data.complaint_type} criada",
+            "created_at": datetime.now(timezone.utc)
+        }],
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
+        "has_unread_supplements": False
+    }
+    
+    # Add identified info only for identified complaints
+    if data.complaint_type == "identificado":
+        complaint["name"] = data.name
+        complaint["email"] = data.email
+        complaint["phone"] = data.phone
+        complaint["contact_preference"] = data.contact_preference
+    
+    await db.complaints.insert_one(complaint)
+    
+    return {
+        "success": True,
+        "protocol": protocol,
+        "tracking_password": tracking_password,
+        "complaint_type": data.complaint_type,
+        "category": data.category,
+        "message": "Denúncia demo criada com sucesso!",
+        "is_demo": True
+    }
+
+
 @demo_router.get("/company")
 async def get_demo_company_info(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Get demo company info with sectors and employees"""
