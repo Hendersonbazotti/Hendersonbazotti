@@ -193,6 +193,26 @@ function EmpresaCampanhas() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Demo Mode Banner */}
+        {isDemo && (
+          <Card className="mb-6 border-purple-300 bg-gradient-to-r from-purple-50 to-indigo-50">
+            <CardContent className="py-4">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-purple-100 rounded-full">
+                  <Smartphone className="w-6 h-6 text-purple-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-purple-900">Modo Demonstração Ativo</h3>
+                  <p className="text-purple-700 text-sm">
+                    Empresa "Teste Guiado" com 10 setores e 135 colaboradores fictícios. 
+                    Use os botões "Guiar Demo" e "Simulador" nas campanhas abertas.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Configuration Warning */}
         {!isConfigured && (
           <Card className="mb-6 border-yellow-200 bg-yellow-50">
