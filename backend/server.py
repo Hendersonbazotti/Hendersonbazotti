@@ -2844,6 +2844,189 @@ async def forgot_password_resend_email(data: ForgotPasswordResend):
     
     return {"message": "Email reenviado"}
 
+
+@api_router.post("/auth/create-test-accounts")
+async def create_test_accounts():
+    """
+    Creates test accounts for all user roles.
+    These accounts have full access (no trial restrictions).
+    Password for all: teste123
+    """
+    # Test tenant ID for test accounts - use a fixed ID so we can find it later
+    TEST_TENANT_ID = "test-tenant-plataforma"
+    
+    # Create test empresa for empresa/ouvidoria/colaborador accounts
+    test_empresa = {
+        "id": TEST_TENANT_ID,
+        "name": "Empresa Teste Plataforma",
+        "cnpj": "00.000.000/0001-99",
+        "city": "São Paulo",
+        "state": "SP",
+        "employees_count": "100-300",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    # Check if test accounts already exist
+    existing_admin = await db.users.find_one({"email": "admin@teste.com"})
+    if existing_admin:
+        return {
+            "status": "already_exists",
+            "message": "Contas de teste já existem",
+            "accounts": [
+                {"email": "admin@teste.com", "role": "admin"},
+                {"email": "empresa@teste.com", "role": "empresa"},
+                {"email": "contabilidade@teste.com", "role": "contabilidade"},
+                {"email": "representante@teste.com", "role": "representante"},
+                {"email": "ouvidoria@teste.com", "role": "ouvidoria"},
+                {"email": "colaborador@teste.com", "role": "colaborador"},
+            ]
+        }
+    
+    # Create test empresa
+    await db.empresas.update_one(
+        {"id": TEST_TENANT_ID},
+        {"$set": test_empresa},
+        upsert=True
+    )
+    
+    # Create subscription for test empresa (active, no restrictions)
+    test_subscription = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "plan_name": "Enterprise (Teste)",
+        "amount": 0,
+        "status": "active",
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.subscriptions.update_one(
+        {"empresa_id": TEST_TENANT_ID},
+        {"$set": test_subscription},
+        upsert=True
+    )
+    
+    hashed_password = hash_password("teste123")
+    
+    test_users = [
+        {
+            "id": str(uuid.uuid4()),
+            "email": "admin@teste.com",
+            "name": "Admin Teste",
+            "password": hashed_password,
+            "role": "admin",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "empresa@teste.com",
+            "name": "RH Empresa Teste",
+            "password": hashed_password,
+            "role": "empresa",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "contabilidade@teste.com",
+            "name": "Contabilidade Teste",
+            "password": hashed_password,
+            "role": "contabilidade",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "representante@teste.com",
+            "name": "Representante Teste",
+            "password": hashed_password,
+            "role": "representante",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "ouvidoria@teste.com",
+            "name": "Ouvidor Teste",
+            "password": hashed_password,
+            "role": "ouvidoria",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "colaborador@teste.com",
+            "name": "Colaborador Teste",
+            "password": hashed_password,
+            "role": "colaborador",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+    ]
+    
+    created_accounts = []
+    for user in test_users:
+        await db.users.update_one(
+            {"email": user["email"]},
+            {"$set": user},
+            upsert=True
+        )
+        created_accounts.append({
+            "email": user["email"],
+            "role": user["role"],
+            "name": user["name"]
+        })
+    
+    # Create test collaborator record
+    test_collaborator = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "tenant_id": TEST_TENANT_ID,
+        "name": "Colaborador Teste",
+        "email": "colaborador@teste.com",
+        "cpf": "000.000.000-00",
+        "sector": "Administrativo",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.colaboradores.update_one(
+        {"email": "colaborador@teste.com"},
+        {"$set": test_collaborator},
+        upsert=True
+    )
+    
+    return {
+        "status": "created",
+        "message": "Contas de teste criadas com sucesso!",
+        "tenant_id": TEST_TENANT_ID,
+        "password": "teste123",
+        "accounts": created_accounts
+    }
+
+
 # =============================================================================
 # END PASSWORD RECOVERY
 # =============================================================================
