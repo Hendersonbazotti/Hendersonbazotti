@@ -29,8 +29,14 @@ export default function DemoSimulatorPage() {
   // State for each sector's simulation
   const [sectorStates, setSectorStates] = useState({});
   
-  // Refs for intervals
+  // Refs for intervals and state access
   const intervalsRef = useRef({});
+  const sectorStatesRef = useRef({});
+  
+  // Keep ref in sync with state
+  useEffect(() => {
+    sectorStatesRef.current = sectorStates;
+  }, [sectorStates]);
 
   useEffect(() => {
     fetchSimulatorData();
