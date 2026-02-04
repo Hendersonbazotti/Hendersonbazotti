@@ -177,7 +177,7 @@ export default function DemoSimulatorPage() {
   };
 
   const processNextAnswer = useCallback(async (sectorId) => {
-    const state = sectorStates[sectorId];
+    const state = sectorStatesRef.current[sectorId];
     if (!state || state.status === 'completed') {
       clearInterval(intervalsRef.current[sectorId]);
       return;
@@ -256,7 +256,7 @@ export default function DemoSimulatorPage() {
         current_question_index: prev[sectorId].current_question_index + 1
       }
     }));
-  }, [sectorStates, simulatorData, campaignId]);
+  }, [simulatorData, campaignId]);
 
   // Check if all sectors completed
   useEffect(() => {
