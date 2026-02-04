@@ -15327,6 +15327,309 @@ def generate_telepsico_insights(total: int, completed: int, declined: int, secto
     
     return insights
 
+# ============ ATAS E TREINAMENTOS ENDPOINTS ============
+
+class AtaCreate(BaseModel):
+    """Create meeting minutes (ata) request"""
+    title: str
+    ata_type: str = "reuniao"  # reuniao, treinamento, sipat, dds, comite, auditoria
+    date: str
+    time: Optional[str] = None
+    location: Optional[str] = None
+    duration_minutes: int = 60
+    description: Optional[str] = None
+    objectives: Optional[str] = None
+    topics_discussed: Optional[str] = None
+    decisions: Optional[str] = None
+    action_items: Optional[str] = None
+    next_meeting: Optional[str] = None
+    attachments: List[Dict] = []
+    participants: List[Dict] = []
+
+
+class AtaSign(BaseModel):
+    """Sign ata request"""
+    signed_by: str
+    signed_by_id: str
+
+
+@evidencias_router.get("/evidencias/atas/{tenant_id}")
+async def list_atas(tenant_id: str, current_user: dict = Depends(get_current_user)):
+    """List all meeting minutes for a tenant"""
+    await require_company_access(tenant_id, current_user)
+    
+    atas = await db.atas.find(
+        {"tenant_id": tenant_id},
+        {"_id": 0}
+    ).sort("date", -1).to_list(200)
+    
+    return atas
+
+
+@evidencias_router.post("/evidencias/atas")
+async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_user)):
+    """Create a new meeting minutes record"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata_id = str(uuid.uuid4())
+    ata = {
+        "id": ata_id,
+        "tenant_id": tenant_id,
+        "title": data.title,
+        "ata_type": data.ata_type,
+        "date": data.date,
+        "time": data.time,
+        "location": data.location,
+        "duration_minutes": data.duration_minutes,
+        "description": data.description,
+        "objectives": data.objectives,
+        "topics_discussed": data.topics_discussed,
+        "decisions": data.decisions,
+        "action_items": data.action_items,
+        "next_meeting": data.next_meeting,
+        "attachments": data.attachments,
+        "participants": data.participants,
+        "participants_count": len(data.participants),
+        "status": "draft",
+        "created_by": current_user["id"],
+        "created_by_name": current_user.get("name") or current_user.get("email"),
+        "created_at": datetime.now(timezone.utc),
+        "signed_at": None,
+        "signed_by": None,
+        "signed_by_id": None,
+        "signature_hash": None,
+    }
+    
+    await db.atas.insert_one(ata)
+    
+    # Return without _id
+    del ata["_id"] if "_id" in ata else None
+    
+    return {"message": "Ata criada com sucesso", "ata": ata}
+
+
+@evidencias_router.put("/evidencias/atas/{ata_id}")
+async def update_ata(ata_id: str, data: AtaCreate, current_user: dict = Depends(get_current_user)):
+    """Update a meeting minutes record"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    if ata.get("status") == "signed":
+        raise HTTPException(status_code=400, detail="Não é possível editar uma ata assinada")
+    
+    update_data = {
+        "title": data.title,
+        "ata_type": data.ata_type,
+        "date": data.date,
+        "time": data.time,
+        "location": data.location,
+        "duration_minutes": data.duration_minutes,
+        "description": data.description,
+        "objectives": data.objectives,
+        "topics_discussed": data.topics_discussed,
+        "decisions": data.decisions,
+        "action_items": data.action_items,
+        "participants": data.participants,
+        "participants_count": len(data.participants),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.atas.update_one({"id": ata_id}, {"$set": update_data})
+    
+    return {"message": "Ata atualizada com sucesso"}
+
+
+@evidencias_router.post("/evidencias/atas/{ata_id}/finalize")
+async def finalize_ata(ata_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark ata as ready for signature"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    await db.atas.update_one(
+        {"id": ata_id},
+        {"$set": {"status": "pending_signature", "finalized_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"message": "Ata finalizada e aguardando assinatura"}
+
+
+@evidencias_router.post("/evidencias/atas/{ata_id}/sign")
+async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_current_user)):
+    """Digitally sign a meeting minutes record"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    if ata.get("status") == "signed":
+        raise HTTPException(status_code=400, detail="Ata já está assinada")
+    
+    # Generate signature hash
+    import hashlib
+    signature_content = f"{ata_id}|{data.signed_by}|{data.signed_by_id}|{datetime.now(timezone.utc).isoformat()}"
+    signature_hash = hashlib.sha256(signature_content.encode()).hexdigest()[:32].upper()
+    
+    signed_at = datetime.now(timezone.utc)
+    
+    await db.atas.update_one(
+        {"id": ata_id},
+        {"$set": {
+            "status": "signed",
+            "signed_at": signed_at,
+            "signed_by": data.signed_by,
+            "signed_by_id": data.signed_by_id,
+            "signature_hash": signature_hash
+        }}
+    )
+    
+    # Create evidence record
+    evidence = {
+        "id": str(uuid.uuid4()),
+        "tenant_id": tenant_id,
+        "type": f"ata_{ata['ata_type']}",
+        "title": f"Ata: {ata['title']}",
+        "description": f"Ata assinada digitalmente em {signed_at.strftime('%d/%m/%Y %H:%M')}",
+        "ata_id": ata_id,
+        "signed_at": signed_at,
+        "signed_by": data.signed_by,
+        "signature_hash": signature_hash,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.evidencias.insert_one(evidence)
+    
+    return {
+        "message": "Ata assinada digitalmente com sucesso",
+        "signature_hash": signature_hash,
+        "signed_at": signed_at.isoformat()
+    }
+
+
+@evidencias_router.get("/evidencias/atas/{ata_id}/pdf")
+async def generate_ata_pdf(ata_id: str, current_user: dict = Depends(get_current_user)):
+    """Generate PDF for a signed meeting minutes"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    if ata.get("status") != "signed":
+        raise HTTPException(status_code=400, detail="Apenas atas assinadas podem gerar PDF")
+    
+    # Get company info
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0, "name": 1})
+    empresa_name = empresa.get("name", "Empresa") if empresa else "Empresa"
+    
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.units import inch
+    import io
+    
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=16, textColor=colors.HexColor('#0d9488'))
+    normal_style = styles['Normal']
+    
+    elements = []
+    
+    # Header
+    elements.append(Paragraph(empresa_name, title_style))
+    elements.append(Spacer(1, 0.2*inch))
+    elements.append(Paragraph(f"<b>ATA DE {ata['ata_type'].upper()}</b>", styles['Heading2']))
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # Title
+    elements.append(Paragraph(f"<b>{ata['title']}</b>", styles['Heading3']))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    # Info table
+    info_data = [
+        ["Data:", ata.get('date', '-'), "Horário:", ata.get('time', '-')],
+        ["Local:", ata.get('location', '-'), "Duração:", f"{ata.get('duration_minutes', 60)} min"],
+        ["Participantes:", str(ata.get('participants_count', 0)), "", ""]
+    ]
+    info_table = Table(info_data, colWidths=[1.2*inch, 2*inch, 1.2*inch, 2*inch])
+    info_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+        ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#f1f5f9')),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(info_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # Content sections
+    if ata.get('objectives'):
+        elements.append(Paragraph("<b>Objetivos:</b>", styles['Heading4']))
+        elements.append(Paragraph(ata['objectives'], normal_style))
+        elements.append(Spacer(1, 0.2*inch))
+    
+    if ata.get('topics_discussed'):
+        elements.append(Paragraph("<b>Pautas Discutidas:</b>", styles['Heading4']))
+        elements.append(Paragraph(ata['topics_discussed'].replace('\n', '<br/>'), normal_style))
+        elements.append(Spacer(1, 0.2*inch))
+    
+    if ata.get('decisions'):
+        elements.append(Paragraph("<b>Decisões e Encaminhamentos:</b>", styles['Heading4']))
+        elements.append(Paragraph(ata['decisions'].replace('\n', '<br/>'), normal_style))
+        elements.append(Spacer(1, 0.2*inch))
+    
+    # Signature block
+    elements.append(Spacer(1, 0.5*inch))
+    elements.append(Paragraph("<b>ASSINATURA DIGITAL</b>", styles['Heading4']))
+    
+    sig_data = [
+        ["Assinado por:", ata.get('signed_by', '-')],
+        ["Data/Hora:", ata.get('signed_at', '-') if isinstance(ata.get('signed_at'), str) else ata.get('signed_at', datetime.now()).strftime('%d/%m/%Y %H:%M') if ata.get('signed_at') else '-'],
+        ["Hash:", ata.get('signature_hash', '-')],
+    ]
+    sig_table = Table(sig_data, colWidths=[1.5*inch, 4*inch])
+    sig_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#ecfdf5')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#065f46')),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#10b981')),
+    ]))
+    elements.append(sig_table)
+    
+    doc.build(elements)
+    buffer.seek(0)
+    
+    from fastapi.responses import StreamingResponse
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=ata_{ata_id}.pdf"}
+    )
+
+
+@evidencias_router.get("/evidencias/training-sessions/{tenant_id}")
+async def list_training_sessions(tenant_id: str, current_user: dict = Depends(get_current_user)):
+    """List training sessions for a tenant"""
+    await require_company_access(tenant_id, current_user)
+    
+    sessions = await db.training_sessions.find(
+        {"tenant_id": tenant_id},
+        {"_id": 0}
+    ).sort("scheduled_date", -1).to_list(200)
+    
+    return sessions
+
+
 # ============ DEMO MODE ENDPOINTS ============
 
 from demo_mode_module import (
