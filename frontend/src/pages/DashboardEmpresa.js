@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { 
   Building2, FileText, GraduationCap, CreditCard, AlertTriangle, 
   CheckCircle2, XCircle, LogOut, Clock, ArrowRight, Lock,
-  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye, BookOpen, Brain
+  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye, BookOpen, Brain, BarChart3
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
