@@ -284,6 +284,27 @@ function EmpresaCampanhas() {
                               <QrCode className="w-4 h-4 mr-1" />
                               Links
                             </Button>
+                            {isDemo && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-purple-500 text-purple-600 hover:bg-purple-50"
+                                  onClick={() => setShowGuidePanel(showGuidePanel === campaign.id ? null : campaign.id)}
+                                >
+                                  <Settings className="w-4 h-4 mr-1" />
+                                  Guiar Demo
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  className="bg-purple-600 hover:bg-purple-700"
+                                  onClick={() => navigate(`/demo/simulator/${campaign.id}`)}
+                                >
+                                  <Smartphone className="w-4 h-4 mr-1" />
+                                  Simulador
+                                </Button>
+                              </>
+                            )}
                             <Button
                               size="sm"
                               variant="outline"
