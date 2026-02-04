@@ -426,6 +426,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/historico-campanhas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaHistoricoCampanhas />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
