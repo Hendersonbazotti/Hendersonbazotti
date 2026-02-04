@@ -110,6 +110,7 @@ import EmpresaAlertas from './pages/EmpresaAlertas';
 import EmpresaSetoresRisco from './pages/EmpresaSetoresRisco';
 import EmpresaPlanoPreventivo from './pages/EmpresaPlanoPreventivo';
 import EmpresaRelatorioTelepsico from './pages/EmpresaRelatorioTelepsico';
+import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // ScrollToTop component - Scrolls to top on route change
