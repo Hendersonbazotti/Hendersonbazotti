@@ -143,6 +143,31 @@ export default function TestCredentialsPage() {
   const navigate = useNavigate();
   const [showPasswords, setShowPasswords] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
+  const [isCreatingAccounts, setIsCreatingAccounts] = useState(false);
+  const [accountsReady, setAccountsReady] = useState(false);
+
+  // Create test accounts on page load
+  useEffect(() => {
+    const createTestAccounts = async () => {
+      setIsCreatingAccounts(true);
+      try {
+        const API = process.env.REACT_APP_BACKEND_URL;
+        const response = await axios.post(`${API}/api/auth/create-test-accounts`);
+        if (response.data.status === 'created') {
+          toast.success('Contas de teste criadas com sucesso!');
+        }
+        setAccountsReady(true);
+      } catch (error) {
+        console.error('Error creating test accounts:', error);
+        // Even if there's an error, accounts might already exist
+        setAccountsReady(true);
+      } finally {
+        setIsCreatingAccounts(false);
+      }
+    };
+
+    createTestAccounts();
+  }, []);
 
   const copyToClipboard = (text, id) => {
     navigator.clipboard.writeText(text);
