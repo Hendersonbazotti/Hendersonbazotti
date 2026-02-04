@@ -21,6 +21,7 @@ import KitSection from '@/components/KitSection';
 import { PendingAddendumBanner } from '@/components/AddendumSection';
 import SimuladorGanhos from '@/components/SimuladorGanhos';
 import LedgerComissoes from '@/components/LedgerComissoes';
+import { TutorialButton } from '@/components/Tutorial';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -221,7 +222,10 @@ function DashboardContabilidade() {
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
             <h1 className="text-xl font-bold">CONTABILIDADE NR-1</h1>
-            <NotificationBell />
+            <div className="flex items-center gap-2">
+              <TutorialButton dashboardType="contabilidade" variant="icon" />
+              <NotificationBell />
+            </div>
           </div>
           <nav className="space-y-2">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded">Dashboard</a>
