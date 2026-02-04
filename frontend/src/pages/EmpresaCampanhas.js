@@ -325,6 +325,16 @@ function EmpresaCampanhas() {
                         )}
                       </div>
                     </div>
+                    
+                    {/* Demo Guide Panel - Expands when clicked */}
+                    {isDemo && showGuidePanel === campaign.id && campaign.status === 'open' && (
+                      <div className="mt-4 pt-4 border-t border-slate-200">
+                        <DemoGuidePanel 
+                          campaignId={campaign.id}
+                          onSimulatorOpen={() => navigate(`/demo/simulator/${campaign.id}`)}
+                        />
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               );
