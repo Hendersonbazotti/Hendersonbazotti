@@ -204,8 +204,8 @@ function EmpresaCampanhas() {
                 <div className="flex-1">
                   <h3 className="font-semibold text-purple-900">Modo Demonstração Ativo</h3>
                   <p className="text-purple-700 text-sm">
-                    Empresa "Teste Guiado" com 10 setores e 135 colaboradores fictícios. 
-                    Use os botões "Guiar Demo" e "Simulador" nas campanhas abertas.
+                    Empresa Teste Guiado com 10 setores e 135 colaboradores fictícios. 
+                    Use os botões Guiar Demo e Simulador nas campanhas abertas.
                   </p>
                 </div>
               </div>
