@@ -14646,28 +14646,231 @@ async def get_monthly_report(
     for conv in convocations:
         sector = conv.get("sector_name", "Desconhecido")
         if sector not in sector_stats:
-            sector_stats[sector] = {"sent": 0, "scheduled": 0, "completed": 0, "declined": 0}
+            sector_stats[sector] = {"sent": 0, "scheduled": 0, "completed": 0, "declined": 0, "wants_scheduling": 0}
         
         sector_stats[sector]["sent"] += 1
-        if conv["status"] == ConvocationStatus.SCHEDULED.value:
+        status = conv.get("status", "")
+        if status == ConvocationStatus.SCHEDULED.value:
             sector_stats[sector]["scheduled"] += 1
-        elif conv["status"] == ConvocationStatus.COMPLETED.value:
+        elif status == ConvocationStatus.COMPLETED.value:
             sector_stats[sector]["completed"] += 1
-        elif conv["status"] == ConvocationStatus.DECLINED.value:
+        elif status == ConvocationStatus.DECLINED.value:
             sector_stats[sector]["declined"] += 1
+        elif status == ConvocationStatus.WANTS_SCHEDULING.value:
+            sector_stats[sector]["wants_scheduling"] += 1
     
     by_sector = [{"sector": k, **v} for k, v in sector_stats.items()]
+    
+    # Calculate rates
+    total_sent = len(convocations)
+    total_completed = sum(1 for c in convocations if c.get("status") == ConvocationStatus.COMPLETED.value)
+    total_declined = sum(1 for c in convocations if c.get("status") == ConvocationStatus.DECLINED.value)
+    total_scheduled = sum(1 for c in convocations if c.get("status") == ConvocationStatus.SCHEDULED.value)
+    total_wants = sum(1 for c in convocations if c.get("status") == ConvocationStatus.WANTS_SCHEDULING.value)
+    
+    # Get preventive plans for the month
+    plans = await db.preventive_plans.find({
+        "tenant_id": tenant_id,
+        "created_at": {"$gte": start_date, "$lt": end_date}
+    }, {"_id": 0}).to_list(100)
+    
+    # Get high-risk sectors count
+    high_risk_sectors = await db.preventive_plans.count_documents({
+        "tenant_id": tenant_id,
+        "status": {"$ne": "archived"}
+    })
     
     return {
         "month": month,
         "year": year,
         "tenant_id": tenant_id,
-        "total_convocations": len(convocations),
-        "total_scheduled": sum(1 for c in convocations if c["status"] == ConvocationStatus.SCHEDULED.value),
-        "total_completed": sum(1 for c in convocations if c["status"] == ConvocationStatus.COMPLETED.value),
-        "total_declined": sum(1 for c in convocations if c["status"] == ConvocationStatus.DECLINED.value),
-        "by_sector": by_sector
+        "period_label": f"{month:02d}/{year}",
+        "summary": {
+            "total_convocations": total_sent,
+            "total_scheduled": total_scheduled,
+            "total_completed": total_completed,
+            "total_declined": total_declined,
+            "total_wants_scheduling": total_wants,
+            "total_pending": total_sent - total_completed - total_declined - total_scheduled - total_wants,
+            "completion_rate": round((total_completed / total_sent * 100) if total_sent > 0 else 0, 1),
+            "acceptance_rate": round(((total_completed + total_scheduled + total_wants) / total_sent * 100) if total_sent > 0 else 0, 1),
+            "decline_rate": round((total_declined / total_sent * 100) if total_sent > 0 else 0, 1)
+        },
+        "by_sector": by_sector,
+        "plans_created": len(plans),
+        "active_high_risk_sectors": high_risk_sectors
     }
+
+
+@evidencias_router.get("/telepsico/report/consolidated")
+async def get_consolidated_report(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get consolidated annual report of telepsicologia program"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa", "auditor_readonly"]:
+        raise HTTPException(status_code=403, detail="Acesso restrito")
+    
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    now = datetime.now(timezone.utc)
+    
+    # Get all convocations
+    all_convocations = await db.telepsico_convocations.find({
+        "tenant_id": tenant_id
+    }, {"_id": 0}).to_list(10000)
+    
+    # Get all preventive plans
+    all_plans = await db.preventive_plans.find({
+        "tenant_id": tenant_id
+    }, {"_id": 0}).to_list(100)
+    
+    # Monthly breakdown for last 12 months
+    monthly_data = []
+    for i in range(12):
+        target_month = now.month - i
+        target_year = now.year
+        if target_month <= 0:
+            target_month += 12
+            target_year -= 1
+        
+        start_date = datetime(target_year, target_month, 1, tzinfo=timezone.utc)
+        if target_month == 12:
+            end_date = datetime(target_year + 1, 1, 1, tzinfo=timezone.utc)
+        else:
+            end_date = datetime(target_year, target_month + 1, 1, tzinfo=timezone.utc)
+        
+        month_convocations = [c for c in all_convocations 
+                             if c.get("message_sent_at") and 
+                             start_date <= c["message_sent_at"] < end_date]
+        
+        completed = sum(1 for c in month_convocations if c.get("status") == ConvocationStatus.COMPLETED.value)
+        
+        monthly_data.append({
+            "month": target_month,
+            "year": target_year,
+            "label": f"{target_month:02d}/{target_year}",
+            "convocations": len(month_convocations),
+            "completed": completed,
+            "completion_rate": round((completed / len(month_convocations) * 100) if month_convocations else 0, 1)
+        })
+    
+    monthly_data.reverse()  # Chronological order
+    
+    # Sector analysis
+    sector_analysis = {}
+    for conv in all_convocations:
+        sector = conv.get("sector_name", "Desconhecido")
+        if sector not in sector_analysis:
+            sector_analysis[sector] = {
+                "total": 0, "completed": 0, "declined": 0, 
+                "risk_level": conv.get("risk_level", "N/A")
+            }
+        sector_analysis[sector]["total"] += 1
+        if conv.get("status") == ConvocationStatus.COMPLETED.value:
+            sector_analysis[sector]["completed"] += 1
+        elif conv.get("status") == ConvocationStatus.DECLINED.value:
+            sector_analysis[sector]["declined"] += 1
+    
+    sectors_list = []
+    for name, data in sector_analysis.items():
+        sectors_list.append({
+            "name": name,
+            "total_convocations": data["total"],
+            "completed": data["completed"],
+            "declined": data["declined"],
+            "completion_rate": round((data["completed"] / data["total"] * 100) if data["total"] > 0 else 0, 1),
+            "risk_level": data["risk_level"]
+        })
+    
+    # Sort by total convocations descending
+    sectors_list.sort(key=lambda x: x["total_convocations"], reverse=True)
+    
+    # Calculate totals
+    total_convocations = len(all_convocations)
+    total_completed = sum(1 for c in all_convocations if c.get("status") == ConvocationStatus.COMPLETED.value)
+    total_declined = sum(1 for c in all_convocations if c.get("status") == ConvocationStatus.DECLINED.value)
+    total_scheduled = sum(1 for c in all_convocations if c.get("status") == ConvocationStatus.SCHEDULED.value)
+    
+    # Plans by status
+    active_plans = sum(1 for p in all_plans if p.get("status") in ["active", "in_progress"])
+    completed_plans = sum(1 for p in all_plans if p.get("status") == "completed")
+    
+    return {
+        "generated_at": now.isoformat(),
+        "tenant_id": tenant_id,
+        "overall": {
+            "total_convocations": total_convocations,
+            "total_completed": total_completed,
+            "total_scheduled": total_scheduled,
+            "total_declined": total_declined,
+            "overall_completion_rate": round((total_completed / total_convocations * 100) if total_convocations > 0 else 0, 1),
+            "overall_acceptance_rate": round(((total_completed + total_scheduled) / total_convocations * 100) if total_convocations > 0 else 0, 1),
+            "total_plans": len(all_plans),
+            "active_plans": active_plans,
+            "completed_plans": completed_plans
+        },
+        "monthly_trend": monthly_data,
+        "by_sector": sectors_list,
+        "insights": generate_telepsico_insights(total_convocations, total_completed, total_declined, sectors_list)
+    }
+
+
+def generate_telepsico_insights(total: int, completed: int, declined: int, sectors: list) -> list:
+    """Generate actionable insights from telepsicologia data"""
+    insights = []
+    
+    if total == 0:
+        insights.append({
+            "type": "info",
+            "icon": "info",
+            "message": "Nenhuma convocação registrada ainda. Crie planos preventivos para setores de alto risco."
+        })
+        return insights
+    
+    completion_rate = (completed / total * 100) if total > 0 else 0
+    decline_rate = (declined / total * 100) if total > 0 else 0
+    
+    # Completion rate insights
+    if completion_rate >= 70:
+        insights.append({
+            "type": "success",
+            "icon": "check-circle",
+            "message": f"Excelente! Taxa de adesão de {completion_rate:.0f}% indica boa receptividade ao programa."
+        })
+    elif completion_rate >= 40:
+        insights.append({
+            "type": "warning",
+            "icon": "alert-triangle",
+            "message": f"Taxa de adesão moderada ({completion_rate:.0f}%). Considere reforçar a comunicação sobre os benefícios."
+        })
+    else:
+        insights.append({
+            "type": "error",
+            "icon": "x-circle",
+            "message": f"Taxa de adesão baixa ({completion_rate:.0f}%). Revise a abordagem e considere ações de engajamento."
+        })
+    
+    # Decline rate insight
+    if decline_rate > 30:
+        insights.append({
+            "type": "warning",
+            "icon": "user-x",
+            "message": f"{decline_rate:.0f}% dos colaboradores recusaram. Avalie possíveis barreiras ou estigmas."
+        })
+    
+    # Sector-specific insights
+    if sectors:
+        highest_completion = max(sectors, key=lambda x: x["completion_rate"])
+        lowest_completion = min(sectors, key=lambda x: x["completion_rate"])
+        
+        if highest_completion["completion_rate"] > lowest_completion["completion_rate"] + 20:
+            insights.append({
+                "type": "info",
+                "icon": "bar-chart",
+                "message": f"'{highest_completion['name']}' tem melhor adesão ({highest_completion['completion_rate']:.0f}%). Analise práticas que podem ser replicadas."
+            })
+    
+    return insights
 
 # Include Evidências RH router
 app.include_router(evidencias_router)
