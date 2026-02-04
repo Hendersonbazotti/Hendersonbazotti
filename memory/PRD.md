@@ -2383,6 +2383,7 @@ Sistema de contas de teste com acesso completo (sem restrições de trial).
 ### Arquivos de Referência
 - **CHANGELOG.md** - Histórico de implementações
 - **ROADMAP.md** - Tarefas futuras priorizadas
+- **ROTEIRO_DEMO_DENUNCIA.md** - Roteiro de demonstração do Canal de Denúncias
 
 ### Credenciais de Teste
 - **Acesso via footer**: Botão "🔑 Login Teste" → Senha: `Morilio2025`
@@ -2393,6 +2394,60 @@ Sistema de contas de teste com acesso completo (sem restrições de trial).
 - Ouvidoria: ouvidoria@teste.com / teste123
 - Colaborador: colaborador@teste.com / teste123
 - **Demo Guiada**: rh@testeguiado.demo / demo123
+
+---
+
+## ✅ HISTÓRICO DE CAMPANHAS E PULSOS (2026-02-04) - IMPLEMENTADO
+
+### Funcionalidade
+Sistema completo para visualizar evolução histórica das campanhas NR-1 e criar campanhas de pulso (acompanhamento rápido).
+
+### Backend - Novos Endpoints
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/nr1/company/{id}/campaigns/history` | GET | Histórico com tendências |
+| `/api/nr1/company/{id}/campaigns/pulse` | POST | Criar campanha de pulso |
+| `/api/nr1/campaigns/{id}/compare/{baseline_id}` | GET | Comparar duas campanhas |
+| `/api/nr1/pulse/questions` | GET | Perguntas do pulso (5 questões) |
+| `/api/demo/seed-historical-campaigns/{id}` | POST | Gerar dados históricos demo |
+
+### Perguntas de Pulso (5 questões - 2 minutos)
+1. Como você avalia seu nível de estresse no trabalho atualmente?
+2. Você está conseguindo equilibrar trabalho e vida pessoal?
+3. Como está o relacionamento com sua equipe e liderança?
+4. Você sente que as melhorias prometidas estão sendo implementadas?
+5. De modo geral, como você avalia seu bem-estar no trabalho?
+
+### Frontend - Página Histórico
+**URL**: `/dashboard/empresa/historico-campanhas`
+
+**Recursos**:
+- Card "Tendência Geral" com variação de score e alto risco
+- Lista de campanhas encerradas com badges (Baseline/Pulso)
+- Distribuição de risco por campanha (Baixo/Médio/Alto)
+- Seleção de campanhas para comparação lado-a-lado
+- Botão "Criar Campanha de Pulso"
+- Indicadores visuais de melhoria/piora
+
+### Tipos de Campanha
+| Tipo | Descrição | Perguntas | Tempo |
+|------|-----------|-----------|-------|
+| Baseline | Diagnóstico inicial completo | 15 | 5-10 min |
+| Pulse | Acompanhamento rápido | 5 | 2 min |
+| Post-Action | Reavaliação pós-intervenção | 15 | 5-10 min |
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/pages/EmpresaHistoricoCampanhas.jsx` (NOVO)
+- `/app/backend/nr1_module.py` (NR1_PULSE_QUESTIONS, campaign_type)
+- `/app/backend/server.py` (endpoints de histórico, pulso, comparação)
+- `/app/frontend/src/App.js` (rota /dashboard/empresa/historico-campanhas)
+- `/app/frontend/src/pages/DashboardEmpresa.js` (link sidebar "Histórico & Pulsos")
+
+### Dados Demo Disponíveis
+Endpoint `POST /api/demo/seed-historical-campaigns/{company_id}` cria:
+- 3 campanhas históricas (1 baseline + 2 pulsos)
+- ~125 respostas distribuídas
+- Evolução positiva simulada (melhoria de ~12% no score)
 
 ---
 
