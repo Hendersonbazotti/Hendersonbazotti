@@ -4,7 +4,8 @@ import {
   FileText, Plus, Calendar, Users, Clock, CheckCircle2, 
   AlertTriangle, Download, Pencil, Trash2, Eye, Loader2,
   ArrowLeft, Search, Filter, BookOpen, GraduationCap,
-  Play, Video, Award, FileSignature, QrCode, UserCheck
+  Play, Video, Award, FileSignature, QrCode, UserCheck,
+  Upload, FolderOpen, Clipboard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { useAuth } from '@/context/AuthContext';
