@@ -917,6 +917,176 @@ export default function EmpresaAtasReuniao() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* QR Code Modal */}
+        <Dialog open={showModal && modalMode === 'qrcode'} onOpenChange={setShowModal}>
+          <DialogContent className="bg-slate-800 border-slate-700 max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <QrCode className="h-5 w-5 text-teal-400" />
+                QR Code de Presença
+              </DialogTitle>
+              <DialogDescription className="text-slate-400">
+                Participantes podem escanear para registrar presença
+              </DialogDescription>
+            </DialogHeader>
+
+            {selectedItem && (
+              <div className="py-4 space-y-4">
+                <div className="bg-slate-900/50 rounded-xl p-4 text-center">
+                  <h4 className="text-white font-medium mb-4">{selectedItem.title}</h4>
+                  
+                  {qrCodeData?.qrcode ? (
+                    <img 
+                      src={qrCodeData.qrcode} 
+                      alt="QR Code" 
+                      className="mx-auto w-48 h-48 bg-white rounded-lg p-2"
+                    />
+                  ) : (
+                    <div className="w-48 h-48 bg-slate-700 rounded-lg mx-auto flex items-center justify-center">
+                      <QrCode className="h-20 w-20 text-slate-500" />
+                    </div>
+                  )}
+                  
+                  <p className="text-slate-400 text-sm mt-4">
+                    URL de check-in:
+                  </p>
+                  <code className="text-xs text-teal-400 bg-slate-900 px-2 py-1 rounded block mt-1 break-all">
+                    {qrCodeData?.checkin_url || `${window.location.origin}/checkin/${selectedItem.id}`}
+                  </code>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-slate-600 text-white"
+                    onClick={() => {
+                      navigator.clipboard.writeText(qrCodeData?.checkin_url || `${window.location.origin}/checkin/${selectedItem.id}`);
+                      toast.success('Link copiado!');
+                    }}
+                  >
+                    <Clipboard className="h-4 w-4 mr-2" />
+                    Copiar Link
+                  </Button>
+                  {qrCodeData?.qrcode && (
+                    <Button
+                      variant="outline"
+                      className="flex-1 border-slate-600 text-white"
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = qrCodeData.qrcode;
+                        link.download = `qrcode_${selectedItem.id}.png`;
+                        link.click();
+                      }}
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Baixar QR
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowModal(false)} className="border-slate-600 text-white">
+                Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Import Participants Modal */}
+        <Dialog open={showModal && modalMode === 'import'} onOpenChange={setShowModal}>
+          <DialogContent className="bg-slate-800 border-slate-700 max-w-xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <Upload className="h-5 w-5 text-teal-400" />
+                Importar Participantes
+              </DialogTitle>
+              <DialogDescription className="text-slate-400">
+                Selecione colaboradores para adicionar à lista de presença
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-4">
+              {loadingCollaborators ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-teal-400" />
+                </div>
+              ) : collaborators.length === 0 ? (
+                <div className="text-center py-8">
+                  <Users className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+                  <p className="text-slate-400">Nenhum colaborador encontrado</p>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-4 flex items-center justify-between">
+                    <p className="text-sm text-slate-400">
+                      {selectedCollaborators.length} selecionado(s)
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (selectedCollaborators.length === collaborators.length) {
+                          setSelectedCollaborators([]);
+                        } else {
+                          setSelectedCollaborators(collaborators.map(c => c.id));
+                        }
+                      }}
+                      className="text-teal-400"
+                    >
+                      {selectedCollaborators.length === collaborators.length ? 'Desmarcar todos' : 'Selecionar todos'}
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {collaborators.map(collab => (
+                      <div
+                        key={collab.id}
+                        className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                          selectedCollaborators.includes(collab.id)
+                            ? 'bg-teal-500/20 border border-teal-500/50'
+                            : 'bg-slate-900/50 hover:bg-slate-700/50'
+                        }`}
+                        onClick={() => {
+                          if (selectedCollaborators.includes(collab.id)) {
+                            setSelectedCollaborators(prev => prev.filter(id => id !== collab.id));
+                          } else {
+                            setSelectedCollaborators(prev => [...prev, collab.id]);
+                          }
+                        }}
+                      >
+                        <Checkbox
+                          checked={selectedCollaborators.includes(collab.id)}
+                          className="border-slate-500"
+                        />
+                        <div className="flex-1">
+                          <p className="text-white font-medium">{collab.name}</p>
+                          <p className="text-slate-400 text-sm">{collab.email} • {collab.sector}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowModal(false)} className="border-slate-600 text-white">
+                Cancelar
+              </Button>
+              <Button 
+                onClick={handleImportParticipants} 
+                className="bg-teal-600 hover:bg-teal-700"
+                disabled={saving || selectedCollaborators.length === 0}
+              >
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <UserCheck className="h-4 w-4 mr-2" />}
+                Importar {selectedCollaborators.length > 0 && `(${selectedCollaborators.length})`}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
