@@ -423,6 +423,10 @@ function App() {
               } 
             />
             <Route 
+              path="/demo/simulator/:campaignId" 
+              element={<DemoSimulatorPage />} 
+            />
+            <Route 
               path="/empresa/:empresaId" 
               element={
                 <PrivateRoute>
