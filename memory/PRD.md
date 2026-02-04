@@ -2509,17 +2509,63 @@ Ambiente sandbox para demonstração do módulo de Canal de Denúncias (Ouvidori
 6. Tutoriais nos Dashboards
 7. Contas de Teste com Acesso Completo
 8. Modo Demo Guiada - Campanhas NR-1
-9. **Demo Canal de Denúncias (NOVO)**
+9. Demo Canal de Denúncias
+10. **Histórico de Campanhas & Pulsos (NOVO)**
+11. **Atas e Treinamentos com Assinatura Digital (NOVO)**
 
 ### 🔴 Issue Crítica Pendente
 - **Telas em branco intermitentes** - Não investigada
 
 ### 📋 Próximas Tarefas (P1)
-- Modo Demo: Reavaliação/Pulsos
-- Modo Demo: Assinatura Digital
-- Evidências RH P1 (Atas, Treinamentos)
 - Integrar chaves reais (Twilio, SendGrid, Asaas)
+- Lista de presença digital com QR Code
+- Importação de participantes para atas
 
 ### MOCKED
 - SMS (Twilio) e Email (SendGrid) continuam mockados
+
+---
+
+## ✅ ATAS E TREINAMENTOS COM ASSINATURA DIGITAL (2026-02-04) - IMPLEMENTADO
+
+### Funcionalidade
+Sistema completo para gerenciar atas de reuniões, treinamentos, SIPAT, DDS, comitês e auditorias com assinatura digital para compliance.
+
+### Página `/dashboard/empresa/atas`
+**Recursos:**
+- Cards de estatísticas: Total, Assinadas, Aguardando, Rascunhos
+- Filtros por tipo: Reunião, Treinamento, SIPAT, DDS, Comitê SST, Auditoria
+- Campo de busca
+- Modal de criação completo com campos:
+  - Tipo de ata
+  - Título, Data, Horário, Local, Duração
+  - Objetivos, Pautas Discutidas, Decisões
+- Assinatura digital com hash SHA-256
+- Download de PDF com assinatura
+
+### Backend - Endpoints
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/evidencias/atas/{tenant_id}` | GET | Listar atas |
+| `/api/evidencias/atas` | POST | Criar ata |
+| `/api/evidencias/atas/{id}` | PUT | Atualizar ata |
+| `/api/evidencias/atas/{id}/finalize` | POST | Finalizar para assinatura |
+| `/api/evidencias/atas/{id}/sign` | POST | Assinar digitalmente |
+| `/api/evidencias/atas/{id}/pdf` | GET | Gerar PDF |
+
+### Fluxo de Status
+```
+draft → pending_signature → signed
+```
+
+### Assinatura Digital
+- Hash SHA-256 com: `ata_id|signed_by|signed_by_id|timestamp`
+- Registro automático em collection `evidencias`
+- PDF gerado com bloco de assinatura contendo hash
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/pages/EmpresaAtasReuniao.jsx` (NOVO)
+- `/app/backend/server.py` (endpoints evidencias/atas)
+- `/app/frontend/src/App.js` (rota /dashboard/empresa/atas)
+- `/app/frontend/src/pages/DashboardEmpresa.js` (link sidebar)
 
