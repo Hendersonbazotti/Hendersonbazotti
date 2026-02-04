@@ -14739,9 +14739,15 @@ async def get_consolidated_report(
         else:
             end_date = datetime(target_year, target_month + 1, 1, tzinfo=timezone.utc)
         
-        month_convocations = [c for c in all_convocations 
-                             if c.get("message_sent_at") and 
-                             start_date <= c["message_sent_at"] < end_date]
+        month_convocations = []
+        for c in all_convocations:
+            sent_at = c.get("message_sent_at")
+            if sent_at:
+                # Handle both aware and naive datetimes
+                if sent_at.tzinfo is None:
+                    sent_at = sent_at.replace(tzinfo=timezone.utc)
+                if start_date <= sent_at < end_date:
+                    month_convocations.append(c)
         
         completed = sum(1 for c in month_convocations if c.get("status") == ConvocationStatus.COMPLETED.value)
         
