@@ -14878,6 +14878,398 @@ def generate_telepsico_insights(total: int, completed: int, declined: int, secto
     
     return insights
 
+# ============ DEMO MODE ENDPOINTS ============
+
+from demo_mode_module import (
+    DEMO_COMPANY_ID, DEMO_COMPANY_NAME, 
+    is_demo_company, generate_demo_company_seed,
+    generate_demo_response, assign_risk_to_respondents,
+    get_default_guide_config, RISK_PROFILES
+)
+from nr1_module import NR1_QUESTIONS
+
+# Create a router for demo mode
+demo_router = APIRouter(prefix="/api/demo", tags=["Demo Mode"])
+
+
+@demo_router.post("/seed")
+async def seed_demo_company(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Seed the demo company 'Teste Guiado' with sectors and employees"""
+    user = await get_current_user(credentials)
+    if user.get("role") not in ["admin"]:
+        raise HTTPException(status_code=403, detail="Apenas admin pode criar seed de demo")
+    
+    # Check if demo company already exists
+    existing = await db.empresas.find_one({"id": DEMO_COMPANY_ID})
+    if existing:
+        # Return existing data summary
+        sectors = await db.nr1_departments.find({"company_id": DEMO_COMPANY_ID}).to_list(100)
+        employees = await db.demo_employees.find({"company_id": DEMO_COMPANY_ID}).to_list(1000)
+        return {
+            "status": "exists",
+            "message": "Empresa demo já existe",
+            "summary": {
+                "company_id": DEMO_COMPANY_ID,
+                "company_name": DEMO_COMPANY_NAME,
+                "total_sectors": len(sectors),
+                "total_employees": len(employees)
+            }
+        }
+    
+    # Generate seed data
+    seed_data = generate_demo_company_seed()
+    
+    # Insert company
+    await db.empresas.insert_one(seed_data["company"])
+    
+    # Insert sectors as departments
+    for sector in seed_data["sectors"]:
+        await db.nr1_departments.insert_one(sector)
+    
+    # Insert shifts
+    for shift in seed_data["shifts"]:
+        await db.nr1_shifts.insert_one(shift)
+    
+    # Insert roles
+    for role in seed_data["roles"]:
+        await db.nr1_roles.insert_one(role)
+    
+    # Insert employees
+    for employee in seed_data["employees"]:
+        await db.demo_employees.insert_one(employee)
+    
+    # Create default user for demo company
+    demo_user_id = str(uuid.uuid4())
+    demo_user = {
+        "_id": demo_user_id,
+        "id": demo_user_id,
+        "email": "rh@testeguiado.demo",
+        "name": "RH Demo",
+        "password_hash": bcrypt.hashpw("demo123".encode(), bcrypt.gensalt()).decode(),
+        "role": "rh",
+        "tenant_id": DEMO_COMPANY_ID,
+        "empresa_id": DEMO_COMPANY_ID,
+        "is_active": True,
+        "is_demo": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.users.insert_one(demo_user)
+    
+    return {
+        "status": "created",
+        "message": "Empresa demo criada com sucesso",
+        "summary": seed_data["summary"],
+        "demo_user": {
+            "email": "rh@testeguiado.demo",
+            "password": "demo123"
+        }
+    }
+
+
+@demo_router.get("/company")
+async def get_demo_company_info(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get demo company info with sectors and employees"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    # Check if user is from demo company
+    if tenant_id != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Acesso restrito à empresa Teste Guiado")
+    
+    company = await db.empresas.find_one({"id": DEMO_COMPANY_ID}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=404, detail="Empresa demo não encontrada. Execute /api/demo/seed primeiro.")
+    
+    sectors = await db.nr1_departments.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    shifts = await db.nr1_shifts.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    roles = await db.nr1_roles.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Get employee counts by sector
+    employees_by_sector = {}
+    for sector in sectors:
+        count = await db.demo_employees.count_documents({
+            "company_id": DEMO_COMPANY_ID,
+            "sector_id": sector["id"],
+            "is_active": True
+        })
+        employees_by_sector[sector["id"]] = count
+    
+    total_employees = sum(employees_by_sector.values())
+    
+    return {
+        "company": company,
+        "sectors": sectors,
+        "shifts": shifts,
+        "roles": roles,
+        "employees_by_sector": employees_by_sector,
+        "total_employees": total_employees,
+        "is_demo": True
+    }
+
+
+@demo_router.get("/sectors/{sector_id}/employees")
+async def get_sector_employees(
+    sector_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get employees of a specific sector"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    if tenant_id != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Acesso restrito à empresa Teste Guiado")
+    
+    employees = await db.demo_employees.find(
+        {"company_id": DEMO_COMPANY_ID, "sector_id": sector_id, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    return employees
+
+
+@demo_router.post("/guide")
+async def create_or_update_demo_guide(
+    data: dict,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Create or update demo guide configuration for a campaign"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    if tenant_id != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Acesso restrito à empresa Teste Guiado")
+    
+    campaign_id = data.get("campaign_id")
+    sectors_config = data.get("sectors_config", [])
+    
+    if not campaign_id:
+        raise HTTPException(status_code=400, detail="campaign_id é obrigatório")
+    
+    # Verify campaign belongs to demo company
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id, "company_id": DEMO_COMPANY_ID})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Check if guide exists
+    existing = await db.demo_guides.find_one({"campaign_id": campaign_id})
+    
+    if existing:
+        # Update
+        await db.demo_guides.update_one(
+            {"campaign_id": campaign_id},
+            {"$set": {
+                "sectors_config": sectors_config,
+                "updated_at": now,
+                "updated_by_user_id": user.get("id")
+            }}
+        )
+        return {"status": "updated", "message": "Guia atualizado"}
+    else:
+        # Create
+        guide = {
+            "id": str(uuid.uuid4()),
+            "company_id": DEMO_COMPANY_ID,
+            "campaign_id": campaign_id,
+            "sectors_config": sectors_config,
+            "created_by_user_id": user.get("id"),
+            "created_at": now
+        }
+        await db.demo_guides.insert_one(guide)
+        return {"status": "created", "message": "Guia criado", "id": guide["id"]}
+
+
+@demo_router.get("/guide/{campaign_id}")
+async def get_demo_guide(
+    campaign_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get demo guide for a campaign"""
+    user = await get_current_user(credentials)
+    tenant_id = user.get("tenant_id") or user.get("empresa_id")
+    
+    if tenant_id != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Acesso restrito à empresa Teste Guiado")
+    
+    guide = await db.demo_guides.find_one({"campaign_id": campaign_id}, {"_id": 0})
+    
+    if not guide:
+        # Return default guide
+        sectors = await db.nr1_departments.find(
+            {"company_id": DEMO_COMPANY_ID, "is_active": True},
+            {"_id": 0}
+        ).to_list(100)
+        
+        return {
+            "campaign_id": campaign_id,
+            "is_default": True,
+            "sectors_config": get_default_guide_config(sectors)
+        }
+    
+    return guide
+
+
+@demo_router.get("/campaign/{campaign_id}/simulator-data")
+async def get_simulator_data(campaign_id: str):
+    """
+    Get all data needed for the simulator page.
+    This is a PUBLIC endpoint for the simulator to load.
+    """
+    # Get campaign
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Verify it's demo company
+    if campaign["company_id"] != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Simulador disponível apenas para empresa Teste Guiado")
+    
+    # Get guide
+    guide = await db.demo_guides.find_one({"campaign_id": campaign_id}, {"_id": 0})
+    
+    # Get sectors
+    sectors = await db.nr1_departments.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Get shifts
+    shifts = await db.nr1_shifts.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Get roles
+    roles = await db.nr1_roles.find(
+        {"company_id": DEMO_COMPANY_ID, "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Get employees by sector
+    employees_by_sector = {}
+    for sector in sectors:
+        emps = await db.demo_employees.find(
+            {"company_id": DEMO_COMPANY_ID, "sector_id": sector["id"], "is_active": True},
+            {"_id": 0}
+        ).to_list(100)
+        employees_by_sector[sector["id"]] = emps
+    
+    # Build config for each sector
+    sectors_config = []
+    if guide and guide.get("sectors_config"):
+        sectors_config = guide["sectors_config"]
+    else:
+        sectors_config = get_default_guide_config(sectors)
+    
+    return {
+        "campaign": campaign,
+        "sectors": sectors,
+        "shifts": shifts,
+        "roles": roles,
+        "employees_by_sector": employees_by_sector,
+        "sectors_config": sectors_config,
+        "questions": NR1_QUESTIONS,
+        "risk_profiles": RISK_PROFILES
+    }
+
+
+@demo_router.post("/campaign/{campaign_id}/submit-response")
+async def submit_demo_response(
+    campaign_id: str,
+    data: dict
+):
+    """
+    Submit a single response from the simulator.
+    Uses the same logic as the real survey submission.
+    """
+    # Get campaign
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Verify it's demo company
+    if campaign["company_id"] != DEMO_COMPANY_ID:
+        raise HTTPException(status_code=403, detail="Apenas empresa Teste Guiado")
+    
+    if campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Campanha não está aberta")
+    
+    # Extract data
+    employee_id = data.get("employee_id")
+    department_id = data.get("department_id")
+    shift_id = data.get("shift_id")
+    role_id = data.get("role_id")
+    answers = data.get("answers", {})
+    target_risk = data.get("target_risk", "medium")
+    
+    # Check if employee already responded
+    existing = await db.nr1_responses.find_one({
+        "campaign_id": campaign_id,
+        "demo_employee_id": employee_id
+    })
+    if existing:
+        return {"status": "skipped", "message": "Colaborador já respondeu"}
+    
+    # Generate answers if not provided
+    if not answers:
+        answers = generate_demo_response(NR1_QUESTIONS, target_risk)
+    
+    # Calculate score using the same function as real submissions
+    score_total, score_percentage, risk_level = calculate_score(answers)
+    
+    # Create response
+    response = SurveyResponse(
+        company_id=DEMO_COMPANY_ID,
+        campaign_id=campaign_id,
+        department_id=department_id,
+        shift_id=shift_id,
+        role_id=role_id,
+        unit_id=None,
+        answers=answers,
+        score_total=score_total,
+        score_percentage=score_percentage,
+        risk_level=risk_level
+    )
+    
+    response_dict = response.model_dump()
+    response_dict["demo_employee_id"] = employee_id
+    response_dict["is_demo"] = True
+    response_dict["target_risk"] = target_risk
+    
+    await db.nr1_responses.insert_one(response_dict)
+    
+    return {
+        "status": "success",
+        "response_id": response.id,
+        "risk_level": risk_level,
+        "score_percentage": score_percentage
+    }
+
+
+@demo_router.get("/check-demo/{company_id}")
+async def check_if_demo_company(company_id: str):
+    """Check if a company is the demo company (public endpoint)"""
+    return {
+        "is_demo": company_id == DEMO_COMPANY_ID,
+        "demo_company_id": DEMO_COMPANY_ID
+    }
+
+
+# Add demo router to app
+app.include_router(demo_router)
+
 # Include Evidências RH router
 app.include_router(evidencias_router)
 
