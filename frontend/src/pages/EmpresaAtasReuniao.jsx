@@ -428,10 +428,21 @@ export default function EmpresaAtasReuniao() {
               </p>
             </div>
           </div>
-          <Button onClick={openCreateModal} className="bg-teal-600 hover:bg-teal-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Nova Ata
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              onClick={generateDossier} 
+              variant="outline" 
+              className="border-purple-500 text-purple-400 hover:bg-purple-500/20"
+              disabled={generatingDossier}
+            >
+              {generatingDossier ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FolderOpen className="h-4 w-4 mr-2" />}
+              Dossiê de Conformidade
+            </Button>
+            <Button onClick={openCreateModal} className="bg-teal-600 hover:bg-teal-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Ata
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
