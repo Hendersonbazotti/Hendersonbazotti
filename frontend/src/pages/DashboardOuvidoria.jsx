@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { TutorialButton } from '@/components/Tutorial';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -167,6 +168,7 @@ function DashboardOuvidoria({ token }) {
             </h1>
             <p className="text-slate-400 mt-1">Gerenciamento de denúncias</p>
           </div>
+          <TutorialButton dashboardType="ouvidoria" variant="default" />
         </div>
         
         {/* Stats */}
