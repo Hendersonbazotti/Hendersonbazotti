@@ -600,15 +600,39 @@ export default function EmpresaAtasReuniao() {
                           size="sm"
                           onClick={() => openViewModal(ata)}
                           className="text-slate-400 hover:text-white"
+                          title="Ver detalhes"
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
+                        {ata.status !== 'signed' && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openQRCodeModal(ata)}
+                              className="text-slate-400 hover:text-white"
+                              title="QR Code de presença"
+                            >
+                              <QrCode className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openImportModal(ata)}
+                              className="text-slate-400 hover:text-white"
+                              title="Importar participantes"
+                            >
+                              <Upload className="h-4 w-4" />
+                            </Button>
+                          </>
+                        )}
                         {ata.status === 'signed' && (
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleGeneratePDF(ata)}
                             className="text-slate-400 hover:text-white"
+                            title="Baixar PDF"
                           >
                             <Download className="h-4 w-4" />
                           </Button>
