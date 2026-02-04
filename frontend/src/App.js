@@ -429,6 +429,10 @@ function App() {
               element={<DemoSimulatorPage />} 
             />
             <Route 
+              path="/demo/denuncia" 
+              element={<DemoDenunciaPage />} 
+            />
+            <Route 
               path="/test-credentials" 
               element={<TestCredentialsPage />} 
             />
