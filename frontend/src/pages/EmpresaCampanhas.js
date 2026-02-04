@@ -47,6 +47,8 @@ function EmpresaCampanhas() {
     start_date: '',
     end_date: ''
   });
+  const [isDemo, setIsDemo] = useState(false);
+  const [showGuidePanel, setShowGuidePanel] = useState(null); // campaign id when showing guide
 
   useEffect(() => {
     fetchData();
