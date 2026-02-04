@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TutorialButton } from '@/components/Tutorial';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -108,9 +109,12 @@ function DashboardColaborador() {
                 <p className="text-sm text-slate-400">{user?.name || user?.email}</p>
               </div>
             </div>
-            <Button variant="outline" onClick={logout} className="border-slate-600 text-slate-300">
-              Sair
-            </Button>
+            <div className="flex items-center gap-2">
+              <TutorialButton dashboardType="colaborador" variant="icon" />
+              <Button variant="outline" onClick={logout} className="border-slate-600 text-slate-300">
+                Sair
+              </Button>
+            </div>
           </div>
         </div>
       </header>
