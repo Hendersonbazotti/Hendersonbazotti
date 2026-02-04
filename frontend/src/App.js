@@ -435,6 +435,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/atas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaAtasReuniao />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
