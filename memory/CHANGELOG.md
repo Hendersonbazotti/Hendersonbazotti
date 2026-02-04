@@ -1,5 +1,31 @@
 # Dr. Line Telemedicina - CHANGELOG
 
+## [2026-02-04] Relatório de Telepsicologia - COMPLETO ✅
+
+### Implementado
+- **Endpoint Consolidado**: `GET /api/telepsico/report/consolidated`
+  - Resumo geral (total convocações, realizadas, taxa de adesão)
+  - Tendência mensal (últimos 12 meses)
+  - Análise por setor
+  - Insights automáticos com recomendações
+  
+- **Endpoint Mensal**: `GET /api/telepsico/monthly-report`
+  - Detalhamento de um mês específico
+  - Breakdown por setor
+  
+- **Frontend**: `EmpresaRelatorioTelepsico.jsx`
+  - Toggle Consolidado/Mensal
+  - Gráfico de tendência visual
+  - Cards de métricas
+  - Análise por setor com progress bars
+  - Seletor de mês/ano para visão mensal
+
+### Testes
+- API funcionando com dados reais
+- Screenshots confirmam UI funcional
+
+---
+
 ## [2026-01-29] Módulo 2: Setor Alto Risco → Telepsicologia - COMPLETO ✅
 
 ### Implementado
