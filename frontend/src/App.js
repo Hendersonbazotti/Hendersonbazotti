@@ -414,6 +414,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/relatorio-telepsico" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaRelatorioTelepsico />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/:empresaId" 
               element={
                 <PrivateRoute>
