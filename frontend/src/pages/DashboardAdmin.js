@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TutorialButton } from '@/components/Tutorial';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -62,7 +63,10 @@ function DashboardAdmin() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8 flex items-center justify-between" data-testid="sidebar-title">
+            CONTABILIDADE NR-1
+            <TutorialButton dashboardType="admin" variant="icon" />
+          </h1>
           <nav className="space-y-2">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">
               <BarChart3 className="h-4 w-4 inline mr-2" />
