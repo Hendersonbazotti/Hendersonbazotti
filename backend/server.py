@@ -15403,7 +15403,8 @@ async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_u
     await db.atas.insert_one(ata)
     
     # Return without _id
-    del ata["_id"] if "_id" in ata else None
+    if "_id" in ata:
+        del ata["_id"]
     
     return {"message": "Ata criada com sucesso", "ata": ata}
 
