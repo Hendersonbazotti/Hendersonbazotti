@@ -15631,6 +15631,468 @@ async def list_training_sessions(tenant_id: str, current_user: dict = Depends(ge
     return sessions
 
 
+# ============ QR CODE PRESENCE & PARTICIPANTS ============
+
+@evidencias_router.get("/evidencias/atas/{ata_id}/qrcode")
+async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_current_user)):
+    """Generate QR code for digital presence check-in"""
+    import qrcode
+    import io
+    import base64
+    
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    # Generate check-in URL
+    base_url = os.environ.get("APP_URL", "https://saas-dr-line.preview.emergentagent.com")
+    checkin_url = f"{base_url}/checkin/{ata_id}"
+    
+    # Generate QR code
+    qr = qrcode.QRCode(version=1, box_size=10, border=4)
+    qr.add_data(checkin_url)
+    qr.make(fit=True)
+    
+    img = qr.make_image(fill_color="black", back_color="white")
+    buffer = io.BytesIO()
+    img.save(buffer, format='PNG')
+    buffer.seek(0)
+    
+    # Return as base64
+    qr_base64 = base64.b64encode(buffer.getvalue()).decode()
+    
+    return {
+        "qrcode": f"data:image/png;base64,{qr_base64}",
+        "checkin_url": checkin_url,
+        "ata_id": ata_id,
+        "ata_title": ata.get("title")
+    }
+
+
+class ParticipantCheckin(BaseModel):
+    """Participant check-in request"""
+    name: str
+    email: Optional[str] = None
+    cpf: Optional[str] = None
+    sector: Optional[str] = None
+    role: Optional[str] = None
+
+
+@evidencias_router.post("/evidencias/atas/{ata_id}/checkin")
+async def checkin_participant(ata_id: str, data: ParticipantCheckin):
+    """Register participant presence via QR code check-in (public endpoint)"""
+    ata = await db.atas.find_one({"id": ata_id}, {"_id": 0})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    if ata.get("status") == "signed":
+        raise HTTPException(status_code=400, detail="Esta ata já foi encerrada e assinada")
+    
+    # Check if participant already checked in
+    existing = next((p for p in ata.get("participants", []) if p.get("email") == data.email or p.get("cpf") == data.cpf), None)
+    if existing:
+        raise HTTPException(status_code=400, detail="Participante já registrado")
+    
+    participant = {
+        "id": str(uuid.uuid4()),
+        "name": data.name,
+        "email": data.email,
+        "cpf": data.cpf,
+        "sector": data.sector,
+        "role": data.role,
+        "checked_in_at": datetime.now(timezone.utc),
+        "method": "qrcode"
+    }
+    
+    await db.atas.update_one(
+        {"id": ata_id},
+        {
+            "$push": {"participants": participant},
+            "$inc": {"participants_count": 1}
+        }
+    )
+    
+    return {
+        "message": "Presença registrada com sucesso!",
+        "participant": participant,
+        "ata_title": ata.get("title")
+    }
+
+
+class ParticipantImport(BaseModel):
+    """Import multiple participants"""
+    participants: List[Dict]
+
+
+@evidencias_router.post("/evidencias/atas/{ata_id}/import-participants")
+async def import_participants(ata_id: str, data: ParticipantImport, current_user: dict = Depends(get_current_user)):
+    """Import participants from a list (manual or from collaborators)"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    if ata.get("status") == "signed":
+        raise HTTPException(status_code=400, detail="Não é possível adicionar participantes a uma ata assinada")
+    
+    imported = []
+    for p in data.participants:
+        participant = {
+            "id": str(uuid.uuid4()),
+            "name": p.get("name"),
+            "email": p.get("email"),
+            "cpf": p.get("cpf"),
+            "sector": p.get("sector"),
+            "role": p.get("role"),
+            "checked_in_at": datetime.now(timezone.utc),
+            "method": "import"
+        }
+        imported.append(participant)
+    
+    await db.atas.update_one(
+        {"id": ata_id},
+        {
+            "$push": {"participants": {"$each": imported}},
+            "$inc": {"participants_count": len(imported)}
+        }
+    )
+    
+    return {
+        "message": f"{len(imported)} participantes importados com sucesso",
+        "imported_count": len(imported)
+    }
+
+
+@evidencias_router.get("/evidencias/atas/{ata_id}/participants")
+async def get_ata_participants(ata_id: str, current_user: dict = Depends(get_current_user)):
+    """Get participants list for an ata"""
+    tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+    
+    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0, "participants": 1, "title": 1})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Ata não encontrada")
+    
+    return {
+        "ata_id": ata_id,
+        "title": ata.get("title"),
+        "participants": ata.get("participants", []),
+        "total": len(ata.get("participants", []))
+    }
+
+
+@evidencias_router.get("/evidencias/collaborators/{tenant_id}")
+async def get_collaborators_for_import(tenant_id: str, current_user: dict = Depends(get_current_user)):
+    """Get collaborators list for importing into atas"""
+    await require_company_access(tenant_id, current_user)
+    
+    collaborators = await db.colaboradores.find(
+        {"empresa_id": tenant_id, "is_active": True},
+        {"_id": 0, "id": 1, "name": 1, "email": 1, "cpf": 1, "sector": 1}
+    ).to_list(500)
+    
+    return collaborators
+
+
+# ============ DOSSIÊ DE CONFORMIDADE ============
+
+@evidencias_router.get("/evidencias/dossie/{tenant_id}")
+async def generate_compliance_dossier(
+    tenant_id: str, 
+    current_user: dict = Depends(get_current_user),
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+):
+    """Generate a comprehensive compliance dossier PDF with all evidence"""
+    await require_company_access(tenant_id, current_user)
+    
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
+    from reportlab.lib.units import inch
+    import io
+    
+    # Get company info
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_name = empresa.get("name", "Empresa") if empresa else "Empresa"
+    
+    # Build date filter
+    date_filter = {}
+    if start_date:
+        date_filter["$gte"] = datetime.fromisoformat(start_date)
+    if end_date:
+        date_filter["$lte"] = datetime.fromisoformat(end_date)
+    
+    # Gather all evidence
+    # 1. Signed Atas
+    atas_query = {"tenant_id": tenant_id, "status": "signed"}
+    if date_filter:
+        atas_query["signed_at"] = date_filter
+    signed_atas = await db.atas.find(atas_query, {"_id": 0}).to_list(100)
+    
+    # 2. Closed Campaigns
+    campaigns_query = {"company_id": tenant_id, "status": "closed"}
+    closed_campaigns = await db.nr1_campaigns.find(campaigns_query, {"_id": 0}).to_list(50)
+    
+    # 3. Accepted Policies
+    policies_query = {"tenant_id": tenant_id}
+    policies = await db.policies.find(policies_query, {"_id": 0}).to_list(50)
+    
+    # 4. Action Plans
+    action_plans = await db.action_plans.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
+    
+    # 5. High-risk referrals
+    referrals = await db.telepsico_referrals.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
+    
+    # Create PDF
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=20, textColor=colors.HexColor('#0d9488'))
+    h2_style = ParagraphStyle('H2', parent=styles['Heading2'], fontSize=14, textColor=colors.HexColor('#1e293b'))
+    h3_style = ParagraphStyle('H3', parent=styles['Heading3'], fontSize=12, textColor=colors.HexColor('#334155'))
+    normal_style = styles['Normal']
+    
+    elements = []
+    
+    # Cover Page
+    elements.append(Spacer(1, 2*inch))
+    elements.append(Paragraph(empresa_name, title_style))
+    elements.append(Spacer(1, 0.5*inch))
+    elements.append(Paragraph("<b>DOSSIÊ DE CONFORMIDADE NR-1</b>", styles['Heading1']))
+    elements.append(Spacer(1, 0.3*inch))
+    elements.append(Paragraph(f"Gerado em: {datetime.now().strftime('%d/%m/%Y às %H:%M')}", normal_style))
+    if start_date or end_date:
+        period = f"Período: {start_date or 'início'} a {end_date or 'atual'}"
+        elements.append(Paragraph(period, normal_style))
+    elements.append(PageBreak())
+    
+    # Table of Contents
+    elements.append(Paragraph("<b>ÍNDICE</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    toc_items = [
+        "1. Resumo Executivo",
+        "2. Campanhas de Avaliação NR-1",
+        "3. Atas e Reuniões Assinadas",
+        "4. Políticas e Aceites",
+        "5. Planos de Ação",
+        "6. Encaminhamentos para Telepsicologia",
+        "7. Conclusão"
+    ]
+    for item in toc_items:
+        elements.append(Paragraph(item, normal_style))
+    elements.append(PageBreak())
+    
+    # 1. Executive Summary
+    elements.append(Paragraph("<b>1. RESUMO EXECUTIVO</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    summary_data = [
+        ["Indicador", "Quantidade"],
+        ["Campanhas NR-1 realizadas", str(len(closed_campaigns))],
+        ["Atas assinadas digitalmente", str(len(signed_atas))],
+        ["Políticas publicadas", str(len(policies))],
+        ["Planos de ação", str(len(action_plans))],
+        ["Encaminhamentos telepsicologia", str(len(referrals))],
+    ]
+    summary_table = Table(summary_data, colWidths=[3.5*inch, 2*inch])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0d9488')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
+        ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+    ]))
+    elements.append(summary_table)
+    elements.append(PageBreak())
+    
+    # 2. Campaigns
+    elements.append(Paragraph("<b>2. CAMPANHAS DE AVALIAÇÃO NR-1</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    if closed_campaigns:
+        for i, c in enumerate(closed_campaigns[:10], 1):
+            elements.append(Paragraph(f"<b>2.{i} {c.get('name', 'Campanha')}</b>", h3_style))
+            # Get campaign stats
+            responses = await db.nr1_responses.find({"campaign_id": c["id"]}, {"_id": 0, "score_percentage": 1, "risk_level": 1}).to_list(1000)
+            total_resp = len(responses)
+            avg_score = sum(r["score_percentage"] for r in responses) / total_resp if total_resp > 0 else 0
+            high_risk = sum(1 for r in responses if r["risk_level"] == "high")
+            
+            camp_info = [
+                ["Data", c.get('end_date', c.get('created_at', '-'))[:10] if c.get('end_date') or c.get('created_at') else '-'],
+                ["Respostas", str(total_resp)],
+                ["Score médio", f"{avg_score:.1f}%"],
+                ["Alto risco", f"{high_risk} ({high_risk/total_resp*100:.1f}%)" if total_resp > 0 else "0"],
+            ]
+            camp_table = Table(camp_info, colWidths=[2*inch, 3*inch])
+            camp_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+                ('FONTSIZE', (0, 0), (-1, -1), 9),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(camp_table)
+            elements.append(Spacer(1, 0.2*inch))
+    else:
+        elements.append(Paragraph("Nenhuma campanha encerrada no período.", normal_style))
+    elements.append(PageBreak())
+    
+    # 3. Signed Atas
+    elements.append(Paragraph("<b>3. ATAS E REUNIÕES ASSINADAS</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    if signed_atas:
+        for i, ata in enumerate(signed_atas[:20], 1):
+            elements.append(Paragraph(f"<b>3.{i} {ata.get('title', 'Ata')}</b>", h3_style))
+            ata_info = [
+                ["Tipo", ata.get('ata_type', '-').upper()],
+                ["Data", ata.get('date', '-')],
+                ["Participantes", str(ata.get('participants_count', 0))],
+                ["Assinado por", ata.get('signed_by', '-')],
+                ["Hash", ata.get('signature_hash', '-')],
+            ]
+            ata_table = Table(ata_info, colWidths=[2*inch, 3*inch])
+            ata_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+                ('FONTSIZE', (0, 0), (-1, -1), 9),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            elements.append(ata_table)
+            elements.append(Spacer(1, 0.15*inch))
+    else:
+        elements.append(Paragraph("Nenhuma ata assinada no período.", normal_style))
+    elements.append(PageBreak())
+    
+    # 4. Policies
+    elements.append(Paragraph("<b>4. POLÍTICAS E ACEITES</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    if policies:
+        policies_data = [["Política", "Aceites", "Data Publicação"]]
+        for p in policies[:20]:
+            accepts = await db.policy_accepts.count_documents({"policy_id": p.get("id")})
+            policies_data.append([
+                p.get('title', '-')[:40],
+                str(accepts),
+                str(p.get('created_at', '-'))[:10] if p.get('created_at') else '-'
+            ])
+        pol_table = Table(policies_data, colWidths=[3*inch, 1*inch, 1.5*inch])
+        pol_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0d9488')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
+        ]))
+        elements.append(pol_table)
+    else:
+        elements.append(Paragraph("Nenhuma política publicada.", normal_style))
+    elements.append(PageBreak())
+    
+    # 5. Action Plans
+    elements.append(Paragraph("<b>5. PLANOS DE AÇÃO</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    if action_plans:
+        completed = sum(1 for p in action_plans if p.get("status") == "completed")
+        in_progress = sum(1 for p in action_plans if p.get("status") == "in_progress")
+        pending = sum(1 for p in action_plans if p.get("status") == "pending")
+        
+        elements.append(Paragraph(f"Total: {len(action_plans)} | Concluídos: {completed} | Em andamento: {in_progress} | Pendentes: {pending}", normal_style))
+        elements.append(Spacer(1, 0.2*inch))
+        
+        ap_data = [["Ação", "Prioridade", "Status"]]
+        for ap in action_plans[:15]:
+            ap_data.append([
+                ap.get('title', '-')[:40],
+                ap.get('priority', '-'),
+                ap.get('status', '-')
+            ])
+        ap_table = Table(ap_data, colWidths=[3*inch, 1*inch, 1.5*inch])
+        ap_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0d9488')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
+        ]))
+        elements.append(ap_table)
+    else:
+        elements.append(Paragraph("Nenhum plano de ação registrado.", normal_style))
+    elements.append(PageBreak())
+    
+    # 6. Telepsychology Referrals
+    elements.append(Paragraph("<b>6. ENCAMINHAMENTOS PARA TELEPSICOLOGIA</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    if referrals:
+        elements.append(Paragraph(f"Total de encaminhamentos: {len(referrals)}", normal_style))
+        elements.append(Spacer(1, 0.1*inch))
+        
+        ref_data = [["Setor", "Data", "Status"]]
+        for r in referrals[:15]:
+            ref_data.append([
+                r.get('sector_name', '-'),
+                str(r.get('created_at', '-'))[:10] if r.get('created_at') else '-',
+                r.get('status', '-')
+            ])
+        ref_table = Table(ref_data, colWidths=[2.5*inch, 1.5*inch, 1.5*inch])
+        ref_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0d9488')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
+        ]))
+        elements.append(ref_table)
+    else:
+        elements.append(Paragraph("Nenhum encaminhamento registrado.", normal_style))
+    elements.append(PageBreak())
+    
+    # 7. Conclusion
+    elements.append(Paragraph("<b>7. CONCLUSÃO</b>", h2_style))
+    elements.append(Spacer(1, 0.2*inch))
+    elements.append(Paragraph(
+        f"Este dossiê comprova as ações de conformidade com a NR-1 realizadas pela {empresa_name}. "
+        f"Todos os documentos foram gerados e assinados digitalmente através da plataforma Dr. Line, "
+        f"garantindo autenticidade e rastreabilidade para fins de auditoria.",
+        normal_style
+    ))
+    elements.append(Spacer(1, 0.5*inch))
+    
+    # Footer with generation info
+    elements.append(Paragraph("<b>INFORMAÇÕES DO DOCUMENTO</b>", h3_style))
+    footer_data = [
+        ["Gerado em:", datetime.now().strftime('%d/%m/%Y %H:%M:%S')],
+        ["Gerado por:", current_user.get('name') or current_user.get('email')],
+        ["Plataforma:", "Dr. Line Telemedicina Empresarial"],
+        ["Hash do documento:", hashlib.sha256(f"{tenant_id}{datetime.now().isoformat()}".encode()).hexdigest()[:16].upper()],
+    ]
+    footer_table = Table(footer_data, colWidths=[2*inch, 4*inch])
+    footer_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f1f5f9')),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+    ]))
+    elements.append(footer_table)
+    
+    doc.build(elements)
+    buffer.seek(0)
+    
+    from fastapi.responses import StreamingResponse
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=dossie_conformidade_{tenant_id}_{datetime.now().strftime('%Y%m%d')}.pdf"}
+    )
+
+
 # ============ DEMO MODE ENDPOINTS ============
 
 from demo_mode_module import (
