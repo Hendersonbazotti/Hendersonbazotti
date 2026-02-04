@@ -2286,31 +2286,112 @@ pending → sent → wants_scheduling → scheduled → completed
 
 ---
 
-## STATUS ATUAL DA PLATAFORMA (2026-01-29)
+## ✅ TUTORIAIS E CONTAS DE TESTE (2026-02-04) - IMPLEMENTADO
+
+### Sistema de Tutoriais
+Implementado sistema de tutoriais em todos os 6 dashboards principais da plataforma.
+
+**Componente Tutorial** (`/app/frontend/src/components/Tutorial.jsx`):
+- Modal com slides navegáveis (Anterior/Próximo/Concluir)
+- Botão play/pause para auto-avançar
+- Indicadores de progresso por passos
+- Conteúdo específico para cada tipo de dashboard
+- Tips e highlights para cada passo
+
+**Dashboards com Tutorial**:
+| Dashboard | Tipo | Passos | data-testid |
+|-----------|------|--------|-------------|
+| Empresa (RH) | empresa | 8 passos | tutorial-btn-empresa |
+| Ouvidoria | ouvidoria | 4 passos | tutorial-btn-ouvidoria |
+| Admin | admin | 5 passos | tutorial-btn-admin |
+| Contabilidade | contabilidade | 6 passos | tutorial-btn-contabilidade |
+| Representante | representante | 5 passos | tutorial-btn-representante |
+| Colaborador | colaborador | 3 passos | tutorial-btn-colaborador |
+
+### Contas de Teste
+Sistema de contas de teste com acesso completo (sem restrições de trial).
+
+**Endpoint**: `POST /api/auth/create-test-accounts`
+- Cria contas para todas as roles
+- Contas têm `is_trial: false` e `is_test_account: true`
+- Senha padrão: `teste123`
+
+**Credenciais de Teste**:
+| Painel | Email | Senha | Role |
+|--------|-------|-------|------|
+| Admin | admin@teste.com | teste123 | admin |
+| RH/Empresa | empresa@teste.com | teste123 | empresa |
+| Contabilidade | contabilidade@teste.com | teste123 | contabilidade |
+| Representante | representante@teste.com | teste123 | representante |
+| Ouvidoria | ouvidoria@teste.com | teste123 | ouvidoria |
+| Colaborador | colaborador@teste.com | teste123 | colaborador |
+| **Demo Guiada** | rh@testeguiado.demo | demo123 | empresa |
+
+**Página de Credenciais** (`/test-credentials`):
+- Acesso via botão "🔑 Login Teste" no footer
+- Protegida por senha: `Morilio2025`
+- Auto-cria contas de teste ao carregar
+- Cards com credenciais e funcionalidades
+- Botões de copiar email/senha
+- Tabela de referência rápida
+
+### Arquivos Modificados
+- `/app/frontend/src/components/Tutorial.jsx` (NOVO)
+- `/app/frontend/src/pages/TestCredentialsPage.jsx` (ATUALIZADO)
+- `/app/frontend/src/pages/DashboardEmpresa.js` (TutorialButton)
+- `/app/frontend/src/pages/DashboardOuvidoria.jsx` (TutorialButton)
+- `/app/frontend/src/pages/DashboardAdmin.js` (TutorialButton)
+- `/app/frontend/src/pages/DashboardContabilidade.js` (TutorialButton)
+- `/app/frontend/src/pages/DashboardRepresentante.js` (TutorialButton)
+- `/app/frontend/src/pages/DashboardColaborador.jsx` (TutorialButton)
+- `/app/backend/server.py` (endpoint create-test-accounts)
+- `/app/frontend/src/pages/Login.js` (colaborador redirect fix)
+
+### Testes
+- Backend: 12/12 testes passaram
+- Frontend: 100% funcional (todos os 6 tutoriais testados)
+- Relatório: `/app/test_reports/iteration_20.json`
+
+---
+
+## STATUS ATUAL DA PLATAFORMA (2026-02-04)
 
 ### ✅ Completo e Testado
 1. Site B2B público (todas as páginas)
 2. Canal de Denúncias (Ouvidoria)
 3. Módulo 1 P0 - Evidências RH (Políticas, Plano de Ação, Eventos, Alertas)
 4. Módulo 2 - Setor Alto Risco → Telepsicologia
+5. Relatório Mensal de Telepsicologia
+6. **Tutoriais nos Dashboards (NOVO)**
+7. **Contas de Teste com Acesso Completo (NOVO)**
+8. Modo Demo Guiada (Fases 1-2)
 
 ### 🔴 Issue Crítica Pendente
 - **Telas em branco intermitentes** - Não investigada nesta sessão
 
 ### 📋 Próximas Tarefas (P1)
+- Completar Modo Demo Guiada (Denúncia Guiada, reavaliação/pulsos)
 - Evidências RH P1 (Atas, Treinamentos)
-- Asaas Webhook
-- SMS/Email reais
-- Validação de senha
+- Integrar chaves reais (Twilio, SendGrid, Asaas) quando fornecidas
+- Validação de senha com regras de complexidade
+
+### 📋 Tarefas Futuras (P2/P3)
+- Evidências RH P2 (Assinatura externa, Dossiê de Diligência)
+- Refatorar server.py (15k+ linhas)
+- Expandir Portal do Colaborador
 
 ### Arquivos de Referência
 - **CHANGELOG.md** - Histórico de implementações
 - **ROADMAP.md** - Tarefas futuras priorizadas
 
 ### Credenciais de Teste
-- Admin: admin@nr1.com.br / admin123
-- RH: rh@empresa.com / rh123
-- Ouvidoria: ouvidoria@empresa.com / ouvidoria123
-
+- **Acesso via footer**: Botão "🔑 Login Teste" → Senha: `Morilio2025`
+- Admin: admin@teste.com / teste123
+- RH: empresa@teste.com / teste123
+- Contabilidade: contabilidade@teste.com / teste123
+- Representante: representante@teste.com / teste123
+- Ouvidoria: ouvidoria@teste.com / teste123
+- Colaborador: colaborador@teste.com / teste123
+- **Demo Guiada**: rh@testeguiado.demo / demo123
 
 
