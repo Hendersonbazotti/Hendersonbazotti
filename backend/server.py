@@ -1586,6 +1586,266 @@ async def get_survey_by_token(token: str):
     }
 
 
+# ============ PULSE SURVEYS & HISTORICAL COMPARISON ============
+
+@api_router.get("/nr1/company/{company_id}/campaigns/history")
+async def get_campaigns_history(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Get historical campaign data for comparison - shows evolution over time"""
+    await require_company_access(company_id, current_user)
+    
+    # Get all closed campaigns with their aggregate scores
+    campaigns = await db.nr1_campaigns.find(
+        {"company_id": company_id, "status": "closed"},
+        {"_id": 0}
+    ).sort("end_date", 1).to_list(50)
+    
+    history = []
+    for c in campaigns:
+        # Get aggregate stats for this campaign
+        responses = await db.nr1_responses.find(
+            {"campaign_id": c["id"]},
+            {"_id": 0, "score_percentage": 1, "risk_level": 1}
+        ).to_list(1000)
+        
+        if not responses:
+            continue
+        
+        total_responses = len(responses)
+        avg_score = sum(r["score_percentage"] for r in responses) / total_responses if total_responses > 0 else 0
+        
+        risk_counts = {"low": 0, "medium": 0, "high": 0}
+        for r in responses:
+            risk_counts[r["risk_level"]] = risk_counts.get(r["risk_level"], 0) + 1
+        
+        history.append({
+            "campaign_id": c["id"],
+            "campaign_name": c["name"],
+            "campaign_type": c.get("campaign_type", "baseline"),
+            "end_date": c.get("end_date"),
+            "created_at": c.get("created_at"),
+            "total_responses": total_responses,
+            "avg_score": round(avg_score, 1),
+            "risk_distribution": {
+                "low": round(risk_counts["low"] / total_responses * 100, 1) if total_responses > 0 else 0,
+                "medium": round(risk_counts["medium"] / total_responses * 100, 1) if total_responses > 0 else 0,
+                "high": round(risk_counts["high"] / total_responses * 100, 1) if total_responses > 0 else 0
+            },
+            "risk_counts": risk_counts
+        })
+    
+    # Calculate trends if we have multiple campaigns
+    trends = {}
+    if len(history) >= 2:
+        first = history[0]
+        last = history[-1]
+        trends = {
+            "score_change": round(last["avg_score"] - first["avg_score"], 1),
+            "score_trend": "improving" if last["avg_score"] > first["avg_score"] else "declining" if last["avg_score"] < first["avg_score"] else "stable",
+            "high_risk_change": round(last["risk_distribution"]["high"] - first["risk_distribution"]["high"], 1),
+            "campaigns_count": len(history)
+        }
+    
+    return {
+        "company_id": company_id,
+        "history": history,
+        "trends": trends
+    }
+
+
+@api_router.post("/nr1/company/{company_id}/campaigns/pulse")
+async def create_pulse_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
+    """Create a pulse survey (shorter questionnaire for follow-up)"""
+    await require_company_access(company_id, current_user)
+    
+    # Generate unique token
+    token = str(uuid.uuid4())[:8].upper()
+    
+    # Get company name
+    empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0, "name": 1})
+    empresa_name = empresa["name"] if empresa else "Empresa"
+    
+    # Generate WhatsApp message for pulse
+    base_url = os.environ.get("APP_URL", "https://saas-dr-line.preview.emergentagent.com")
+    survey_url = f"{base_url}/responder/{token}"
+    
+    whatsapp_msg = f"""Olá! 👋
+
+A *{empresa_name}* está realizando uma pesquisa rápida de acompanhamento.
+
+📋 *{data.name}*
+⏱️ Tempo: apenas 2 minutos
+🔒 100% anônimo
+
+Acesse aqui: {survey_url}
+
+Sua participação é muito importante para melhorarmos!
+
+RH"""
+    
+    campaign = SurveyCampaign(
+        company_id=company_id,
+        name=data.name,
+        description=data.description or "Pesquisa de pulso - acompanhamento rápido",
+        start_date=data.start_date,
+        end_date=data.end_date,
+        created_by_user_id=current_user["id"],
+        token=token,
+        min_responses_per_group=data.min_responses_per_group,
+        target_responses=data.target_responses,
+        distribution_mode=data.distribution_mode,
+        whatsapp_message=whatsapp_msg,
+        campaign_type="pulse",
+        parent_campaign_id=data.parent_campaign_id,
+        is_pulse=True
+    )
+    
+    campaign_dict = campaign.model_dump()
+    campaign_dict["campaign_type"] = "pulse"
+    campaign_dict["is_pulse"] = True
+    campaign_dict["parent_campaign_id"] = data.parent_campaign_id
+    
+    await db.nr1_campaigns.insert_one(campaign_dict)
+    
+    return {
+        "message": "Campanha de pulso criada",
+        "campaign": campaign_dict,
+        "questions": NR1_PULSE_QUESTIONS,
+        "whatsapp_message": whatsapp_msg
+    }
+
+
+@api_router.get("/nr1/pulse/questions")
+async def get_pulse_questions():
+    """Get pulse survey questions (public endpoint)"""
+    return {
+        "questions": NR1_PULSE_QUESTIONS,
+        "options": ANSWER_OPTIONS,
+        "estimated_time": "2 minutos"
+    }
+
+
+@api_router.get("/nr1/survey/{token}/pulse")
+async def get_pulse_survey_by_token(token: str):
+    """Get pulse survey data by token (public endpoint)"""
+    campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] != "open":
+        raise HTTPException(status_code=400, detail="Esta campanha não está aberta para respostas")
+    
+    # Check if it's a pulse campaign
+    is_pulse = campaign.get("is_pulse", False) or campaign.get("campaign_type") == "pulse"
+    
+    # Get departments, shifts, roles for the company
+    departments = await db.nr1_departments.find(
+        {"company_id": campaign["company_id"], "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    shifts = await db.nr1_shifts.find(
+        {"company_id": campaign["company_id"], "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    roles = await db.nr1_roles.find(
+        {"company_id": campaign["company_id"], "is_active": True},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Return pulse questions if it's a pulse campaign
+    questions = NR1_PULSE_QUESTIONS if is_pulse else NR1_QUESTIONS
+    
+    return {
+        "campaign_id": campaign["id"],
+        "campaign_name": campaign["name"],
+        "campaign_type": campaign.get("campaign_type", "baseline"),
+        "is_pulse": is_pulse,
+        "company_id": campaign["company_id"],
+        "departments": departments,
+        "shifts": shifts,
+        "roles": roles,
+        "questions": questions,
+        "options": ANSWER_OPTIONS,
+        "estimated_time": "2 minutos" if is_pulse else "5-10 minutos"
+    }
+
+
+@api_router.get("/nr1/campaigns/{campaign_id}/compare/{baseline_id}")
+async def compare_campaigns(campaign_id: str, baseline_id: str, current_user: dict = Depends(get_current_user)):
+    """Compare two campaigns (typically a pulse vs baseline)"""
+    # Get both campaigns
+    current_campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    baseline_campaign = await db.nr1_campaigns.find_one({"id": baseline_id}, {"_id": 0})
+    
+    if not current_campaign or not baseline_campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Validate access
+    await require_company_access(current_campaign["company_id"], current_user)
+    
+    # Get responses for both campaigns
+    current_responses = await db.nr1_responses.find(
+        {"campaign_id": campaign_id},
+        {"_id": 0, "score_percentage": 1, "risk_level": 1, "department_id": 1}
+    ).to_list(1000)
+    
+    baseline_responses = await db.nr1_responses.find(
+        {"campaign_id": baseline_id},
+        {"_id": 0, "score_percentage": 1, "risk_level": 1, "department_id": 1}
+    ).to_list(1000)
+    
+    # Calculate stats
+    def calc_stats(responses):
+        if not responses:
+            return {"avg_score": 0, "risk_counts": {"low": 0, "medium": 0, "high": 0}, "total": 0}
+        total = len(responses)
+        avg = sum(r["score_percentage"] for r in responses) / total
+        risk_counts = {"low": 0, "medium": 0, "high": 0}
+        for r in responses:
+            risk_counts[r["risk_level"]] = risk_counts.get(r["risk_level"], 0) + 1
+        return {
+            "avg_score": round(avg, 1),
+            "risk_counts": risk_counts,
+            "risk_distribution": {
+                "low": round(risk_counts["low"] / total * 100, 1),
+                "medium": round(risk_counts["medium"] / total * 100, 1),
+                "high": round(risk_counts["high"] / total * 100, 1)
+            },
+            "total": total
+        }
+    
+    current_stats = calc_stats(current_responses)
+    baseline_stats = calc_stats(baseline_responses)
+    
+    # Calculate changes
+    score_change = round(current_stats["avg_score"] - baseline_stats["avg_score"], 1)
+    high_risk_change = round(
+        current_stats["risk_distribution"]["high"] - baseline_stats["risk_distribution"]["high"], 1
+    ) if current_stats["total"] > 0 and baseline_stats["total"] > 0 else 0
+    
+    return {
+        "current_campaign": {
+            "id": campaign_id,
+            "name": current_campaign["name"],
+            "type": current_campaign.get("campaign_type", "pulse"),
+            "stats": current_stats
+        },
+        "baseline_campaign": {
+            "id": baseline_id,
+            "name": baseline_campaign["name"],
+            "type": baseline_campaign.get("campaign_type", "baseline"),
+            "stats": baseline_stats
+        },
+        "comparison": {
+            "score_change": score_change,
+            "score_trend": "improving" if score_change > 0 else "declining" if score_change < 0 else "stable",
+            "high_risk_change": high_risk_change,
+            "high_risk_trend": "improving" if high_risk_change < 0 else "worsening" if high_risk_change > 0 else "stable"
+        }
+    }
+
+
 @api_router.post("/nr1/survey/{token}/submit")
 async def submit_survey_by_token(token: str, data: SurveySubmission):
     """Submeter resposta via token (endpoint público)"""
