@@ -45,6 +45,8 @@ function Login() {
           targetPath = '/dashboard/contabilidade';
         } else if (user.role === 'ouvidoria') {
           targetPath = '/dashboard/ouvidoria';
+        } else if (user.role === 'colaborador') {
+          targetPath = '/dashboard/colaborador';
         } else if (user.role === 'rh' || user.role === 'empresa') {
           targetPath = '/dashboard/empresa';
         }
