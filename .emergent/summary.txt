@@ -3,80 +3,79 @@
 The user's initial request for a B2B website redesign has evolved into building a comprehensive, multi-tenant SaaS platform, Dr. Line Telemedicina Empresarial + Conformidade NR-1.
 
 **PRODUCT REQUIREMENTS:**
-1.  **Canal de Denúncias (Whistleblower Channel):** A complete module for anonymous/identified complaints, managed by a restricted Ouvidoria (Ombudsman) role. This was completed in the session.
-2.  **Evidências RH / Diligência NR-1 Package:** A new, large-scale feature set to be implemented in phases (P0, P1, P2) to create auditable records for HR routines.
-    *   **P0 (Completed):**
-        *   Policies & Communications with Digital Acknowledgement.
-        *   Action Plan Checklists with mandatory evidence.
-        *   Events & Digital Presence Management (QR Code/Kiosk).
-        *   Basic Alerts for pending tasks.
-    *   **P1/P2 (Upcoming):** E-signatures, training modules, diligence dossiers, etc.
-3.  **Protocolo Setor em Alto Risco → Telepsicologia:** A simplified workflow (requested by the user to deviate from the initial spec) where the HR department identifies employees in high-risk sectors and facilitates scheduling psychology appointments through a new dashboard, without a dedicated psychologist role in the system.
+1.  **Canal de Denúncias (Whistleblower Channel):** A complete module for anonymous/identified complaints. (Completed)
+2.  **Evidências RH / Diligência NR-1 Package:** A feature set for auditable HR records. (Phase P0 Completed)
+3.  **Protocolo Setor em Alto Risco → Telepsicologia:** A workflow for HR to manage mental health support for high-risk employees. (Completed)
+4.  **Relatório Mensal de Telepsicologia:** A consolidated report for managers. (Completed)
+5.  **Modo Demo Guiada:** A large-scale feature for a specific company (Teste Guiado) to simulate real user interactions (answering campaigns, generating reports) for demonstration purposes. (In Progress)
+6.  **Contas de Teste e Tutoriais:** A new, high-priority request to create test accounts for all user roles, a password-protected page to view them, and in-app tutorials for each dashboard to help the user understand and demonstrate the platform. (In Progress)
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
 -   A full-stack application with a React frontend and a FastAPI backend using MongoDB.
--   The **Canal de Denúncias (Whistleblower Channel)** is fully implemented and tested, including public forms, a tracking page, and a secure management dashboard.
--   **Módulo 1 P0 - Evidências RH** is fully implemented and tested. This includes the backend APIs and frontend pages for:
-    *   Policies & Communications ()
-    *   Action Plan Checklists ()
-    *   Events & Presence ()
-    *   Alerts ()
--   The initial scaffolding for **Módulo 2: Setor Alto Risco** has been created, including the backend module (), FastAPI router, and frontend placeholder pages ().
+-   Several core modules are complete and tested: Canal de Denúncias, Módulo 1 P0 - Evidências RH, Módulo 2: Telepsicologia, and the Relatório Mensal de Telepsicologia.
+-   The **Modo Demo Guiada** is partially implemented. The backend seed scripts, API endpoints (), and frontend simulator page () are functional. The Guiar Campanha configuration panel has been successfully integrated into the campaigns page for the demo company.
+-   The **Contas de Teste** feature is partially implemented. A script to create test users for all roles is complete, and a password-protected page () has been created to display these credentials.
 
 **Last working item**:
--   **Last item agent was working**: Initiating the implementation of **Módulo 2: Setor em Alto Risco → Telepsicologia**. The agent created the necessary backend module, router, and frontend page scaffolds. A new menu item Setores Alto Risco was successfully added to the company dashboard.
+-   **Last item agent was working**: Implementing the user's urgent request for test accounts and tutorials. The agent successfully created a script to seed all necessary test accounts, built a new page () to display them, and made it accessible via a password-protected modal triggered from a new Login Teste button in the site's footer. The password is .
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: N (Only a visual check of the new menu item was performed).
--   **Which testing method agent to use?**: both. This new module will require comprehensive backend API testing (curl/python scripts) and frontend functional testing (using the testing agent) once the logic is implemented.
+-   **Agent Testing Done**: Y (Verified the new footer button, password prompt, and credentials page via screenshots).
+-   **Which testing method agent to use?**: frontend testing agent. The next part of the task is to create UI-heavy tutorial components for each dashboard, which is ideal for visual and functional testing by the testing agent.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
 -   **Issue 1: (P1) Intermittent blank screens on the live application.**
     -   **Attempted fixes:** None in this session.
     -   **Next debug checklist:**
-        -   Investigate server logs () for memory-related errors or long-running requests that coincide with reports of the issue.
-        -   Implement a background job queue (e.g., Celery with Redis) to offload heavy tasks like PDF generation or large data queries from the main web process.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely degrades the user experience. Fixing it is essential for the application's reliability.
+        -   Investigate server logs () for memory-related errors or long-running requests.
+        -   Consider implementing a background job queue (e.g., Celery with Redis) to offload heavy tasks like PDF generation.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely degrades the user experience.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: Y
     -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement Módulo 2: Setor em Alto Risco → Telepsicologia.**
-    -   **Where to resume**: The file scaffolding is complete. The next steps are to:
-        1.  Implement the backend logic in  and the corresponding endpoints in  for managing high-risk sectors and scheduling requests.
-        2.  Build the user interface in  to allow HR to view high-risk sectors and manage employees.
-        3.  Develop the employee-facing dashboard component () to show appointment information.
-    -   **What will be achieved with this?**: This will deliver the user-requested simplified workflow for managing mental health support for employees in high-risk sectors.
+-   **Task 1: (P0) Implement On-Demand Tutorials and Unlock Test Accounts.**
+    -   **Where to resume**: The user needs to understand the platform urgently. The next steps are:
+        1.  Create a generic Tutorial component (modal or overlay) that can be triggered by a button on each dashboard.
+        2.  Populate this component with screenshots and text explaining the features of each specific dashboard.
+        3.  Add a Tutorial button to each main dashboard page (, , etc.).
+        4.  Review the access control logic to ensure the test accounts (e.g., ) have full access to all features, bypassing any trial or payment restrictions.
+    -   **What will be achieved with this?**: This will provide the user with the necessary tools and knowledge to demonstrate the platform to potential clients.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
+    -   **Blocked on something**: None.
+-   **Task 2: (P1) Complete Modo Demo Guiada implementation.**
+    -   **Where to resume**: The core simulation is functional. The remaining parts are:
+        1.  Implement the **Denúncia Guiada** (Guided Whistleblowing) feature within the simulator.
+        2.  Test the full cycle of **re-evaluation/pulses** after a simulated campaign.
+        3.  Verify the **digital signature and storage** flow using the data generated by the demo mode.
+    -   **What will be achieved with this?**: A complete end-to-end testing and demonstration tool for the platform's core features.
     -   **Status**: IN PROGRESS
     -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on something**: None.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks (P1):**
-    -   **Implement Evidências RH - Phase P1:**
-        -   Electronic meeting minutes () with internal signatures.
-        -   Training modules () with quizzes and certificates.
-    -   **Asaas Webhook Integration:** Automate account activation upon payment.
+    -   **Implement Evidências RH - Phase P1:** Electronic meeting minutes () and training modules ().
+    -   **Real Integrations:** Replace mocked services with real keys for Twilio (SMS), SendGrid (Email), and Asaas (Payments), which the user will provide.
     -   **Password Validation:** Add complexity rules to the registration form.
-    -   **Real Integrations:** Replace mocked SMS (Twilio) and Email (SendGrid) services.
-
 -   **Future Tasks (P2/P3):**
-    -   **Complete Evidências RH - Phase P2:** Implement external signature integration and consolidated Diligence Dossier.
-    -   **Backend Modularization**: Continue refactoring the monolithic  file.
-    -   **Build Portal do Colaborador**: Expand the basic collaborator dashboard into a full-featured portal.
-    -   **Enforce Full Multi-Tenant Isolation**: Audit all database queries to ensure strict data separation.
+    -   **Complete Evidências RH - Phase P2:** Implement external signature integration and a consolidated Diligence Dossier.
+    -   **Backend Modularization**: Continue refactoring the monolithic .
+    -   **Expand Portal do Colaborador**: Build out the collaborator dashboard into a full portal.
 
 **Completed work in this session**
--   **Canal de Denúncias (Whistleblower Channel) (DONE):** A complete end-to-end implementation, from public submission forms to the secure ombudsman management dashboard. The feature was fully validated by the testing agent.
--   **Módulo 1 P0 - Evidências RH (DONE):** A complete implementation of the first phase of the HR Evidence module, including Policies, Action Plans, Events, and Alerts. All backend APIs and frontend pages were created and validated by the testing agent.
--   **Backend Refactoring Pattern Established:** Solved a critical route-loading bug in FastAPI by creating new, separate  instances for new modules and including them at the end of , after the main router has been defined.
+-   **Módulo 2: Setor em Alto Risco → Telepsicologia (DONE):** Fully implemented and validated by the testing agent.
+-   **Relatório Mensal de Telepsicologia (DONE):** New report page with charts and stats was created and verified.
+-   **Modo Demo Guiada (Phases 1-2 DONE):** The core simulation engine, backend, frontend simulator page, and configuration panel are all functional and integrated.
+-   **Contas de Teste e Página de Acesso (DONE):** A script to seed test accounts for all roles was created. A password-protected page () to view these accounts is now accessible from the site footer.
 
 **Earlier issues found/mentioned but not fixed**
--   The critical **intermittent blank screens** issue remains unresolved and has been carried over from previous sessions. This is a high-priority stability problem.
+-   The critical **intermittent blank screens** issue remains unresolved.
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
@@ -87,63 +86,56 @@ The user's initial request for a B2B website redesign has evolved into building 
 
 
 **Key Technical Concepts**
--   **Backend**: FastAPI, Pydantic, MongoDB. The agent adopted a crucial pattern of using separate  instances for new modules (, ) and including them at the end of  to avoid route registration issues caused by the file's monolithic nature.
--   **Frontend**: React, React Router, TailwindCSS, ,  for icons.
--   **Authentication**: JWT-based, with role-based access control (RBAC) checks in backend endpoints.
+-   **React State Management:** Refactored a complex component () from  to  to solve a stale closure issue within  when managing multiple timers and asynchronous states.
+-   **Database Debugging:** Successfully identified and resolved a critical bug where API endpoints failed to find data due to a mismatch between the database name used by the server () and the test scripts.
 
 **key DB schema**
--   ****: Stores whistleblower reports.
--   **, **: Manages company policies and employee acknowledgements.
--   ****: Tracks checklist items from NR-1 action plans.
--   **, **: Manages company events and attendance.
--   ****: Stores generated alerts for pending items.
--   **To be created for Módulo 2:** , .
+-   ****: Stores the simulation configuration for a given campaign instance.
+-   The , , and  collections have been seeded with extensive test data for both regular testing and the Modo Demo Guiada.
 
 **All files of reference**
--    (Main server file, heavily modified)
--    (New module for the completed P0 task)
--    (New module for the current task)
--    (Central navigation hub, modified)
--    (Main routing file, modified)
+-   
+-   
+-   
+-   
+-   
+-   
+-   
 
 **Areas that need refactoring**:
--   ****: This file is now over 14,000 lines long. While new modules are being created separately, the legacy code within this file is a significant source of technical debt and makes development and debugging difficult. A dedicated refactoring effort is highly recommended.
+-   ****: This monolithic file is now over 15,000 lines long and is a significant source of technical debt, making development and debugging difficult. A dedicated refactoring effort is highly recommended.
 
 **key api endpoints**
--   **New Endpoints Created (Evidências RH):**
-    -   , , 
-    -   , , 
-    -   , , 
-    -   , 
--   **New Endpoints to be Created (Telepsicologia):**
-    -   , , , etc.
+-   **Demo Mode:**
+    -   : Creates the Teste Guiado company.
+    -   : Saves the simulation guide.
+    -   : Submits a simulated answer.
+-   **Test Accounts:**
+    -   : Seeds the database with a full suite of test users.
+-   **Survey Endpoint (Modified):**
+    -   : Now redirects to the demo simulator if the campaign belongs to the Teste Guiado company.
 
 **Critical Info for New Agent**
--   Your immediate priority is **Task 1: Implement Módulo 2: Setor em Alto Risco → Telepsicologia**. Follow the simplified workflow requested by the user (HR-managed, no psicologo role).
--   When adding new backend modules, follow the established pattern: create a new  in  (e.g., ) and add  at the very end of the file, just before the  event. This is critical to ensure your new routes are registered correctly.
--   The user is highly responsive and provides detailed, evolving requirements. Always break down large requests into smaller parts, confirm the plan, and proceed incrementally.
+-   The user's highest priority is now getting the platform ready for demonstrations. Your immediate plan should be:
+    1.  **Implement Tutorials:** Create tutorial overlays for each dashboard.
+    2.  **Unlock Test Accounts:** Ensure test accounts have full feature access.
+    3.  **Resume Modo Demo Guiada:** Continue with the remaining tasks (Denúncia Guiada, etc.).
+    4.  **Integrate Real Keys:** The user will provide keys for Twilio, SendGrid, and Asaas soon. Be prepared to implement these integrations.
+-   The password to access the test credentials page () is ****.
 
 **documents and test reports created in this job**
--    (Validation for Canal de Denúncias)
--    (Validation for Módulo 1 P0 - Evidências RH)
--    (Updated with details of the new completed modules)
+-   
+-    (Updated)
+-    (New)
+-    (New)
 
 **Last 10 User Messages and any pending HUMAN messages**
-10. **Request**: Follow order A, B, C for the next modules. (Status: **Acknowledged**)
-9.  **Confirmation**: User confirms sim (yes) to the agent's proposed plan for Módulo 1 P0. (Status: **Completed**)
-8.  **Request**: New complex feature request for Evidências RH and Telepsicologia protocol. (Status: **In Progress**)
-7.  **Request**: Create a Evidências RH package (P0, P1, P2). (Status: **P0 Completed**)
-6.  **Confirmation**: User said sim (yes) to proceed with implementing missing endpoints for Canal de Denúncias. (Status: **Completed**)
-5.  **Request**: Asked for a summary of the entire platform and what was left to do. (Status: **Completed**)
-4.  **Confirmation**: sim (yes). (Status: **Acknowledged**)
-3.  **User Message**: voce conseue reunir um sumario de tudo que tem a plataforma ate agora mes com o que tem que acabar (can you gather a summary of everything the platform has so far along with what needs to be finished). (Status: **Completed**)
-2.  **User Message**: segue A B C (follow A B C). (Status: **Acknowledged**)
-1.  **Request**: ordem de trabalho Modulo 1 PO Modulo 2 criar um dashboard para colaboradores junto a esses modulos... - Provided a simplified workflow for the telepsychology module, removing the psychologist role and making it HR-driven. Also provided an order of work. (Status: **Acknowledged, In Progress**)
+1.  **User Request:** The user urgently needs test accounts for all panels, a password-protected page to access them, tutorials for each dashboard, and for test accounts to have all features unlocked. They need this to understand and demonstrate the platform. They will provide API keys for Twilio, SendGrid, and Asaas tomorrow. (Status: **In Progress**)
 
 **Project Health Check:**
 -   **Broken**: The intermittent blank screens issue is a critical, unresolved stability risk.
 -   **Mocked**: SMS sending (Twilio), transactional emails (SendGrid), and automatic account activation via Asaas payment webhook.
--   **Technical Debt**: The main  file has grown to over 14,000 lines and is a major liability.
+-   **Technical Debt**: The main  file has grown to over 15,000 lines and is a major liability.
 
 **3rd Party Integrations**
 -   Asaas (Payment Processing)
@@ -154,20 +146,17 @@ The user's initial request for a B2B website redesign has evolved into building 
 -   SendGrid (Email - Planned/Mocked)
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent was used successfully to validate the Canal de Denúncias and Módulo 1 P0 features.
+-   **Testing agent used after significant changes**: YES
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**:
-    -   
     -   
 -   **Known regressions**: None.
 
 **Credentials to test flow:**
--   **Admin**:  / 
--   **Company (RH User)**:  / 
--   **Ouvidoria (Ombudsman)**:  / 
+A comprehensive list of test credentials is now available on the  page. To access it, click the 🔑 Login Teste button in the website footer and enter the password . The primary demo account is  / .
 
 **What agent forgot to execute**
--   The agent has not yet addressed the long-standing critical issue of intermittent blank screens.
--   Password validation complexity rules for registration have not been implemented.
--   The Asaas webhook for automatic account activation after payment remains a pending task.
+-   The agent has not yet started the Tutorials part of the user's latest request.
+-   The agent has not yet investigated how to unlock all features for the test accounts.
+-   The long-standing critical issue of intermittent blank screens has not been addressed.
 </analysis>
