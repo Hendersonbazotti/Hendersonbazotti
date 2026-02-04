@@ -2394,4 +2394,77 @@ Sistema de contas de teste com acesso completo (sem restrições de trial).
 - Colaborador: colaborador@teste.com / teste123
 - **Demo Guiada**: rh@testeguiado.demo / demo123
 
+---
+
+## ✅ DEMO CANAL DE DENÚNCIAS (2026-02-04) - IMPLEMENTADO
+
+### Funcionalidade
+Ambiente sandbox para demonstração do módulo de Canal de Denúncias (Ouvidoria), permitindo:
+1. Criar denúncias demo (anônimas ou identificadas)
+2. Visualizar denúncias no painel da Ouvidoria
+3. Tratar denúncias como ouvidor (mudar status, responder, etc.)
+
+### Página Demo `/demo/denuncia`
+- **4 cenários prontos** com dados pré-preenchidos:
+  - Assédio Moral (Anônima, Alta)
+  - Discriminação (Identificada, Média)
+  - Fraude/Conduta Antiética (Anônima, Alta)
+  - Segurança/Ameaças (Identificada, Alta)
+- **Criar do zero**: Denúncia Anônima ou Identificada em branco
+- **Sucesso**: Mostra protocolo + senha de acompanhamento
+- **Navegação direta** para painel da Ouvidoria
+
+### Backend API
+- **Endpoint**: `POST /api/demo/complaints/create`
+- **Validações**:
+  - Descrição mínima: 50 caracteres
+  - Nome/Email obrigatórios para identificadas
+- **Marcação**: `is_demo: true` e `tenant_id: 'test-tenant-plataforma'`
+
+### Integração com Ouvidoria
+- Denúncias demo aparecem no painel de `ouvidoria@teste.com`
+- Funcionalidades completas:
+  - Visualizar detalhes
+  - Alterar status (Recebida → Em Análise → Em Apuração → Concluída)
+  - Enviar mensagens ao denunciante
+  - Adicionar notas internas
+  - Log de auditoria
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/pages/DemoDenunciaPage.jsx` (NOVO)
+- `/app/backend/server.py` (endpoint demo/complaints/create)
+- `/app/frontend/src/App.js` (rota /demo/denuncia)
+- `/app/frontend/src/pages/DashboardEmpresa.js` (link sidebar para demo)
+
+### Testes
+- Backend: 17/17 testes passaram
+- Frontend: 12/12 features verificadas
+- Relatório: `/app/test_reports/iteration_21.json`
+
+---
+
+## STATUS ATUALIZADO DA PLATAFORMA (2026-02-04)
+
+### ✅ Completo e Testado
+1. Site B2B público (todas as páginas)
+2. Canal de Denúncias (Ouvidoria)
+3. Módulo 1 P0 - Evidências RH (Políticas, Plano de Ação, Eventos, Alertas)
+4. Módulo 2 - Setor Alto Risco → Telepsicologia
+5. Relatório Mensal de Telepsicologia
+6. Tutoriais nos Dashboards
+7. Contas de Teste com Acesso Completo
+8. Modo Demo Guiada - Campanhas NR-1
+9. **Demo Canal de Denúncias (NOVO)**
+
+### 🔴 Issue Crítica Pendente
+- **Telas em branco intermitentes** - Não investigada
+
+### 📋 Próximas Tarefas (P1)
+- Modo Demo: Reavaliação/Pulsos
+- Modo Demo: Assinatura Digital
+- Evidências RH P1 (Atas, Treinamentos)
+- Integrar chaves reais (Twilio, SendGrid, Asaas)
+
+### MOCKED
+- SMS (Twilio) e Email (SendGrid) continuam mockados
 
