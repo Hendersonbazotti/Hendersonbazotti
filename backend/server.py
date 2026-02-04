@@ -30,7 +30,7 @@ from nr1_module import (
     CompanyPrivacySettings, PrivacySettingsUpdate, CSVImportResult,
     Colaborador, ColaboradorCreate, ColaboradorUpdate,
     FamiliarSolicitacao, FamiliarSolicitacaoCreate,
-    NR1_QUESTIONS, ANSWER_OPTIONS, ACTION_PLANS,
+    NR1_QUESTIONS, NR1_PULSE_QUESTIONS, ANSWER_OPTIONS, ACTION_PLANS,
     calculate_score, calculate_group_aggregate
 )
 
