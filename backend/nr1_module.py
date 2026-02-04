@@ -91,6 +91,10 @@ class SurveyCampaign(BaseModel):
     target_responses: Optional[int] = None  # Meta total de respostas
     distribution_mode: str = "link"  # link, qrcode, individual
     whatsapp_message: Optional[str] = None  # Mensagem pronta para WhatsApp
+    # Pulse survey fields
+    campaign_type: str = "baseline"  # baseline, pulse, post_action
+    is_pulse: bool = False
+    parent_campaign_id: Optional[str] = None  # Reference to original baseline campaign
 
 class SurveyResponse(BaseModel):
     """Resposta individual (SEM DADOS PESSOAIS)"""
