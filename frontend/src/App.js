@@ -428,6 +428,10 @@ function App() {
               element={<DemoSimulatorPage />} 
             />
             <Route 
+              path="/test-credentials" 
+              element={<TestCredentialsPage />} 
+            />
+            <Route 
               path="/empresa/:empresaId" 
               element={
                 <PrivateRoute>
