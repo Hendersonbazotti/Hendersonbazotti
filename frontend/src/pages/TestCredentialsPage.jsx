@@ -188,6 +188,16 @@ export default function TestCredentialsPage() {
 
   return (
     <div className="min-h-screen bg-slate-900">
+      {/* Loading overlay */}
+      {isCreatingAccounts && (
+        <div className="fixed inset-0 bg-slate-900/80 flex items-center justify-center z-50">
+          <div className="bg-slate-800 rounded-lg p-6 flex items-center gap-4">
+            <Loader2 className="h-6 w-6 animate-spin text-teal-400" />
+            <span className="text-white">Preparando contas de teste...</span>
+          </div>
+        </div>
+      )}
+      
       {/* Header */}
       <header className="bg-slate-800 border-b border-slate-700 py-4">
         <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
