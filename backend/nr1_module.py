@@ -238,6 +238,8 @@ class CampaignCreate(BaseModel):
     min_responses_per_group: int = 5
     target_responses: Optional[int] = None
     distribution_mode: str = "link"
+    campaign_type: str = "baseline"  # baseline, pulse, post_action
+    parent_campaign_id: Optional[str] = None  # For pulse/post_action, reference to original baseline
 
 class SurveySubmission(BaseModel):
     department_id: str
