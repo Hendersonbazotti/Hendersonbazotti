@@ -13,6 +13,7 @@ import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TrialBanner, TrialReadOnlyNotice } from '@/components/TrialBanner';
 import { GuiaColaborador } from '@/components/GuiaColaborador';
+import { TutorialButton } from '@/components/Tutorial';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -204,7 +205,10 @@ function DashboardEmpresa() {
       {/* Sidebar */}
       <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white`}>
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">DR LINE</h1>
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-xl font-bold">DR LINE</h1>
+            <TutorialButton dashboardType="empresa" variant="icon" />
+          </div>
           
           {/* Trial Badge in Sidebar */}
           {isTrial && (
