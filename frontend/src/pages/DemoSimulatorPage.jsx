@@ -171,74 +171,86 @@ export default function DemoSimulatorPage() {
   };
 
   const processNextAnswer = useCallback(async (sectorId) => {
-    setSectorStates(prev => {
-      const state = prev[sectorId];
-      if (!state || state.status === 'completed') {
-        clearInterval(intervalsRef.current[sectorId]);
-        return prev;
+    const state = sectorStates[sectorId];
+    if (!state || state.status === 'completed') {
+      clearInterval(intervalsRef.current[sectorId]);
+      return;
+    }
+    
+    const questions = simulatorData.questions;
+    const currentEmployee = state.employees[state.current_employee_index];
+    
+    if (!currentEmployee) {
+      // No more employees
+      clearInterval(intervalsRef.current[sectorId]);
+      setSectorStates(prev => ({
+        ...prev,
+        [sectorId]: { ...prev[sectorId], status: 'completed' }
+      }));
+      return;
+    }
+    
+    const currentQuestion = questions[state.current_question_index];
+    
+    if (!currentQuestion) {
+      // All questions answered for this employee, submit and move to next
+      try {
+        await axios.post(`${API}/api/demo/campaign/${campaignId}/submit-response`, {
+          employee_id: currentEmployee.id,
+          department_id: sectorId,
+          shift_id: currentEmployee.shift_id,
+          role_id: currentEmployee.role_id,
+          answers: state.current_answers,
+          target_risk: currentEmployee.assigned_risk
+        });
+      } catch (err) {
+        console.error('Error submitting response:', err);
       }
       
-      const questions = simulatorData.questions;
-      const currentEmployee = state.employees[state.current_employee_index];
+      const nextEmployeeIndex = state.current_employee_index + 1;
       
-      if (!currentEmployee) {
-        // No more employees
+      if (nextEmployeeIndex >= state.employees.length) {
+        // All employees done
         clearInterval(intervalsRef.current[sectorId]);
-        return {
-          ...prev,
-          [sectorId]: { ...state, status: 'completed' }
-        };
-      }
-      
-      const currentQuestion = questions[state.current_question_index];
-      
-      if (!currentQuestion) {
-        // All questions answered for this employee, submit and move to next
-        submitResponse(sectorId, state);
-        
-        const nextEmployeeIndex = state.current_employee_index + 1;
-        
-        if (nextEmployeeIndex >= state.employees.length) {
-          // All employees done
-          clearInterval(intervalsRef.current[sectorId]);
-          return {
-            ...prev,
-            [sectorId]: {
-              ...state,
-              status: 'completed',
-              responses_submitted: state.responses_submitted + 1
-            }
-          };
-        }
-        
-        return {
+        setSectorStates(prev => ({
           ...prev,
           [sectorId]: {
-            ...state,
-            current_employee_index: nextEmployeeIndex,
-            current_question_index: 0,
-            current_answers: {},
-            responses_submitted: state.responses_submitted + 1
+            ...prev[sectorId],
+            status: 'completed',
+            responses_submitted: prev[sectorId].responses_submitted + 1
           }
-        };
+        }));
+        return;
       }
       
-      // Generate answer for current question
-      const answer = generateAnswer(currentQuestion, currentEmployee.assigned_risk);
-      
-      return {
+      setSectorStates(prev => ({
         ...prev,
         [sectorId]: {
-          ...state,
-          current_answers: {
-            ...state.current_answers,
-            [currentQuestion.id]: answer
-          },
-          current_question_index: state.current_question_index + 1
+          ...prev[sectorId],
+          current_employee_index: nextEmployeeIndex,
+          current_question_index: 0,
+          current_answers: {},
+          responses_submitted: prev[sectorId].responses_submitted + 1
         }
-      };
-    });
-  }, [simulatorData]);
+      }));
+      return;
+    }
+    
+    // Generate answer for current question
+    const answer = generateAnswer(currentQuestion, currentEmployee.assigned_risk);
+    
+    setSectorStates(prev => ({
+      ...prev,
+      [sectorId]: {
+        ...prev[sectorId],
+        current_answers: {
+          ...prev[sectorId].current_answers,
+          [currentQuestion.id]: answer
+        },
+        current_question_index: prev[sectorId].current_question_index + 1
+      }
+    }));
+  }, [sectorStates, simulatorData, campaignId]);
 
   const submitResponse = async (sectorId, state) => {
     try {
