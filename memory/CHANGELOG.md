@@ -1,5 +1,41 @@
 # Dr. Line Telemedicina - CHANGELOG
 
+## [2026-02-04] MODO DEMO GUIADA - FASE 1 ✅
+
+### Implementado
+- **Backend**: Módulo completo `/app/backend/demo_mode_module.py`
+  - Seed da empresa "Teste Guiado" com 10 setores e ~135 colaboradores únicos
+  - Nomes brasileiros únicos (sem repetição global)
+  - Motor de geração de respostas baseado em perfil de risco
+  
+- **Endpoints Demo**:
+  - `POST /api/demo/seed` - Cria empresa demo (admin only)
+  - `GET /api/demo/company` - Info da empresa demo
+  - `GET /api/demo/sectors/{id}/employees` - Colaboradores por setor
+  - `POST /api/demo/guide` - Criar/atualizar guia de campanha
+  - `GET /api/demo/guide/{id}` - Buscar guia
+  - `GET /api/demo/campaign/{id}/simulator-data` - Dados do simulador
+  - `POST /api/demo/campaign/{id}/submit-response` - Submeter resposta demo
+
+- **Frontend**: Página Simulador 10 Celulares
+  - Grid 2x5 com celulares por setor
+  - Respostas automáticas a cada 4 segundos
+  - Progresso em tempo real
+  - Submissão real ao banco de dados
+  - Tela de conclusão
+
+### Testado ✅
+- 10 setores criados com 135 colaboradores
+- Simulador visual funcionando com 10 celulares
+- Respostas submetidas e registradas no banco real
+- Relatórios gerados corretamente
+
+### Usuário Demo
+- **Email**: rh@testeguiado.demo
+- **Senha**: demo123
+
+---
+
 ## [2026-02-04] Relatório de Telepsicologia - COMPLETO ✅
 
 ### Implementado
