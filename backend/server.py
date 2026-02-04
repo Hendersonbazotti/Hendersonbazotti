@@ -15827,6 +15827,170 @@ async def check_if_demo_company(company_id: str):
     }
 
 
+@demo_router.post("/seed-historical-campaigns/{company_id}")
+async def seed_historical_campaigns(company_id: str):
+    """
+    Seed historical campaign data for demo/testing purposes.
+    Creates 3 campaigns with responses to show evolution over time.
+    """
+    import random
+    from datetime import timedelta
+    
+    # Get departments, shifts, roles for the company
+    departments = await db.nr1_departments.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    shifts = await db.nr1_shifts.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    roles = await db.nr1_roles.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    if not departments:
+        # Create default departments
+        default_depts = ["Administrativo", "Comercial", "Produção", "TI"]
+        for dept_name in default_depts:
+            dept = {
+                "id": str(uuid.uuid4()),
+                "company_id": company_id,
+                "name": dept_name,
+                "is_active": True,
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.nr1_departments.insert_one(dept)
+        departments = await db.nr1_departments.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    if not shifts:
+        default_shifts = ["Manhã", "Tarde", "Noite"]
+        for shift_name in default_shifts:
+            shift = {
+                "id": str(uuid.uuid4()),
+                "company_id": company_id,
+                "name": shift_name,
+                "is_active": True,
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.nr1_shifts.insert_one(shift)
+        shifts = await db.nr1_shifts.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    if not roles:
+        default_roles = ["Analista", "Coordenador", "Operador", "Assistente"]
+        for role_name in default_roles:
+            role = {
+                "id": str(uuid.uuid4()),
+                "company_id": company_id,
+                "name": role_name,
+                "is_active": True,
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.nr1_roles.insert_one(role)
+        roles = await db.nr1_roles.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    
+    # Campaign configs - showing improvement over time
+    campaign_configs = [
+        {
+            "name": "Baseline - Diagnóstico Inicial",
+            "type": "baseline",
+            "date_offset": -90,  # 90 days ago
+            "response_count": 45,
+            "avg_target": 55,  # Starting with more issues
+            "high_risk_pct": 25
+        },
+        {
+            "name": "Pulso 1 - Pós Intervenção",
+            "type": "pulse",
+            "date_offset": -45,  # 45 days ago
+            "response_count": 38,
+            "avg_target": 65,  # Improvement
+            "high_risk_pct": 15
+        },
+        {
+            "name": "Pulso 2 - Acompanhamento",
+            "type": "pulse",
+            "date_offset": -7,  # 7 days ago
+            "response_count": 42,
+            "avg_target": 72,  # Further improvement
+            "high_risk_pct": 10
+        }
+    ]
+    
+    created_campaigns = []
+    
+    for config in campaign_configs:
+        campaign_id = str(uuid.uuid4())
+        token = str(uuid.uuid4())[:8].upper()
+        campaign_date = datetime.now(timezone.utc) + timedelta(days=config["date_offset"])
+        
+        campaign = {
+            "id": campaign_id,
+            "company_id": company_id,
+            "name": config["name"],
+            "description": f"Campanha de {config['type']} para demonstração",
+            "status": "closed",
+            "campaign_type": config["type"],
+            "is_pulse": config["type"] == "pulse",
+            "token": token,
+            "start_date": (campaign_date - timedelta(days=7)).isoformat(),
+            "end_date": campaign_date.isoformat(),
+            "created_at": campaign_date,
+            "created_by_user_id": "demo-system",
+            "is_demo": True
+        }
+        await db.nr1_campaigns.insert_one(campaign)
+        
+        # Generate responses
+        for i in range(config["response_count"]):
+            dept = random.choice(departments)
+            shift = random.choice(shifts)
+            role = random.choice(roles)
+            
+            # Generate score around target with some variance
+            base_score = config["avg_target"]
+            variance = random.randint(-20, 20)
+            score_pct = max(0, min(100, base_score + variance))
+            
+            # Determine risk level based on score
+            if score_pct >= 70:
+                risk_level = "low"
+            elif score_pct >= 50:
+                risk_level = "medium"
+            else:
+                risk_level = "high"
+            
+            # Adjust to match target distribution
+            if random.random() < config["high_risk_pct"] / 100:
+                risk_level = "high"
+                score_pct = random.randint(20, 49)
+            
+            # Generate answers
+            answers = {}
+            for j in range(1, 16):
+                answers[f"q{j}"] = random.randint(0, 4)
+            
+            response = {
+                "id": str(uuid.uuid4()),
+                "company_id": company_id,
+                "campaign_id": campaign_id,
+                "department_id": dept["id"],
+                "shift_id": shift["id"],
+                "role_id": role["id"],
+                "answers": answers,
+                "score_percentage": score_pct,
+                "risk_level": risk_level,
+                "created_at": campaign_date + timedelta(hours=random.randint(1, 168)),
+                "is_demo": True
+            }
+            await db.nr1_responses.insert_one(response)
+        
+        created_campaigns.append({
+            "id": campaign_id,
+            "name": config["name"],
+            "type": config["type"],
+            "responses": config["response_count"]
+        })
+    
+    return {
+        "status": "success",
+        "message": f"Criadas {len(created_campaigns)} campanhas históricas com respostas",
+        "campaigns": created_campaigns
+    }
+
+
 # Add demo router to app
 app.include_router(demo_router)
 
