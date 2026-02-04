@@ -472,7 +472,7 @@ function EmpresaCampanhas() {
                   <ul className="list-disc list-inside space-y-1">
                     <li>Clique com botão direito para salvar</li>
                     <li>Imprima em tamanho grande (A5 ou maior)</li>
-                    <li>Adicione texto: "Escaneie para participar"</li>
+                    <li>Adicione texto: Escaneie para participar</li>
                   </ul>
                 </div>
               </div>
