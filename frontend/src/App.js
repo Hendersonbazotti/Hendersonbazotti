@@ -111,6 +111,7 @@ import EmpresaSetoresRisco from './pages/EmpresaSetoresRisco';
 import EmpresaPlanoPreventivo from './pages/EmpresaPlanoPreventivo';
 import EmpresaRelatorioTelepsico from './pages/EmpresaRelatorioTelepsico';
 import EmpresaHistoricoCampanhas from './pages/EmpresaHistoricoCampanhas';
+import EmpresaAtasReuniao from './pages/EmpresaAtasReuniao';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
