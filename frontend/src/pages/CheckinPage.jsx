@@ -36,16 +36,28 @@ export default function CheckinPage() {
 
   const loadAtaInfo = async () => {
     try {
-      // For demo, we'll show basic info
-      // In production, there would be a public endpoint to get ata basic info
+      const res = await axios.get(`${API}/api/evidencias/atas/${ataId}/public-info`);
+      setAtaInfo({
+        title: res.data.title,
+        date: res.data.date ? new Date(res.data.date).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'),
+        time: res.data.time || '09:00',
+        location: res.data.location || 'Local do evento',
+        is_open: res.data.is_open
+      });
+      
+      if (!res.data.is_open) {
+        setError('Este evento já foi encerrado e não aceita mais presenças.');
+      }
+    } catch (err) {
+      console.error('Error:', err);
+      // Fallback for demo
       setAtaInfo({
         title: 'Evento/Reunião',
         date: new Date().toLocaleDateString('pt-BR'),
         time: '09:00',
         location: 'Local do evento',
+        is_open: true
       });
-    } catch (err) {
-      console.error('Error:', err);
     } finally {
       setLoading(false);
     }
