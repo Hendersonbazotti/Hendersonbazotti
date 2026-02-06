@@ -5,6 +5,32 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ CHECKLISTS POR TIPO DE EMPRESA (V2 #5) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Templates de Checklist**: Modelos pré-configurados por setor de atividade
+- **Rota**: `/dashboard/empresa/checklists`
+
+### Templates Disponíveis
+- **Indústria** (10 itens): Carga de trabalho, ambiente físico, relacionamento
+- **Comércio** (8 itens): Atendimento ao cliente, jornada, reconhecimento
+- **Saúde** (8 itens): Carga emocional, demanda, segurança
+- **Tecnologia** (8 itens): Carga mental, trabalho remoto, desenvolvimento
+- **Geral** (9 itens): Organização, relações, condições
+
+### Funcionalidades
+- Selecionar template por setor
+- Criar checklist a partir do template
+- Marcar itens como concluídos (obrigatórios destacados)
+- Barra de progresso por categoria
+- Salvar checklist em andamento
+- Ver histórico de checklists criados
+
+### Arquivos Criados
+- `/app/frontend/src/pages/ChecklistsEmpresaPage.jsx`
+
+---
+
 ## ✅ AÇÕES AUTOMÁTICAS ALTO RISCO (V2 #4) - 06/02/2026
 
 ### Funcionalidade Implementada
