@@ -448,6 +448,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/evidencias/:campaignId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <CentroEvidenciasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
