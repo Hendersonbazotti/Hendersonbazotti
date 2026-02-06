@@ -485,6 +485,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/checklists" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ChecklistsEmpresaPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
