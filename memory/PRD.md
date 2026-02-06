@@ -5,7 +5,34 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
-## ✅ PAINEL DE RISCO POR SETOR (V2) - 06/02/2026
+## ✅ AÇÕES AUTOMÁTICAS ALTO RISCO (V2 #4) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Automação de Respostas**: Sistema de regras automáticas para riscos psicossociais
+- **Rota**: `/dashboard/empresa/acoes-automaticas`
+
+### Componentes
+- **Dashboard de Regras**: Lista com toggle de ativação, edição e exclusão
+- **Tipos de Gatilho**:
+  - Score individual alto risco
+  - Score médio do setor alto risco
+  - Fator de risco específico detectado
+  - Baixa participação em avaliação
+  - Tendência de piora
+- **Ações Automáticas**:
+  - Notificar RH/Gestor por email
+  - Criar tarefa de acompanhamento
+  - Agendar reavaliação
+  - Sugerir intervenção
+  - Criar item no plano de ação
+- **Histórico**: Log de todas as ações executadas
+
+### Arquivos Criados
+- `/app/frontend/src/pages/AcoesAutomaticasPage.jsx`
+
+---
+
+## ✅ PAINEL DE RISCO POR SETOR (V2 #3) - 06/02/2026
 
 ### Funcionalidade Implementada
 - **Dashboard de Monitoramento**: Visão em tempo real da saúde organizacional por setor
