@@ -5,6 +5,29 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ PAINEL DE RISCO POR SETOR (V2) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Dashboard de Monitoramento**: Visão em tempo real da saúde organizacional por setor
+- **Rota**: `/dashboard/empresa/painel-risco`
+
+### Componentes
+- **Resumo Geral**: Total de setores, quantidade por nível de risco (Alto/Moderado/Baixo), colaboradores em alto risco
+- **Filtros**: Período (30/60/90 dias), Nível de Risco, Ordenação
+- **Cards por Setor**:
+  - Nome e quantidade de colaboradores
+  - Score de Risco (0-100) com barra de progresso colorida
+  - Tendência (melhoria ↓ ou piora ↑)
+  - Principais fatores de risco identificados
+  - Data da última avaliação
+  - Quantidade de colaboradores em alto risco
+- **Legenda Visual**: Cores e indicadores de tendência
+
+### Arquivos Criados
+- `/app/frontend/src/pages/PainelRiscoSetorPage.jsx`
+
+---
+
 ## ✅ TRILHA DE TREINAMENTOS (V2) - 06/02/2026
 
 ### Funcionalidade Implementada
