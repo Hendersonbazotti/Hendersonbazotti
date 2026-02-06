@@ -5801,7 +5801,8 @@ async def submit_quiz(data: TrainingQuizSubmission, current_user: dict = Depends
             "valid": True
         }
         await db.training_certificates.insert_one(certificate)
-        del certificate["_id"] if "_id" in certificate else None
+        if "_id" in certificate:
+            del certificate["_id"]
     
     await db.training_progress.update_one({"id": progress["id"]}, update_data)
     
