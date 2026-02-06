@@ -337,12 +337,20 @@ function EmpresaCampanhas() {
                           </>
                         )}
                         {campaign.response_count > 0 && (
-                          <Link to={`/empresa/nr1/resultados/${campaign.id}`}>
-                            <Button size="sm" variant="outline">
-                              <BarChart3 className="w-4 h-4 mr-1" />
-                              Resultados
-                            </Button>
-                          </Link>
+                          <>
+                            <Link to={`/empresa/nr1/resultados/${campaign.id}`}>
+                              <Button size="sm" variant="outline">
+                                <BarChart3 className="w-4 h-4 mr-1" />
+                                Resultados
+                              </Button>
+                            </Link>
+                            <Link to={`/dashboard/empresa/evidencias/${campaign.id}`}>
+                              <Button size="sm" variant="outline" className="border-purple-500 text-purple-600 hover:bg-purple-50">
+                                <FolderOpen className="w-4 h-4 mr-1" />
+                                Dossiê
+                              </Button>
+                            </Link>
+                          </>
                         )}
                       </div>
                     </div>
