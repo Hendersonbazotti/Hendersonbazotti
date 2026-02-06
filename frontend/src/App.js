@@ -115,6 +115,7 @@ import EmpresaAtasReuniao from './pages/EmpresaAtasReuniao';
 import CentroEvidenciasPage from './pages/CentroEvidenciasPage';
 import TrilhaTreinamentosPage from './pages/TrilhaTreinamentosPage';
 import PainelRiscoSetorPage from './pages/PainelRiscoSetorPage';
+import AcoesAutomaticasPage from './pages/AcoesAutomaticasPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
