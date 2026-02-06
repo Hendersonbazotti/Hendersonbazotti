@@ -5,6 +5,31 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ MÓDULO ATAS & TREINAMENTOS - 06/02/2026
+
+### Funcionalidades Implementadas
+1. **Lista de Presença com QR Code**
+   - Endpoint: `GET /api/evidencias/atas/{ata_id}/qrcode` - Gera QR Code
+   - Página pública: `/checkin/{ataId}` - Formulário de check-in
+   - Endpoint público: `GET /api/evidencias/atas/{ata_id}/public-info` - Info da ata (sem auth)
+   - Endpoint público: `POST /api/evidencias/atas/{ata_id}/checkin` - Registro de presença
+
+2. **Importação de Participantes**
+   - Endpoint: `POST /api/evidencias/atas/{ata_id}/import-participants` - Importa lista
+   - Frontend: Modal com seleção de colaboradores cadastrados
+
+3. **Dossiê de Conformidade**
+   - Endpoint: `GET /api/evidencias/dossie/{tenant_id}` - PDF completo
+   - Inclui: atas, treinamentos, participantes, assinaturas digitais
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/pages/EmpresaAtasReuniao.jsx` - Página principal de atas
+- `/app/frontend/src/pages/CheckinPage.jsx` - Página pública de check-in
+- `/app/frontend/src/App.js` - Adicionada rota `/checkin/:ataId`
+- `/app/backend/server.py` - Endpoints de atas, qrcode, checkin, dossie
+
+---
+
 ## ✅ MUDANÇA DE BRANDING - 06/02/2026
 
 ### Alteração de Domínio e Nome Comercial
