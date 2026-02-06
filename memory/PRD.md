@@ -5,6 +5,29 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ CENTRO DE EVIDÊNCIAS (V2) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Dossiê por Campanha**: Visão centralizada de todos os artefatos relacionados a uma campanha NR-1
+- **Rota**: `/dashboard/empresa/evidencias/:campaignId`
+- **Acesso**: Botão "Dossiê" na lista de campanhas
+
+### Componentes
+- **Métricas**: Convidados, Respostas, Adesão, Score Médio
+- **Distribuição de Risco**: Barras de progresso por nível (Baixo, Moderado, Alto)
+- **Tabs**:
+  - Visão Geral - Resumo da campanha
+  - Disparo - Detalhes do envio
+  - Relatórios - Documentos gerados
+  - Plano de Ação - Ações vinculadas
+  - Timeline - Histórico de eventos
+
+### Arquivos Criados
+- `/app/frontend/src/pages/CentroEvidenciasPage.jsx`
+- `/app/frontend/src/components/ErrorBoundary.jsx` (proteção contra telas em branco)
+
+---
+
 ## ✅ MÓDULO ATAS & TREINAMENTOS - 06/02/2026
 
 ### Funcionalidades Implementadas
