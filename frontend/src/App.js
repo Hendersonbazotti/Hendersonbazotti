@@ -467,6 +467,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/painel-risco" 
+              element={
+                <PrivateRoute role="empresa">
+                  <PainelRiscoSetorPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
