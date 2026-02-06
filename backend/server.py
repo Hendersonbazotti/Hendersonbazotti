@@ -8,6 +8,7 @@ import os
 import logging
 import requests
 import secrets
+import hashlib
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Dict, Any
