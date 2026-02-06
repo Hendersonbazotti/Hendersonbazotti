@@ -3,6 +3,33 @@
 ## Visão Geral
 Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. A marca foi atualizada de "Contabilidade NR-1" para **"Dr. Line"** em 01/02/2026.
 
+---
+
+## ✅ MUDANÇA DE BRANDING - 06/02/2026
+
+### Alteração de Domínio e Nome Comercial
+- **De**: CONTABILIDADE NR-1 / contabilidadenr1.com.br / nr1.com.br
+- **Para**: **NR-1 SOCIAL** / **nr.social.br**
+
+### Arquivos Atualizados
+- **30 arquivos frontend** (.js, .jsx) - Headers, footers, textos legais, emails
+- **6 arquivos backend** (.py) - Templates de email, PDFs, configurações
+
+### Locais Afetados
+- Headers dos dashboards internos
+- Rodapés de copyright
+- Emails transacionais e templates
+- Documentos PDF gerados
+- Código PIX
+- Textos legais (LGPD, contratos)
+- Emails de suporte (agora: suporte@nr.social.br, lgpd@nr.social.br)
+
+### Marca Principal Mantida
+- **Dr. Line** continua como marca principal do produto
+- **NR-1 SOCIAL** é a marca comercial/corporativa
+
+---
+
 ## Modelo de Negócio - ATUALIZADO 01/02/2026
 - **Preço único**: R$ 29,90 por colaborador/mês
 - **Mínimo mensal**: R$ 149,50 (até 5 colaboradores)
