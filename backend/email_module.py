@@ -1,5 +1,5 @@
 """
-Módulo de Email Transacional - CONTABILIDADE NR-1
+Módulo de Email Transacional - NR-1 SOCIAL
 Sistema de envio de emails com templates HTML/texto
 """
 
@@ -26,7 +26,7 @@ def get_email_config() -> Dict[str, Any]:
         "smtp_port": int(os.environ.get("SMTP_PORT", "587")),
         "smtp_user": os.environ.get("SMTP_USER", ""),
         "smtp_pass": os.environ.get("SMTP_PASS", ""),
-        "from_name": os.environ.get("EMAIL_FROM_NAME", "CONTABILIDADE NR-1"),
+        "from_name": os.environ.get("EMAIL_FROM_NAME", "NR-1 SOCIAL"),
         "from_address": os.environ.get("EMAIL_FROM_ADDRESS", ""),
         "support_email": os.environ.get("SUPPORT_EMAIL", "suporte@nr.social.br"),
         "app_url": os.environ.get("APP_URL", os.environ.get("FRONTEND_URL", "http://localhost:3000"))
@@ -94,7 +94,7 @@ def get_base_template(content: str, preview_text: str = "") -> str:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>CONTABILIDADE NR-1</title>
+    <title>NR-1 SOCIAL</title>
     <!--[if mso]>
     <style type="text/css">
         body, table, td {{font-family: Arial, Helvetica, sans-serif !important;}}
@@ -115,7 +115,7 @@ def get_base_template(content: str, preview_text: str = "") -> str:
                     <!-- Header -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); padding: 30px; border-radius: 8px 8px 0 0; text-align: center;">
-                            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: bold;">CONTABILIDADE NR-1</h1>
+                            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: bold;">NR-1 SOCIAL</h1>
                             <p style="color: rgba(255,255,255,0.8); margin: 5px 0 0; font-size: 14px;">Gestao de Riscos Psicossociais</p>
                         </td>
                     </tr>
@@ -131,11 +131,11 @@ def get_base_template(content: str, preview_text: str = "") -> str:
                     <tr>
                         <td style="background-color: #f8fafc; padding: 25px 30px; border-radius: 0 0 8px 8px; border-top: 1px solid #e2e8f0;">
                             <p style="color: #64748b; font-size: 12px; margin: 0 0 10px; text-align: center;">
-                                Este email foi enviado por CONTABILIDADE NR-1.<br>
+                                Este email foi enviado por NR-1 SOCIAL.<br>
                                 Duvidas? Entre em contato: <a href="mailto:{config['support_email']}" style="color: #0d9488;">{config['support_email']}</a>
                             </p>
                             <p style="color: #94a3b8; font-size: 11px; margin: 0; text-align: center;">
-                                &copy; {datetime.now().year} CONTABILIDADE NR-1. Todos os direitos reservados.
+                                &copy; {datetime.now().year} NR-1 SOCIAL. Todos os direitos reservados.
                             </p>
                         </td>
                     </tr>
@@ -185,7 +185,7 @@ def template_lead_empresa_confirmacao(nome: str, empresa: str) -> tuple[str, str
         
         <p style="color: #64748b; font-size: 14px; margin: 20px 0 0;">
             Atenciosamente,<br>
-            <strong>Equipe CONTABILIDADE NR-1</strong>
+            <strong>Equipe NR-1 SOCIAL</strong>
         </p>
     """
     
@@ -203,7 +203,7 @@ O que voce pode esperar:
 Enquanto isso, conheca nossa demo: {config['app_url']}/demo
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Recebemos sua solicitacao para {empresa}"), text_content
@@ -257,7 +257,7 @@ Clique no link abaixo para confirmar:
 IMPORTANTE: Este link expira em 7 dias. Se voce nao solicitou este contato, ignore este email.
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, "Confirme seu consentimento para contato - LGPD"), text_content
@@ -325,7 +325,7 @@ Para ativar sua conta de parceiro, acesse o link abaixo e aceite os termos do co
 IMPORTANTE: Este link expira em 7 dias e so pode ser usado uma vez.
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Contrato de Parceria - {nome_contabilidade}"), text_content
@@ -342,7 +342,7 @@ def template_contrato_representante(nome: str, token: str) -> tuple[str, str]:
         <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Ola, {nome}!</h2>
         
         <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
-            Voce foi selecionado(a) para se tornar um <strong>Representante Comercial</strong> da plataforma CONTABILIDADE NR-1.
+            Voce foi selecionado(a) para se tornar um <strong>Representante Comercial</strong> da plataforma NR-1 SOCIAL.
         </p>
         
         <div style="background-color: #eff6ff; border-radius: 8px; padding: 20px; margin: 25px 0;">
@@ -379,7 +379,7 @@ def template_contrato_representante(nome: str, token: str) -> tuple[str, str]:
     
     text_content = f"""Ola, {nome}!
 
-Voce foi selecionado(a) para se tornar um Representante Comercial da plataforma CONTABILIDADE NR-1.
+Voce foi selecionado(a) para se tornar um Representante Comercial da plataforma NR-1 SOCIAL.
 
 Como Representante voce tera:
 - 10% de comissao sobre vendas das contabilidades que voce captar
@@ -393,7 +393,7 @@ Para aceitar e ativar sua conta, acesse:
 IMPORTANTE: Este link expira em 7 dias e so pode ser usado uma vez.
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Convite Representante Comercial - {nome}"), text_content
@@ -410,7 +410,7 @@ def template_convite_empresa_rh(nome: str, empresa: str, email: str, senha_temp:
         <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Bem-vindo(a), {nome}!</h2>
         
         <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
-            Sua conta de acesso a plataforma CONTABILIDADE NR-1 foi criada para a empresa <strong>{empresa}</strong>.
+            Sua conta de acesso a plataforma NR-1 SOCIAL foi criada para a empresa <strong>{empresa}</strong>.
         </p>
         
         <div style="background-color: #f8fafc; border-radius: 8px; padding: 20px; margin: 25px 0; border: 1px solid #e2e8f0;">
@@ -458,7 +458,7 @@ def template_convite_empresa_rh(nome: str, empresa: str, email: str, senha_temp:
     
     text_content = f"""Bem-vindo(a), {nome}!
 
-Sua conta de acesso a plataforma CONTABILIDADE NR-1 foi criada para a empresa {empresa}.
+Sua conta de acesso a plataforma NR-1 SOCIAL foi criada para a empresa {empresa}.
 
 SEUS DADOS DE ACESSO:
 Email: {email}
@@ -476,7 +476,7 @@ O que voce pode fazer:
 - Acessar treinamentos
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Seu acesso a plataforma NR-1 - {empresa}"), text_content
@@ -523,7 +523,7 @@ def template_followup(nome: str, empresa: str, mensagem_personalizada: str = "")
         
         <p style="color: #64748b; font-size: 14px; margin: 20px 0 0;">
             Atenciosamente,<br>
-            <strong>Equipe Comercial<br>CONTABILIDADE NR-1</strong>
+            <strong>Equipe Comercial<br>NR-1 SOCIAL</strong>
         </p>
     """
     
@@ -545,7 +545,7 @@ Ou responda este email diretamente.
 
 Atenciosamente,
 Equipe Comercial
-CONTABILIDADE NR-1
+NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Ainda podemos ajudar a {empresa}?"), text_content
@@ -688,7 +688,7 @@ def template_kit_boas_vindas(nome: str, role: str, link_dashboard: str, link_kit
         <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Bem-vindo(a), {nome}!</h2>
         
         <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
-            Seu cadastro como <strong>{role_title}</strong> na plataforma CONTABILIDADE NR-1 foi realizado com sucesso!
+            Seu cadastro como <strong>{role_title}</strong> na plataforma NR-1 SOCIAL foi realizado com sucesso!
         </p>
         
         <div style="background-color: #f0fdf4; border-radius: 8px; padding: 20px; margin: 25px 0;">
@@ -722,7 +722,7 @@ def template_kit_boas_vindas(nome: str, role: str, link_dashboard: str, link_kit
     
     text_content = f"""Bem-vindo(a), {nome}!
 
-Seu cadastro como {role_title} na plataforma CONTABILIDADE NR-1 foi realizado com sucesso!
+Seu cadastro como {role_title} na plataforma NR-1 SOCIAL foi realizado com sucesso!
 
 SEU KIT DE MARKETING:
 Preparamos um {kit_desc} para você começar imediatamente.
@@ -733,7 +733,7 @@ Acesse seu dashboard: {link_dashboard}
 Se precisar de ajuda, estamos à disposição pelo email {config['support_email']}
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 """
     
     return get_base_template(html_content, f"Bem-vindo(a)! Seu kit de marketing está pronto - {role_title}"), text_content

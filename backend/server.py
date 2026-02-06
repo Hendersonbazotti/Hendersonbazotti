@@ -491,7 +491,7 @@ async def create_empresa_lead(lead: EmpresaLead):
         await send_email(
             to_email=lead.email,
             to_name=lead.responsavel,
-            subject="Recebemos seu pedido - CONTABILIDADE NR-1",
+            subject="Recebemos seu pedido - NR-1 SOCIAL",
             html_content=html_content,
             text_content=text_content,
             template_type="lead_confirmacao",
@@ -647,7 +647,7 @@ async def send_email_endpoint(
     if template_type == "lead_confirmacao":
         empresa = custom_data.get("empresa", "Empresa")
         html_content, text_content = template_lead_empresa_confirmacao(to_name, empresa)
-        subject = "Recebemos seu pedido - CONTABILIDADE NR-1"
+        subject = "Recebemos seu pedido - NR-1 SOCIAL"
         
     elif template_type == "lgpd_consent":
         # Criar token de aceite LGPD
@@ -761,7 +761,7 @@ async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depend
     result = await send_email(
         to_email=lead["email"],
         to_name=lead.get("responsavel", ""),
-        subject="Recebemos seu pedido - CONTABILIDADE NR-1",
+        subject="Recebemos seu pedido - NR-1 SOCIAL",
         html_content=html_content,
         text_content=text_content,
         template_type="lead_confirmacao",
@@ -4304,7 +4304,7 @@ async def send_follow_up_email(
         raise HTTPException(status_code=400, detail="Lead não possui email")
     
     # Preparar mensagem
-    subject = data.subject or f"Continuando nossa conversa - CONTABILIDADE NR-1"
+    subject = data.subject or f"Continuando nossa conversa - NR-1 SOCIAL"
     message = data.message or f"""Olá {lead_name},
 
 Espero que esteja bem! Estou entrando em contato para dar continuidade à nossa conversa sobre as soluções de compliance NR-1 e saúde ocupacional.
@@ -4316,7 +4316,7 @@ Estou à disposição para agendar uma conversa rápida no horário que for melh
 Aguardo seu retorno!
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1"""
+Equipe NR-1 SOCIAL"""
     
     # Enviar email se SMTP configurado
     email_sent = False
@@ -4332,7 +4332,7 @@ Equipe CONTABILIDADE NR-1"""
                     Falar Conosco
                 </a>
             </p>
-        """, "Follow-up CONTABILIDADE NR-1")
+        """, "Follow-up NR-1 SOCIAL")
         
         result = await send_email(
             to_email=lead_email,
@@ -4609,7 +4609,7 @@ async def send_followup_email_3_days(lead, lead_type, collection):
     if not lead_email:
         return False
     
-    subject = "Ainda podemos ajudar sua empresa - CONTABILIDADE NR-1"
+    subject = "Ainda podemos ajudar sua empresa - NR-1 SOCIAL"
     message = f"""Olá {lead_name},
 
 Passamos para verificar se você teve a oportunidade de analisar as informações que enviamos sobre nossa solução de gestão de riscos psicossociais (NR-1).
@@ -4627,7 +4627,7 @@ Que tal agendarmos uma conversa rápida de 15 minutos para mostrar como podemos 
 Estamos à disposição!
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1"""
+Equipe NR-1 SOCIAL"""
 
     # Registrar email (simulado se SMTP não configurado)
     email_log = {
@@ -4707,7 +4707,7 @@ async def send_followup_email_7_days_discount(lead, lead_type, collection):
     }
     await db.discount_coupons.insert_one(coupon_doc)
     
-    subject = "🎁 Oferta Especial: 15% de desconto para você - CONTABILIDADE NR-1"
+    subject = "🎁 Oferta Especial: 15% de desconto para você - NR-1 SOCIAL"
     message = f"""Olá {lead_name},
 
 Queremos muito ter sua empresa conosco! Por isso, preparamos uma oferta especial exclusiva para você:
@@ -4716,7 +4716,7 @@ Queremos muito ter sua empresa conosco! Por isso, preparamos uma oferta especial
 💰 DESCONTO: {discount_percent}% em qualquer plano
 📅 VALIDADE: {coupon_expiry} (5 dias)
 
-Por que escolher a CONTABILIDADE NR-1?
+Por que escolher a NR-1 SOCIAL?
 
 ✅ Adequação completa à NR-1 - evite multas de até R$ 50.000
 ✅ Avaliações psicossociais automatizadas
@@ -4729,7 +4729,7 @@ Para usar seu desconto, basta informar o código {coupon_code} ao contratar.
 Não perca essa oportunidade! O cupom expira em {coupon_expiry}.
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1
+Equipe NR-1 SOCIAL
 
 PS: Esse cupom é pessoal e intransferível."""
 
@@ -4765,7 +4765,7 @@ PS: Esse cupom é pessoal e intransferível."""
                 <p style="margin:8px 0 0;font-size:14px;color:#92400e;">Válido até: {coupon_expiry}</p>
             </div>
             
-            <p><strong>Por que escolher a CONTABILIDADE NR-1?</strong></p>
+            <p><strong>Por que escolher a NR-1 SOCIAL?</strong></p>
             <ul style="color:#374151;">
                 <li>✅ Adequação completa à NR-1 - evite multas de até R$ 50.000</li>
                 <li>✅ Avaliações psicossociais automatizadas</li>
@@ -10951,7 +10951,7 @@ ADDENDUM_BRAND_POLICY_V1 = {
 <h3>6. REDES SOCIAIS</h3>
 <p>6.1. Ao publicar sobre a plataforma em redes sociais:</p>
 <ul>
-<li>Utilizar hashtags oficiais: #NR1Psicossocial #ContabilidadeNR1</li>
+<li>Utilizar hashtags oficiais: #NR1Psicossocial #NR1Social</li>
 <li>Não criar perfis ou páginas que simulem ser canais oficiais</li>
 <li>Mencionar claramente que é parceiro/representante autorizado</li>
 <li>Utilizar apenas imagens e vídeos fornecidos ou aprovados</li>
@@ -11013,7 +11013,7 @@ ADDENDUM_BRAND_POLICY_V1 = {
 - Não fazer spam
 
 6. REDES SOCIAIS
-- Hashtags oficiais: #NR1Psicossocial #ContabilidadeNR1
+- Hashtags oficiais: #NR1Psicossocial #NR1Social
 - Não simular canais oficiais
 - Mencionar que é parceiro autorizado
 
