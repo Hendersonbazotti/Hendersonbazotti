@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { 
   Plus, Play, Pause, CheckCircle2, Clock, Users, BarChart3,
-  ChevronRight, Copy, QrCode, ExternalLink, Calendar, Smartphone, Settings
+  ChevronRight, Copy, QrCode, ExternalLink, Calendar, Smartphone, Settings,
+  FolderOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
