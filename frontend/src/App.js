@@ -494,6 +494,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/filtros-avancados" 
+              element={
+                <PrivateRoute role="empresa">
+                  <FiltrosAvancadosPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
