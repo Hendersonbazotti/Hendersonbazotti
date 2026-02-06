@@ -458,6 +458,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/trilha-treinamentos" 
+              element={
+                <PrivateRoute role="empresa">
+                  <TrilhaTreinamentosPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
