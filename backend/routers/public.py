@@ -113,7 +113,7 @@ async def generate_lgpd_checklist_pdf():
     # Footer
     elements.append(Spacer(1, 30))
     elements.append(Paragraph(f"Documento gerado em {datetime.now(timezone.utc).strftime('%d/%m/%Y às %H:%M')} UTC", footer_style))
-    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 — www.nr.social.br — suporte@nr.social.br", footer_style))
+    elements.append(Paragraph("NR-1 SOCIAL — www.nr.social.br — suporte@nr.social.br", footer_style))
     
     doc.build(elements)
     buffer.seek(0)
@@ -259,7 +259,7 @@ async def generate_relatorio_exemplo_pdf():
     elements.append(Spacer(1, 15))
     elements.append(Paragraph("*** ESTE É UM DOCUMENTO EXEMPLO COM DADOS FICTÍCIOS ***", ParagraphStyle('Warning', parent=styles['Normal'], fontSize=9, textColor=HexColor('#dc2626'), alignment=TA_CENTER)))
     elements.append(Paragraph(f"Gerado em {datetime.now(timezone.utc).strftime('%d/%m/%Y às %H:%M')} UTC", footer_style))
-    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 — Gestão de Riscos Psicossociais", footer_style))
+    elements.append(Paragraph("NR-1 SOCIAL — Gestão de Riscos Psicossociais", footer_style))
     
     doc.build(elements)
     buffer.seek(0)

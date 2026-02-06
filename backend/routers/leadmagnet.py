@@ -305,7 +305,7 @@ def generate_planner_pdf() -> io.BytesIO:
     """
     elements.append(Paragraph(cover_content, normal_style))
     elements.append(Spacer(1, 60))
-    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1", ParagraphStyle('Brand', parent=styles['Normal'], fontSize=14, textColor=HexColor('#0d9488'), alignment=TA_CENTER, fontName='Helvetica-Bold')))
+    elements.append(Paragraph("NR-1 SOCIAL", ParagraphStyle('Brand', parent=styles['Normal'], fontSize=14, textColor=HexColor('#0d9488'), alignment=TA_CENTER, fontName='Helvetica-Bold')))
     elements.append(Paragraph("www.nr.social.br", footer_style))
     elements.append(PageBreak())
     

@@ -290,7 +290,7 @@ def get_diagnostic_email_template(nome: str, result: dict, app_url: str) -> tupl
         
         <p style="color: #64748b; font-size: 14px; margin-top: 25px;">
             Atenciosamente,<br>
-            <strong>Equipe CONTABILIDADE NR-1</strong>
+            <strong>Equipe NR-1 SOCIAL</strong>
         </p>
     """
     
@@ -310,7 +310,7 @@ Quer uma orientação personalizada?
 Acesse: {app_url}/quero-contato?utm_source=email&utm_campaign=diagnostico_nr1
 
 Atenciosamente,
-Equipe CONTABILIDADE NR-1"""
+Equipe NR-1 SOCIAL"""
     
     return html_content, text_content
 

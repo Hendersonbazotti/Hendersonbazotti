@@ -226,7 +226,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
         
         <div style="background: #1e293b; padding: 20px; text-align: center; border-radius: 0 0 8px 8px;">
             <p style="color: #94a3b8; margin: 0; font-size: 14px;">
-                CONTABILIDADE OFICIAL NR-1 — Gestão de Riscos Psicossociais
+                NR-1 SOCIAL — Gestão de Riscos Psicossociais
             </p>
         </div>
     </div>
