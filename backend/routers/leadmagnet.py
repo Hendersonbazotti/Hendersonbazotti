@@ -306,7 +306,7 @@ def generate_planner_pdf() -> io.BytesIO:
     elements.append(Paragraph(cover_content, normal_style))
     elements.append(Spacer(1, 60))
     elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1", ParagraphStyle('Brand', parent=styles['Normal'], fontSize=14, textColor=HexColor('#0d9488'), alignment=TA_CENTER, fontName='Helvetica-Bold')))
-    elements.append(Paragraph("www.contabilidadenr1.com.br", footer_style))
+    elements.append(Paragraph("www.nr.social.br", footer_style))
     elements.append(PageBreak())
     
     # ============ PAGE 2: CRONOGRAMA ============
@@ -506,7 +506,7 @@ def generate_planner_pdf() -> io.BytesIO:
     elements.append(Paragraph("• Plano de ação automático por nível de risco", bullet_style))
     
     elements.append(Spacer(1, 20))
-    elements.append(Paragraph("🌐 www.contabilidadenr1.com.br", ParagraphStyle('CTA', parent=normal_style, fontSize=14, textColor=HexColor('#0d9488'), alignment=TA_CENTER, fontName='Helvetica-Bold')))
+    elements.append(Paragraph("🌐 www.nr.social.br", ParagraphStyle('CTA', parent=normal_style, fontSize=14, textColor=HexColor('#0d9488'), alignment=TA_CENTER, fontName='Helvetica-Bold')))
     elements.append(Paragraph(f"Documento gerado em {datetime.now(timezone.utc).strftime('%d/%m/%Y')}", footer_style))
     
     doc.build(elements)

@@ -91,7 +91,7 @@ function AceiteLGPDPage() {
                   Ao clicar em "Aceitar", você declara que:
                 </p>
                 <ul className="list-disc list-inside space-y-2">
-                  <li>Autoriza a CONTABILIDADE NR-1 a coletar, armazenar e processar seus dados pessoais para fins de prestação de serviços relacionados à gestão de riscos psicossociais (NR-1).</li>
+                  <li>Autoriza a NR-1 SOCIAL a coletar, armazenar e processar seus dados pessoais para fins de prestação de serviços relacionados à gestão de riscos psicossociais (NR-1).</li>
                   <li>Compreende que seus dados serão utilizados exclusivamente para:
                     <ul className="list-disc list-inside ml-4 mt-2">
                       <li>Contato comercial e atendimento</li>
@@ -100,12 +100,12 @@ function AceiteLGPDPage() {
                     </ul>
                   </li>
                   <li>Está ciente de que pode revogar este consentimento a qualquer momento, mediante solicitação formal.</li>
-                  <li>Reconhece que a CONTABILIDADE NR-1 adota medidas de segurança adequadas para proteger seus dados pessoais.</li>
+                  <li>Reconhece que a NR-1 SOCIAL adota medidas de segurança adequadas para proteger seus dados pessoais.</li>
                 </ul>
                 <p className="mt-4">
                   Para mais informações sobre como tratamos seus dados, entre em contato pelo email: 
-                  <a href="mailto:lgpd@contabilidadenr1.com.br" className="text-blue-600 hover:underline ml-1">
-                    lgpd@contabilidadenr1.com.br
+                  <a href="mailto:lgpd@nr.social.br" className="text-blue-600 hover:underline ml-1">
+                    lgpd@nr.social.br
                   </a>
                 </p>
               </div>

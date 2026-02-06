@@ -139,8 +139,8 @@ function CRMPage() {
     setFollowUpForm({
       lead_id: lead.id,
       lead_type: lead.tipo,
-      subject: `Continuando nossa conversa - CONTABILIDADE NR-1`,
-      message: `Olá ${lead.responsavel || lead.nome},\n\nEspero que esteja bem! Estou entrando em contato para dar continuidade à nossa conversa.\n\nGostaria de saber se você teve a oportunidade de avaliar nossa proposta e se há alguma dúvida que eu possa esclarecer.\n\nAguardo seu retorno!\n\nAtenciosamente,\nEquipe CONTABILIDADE NR-1`,
+      subject: `Continuando nossa conversa - NR-1 SOCIAL`,
+      message: `Olá ${lead.responsavel || lead.nome},\n\nEspero que esteja bem! Estou entrando em contato para dar continuidade à nossa conversa.\n\nGostaria de saber se você teve a oportunidade de avaliar nossa proposta e se há alguma dúvida que eu possa esclarecer.\n\nAguardo seu retorno!\n\nAtenciosamente,\nEquipe NR-1 SOCIAL`,
       schedule_task: true,
       task_days: 3
     });

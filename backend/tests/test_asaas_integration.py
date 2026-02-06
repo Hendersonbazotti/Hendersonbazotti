@@ -9,7 +9,7 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-ADMIN_EMAIL = "admin@nr1.com.br"
+ADMIN_EMAIL = "admin@nr.social.br"
 ADMIN_PASSWORD = "admin123"
 EMPRESA_ID = "36079c4d-e490-4234-bcef-c4bd7d659543"
 

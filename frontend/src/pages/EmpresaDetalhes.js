@@ -130,7 +130,7 @@ function EmpresaDetalhes() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8" data-testid="sidebar-title">NR-1 SOCIAL</h1>
           <nav className="space-y-2">
             {user?.role === 'admin' && (
               <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-dashboard">

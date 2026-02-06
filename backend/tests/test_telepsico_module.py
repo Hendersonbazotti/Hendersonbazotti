@@ -11,7 +11,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 RH_USER = {"email": "rh@empresa.com", "password": "rh123"}
-ADMIN_USER = {"email": "admin@nr1.com.br", "password": "admin123"}
+ADMIN_USER = {"email": "admin@nr.social.br", "password": "admin123"}
 
 # Known test data from context
 TENANT_ID = "36079c4d-e490-4234-bcef-c4bd7d659543"

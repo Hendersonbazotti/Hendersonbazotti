@@ -451,7 +451,7 @@ function PortalSESIFIEP() {
               <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Building2 className="w-8 h-8 text-blue-400" />
               </div>
-              <h3 className="text-white font-semibold mb-2">Contabilidade NR-1</h3>
+              <h3 className="text-white font-semibold mb-2">NR-1 Social</h3>
               <p className="text-slate-400 text-sm">Parceira Oficial</p>
             </div>
             <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 text-center">

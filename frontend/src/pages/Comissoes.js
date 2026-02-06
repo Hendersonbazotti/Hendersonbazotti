@@ -108,7 +108,7 @@ function Comissoes() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8">NR-1 SOCIAL</h1>
           <nav className="space-y-2">
             <Link to={dashboardPath} className="block px-4 py-2 hover:bg-slate-800 rounded">
               Dashboard

@@ -98,7 +98,7 @@ async def generate_lgpd_checklist_pdf():
     
     # Section 4
     elements.append(Paragraph("4. PROCEDIMENTO DE INCIDENTES", section_style))
-    elements.append(Paragraph("✓ Canal de contato: suporte@nr1.com.br", bullet_style))
+    elements.append(Paragraph("✓ Canal de contato: suporte@nr.social.br", bullet_style))
     elements.append(Paragraph("✓ Prazo interno de análise: até 72 horas", bullet_style))
     elements.append(Paragraph("✓ Registro e documentação de todos os incidentes", bullet_style))
     elements.append(Paragraph("✓ Comunicação ao titular quando aplicável (conforme LGPD)", bullet_style))
@@ -113,7 +113,7 @@ async def generate_lgpd_checklist_pdf():
     # Footer
     elements.append(Spacer(1, 30))
     elements.append(Paragraph(f"Documento gerado em {datetime.now(timezone.utc).strftime('%d/%m/%Y às %H:%M')} UTC", footer_style))
-    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 — www.nr1.com.br — suporte@nr1.com.br", footer_style))
+    elements.append(Paragraph("CONTABILIDADE OFICIAL NR-1 — www.nr.social.br — suporte@nr.social.br", footer_style))
     
     doc.build(elements)
     buffer.seek(0)

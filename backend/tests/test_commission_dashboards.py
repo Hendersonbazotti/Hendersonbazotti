@@ -13,9 +13,9 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-REP_CREDENTIALS = {"email": "rep@nr1.com.br", "password": "rep123"}
+REP_CREDENTIALS = {"email": "rep@nr.social.br", "password": "rep123"}
 CONT_CREDENTIALS = {"email": "contab1@example.com", "password": "cont123"}
-ADMIN_CREDENTIALS = {"email": "admin@nr1.com.br", "password": "admin123"}
+ADMIN_CREDENTIALS = {"email": "admin@nr.social.br", "password": "admin123"}
 
 
 class TestAuthenticationFlows:

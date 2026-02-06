@@ -81,7 +81,7 @@ function AdminEmails() {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">CONTABILIDADE NR-1</h1>
+          <h1 className="text-xl font-bold mb-8">NR-1 SOCIAL</h1>
           <nav className="space-y-2">
             <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">Dashboard</Link>
             <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">Relatorios</Link>
@@ -192,7 +192,7 @@ SMTP_HOST="smtp.seuservidor.com"
 SMTP_PORT="587"
 SMTP_USER="seu-usuario@email.com"
 SMTP_PASS="sua-senha-smtp"
-EMAIL_FROM_NAME="CONTABILIDADE NR-1"
+EMAIL_FROM_NAME="NR-1 SOCIAL"
 EMAIL_FROM_ADDRESS="noreply@seudominio.com.br"
 SUPPORT_EMAIL="suporte@seudominio.com.br"
 

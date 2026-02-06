@@ -63,7 +63,7 @@ function AceitePage() {
     if (!tokenData) return '';
     switch (tokenData.token_type) {
       case 'lgpd_consent':
-        return 'Ao confirmar, voce autoriza o contato da equipe CONTABILIDADE NR-1 conforme a Lei Geral de Protecao de Dados.';
+        return 'Ao confirmar, voce autoriza o contato da equipe NR-1 SOCIAL conforme a Lei Geral de Protecao de Dados.';
       case 'contract_contabilidade':
         return 'Ao aceitar, voce concorda com os termos do Programa de Parceiros e tera acesso ao dashboard de comissoes.';
       case 'contract_representante':
@@ -195,7 +195,7 @@ function AceitePage() {
         {/* Header */}
         <div className="text-center mb-8">
           <Link to="/" className="text-xl font-bold text-white">
-            CONTABILIDADE NR-1
+            NR-1 SOCIAL
           </Link>
         </div>
 

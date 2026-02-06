@@ -221,7 +221,7 @@ function DashboardContabilidade() {
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
-            <h1 className="text-xl font-bold">CONTABILIDADE NR-1</h1>
+            <h1 className="text-xl font-bold">NR-1 SOCIAL</h1>
             <div className="flex items-center gap-2">
               <TutorialButton dashboardType="contabilidade" variant="icon" />
               <NotificationBell />

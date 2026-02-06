@@ -11,7 +11,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 # Test credentials
 CONTABILIDADE_EMAIL = "contab1@example.com"
 CONTABILIDADE_PASSWORD = "cont123"
-REPRESENTANTE_EMAIL = "rep@nr1.com.br"
+REPRESENTANTE_EMAIL = "rep@nr.social.br"
 REPRESENTANTE_PASSWORD = "rep123"
 
 

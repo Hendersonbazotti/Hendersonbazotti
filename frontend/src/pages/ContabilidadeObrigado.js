@@ -14,7 +14,7 @@ function ContabilidadeObrigado() {
               <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg flex items-center justify-center">
                 <Shield className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-slate-900">CONTABILIDADE NR-1</span>
+              <span className="font-bold text-slate-900">NR-1 SOCIAL</span>
             </Link>
           </div>
         </div>
@@ -71,7 +71,7 @@ function ContabilidadeObrigado() {
       <footer className="bg-slate-900 text-white py-8">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <p className="text-sm text-slate-500">
-            © 2026 Contabilidade NR-1. Todos os direitos reservados.
+            © 2026 NR-1 Social. Todos os direitos reservados.
           </p>
         </div>
       </footer>

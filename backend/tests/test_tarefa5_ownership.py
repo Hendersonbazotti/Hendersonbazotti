@@ -12,9 +12,9 @@ from datetime import datetime, timedelta
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-ADMIN_EMAIL = "admin@nr1.com.br"
+ADMIN_EMAIL = "admin@nr.social.br"
 ADMIN_PASSWORD = "admin123"
-REP_EMAIL = "rep@nr1.com.br"
+REP_EMAIL = "rep@nr.social.br"
 REP_PASSWORD = "rep123"
 CONT_EMAIL = "contab1@example.com"
 CONT_PASSWORD = "cont123"

@@ -18,8 +18,8 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://telemed-platform.pre
 
 # Test credentials from review request
 CREDENTIALS = {
-    "admin": {"email": "admin@nr1.com.br", "password": "admin123"},
-    "representante": {"email": "rep@nr1.com.br", "password": "rep123"},
+    "admin": {"email": "admin@nr.social.br", "password": "admin123"},
+    "representante": {"email": "rep@nr.social.br", "password": "rep123"},
     "contabilidade": {"email": "contab1@example.com", "password": "cont123"},
     "empresa": {"email": "rh@empresa.com", "password": "rh123"}
 }

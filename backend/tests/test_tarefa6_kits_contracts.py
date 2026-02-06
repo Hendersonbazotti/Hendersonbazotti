@@ -10,8 +10,8 @@ import io
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-ADMIN_CREDS = {"email": "admin@nr1.com.br", "password": "admin123"}
-REP_CREDS = {"email": "rep@nr1.com.br", "password": "rep123"}
+ADMIN_CREDS = {"email": "admin@nr.social.br", "password": "admin123"}
+REP_CREDS = {"email": "rep@nr.social.br", "password": "rep123"}
 CONT_CREDS = {"email": "contab1@example.com", "password": "cont123"}
 
 

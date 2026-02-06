@@ -181,7 +181,7 @@ function LGPDSegurancaPage() {
                     <Mail className="w-4 h-4 text-slate-400 mt-0.5" />
                     <div>
                       <p className="text-white font-medium">Canal de Contato</p>
-                      <p className="text-teal-400">suporte@nr1.com.br</p>
+                      <p className="text-teal-400">suporte@nr.social.br</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">

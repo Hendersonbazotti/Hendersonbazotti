@@ -28,7 +28,7 @@ def get_email_config() -> Dict[str, Any]:
         "smtp_pass": os.environ.get("SMTP_PASS", ""),
         "from_name": os.environ.get("EMAIL_FROM_NAME", "CONTABILIDADE NR-1"),
         "from_address": os.environ.get("EMAIL_FROM_ADDRESS", ""),
-        "support_email": os.environ.get("SUPPORT_EMAIL", "suporte@contabilidadenr1.com.br"),
+        "support_email": os.environ.get("SUPPORT_EMAIL", "suporte@nr.social.br"),
         "app_url": os.environ.get("APP_URL", os.environ.get("FRONTEND_URL", "http://localhost:3000"))
     }
 

@@ -327,7 +327,7 @@ function TreinamentoOnboardingPage() {
         <div className="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
           <p>Dr. Line — Gestão de Riscos Psicossociais</p>
           <p className="mt-2">
-            Dúvidas? Entre em contato: <a href="mailto:suporte@nr1.com.br" className="text-teal-400">suporte@nr1.com.br</a>
+            Dúvidas? Entre em contato: <a href="mailto:suporte@nr.social.br" className="text-teal-400">suporte@nr.social.br</a>
           </p>
         </div>
       </footer>

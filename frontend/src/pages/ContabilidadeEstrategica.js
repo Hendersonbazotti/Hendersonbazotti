@@ -59,7 +59,7 @@ function ContabilidadeEstrategica() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="text-xl font-bold text-slate-900">
-              CONTABILIDADE NR-1
+              NR-1 SOCIAL
             </Link>
             <nav className="hidden md:flex items-center gap-6">
               <Link to="/" className="text-sm text-slate-600 hover:text-slate-900">Home</Link>
@@ -405,7 +405,7 @@ function ContabilidadeEstrategica() {
       <footer className="bg-slate-900 text-white py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-xl font-bold">CONTABILIDADE NR-1</div>
+            <div className="text-xl font-bold">NR-1 SOCIAL</div>
             <div className="flex items-center gap-6 text-sm text-slate-400">
               <Link to="/" className="hover:text-white">Home</Link>
               <Link to="/contabilidade-estrategica" className="hover:text-white">Contabilidade</Link>

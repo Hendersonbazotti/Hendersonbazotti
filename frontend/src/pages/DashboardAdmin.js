@@ -64,7 +64,7 @@ function DashboardAdmin() {
       <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
         <div className="p-6">
           <h1 className="text-xl font-bold mb-8 flex items-center justify-between" data-testid="sidebar-title">
-            CONTABILIDADE NR-1
+            NR-1 SOCIAL
             <TutorialButton dashboardType="admin" variant="icon" />
           </h1>
           <nav className="space-y-2">

@@ -106,7 +106,7 @@ function SejaRepresentantePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="text-xl font-bold text-white">
-              CONTABILIDADE NR-1
+              NR-1 SOCIAL
             </Link>
             <nav className="hidden md:flex items-center gap-6">
               <Link to="/para-contabilidades" className="text-slate-300 hover:text-white transition-colors text-sm">
@@ -343,7 +343,7 @@ function SejaRepresentantePage() {
           <span className="mx-4">|</span>
           <Link to="/para-contabilidades" className="text-slate-400 hover:text-white">Sou Contabilidade</Link>
           <span className="mx-4">|</span>
-          &copy; {new Date().getFullYear()} CONTABILIDADE NR-1
+          &copy; {new Date().getFullYear()} NR-1 SOCIAL
         </div>
       </footer>
     </div>
