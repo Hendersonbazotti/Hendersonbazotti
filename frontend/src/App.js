@@ -240,6 +240,8 @@ function App() {
             <Route path="/responder/:token" element={<ResponderCampanha />} />
             <Route path="/nr1/kiosk/:companyId/:campaignId" element={<NR1Kiosk />} />
             <Route path="/nr1/survey/:companyId/:campaignId" element={<NR1Kiosk />} />
+            {/* Public Checkin Page - Atas e Treinamentos */}
+            <Route path="/checkin/:ataId" element={<CheckinPage />} />
             <Route 
               path="/empresa/configuracoes" 
               element={
