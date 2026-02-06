@@ -503,6 +503,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/livro-atas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <LivroAtasDigitalPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
