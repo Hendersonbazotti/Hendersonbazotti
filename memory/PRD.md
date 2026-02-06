@@ -5,6 +5,27 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ FILTROS AVANÇADOS (V2 #6) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Análise Comparativa**: Filtragem e ranking por turno, unidade, cargo e setor
+- **Rota**: `/dashboard/empresa/filtros-avancados`
+
+### Componentes
+- **Filtros Múltiplos**: Dropdown para turno, unidade, cargo e setor
+- **Cards de Resumo**: Total colaboradores, score médio, distribuição de risco
+- **Tabs de Visualização**: Por Turno, Por Unidade, Por Cargo, Por Setor
+- **Ranking Ordenável**: Lista ordenada por score (crescente/decrescente)
+- **Indicadores Visuais**:
+  - Medalha para 1º lugar
+  - Barra lateral verde (abaixo da média) / vermelha (acima da média)
+  - Badge de tendência (melhoria ↓ / piora ↑)
+
+### Arquivos Criados
+- `/app/frontend/src/pages/FiltrosAvancadosPage.jsx`
+
+---
+
 ## ✅ CHECKLISTS POR TIPO DE EMPRESA (V2 #5) - 06/02/2026
 
 ### Funcionalidade Implementada
