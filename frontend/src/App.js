@@ -476,6 +476,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/acoes-automaticas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <AcoesAutomaticasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
