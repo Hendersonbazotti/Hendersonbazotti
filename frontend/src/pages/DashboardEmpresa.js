@@ -91,7 +91,7 @@ function DashboardEmpresa() {
 
   const copyPixCode = () => {
     // PIX copia e cola simulado
-    const pixCode = `00020126580014br.gov.bcb.pix0136${user?.empresa_id}5204000053039865406${pendingPayment?.amount || 299}5802BR5925CONTABILIDADE NR16009SAO PAULO62070503***63041D14`;
+    const pixCode = `00020126580014br.gov.bcb.pix0136${user?.empresa_id}5204000053039865406${pendingPayment?.amount || 299}5802BR5925NR1 SOCIAL6009SAO PAULO62070503***63041D14`;
     navigator.clipboard.writeText(pixCode);
     toast.success('Código PIX copiado!');
   };
