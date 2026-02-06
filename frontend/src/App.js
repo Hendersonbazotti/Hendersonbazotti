@@ -115,6 +115,7 @@ import EmpresaAtasReuniao from './pages/EmpresaAtasReuniao';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
+import CheckinPage from './pages/CheckinPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // ScrollToTop component - Scrolls to top on route change
