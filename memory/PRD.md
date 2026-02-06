@@ -5,6 +5,26 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ LIVRO DE ATAS DIGITAL (V2 #7) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Registro Oficial**: Livro digital de atas com numeração sequencial
+- **Rota**: `/dashboard/empresa/livro-atas`
+
+### Componentes
+- **Resumo**: Total de atas, assinadas, pendentes, rascunhos
+- **Filtros**: Busca, ano, tipo, status
+- **Registro Cronológico**: Lista numerada (2026/001, 2026/002, etc.)
+- **Tipos de Ata**: Reunião CIPA, Treinamento, Plano de Ação, Avaliação
+- **Status**: Rascunho, Pendente Assinatura, Assinada
+- **Modal de Detalhes**: Participantes, pauta, deliberações, anexos, assinaturas
+- **Exportação**: Imprimir livro completo em PDF
+
+### Arquivos Criados
+- `/app/frontend/src/pages/LivroAtasDigitalPage.jsx`
+
+---
+
 ## ✅ FILTROS AVANÇADOS (V2 #6) - 06/02/2026
 
 ### Funcionalidade Implementada
