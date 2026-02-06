@@ -15680,6 +15680,24 @@ class ParticipantCheckin(BaseModel):
     role: Optional[str] = None
 
 
+@evidencias_router.get("/evidencias/atas/{ata_id}/public-info")
+async def get_ata_public_info(ata_id: str):
+    """Get basic ata information for public checkin page (no auth required)"""
+    ata = await db.atas.find_one({"id": ata_id}, {"_id": 0})
+    if not ata:
+        raise HTTPException(status_code=404, detail="Evento não encontrado")
+    
+    return {
+        "title": ata.get("title", "Evento"),
+        "date": ata.get("date"),
+        "time": ata.get("time", ""),
+        "location": ata.get("location", ""),
+        "ata_type": ata.get("ata_type", "reuniao"),
+        "status": ata.get("status", "draft"),
+        "is_open": ata.get("status") != "signed"
+    }
+
+
 @evidencias_router.post("/evidencias/atas/{ata_id}/checkin")
 async def checkin_participant(ata_id: str, data: ParticipantCheckin):
     """Register participant presence via QR code check-in (public endpoint)"""
