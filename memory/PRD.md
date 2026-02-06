@@ -5,6 +5,31 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ TRILHA DE TREINAMENTOS (V2) - 06/02/2026
+
+### Funcionalidade Implementada
+- **Trilha de Capacitação NR-1**: Sistema completo com 5 módulos de treinamento
+- **Rota**: `/dashboard/empresa/trilha-treinamentos`
+
+### Componentes
+- **Progresso Geral**: Barra de progresso com total de módulos concluídos
+- **Módulos Sequenciais**: Precisa completar um para desbloquear o próximo
+- **Vídeos por Módulo**: Lista de vídeos com duração e status de conclusão
+- **Quiz por Módulo**: Avaliação com nota mínima de 70%
+- **Certificados**: Gerados automaticamente ao concluir cada módulo
+
+### Endpoints Backend
+- `GET /api/training/modules` - Listar módulos
+- `GET /api/training/progress/{tenant_id}` - Progresso do usuário
+- `GET /api/training/certificates/{tenant_id}` - Certificados
+- `POST /api/training/progress/video` - Marcar vídeo como assistido
+- `POST /api/training/progress/quiz` - Submeter quiz
+
+### Arquivos Criados
+- `/app/frontend/src/pages/TrilhaTreinamentosPage.jsx`
+
+---
+
 ## ✅ CENTRO DE EVIDÊNCIAS (V2) - 06/02/2026
 
 ### Funcionalidade Implementada
