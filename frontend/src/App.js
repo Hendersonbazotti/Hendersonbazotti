@@ -512,6 +512,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/assistente-compliance" 
+              element={
+                <PrivateRoute role="empresa">
+                  <AssistenteCompliancePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
