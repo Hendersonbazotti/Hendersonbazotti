@@ -119,6 +119,7 @@ import AcoesAutomaticasPage from './pages/AcoesAutomaticasPage';
 import ChecklistsEmpresaPage from './pages/ChecklistsEmpresaPage';
 import FiltrosAvancadosPage from './pages/FiltrosAvancadosPage';
 import LivroAtasDigitalPage from './pages/LivroAtasDigitalPage';
+import AssistenteCompliancePage from './pages/AssistenteCompliancePage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
