@@ -256,9 +256,9 @@ class Empresa(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     cnpj: str
-    city: str
-    state: str
-    employees_count: str
+    city: Optional[str] = None
+    state: Optional[str] = None
+    employees_count: Optional[str] = None
     sectors: List[str] = []
     shifts: List[str] = []
     cont_id: Optional[str] = None
