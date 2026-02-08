@@ -20,7 +20,7 @@ import OnboardingWizard from '@/components/OnboardingWizard';
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 function DashboardEmpresa() {
-  const { user, logout } = useAuth();
+  const { user, logout, token } = useAuth();
   const navigate = useNavigate();
   const [empresa, setEmpresa] = useState(null);
   const [subscription, setSubscription] = useState(null);
@@ -30,6 +30,7 @@ function DashboardEmpresa() {
   const [showPayModal, setShowPayModal] = useState(false);
   const [trialInfo, setTrialInfo] = useState(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Check if user is in trial mode
   const isTrial = user?.is_trial || false;
