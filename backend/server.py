@@ -3314,10 +3314,50 @@ async def forgot_password_resend_email(data: ForgotPasswordResend):
     )
     
     # TODO: Send email
-    reset_link = f"https://drline.com.br/reset-password?token={email_token}"
+    reset_link = f"https://nr1social-1.preview.emergentagent.com/redefinir-senha?token={email_token}"
     print(f"[MOCK EMAIL] Password reset link resent for {data.email}: {reset_link}")
     
     return {"message": "Email reenviado"}
+
+class ForgotPasswordSendLink(BaseModel):
+    email: str
+    reset_token: str
+
+@api_router.post("/auth/forgot-password/send-link")
+async def forgot_password_send_link(data: ForgotPasswordSendLink):
+    """Send password reset email after SMS verification"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    # Generate email token if not exists
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email via integration
+    reset_link = f"https://nr1social-1.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {"success": True, "message": "Email enviado"}
+
+@api_router.post("/auth/forgot-password/resend")
+async def forgot_password_resend(data: ForgotPasswordResend):
+    """Resend SMS code - alias for resend-code"""
+    return await forgot_password_resend_code(data)
 
 
 # Simplified password reset endpoints for new frontend
