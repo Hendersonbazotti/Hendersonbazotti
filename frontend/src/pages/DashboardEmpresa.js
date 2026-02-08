@@ -204,8 +204,8 @@ function DashboardEmpresa() {
       )}
 
       {/* Sidebar */}
-      <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white`}>
-        <div className="p-6">
+      <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col`}>
+        <div className="p-6 flex-shrink-0">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-2">
               <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
