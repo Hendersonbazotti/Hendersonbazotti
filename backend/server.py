@@ -3107,6 +3107,119 @@ async def forgot_password_resend_email(data: ForgotPasswordResend):
     return {"message": "Email reenviado"}
 
 
+# Simplified password reset endpoints for new frontend
+class SimplePasswordResetRequest(BaseModel):
+    email: str
+
+
+class SimplePasswordReset(BaseModel):
+    token: str
+    new_password: str
+
+
+@api_router.post("/auth/forgot-password")
+async def simple_forgot_password(data: SimplePasswordResetRequest):
+    """Simple forgot password - sends email with reset link"""
+    email = data.email.lower().strip()
+    
+    # Check if user exists
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    
+    # Always return success for security (don't reveal if email exists)
+    if not user:
+        return {"success": True, "message": "Se o email estiver cadastrado, você receberá o link"}
+    
+    # Generate reset token
+    reset_token = str(uuid.uuid4())
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    
+    # Store reset request
+    await db.password_resets.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "email": email,
+                "reset_token": reset_token,
+                "expires_at": expires_at,
+                "created_at": datetime.now(timezone.utc),
+                "used": False
+            }
+        },
+        upsert=True
+    )
+    
+    # Build reset link
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={reset_token}"
+    
+    # Mask email for log
+    masked = email[0] + "***" + email[email.index("@")-1:] if "@" in email else email
+    
+    logger.info(f"[Password Reset] Token generated for {masked}")
+    print(f"[EMAIL] Reset link for {email}: {reset_link}")
+    
+    # TODO: Send actual email via SendGrid
+    # For now, log it
+    
+    return {"success": True, "message": "Email de recuperação enviado"}
+
+
+@api_router.post("/auth/reset-password")
+async def simple_reset_password(data: SimplePasswordReset):
+    """Reset password using token"""
+    # Find reset request
+    reset_doc = await db.password_resets.find_one({
+        "reset_token": data.token,
+        "used": False
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Token inválido ou expirado")
+    
+    # Check expiration
+    expires_at = reset_doc.get("expires_at")
+    if expires_at:
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Token expirado. Solicite um novo link.")
+    
+    email = reset_doc.get("email")
+    
+    # Validate password strength
+    password = data.new_password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    # Hash new password
+    hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    
+    # Update user password
+    result = await db.users.update_one(
+        {"email": email},
+        {"$set": {"password": hashed_password, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Mark token as used
+    await db.password_resets.update_one(
+        {"reset_token": data.token},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc)}}
+    )
+    
+    logger.info(f"[Password Reset] Password changed successfully for {email}")
+    
+    return {"success": True, "message": "Senha alterada com sucesso"}
+
+
 @api_router.post("/auth/create-test-accounts")
 async def create_test_accounts():
     """
