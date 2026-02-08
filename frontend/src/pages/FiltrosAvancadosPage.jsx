@@ -167,18 +167,69 @@ export default function FiltrosAvancadosPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/api/nr1/advanced-filters/${tenantId}`, {
+      // Get available filters
+      const filtersResponse = await axios.get(`${API}/api/v2/reports/filters/${tenantId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setData(response.data || DEMO_DATA);
+      
+      // Transform the data for the UI
+      const filters = filtersResponse.data?.filters || {};
+      const transformedData = {
+        shifts: (filters.shifts || []).map(s => ({
+          id: s.id,
+          name: s.name,
+          employees: 0,
+          avg_score: 50,
+          risk_high: 0,
+          risk_medium: 0,
+          risk_low: 0,
+          trend: 0
+        })),
+        units: (filters.units || []).map(u => ({
+          id: u.id,
+          name: u.name,
+          employees: 0,
+          avg_score: 50,
+          risk_high: 0,
+          risk_medium: 0,
+          risk_low: 0,
+          trend: 0
+        })),
+        roles: (filters.roles || []).map(r => ({
+          id: r.id,
+          name: r.name,
+          employees: 0,
+          avg_score: 50,
+          risk_high: 0,
+          risk_medium: 0,
+          risk_low: 0,
+          trend: 0
+        })),
+        sectors: (filters.sectors || []).map(s => ({
+          id: s.id,
+          name: s.name,
+          employees: 0,
+          avg_score: 50,
+          risk_high: 0,
+          trend: 0
+        }))
+      };
+      
+      // Use demo data if no real filters available
+      if (transformedData.shifts.length === 0 && transformedData.units.length === 0 && 
+          transformedData.roles.length === 0 && transformedData.sectors.length === 0) {
+        setData(DEMO_DATA);
+      } else {
+        setData(transformedData.sectors.length > 0 || transformedData.shifts.length > 0 ? transformedData : DEMO_DATA);
+      }
     } catch (error) {
       console.error('Error loading data:', error);
       setData(DEMO_DATA);
