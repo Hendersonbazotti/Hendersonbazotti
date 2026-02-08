@@ -900,6 +900,17 @@ function DashboardEmpresa() {
           />
         </DialogContent>
       </Dialog>
+
+      {/* Onboarding Wizard */}
+      <OnboardingWizard
+        isOpen={showOnboarding}
+        onClose={() => setShowOnboarding(false)}
+        companyId={user?.empresa_id || user?.tenant_id}
+        onComplete={() => {
+          // Refresh data after onboarding
+          fetchData();
+        }}
+      />
     </div>
   );
 }
