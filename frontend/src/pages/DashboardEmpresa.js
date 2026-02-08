@@ -207,7 +207,7 @@ function DashboardEmpresa() {
       <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white`}>
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
-            <h1 className="text-xl font-bold">DR LINE</h1>
+            <h1 className="text-xl font-bold">NR-1 SOCIAL</h1>
             <div className="flex items-center gap-2">
               <NotificationBell />
               <TutorialButton dashboardType="empresa" variant="icon" />
