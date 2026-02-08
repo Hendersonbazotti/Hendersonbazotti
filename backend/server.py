@@ -5361,7 +5361,7 @@ async def export_colaboradores_telemedicina(empresa_id: str, current_user: dict 
         tenant_id=empresa_id,
         user_id=current_user["id"],
         user_email=current_user.get("email", ""),
-        action_type=AuditActionType.EXPORT,
+        action_type=AuditActionType.REPORT_EXPORTED,
         entity="colaboradores_telemedicina",
         entity_id=empresa_id,
         metadata={"count": len(colaboradores)}
