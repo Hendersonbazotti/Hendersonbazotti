@@ -204,6 +204,8 @@ class User(BaseModel):
     is_trial: Optional[bool] = False  # Trial mode flag
     trial_expires_at: Optional[datetime] = None  # Trial expiration date
     trial_days_left: Optional[int] = None  # Calculated field
+    allowed_panel: Optional[str] = None  # Panel user is allowed to access: empresa, parceiro, representante, ouvidoria, admin
+    created_by: Optional[str] = None  # ID of user who created this user
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserRegister(BaseModel):
