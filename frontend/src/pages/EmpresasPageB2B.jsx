@@ -81,13 +81,6 @@ function EmpresasPageB2B() {
               para riscos psicossociais. Tudo em um só lugar.
             </p>
 
-            {/* Price Highlight */}
-            <div className="inline-flex items-baseline gap-2 px-6 py-3 rounded-2xl bg-slate-800/80 backdrop-blur border border-slate-700 mb-8">
-              <span className="text-slate-400 text-lg">A partir de</span>
-              <span className="text-4xl sm:text-5xl font-bold text-teal-400">R$ 29,90</span>
-              <span className="text-slate-400 text-lg">por colaborador/mês</span>
-            </div>
-
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Link to="/registrar">
@@ -357,10 +350,10 @@ function EmpresasPageB2B() {
       <section className="py-20 bg-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            Comece agora com R$ 29,90 por colaborador
+            Pronto para começar?
           </h2>
           <p className="text-xl text-slate-300 mb-10">
-            Mínimo R$ 149,50/mês (até 5 colaboradores) • Telemedicina + Conformidade NR-1
+            Telemedicina + Conformidade NR-1 integrados em uma única plataforma
           </p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
             <Link to="/registrar">
