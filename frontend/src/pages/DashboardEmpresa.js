@@ -480,6 +480,7 @@ function DashboardEmpresa() {
             )}
           </nav>
         </div>
+        </div>
         <div className="flex-shrink-0 p-6 border-t border-slate-700 bg-slate-900">
           <div className="mb-4">
             <p className="text-sm text-slate-400">Logado como:</p>
