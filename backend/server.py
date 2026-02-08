@@ -19063,6 +19063,397 @@ async def get_ai_chat_history(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# =============================================================================
+# V2 FEATURES - NOTIFICATIONS SYSTEM
+# =============================================================================
+
+class NotificationCreate(BaseModel):
+    type: str  # sla_warning, sla_breach, high_risk, training_due, action_required
+    title: str
+    message: str
+    priority: str = "medium"  # low, medium, high, critical
+    link: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = None
+
+
+@v2_router.get("/notifications/{tenant_id}")
+async def get_notifications(
+    tenant_id: str,
+    unread_only: bool = False,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get notifications for a tenant"""
+    try:
+        user_id = current_user.get("id")
+        
+        query = {
+            "tenant_id": tenant_id,
+            "$or": [
+                {"user_id": user_id},
+                {"user_id": None}  # Broadcast notifications
+            ]
+        }
+        
+        if unread_only:
+            query["read"] = False
+        
+        notifications = await db.notifications.find(query).sort("created_at", -1).limit(limit).to_list(limit)
+        
+        result = [{
+            "id": str(n["_id"]),
+            "type": n.get("type"),
+            "title": n.get("title"),
+            "message": n.get("message"),
+            "priority": n.get("priority"),
+            "read": n.get("read", False),
+            "link": n.get("link"),
+            "created_at": n.get("created_at")
+        } for n in notifications]
+        
+        unread_count = await db.notifications.count_documents({
+            **query,
+            "read": False
+        })
+        
+        return {
+            "status": "success",
+            "notifications": result,
+            "unread_count": unread_count,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting notifications: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.post("/notifications")
+async def create_notification(
+    data: NotificationCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a notification"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        notification_doc = {
+            "tenant_id": tenant_id,
+            "user_id": None,  # Broadcast to all
+            "type": data.type,
+            "title": data.title,
+            "message": data.message,
+            "priority": data.priority,
+            "link": data.link,
+            "metadata": data.metadata or {},
+            "read": False,
+            "created_at": datetime.now(timezone.utc)
+        }
+        
+        result = await db.notifications.insert_one(notification_doc)
+        
+        return {
+            "status": "success",
+            "message": "Notificação criada",
+            "notification_id": str(result.inserted_id)
+        }
+    except Exception as e:
+        logger.error(f"Error creating notification: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(
+    notification_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark a notification as read"""
+    try:
+        result = await db.notifications.update_one(
+            {"_id": ObjectId(notification_id)},
+            {"$set": {"read": True, "read_at": datetime.now(timezone.utc)}}
+        )
+        
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Notificação não encontrada")
+        
+        return {"status": "success", "message": "Notificação marcada como lida"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error marking notification: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.put("/notifications/{tenant_id}/mark-all-read")
+async def mark_all_notifications_read(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark all notifications as read"""
+    try:
+        user_id = current_user.get("id")
+        
+        result = await db.notifications.update_many(
+            {
+                "tenant_id": tenant_id,
+                "$or": [{"user_id": user_id}, {"user_id": None}],
+                "read": False
+            },
+            {"$set": {"read": True, "read_at": datetime.now(timezone.utc)}}
+        )
+        
+        return {
+            "status": "success",
+            "message": f"{result.modified_count} notificações marcadas como lidas"
+        }
+    except Exception as e:
+        logger.error(f"Error marking all notifications: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - AUTO ACTIONS EXECUTION
+# =============================================================================
+
+async def execute_auto_actions(tenant_id: str, trigger_type: str, trigger_data: dict):
+    """Execute automation rules based on triggers"""
+    try:
+        # Get active rules for this tenant
+        rules = await db.auto_action_rules.find({
+            "tenant_id": tenant_id,
+            "is_active": True,
+            "trigger.type": trigger_type
+        }).to_list(100)
+        
+        if not rules:
+            # Check default rules
+            rules = [r for r in DEFAULT_AUTO_RULES if r.get("trigger", {}).get("type") == trigger_type]
+        
+        executed_actions = []
+        
+        for rule in rules:
+            rule_id = str(rule.get("_id", rule.get("id")))
+            rule_name = rule.get("name")
+            trigger = rule.get("trigger", {})
+            actions = rule.get("actions", [])
+            
+            # Check if trigger condition is met
+            condition_met = False
+            
+            if trigger_type == "risk_level":
+                required_level = trigger.get("condition", {}).get("risk_level")
+                actual_level = trigger_data.get("risk_level")
+                condition_met = required_level == actual_level
+                
+            elif trigger_type == "trend":
+                required_decline = trigger.get("condition", {}).get("trend_decline", 10)
+                actual_decline = trigger_data.get("trend_decline", 0)
+                condition_met = actual_decline >= required_decline
+                
+            elif trigger_type == "sla_breach":
+                condition_met = trigger_data.get("breached", False)
+            
+            if not condition_met:
+                continue
+            
+            # Execute actions
+            for action in actions:
+                action_type = action.get("type")
+                config = action.get("config", {})
+                
+                if action_type == "create_task":
+                    # Create a task in the system
+                    await db.tasks.insert_one({
+                        "tenant_id": tenant_id,
+                        "title": config.get("task_title", "Nova tarefa"),
+                        "description": f"Tarefa criada automaticamente pela regra: {rule_name}",
+                        "assignee_role": config.get("task_assignee", "rh"),
+                        "status": "pending",
+                        "priority": "high",
+                        "source": "auto_action",
+                        "rule_id": rule_id,
+                        "trigger_data": trigger_data,
+                        "created_at": datetime.now(timezone.utc)
+                    })
+                    executed_actions.append({"type": "task_created", "rule": rule_name})
+                
+                elif action_type == "notify":
+                    # Create notifications
+                    roles = config.get("notify_roles", ["rh"])
+                    await db.notifications.insert_one({
+                        "tenant_id": tenant_id,
+                        "user_id": None,
+                        "type": "auto_action",
+                        "title": f"Alerta: {rule_name}",
+                        "message": f"Uma ação automática foi disparada: {rule_name}. Verifique os detalhes.",
+                        "priority": "high",
+                        "link": "/dashboard/empresa/acoes-automaticas",
+                        "metadata": {"rule_id": rule_id, "trigger_data": trigger_data},
+                        "read": False,
+                        "created_at": datetime.now(timezone.utc)
+                    })
+                    executed_actions.append({"type": "notification_sent", "rule": rule_name})
+                
+                elif action_type == "suggest_intervention":
+                    intervention_type = config.get("intervention_type", "acompanhamento")
+                    await db.intervention_suggestions.insert_one({
+                        "tenant_id": tenant_id,
+                        "type": intervention_type,
+                        "rule_id": rule_id,
+                        "trigger_data": trigger_data,
+                        "status": "pending",
+                        "created_at": datetime.now(timezone.utc)
+                    })
+                    executed_actions.append({"type": "intervention_suggested", "rule": rule_name})
+                
+                elif action_type == "schedule_reevaluation":
+                    days = config.get("reevaluation_days", 30)
+                    await db.scheduled_reevaluations.insert_one({
+                        "tenant_id": tenant_id,
+                        "scheduled_for": datetime.now(timezone.utc) + timedelta(days=days),
+                        "rule_id": rule_id,
+                        "trigger_data": trigger_data,
+                        "status": "scheduled",
+                        "created_at": datetime.now(timezone.utc)
+                    })
+                    executed_actions.append({"type": "reevaluation_scheduled", "rule": rule_name, "days": days})
+            
+            # Log the execution
+            await db.auto_action_log.insert_one({
+                "tenant_id": tenant_id,
+                "rule_id": rule_id,
+                "rule_name": rule_name,
+                "trigger_type": trigger_type,
+                "trigger_data": trigger_data,
+                "actions_executed": executed_actions,
+                "triggered_at": datetime.now(timezone.utc)
+            })
+        
+        return executed_actions
+    except Exception as e:
+        logger.error(f"Error executing auto actions: {e}")
+        return []
+
+
+@v2_router.post("/auto-actions/trigger")
+async def trigger_auto_action(
+    trigger_type: str,
+    trigger_data: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Manually trigger an automation check"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        executed = await execute_auto_actions(tenant_id, trigger_type, trigger_data)
+        
+        return {
+            "status": "success",
+            "message": f"{len(executed)} ações executadas",
+            "actions": executed
+        }
+    except Exception as e:
+        logger.error(f"Error triggering auto action: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - SLA MONITORING (Background check)
+# =============================================================================
+
+async def check_sla_deadlines():
+    """Check SLA deadlines and create notifications for near breaches"""
+    try:
+        now = datetime.now(timezone.utc)
+        
+        # Get all tenants with active complaints
+        tenants = await db.complaints.distinct("tenant_id")
+        
+        for tenant_id in tenants:
+            # Get open complaints
+            complaints = await db.complaints.find({
+                "tenant_id": tenant_id,
+                "status": {"$nin": ["concluida", "arquivada"]}
+            }).to_list(1000)
+            
+            for complaint in complaints:
+                created_at = complaint.get("created_at")
+                if not created_at:
+                    continue
+                
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=timezone.utc)
+                
+                urgency = complaint.get("urgency", "media").lower()
+                sla_config = SLA_CONFIG.get(urgency, SLA_CONFIG["media"])
+                resolution_deadline = created_at + timedelta(days=sla_config["resolution_days"])
+                
+                # Warning: 24h before deadline
+                warning_threshold = resolution_deadline - timedelta(hours=24)
+                
+                # Check if we need to send warning
+                if warning_threshold <= now < resolution_deadline:
+                    # Check if warning already sent
+                    existing = await db.notifications.find_one({
+                        "tenant_id": tenant_id,
+                        "type": "sla_warning",
+                        "metadata.complaint_id": str(complaint["_id"])
+                    })
+                    
+                    if not existing:
+                        hours_left = (resolution_deadline - now).total_seconds() / 3600
+                        await db.notifications.insert_one({
+                            "tenant_id": tenant_id,
+                            "user_id": None,
+                            "type": "sla_warning",
+                            "title": "⚠️ SLA próximo do prazo",
+                            "message": f"Denúncia {complaint.get('protocol')} vence em {int(hours_left)} horas.",
+                            "priority": "high",
+                            "link": f"/dashboard/empresa/gestao-sla?complaint={str(complaint['_id'])}",
+                            "metadata": {"complaint_id": str(complaint["_id"]), "deadline": resolution_deadline.isoformat()},
+                            "read": False,
+                            "created_at": now
+                        })
+                
+                # Breach: past deadline
+                elif now >= resolution_deadline:
+                    existing = await db.notifications.find_one({
+                        "tenant_id": tenant_id,
+                        "type": "sla_breach",
+                        "metadata.complaint_id": str(complaint["_id"])
+                    })
+                    
+                    if not existing:
+                        await db.notifications.insert_one({
+                            "tenant_id": tenant_id,
+                            "user_id": None,
+                            "type": "sla_breach",
+                            "title": "🔴 SLA violado!",
+                            "message": f"Denúncia {complaint.get('protocol')} ultrapassou o prazo de {sla_config['resolution_days']} dias.",
+                            "priority": "critical",
+                            "link": f"/dashboard/empresa/gestao-sla?complaint={str(complaint['_id'])}",
+                            "metadata": {"complaint_id": str(complaint["_id"]), "deadline": resolution_deadline.isoformat()},
+                            "read": False,
+                            "created_at": now
+                        })
+                        
+                        # Trigger auto action for SLA breach
+                        await execute_auto_actions(tenant_id, "sla_breach", {
+                            "complaint_id": str(complaint["_id"]),
+                            "protocol": complaint.get("protocol"),
+                            "breached": True,
+                            "days_overdue": (now - resolution_deadline).days
+                        })
+        
+        logger.info("[SLA Monitor] Check completed")
+    except Exception as e:
+        logger.error(f"[SLA Monitor] Error: {e}")
+
+
+# Schedule SLA check (runs with the scheduler)
+# Note: This should be integrated with the existing APScheduler
+
+
 # Include V2 router - MUST be at the end after all endpoints are defined
 app.include_router(v2_router)
 
