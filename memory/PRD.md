@@ -2893,3 +2893,84 @@ draft → pending_signature → signed
 - `/app/frontend/src/App.js` (rota /dashboard/empresa/atas)
 - `/app/frontend/src/pages/DashboardEmpresa.js` (link sidebar)
 
+
+---
+
+## ✅ MÓDULO DE GESTÃO DE FUNCIONÁRIOS (COM/SEM TELEMEDICINA) - 08/02/2026
+
+### Funcionalidade Implementada
+- **Cadastro de Funcionários**: Suporte para funcionários com e sem telemedicina
+- **Toggle Com/Sem Telemedicina**: Formulário dinâmico que mostra/oculta campos baseado na seleção
+- **Exportação CSV**: Gera arquivo CSV apenas com funcionários COM telemedicina para plataforma médica
+- **Importação em Lote**: Upload de CSV com coluna `com_telemedicina` (sim/nao)
+- **Campos Organizacionais**: Setor e Turno para todos os funcionários
+
+### Campos do Modelo Colaborador
+| Campo | Obrigatório | Telemedicina | Descrição |
+|-------|-------------|--------------|-----------|
+| nome_completo | ✅ Sempre | - | Nome completo do funcionário |
+| cpf | ✅ Sempre | - | CPF (único por empresa) |
+| setor | Opcional | - | Setor/Departamento |
+| turno | Opcional | - | Turno de trabalho |
+| com_telemedicina | ✅ Sempre | - | Flag (true/false) |
+| telefone | ✅ Se com_telemedicina | Com | Telefone celular |
+| email | ✅ Se com_telemedicina | Com | E-mail para login |
+| cidade | ✅ Se com_telemedicina | Com | Cidade |
+| cep | ✅ Se com_telemedicina | Com | CEP |
+| sexo | ✅ Se com_telemedicina | Com | M ou F |
+| endereco | Opcional | Com | Endereço completo |
+
+### Endpoints
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/empresa/{id}/colaboradores` | GET | Lista funcionários |
+| `/api/empresa/{id}/colaboradores` | POST | Criar funcionário |
+| `/api/empresa/{id}/colaboradores/{id}` | PUT | Atualizar funcionário |
+| `/api/empresa/{id}/colaboradores/{id}` | DELETE | Remover (soft delete) |
+| `/api/empresa/{id}/colaboradores/stats` | GET | Estatísticas (total, com/sem telemedicina) |
+| `/api/empresa/{id}/colaboradores/template` | GET | Baixar template CSV |
+| `/api/empresa/{id}/colaboradores/import` | POST | Importar CSV |
+| `/api/empresa/{id}/colaboradores/export-telemedicina` | GET | Exportar CSV (apenas com telemedicina) |
+
+### Frontend
+- **Página**: `/empresa/colaboradores`
+- **Stats Cards**: Total, Com Telemedicina, Sem Telemedicina, Não Enviados, Enviados, Ativos, Erros
+- **Filtros**: Busca, Tipo (Com/Sem Telemedicina), Status
+- **Toggle**: Switch que altera dinamicamente os campos do formulário
+- **Botão Exportar**: Aparece quando há funcionários com telemedicina
+
+### Arquivos Modificados
+- `/app/backend/nr1_module.py` - Modelo Colaborador atualizado
+- `/app/backend/server.py` - Endpoints de CRUD e exportação
+- `/app/frontend/src/pages/ColaboradoresPage.jsx` - UI completa
+
+---
+
+## ✅ LANDING PAGE ATUALIZADA - 08/02/2026
+
+### Alterações
+- **Hero Section**: Removido destaque de preço "R$ 29,90"
+- **CTA Final**: Texto alterado de "Comece agora com R$ 29,90 por colaborador" para "Pronto para começar?"
+- **FAQ**: Removida pergunta sobre valor mínimo de R$ 149,50
+
+### Arquivos Modificados
+- `/app/frontend/src/pages/EmpresasPageB2B.jsx`
+
+---
+
+## 🔜 PRÓXIMAS TAREFAS (PENDENTES)
+
+### (P1) Finalize Role-Based Access Control (RBAC)
+- [ ] Restringir login por painel (Empresa, Parceiro, Representante, Ouvidoria)
+- [ ] Admin da empresa pode criar usuários `admin`, `rh`, `ouvidoria`
+- [ ] Dashboards separados por papel
+- [ ] Dashboard NR-1 SOCIAL super-admin
+
+### (P2) Refatorar Backend Monolith
+- [ ] Dividir `server.py` (>19.000 linhas) em routers modulares
+- [ ] Separar: auth.py, employees.py, campaigns.py, v2_features.py
+
+### (P2) Sistema de Senha Segura
+- [ ] Integrar Twilio para envio de SMS real
+- [ ] Criar página de reset de senha com validação
+
