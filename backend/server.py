@@ -17807,6 +17807,10 @@ async def get_sla_report(
             status = complaint.get("status", "recebida")
             
             if created_at:
+                # Ensure created_at is timezone aware
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=timezone.utc)
+                
                 sla_config = SLA_CONFIG.get(urgency, SLA_CONFIG["media"])
                 first_response_deadline = created_at + timedelta(hours=sla_config["first_response_hours"])
                 resolution_deadline = created_at + timedelta(days=sla_config["resolution_days"])
@@ -17814,6 +17818,9 @@ async def get_sla_report(
                 # Check if resolved
                 if status in ["concluida", "arquivada"]:
                     resolved_at = complaint.get("updated_at") or now
+                    # Ensure resolved_at is timezone aware
+                    if resolved_at.tzinfo is None:
+                        resolved_at = resolved_at.replace(tzinfo=timezone.utc)
                     resolution_time = (resolved_at - created_at).total_seconds() / 3600
                     resolution_times.append(resolution_time)
                     
