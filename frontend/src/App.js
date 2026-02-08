@@ -2,7 +2,7 @@ import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { useEffect } from 'react';
-// Public Pages - Dr. Line B2B
+// Public Pages - NR-1 SOCIAL B2B
 import HomePage from './pages/HomePage';
 import DemoPage from './pages/DemoPage';
 import EmpresasPageB2B from './pages/EmpresasPageB2B';
@@ -186,7 +186,7 @@ function App() {
           <BrowserRouter>
             <ScrollToTop />
             <Routes>
-              {/* Dr. Line B2B Public Routes */}
+              {/* NR-1 SOCIAL B2B Public Routes */}
               <Route path="/" element={<Navigate to="/empresas" replace />} />
               <Route path="/empresas" element={<EmpresasPageB2B />} />
               <Route path="/telemedicina" element={<TelemedicinaPaginaB2B />} />
