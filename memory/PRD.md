@@ -3206,3 +3206,42 @@ draft → pending_signature → signed
   - rbac.py
   - nr1_module.py
   - etc.
+
+---
+
+## ✅ ONBOARDING WIZARD - 08/02/2026
+
+### Funcionalidade Implementada
+Sistema de onboarding guiado para novos usuários empresa, orientando o RH pelas etapas de configuração inicial.
+
+### Componentes
+
+#### Card de Onboarding no Dashboard
+- **Título**: "Configure sua Empresa"
+- **Descrição**: "Complete o setup inicial em poucos passos"
+- **Botão**: "Iniciar Setup"
+- **Visibilidade**: Oculto após completar o onboarding (persistido no localStorage)
+
+#### Wizard com 6 Passos
+1. **Welcome**: Boas-vindas com preview dos 4 passos
+2. **Setores**: Configurar setores da empresa (mínimo 5)
+3. **Turnos**: Configurar turnos de trabalho (mínimo 3)
+4. **Colaboradores**: Cadastrar colaboradores (mínimo 5)
+5. **Telemedicina**: Ativar telemedicina para colaboradores
+6. **Complete**: Confirmação de conclusão
+
+### Funcionalidades
+- **Progresso Geral**: Barra mostrando % de conclusão
+- **Progresso por Etapa**: Cada passo mostra progresso individual
+- **Auto-avanço**: Wizard abre automaticamente no primeiro passo incompleto
+- **Navegação**: Voltar/Próximo + dots clicáveis
+- **Persistência**: Conclusão salva no localStorage
+- **Dicas**: Informações úteis em cada etapa
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/components/OnboardingWizard.jsx` - Novo componente
+- `/app/frontend/src/pages/DashboardEmpresa.js` - Integração do wizard
+
+### Status de Testes
+- ✅ Frontend: 13/13 testes passaram
+- ✅ Todas as funcionalidades validadas pelo testing agent
