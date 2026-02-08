@@ -126,6 +126,8 @@ import TestCredentialsPage from './pages/TestCredentialsPage';
 import CheckinPage from './pages/CheckinPage';
 import GestaoSLAPage from './pages/GestaoSLAPage';
 import LogComunicacoesPage from './pages/LogComunicacoesPage';
+import RedefinirSenhaPage from './pages/RedefinirSenhaPage';
+import CriarContaPage from './pages/CriarContaPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
