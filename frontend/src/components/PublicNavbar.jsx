@@ -52,9 +52,9 @@ function PublicNavbar() {
           {/* CTA Button */}
           <div className="hidden lg:flex items-center gap-3">
             <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">Acesso</Button>
+              <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">Login</Button>
             </Link>
-            <Link to="/registrar">
+            <Link to="/criar-conta">
               <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
                 Criar Conta
               </Button>
