@@ -203,7 +203,12 @@ function App() {
             <Route path="/demo" element={<DemoPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/esqueci-senha" element={<ForgotPassword />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
+            <Route path="/criar-conta" element={<CriarContaPage />} />
             <Route path="/registrar" element={<RegistrarEmpresaSelfService />} />
+            <Route path="/empresa/cadastro" element={<RegistrarEmpresaSelfService />} />
+            <Route path="/parceiro/cadastro" element={<CriarContaPage />} />
+            <Route path="/representante/cadastro" element={<CriarContaPage />} />
             <Route path="/ajuda" element={<CentralAjuda />} />
             <Route path="/guia-colaborador" element={<GuiaColaboradorPage />} />
             {/* Partner Pages (footer links only, not in main menu) */}
