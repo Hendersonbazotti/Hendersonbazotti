@@ -1057,6 +1057,109 @@ async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = 
     await db.nr1_shifts.insert_one(shift.model_dump())
     return {"message": "Turno criado", "shift": shift.model_dump()}
 
+# Lista de 30 setores padrão
+DEFAULT_SECTORS = [
+    "Administrativo", "Almoxarifado", "Atendimento ao Cliente", "Comercial",
+    "Compras", "Contabilidade", "Controladoria", "Diretoria", "Engenharia",
+    "Expedição", "Facilities", "Financeiro", "Fiscal", "Garantia da Qualidade",
+    "Gestão de Pessoas (RH)", "Jurídico", "Logística", "Manutenção", "Marketing",
+    "Operacional", "PCP (Planejamento)", "Pesquisa e Desenvolvimento", "Produção",
+    "Projetos", "Qualidade", "Recebimento", "Segurança do Trabalho", "Suprimentos",
+    "TI (Tecnologia)", "Vendas"
+]
+
+# Turnos padrão
+DEFAULT_SHIFTS = [
+    {"name": "Comercial (08:00-18:00)", "start": "08:00", "end": "18:00"},
+    {"name": "Manhã (06:00-14:00)", "start": "06:00", "end": "14:00"},
+    {"name": "Tarde (14:00-22:00)", "start": "14:00", "end": "22:00"},
+    {"name": "Noite (22:00-06:00)", "start": "22:00", "end": "06:00"},
+    {"name": "Administrativo (08:00-12:00 / 13:30-18:00)", "start": "08:00", "end": "18:00"},
+]
+
+@api_router.post("/nr1/company/{company_id}/init-defaults")
+async def init_company_defaults(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Inicializar setores e turnos padrão para a empresa"""
+    await require_company_access(company_id, current_user)
+    
+    # Check if already initialized
+    existing_depts = await db.nr1_departments.count_documents({"company_id": company_id})
+    existing_shifts = await db.nr1_shifts.count_documents({"company_id": company_id})
+    
+    created_depts = 0
+    created_shifts = 0
+    
+    # Create default departments if none exist
+    if existing_depts == 0:
+        for sector_name in DEFAULT_SECTORS:
+            dept = Department(company_id=company_id, name=sector_name, employee_count=0)
+            await db.nr1_departments.insert_one(dept.model_dump())
+            created_depts += 1
+    
+    # Create default shifts if none exist
+    if existing_shifts == 0:
+        for shift_data in DEFAULT_SHIFTS:
+            shift = Shift(
+                company_id=company_id, 
+                name=shift_data["name"], 
+                employee_count=0
+            )
+            await db.nr1_shifts.insert_one(shift.model_dump())
+            created_shifts += 1
+    
+    return {
+        "message": "Configuração inicial concluída",
+        "departments_created": created_depts,
+        "shifts_created": created_shifts,
+        "already_configured": existing_depts > 0 or existing_shifts > 0
+    }
+
+@api_router.get("/nr1/company/{company_id}/sectors-list")
+async def get_sectors_list(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Retorna lista de setores para dropdown"""
+    await require_company_access(company_id, current_user)
+    
+    # Get existing sectors
+    sectors = await db.nr1_departments.find(
+        {"company_id": company_id, "is_active": True},
+        {"_id": 0, "id": 1, "name": 1}
+    ).sort("name", 1).to_list(100)
+    
+    # If no sectors, return defaults
+    if not sectors:
+        return {
+            "sectors": [{"id": None, "name": s} for s in DEFAULT_SECTORS],
+            "is_default": True
+        }
+    
+    return {
+        "sectors": sectors,
+        "is_default": False
+    }
+
+@api_router.get("/nr1/company/{company_id}/shifts-list")
+async def get_shifts_list(company_id: str, current_user: dict = Depends(get_current_user)):
+    """Retorna lista de turnos para dropdown"""
+    await require_company_access(company_id, current_user)
+    
+    # Get existing shifts
+    shifts = await db.nr1_shifts.find(
+        {"company_id": company_id, "is_active": True},
+        {"_id": 0, "id": 1, "name": 1}
+    ).sort("name", 1).to_list(100)
+    
+    # If no shifts, return defaults
+    if not shifts:
+        return {
+            "shifts": [{"id": None, "name": s["name"]} for s in DEFAULT_SHIFTS],
+            "is_default": True
+        }
+    
+    return {
+        "shifts": shifts,
+        "is_default": False
+    }
+
 @api_router.put("/nr1/company/{company_id}/shifts/{shift_id}")
 async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar turno (nome e/ou total de colaboradores)"""
