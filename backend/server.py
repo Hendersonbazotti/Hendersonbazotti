@@ -5289,14 +5289,66 @@ async def get_colaboradores_template(empresa_id: str):
     """Baixar template CSV para importação de colaboradores"""
     import io
     
-    template = "nome_completo;cpf;telefone;cidade;cep;endereco;email;sexo\n"
-    template += "João da Silva;123.456.789-00;11999998888;São Paulo;01310-100;Av Paulista 1000;joao@email.com;M\n"
-    template += "Maria Santos;987.654.321-00;11988887777;São Paulo;01311-200;Rua Augusta 500;maria@email.com;F"
+    template = "nome_completo;cpf;telefone;cidade;cep;endereco;email;sexo;setor;turno;com_telemedicina\n"
+    template += "João da Silva;123.456.789-00;11999998888;São Paulo;01310-100;Av Paulista 1000;joao@email.com;M;Produção;Manhã;sim\n"
+    template += "Maria Santos;987.654.321-00;11988887777;São Paulo;01311-200;Rua Augusta 500;maria@email.com;F;Administrativo;Tarde;sim\n"
+    template += "Pedro Oliveira;111.222.333-44;;;;;;;;Operacional;Noite;nao"
     
     return StreamingResponse(
         io.BytesIO(template.encode('utf-8-sig')),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=template_colaboradores.csv"}
+    )
+
+@api_router.get("/empresa/{empresa_id}/colaboradores/export-telemedicina")
+async def export_colaboradores_telemedicina(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Exportar colaboradores COM telemedicina para CSV (plataforma médica)"""
+    import io
+    await require_company_access(empresa_id, current_user)
+    
+    # Buscar colaboradores com telemedicina
+    colaboradores = await db.colaboradores.find({
+        "company_id": empresa_id,
+        "is_active": True,
+        "com_telemedicina": True
+    }, {"_id": 0}).sort("nome_completo", 1).to_list(10000)
+    
+    # Gerar CSV
+    csv_lines = ["nome_completo;cpf;telefone;cidade;cep;endereco;email;sexo;setor;turno"]
+    
+    for c in colaboradores:
+        line = ";".join([
+            c.get("nome_completo", ""),
+            c.get("cpf", ""),
+            c.get("telefone", ""),
+            c.get("cidade", ""),
+            c.get("cep", ""),
+            c.get("endereco", ""),
+            c.get("email", ""),
+            c.get("sexo", ""),
+            c.get("setor", ""),
+            c.get("turno", "")
+        ])
+        csv_lines.append(line)
+    
+    csv_content = "\n".join(csv_lines)
+    
+    # Audit log
+    audit_entry = create_audit_entry(
+        tenant_id=empresa_id,
+        user_id=current_user["id"],
+        user_email=current_user.get("email", ""),
+        action_type=AuditActionType.EXPORT,
+        entity="colaboradores_telemedicina",
+        entity_id=empresa_id,
+        metadata={"count": len(colaboradores)}
+    )
+    await db.audit_logs.insert_one(audit_entry)
+    
+    return StreamingResponse(
+        io.BytesIO(csv_content.encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=colaboradores_telemedicina_{empresa_id}.csv"}
     )
 
 @api_router.post("/empresa/{empresa_id}/colaboradores/{colaborador_id}/enviar-telemedicina")
