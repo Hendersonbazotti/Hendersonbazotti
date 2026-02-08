@@ -17919,6 +17919,710 @@ async def get_complaint_timeline(
 app.include_router(v2_router)
 
 
+# =============================================================================
+# V2 FEATURES - CENTRO DE EVIDÊNCIAS (DOSSIÊ)
+# =============================================================================
+
+@v2_router.get("/evidence/dossier/{campaign_id}")
+async def get_campaign_dossier(
+    campaign_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get complete evidence dossier for a campaign"""
+    try:
+        # Get campaign
+        campaign = await db.survey_campaigns.find_one({"_id": ObjectId(campaign_id)})
+        if not campaign:
+            raise HTTPException(status_code=404, detail="Campanha não encontrada")
+        
+        tenant_id = campaign.get("tenant_id")
+        
+        # Get responses for this campaign
+        responses = await db.survey_responses.find({"campaign_id": campaign_id}).to_list(10000)
+        
+        # Calculate metrics
+        total_invited = campaign.get("total_invited", 0) or len(responses)
+        total_responses = len(responses)
+        adhesion_rate = round(total_responses / total_invited * 100) if total_invited > 0 else 0
+        
+        scores = [r.get("score", 50) for r in responses if r.get("score")]
+        avg_score = round(sum(scores) / len(scores)) if scores else 0
+        
+        # Risk distribution
+        high_risk = len([s for s in scores if s >= 71])
+        medium_risk = len([s for s in scores if 41 <= s < 71])
+        low_risk = len([s for s in scores if s < 41])
+        
+        # Get related action plan
+        action_plan = await db.action_plans.find_one({
+            "tenant_id": tenant_id,
+            "campaign_id": campaign_id
+        })
+        
+        action_plan_summary = None
+        if action_plan:
+            items = action_plan.get("items", [])
+            completed = len([i for i in items if i.get("status") == "completed"])
+            action_plan_summary = {
+                "id": str(action_plan["_id"]),
+                "total_items": len(items),
+                "completed_items": completed,
+                "status": "completed" if completed == len(items) and len(items) > 0 else "in_progress"
+            }
+        
+        # Get related atas
+        atas = await db.atas.find({
+            "tenant_id": tenant_id,
+            "campaign_id": campaign_id
+        }).to_list(100)
+        
+        atas_summary = [{
+            "id": str(a["_id"]),
+            "title": a.get("title"),
+            "type": a.get("type"),
+            "date": a.get("date"),
+            "status": a.get("status"),
+            "signed": a.get("status") == "signed"
+        } for a in atas]
+        
+        # Get reevaluations (subsequent campaigns)
+        reevaluations = await db.survey_campaigns.find({
+            "tenant_id": tenant_id,
+            "created_at": {"$gt": campaign.get("created_at")},
+            "campaign_type": "pulse"
+        }).sort("created_at", 1).limit(5).to_list(5)
+        
+        reevaluations_data = []
+        for reeval in reevaluations:
+            reeval_responses = await db.survey_responses.find({
+                "campaign_id": str(reeval["_id"])
+            }).to_list(1000)
+            reeval_scores = [r.get("score", 50) for r in reeval_responses if r.get("score")]
+            reeval_avg = round(sum(reeval_scores) / len(reeval_scores)) if reeval_scores else 0
+            
+            reevaluations_data.append({
+                "campaign_id": str(reeval["_id"]),
+                "campaign_name": reeval.get("name"),
+                "date": reeval.get("created_at"),
+                "avg_score": reeval_avg,
+                "score_change": reeval_avg - avg_score
+            })
+        
+        dossier = {
+            "campaign_id": campaign_id,
+            "campaign_name": campaign.get("name"),
+            "campaign_type": campaign.get("campaign_type"),
+            "created_at": campaign.get("created_at"),
+            "dispatch_info": {
+                "sent_at": campaign.get("created_at"),
+                "method": campaign.get("dispatch_method", "link"),
+                "target_sectors": campaign.get("target_departments", [])
+            },
+            "metrics": {
+                "total_invited": total_invited,
+                "total_responses": total_responses,
+                "adhesion_rate": adhesion_rate,
+                "avg_score": avg_score,
+                "risk_distribution": {
+                    "high": high_risk,
+                    "medium": medium_risk,
+                    "low": low_risk
+                }
+            },
+            "action_plan": action_plan_summary,
+            "atas": atas_summary,
+            "reevaluations": reevaluations_data,
+            "attachments": [],
+            "generated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        return {
+            "status": "success",
+            "dossier": dossier
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting dossier: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/evidence/dossiers/{tenant_id}")
+async def list_campaign_dossiers(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """List all campaign dossiers for a tenant"""
+    try:
+        campaigns = await db.survey_campaigns.find({
+            "tenant_id": tenant_id
+        }).sort("created_at", -1).to_list(100)
+        
+        dossiers = []
+        for campaign in campaigns:
+            campaign_id = str(campaign["_id"])
+            
+            # Quick response count
+            response_count = await db.survey_responses.count_documents({"campaign_id": campaign_id})
+            
+            dossiers.append({
+                "campaign_id": campaign_id,
+                "campaign_name": campaign.get("name"),
+                "campaign_type": campaign.get("campaign_type"),
+                "created_at": campaign.get("created_at"),
+                "response_count": response_count,
+                "has_action_plan": False,  # Would need to check
+                "status": campaign.get("status", "active")
+            })
+        
+        return {
+            "status": "success",
+            "dossiers": dossiers,
+            "total": len(dossiers)
+        }
+    except Exception as e:
+        logger.error(f"Error listing dossiers: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - TRILHA DE TREINAMENTOS
+# =============================================================================
+
+# Pre-defined training modules
+TRAINING_MODULES = [
+    {
+        "id": "mod-1",
+        "order": 1,
+        "title": "Introdução à NR-1",
+        "description": "Fundamentos da Norma Regulamentadora e riscos psicossociais",
+        "duration_minutes": 45,
+        "videos": [
+            {"id": "v1-1", "order": 1, "title": "O que é a NR-1?", "duration_minutes": 10, "video_url": ""},
+            {"id": "v1-2", "order": 2, "title": "Riscos Psicossociais no Trabalho", "duration_minutes": 12, "video_url": ""},
+            {"id": "v1-3", "order": 3, "title": "Responsabilidades do Empregador", "duration_minutes": 10, "video_url": ""},
+            {"id": "v1-4", "order": 4, "title": "Direitos do Trabalhador", "duration_minutes": 13, "video_url": ""}
+        ],
+        "quiz": {
+            "questions": [
+                {"id": "q1-1", "question": "O que são riscos psicossociais?", "options": ["Riscos físicos no ambiente", "Fatores que afetam a saúde mental", "Riscos de acidentes", "Riscos químicos"], "correct_index": 1},
+                {"id": "q1-2", "question": "Quem é responsável pela gestão de riscos?", "options": ["Apenas o RH", "Apenas o SESMT", "O empregador", "Os colaboradores"], "correct_index": 2},
+                {"id": "q1-3", "question": "A NR-1 é obrigatória para:", "options": ["Apenas grandes empresas", "Apenas indústrias", "Todas as empresas com CLT", "Apenas hospitais"], "correct_index": 2}
+            ],
+            "passing_score": 70
+        }
+    },
+    {
+        "id": "mod-2",
+        "order": 2,
+        "title": "Identificação de Riscos",
+        "description": "Como identificar e classificar riscos psicossociais",
+        "duration_minutes": 50,
+        "videos": [
+            {"id": "v2-1", "order": 1, "title": "Tipos de Riscos Psicossociais", "duration_minutes": 15, "video_url": ""},
+            {"id": "v2-2", "order": 2, "title": "Métodos de Avaliação", "duration_minutes": 12, "video_url": ""},
+            {"id": "v2-3", "order": 3, "title": "Aplicação de Questionários", "duration_minutes": 13, "video_url": ""},
+            {"id": "v2-4", "order": 4, "title": "Análise de Resultados", "duration_minutes": 10, "video_url": ""}
+        ],
+        "quiz": {
+            "questions": [
+                {"id": "q2-1", "question": "Qual fator NÃO é considerado risco psicossocial?", "options": ["Sobrecarga de trabalho", "Temperatura ambiente", "Assédio moral", "Falta de autonomia"], "correct_index": 1},
+                {"id": "q2-2", "question": "Qual método é mais indicado para avaliação inicial?", "options": ["Entrevistas individuais", "Questionários anônimos", "Observação direta", "Análise documental"], "correct_index": 1}
+            ],
+            "passing_score": 70
+        }
+    },
+    {
+        "id": "mod-3",
+        "order": 3,
+        "title": "Plano de Ação",
+        "description": "Elaboração e implementação de planos de ação",
+        "duration_minutes": 40,
+        "videos": [
+            {"id": "v3-1", "order": 1, "title": "Estruturando o Plano de Ação", "duration_minutes": 12, "video_url": ""},
+            {"id": "v3-2", "order": 2, "title": "Definindo Prioridades", "duration_minutes": 10, "video_url": ""},
+            {"id": "v3-3", "order": 3, "title": "Acompanhamento e Métricas", "duration_minutes": 10, "video_url": ""},
+            {"id": "v3-4", "order": 4, "title": "Reavaliação Periódica", "duration_minutes": 8, "video_url": ""}
+        ],
+        "quiz": {
+            "questions": [
+                {"id": "q3-1", "question": "Qual é a frequência mínima recomendada de reavaliação?", "options": ["Mensal", "Trimestral", "Semestral", "Anual"], "correct_index": 2}
+            ],
+            "passing_score": 70
+        }
+    }
+]
+
+
+@v2_router.get("/training/modules")
+async def get_training_modules(current_user: dict = Depends(get_current_user)):
+    """Get all training modules"""
+    modules = []
+    for mod in TRAINING_MODULES:
+        modules.append({
+            "id": mod["id"],
+            "order": mod["order"],
+            "title": mod["title"],
+            "description": mod["description"],
+            "duration_minutes": mod["duration_minutes"],
+            "videos_count": len(mod["videos"]),
+            "has_quiz": len(mod.get("quiz", {}).get("questions", [])) > 0
+        })
+    
+    return {
+        "status": "success",
+        "modules": modules,
+        "total": len(modules)
+    }
+
+
+@v2_router.get("/training/modules/{module_id}")
+async def get_training_module_detail(
+    module_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get detailed training module with videos and quiz"""
+    module = next((m for m in TRAINING_MODULES if m["id"] == module_id), None)
+    if not module:
+        raise HTTPException(status_code=404, detail="Módulo não encontrado")
+    
+    return {
+        "status": "success",
+        "module": module
+    }
+
+
+@v2_router.get("/training/progress/{tenant_id}")
+async def get_training_progress(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get training progress for all users in tenant"""
+    try:
+        user_id = current_user.get("id")
+        
+        # Get user's progress
+        progress = await db.training_progress.find({
+            "tenant_id": tenant_id,
+            "user_id": user_id
+        }).to_list(100)
+        
+        progress_by_module = {}
+        for p in progress:
+            progress_by_module[p.get("module_id")] = {
+                "module_id": p.get("module_id"),
+                "videos_completed": p.get("videos_completed", []),
+                "quiz_passed": p.get("completed", False),
+                "quiz_score": p.get("quiz_attempts", [{}])[-1].get("score", 0) if p.get("quiz_attempts") else 0,
+                "completed": p.get("completed", False),
+                "certificate_id": p.get("certificate_id")
+            }
+        
+        return {
+            "status": "success",
+            "user_id": user_id,
+            "progress": progress_by_module,
+            "total_modules": len(TRAINING_MODULES),
+            "completed_modules": len([p for p in progress if p.get("completed")])
+        }
+    except Exception as e:
+        logger.error(f"Error getting training progress: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class VideoProgressUpdate(BaseModel):
+    module_id: str
+    video_id: str
+
+
+@v2_router.post("/training/progress/video")
+async def mark_video_completed(
+    data: VideoProgressUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Mark a video as completed"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        user_id = current_user.get("id")
+        
+        # Find or create progress record
+        progress = await db.training_progress.find_one({
+            "tenant_id": tenant_id,
+            "user_id": user_id,
+            "module_id": data.module_id
+        })
+        
+        if progress:
+            videos_completed = progress.get("videos_completed", [])
+            if data.video_id not in videos_completed:
+                videos_completed.append(data.video_id)
+            
+            await db.training_progress.update_one(
+                {"_id": progress["_id"]},
+                {
+                    "$set": {
+                        "videos_completed": videos_completed,
+                        "updated_at": datetime.now(timezone.utc)
+                    }
+                }
+            )
+        else:
+            await db.training_progress.insert_one({
+                "tenant_id": tenant_id,
+                "user_id": user_id,
+                "user_name": current_user.get("name"),
+                "module_id": data.module_id,
+                "videos_completed": [data.video_id],
+                "quiz_attempts": [],
+                "completed": False,
+                "started_at": datetime.now(timezone.utc),
+                "updated_at": datetime.now(timezone.utc)
+            })
+        
+        return {
+            "status": "success",
+            "message": "Vídeo marcado como assistido"
+        }
+    except Exception as e:
+        logger.error(f"Error marking video: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class QuizSubmission(BaseModel):
+    module_id: str
+    answers: Dict[str, int]  # question_id -> selected_index
+
+
+@v2_router.post("/training/progress/quiz")
+async def submit_quiz(
+    data: QuizSubmission,
+    current_user: dict = Depends(get_current_user)
+):
+    """Submit quiz answers and calculate score"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        user_id = current_user.get("id")
+        
+        # Get module
+        module = next((m for m in TRAINING_MODULES if m["id"] == data.module_id), None)
+        if not module:
+            raise HTTPException(status_code=404, detail="Módulo não encontrado")
+        
+        quiz = module.get("quiz", {})
+        questions = quiz.get("questions", [])
+        passing_score = quiz.get("passing_score", 70)
+        
+        # Calculate score
+        correct = 0
+        for q in questions:
+            if data.answers.get(q["id"]) == q["correct_index"]:
+                correct += 1
+        
+        score = round(correct / len(questions) * 100) if questions else 0
+        passed = score >= passing_score
+        
+        # Update progress
+        progress = await db.training_progress.find_one({
+            "tenant_id": tenant_id,
+            "user_id": user_id,
+            "module_id": data.module_id
+        })
+        
+        quiz_attempt = {
+            "attempted_at": datetime.now(timezone.utc),
+            "score": score,
+            "passed": passed,
+            "answers": data.answers
+        }
+        
+        certificate_id = None
+        if passed:
+            # Generate certificate
+            certificate_id = f"CERT-{datetime.now().year}-{uuid.uuid4().hex[:8].upper()}"
+            
+            await db.training_certificates.insert_one({
+                "id": certificate_id,
+                "tenant_id": tenant_id,
+                "user_id": user_id,
+                "user_name": current_user.get("name"),
+                "module_id": data.module_id,
+                "module_title": module["title"],
+                "quiz_score": score,
+                "issued_at": datetime.now(timezone.utc),
+                "validation_hash": hashlib.sha256(f"{certificate_id}{user_id}{data.module_id}".encode()).hexdigest()
+            })
+        
+        if progress:
+            quiz_attempts = progress.get("quiz_attempts", [])
+            quiz_attempts.append(quiz_attempt)
+            
+            await db.training_progress.update_one(
+                {"_id": progress["_id"]},
+                {
+                    "$set": {
+                        "quiz_attempts": quiz_attempts,
+                        "completed": passed,
+                        "completed_at": datetime.now(timezone.utc) if passed else None,
+                        "certificate_id": certificate_id,
+                        "updated_at": datetime.now(timezone.utc)
+                    }
+                }
+            )
+        else:
+            await db.training_progress.insert_one({
+                "tenant_id": tenant_id,
+                "user_id": user_id,
+                "user_name": current_user.get("name"),
+                "module_id": data.module_id,
+                "videos_completed": [],
+                "quiz_attempts": [quiz_attempt],
+                "completed": passed,
+                "completed_at": datetime.now(timezone.utc) if passed else None,
+                "certificate_id": certificate_id,
+                "started_at": datetime.now(timezone.utc),
+                "updated_at": datetime.now(timezone.utc)
+            })
+        
+        return {
+            "status": "success",
+            "score": score,
+            "passed": passed,
+            "passing_score": passing_score,
+            "certificate_id": certificate_id,
+            "message": "Parabéns! Você passou no quiz!" if passed else f"Você precisa de {passing_score}% para passar. Tente novamente!"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error submitting quiz: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/training/certificates/{tenant_id}")
+async def get_certificates(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all certificates for a tenant/user"""
+    try:
+        user_id = current_user.get("id")
+        
+        certificates = await db.training_certificates.find({
+            "tenant_id": tenant_id,
+            "user_id": user_id
+        }).sort("issued_at", -1).to_list(100)
+        
+        result = [{
+            "id": c.get("id"),
+            "module_id": c.get("module_id"),
+            "module_title": c.get("module_title"),
+            "quiz_score": c.get("quiz_score"),
+            "issued_at": c.get("issued_at"),
+            "validation_hash": c.get("validation_hash")[:16] + "..."
+        } for c in certificates]
+        
+        return {
+            "status": "success",
+            "certificates": result,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting certificates: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - AÇÕES AUTOMÁTICAS
+# =============================================================================
+
+# Default automation rules
+DEFAULT_AUTO_RULES = [
+    {
+        "id": "rule-high-risk-individual",
+        "name": "Colaborador Alto Risco",
+        "description": "Quando um colaborador apresenta score >= 71",
+        "trigger": {"type": "risk_level", "condition": {"risk_level": "high"}},
+        "actions": [
+            {"type": "create_task", "config": {"task_title": "Avaliar colaborador em alto risco", "task_assignee": "rh"}},
+            {"type": "suggest_intervention", "config": {"intervention_type": "telepsicologia"}}
+        ]
+    },
+    {
+        "id": "rule-sector-decline",
+        "name": "Setor em Declínio",
+        "description": "Quando o score médio do setor piora > 10% em 30 dias",
+        "trigger": {"type": "trend", "condition": {"trend_decline": 10}},
+        "actions": [
+            {"type": "notify", "config": {"notify_roles": ["rh", "gestor"]}},
+            {"type": "schedule_reevaluation", "config": {"reevaluation_days": 30}}
+        ]
+    }
+]
+
+
+class AutoRuleCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    trigger: Dict[str, Any]
+    actions: List[Dict[str, Any]]
+    is_active: bool = True
+
+
+@v2_router.get("/auto-actions/rules/{tenant_id}")
+async def get_auto_action_rules(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get automation rules for a tenant"""
+    try:
+        rules = await db.auto_action_rules.find({"tenant_id": tenant_id}).to_list(100)
+        
+        if not rules:
+            # Return default rules for new tenants
+            result = DEFAULT_AUTO_RULES
+        else:
+            result = [{
+                "id": str(r["_id"]),
+                "name": r.get("name"),
+                "description": r.get("description"),
+                "trigger": r.get("trigger"),
+                "actions": r.get("actions"),
+                "is_active": r.get("is_active", True),
+                "created_at": r.get("created_at")
+            } for r in rules]
+        
+        return {
+            "status": "success",
+            "rules": result,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting auto rules: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.post("/auto-actions/rules")
+async def create_auto_action_rule(
+    data: AutoRuleCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new automation rule"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        rule_doc = {
+            "tenant_id": tenant_id,
+            "name": data.name,
+            "description": data.description,
+            "trigger": data.trigger,
+            "actions": data.actions,
+            "is_active": data.is_active,
+            "created_at": datetime.now(timezone.utc),
+            "created_by": current_user.get("id")
+        }
+        
+        result = await db.auto_action_rules.insert_one(rule_doc)
+        
+        return {
+            "status": "success",
+            "message": "Regra criada com sucesso",
+            "rule_id": str(result.inserted_id)
+        }
+    except Exception as e:
+        logger.error(f"Error creating rule: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.put("/auto-actions/rules/{rule_id}")
+async def update_auto_action_rule(
+    rule_id: str,
+    data: AutoRuleCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update an automation rule"""
+    try:
+        result = await db.auto_action_rules.update_one(
+            {"_id": ObjectId(rule_id)},
+            {
+                "$set": {
+                    "name": data.name,
+                    "description": data.description,
+                    "trigger": data.trigger,
+                    "actions": data.actions,
+                    "is_active": data.is_active,
+                    "updated_at": datetime.now(timezone.utc)
+                }
+            }
+        )
+        
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Regra não encontrada")
+        
+        return {
+            "status": "success",
+            "message": "Regra atualizada com sucesso"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating rule: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.delete("/auto-actions/rules/{rule_id}")
+async def delete_auto_action_rule(
+    rule_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete an automation rule"""
+    try:
+        result = await db.auto_action_rules.delete_one({"_id": ObjectId(rule_id)})
+        
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Regra não encontrada")
+        
+        return {
+            "status": "success",
+            "message": "Regra excluída com sucesso"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error deleting rule: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/auto-actions/log/{tenant_id}")
+async def get_auto_action_log(
+    tenant_id: str,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get log of executed automation actions"""
+    try:
+        logs = await db.auto_action_log.find({
+            "tenant_id": tenant_id
+        }).sort("triggered_at", -1).limit(limit).to_list(limit)
+        
+        result = [{
+            "id": str(log["_id"]),
+            "rule_id": log.get("rule_id"),
+            "rule_name": log.get("rule_name"),
+            "triggered_by": log.get("triggered_by"),
+            "actions_executed": log.get("actions_executed"),
+            "triggered_at": log.get("triggered_at")
+        } for log in logs]
+        
+        return {
+            "status": "success",
+            "logs": result,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting action log: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
