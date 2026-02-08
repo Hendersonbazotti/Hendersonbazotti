@@ -88,9 +88,9 @@ function PublicNavbar() {
               ))}
               <div className="flex gap-2 mt-4 px-4">
                 <Link to="/login" className="flex-1">
-                  <Button variant="outline" size="sm" className="w-full border-slate-700 text-white">Acesso</Button>
+                  <Button variant="outline" size="sm" className="w-full border-slate-700 text-white">Login</Button>
                 </Link>
-                <Link to="/registrar" className="flex-1">
+                <Link to="/criar-conta" className="flex-1">
                   <Button size="sm" className="w-full bg-teal-600 hover:bg-teal-700">
                     Criar Conta
                   </Button>
