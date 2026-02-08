@@ -1,7 +1,39 @@
 # PRD - Dr. Line Telemedicina Empresarial + Conformidade NR-1
 
 ## Visão Geral
-Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. A marca foi atualizada de "Contabilidade NR-1" para **"Dr. Line"** em 01/02/2026.
+Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. A marca foi atualizada de "Contabilidade NR-1" para **"Dr. Line"** em 01/02/2026. Rebrandada para **NR-1 SOCIAL**.
+
+---
+
+## ✅ BACKEND V2 ENDPOINTS IMPLEMENTADOS - 08/02/2026
+
+### Novos Endpoints API V2 (prefixo `/api/v2`)
+
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/checklists/templates` | GET | Lista templates de checklists (4 tipos) |
+| `/api/v2/checklists/{tenant_id}` | GET | Lista checklists da empresa |
+| `/api/v2/checklists` | POST | Cria checklist a partir de template |
+| `/api/v2/checklists/detail/{id}` | GET | Detalhes de um checklist |
+| `/api/v2/checklists/{id}/item/{item_id}` | PUT | Atualiza item do checklist |
+| `/api/v2/risk/sectors/{tenant_id}` | GET | Dashboard de risco por setor |
+| `/api/v2/risk/sector/{sector_id}/history` | GET | Histórico de risco do setor |
+| `/api/v2/reports/comparative/{campaign_id}` | GET | Relatório comparativo |
+| `/api/v2/reports/filters/{tenant_id}` | GET | Filtros disponíveis |
+| `/api/v2/communications/{tenant_id}` | GET | Log de comunicações |
+| `/api/v2/communications/send` | POST | Enviar comunicação |
+| `/api/v2/communications/{id}/confirmations` | GET | Confirmações de leitura |
+| `/api/v2/complaints/sla-report/{tenant_id}` | GET | Relatório SLA denúncias |
+| `/api/v2/complaints/{id}/timeline` | GET | Timeline da denúncia |
+
+### Templates de Checklists
+- **Indústria** - EPIs, turnos, ambiente
+- **Call Center** - Metas, pausas, ergonomia
+- **Hospital** - Plantões, estresse
+- **Escritório** - Ergonomia, carga cognitiva
+
+### Arquivo Backend
+- `/app/backend/server.py` - Router V2 adicionado (~linha 16930+)
 
 ---
 
