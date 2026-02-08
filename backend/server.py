@@ -1078,40 +1078,50 @@ DEFAULT_SHIFTS = [
 ]
 
 @api_router.post("/nr1/company/{company_id}/init-defaults")
-async def init_company_defaults(company_id: str, current_user: dict = Depends(get_current_user)):
-    """Inicializar setores e turnos padrão para a empresa"""
+async def init_company_defaults(company_id: str, force: bool = False, current_user: dict = Depends(get_current_user)):
+    """Inicializar/completar setores e turnos padrão para a empresa.
+    Se force=True, adiciona setores padrão que estão faltando mesmo que já existam outros."""
     await require_company_access(company_id, current_user)
     
-    # Check if already initialized
-    existing_depts = await db.nr1_departments.count_documents({"company_id": company_id})
-    existing_shifts = await db.nr1_shifts.count_documents({"company_id": company_id})
+    # Get existing department names
+    existing_dept_names = set()
+    async for dept in db.nr1_departments.find({"company_id": company_id}, {"name": 1}):
+        existing_dept_names.add(dept["name"])
+    
+    # Get existing shift names
+    existing_shift_names = set()
+    async for shift in db.nr1_shifts.find({"company_id": company_id}, {"name": 1}):
+        existing_shift_names.add(shift["name"])
     
     created_depts = 0
     created_shifts = 0
     
-    # Create default departments if none exist
-    if existing_depts == 0:
+    # Create missing default departments
+    if len(existing_dept_names) == 0 or force:
         for sector_name in DEFAULT_SECTORS:
-            dept = Department(company_id=company_id, name=sector_name, employee_count=0)
-            await db.nr1_departments.insert_one(dept.model_dump())
-            created_depts += 1
+            if sector_name not in existing_dept_names:
+                dept = Department(company_id=company_id, name=sector_name, employee_count=0)
+                await db.nr1_departments.insert_one(dept.model_dump())
+                created_depts += 1
     
-    # Create default shifts if none exist
-    if existing_shifts == 0:
+    # Create missing default shifts
+    if len(existing_shift_names) == 0 or force:
         for shift_data in DEFAULT_SHIFTS:
-            shift = Shift(
-                company_id=company_id, 
-                name=shift_data["name"], 
-                employee_count=0
-            )
-            await db.nr1_shifts.insert_one(shift.model_dump())
-            created_shifts += 1
+            if shift_data["name"] not in existing_shift_names:
+                shift = Shift(
+                    company_id=company_id, 
+                    name=shift_data["name"], 
+                    employee_count=0
+                )
+                await db.nr1_shifts.insert_one(shift.model_dump())
+                created_shifts += 1
     
     return {
         "message": "Configuração inicial concluída",
         "departments_created": created_depts,
         "shifts_created": created_shifts,
-        "already_configured": existing_depts > 0 or existing_shifts > 0
+        "existing_departments": len(existing_dept_names),
+        "existing_shifts": len(existing_shift_names)
     }
 
 @api_router.get("/nr1/company/{company_id}/sectors-list")
