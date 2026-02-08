@@ -581,7 +581,8 @@ function GerenciarUsuariosPage() {
               Cancelar
             </Button>
             <Button onClick={handleAdd} disabled={saving} data-testid="save-user-btn">
-              {saving ? 'Salvando...' : 'Criar Usuário'}
+              <Mail className="h-4 w-4 mr-2" />
+              {saving ? 'Enviando...' : 'Enviar Convite'}
             </Button>
           </DialogFooter>
         </DialogContent>
