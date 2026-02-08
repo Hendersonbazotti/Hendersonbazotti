@@ -32,8 +32,8 @@ class TestAuth:
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
-        assert "token" in data, "No token in response"
-        return data["token"]
+        assert "access_token" in data, "No access_token in response"
+        return data["access_token"]
     
     def test_login_empresa(self, auth_token):
         """Test empresa login works"""
@@ -53,7 +53,7 @@ class TestSectorsAPI:
             "panel": "empresa"
         })
         assert response.status_code == 200
-        return response.json()["token"]
+        return response.json()["access_token"]
     
     def test_get_sectors_list(self, auth_token):
         """Test GET /api/nr1/company/{id}/sectors-list returns sectors"""
@@ -128,7 +128,7 @@ class TestShiftsAPI:
             "panel": "empresa"
         })
         assert response.status_code == 200
-        return response.json()["token"]
+        return response.json()["access_token"]
     
     def test_get_shifts_list(self, auth_token):
         """Test GET /api/nr1/company/{id}/shifts-list returns shifts"""
@@ -191,7 +191,7 @@ class TestColaboradoresAPI:
             "panel": "empresa"
         })
         assert response.status_code == 200
-        return response.json()["token"]
+        return response.json()["access_token"]
     
     def test_get_colaboradores(self, auth_token):
         """Test GET /api/empresa/{id}/colaboradores"""
@@ -275,7 +275,7 @@ class TestCompanyStructure:
             "panel": "empresa"
         })
         assert response.status_code == 200
-        return response.json()["token"]
+        return response.json()["access_token"]
     
     def test_get_company_structure(self, auth_token):
         """Test GET /api/nr1/company/{id}/structure returns full structure"""
