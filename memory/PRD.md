@@ -4,10 +4,12 @@
 Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. Marca: **NR-1 SOCIAL** (anteriormente "Dr. Line").
 
 ## Última Atualização: 08/02/2026
-- Implementados **30+ endpoints V2** para backend (incluindo AI)
+- Implementados **35+ endpoints V2** para backend completo
 - **Assistente IA de Compliance** integrado com GPT-5.2 (Emergent LLM Key)
+- **Sistema de Notificações** com polling automático e alertas SLA
+- **Ações Automáticas** com execução baseada em triggers
 - Todos os endpoints testados e funcionando (100% success)
-- Frontend atualizado para usar novos endpoints V2
+- Frontend atualizado com NotificationBell no dashboard
 
 ---
 
