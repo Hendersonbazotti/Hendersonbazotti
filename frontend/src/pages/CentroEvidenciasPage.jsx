@@ -47,38 +47,48 @@ export default function CentroEvidenciasPage() {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      // Load campaign data
-      const [campaignRes, actionPlanRes, atasRes] = await Promise.all([
-        axios.get(`${API}/api/nr1/campaigns/${campaignId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: null })),
-        axios.get(`${API}/api/evidencias/action-plans/${tenantId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/evidencias/atas/${tenantId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] }))
-      ]);
+      // Try V2 dossier endpoint first
+      const dossierRes = await axios.get(`${API}/api/v2/evidence/dossier/${campaignId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).catch(() => ({ data: null }));
+      
+      if (dossierRes.data?.dossier) {
+        setDossier(dossierRes.data.dossier);
+        setCampaign({
+          id: campaignId,
+          name: dossierRes.data.dossier.campaign_name,
+          ...dossierRes.data.dossier
+        });
+        setActionPlan(dossierRes.data.dossier.action_plan);
+        setAtas(dossierRes.data.dossier.atas || []);
+        setReevaluations(dossierRes.data.dossier.reevaluations || []);
+      } else {
+        // Fallback to old endpoints
+        const [campaignRes, actionPlanRes, atasRes] = await Promise.all([
+          axios.get(`${API}/api/nr1/campaigns/${campaignId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          }).catch(() => ({ data: null })),
+          axios.get(`${API}/api/evidencias/action-plans/${tenantId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          }).catch(() => ({ data: [] })),
+          axios.get(`${API}/api/evidencias/atas/${tenantId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          }).catch(() => ({ data: [] }))
+        ]);
 
-      if (campaignRes.data) {
-        setCampaign(campaignRes.data);
-        
-        // Build dossier from campaign data
-        const dossierData = buildDossier(campaignRes.data);
-        setDossier(dossierData);
+        if (campaignRes.data) {
+          setCampaign(campaignRes.data);
+          const dossierData = buildDossier(campaignRes.data);
+          setDossier(dossierData);
+        }
+
+        const plans = actionPlanRes.data || [];
+        const relevantPlan = plans.find(p => p.campaign_id === campaignId);
+        setActionPlan(relevantPlan || null);
+        setAtas(atasRes.data || []);
       }
-
-      // Filter action plan for this campaign
-      const plans = actionPlanRes.data || [];
-      const relevantPlan = plans.find(p => p.campaign_id === campaignId);
-      setActionPlan(relevantPlan || null);
-
-      // Filter atas related to campaign period
-      setAtas(atasRes.data || []);
-
     } catch (error) {
       console.error('Error loading data:', error);
-      // Demo data
       setDossier(getDemoData());
       setCampaign(getDemoCampaign());
     } finally {
