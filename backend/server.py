@@ -16933,6 +16933,343 @@ app.include_router(demo_router)
 # Include Evidências RH router
 app.include_router(evidencias_router)
 
+# =============================================================================
+# V2 FEATURES - PAINEL DE RISCO E FILTROS AVANÇADOS
+# =============================================================================
+
+v2_router = APIRouter(prefix="/api/v2", tags=["V2 Features"])
+
+@v2_router.get("/risk/sectors/{tenant_id}")
+async def get_risk_sectors_dashboard(
+    tenant_id: str,
+    period: str = "30",
+    current_user: dict = Depends(get_current_user)
+):
+    """Get risk dashboard by sector with trends"""
+    try:
+        # Get all departments for tenant
+        departments = await db.departments.find({"tenant_id": tenant_id}).to_list(1000)
+        
+        # Get latest campaigns with responses
+        campaigns = await db.survey_campaigns.find({
+            "tenant_id": tenant_id,
+            "campaign_type": {"$in": ["baseline", "pulse"]}
+        }).sort("created_at", -1).to_list(100)
+        
+        sectors_data = []
+        
+        for dept in departments:
+            dept_id = str(dept["_id"])
+            dept_name = dept.get("name", "Sem nome")
+            
+            # Get responses for this department
+            dept_responses = await db.survey_responses.find({
+                "tenant_id": tenant_id,
+                "department_id": dept_id
+            }).sort("completed_at", -1).to_list(500)
+            
+            if not dept_responses:
+                continue
+            
+            # Calculate current score (average of latest responses)
+            recent_responses = dept_responses[:50]  # Last 50 responses
+            scores = [r.get("score", 50) for r in recent_responses if r.get("score")]
+            current_score = sum(scores) / len(scores) if scores else 50
+            
+            # Determine risk level
+            if current_score >= 71:
+                risk_level = "high"
+            elif current_score >= 41:
+                risk_level = "medium"
+            else:
+                risk_level = "low"
+            
+            # Calculate trends
+            now = datetime.now(timezone.utc)
+            
+            def get_trend(days):
+                cutoff = now - timedelta(days=days)
+                old_responses = [r for r in dept_responses if r.get("completed_at") and r["completed_at"] < cutoff]
+                if not old_responses:
+                    return 0
+                old_scores = [r.get("score", 50) for r in old_responses[:30] if r.get("score")]
+                old_avg = sum(old_scores) / len(old_scores) if old_scores else current_score
+                return round(current_score - old_avg, 1)
+            
+            trend_30d = get_trend(30)
+            trend_60d = get_trend(60)
+            trend_90d = get_trend(90)
+            
+            # Count high risk individuals
+            high_risk_count = len([r for r in recent_responses if r.get("score", 0) >= 71])
+            
+            # Get top risk factors from responses
+            factors = []
+            for r in recent_responses[:20]:
+                if r.get("category_scores"):
+                    for cat, score in r["category_scores"].items():
+                        if score >= 70:
+                            if cat not in factors:
+                                factors.append(cat)
+            
+            # Get employee count
+            employee_count = await db.colaboradores.count_documents({
+                "tenant_id": tenant_id,
+                "department_id": dept_id
+            })
+            
+            # Get last evaluation date
+            last_eval = recent_responses[0].get("completed_at") if recent_responses else None
+            
+            sectors_data.append({
+                "id": dept_id,
+                "name": dept_name,
+                "employees": employee_count or len(set([r.get("colaborador_id") for r in dept_responses if r.get("colaborador_id")])),
+                "current_score": round(current_score, 1),
+                "risk_level": risk_level,
+                "trend_30d": trend_30d,
+                "trend_60d": trend_60d,
+                "trend_90d": trend_90d,
+                "last_evaluation": last_eval.isoformat() if last_eval else None,
+                "high_risk_count": high_risk_count,
+                "factors": factors[:3],
+                "total_responses": len(dept_responses)
+            })
+        
+        # Sort by risk level (high first) then by score
+        risk_order = {"high": 0, "medium": 1, "low": 2}
+        sectors_data.sort(key=lambda x: (risk_order.get(x["risk_level"], 3), -x["current_score"]))
+        
+        # Calculate totals
+        total_employees = sum(s["employees"] for s in sectors_data)
+        total_high_risk = sum(s["high_risk_count"] for s in sectors_data)
+        avg_score = sum(s["current_score"] for s in sectors_data) / len(sectors_data) if sectors_data else 0
+        
+        return {
+            "status": "success",
+            "tenant_id": tenant_id,
+            "period": period,
+            "summary": {
+                "total_sectors": len(sectors_data),
+                "total_employees": total_employees,
+                "total_high_risk": total_high_risk,
+                "avg_score": round(avg_score, 1),
+                "sectors_by_risk": {
+                    "high": len([s for s in sectors_data if s["risk_level"] == "high"]),
+                    "medium": len([s for s in sectors_data if s["risk_level"] == "medium"]),
+                    "low": len([s for s in sectors_data if s["risk_level"] == "low"])
+                }
+            },
+            "sectors": sectors_data,
+            "generated_at": datetime.now(timezone.utc).isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error getting risk sectors dashboard: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/risk/sector/{sector_id}/history")
+async def get_sector_risk_history(
+    sector_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get historical risk data for a specific sector"""
+    try:
+        # Get department info
+        dept = await db.departments.find_one({"_id": ObjectId(sector_id)})
+        if not dept:
+            raise HTTPException(status_code=404, detail="Setor não encontrado")
+        
+        tenant_id = dept.get("tenant_id")
+        
+        # Get all responses for this department
+        responses = await db.survey_responses.find({
+            "tenant_id": tenant_id,
+            "department_id": sector_id
+        }).sort("completed_at", -1).to_list(1000)
+        
+        # Group by month
+        monthly_data = {}
+        for r in responses:
+            if not r.get("completed_at"):
+                continue
+            month_key = r["completed_at"].strftime("%Y-%m")
+            if month_key not in monthly_data:
+                monthly_data[month_key] = []
+            monthly_data[month_key].append(r.get("score", 50))
+        
+        history = []
+        for month, scores in sorted(monthly_data.items()):
+            avg_score = sum(scores) / len(scores) if scores else 0
+            risk_level = "high" if avg_score >= 71 else "medium" if avg_score >= 41 else "low"
+            history.append({
+                "month": month,
+                "avg_score": round(avg_score, 1),
+                "risk_level": risk_level,
+                "response_count": len(scores)
+            })
+        
+        return {
+            "status": "success",
+            "sector_id": sector_id,
+            "sector_name": dept.get("name"),
+            "history": history[-12:],  # Last 12 months
+            "total_responses": len(responses)
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting sector history: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/reports/comparative/{campaign_id}")
+async def get_comparative_report(
+    campaign_id: str,
+    group_by: str = "sector",
+    current_user: dict = Depends(get_current_user)
+):
+    """Get comparative report grouped by sector, shift, unit, or role"""
+    try:
+        # Get campaign
+        campaign = await db.survey_campaigns.find_one({"_id": ObjectId(campaign_id)})
+        if not campaign:
+            raise HTTPException(status_code=404, detail="Campanha não encontrada")
+        
+        tenant_id = campaign.get("tenant_id")
+        
+        # Get all responses for this campaign
+        responses = await db.survey_responses.find({
+            "campaign_id": campaign_id
+        }).to_list(10000)
+        
+        if not responses:
+            return {
+                "status": "success",
+                "campaign_id": campaign_id,
+                "group_by": group_by,
+                "data": [],
+                "total_responses": 0
+            }
+        
+        # Determine grouping field
+        group_field_map = {
+            "sector": "department_id",
+            "shift": "shift_id",
+            "unit": "unit_id",
+            "role": "role_id"
+        }
+        group_field = group_field_map.get(group_by, "department_id")
+        
+        # Group responses
+        grouped = {}
+        for r in responses:
+            group_id = r.get(group_field, "unknown")
+            if group_id not in grouped:
+                grouped[group_id] = []
+            grouped[group_id].append(r)
+        
+        # Get group names
+        name_collection_map = {
+            "sector": "departments",
+            "shift": "shifts",
+            "unit": "units",
+            "role": "roles"
+        }
+        collection_name = name_collection_map.get(group_by, "departments")
+        
+        # Calculate stats for each group
+        comparative_data = []
+        for group_id, group_responses in grouped.items():
+            scores = [r.get("score", 50) for r in group_responses if r.get("score")]
+            avg_score = sum(scores) / len(scores) if scores else 50
+            
+            # Get group name
+            group_name = "Não especificado"
+            if group_id and group_id != "unknown":
+                try:
+                    group_doc = await db[collection_name].find_one({"_id": ObjectId(group_id)})
+                    if group_doc:
+                        group_name = group_doc.get("name", "Sem nome")
+                except:
+                    pass
+            
+            # Calculate risk distribution
+            high_risk = len([s for s in scores if s >= 71])
+            medium_risk = len([s for s in scores if 41 <= s < 71])
+            low_risk = len([s for s in scores if s < 41])
+            
+            risk_level = "high" if avg_score >= 71 else "medium" if avg_score >= 41 else "low"
+            
+            comparative_data.append({
+                "group_id": group_id,
+                "group_name": group_name,
+                "avg_score": round(avg_score, 1),
+                "risk_level": risk_level,
+                "total_responses": len(group_responses),
+                "risk_distribution": {
+                    "high": high_risk,
+                    "medium": medium_risk,
+                    "low": low_risk
+                }
+            })
+        
+        # Sort by score descending
+        comparative_data.sort(key=lambda x: x["avg_score"], reverse=True)
+        
+        # Add ranking
+        for i, item in enumerate(comparative_data, 1):
+            item["rank"] = i
+        
+        return {
+            "status": "success",
+            "campaign_id": campaign_id,
+            "campaign_name": campaign.get("name"),
+            "group_by": group_by,
+            "data": comparative_data,
+            "total_responses": len(responses),
+            "total_groups": len(comparative_data),
+            "generated_at": datetime.now(timezone.utc).isoformat()
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting comparative report: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/reports/filters/{tenant_id}")
+async def get_available_filters(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get available filter options for a tenant"""
+    try:
+        # Get all filter options
+        departments = await db.departments.find({"tenant_id": tenant_id}).to_list(100)
+        shifts = await db.shifts.find({"tenant_id": tenant_id}).to_list(100)
+        units = await db.units.find({"tenant_id": tenant_id}).to_list(100)
+        roles = await db.roles.find({"tenant_id": tenant_id}).to_list(100)
+        
+        return {
+            "status": "success",
+            "tenant_id": tenant_id,
+            "filters": {
+                "sectors": [{"id": str(d["_id"]), "name": d.get("name")} for d in departments],
+                "shifts": [{"id": str(s["_id"]), "name": s.get("name")} for s in shifts],
+                "units": [{"id": str(u["_id"]), "name": u.get("name")} for u in units],
+                "roles": [{"id": str(r["_id"]), "name": r.get("name")} for r in roles]
+            }
+        }
+    except Exception as e:
+        logger.error(f"Error getting filters: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Include V2 router
+app.include_router(v2_router)
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
