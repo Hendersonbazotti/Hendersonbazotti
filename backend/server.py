@@ -3095,7 +3095,7 @@ async def reset_company_user_password(empresa_id: str, user_id: str, current_use
     
     await db.users.update_one(
         {"id": user_id},
-        {"$set": {"password_hash": get_password_hash(temp_password), "must_change_password": True}}
+        {"$set": {"password_hash": hash_password(temp_password), "must_change_password": True}}
     )
     
     return {
