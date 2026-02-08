@@ -20,8 +20,11 @@ function LandingPage() {
               <Link to="/planos" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-planos">Planos</Link>
               <Link to="/parceiros" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-parceiros">Seja Parceiro</Link>
               <Link to="/contato" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-contato">Contato</Link>
+              <Link to="/criar-conta">
+                <Button variant="outline" data-testid="nav-criar-conta-btn">Criar Conta</Button>
+              </Link>
               <Link to="/login">
-                <Button variant="outline" data-testid="nav-login-btn">Login</Button>
+                <Button className="bg-teal-600 hover:bg-teal-700 text-white" data-testid="nav-login-btn">Login</Button>
               </Link>
             </div>
           </div>
