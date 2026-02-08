@@ -165,6 +165,9 @@ class Colaborador(BaseModel):
     # Campos organizacionais
     setor: Optional[str] = None
     turno: Optional[str] = None
+    horario_entrada: Optional[str] = None  # Ex: "08:00"
+    horario_saida: Optional[str] = None    # Ex: "18:00"
+    horario_intervalo: Optional[str] = None  # Ex: "12:00-13:30"
     
     # Flag para telemedicina
     com_telemedicina: bool = True  # True = todos os dados obrigatórios, False = apenas nome, CPF, setor, turno
@@ -191,9 +194,12 @@ class ColaboradorCreate(BaseModel):
     endereco: Optional[str] = None
     email: Optional[str] = None
     sexo: Optional[str] = None  # M ou F
-    # Campos organizacionais (sempre obrigatórios)
+    # Campos organizacionais
     setor: Optional[str] = None
     turno: Optional[str] = None
+    horario_entrada: Optional[str] = None
+    horario_saida: Optional[str] = None
+    horario_intervalo: Optional[str] = None
 
 class ColaboradorUpdate(BaseModel):
     nome_completo: Optional[str] = None
@@ -207,6 +213,9 @@ class ColaboradorUpdate(BaseModel):
     sexo: Optional[str] = None
     setor: Optional[str] = None
     turno: Optional[str] = None
+    horario_entrada: Optional[str] = None
+    horario_saida: Optional[str] = None
+    horario_intervalo: Optional[str] = None
 
 class FamiliarSolicitacao(BaseModel):
     """Solicitação de familiar para telemedicina"""
