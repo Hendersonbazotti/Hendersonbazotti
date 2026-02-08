@@ -124,6 +124,8 @@ import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
 import CheckinPage from './pages/CheckinPage';
+import GestaoSLAPage from './pages/GestaoSLAPage';
+import LogComunicacoesPage from './pages/LogComunicacoesPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
