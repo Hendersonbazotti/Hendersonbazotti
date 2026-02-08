@@ -38,6 +38,19 @@ function DashboardEmpresa() {
   const isTrialExpired = isTrial && trialDaysLeft !== null && trialDaysLeft <= 0;
   const isReadOnly = isTrial; // In trial mode, everything is read-only
 
+  // Check if onboarding should be shown
+  useEffect(() => {
+    const empresaId = user?.empresa_id || user?.tenant_id;
+    if (empresaId && !isTrial && !loading) {
+      const onboardingComplete = localStorage.getItem(`onboarding_complete_${empresaId}`);
+      if (!onboardingComplete) {
+        // Show onboarding after a short delay
+        const timer = setTimeout(() => setShowOnboarding(true), 1000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [user, isTrial, loading]);
+
   useEffect(() => {
     if (user?.empresa_id || user?.tenant_id) {
       fetchData();
