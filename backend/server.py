@@ -219,6 +219,7 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+    panel: Optional[str] = None  # Panel user is trying to login: empresa, parceiro, representante, ouvidoria, admin
 
 class TokenResponse(BaseModel):
     access_token: str
