@@ -239,12 +239,44 @@ Como posso ajudar você hoje?`,
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      let responseContent = '';
+    // Use real AI API
+    try {
+      const tenantId = user?.tenant_id || user?.empresa_id;
       
-      // Check for quick action matches
+      // Determine context type based on message content
+      let contextType = 'compliance';
       const lowerText = text.toLowerCase();
+      if (lowerText.includes('comunicado') || lowerText.includes('redigir') || lowerText.includes('ata')) {
+        contextType = 'communication';
+      } else if (lowerText.includes('analisar') || lowerText.includes('dados') || lowerText.includes('métricas')) {
+        contextType = 'analysis';
+      }
+      
+      const response = await axios.post(`${API}/api/v2/ai/chat`, {
+        message: text,
+        context_type: contextType
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      if (response.data?.response) {
+        const assistantMessage = {
+          id: Date.now() + 1,
+          role: 'assistant',
+          content: response.data.response,
+          timestamp: new Date()
+        };
+        setMessages(prev => [...prev, assistantMessage]);
+      } else {
+        throw new Error('Resposta inválida');
+      }
+    } catch (error) {
+      console.error('AI error:', error);
+      
+      // Fallback to local responses if API fails
+      let responseContent = '';
+      const lowerText = text.toLowerCase();
+      
       if (lowerText.includes('relatório') || lowerText.includes('explicar')) {
         responseContent = AI_RESPONSES.explain_report;
       } else if (lowerText.includes('ação') || lowerText.includes('sugerir') || lowerText.includes('melhorar')) {
@@ -258,30 +290,21 @@ Como posso ajudar você hoje?`,
       } else if (lowerText.includes('dúvida') || lowerText.includes('pergunta') || lowerText.includes('faq')) {
         responseContent = AI_RESPONSES.faq;
       } else {
-        responseContent = `Entendi sua pergunta sobre "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}".
+        responseContent = `Desculpe, houve um erro ao processar sua pergunta. Por favor, tente novamente.
 
-Para melhor atendê-lo, posso ajudar com:
-
-1. **Explicar relatórios** - Análise dos seus indicadores NR-1
-2. **Sugerir ações** - Recomendações para melhoria
-3. **Redigir comunicados** - Modelos de comunicação
-4. **Esclarecer dúvidas** - Sobre riscos psicossociais e conformidade
-
-Selecione uma das opções acima ou reformule sua pergunta para que eu possa ajudá-lo melhor.
-
-⚠️ *Lembre-se: não forneço diagnósticos médicos ou orientações de saúde individual.*`;
+⚠️ *Se o problema persistir, use as opções rápidas abaixo.*`;
       }
-
+      
       const assistantMessage = {
         id: Date.now() + 1,
         role: 'assistant',
         content: responseContent,
         timestamp: new Date()
       };
-
       setMessages(prev => [...prev, assistantMessage]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   const handleQuickAction = (action) => {
