@@ -144,6 +144,7 @@ export default function GestaoSLAPage() {
   const { user, token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [complaints, setComplaints] = useState([]);
+  const [slaStats, setSlaStats] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
