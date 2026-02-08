@@ -1,162 +1,160 @@
-<analysis>
-**original_problem_statement:**
-The user's initial request for a B2B website redesign has evolved into building a comprehensive, multi-tenant SaaS platform, Dr. Line Telemedicina Empresarial + Conformidade NR-1.
+<analysis>**original_problem_statement:**
+The user's initial goal was to prepare the Dr. Line Telemedicina platform for demonstrations, which evolved into a V2 roadmap with 10 major features. After a significant data loss incident due to a platform rollback, the agent rebuilt lost work and implemented the entire V2 backend, including an AI assistant. The user then provided a comprehensive set of new requirements to completely overhaul the authentication flow (Login, Registration, Password Reset), implement strict user roles, and add a detailed employee management module. The user also requested and oversaw a full branding update to NR-1 SOCIAL, including a new logo and site-wide text consistency. The most recent request was to refine a block of marketing text for the main landing page.
 
-**PRODUCT REQUIREMENTS:**
-1.  **Canal de Denúncias (Whistleblower Channel):** A complete module for anonymous/identified complaints. (Completed)
-2.  **Evidências RH / Diligência NR-1 Package:** A feature set for auditable HR records. (Phase P0 Completed)
-3.  **Protocolo Setor em Alto Risco → Telepsicologia:** A workflow for HR to manage mental health support for high-risk employees. (Completed)
-4.  **Relatório Mensal de Telepsicologia:** A consolidated report for managers. (Completed)
-5.  **Modo Demo Guiada:** A large-scale feature for a specific company (Teste Guiado) to simulate real user interactions (answering campaigns, generating reports) for demonstration purposes. (In Progress)
-6.  **Contas de Teste e Tutoriais:** A new, high-priority request to create test accounts for all user roles, a password-protected page to view them, and in-app tutorials for each dashboard to help the user understand and demonstrate the platform. (In Progress)
+**PRODUCT REQUIREMENTS (New):**
+1.  **Revamp Auth Flow:**
+    *   Change navbar Acesso to Login.
+    *   New Login Page with 5 panels: Empresa, Parceiro, Representante, Ouvidoria, NR-1 SOCIAL.
+    *   Implement Forgot/Reset Password flow.
+    *   New Create Account page with 3 tabs: Empresa, Parceiro, Representante, showing password requirements.
+2.  **Role-Based Access Control (RBAC):**
+    *   Users registered for one panel (e.g., Parceiro) cannot log into another (e.g., Empresa).
+    *   Empresa can create 3 user types: , , .
+    *   The main NR-1 SOCIAL admin can view all dashboards *except* Ouvidoria.
+3.  **Employee Management Module:**
+    *   HR users must be able to add employees individually or via bulk file upload.
+    *   Employee data must include: name, CPF, phone, email, city, CEP, sector, work shift.
+    *   A checkbox must differentiate between Com Telemedicina (all fields required) and Sem Telemedicina (subset of fields).
+    *   A button to generate a CSV export of employees registered Com Telemedicina for an external medical platform.
+4.  **UI/UX Fixes:**
+    *   Correct overlapping text on the main dashboard sidebar.
+    *   Refine the marketing text on the main landing page.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
--   A full-stack application with a React frontend and a FastAPI backend using MongoDB.
--   Several core modules are complete and tested: Canal de Denúncias, Módulo 1 P0 - Evidências RH, Módulo 2: Telepsicologia, and the Relatório Mensal de Telepsicologia.
--   The **Modo Demo Guiada** is partially implemented. The backend seed scripts, API endpoints (), and frontend simulator page () are functional. The Guiar Campanha configuration panel has been successfully integrated into the campaigns page for the demo company.
--   The **Contas de Teste** feature is partially implemented. A script to create test users for all roles is complete, and a password-protected page () has been created to display these credentials.
+- A full-stack React/FastAPI/MongoDB application fully branded as NR-1 SOCIAL, including a new logo and favicon.
+- The backend for all 10 features of the original V2 roadmap is complete and connected to the frontend pages. This includes a functioning AI Compliance Assistant using the Emergent LLM Key.
+- A real-time notification system is implemented with a  component on the dashboard.
+- A major overhaul of the authentication flow has been partially implemented:
+    - New pages , , and  have been created and routed.
+    - The UI for the new login/registration flow is in place.
+    - Backend endpoints for a simplified password reset have been added.
+- A fix for overlapping text in the dashboard sidebar has been implemented but not visually verified.
 
 **Last working item**:
--   **Last item agent was working**: Implementing the user's urgent request for test accounts and tutorials. The agent successfully created a script to seed all necessary test accounts, built a new page () to display them, and made it accessible via a password-protected modal triggered from a new Login Teste button in the site's footer. The password is .
+-   **Last item agent was working**: The agent was about to edit the main landing page () to replace its content with a refined, shorter marketing text provided by the user and remove any pricing information.
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: Y (Verified the new footer button, password prompt, and credentials page via screenshots).
--   **Which testing method agent to use?**: frontend testing agent. The next part of the task is to create UI-heavy tutorial components for each dashboard, which is ideal for visual and functional testing by the testing agent.
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: screenshot tool. After editing the text, the agent should take a screenshot of the main landing page () to verify the change.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P1) Intermittent blank screens on the live application.**
-    -   **Attempted fixes:** None in this session.
-    -   **Next debug checklist:**
-        -   Investigate server logs () for memory-related errors or long-running requests.
-        -   Consider implementing a background job queue (e.g., Celery with Redis) to offload heavy tasks like PDF generation.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical production stability issue that severely degrades the user experience.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: Y
-    -   **Should Test frontend/backend/both after fix?**: Both.
+-   **Issue 1: (P1) Overlapping text in Dashboard Sidebar**
+    -   **Attempted fixes**: The agent restructured the  sidebar layout to use flexbox (, ) to prevent the fixed-position logout section from overlapping the menu items above it.
+    -   **Next debug checklist**:
+        1.  Log in to the application.
+        2.  Take a screenshot of the main dashboard ().
+        3.  Visually inspect the bottom-left corner of the sidebar to confirm that the user's name and role no longer overlap with the Sair (Logout) button area.
+    -   **Why fix this issue and what will be achieved with the fix?**: It's a minor but unprofessional UI bug that detracts from the user experience. Fixing it improves visual polish.
+    -   **Status**: USER VERIFICATION PENDING
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement On-Demand Tutorials and Unlock Test Accounts.**
-    -   **Where to resume**: The user needs to understand the platform urgently. The next steps are:
-        1.  Create a generic Tutorial component (modal or overlay) that can be triggered by a button on each dashboard.
-        2.  Populate this component with screenshots and text explaining the features of each specific dashboard.
-        3.  Add a Tutorial button to each main dashboard page (, , etc.).
-        4.  Review the access control logic to ensure the test accounts (e.g., ) have full access to all features, bypassing any trial or payment restrictions.
-    -   **What will be achieved with this?**: This will provide the user with the necessary tools and knowledge to demonstrate the platform to potential clients.
+-   **Task 1: (P0) Refine Landing Page Text.**
+    -   **Where to resume**: Edit the file . The agent has already viewed the file. The task is to replace the existing text with the user's new, shorter version and ensure no pricing details remain.
+    -   **What will be achieved with this?**: The application's main landing page will align with the user's desired brand messaging.
     -   **Status**: IN PROGRESS
     -   **Should Test frontend/backend/both after fix?**: Frontend.
     -   **Blocked on something**: None.
--   **Task 2: (P1) Complete Modo Demo Guiada implementation.**
-    -   **Where to resume**: The core simulation is functional. The remaining parts are:
-        1.  Implement the **Denúncia Guiada** (Guided Whistleblowing) feature within the simulator.
-        2.  Test the full cycle of **re-evaluation/pulses** after a simulated campaign.
-        3.  Verify the **digital signature and storage** flow using the data generated by the demo mode.
-    -   **What will be achieved with this?**: A complete end-to-end testing and demonstration tool for the platform's core features.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on something**: None.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks (P1):**
-    -   **Implement Evidências RH - Phase P1:** Electronic meeting minutes () and training modules ().
-    -   **Real Integrations:** Replace mocked services with real keys for Twilio (SMS), SendGrid (Email), and Asaas (Payments), which the user will provide.
-    -   **Password Validation:** Add complexity rules to the registration form.
--   **Future Tasks (P2/P3):**
-    -   **Complete Evidências RH - Phase P2:** Implement external signature integration and a consolidated Diligence Dossier.
-    -   **Backend Modularization**: Continue refactoring the monolithic .
-    -   **Expand Portal do Colaborador**: Build out the collaborator dashboard into a full portal.
+-   **Upcoming Tasks:**
+    -   **(P0) Implement Employee Management Module:**
+        -   **Backend:** Create models and API endpoints for adding/editing/bulk-uploading employees, including the  flag and fields for  and . Add an endpoint to generate a CSV export for telemedicine users.
+        -   **Frontend:** Build the UI in the HR dashboard for managing employees, including the form with the Sem/Com Telemedicina checkbox that dynamically changes required fields, the bulk upload interface, and the CSV export button.
+-   **Future Tasks:**
+    -   **(P1) Finalize Role-Based Access Control (RBAC):**
+        -   Implement backend logic to enforce that users can only log in via their designated panel (Empresa, Parceiro, etc.).
+        -   Implement the feature for a company  to create  and  users.
+        -   Build the separate dashboards for , , and .
+        -   Build the NR-1 SOCIAL super-admin panel with access to all dashboards except .
+    -   **(P2) Refactor Backend Monolith:** Break down the massive  into smaller, feature-specific routers (e.g., , , ) to improve maintainability.
 
 **Completed work in this session**
--   **Módulo 2: Setor em Alto Risco → Telepsicologia (DONE):** Fully implemented and validated by the testing agent.
--   **Relatório Mensal de Telepsicologia (DONE):** New report page with charts and stats was created and verified.
--   **Modo Demo Guiada (Phases 1-2 DONE):** The core simulation engine, backend, frontend simulator page, and configuration panel are all functional and integrated.
--   **Contas de Teste e Página de Acesso (DONE):** A script to seed test accounts for all roles was created. A password-protected page () to view these accounts is now accessible from the site footer.
+-   **Full V2 Backend Implementation:** Completed and connected all 10 backend modules for the V2 roadmap, including a fully functional AI assistant.
+-   **Branding & Logo Implementation:** Standardized the NR-1 SOCIAL brand across the entire application and implemented a new, professionally generated logo and favicon.
+-   **Authentication Flow Overhaul (Initiated):** Created the new UI pages and backend stubs for a multi-panel login, tabbed registration, and password reset flow.
+-   **Notification System:** Implemented a backend notification service and a frontend  component.
+-   **Data Loss Recovery:** Investigated and confirmed the user's report of lost work due to a platform rollback, reassured the user, and proceeded to re-implement and advance development.
 
 **Earlier issues found/mentioned but not fixed**
--   The critical **intermittent blank screens** issue remains unresolved.
+-   **Intermittent Blank Screens:** The root cause of the platform's original stability issue was never identified. An  was implemented as a mitigation strategy, but the underlying problem may still exist.
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
--   **Recurrence count**: 3+
--   **Status**: NOT STARTED
+-   **Recurrence count**: 4+
+-   **Status**: IN PROGRESS (Mitigated with a React ErrorBoundary, but the root cause is unknown).
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **React State Management:** Refactored a complex component () from  to  to solve a stale closure issue within  when managing multiple timers and asynchronous states.
--   **Database Debugging:** Successfully identified and resolved a critical bug where API endpoints failed to find data due to a mismatch between the database name used by the server () and the test scripts.
+-   **LLM Integration:** Used the  library with an  to power the AI Compliance Assistant.
+-   **Monolithic Backend Expansion:** All new features (V2 APIs, Notifications, Password Reset) were added directly to  using an .
+-   **Timezone-aware Datetimes:** Fixed a critical bug by making all datetime objects timezone-aware () before comparison.
+-   **Dynamic Auth UI:** The new login and registration pages change their content and behavior based on user selections (tabs/panels).
 
 **key DB schema**
--   ****: Stores the simulation configuration for a given campaign instance.
--   The , , and  collections have been seeded with extensive test data for both regular testing and the Modo Demo Guiada.
+-   New collections were implicitly created for: , , , . No formal schemas exist in code. A new  collection will be needed.
 
 **All files of reference**
--   
--   
--   
--   
--   
--   
--   
+-    (The monolithic backend)
+-    (New login page)
+-    (New registration page)
+-    (Main dashboard where UI fix was applied)
+-    (Landing page needing text update)
+-    (Navigation bar for public pages)
+-    (Product requirements document)
 
 **Areas that need refactoring**:
--   ****: This monolithic file is now over 15,000 lines long and is a significant source of technical debt, making development and debugging difficult. A dedicated refactoring effort is highly recommended.
+-   ****: This is a critical point of technical debt. At over 19,000 lines, it is unmaintainable and a likely source of future bugs. It must be broken down into modular routers.
 
 **key api endpoints**
--   **Demo Mode:**
-    -   : Creates the Teste Guiado company.
-    -   : Saves the simulation guide.
-    -   : Submits a simulated answer.
--   **Test Accounts:**
-    -   : Seeds the database with a full suite of test users.
--   **Survey Endpoint (Modified):**
-    -   : Now redirects to the demo simulator if the campaign belongs to the Teste Guiado company.
+-   
+-   
+-   All V2 endpoints under the  prefix for the 10 completed features (Risk, AI, Checklists, etc.).
+-   
 
 **Critical Info for New Agent**
--   The user's highest priority is now getting the platform ready for demonstrations. Your immediate plan should be:
-    1.  **Implement Tutorials:** Create tutorial overlays for each dashboard.
-    2.  **Unlock Test Accounts:** Ensure test accounts have full feature access.
-    3.  **Resume Modo Demo Guiada:** Continue with the remaining tasks (Denúncia Guiada, etc.).
-    4.  **Integrate Real Keys:** The user will provide keys for Twilio, SendGrid, and Asaas soon. Be prepared to implement these integrations.
--   The password to access the test credentials page () is ****.
+-   **The user's last detailed message is the new primary source of requirements.** Focus on implementing the auth flow, RBAC, and employee management module as described.
+-   **Confirm the UI fix for the overlapping text on the dashboard sidebar** before moving on to new features. A simple screenshot will suffice.
+-   **Acknowledge the technical debt in **. When planning, propose the refactoring of  as a necessary future task to ensure long-term stability.
 
 **documents and test reports created in this job**
 -   
--    (Updated)
--    (New)
--    (New)
+-    (Updated with V2 feature completion)
+-   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User Request:** The user urgently needs test accounts for all panels, a password-protected page to access them, tutorials for each dashboard, and for test accounts to have all features unlocked. They need this to understand and demonstrate the platform. They will provide API keys for Twilio, SendGrid, and Asaas tomorrow. (Status: **In Progress**)
+1.  User: (Long message with many new requirements) - Change Acesso to Login, new 5-panel login page, password reset, 3-tab Criar Conta page, role-based login restrictions, fix dashboard text overlap, create a detailed Employee Management module with/without Telemedicine and CSV export. **(Status: This is the main PENDING task list)**.
+2.  Agent: Acknowledges the large request and starts working on the menu/login structure. (Done)
+3.  User: (Long text block) - Provides marketing copy for the homepage, asks to shorten it and remove pricing. **(Status: PENDING, this is the current )**.
+4.  Agent: Acknowledges and prepares to edit the landing page. (Done)
+5.  *The previous messages were approvals to continue with branding, logo generation, and earlier V2 features.*
 
 **Project Health Check:**
--   **Broken**: The intermittent blank screens issue is a critical, unresolved stability risk.
--   **Mocked**: SMS sending (Twilio), transactional emails (SendGrid), and automatic account activation via Asaas payment webhook.
--   **Technical Debt**: The main  file has grown to over 15,000 lines and is a major liability.
+-   **Broken**: The root cause of the original intermittent blank screens issue is unknown. The monolithic  is a significant stability risk.
+-   **Mocked**: The dashboards for , , and  roles do not exist. The role-based access logic is not yet implemented.
 
 **3rd Party Integrations**
--   Asaas (Payment Processing)
--   ReportLab (PDF Generation)
--   qrcode (QR Code Generation)
--   apscheduler (Background Jobs)
--   Twilio (SMS - Planned/Mocked)
--   SendGrid (Email - Planned/Mocked)
+-   **Emergent LLM Key**: Used for the AI Compliance Assistant via .
+-   **ReportLab**: PDF Generation.
+-   **qrcode**: QR Code Generation.
+-   **Asaas** (Payment Processing - Mocked).
+-   **Twilio** (SMS - Mocked).
+-   **SendGrid** (Email - Mocked).
 
 **Testing status**
--   **Testing agent used after significant changes**: YES
+-   **Testing agent used after significant changes**: YES, for the first batch of V2 endpoints. It found and fixed routing issues in .
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**:
-    -   
--   **Known regressions**: None.
+-   **Test files created**: None.
+-   **Known regressions**: A UI text overlap issue was identified on the dashboard. A fix was attempted but not visually verified.
 
 **Credentials to test flow:**
-A comprehensive list of test credentials is now available on the  page. To access it, click the 🔑 Login Teste button in the website footer and enter the password . The primary demo account is  / .
+Available on the  page, accessed via the 🔑 Login Teste button in the footer. Password: . Alternatively,  / .
 
 **What agent forgot to execute**
--   The agent has not yet started the Tutorials part of the user's latest request.
--   The agent has not yet investigated how to unlock all features for the test accounts.
--   The long-standing critical issue of intermittent blank screens has not been addressed.
-</analysis>
+-   The agent did not take a follow-up screenshot to visually verify that the fix for the overlapping text in the  sidebar was successful.</analysis>
