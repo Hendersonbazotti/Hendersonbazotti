@@ -127,25 +127,28 @@ export default function AcoesAutomaticasPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const [rulesRes, logRes] = await Promise.all([
-        axios.get(`${API}/api/automations/rules/${tenantId}`, {
+        axios.get(`${API}/api/v2/auto-actions/rules/${tenantId}`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/automations/log/${tenantId}`, {
+        }).catch(() => ({ data: { rules: [] } })),
+        axios.get(`${API}/api/v2/auto-actions/log/${tenantId}`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] }))
+        }).catch(() => ({ data: { logs: [] } }))
       ]);
 
-      setRules(rulesRes.data?.length > 0 ? rulesRes.data : DEFAULT_RULES);
-      setActionLog(logRes.data?.length > 0 ? logRes.data : DEMO_ACTION_LOG);
+      const apiRules = rulesRes.data?.rules || [];
+      const apiLogs = logRes.data?.logs || [];
+      
+      setRules(apiRules.length > 0 ? apiRules : DEFAULT_RULES);
+      setActionLog(apiLogs.length > 0 ? apiLogs : DEMO_ACTION_LOG);
     } catch (error) {
       console.error('Error loading data:', error);
       setRules(DEFAULT_RULES);
