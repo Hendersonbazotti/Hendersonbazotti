@@ -1,9 +1,10 @@
-# PRD - Dr. Line NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
+# PRD - NR-1 SOCIAL - Plataforma de Conformidade NR-1 Psicossocial
 
 ## Visão Geral
-Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. Marca: **NR-1 SOCIAL** (anteriormente "Dr. Line").
+Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
 ## Última Atualização: 08/02/2026
+- **Branding atualizado**: Todas as referências alteradas para "NR-1 SOCIAL"
 - Implementados **35+ endpoints V2** para backend completo
 - **Assistente IA de Compliance** integrado com GPT-5.2 (Emergent LLM Key)
 - **Sistema de Notificações** com polling automático e alertas SLA
