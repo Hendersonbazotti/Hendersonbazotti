@@ -492,12 +492,20 @@ function GerenciarUsuariosPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="h-5 w-5" />
-              Novo Usuário
+              Convidar Usuário
             </DialogTitle>
             <DialogDescription>
-              Adicione um novo usuário para acessar a plataforma
+              O usuário receberá um email com link para criar sua própria senha
             </DialogDescription>
           </DialogHeader>
+          
+          {/* Info about invite */}
+          <Alert className="border-teal-200 bg-teal-50">
+            <Mail className="h-4 w-4 text-teal-600" />
+            <AlertDescription className="text-teal-700 text-sm">
+              Um link de convite será enviado para o email informado. O usuário criará sua própria senha de forma segura.
+            </AlertDescription>
+          </Alert>
           
           <div className="space-y-4 py-4">
             <div>
@@ -520,16 +528,6 @@ function GerenciarUsuariosPage() {
               />
             </div>
             <div>
-              <Label>Senha *</Label>
-              <Input
-                type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                placeholder="Mínimo 6 caracteres"
-                data-testid="input-password"
-              />
-            </div>
-            <div>
               <Label>Telefone</Label>
               <Input
                 value={formData.phone}
@@ -537,6 +535,7 @@ function GerenciarUsuariosPage() {
                 placeholder="(11) 99999-8888"
                 data-testid="input-phone"
               />
+              <p className="text-xs text-slate-500 mt-1">Necessário para recuperação de senha</p>
             </div>
             <div>
               <Label>Função *</Label>
