@@ -2894,6 +2894,175 @@ async def get_me(current_user: dict = Depends(get_current_user)):
     return User(**user_data)
 
 # =============================================================================
+# COMPANY USER MANAGEMENT (RBAC)
+# =============================================================================
+
+class CompanyUserCreate(BaseModel):
+    """Create user for company (admin can create rh, ouvidoria, admin_empresa)"""
+    email: EmailStr
+    password: str
+    name: str
+    role: str  # rh, ouvidoria, admin_empresa
+    phone: Optional[str] = None
+
+class CompanyUserUpdate(BaseModel):
+    """Update user"""
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+@api_router.get("/empresa/{empresa_id}/users")
+async def list_company_users(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """List all users of a company (admin only)"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can list users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem listar usuários")
+    
+    users = await db.users.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0, "password_hash": 0, "password": 0}
+    ).to_list(100)
+    
+    return users
+
+@api_router.post("/empresa/{empresa_id}/users")
+async def create_company_user(empresa_id: str, data: CompanyUserCreate, current_user: dict = Depends(get_current_user)):
+    """Create a new user for the company (admin can create rh, ouvidoria, admin_empresa)"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can create users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem criar usuários")
+    
+    # Validate role - only these roles can be created by company admin
+    allowed_roles = ["rh", "ouvidoria", "admin_empresa"]
+    if data.role not in allowed_roles:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Role inválido. Apenas: {', '.join(allowed_roles)}"
+        )
+    
+    # Check if email already exists
+    existing = await db.users.find_one({"email": data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
+    
+    # Map role to allowed panel
+    role_panel_map = {
+        "rh": "empresa",
+        "admin_empresa": "empresa",
+        "ouvidoria": "ouvidoria"
+    }
+    
+    # Create user
+    user = User(
+        email=data.email.lower(),
+        name=data.name,
+        role=data.role,
+        empresa_id=empresa_id,
+        tenant_id=empresa_id,
+        phone=data.phone,
+        allowed_panel=role_panel_map.get(data.role, "empresa"),
+        created_by=current_user["id"]
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["password_hash"] = get_password_hash(data.password)
+    
+    await db.users.insert_one(user_dict)
+    
+    # Remove password from response
+    del user_dict["password_hash"]
+    
+    return {"message": f"Usuário {data.role.upper()} criado com sucesso", "user": user_dict}
+
+@api_router.put("/empresa/{empresa_id}/users/{user_id}")
+async def update_company_user(empresa_id: str, user_id: str, data: CompanyUserUpdate, current_user: dict = Depends(get_current_user)):
+    """Update a company user"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can update users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem atualizar usuários")
+    
+    # Check if user exists and belongs to company
+    user = await db.users.find_one({"id": user_id, "empresa_id": empresa_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Build update dict
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    
+    if update_data:
+        update_data["updated_at"] = datetime.now(timezone.utc)
+        await db.users.update_one(
+            {"id": user_id},
+            {"$set": update_data}
+        )
+    
+    updated = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0, "password": 0})
+    return {"message": "Usuário atualizado", "user": updated}
+
+@api_router.delete("/empresa/{empresa_id}/users/{user_id}")
+async def delete_company_user(empresa_id: str, user_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete (deactivate) a company user"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can delete users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem remover usuários")
+    
+    # Cannot delete yourself
+    if user_id == current_user["id"]:
+        raise HTTPException(status_code=400, detail="Não é possível remover sua própria conta")
+    
+    # Check if user exists and belongs to company
+    user = await db.users.find_one({"id": user_id, "empresa_id": empresa_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Soft delete - just deactivate
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"is_active": False, "deleted_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"message": "Usuário removido"}
+
+@api_router.post("/empresa/{empresa_id}/users/{user_id}/reset-password")
+async def reset_company_user_password(empresa_id: str, user_id: str, current_user: dict = Depends(get_current_user)):
+    """Reset password for a company user (admin only) - returns temporary password"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can reset passwords
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem redefinir senhas")
+    
+    # Check if user exists and belongs to company
+    user = await db.users.find_one({"id": user_id, "empresa_id": empresa_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Generate temporary password
+    import random
+    import string
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=12))
+    
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"password_hash": get_password_hash(temp_password), "must_change_password": True}}
+    )
+    
+    return {
+        "message": "Senha redefinida",
+        "temporary_password": temp_password,
+        "note": "O usuário deverá alterar a senha no próximo login"
+    }
+
+# =============================================================================
 # PASSWORD RECOVERY ENDPOINTS
 # =============================================================================
 
