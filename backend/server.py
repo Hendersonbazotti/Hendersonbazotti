@@ -2252,7 +2252,7 @@ async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = De
         canvas_obj.setFillColor(colors.HexColor("#64748b"))
         page_text = f"Página {doc.page}"
         canvas_obj.drawString(2*cm, 1.2*cm, page_text)
-        canvas_obj.drawRightString(A4[0] - 2*cm, 1.2*cm, "Dr. Line - Plataforma de Saúde Ocupacional")
+        canvas_obj.drawRightString(A4[0] - 2*cm, 1.2*cm, "NR-1 SOCIAL - Plataforma de Conformidade")
         canvas_obj.drawCentredString(A4[0]/2, 1.2*cm, f"ID: {report_id} | Hash: {report_hash}")
         canvas_obj.restoreState()
     
@@ -5229,7 +5229,7 @@ async def enviar_para_telemedicina(empresa_id: str, colaborador_id: str, current
     empresa_nome = empresa.get("name", "Sua Empresa") if empresa else "Sua Empresa"
     
     email_html = f"""
-    <h2>Bem-vindo à Telemedicina Dr. Line!</h2>
+    <h2>Bem-vindo à NR-1 SOCIAL!</h2>
     <p>Olá {colaborador['nome_completo']},</p>
     <p>A empresa <strong>{empresa_nome}</strong> ativou seu acesso à telemedicina 24h.</p>
     <p><strong>Seus dados de acesso:</strong></p>
@@ -5246,7 +5246,7 @@ async def enviar_para_telemedicina(empresa_id: str, colaborador_id: str, current
         "id": str(uuid.uuid4()),
         "to_email": colaborador["email"],
         "to_name": colaborador["nome_completo"],
-        "subject": "Acesso à Telemedicina Dr. Line ativado!",
+        "subject": "Acesso à NR-1 SOCIAL ativado!",
         "template_type": "telemedicina_acesso",
         "status": "mocked",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -12086,7 +12086,7 @@ async def generate_lgpd_checklist_pdf():
         canvas_obj.setFillColor(colors.HexColor("#64748b"))
         canvas_obj.drawString(2*cm, 1.5*cm, f"ID: {doc_id} | Hash: {doc_hash}")
         canvas_obj.drawRightString(A4[0] - 2*cm, 1.5*cm, f"Página {doc.page}")
-        canvas_obj.drawCentredString(A4[0]/2, 1*cm, "Dr. Line — Telemedicina Empresarial + Conformidade NR-1 — www.drline.com.br")
+        canvas_obj.drawCentredString(A4[0]/2, 1*cm, "NR-1 SOCIAL — Conformidade Empresarial + Conformidade NR-1 — www.drline.com.br")
         canvas_obj.restoreState()
     
     doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=2*cm, bottomMargin=2.5*cm, leftMargin=2*cm, rightMargin=2*cm)
@@ -12103,7 +12103,7 @@ async def generate_lgpd_checklist_pdf():
     
     # ============== CABEÇALHO ==============
     elements.append(Paragraph("CHECKLIST LGPD & SEGURANÇA DE DADOS", styles['DocTitle']))
-    elements.append(Paragraph("Plataforma Dr. Line — Telemedicina Empresarial + Conformidade NR-1", styles['DocSubtitle']))
+    elements.append(Paragraph("NR-1 SOCIAL — Telemedicina Empresarial + Conformidade NR-1", styles['DocSubtitle']))
     
     # Box de metadados
     meta_data = [
@@ -16242,7 +16242,7 @@ async def generate_compliance_dossier(
     footer_data = [
         ["Gerado em:", datetime.now().strftime('%d/%m/%Y %H:%M:%S')],
         ["Gerado por:", current_user.get('name') or current_user.get('email')],
-        ["Plataforma:", "Dr. Line Telemedicina Empresarial"],
+        ["Plataforma:", "NR-1 SOCIAL"],
         ["Hash do documento:", hashlib.sha256(f"{tenant_id}{datetime.now().isoformat()}".encode()).hexdigest()[:16].upper()],
     ]
     footer_table = Table(footer_data, colWidths=[2*inch, 4*inch])
