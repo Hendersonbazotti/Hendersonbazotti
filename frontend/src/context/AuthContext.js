@@ -31,8 +31,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (email, password) => {
-    const response = await axios.post(`${API}/auth/login`, { email, password });
+  const login = async (email, password, panel = null) => {
+    const payload = { email, password };
+    if (panel) {
+      payload.panel = panel;
+    }
+    const response = await axios.post(`${API}/auth/login`, payload);
     const { access_token, user: userData } = response.data;
     localStorage.setItem('token', access_token);
     setToken(access_token);
