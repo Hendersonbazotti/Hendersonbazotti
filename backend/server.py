@@ -18619,6 +18619,447 @@ async def get_auto_action_log(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# =============================================================================
+# V2 FEATURES - AI COMPLIANCE ASSISTANT
+# =============================================================================
+
+# Import LLM integration
+try:
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    AI_AVAILABLE = True
+except ImportError:
+    AI_AVAILABLE = False
+    logger.warning("AI integration not available - emergentintegrations not installed")
+
+# AI System prompts
+AI_SYSTEM_PROMPTS = {
+    "compliance": """Você é um assistente especializado em conformidade NR-1 (Norma Regulamentadora de Gerenciamento de Riscos Psicossociais) do Brasil.
+
+Suas responsabilidades:
+- Explicar relatórios de avaliação de riscos psicossociais
+- Sugerir ações preventivas e corretivas
+- Ajudar a interpretar dados e tendências
+- Orientar sobre melhores práticas de compliance
+
+IMPORTANTE:
+- NUNCA forneça diagnósticos médicos
+- NUNCA crie receitas ou prescrições
+- NUNCA sugira tratamentos médicos específicos
+- Sempre recomende consulta profissional quando apropriado
+- Foque em ações organizacionais e preventivas
+
+Responda sempre em português brasileiro, de forma clara e profissional.""",
+
+    "communication": """Você é um assistente especializado em comunicação corporativa para RH.
+
+Sua função é ajudar a criar:
+- Comunicados internos sobre bem-estar e saúde mental
+- Convites para treinamentos e avaliações
+- Mensagens de sensibilização sobre NR-1
+- Atas de reunião sobre compliance
+
+IMPORTANTE:
+- Use linguagem profissional e empática
+- Evite termos médicos técnicos
+- Não mencione diagnósticos individuais
+- Foque no coletivo e na prevenção
+
+Responda sempre em português brasileiro.""",
+
+    "analysis": """Você é um analista de dados especializado em riscos psicossociais ocupacionais.
+
+Sua função é:
+- Interpretar métricas de risco (scores, tendências, distribuição)
+- Identificar padrões preocupantes
+- Sugerir prioridades de intervenção
+- Comparar resultados entre setores/períodos
+
+IMPORTANTE:
+- Base suas análises apenas nos dados fornecidos
+- Não faça diagnósticos de indivíduos
+- Foque em ações organizacionais
+- Destaque urgências de forma clara
+
+Responda sempre em português brasileiro, usando bullet points quando apropriado."""
+}
+
+
+class AIMessageRequest(BaseModel):
+    message: str
+    context_type: str = "compliance"  # compliance, communication, analysis
+    context_data: Optional[Dict[str, Any]] = None
+    session_id: Optional[str] = None
+
+
+class AICommunicationRequest(BaseModel):
+    type: str  # convite, comunicado, ata, alerta
+    subject: str
+    details: Optional[str] = None
+    target_audience: Optional[str] = None
+
+
+class AIAnalysisRequest(BaseModel):
+    data_type: str  # campaign, sector, trend
+    data: Dict[str, Any]
+
+
+@v2_router.post("/ai/chat")
+async def ai_chat(
+    data: AIMessageRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Chat with AI compliance assistant"""
+    if not AI_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Serviço de IA não disponível")
+    
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        user_id = current_user.get("id")
+        
+        # Get or create session
+        session_id = data.session_id or f"ai-{tenant_id}-{user_id}-{datetime.now().strftime('%Y%m%d')}"
+        
+        # Get system prompt based on context type
+        system_prompt = AI_SYSTEM_PROMPTS.get(data.context_type, AI_SYSTEM_PROMPTS["compliance"])
+        
+        # Add context data to the message if provided
+        full_message = data.message
+        if data.context_data:
+            context_str = "\n\nContexto dos dados:\n"
+            for key, value in data.context_data.items():
+                context_str += f"- {key}: {value}\n"
+            full_message = context_str + "\n\nPergunta do usuário:\n" + data.message
+        
+        # Initialize AI chat
+        api_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=503, detail="Chave de IA não configurada")
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=session_id,
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
+        
+        # Send message
+        user_message = UserMessage(text=full_message)
+        response = await chat.send_message(user_message)
+        
+        # Log the interaction
+        await db.ai_chat_log.insert_one({
+            "tenant_id": tenant_id,
+            "user_id": user_id,
+            "user_name": current_user.get("name"),
+            "session_id": session_id,
+            "context_type": data.context_type,
+            "user_message": data.message,
+            "ai_response": response,
+            "created_at": datetime.now(timezone.utc)
+        })
+        
+        return {
+            "status": "success",
+            "response": response,
+            "session_id": session_id
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"AI chat error: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro no assistente: {str(e)}")
+
+
+@v2_router.post("/ai/generate-communication")
+async def ai_generate_communication(
+    data: AICommunicationRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Generate corporate communication using AI"""
+    if not AI_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Serviço de IA não disponível")
+    
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        # Build prompt based on communication type
+        prompts = {
+            "convite": f"""Crie um convite profissional para:
+Assunto: {data.subject}
+Detalhes: {data.details or 'Não especificados'}
+Público-alvo: {data.target_audience or 'Todos os colaboradores'}
+
+O convite deve ser cordial, claro sobre data/hora/local se aplicável, e motivador para participação.""",
+
+            "comunicado": f"""Crie um comunicado interno sobre:
+Assunto: {data.subject}
+Detalhes: {data.details or 'Não especificados'}
+Público-alvo: {data.target_audience or 'Todos os colaboradores'}
+
+O comunicado deve ser profissional, objetivo e informativo.""",
+
+            "ata": f"""Crie um modelo de ata de reunião sobre:
+Assunto: {data.subject}
+Detalhes: {data.details or 'Não especificados'}
+
+A ata deve incluir seções para: participantes, pauta, discussões, deliberações, e encaminhamentos.""",
+
+            "alerta": f"""Crie um alerta/aviso interno sobre:
+Assunto: {data.subject}
+Detalhes: {data.details or 'Não especificados'}
+Público-alvo: {data.target_audience or 'Gestores e RH'}
+
+O alerta deve ser direto, destacar a urgência se necessário, e incluir próximos passos recomendados."""
+        }
+        
+        prompt = prompts.get(data.type, prompts["comunicado"])
+        
+        # Initialize AI chat
+        api_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=503, detail="Chave de IA não configurada")
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"comm-{tenant_id}-{uuid.uuid4().hex[:8]}",
+            system_message=AI_SYSTEM_PROMPTS["communication"]
+        ).with_model("openai", "gpt-5.2")
+        
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        return {
+            "status": "success",
+            "type": data.type,
+            "subject": data.subject,
+            "generated_content": response
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"AI communication generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro na geração: {str(e)}")
+
+
+@v2_router.post("/ai/analyze-data")
+async def ai_analyze_data(
+    data: AIAnalysisRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Analyze risk data using AI"""
+    if not AI_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Serviço de IA não disponível")
+    
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        # Format data for analysis
+        data_str = json.dumps(data.data, indent=2, default=str, ensure_ascii=False)
+        
+        prompts = {
+            "campaign": f"""Analise os resultados desta campanha de avaliação NR-1:
+
+{data_str}
+
+Forneça:
+1. Resumo executivo (3-4 linhas)
+2. Principais pontos de atenção
+3. Setores/grupos prioritários
+4. Ações recomendadas
+5. Comparação com benchmarks (se disponível)""",
+
+            "sector": f"""Analise a situação de risco psicossocial deste setor:
+
+{data_str}
+
+Forneça:
+1. Avaliação geral do setor
+2. Tendência (melhorando/piorando/estável)
+3. Fatores de risco identificados
+4. Ações prioritárias recomendadas
+5. Indicadores para monitoramento""",
+
+            "trend": f"""Analise a tendência dos dados de risco ao longo do tempo:
+
+{data_str}
+
+Forneça:
+1. Evolução geral (melhora/piora)
+2. Padrões identificados
+3. Correlações possíveis
+4. Projeção para próximos meses
+5. Ações preventivas sugeridas"""
+        }
+        
+        prompt = prompts.get(data.data_type, prompts["campaign"])
+        
+        # Initialize AI chat
+        api_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=503, detail="Chave de IA não configurada")
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"analysis-{tenant_id}-{uuid.uuid4().hex[:8]}",
+            system_message=AI_SYSTEM_PROMPTS["analysis"]
+        ).with_model("openai", "gpt-5.2")
+        
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        return {
+            "status": "success",
+            "data_type": data.data_type,
+            "analysis": response
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"AI analysis error: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro na análise: {str(e)}")
+
+
+@v2_router.get("/ai/suggestions/{tenant_id}")
+async def get_ai_suggestions(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get AI-generated suggestions based on current risk data"""
+    if not AI_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Serviço de IA não disponível")
+    
+    try:
+        # Get latest campaign data
+        latest_campaign = await db.survey_campaigns.find_one(
+            {"tenant_id": tenant_id},
+            sort=[("created_at", -1)]
+        )
+        
+        if not latest_campaign:
+            return {
+                "status": "success",
+                "suggestions": [],
+                "message": "Nenhuma campanha encontrada para gerar sugestões"
+            }
+        
+        campaign_id = str(latest_campaign["_id"])
+        
+        # Get responses and calculate metrics
+        responses = await db.survey_responses.find({"campaign_id": campaign_id}).to_list(1000)
+        
+        if not responses:
+            return {
+                "status": "success",
+                "suggestions": [],
+                "message": "Nenhuma resposta encontrada na última campanha"
+            }
+        
+        scores = [r.get("score", 50) for r in responses if r.get("score")]
+        avg_score = sum(scores) / len(scores) if scores else 50
+        high_risk_count = len([s for s in scores if s >= 71])
+        
+        # Build context for AI
+        context = {
+            "campaign_name": latest_campaign.get("name"),
+            "total_responses": len(responses),
+            "avg_score": round(avg_score, 1),
+            "high_risk_count": high_risk_count,
+            "high_risk_percentage": round(high_risk_count / len(responses) * 100, 1) if responses else 0
+        }
+        
+        # Generate suggestions
+        prompt = f"""Com base nestes dados da última campanha NR-1:
+- Campanha: {context['campaign_name']}
+- Total de respostas: {context['total_responses']}
+- Score médio de risco: {context['avg_score']}/100 (quanto maior, maior o risco)
+- Colaboradores em alto risco (>=71): {context['high_risk_count']} ({context['high_risk_percentage']}%)
+
+Gere 3 a 5 sugestões práticas e acionáveis para o RH. Cada sugestão deve ter:
+- Título curto
+- Descrição (2-3 frases)
+- Prioridade (alta/média/baixa)
+- Tipo de ação (prevenção/intervenção/monitoramento)
+
+Formate como JSON array com campos: title, description, priority, action_type"""
+
+        api_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=503, detail="Chave de IA não configurada")
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"suggestions-{tenant_id}",
+            system_message="Você é um consultor de RH especializado em NR-1. Responda APENAS com JSON válido, sem explicações adicionais."
+        ).with_model("openai", "gpt-5.2")
+        
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Try to parse JSON response
+        suggestions = []
+        try:
+            # Clean up response - remove markdown if present
+            clean_response = response.strip()
+            if clean_response.startswith("```"):
+                clean_response = clean_response.split("```")[1]
+                if clean_response.startswith("json"):
+                    clean_response = clean_response[4:]
+            suggestions = json.loads(clean_response)
+        except json.JSONDecodeError:
+            # If JSON parsing fails, create a single suggestion from text
+            suggestions = [{
+                "title": "Análise de IA",
+                "description": response[:500],
+                "priority": "média",
+                "action_type": "análise"
+            }]
+        
+        return {
+            "status": "success",
+            "context": context,
+            "suggestions": suggestions,
+            "generated_at": datetime.now(timezone.utc).isoformat()
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"AI suggestions error: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro nas sugestões: {str(e)}")
+
+
+@v2_router.get("/ai/chat-history/{tenant_id}")
+async def get_ai_chat_history(
+    tenant_id: str,
+    limit: int = 20,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get AI chat history for the tenant"""
+    try:
+        user_id = current_user.get("id")
+        
+        history = await db.ai_chat_log.find({
+            "tenant_id": tenant_id,
+            "user_id": user_id
+        }).sort("created_at", -1).limit(limit).to_list(limit)
+        
+        result = [{
+            "id": str(h["_id"]),
+            "session_id": h.get("session_id"),
+            "context_type": h.get("context_type"),
+            "user_message": h.get("user_message"),
+            "ai_response": h.get("ai_response")[:200] + "..." if len(h.get("ai_response", "")) > 200 else h.get("ai_response"),
+            "created_at": h.get("created_at")
+        } for h in history]
+        
+        return {
+            "status": "success",
+            "history": result,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting AI history: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include V2 router - MUST be at the end after all endpoints are defined
 app.include_router(v2_router)
 
