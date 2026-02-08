@@ -136,31 +136,31 @@ export default function TrilhaTreinamentosPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const [modulesRes, progressRes, certsRes] = await Promise.all([
-        axios.get(`${API}/api/training/modules`, {
+        axios.get(`${API}/api/v2/training/modules`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/training/progress/${tenantId}`, {
+        }).catch(() => ({ data: { modules: [] } })),
+        axios.get(`${API}/api/v2/training/progress/${tenantId}`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: {} })),
-        axios.get(`${API}/api/training/certificates/${tenantId}`, {
+        }).catch(() => ({ data: { progress: {} } })),
+        axios.get(`${API}/api/v2/training/certificates/${tenantId}`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] }))
+        }).catch(() => ({ data: { certificates: [] } }))
       ]);
 
       // Use API data or demo data
-      const modulesData = modulesRes.data?.length > 0 ? modulesRes.data : DEMO_MODULES;
+      const modulesData = modulesRes.data?.modules?.length > 0 ? modulesRes.data.modules : DEMO_MODULES;
       setModules(modulesData);
-      setProgress(progressRes.data || {});
-      setCertificates(certsRes.data || []);
+      setProgress(progressRes.data?.progress || {});
+      setCertificates(certsRes.data?.certificates || []);
     } catch (error) {
       console.error('Error loading data:', error);
       setModules(DEMO_MODULES);
