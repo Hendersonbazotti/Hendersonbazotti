@@ -3236,10 +3236,11 @@ async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
     
     # TODO: Send email with reset link
     # For now, log it
-    reset_link = f"https://drline.com.br/reset-password?token={email_token}"
+    reset_link = f"https://nr1social-1.preview.emergentagent.com/redefinir-senha?token={email_token}"
     print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
     
     return {
+        "success": True,
         "message": "Email de recuperação enviado",
         "email_sent": True
     }
