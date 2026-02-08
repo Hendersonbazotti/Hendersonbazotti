@@ -3012,7 +3012,7 @@ async def create_company_user(empresa_id: str, data: CompanyUserCreate, current_
     )
     
     user_dict = user.model_dump()
-    user_dict["password_hash"] = get_password_hash(data.password)
+    user_dict["password_hash"] = hash_password(data.password)
     
     await db.users.insert_one(user_dict)
     
