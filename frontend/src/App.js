@@ -295,14 +295,6 @@ function App() {
               } 
             />
             <Route 
-              path="/empresa/usuarios" 
-              element={
-                <PrivateRoute role="empresa">
-                  <GerenciarUsuariosPage />
-                </PrivateRoute>
-              } 
-            />
-            <Route 
               path="/portal-colaborador" 
               element={
                 <PrivateRoute>
