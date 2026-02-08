@@ -208,7 +208,10 @@ function DashboardEmpresa() {
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
             <h1 className="text-xl font-bold">DR LINE</h1>
-            <TutorialButton dashboardType="empresa" variant="icon" />
+            <div className="flex items-center gap-2">
+              <NotificationBell />
+              <TutorialButton dashboardType="empresa" variant="icon" />
+            </div>
           </div>
           
           {/* Trial Badge in Sidebar */}
