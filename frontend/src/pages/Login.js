@@ -5,24 +5,65 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, Handshake, Users, Stethoscope, Shield } from 'lucide-react';
-import PublicNavbar from '@/components/PublicNavbar';
-import PublicFooter from '@/components/PublicFooter';
+import { Building2, Handshake, Users, Shield, Settings, Eye, EyeOff } from 'lucide-react';
+
+const API = process.env.REACT_APP_BACKEND_URL;
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('empresa');
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const tabs = [
-    { id: 'empresa', label: 'Painel Empresa', icon: Building2, description: 'Acesso para RH e gestores' },
-    { id: 'contabilidade', label: 'Painel Parceiro', icon: Handshake, description: 'Acesso para parceiros' },
-    { id: 'representante', label: 'Painel Representante', icon: Users, description: 'Acesso para representantes comerciais' },
-    { id: 'ouvidoria', label: 'Painel Ouvidoria', icon: Shield, description: 'Acesso para ouvidores' },
-    { id: 'admin', label: 'Painel NR-1 SOCIAL', icon: Stethoscope, description: 'Acesso administrativo' },
+    { 
+      id: 'empresa', 
+      label: 'Painel Empresa', 
+      icon: Building2, 
+      description: 'Acesso para Admin, RH e Gestores',
+      registerLink: '/empresa/cadastro',
+      registerText: 'Empresa ainda não está cadastrada?',
+      registerLabel: 'Criar Conta'
+    },
+    { 
+      id: 'contabilidade', 
+      label: 'Painel Parceiro', 
+      icon: Handshake, 
+      description: 'Acesso para contabilidades parceiras',
+      registerLink: '/parceiro/cadastro',
+      registerText: 'Parceiro ainda não está cadastrado?',
+      registerLabel: 'Criar Conta'
+    },
+    { 
+      id: 'representante', 
+      label: 'Painel Representante', 
+      icon: Users, 
+      description: 'Acesso para representantes comerciais',
+      registerLink: '/representante/cadastro',
+      registerText: 'Representante ainda não está cadastrado?',
+      registerLabel: 'Criar Conta'
+    },
+    { 
+      id: 'ouvidoria', 
+      label: 'Painel Ouvidoria', 
+      icon: Shield, 
+      description: 'Acesso restrito para ouvidores',
+      registerLink: null,
+      registerText: 'Acesso exclusivo para ouvidores cadastrados pela empresa',
+      registerLabel: null
+    },
+    { 
+      id: 'admin', 
+      label: 'Painel NR-1 SOCIAL', 
+      icon: Settings, 
+      description: 'Acesso administrativo da plataforma',
+      registerLink: null,
+      registerText: 'Acesso restrito à administração NR-1 SOCIAL',
+      registerLabel: null
+    },
   ];
 
   const handleSubmit = async (e) => {
@@ -31,32 +72,63 @@ function Login() {
 
     try {
       const user = await login(email, password);
+      
+      // Validate if user has permission for selected panel
+      const allowedPanels = {
+        'empresa': ['empresa', 'rh', 'admin_empresa', 'colaborador'],
+        'contabilidade': ['contabilidade', 'parceiro'],
+        'representante': ['representante'],
+        'ouvidoria': ['ouvidoria'],
+        'admin': ['admin', 'superadmin']
+      };
+      
+      const userRole = user.role?.toLowerCase();
+      const selectedPanel = activeTab;
+      
+      // Check if user can access selected panel
+      let canAccess = false;
+      if (selectedPanel === 'empresa' && ['empresa', 'rh', 'admin', 'colaborador'].includes(userRole)) {
+        canAccess = true;
+      } else if (selectedPanel === 'contabilidade' && ['contabilidade', 'parceiro'].includes(userRole)) {
+        canAccess = true;
+      } else if (selectedPanel === 'representante' && userRole === 'representante') {
+        canAccess = true;
+      } else if (selectedPanel === 'ouvidoria' && userRole === 'ouvidoria') {
+        canAccess = true;
+      } else if (selectedPanel === 'admin' && ['admin', 'superadmin'].includes(userRole)) {
+        canAccess = true;
+      }
+      
+      if (!canAccess) {
+        toast.error(`Usuário não tem permissão para acessar o ${tabs.find(t => t.id === selectedPanel)?.label}`);
+        setLoading(false);
+        return;
+      }
+      
       toast.success('Login realizado com sucesso!');
       
-      // Small delay to ensure state is updated
+      // Redirect based on role
       setTimeout(() => {
-        // Redirect based on role
         let targetPath = '/dashboard/empresa';
-        if (user.role === 'admin') {
+        if (userRole === 'admin' || userRole === 'superadmin') {
           targetPath = '/dashboard/admin';
-        } else if (user.role === 'representante') {
+        } else if (userRole === 'representante') {
           targetPath = '/dashboard/representante';
-        } else if (user.role === 'contabilidade') {
+        } else if (userRole === 'contabilidade' || userRole === 'parceiro') {
           targetPath = '/dashboard/contabilidade';
-        } else if (user.role === 'ouvidoria') {
+        } else if (userRole === 'ouvidoria') {
           targetPath = '/dashboard/ouvidoria';
-        } else if (user.role === 'colaborador') {
+        } else if (userRole === 'colaborador') {
           targetPath = '/dashboard/colaborador';
-        } else if (user.role === 'rh' || user.role === 'empresa') {
+        } else if (['rh', 'empresa'].includes(userRole)) {
           targetPath = '/dashboard/empresa';
         }
         
-        // Use window.location for more reliable redirect
         window.location.href = targetPath;
       }, 100);
     } catch (error) {
       console.error('Login error:', error);
-      toast.error('Credenciais inválidas. Tente novamente.');
+      toast.error('Credenciais inválidas. Verifique email e senha.');
       setLoading(false);
     }
   };
@@ -65,13 +137,30 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-slate-900" data-testid="login-page">
-      <PublicNavbar />
+      {/* Header */}
+      <header className="border-b border-slate-800 bg-slate-900/95 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
+              <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
+            </Link>
+            <div className="flex items-center gap-4">
+              <Link to="/criar-conta">
+                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
+                  Criar Conta
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
       
-      <div className="pt-24 pb-16 px-4">
+      <div className="pt-12 pb-16 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">Acessar Plataforma</h1>
-            <p className="text-slate-400">Selecione o tipo de acesso e entre com suas credenciais</p>
+            <h1 className="text-3xl font-bold text-white mb-2">Login</h1>
+            <p className="text-slate-400">Selecione o painel e entre com suas credenciais</p>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-6">
@@ -140,24 +229,24 @@ function Login() {
 
                   <div>
                     <Label htmlFor="password" className="text-slate-300">Senha</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      placeholder="••••••••"
-                      className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                      data-testid="login-password-input"
-                    />
-                    <div className="text-right mt-1">
-                      <Link 
-                        to="/esqueci-senha" 
-                        className="text-sm text-teal-400 hover:text-teal-300"
-                        data-testid="forgot-password-link"
+                    <div className="relative mt-1">
+                      <Input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                        className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 pr-10"
+                        data-testid="login-password-input"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                       >
-                        Esqueci minha senha
-                      </Link>
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                   </div>
 
@@ -171,13 +260,32 @@ function Login() {
                   </Button>
                 </form>
 
-                <div className="mt-6 pt-6 border-t border-slate-700">
-                  <p className="text-sm text-slate-400 text-center">
-                    Empresa ainda não cadastrada?{' '}
-                    <Link to="/registrar" className="text-teal-400 hover:text-teal-300 font-semibold" data-testid="login-register-link">
-                      Criar conta agora
+                {/* Links section */}
+                <div className="mt-6 pt-6 border-t border-slate-700 space-y-4">
+                  <div className="text-center">
+                    <Link 
+                      to="/redefinir-senha" 
+                      className="text-sm text-teal-400 hover:text-teal-300"
+                      data-testid="forgot-password-link"
+                    >
+                      Esqueci minha senha / Redefinir senha
                     </Link>
-                  </p>
+                  </div>
+                  
+                  {currentTab && (
+                    <p className="text-sm text-slate-400 text-center">
+                      {currentTab.registerText}{' '}
+                      {currentTab.registerLink && (
+                        <Link 
+                          to={currentTab.registerLink} 
+                          className="text-teal-400 hover:text-teal-300 font-semibold"
+                          data-testid="login-register-link"
+                        >
+                          {currentTab.registerLabel}
+                        </Link>
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -185,7 +293,14 @@ function Login() {
         </div>
       </div>
       
-      <PublicFooter />
+      {/* Footer */}
+      <footer className="border-t border-slate-800 py-6">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <p className="text-sm text-slate-500">
+            © 2026 NR-1 SOCIAL. Todos os direitos reservados.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
