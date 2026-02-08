@@ -3104,6 +3104,177 @@ async def reset_company_user_password(empresa_id: str, user_id: str, current_use
         "note": "O usuário deverá alterar a senha no próximo login"
     }
 
+class CompanyUserInvite(BaseModel):
+    """Invite user to company (sends email with setup link)"""
+    email: EmailStr
+    name: str
+    role: str  # rh, ouvidoria, admin_empresa
+    phone: Optional[str] = None
+
+@api_router.post("/empresa/{empresa_id}/users/invite")
+async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_user: dict = Depends(get_current_user)):
+    """Invite a new user to the company via email"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can invite users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem convidar usuários")
+    
+    # Validate role
+    allowed_roles = ["rh", "ouvidoria", "admin_empresa"]
+    if data.role not in allowed_roles:
+        raise HTTPException(status_code=400, detail=f"Role inválido. Apenas: {', '.join(allowed_roles)}")
+    
+    # Check if email already exists
+    existing = await db.users.find_one({"email": data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
+    
+    # Generate invite token
+    invite_token = str(uuid.uuid4())
+    
+    # Map role to allowed panel
+    role_panel_map = {
+        "rh": "empresa",
+        "admin_empresa": "empresa",
+        "ouvidoria": "ouvidoria"
+    }
+    
+    # Store pending invite
+    invite_data = {
+        "token": invite_token,
+        "email": data.email.lower(),
+        "name": data.name,
+        "role": data.role,
+        "phone": data.phone,
+        "empresa_id": empresa_id,
+        "allowed_panel": role_panel_map.get(data.role, "empresa"),
+        "invited_by": current_user["id"],
+        "invited_by_name": current_user.get("name", ""),
+        "created_at": datetime.now(timezone.utc),
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+        "used": False
+    }
+    
+    await db.user_invites.insert_one(invite_data)
+    
+    # Get company name
+    company = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    # TODO: Send email via integration
+    invite_link = f"https://nr1social-1.preview.emergentagent.com/aceitar-convite?token={invite_token}"
+    print(f"[MOCK EMAIL] Invite for {data.email}: {invite_link}")
+    print(f"  Company: {company_name}")
+    print(f"  Role: {data.role}")
+    print(f"  Invited by: {current_user.get('name')}")
+    
+    return {
+        "success": True,
+        "message": f"Convite enviado para {data.email}",
+        "invite_token": invite_token,  # For testing/demo purposes
+        "invite_link": invite_link  # For testing/demo purposes
+    }
+
+@api_router.get("/auth/invite/{token}")
+async def get_invite_details(token: str):
+    """Get invite details for accept page"""
+    invite = await db.user_invites.find_one({"token": token, "used": False}, {"_id": 0})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    # Check expiration
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    # Get company name
+    company = await db.empresas.find_one({"tenant_id": invite.get("empresa_id")}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    return {
+        "email": invite.get("email"),
+        "name": invite.get("name"),
+        "role": invite.get("role"),
+        "company_name": company_name,
+        "invited_by": invite.get("invited_by_name")
+    }
+
+class AcceptInvite(BaseModel):
+    token: str
+    password: str
+
+@api_router.post("/auth/accept-invite")
+async def accept_invite(data: AcceptInvite):
+    """Accept invite and create user account"""
+    invite = await db.user_invites.find_one({"token": data.token, "used": False})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    # Check expiration
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    # Validate password
+    password = data.password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    # Create user
+    user = User(
+        email=invite.get("email"),
+        name=invite.get("name"),
+        role=invite.get("role"),
+        empresa_id=invite.get("empresa_id"),
+        tenant_id=invite.get("empresa_id"),
+        phone=invite.get("phone"),
+        allowed_panel=invite.get("allowed_panel"),
+        created_by=invite.get("invited_by")
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["password_hash"] = hash_password(password)
+    
+    await db.users.insert_one(user_dict)
+    
+    # Mark invite as used
+    await db.user_invites.update_one(
+        {"token": data.token},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc), "user_id": user.id}}
+    )
+    
+    # Remove _id from response
+    response_dict = {k: v for k, v in user_dict.items() if k not in ["password_hash", "_id"]}
+    
+    # Create token for auto-login
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    return {
+        "success": True,
+        "message": "Conta criada com sucesso!",
+        "access_token": token,
+        "user": response_dict
+    }
+
 # =============================================================================
 # PASSWORD RECOVERY ENDPOINTS
 # =============================================================================
