@@ -71,39 +71,19 @@ function Login() {
     setLoading(true);
 
     try {
-      const user = await login(email, password);
-      
-      // Validate if user has permission for selected panel
-      const allowedPanels = {
-        'empresa': ['empresa', 'rh', 'admin_empresa', 'colaborador'],
-        'contabilidade': ['contabilidade', 'parceiro'],
-        'representante': ['representante'],
-        'ouvidoria': ['ouvidoria'],
-        'admin': ['admin', 'superadmin']
+      // Map tab ID to panel name expected by backend
+      const panelMap = {
+        'empresa': 'empresa',
+        'contabilidade': 'parceiro',
+        'representante': 'representante',
+        'ouvidoria': 'ouvidoria',
+        'admin': 'admin'
       };
       
+      const panel = panelMap[activeTab];
+      const user = await login(email, password, panel);
+      
       const userRole = user.role?.toLowerCase();
-      const selectedPanel = activeTab;
-      
-      // Check if user can access selected panel
-      let canAccess = false;
-      if (selectedPanel === 'empresa' && ['empresa', 'rh', 'admin', 'colaborador'].includes(userRole)) {
-        canAccess = true;
-      } else if (selectedPanel === 'contabilidade' && ['contabilidade', 'parceiro'].includes(userRole)) {
-        canAccess = true;
-      } else if (selectedPanel === 'representante' && userRole === 'representante') {
-        canAccess = true;
-      } else if (selectedPanel === 'ouvidoria' && userRole === 'ouvidoria') {
-        canAccess = true;
-      } else if (selectedPanel === 'admin' && ['admin', 'superadmin'].includes(userRole)) {
-        canAccess = true;
-      }
-      
-      if (!canAccess) {
-        toast.error(`Usuário não tem permissão para acessar o ${tabs.find(t => t.id === selectedPanel)?.label}`);
-        setLoading(false);
-        return;
-      }
       
       toast.success('Login realizado com sucesso!');
       
@@ -120,7 +100,7 @@ function Login() {
           targetPath = '/dashboard/ouvidoria';
         } else if (userRole === 'colaborador') {
           targetPath = '/dashboard/colaborador';
-        } else if (['rh', 'empresa'].includes(userRole)) {
+        } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
           targetPath = '/dashboard/empresa';
         }
         
@@ -128,7 +108,9 @@ function Login() {
       }, 100);
     } catch (error) {
       console.error('Login error:', error);
-      toast.error('Credenciais inválidas. Verifique email e senha.');
+      // Show specific error message from backend if available
+      const errorMessage = error.response?.data?.detail || 'Credenciais inválidas. Verifique email e senha.';
+      toast.error(errorMessage);
       setLoading(false);
     }
   };
