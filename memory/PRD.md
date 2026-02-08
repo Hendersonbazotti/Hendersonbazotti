@@ -3090,3 +3090,119 @@ draft → pending_signature → signed
 - ⚠️ **SMS**: Twilio ou similar
 - ⚠️ **Email**: SendGrid ou similar
 
+
+
+---
+
+## ✅ FASE 2 - APRIMORAMENTOS DE GESTÃO DE COLABORADORES - 08/02/2026
+
+### Funcionalidades Implementadas
+
+#### 1. Dropdown de Setor Pré-Populado (~30 opções)
+**Setores Padrão:**
+- Administrativo, Almoxarifado, Atendimento ao Cliente, Comercial
+- Compras, Contabilidade, Controladoria, Diretoria, Engenharia
+- Expedição, Facilities, Financeiro, Fiscal, Garantia da Qualidade
+- Gestão de Pessoas (RH), Jurídico, Logística, Manutenção, Marketing
+- Operacional, PCP (Planejamento), Pesquisa e Desenvolvimento, Produção
+- Projetos, Qualidade, Recebimento, Segurança do Trabalho, Suprimentos
+- TI (Tecnologia), Vendas
+
+**Botão (+):** Abre modal "Novo Setor" para adicionar setores customizados
+
+#### 2. Dropdown de Turno
+**Turnos Padrão:**
+- Comercial (08:00-18:00)
+- Manhã (06:00-14:00)
+- Tarde (14:00-22:00)
+- Noite (22:00-06:00)
+- Administrativo (08:00-12:00 / 13:30-18:00)
+
+**Botão (+):** Abre modal "Novo Turno" para adicionar turnos customizados
+
+#### 3. Campos de Horário de Trabalho
+- **Entrada**: Input de horário (time picker)
+- **Saída**: Input de horário (time picker)
+- **Intervalo**: Input de texto (ex: "12:00-13:30")
+
+#### 4. Modal "Sobre Telemedicina"
+**Conteúdo:**
+- Alert: Telemedicina 24/7 - consultas por vídeo chamada sem agendamento
+- **Como funciona?** (4 passos):
+  1. Cadastro - dados para receita médica
+  2. Ativação - email com usuário/senha
+  3. Consulta - clicar em "Plantão"
+  4. Receita Digital - QR Code para farmácia
+- **Especialidades Disponíveis:**
+  - Clínico Geral 24h
+  - Pediatra 24h
+  - Psicólogo (agendamento)
+- **Medicamentos:** Prescrição geral, antibióticos, controlados
+- **Alert de Dados:** Explicação sobre uso dos dados para receitas
+
+#### 5. Link Portal do Colaborador
+- Alert informativo com link `/portal-colaborador`
+- Exibido na página de colaboradores
+
+### Endpoints API
+
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/nr1/company/{id}/sectors-list` | GET | Lista setores da empresa |
+| `/api/nr1/company/{id}/shifts-list` | GET | Lista turnos da empresa |
+| `/api/nr1/company/{id}/departments` | POST | Cria novo setor |
+| `/api/nr1/company/{id}/shifts` | POST | Cria novo turno |
+| `/api/nr1/company/{id}/init-defaults` | POST | Inicializa setores/turnos padrão |
+
+### Arquivos Modificados
+- `/app/frontend/src/pages/ColaboradoresPage.jsx` - Reescrita completa com todas as funcionalidades
+- `/app/backend/server.py` - APIs de sectors-list, shifts-list, init-defaults
+
+### Status de Testes
+- ✅ Backend: 10/10 testes passaram
+- ✅ Frontend: Todos os testes de UI passaram
+- ✅ 31 setores disponíveis no dropdown
+- ✅ 8 turnos disponíveis no dropdown
+
+---
+
+## 🔜 PRÓXIMAS TAREFAS (P0/P1)
+
+### P0 - Módulo de Plano de Ação
+- Criar página para gerenciar lista de "ações" pré-definidas
+- Incluir explicações detalhadas para cada ação
+- Permitir adicionar novas ações customizadas
+
+### P1 - Módulo de Evidências
+- Similar ao módulo de ações
+- Base de conhecimento de "evidências" para compliance
+- Explicações e exemplos para cada tipo de evidência
+
+### P2 - Verificação de Relatórios
+- Testar relatórios por setor
+- Validar estatísticas de participação
+- Verificar geração de dossiê
+- Testar assinaturas digitais
+
+---
+
+## 🗂️ BACKLOG
+
+### Portal do Colaborador
+- Página única para colaboradores
+- Informações sobre telemedicina
+- Canal de denúncias
+- Possível suporte a subdomínios (company.nr1.social.br)
+
+### Página de Credenciais de Teste
+- Página protegida por senha no rodapé
+- Lista todas as credenciais de teste
+
+### Refatoração server.py
+- Arquivo atualmente com ~3000+ linhas
+- Dividir em routers modulares:
+  - auth.py
+  - employees.py
+  - rbac.py
+  - nr1_module.py
+  - etc.
