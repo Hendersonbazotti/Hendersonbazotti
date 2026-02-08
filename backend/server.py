@@ -5517,6 +5517,10 @@ async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(
     ativo = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "ativo"})
     erro = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "telemedicina_status": "erro"})
     
+    # Contagem por tipo de telemedicina
+    com_telemedicina = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "com_telemedicina": True})
+    sem_telemedicina = await db.colaboradores.count_documents({"company_id": empresa_id, "is_active": True, "com_telemedicina": False})
+    
     return {
         "total": total,
         "por_status": {
@@ -5525,6 +5529,10 @@ async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(
             "enviado": enviado,
             "ativo": ativo,
             "erro": erro
+        },
+        "por_tipo": {
+            "com_telemedicina": com_telemedicina,
+            "sem_telemedicina": sem_telemedicina
         }
     }
 
