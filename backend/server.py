@@ -3421,19 +3421,23 @@ async def simple_forgot_password(data: SimplePasswordResetRequest):
 @api_router.post("/auth/reset-password")
 async def simple_reset_password(data: SimplePasswordReset):
     """Reset password using token"""
-    # Find reset request
+    # Find reset request by email_token OR reset_token
     reset_doc = await db.password_resets.find_one({
-        "reset_token": data.token,
-        "used": False
+        "$or": [
+            {"email_token": data.token, "used": {"$ne": True}},
+            {"reset_token": data.token, "used": {"$ne": True}}
+        ]
     })
     
     if not reset_doc:
         raise HTTPException(status_code=400, detail="Token inválido ou expirado")
     
-    # Check expiration
-    expires_at = reset_doc.get("expires_at")
+    # Check expiration (email_expires_at or expires_at)
+    expires_at = reset_doc.get("email_expires_at") or reset_doc.get("expires_at")
     if expires_at:
-        if expires_at.tzinfo is None:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
             expires_at = expires_at.replace(tzinfo=timezone.utc)
         if datetime.now(timezone.utc) > expires_at:
             raise HTTPException(status_code=400, detail="Token expirado. Solicite um novo link.")
@@ -3457,7 +3461,7 @@ async def simple_reset_password(data: SimplePasswordReset):
     # Update user password
     result = await db.users.update_one(
         {"email": email},
-        {"$set": {"password": hashed_password, "updated_at": datetime.now(timezone.utc)}}
+        {"$set": {"password_hash": hashed_password, "password": hashed_password, "updated_at": datetime.now(timezone.utc)}}
     )
     
     if result.modified_count == 0:
@@ -3465,7 +3469,7 @@ async def simple_reset_password(data: SimplePasswordReset):
     
     # Mark token as used
     await db.password_resets.update_one(
-        {"reset_token": data.token},
+        {"email": email},
         {"$set": {"used": True, "used_at": datetime.now(timezone.utc)}}
     )
     
