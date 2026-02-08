@@ -4,41 +4,74 @@
 Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. Marca: **NR-1 SOCIAL** (anteriormente "Dr. Line").
 
 ## Última Atualização: 08/02/2026
-- Implementados 14 endpoints V2 para backend
-- Testing agent validou 100% dos endpoints e páginas
+- Implementados **24+ endpoints V2** para backend
+- Todos os endpoints testados e funcionando (100% success)
+- Frontend atualizado para usar novos endpoints V2
 - Corrigidas rotas faltantes (GestaoSLAPage, LogComunicacoesPage)
 
 ---
 
 ## ✅ BACKEND V2 ENDPOINTS IMPLEMENTADOS - 08/02/2026
 
-### Novos Endpoints API V2 (prefixo `/api/v2`)
+### Endpoints API V2 Completos (prefixo `/api/v2`)
 
+#### Checklists
 | Endpoint | Método | Descrição |
 |----------|--------|-----------|
-| `/api/v2/checklists/templates` | GET | Lista templates de checklists (4 tipos) |
+| `/api/v2/checklists/templates` | GET | Lista 4 templates (Indústria, Call Center, Hospital, Escritório) |
 | `/api/v2/checklists/{tenant_id}` | GET | Lista checklists da empresa |
 | `/api/v2/checklists` | POST | Cria checklist a partir de template |
 | `/api/v2/checklists/detail/{id}` | GET | Detalhes de um checklist |
 | `/api/v2/checklists/{id}/item/{item_id}` | PUT | Atualiza item do checklist |
-| `/api/v2/risk/sectors/{tenant_id}` | GET | Dashboard de risco por setor |
-| `/api/v2/risk/sector/{sector_id}/history` | GET | Histórico de risco do setor |
+
+#### Risk Dashboard & Filtros
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/risk/sectors/{tenant_id}` | GET | Dashboard de risco por setor com tendências |
+| `/api/v2/risk/sector/{sector_id}/history` | GET | Histórico mensal do setor |
 | `/api/v2/reports/comparative/{campaign_id}` | GET | Relatório comparativo |
 | `/api/v2/reports/filters/{tenant_id}` | GET | Filtros disponíveis |
+
+#### Comunicações
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
 | `/api/v2/communications/{tenant_id}` | GET | Log de comunicações |
 | `/api/v2/communications/send` | POST | Enviar comunicação |
 | `/api/v2/communications/{id}/confirmations` | GET | Confirmações de leitura |
-| `/api/v2/complaints/sla-report/{tenant_id}` | GET | Relatório SLA denúncias |
-| `/api/v2/complaints/{id}/timeline` | GET | Timeline da denúncia |
 
-### Templates de Checklists
-- **Indústria** - EPIs, turnos, ambiente
-- **Call Center** - Metas, pausas, ergonomia
-- **Hospital** - Plantões, estresse
-- **Escritório** - Ergonomia, carga cognitiva
+#### SLA Denúncias
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/complaints/sla-report/{tenant_id}` | GET | Relatório de compliance SLA |
+| `/api/v2/complaints/{id}/timeline` | GET | Timeline completa da denúncia |
+
+#### Centro de Evidências (NOVO)
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/evidence/dossier/{campaign_id}` | GET | Dossiê completo da campanha |
+| `/api/v2/evidence/dossiers/{tenant_id}` | GET | Lista todos os dossiês |
+
+#### Trilha de Treinamentos (NOVO)
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/training/modules` | GET | Lista 3 módulos de treinamento |
+| `/api/v2/training/modules/{id}` | GET | Detalhe com vídeos e quiz |
+| `/api/v2/training/progress/{tenant_id}` | GET | Progresso do usuário |
+| `/api/v2/training/progress/video` | POST | Marca vídeo como assistido |
+| `/api/v2/training/progress/quiz` | POST | Submete quiz e gera certificado |
+| `/api/v2/training/certificates/{tenant_id}` | GET | Lista certificados |
+
+#### Ações Automáticas (NOVO)
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/auto-actions/rules/{tenant_id}` | GET | Lista regras (2 padrão) |
+| `/api/v2/auto-actions/rules` | POST | Cria nova regra |
+| `/api/v2/auto-actions/rules/{id}` | PUT | Atualiza regra |
+| `/api/v2/auto-actions/rules/{id}` | DELETE | Remove regra |
+| `/api/v2/auto-actions/log/{tenant_id}` | GET | Log de execuções |
 
 ### Arquivo Backend
-- `/app/backend/server.py` - Router V2 adicionado (~linha 16930+)
+- `/app/backend/server.py` - Router V2 (~linha 16930 até final)
 
 ---
 
