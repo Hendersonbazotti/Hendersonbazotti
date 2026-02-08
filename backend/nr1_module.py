@@ -155,14 +155,21 @@ class Colaborador(BaseModel):
     company_id: str
     nome_completo: str
     cpf: str
-    telefone: str
-    cidade: str
-    cep: str
-    endereco: str
-    email: str
-    sexo: str  # M ou F
+    telefone: Optional[str] = None
+    cidade: Optional[str] = None
+    cep: Optional[str] = None
+    endereco: Optional[str] = None
+    email: Optional[str] = None
+    sexo: Optional[str] = None  # M ou F
     
-    # Status telemedicina
+    # Campos organizacionais
+    setor: Optional[str] = None
+    turno: Optional[str] = None
+    
+    # Flag para telemedicina
+    com_telemedicina: bool = True  # True = todos os dados obrigatórios, False = apenas nome, CPF, setor, turno
+    
+    # Status telemedicina (apenas se com_telemedicina=True)
     telemedicina_status: str = "nao_enviado"  # nao_enviado, pendente, enviado, ativo, erro
     telemedicina_enviado_em: Optional[str] = None
     telemedicina_ativado_em: Optional[str] = None
@@ -176,22 +183,30 @@ class Colaborador(BaseModel):
 class ColaboradorCreate(BaseModel):
     nome_completo: str
     cpf: str
-    telefone: str
-    cidade: str
-    cep: str
-    endereco: str
-    email: str
-    sexo: str  # M ou F
+    com_telemedicina: bool = True
+    # Campos obrigatórios apenas se com_telemedicina=True
+    telefone: Optional[str] = None
+    cidade: Optional[str] = None
+    cep: Optional[str] = None
+    endereco: Optional[str] = None
+    email: Optional[str] = None
+    sexo: Optional[str] = None  # M ou F
+    # Campos organizacionais (sempre obrigatórios)
+    setor: Optional[str] = None
+    turno: Optional[str] = None
 
 class ColaboradorUpdate(BaseModel):
     nome_completo: Optional[str] = None
     cpf: Optional[str] = None
+    com_telemedicina: Optional[bool] = None
     telefone: Optional[str] = None
     cidade: Optional[str] = None
     cep: Optional[str] = None
     endereco: Optional[str] = None
     email: Optional[str] = None
     sexo: Optional[str] = None
+    setor: Optional[str] = None
+    turno: Optional[str] = None
 
 class FamiliarSolicitacao(BaseModel):
     """Solicitação de familiar para telemedicina"""
