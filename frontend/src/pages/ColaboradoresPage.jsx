@@ -7,7 +7,8 @@ import {
   Users, Search, Plus, Upload, Download, Trash2, Edit2, Send,
   CheckCircle2, Clock, AlertTriangle, XCircle, Filter, RefreshCw,
   UserPlus, FileSpreadsheet, ChevronRight, Phone, Mail, MapPin,
-  Heart, ArrowLeft, Stethoscope, Building, Sun
+  Heart, ArrowLeft, Stethoscope, Building, Sun, Info, ExternalLink,
+  PlusCircle, Timer
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,9 +43,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -55,6 +67,26 @@ const STATUS_CONFIG = {
   ativo: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
   erro: { label: 'Erro', color: 'bg-red-100 text-red-700', icon: XCircle },
 };
+
+// Default sectors list
+const DEFAULT_SECTORS = [
+  "Administrativo", "Almoxarifado", "Atendimento ao Cliente", "Comercial",
+  "Compras", "Contabilidade", "Controladoria", "Diretoria", "Engenharia",
+  "Expedição", "Facilities", "Financeiro", "Fiscal", "Garantia da Qualidade",
+  "Gestão de Pessoas (RH)", "Jurídico", "Logística", "Manutenção", "Marketing",
+  "Operacional", "PCP (Planejamento)", "Pesquisa e Desenvolvimento", "Produção",
+  "Projetos", "Qualidade", "Recebimento", "Segurança do Trabalho", "Suprimentos",
+  "TI (Tecnologia)", "Vendas"
+];
+
+// Default shifts
+const DEFAULT_SHIFTS = [
+  "Comercial (08:00-18:00)",
+  "Manhã (06:00-14:00)",
+  "Tarde (14:00-22:00)",
+  "Noite (22:00-06:00)",
+  "Administrativo (08:00-12:00 / 13:30-18:00)"
+];
 
 function ColaboradoresPage() {
   const { user, token } = useAuth();
@@ -70,12 +102,23 @@ function ColaboradoresPage() {
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [exporting, setExporting] = useState(false);
   
+  // Sectors and shifts from API
+  const [sectors, setSectors] = useState([]);
+  const [shifts, setShifts] = useState([]);
+  
   // Modals
   const [addModal, setAddModal] = useState(false);
   const [editModal, setEditModal] = useState({ open: false, colaborador: null });
   const [importModal, setImportModal] = useState(false);
+  const [infoModal, setInfoModal] = useState(false);
+  const [addSectorModal, setAddSectorModal] = useState(false);
+  const [addShiftModal, setAddShiftModal] = useState(false);
   const [importing, setImporting] = useState(false);
   const [sending, setSending] = useState(false);
+  
+  // New sector/shift
+  const [newSectorName, setNewSectorName] = useState('');
+  const [newShiftName, setNewShiftName] = useState('');
   
   const fileInputRef = useRef(null);
   
@@ -91,6 +134,9 @@ function ColaboradoresPage() {
     sexo: 'M',
     setor: '',
     turno: '',
+    horario_entrada: '08:00',
+    horario_saida: '18:00',
+    horario_intervalo: '12:00-13:30',
     com_telemedicina: true
   });
 
@@ -106,6 +152,7 @@ function ColaboradoresPage() {
       if (res.data.empresa_id) {
         setCompanyId(res.data.empresa_id);
         await fetchData(res.data.empresa_id);
+        await fetchSectorsAndShifts(res.data.empresa_id);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -131,6 +178,26 @@ function ColaboradoresPage() {
       console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchSectorsAndShifts = async (cId) => {
+    try {
+      const [sectorsRes, shiftsRes] = await Promise.all([
+        axios.get(`${API}/api/nr1/company/${cId}/sectors-list`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { sectors: DEFAULT_SECTORS.map(s => ({ name: s })) } })),
+        axios.get(`${API}/api/nr1/company/${cId}/shifts-list`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { shifts: DEFAULT_SHIFTS.map(s => ({ name: s })) } }))
+      ]);
+      
+      setSectors(sectorsRes.data?.sectors || DEFAULT_SECTORS.map(s => ({ name: s })));
+      setShifts(shiftsRes.data?.shifts || DEFAULT_SHIFTS.map(s => ({ name: s })));
+    } catch (error) {
+      console.error('Error fetching sectors/shifts:', error);
+      setSectors(DEFAULT_SECTORS.map(s => ({ name: s })));
+      setShifts(DEFAULT_SHIFTS.map(s => ({ name: s })));
     }
   };
 
@@ -178,6 +245,9 @@ function ColaboradoresPage() {
       sexo: 'M',
       setor: '',
       turno: '',
+      horario_entrada: '08:00',
+      horario_saida: '18:00',
+      horario_intervalo: '12:00-13:30',
       com_telemedicina: true
     });
   };
@@ -355,6 +425,9 @@ function ColaboradoresPage() {
       sexo: colab.sexo || 'M',
       setor: colab.setor || '',
       turno: colab.turno || '',
+      horario_entrada: colab.horario_entrada || '08:00',
+      horario_saida: colab.horario_saida || '18:00',
+      horario_intervalo: colab.horario_intervalo || '12:00-13:30',
       com_telemedicina: colab.com_telemedicina !== false
     });
     setEditModal({ open: true, colaborador: colab });
@@ -374,7 +447,49 @@ function ColaboradoresPage() {
     );
   };
 
-  // Filtrar colaboradores por busca e tipo
+  const handleAddSector = async () => {
+    if (!newSectorName.trim()) {
+      toast.error('Digite o nome do setor');
+      return;
+    }
+    
+    try {
+      await axios.post(
+        `${API}/api/nr1/company/${companyId}/departments`,
+        { name: newSectorName.trim(), employee_count: 0 },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Setor adicionado!');
+      setNewSectorName('');
+      setAddSectorModal(false);
+      fetchSectorsAndShifts(companyId);
+    } catch (error) {
+      toast.error('Erro ao adicionar setor');
+    }
+  };
+
+  const handleAddShift = async () => {
+    if (!newShiftName.trim()) {
+      toast.error('Digite o nome do turno');
+      return;
+    }
+    
+    try {
+      await axios.post(
+        `${API}/api/nr1/company/${companyId}/shifts`,
+        { name: newShiftName.trim(), employee_count: 0 },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Turno adicionado!');
+      setNewShiftName('');
+      setAddShiftModal(false);
+      fetchSectorsAndShifts(companyId);
+    } catch (error) {
+      toast.error('Erro ao adicionar turno');
+    }
+  };
+
+  // Filtrar colaboradores
   const filteredColaboradores = colaboradores.filter(c => {
     if (search) {
       const s = search.toLowerCase();
@@ -418,6 +533,10 @@ function ColaboradoresPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setInfoModal(true)} className="text-blue-600">
+                <Info className="h-4 w-4 mr-1" />
+                Sobre Telemedicina
+              </Button>
               <Button variant="outline" onClick={() => setImportModal(true)} data-testid="import-btn">
                 <Upload className="h-4 w-4 mr-2" />
                 Importar CSV
@@ -438,16 +557,6 @@ function ColaboradoresPage() {
                 <Plus className="h-4 w-4 mr-2" />
                 Adicionar
               </Button>
-              {stats.total >= 5 && (
-                <Button 
-                  onClick={() => setShowFinalizeModal(true)} 
-                  className="bg-green-600 hover:bg-green-700"
-                  data-testid="finalize-btn"
-                >
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  Finalizar Cadastros
-                </Button>
-              )}
             </div>
           </div>
         </div>
@@ -607,6 +716,19 @@ function ColaboradoresPage() {
           </Button>
         </div>
 
+        {/* Portal do Colaborador Link */}
+        <Alert className="mb-6 border-teal-200 bg-teal-50">
+          <ExternalLink className="h-4 w-4 text-teal-600" />
+          <AlertTitle className="text-teal-800">Portal do Colaborador</AlertTitle>
+          <AlertDescription className="text-teal-700">
+            Seus colaboradores podem acessar o portal em{' '}
+            <a href="/portal-colaborador" target="_blank" className="font-medium underline">
+              /portal-colaborador
+            </a>
+            {' '}para consultar informações sobre telemedicina e canal de denúncias.
+          </AlertDescription>
+        </Alert>
+
         {/* Table */}
         <Card>
           <CardContent className="p-0">
@@ -733,11 +855,116 @@ function ColaboradoresPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Finalize Button */}
+        {stats.total >= 5 && (
+          <div className="mt-6 flex justify-center">
+            <Button 
+              onClick={() => setShowFinalizeModal(true)} 
+              className="bg-green-600 hover:bg-green-700"
+              size="lg"
+              data-testid="finalize-btn"
+            >
+              <CheckCircle2 className="h-5 w-5 mr-2" />
+              Finalizar Cadastros ({stats.total} funcionários)
+            </Button>
+          </div>
+        )}
       </main>
+
+      {/* Info Modal - Telemedicina */}
+      <Dialog open={infoModal} onOpenChange={setInfoModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-rose-600">
+              <Stethoscope className="h-6 w-6" />
+              Sobre a Telemedicina
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            <Alert className="border-rose-200 bg-rose-50">
+              <Heart className="h-4 w-4 text-rose-600" />
+              <AlertTitle className="text-rose-800">Telemedicina 24/7</AlertTitle>
+              <AlertDescription className="text-rose-700">
+                Seus colaboradores terão acesso a consultas médicas por vídeo chamada, 
+                24 horas por dia, 7 dias por semana, sem necessidade de agendamento.
+              </AlertDescription>
+            </Alert>
+
+            <div className="space-y-4">
+              <h3 className="font-semibold text-slate-900">Como funciona?</h3>
+              <div className="grid gap-4">
+                <div className="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 font-bold text-sm">1</div>
+                  <div>
+                    <p className="font-medium text-slate-900">Cadastro</p>
+                    <p className="text-sm text-slate-600">Você cadastra o colaborador COM telemedicina (dados completos para receita médica)</p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 font-bold text-sm">2</div>
+                  <div>
+                    <p className="font-medium text-slate-900">Ativação</p>
+                    <p className="text-sm text-slate-600">O colaborador receberá um email com usuário e senha para acessar a plataforma médica</p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 font-bold text-sm">3</div>
+                  <div>
+                    <p className="font-medium text-slate-900">Consulta</p>
+                    <p className="text-sm text-slate-600">Basta clicar em "Plantão" e em poucos minutos um médico entrará em vídeo chamada</p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 font-bold text-sm">4</div>
+                  <div>
+                    <p className="font-medium text-slate-900">Receita Digital</p>
+                    <p className="text-sm text-slate-600">A receita é enviada para o celular com QR Code. Basta mostrar na farmácia para comprar</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-semibold text-slate-900">Especialidades Disponíveis</h3>
+              <div className="flex flex-wrap gap-2">
+                <Badge className="bg-blue-100 text-blue-700">Clínico Geral 24h</Badge>
+                <Badge className="bg-purple-100 text-purple-700">Pediatra 24h</Badge>
+                <Badge className="bg-pink-100 text-pink-700">Psicólogo (agendamento)</Badge>
+              </div>
+              <p className="text-sm text-slate-500">
+                * Consultas com psicólogo são agendadas via WhatsApp no Portal do Colaborador
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-semibold text-slate-900">Medicamentos</h3>
+              <p className="text-sm text-slate-600">
+                Os médicos podem prescrever medicamentos em geral, antibióticos e controlados. 
+                A receita digital é válida em qualquer farmácia do Brasil.
+              </p>
+            </div>
+
+            <Alert className="border-amber-200 bg-amber-50">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTitle className="text-amber-800">Dados para Receita Médica</AlertTitle>
+              <AlertDescription className="text-amber-700 text-sm">
+                Os dados cadastrados (nome, CPF, endereço) são utilizados nas receitas médicas.
+                Por isso, todos os campos são obrigatórios para colaboradores COM telemedicina.
+              </AlertDescription>
+            </Alert>
+          </div>
+          
+          <DialogFooter>
+            <Button onClick={() => setInfoModal(false)}>Entendi</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Modal */}
       <Dialog open={addModal} onOpenChange={setAddModal}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="h-5 w-5" />
@@ -749,7 +976,7 @@ function ColaboradoresPage() {
           </DialogHeader>
           
           {/* Toggle Com/Sem Telemedicina */}
-          <div className="bg-slate-100 rounded-lg p-4 mb-4">
+          <div className="bg-slate-100 rounded-lg p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Stethoscope className={`h-5 w-5 ${formData.com_telemedicina ? 'text-rose-600' : 'text-slate-400'}`} />
@@ -759,8 +986,8 @@ function ColaboradoresPage() {
                   </p>
                   <p className="text-sm text-slate-500">
                     {formData.com_telemedicina 
-                      ? 'Funcionário terá acesso à telemedicina 24/7'
-                      : 'Apenas cadastro para NR-1 (dados mínimos)'}
+                      ? 'Consultas médicas 24/7 por vídeo chamada'
+                      : 'Apenas cadastro para campanhas NR-1'}
                   </p>
                 </div>
               </div>
@@ -774,114 +1001,207 @@ function ColaboradoresPage() {
           
           {/* Info about data usage */}
           {formData.com_telemedicina && (
-            <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 mb-2">
-              <p className="text-rose-700 text-sm">
-                <strong>Importante:</strong> Estes dados são necessários para realizar consultas na plataforma médica e constarão nas receitas médicas.
-              </p>
-            </div>
+            <Alert className="border-rose-200 bg-rose-50">
+              <Stethoscope className="h-4 w-4 text-rose-600" />
+              <AlertDescription className="text-rose-700 text-sm">
+                <strong>Importante:</strong> Estes dados são necessários para realizar consultas 
+                na plataforma de telemedicina e constarão nas receitas médicas digitais.
+              </AlertDescription>
+            </Alert>
           )}
           
-          <div className="grid grid-cols-2 gap-4 py-4">
-            <div className="col-span-2">
-              <Label>Nome Completo *</Label>
-              <Input
-                value={formData.nome_completo}
-                onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
-                placeholder="João da Silva"
-                data-testid="input-nome"
-              />
-            </div>
-            <div>
-              <Label>CPF *</Label>
-              <Input
-                value={formData.cpf}
-                onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
-                placeholder="123.456.789-00"
-                data-testid="input-cpf"
-              />
-            </div>
-            <div>
-              <Label>Setor</Label>
-              <Input
-                value={formData.setor}
-                onChange={(e) => setFormData({ ...formData, setor: e.target.value })}
-                placeholder="Ex: Produção, Administrativo"
-                data-testid="input-setor"
-              />
-            </div>
-            <div>
-              <Label>Turno</Label>
-              <Input
-                value={formData.turno}
-                onChange={(e) => setFormData({ ...formData, turno: e.target.value })}
-                placeholder="Ex: Manhã, Tarde, Noite"
-                data-testid="input-turno"
-              />
-            </div>
+          <Tabs defaultValue="dados" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="dados">Dados Pessoais</TabsTrigger>
+              <TabsTrigger value="trabalho">Dados de Trabalho</TabsTrigger>
+            </TabsList>
             
-            {formData.com_telemedicina && (
-              <>
-                <div>
-                  <Label>Sexo *</Label>
-                  <Select value={formData.sexo} onValueChange={(v) => setFormData({ ...formData, sexo: v })}>
-                    <SelectTrigger data-testid="input-sexo">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="M">Masculino</SelectItem>
-                      <SelectItem value="F">Feminino</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+            <TabsContent value="dados" className="space-y-4 pt-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <Label>E-mail *</Label>
+                  <Label>Nome Completo *</Label>
                   <Input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="joao@email.com"
-                    data-testid="input-email"
+                    value={formData.nome_completo}
+                    onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
+                    placeholder="João da Silva"
+                    data-testid="input-nome"
                   />
                 </div>
                 <div>
-                  <Label>Telefone *</Label>
+                  <Label>CPF *</Label>
                   <Input
-                    value={formData.telefone}
-                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                    placeholder="(11) 99999-8888"
-                    data-testid="input-telefone"
+                    value={formData.cpf}
+                    onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                    placeholder="123.456.789-00"
+                    data-testid="input-cpf"
                   />
                 </div>
+                
+                {formData.com_telemedicina && (
+                  <>
+                    <div>
+                      <Label>Sexo *</Label>
+                      <Select value={formData.sexo} onValueChange={(v) => setFormData({ ...formData, sexo: v })}>
+                        <SelectTrigger data-testid="input-sexo">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="M">Masculino</SelectItem>
+                          <SelectItem value="F">Feminino</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="col-span-2">
+                      <Label>E-mail *</Label>
+                      <Input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="joao@email.com"
+                        data-testid="input-email"
+                      />
+                    </div>
+                    <div>
+                      <Label>Telefone *</Label>
+                      <Input
+                        value={formData.telefone}
+                        onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                        placeholder="(11) 99999-8888"
+                        data-testid="input-telefone"
+                      />
+                    </div>
+                    <div>
+                      <Label>CEP *</Label>
+                      <Input
+                        value={formData.cep}
+                        onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
+                        placeholder="01310-100"
+                        data-testid="input-cep"
+                      />
+                    </div>
+                    <div>
+                      <Label>Cidade *</Label>
+                      <Input
+                        value={formData.cidade}
+                        onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                        placeholder="São Paulo"
+                        data-testid="input-cidade"
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <Label>Endereço</Label>
+                      <Input
+                        value={formData.endereco}
+                        onChange={(e) => setFormData({ ...formData, endereco: e.target.value })}
+                        placeholder="Av Paulista, 1000"
+                        data-testid="input-endereco"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="trabalho" className="space-y-4 pt-4">
+              <div className="grid grid-cols-2 gap-4">
+                {/* Setor Dropdown */}
                 <div>
-                  <Label>CEP *</Label>
-                  <Input
-                    value={formData.cep}
-                    onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
-                    placeholder="01310-100"
-                    data-testid="input-cep"
-                  />
+                  <Label>Setor</Label>
+                  <div className="flex gap-2">
+                    <Select 
+                      value={formData.setor} 
+                      onValueChange={(v) => setFormData({ ...formData, setor: v })}
+                    >
+                      <SelectTrigger className="flex-1" data-testid="input-setor">
+                        <SelectValue placeholder="Selecione o setor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sectors.map((s, idx) => (
+                          <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="icon"
+                      onClick={() => setAddSectorModal(true)}
+                      title="Adicionar novo setor"
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
+                
+                {/* Turno Dropdown */}
                 <div>
-                  <Label>Cidade *</Label>
-                  <Input
-                    value={formData.cidade}
-                    onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
-                    placeholder="São Paulo"
-                    data-testid="input-cidade"
-                  />
+                  <Label>Turno</Label>
+                  <div className="flex gap-2">
+                    <Select 
+                      value={formData.turno} 
+                      onValueChange={(v) => setFormData({ ...formData, turno: v })}
+                    >
+                      <SelectTrigger className="flex-1" data-testid="input-turno">
+                        <SelectValue placeholder="Selecione o turno" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {shifts.map((s, idx) => (
+                          <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="icon"
+                      onClick={() => setAddShiftModal(true)}
+                      title="Adicionar novo turno"
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
+                
+                {/* Horário Personalizado */}
                 <div className="col-span-2">
-                  <Label>Endereço</Label>
-                  <Input
-                    value={formData.endereco}
-                    onChange={(e) => setFormData({ ...formData, endereco: e.target.value })}
-                    placeholder="Av Paulista, 1000"
-                    data-testid="input-endereco"
-                  />
+                  <Label className="flex items-center gap-2">
+                    <Timer className="h-4 w-4" />
+                    Horário de Trabalho (opcional)
+                  </Label>
+                  <div className="grid grid-cols-3 gap-3 mt-2">
+                    <div>
+                      <Label className="text-xs text-slate-500">Entrada</Label>
+                      <Input
+                        type="time"
+                        value={formData.horario_entrada}
+                        onChange={(e) => setFormData({ ...formData, horario_entrada: e.target.value })}
+                        data-testid="input-horario-entrada"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-500">Saída</Label>
+                      <Input
+                        type="time"
+                        value={formData.horario_saida}
+                        onChange={(e) => setFormData({ ...formData, horario_saida: e.target.value })}
+                        data-testid="input-horario-saida"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-500">Intervalo</Label>
+                      <Input
+                        value={formData.horario_intervalo}
+                        onChange={(e) => setFormData({ ...formData, horario_intervalo: e.target.value })}
+                        placeholder="12:00-13:30"
+                        data-testid="input-horario-intervalo"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+          
           <DialogFooter>
             <Button variant="outline" onClick={() => { setAddModal(false); resetForm(); }}>Cancelar</Button>
             <Button onClick={handleAdd} data-testid="save-colaborador-btn">
@@ -894,13 +1214,13 @@ function ColaboradoresPage() {
 
       {/* Edit Modal */}
       <Dialog open={editModal.open} onOpenChange={(open) => !open && setEditModal({ open: false, colaborador: null })}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Editar Funcionário</DialogTitle>
           </DialogHeader>
           
           {/* Toggle Com/Sem Telemedicina */}
-          <div className="bg-slate-100 rounded-lg p-4 mb-4">
+          <div className="bg-slate-100 rounded-lg p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Stethoscope className={`h-5 w-5 ${formData.com_telemedicina ? 'text-rose-600' : 'text-slate-400'}`} />
@@ -917,94 +1237,220 @@ function ColaboradoresPage() {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-4 py-4">
-            <div className="col-span-2">
-              <Label>Nome Completo</Label>
-              <Input
-                value={formData.nome_completo}
-                onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>CPF</Label>
-              <Input
-                value={formData.cpf}
-                onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>Setor</Label>
-              <Input
-                value={formData.setor}
-                onChange={(e) => setFormData({ ...formData, setor: e.target.value })}
-                placeholder="Ex: Produção"
-              />
-            </div>
-            <div>
-              <Label>Turno</Label>
-              <Input
-                value={formData.turno}
-                onChange={(e) => setFormData({ ...formData, turno: e.target.value })}
-                placeholder="Ex: Manhã"
-              />
-            </div>
+          <Tabs defaultValue="dados" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="dados">Dados Pessoais</TabsTrigger>
+              <TabsTrigger value="trabalho">Dados de Trabalho</TabsTrigger>
+            </TabsList>
             
-            {formData.com_telemedicina && (
-              <>
+            <TabsContent value="dados" className="space-y-4 pt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2">
+                  <Label>Nome Completo</Label>
+                  <Input
+                    value={formData.nome_completo}
+                    onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
+                  />
+                </div>
                 <div>
-                  <Label>Sexo</Label>
-                  <Select value={formData.sexo} onValueChange={(v) => setFormData({ ...formData, sexo: v })}>
+                  <Label>CPF</Label>
+                  <Input
+                    value={formData.cpf}
+                    onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                  />
+                </div>
+                
+                {formData.com_telemedicina && (
+                  <>
+                    <div>
+                      <Label>Sexo</Label>
+                      <Select value={formData.sexo} onValueChange={(v) => setFormData({ ...formData, sexo: v })}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="M">Masculino</SelectItem>
+                          <SelectItem value="F">Feminino</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="col-span-2">
+                      <Label>E-mail</Label>
+                      <Input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Telefone</Label>
+                      <Input
+                        value={formData.telefone}
+                        onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>CEP</Label>
+                      <Input
+                        value={formData.cep}
+                        onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Cidade</Label>
+                      <Input
+                        value={formData.cidade}
+                        onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <Label>Endereço</Label>
+                      <Input
+                        value={formData.endereco}
+                        onChange={(e) => setFormData({ ...formData, endereco: e.target.value })}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="trabalho" className="space-y-4 pt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Setor</Label>
+                  <Select 
+                    value={formData.setor} 
+                    onValueChange={(v) => setFormData({ ...formData, setor: v })}
+                  >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Selecione o setor" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="M">Masculino</SelectItem>
-                      <SelectItem value="F">Feminino</SelectItem>
+                      {sectors.map((s, idx) => (
+                        <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
+                
+                <div>
+                  <Label>Turno</Label>
+                  <Select 
+                    value={formData.turno} 
+                    onValueChange={(v) => setFormData({ ...formData, turno: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione o turno" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {shifts.map((s, idx) => (
+                        <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
                 <div className="col-span-2">
-                  <Label>E-mail</Label>
-                  <Input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
+                  <Label className="flex items-center gap-2">
+                    <Timer className="h-4 w-4" />
+                    Horário de Trabalho
+                  </Label>
+                  <div className="grid grid-cols-3 gap-3 mt-2">
+                    <div>
+                      <Label className="text-xs text-slate-500">Entrada</Label>
+                      <Input
+                        type="time"
+                        value={formData.horario_entrada}
+                        onChange={(e) => setFormData({ ...formData, horario_entrada: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-500">Saída</Label>
+                      <Input
+                        type="time"
+                        value={formData.horario_saida}
+                        onChange={(e) => setFormData({ ...formData, horario_saida: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-500">Intervalo</Label>
+                      <Input
+                        value={formData.horario_intervalo}
+                        onChange={(e) => setFormData({ ...formData, horario_intervalo: e.target.value })}
+                        placeholder="12:00-13:30"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <Label>Telefone</Label>
-                  <Input
-                    value={formData.telefone}
-                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>CEP</Label>
-                  <Input
-                    value={formData.cep}
-                    onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Cidade</Label>
-                  <Input
-                    value={formData.cidade}
-                    onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
-                  />
-                </div>
-                <div className="col-span-2">
-                  <Label>Endereço</Label>
-                  <Input
-                    value={formData.endereco}
-                    onChange={(e) => setFormData({ ...formData, endereco: e.target.value })}
-                  />
-                </div>
-              </>
-            )}
-          </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+          
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditModal({ open: false, colaborador: null })}>Cancelar</Button>
             <Button onClick={handleEdit}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Sector Modal */}
+      <Dialog open={addSectorModal} onOpenChange={setAddSectorModal}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Building className="h-5 w-5" />
+              Novo Setor
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <Label>Nome do Setor</Label>
+            <Input
+              value={newSectorName}
+              onChange={(e) => setNewSectorName(e.target.value)}
+              placeholder="Ex: Marketing Digital"
+              data-testid="new-sector-input"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setAddSectorModal(false); setNewSectorName(''); }}>
+              Cancelar
+            </Button>
+            <Button onClick={handleAddSector} data-testid="save-sector-btn">
+              Adicionar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Shift Modal */}
+      <Dialog open={addShiftModal} onOpenChange={setAddShiftModal}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sun className="h-5 w-5" />
+              Novo Turno
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <Label>Nome do Turno</Label>
+            <Input
+              value={newShiftName}
+              onChange={(e) => setNewShiftName(e.target.value)}
+              placeholder="Ex: Noturno (20:00-04:00)"
+              data-testid="new-shift-input"
+            />
+            <p className="text-xs text-slate-500 mt-2">
+              Dica: inclua o horário no nome (ex: "Manhã 06:00-14:00")
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setAddShiftModal(false); setNewShiftName(''); }}>
+              Cancelar
+            </Button>
+            <Button onClick={handleAddShift} data-testid="save-shift-btn">
+              Adicionar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
