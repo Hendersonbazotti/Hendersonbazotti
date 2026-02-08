@@ -233,25 +233,27 @@ export default function ChecklistsEmpresaPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const [templatesRes, checklistsRes] = await Promise.all([
-        axios.get(`${API}/api/checklists/templates`, {
+        axios.get(`${API}/api/v2/checklists/templates`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/checklists/${tenantId}`, {
+        }).catch(() => ({ data: { templates: [] } })),
+        axios.get(`${API}/api/v2/checklists/${tenantId}`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: [] }))
+        }).catch(() => ({ data: { checklists: [] } }))
       ]);
 
-      setTemplates(templatesRes.data?.length > 0 ? templatesRes.data : CHECKLIST_TEMPLATES);
-      setMyChecklists(checklistsRes.data || []);
+      // Use API templates if available, otherwise fallback to demo
+      const apiTemplates = templatesRes.data?.templates || [];
+      setTemplates(apiTemplates.length > 0 ? apiTemplates : CHECKLIST_TEMPLATES);
+      setMyChecklists(checklistsRes.data?.checklists || []);
     } catch (error) {
       console.error('Error loading data:', error);
       setTemplates(CHECKLIST_TEMPLATES);
