@@ -316,7 +316,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <h3 className="font-bold text-slate-900 mb-4">Dr. Line</h3>
+              <h3 className="font-bold text-slate-900 mb-4">NR-1 SOCIAL</h3>
               <p className="text-sm text-slate-600">Plataforma completa para gestão de NR-1 Psicossocial.</p>
             </div>
             <div>
@@ -342,7 +342,7 @@ function LandingPage() {
             </div>
           </div>
           <div className="mt-8 pt-8 border-t border-slate-200 text-center">
-            <p className="text-sm text-slate-600">© 2025 Dr. Line. Todos os direitos reservados.</p>
+            <p className="text-sm text-slate-600">© 2026 NR-1 SOCIAL. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
