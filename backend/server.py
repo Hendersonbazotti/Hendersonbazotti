@@ -2831,9 +2831,50 @@ async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
-    user_doc = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
     if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Check if user is active
+    if user_doc.get("is_active") == False:
+        raise HTTPException(status_code=401, detail="Conta desativada. Contate o administrador.")
+    
+    # RBAC: Validate panel access if panel is specified
+    if credentials.panel:
+        user_role = user_doc.get("role", "").lower()
+        allowed_panel = user_doc.get("allowed_panel", "")
+        
+        # Define which roles can access which panels
+        panel_role_mapping = {
+            "empresa": ["empresa", "rh", "admin_empresa", "colaborador"],
+            "parceiro": ["contabilidade", "parceiro"],
+            "representante": ["representante"],
+            "ouvidoria": ["ouvidoria"],
+            "admin": ["admin", "superadmin"]
+        }
+        
+        # Check if user has explicit allowed_panel
+        if allowed_panel and allowed_panel != credentials.panel:
+            panel_names = {
+                "empresa": "Painel Empresa",
+                "parceiro": "Painel Parceiro",
+                "representante": "Painel Representante",
+                "ouvidoria": "Painel Ouvidoria",
+                "admin": "Painel NR-1 SOCIAL"
+            }
+            raise HTTPException(
+                status_code=403, 
+                detail=f"Usuário não tem permissão para {panel_names.get(credentials.panel, 'este painel')}. Tente {panel_names.get(allowed_panel, 'outro painel')}."
+            )
+        
+        # If no explicit allowed_panel, check by role
+        if not allowed_panel:
+            allowed_roles = panel_role_mapping.get(credentials.panel, [])
+            if user_role not in allowed_roles:
+                raise HTTPException(
+                    status_code=403, 
+                    detail=f"Usuário com role '{user_role}' não pode acessar este painel"
+                )
     
     # Calculate trial days left if in trial mode
     trial_days_left = None
