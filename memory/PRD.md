@@ -75,6 +75,40 @@ Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresa
 
 ---
 
+## ✅ ASSISTENTE IA DE COMPLIANCE (V2 #8) - 08/02/2026
+
+### Funcionalidade Implementada
+- **Chat com IA**: Assistente conversacional para dúvidas NR-1
+- **Geração de Comunicados**: Convites, comunicados, atas, alertas
+- **Análise de Dados**: Interpretação automática de métricas
+- **Sugestões Automáticas**: Ações recomendadas baseadas em dados
+
+### Endpoints
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/v2/ai/chat` | POST | Chat com assistente de compliance |
+| `/api/v2/ai/generate-communication` | POST | Gera comunicados corporativos |
+| `/api/v2/ai/analyze-data` | POST | Analisa dados de risco |
+| `/api/v2/ai/suggestions/{tenant_id}` | GET | Sugestões automáticas |
+| `/api/v2/ai/chat-history/{tenant_id}` | GET | Histórico de conversas |
+
+### Integração
+- **Modelo**: GPT-5.2 (OpenAI via Emergent LLM Key)
+- **Biblioteca**: emergentintegrations
+- **Chave**: EMERGENT_LLM_KEY no .env
+
+### Restrições da IA
+- ⚠️ NÃO fornece diagnósticos médicos
+- ⚠️ NÃO cria receitas ou prescrições
+- ⚠️ NÃO sugere tratamentos médicos específicos
+- ✅ Foca em ações organizacionais e preventivas
+
+### Arquivos
+- `/app/frontend/src/pages/AssistenteCompliancePage.jsx`
+- `/app/backend/server.py` (seção AI COMPLIANCE ASSISTANT)
+
+---
+
 ## ✅ LIVRO DE ATAS DIGITAL (V2 #7) - 06/02/2026
 
 ### Funcionalidade Implementada
