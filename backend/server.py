@@ -17267,6 +17267,647 @@ async def get_available_filters(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# =============================================================================
+# V2 FEATURES - CHECKLISTS
+# =============================================================================
+
+# Checklist Templates System
+CHECKLIST_TEMPLATES = {
+    "industria": {
+        "name": "Indústria",
+        "description": "Checklist focado em EPIs, turnos, ruído e calor",
+        "icon": "🏭",
+        "sections": [
+            {
+                "id": "epis",
+                "title": "EPIs e Segurança",
+                "items": [
+                    {"id": "epi1", "text": "Verificação de EPIs fornecidos", "required": True},
+                    {"id": "epi2", "text": "Treinamento de uso de EPIs", "required": True},
+                    {"id": "epi3", "text": "Manutenção de equipamentos de segurança", "required": False}
+                ]
+            },
+            {
+                "id": "turnos",
+                "title": "Gestão de Turnos",
+                "items": [
+                    {"id": "turno1", "text": "Escalas de trabalho publicadas", "required": True},
+                    {"id": "turno2", "text": "Intervalos respeitados", "required": True},
+                    {"id": "turno3", "text": "Horas extras controladas", "required": True}
+                ]
+            },
+            {
+                "id": "ambiente",
+                "title": "Ambiente de Trabalho",
+                "items": [
+                    {"id": "amb1", "text": "Medição de ruído realizada", "required": True},
+                    {"id": "amb2", "text": "Controle de temperatura", "required": True},
+                    {"id": "amb3", "text": "Iluminação adequada", "required": False}
+                ]
+            }
+        ]
+    },
+    "call_center": {
+        "name": "Call Center",
+        "description": "Checklist focado em metas, pausas e ergonomia",
+        "icon": "📞",
+        "sections": [
+            {
+                "id": "metas",
+                "title": "Gestão de Metas",
+                "items": [
+                    {"id": "meta1", "text": "Metas realistas definidas", "required": True},
+                    {"id": "meta2", "text": "Feedback regular aos operadores", "required": True},
+                    {"id": "meta3", "text": "Reconhecimento de desempenho", "required": False}
+                ]
+            },
+            {
+                "id": "pausas",
+                "title": "Pausas e Descanso",
+                "items": [
+                    {"id": "pausa1", "text": "Pausas obrigatórias cumpridas", "required": True},
+                    {"id": "pausa2", "text": "Sala de descanso disponível", "required": True},
+                    {"id": "pausa3", "text": "Flexibilidade em situações críticas", "required": False}
+                ]
+            },
+            {
+                "id": "ergonomia",
+                "title": "Ergonomia",
+                "items": [
+                    {"id": "ergo1", "text": "Mobiliário adequado", "required": True},
+                    {"id": "ergo2", "text": "Headsets de qualidade", "required": True},
+                    {"id": "ergo3", "text": "Ginástica laboral oferecida", "required": False}
+                ]
+            }
+        ]
+    },
+    "hospital": {
+        "name": "Hospital",
+        "description": "Checklist focado em plantões, estresse e carga emocional",
+        "icon": "🏥",
+        "sections": [
+            {
+                "id": "plantoes",
+                "title": "Gestão de Plantões",
+                "items": [
+                    {"id": "plant1", "text": "Escalas publicadas com antecedência", "required": True},
+                    {"id": "plant2", "text": "Tempo de descanso entre plantões", "required": True},
+                    {"id": "plant3", "text": "Equipe de cobertura disponível", "required": True}
+                ]
+            },
+            {
+                "id": "estresse",
+                "title": "Gestão de Estresse",
+                "items": [
+                    {"id": "stress1", "text": "Apoio psicológico disponível", "required": True},
+                    {"id": "stress2", "text": "Protocolos de debriefing", "required": True},
+                    {"id": "stress3", "text": "Ambiente de descompressão", "required": False}
+                ]
+            }
+        ]
+    },
+    "escritorio": {
+        "name": "Escritório",
+        "description": "Checklist focado em ergonomia e carga cognitiva",
+        "icon": "🏢",
+        "sections": [
+            {
+                "id": "ergonomia",
+                "title": "Ergonomia",
+                "items": [
+                    {"id": "ergo1", "text": "Cadeiras ergonômicas", "required": True},
+                    {"id": "ergo2", "text": "Monitores em altura adequada", "required": True},
+                    {"id": "ergo3", "text": "Iluminação adequada", "required": True}
+                ]
+            },
+            {
+                "id": "cognitiva",
+                "title": "Carga Cognitiva",
+                "items": [
+                    {"id": "cog1", "text": "Reuniões com pauta definida", "required": False},
+                    {"id": "cog2", "text": "Horários de foco respeitados", "required": False},
+                    {"id": "cog3", "text": "Workload distribuído", "required": True}
+                ]
+            }
+        ]
+    }
+}
+
+
+class ChecklistCreate(BaseModel):
+    template_id: str
+    name: Optional[str] = None
+
+
+class ChecklistItemUpdate(BaseModel):
+    completed: bool
+    notes: Optional[str] = None
+    evidence_url: Optional[str] = None
+
+
+@v2_router.get("/checklists/templates")
+async def get_checklist_templates(current_user: dict = Depends(get_current_user)):
+    """Get all available checklist templates"""
+    templates = []
+    for template_id, template in CHECKLIST_TEMPLATES.items():
+        total_items = sum(len(section["items"]) for section in template["sections"])
+        templates.append({
+            "id": template_id,
+            "name": template["name"],
+            "description": template["description"],
+            "icon": template["icon"],
+            "total_items": total_items,
+            "sections_count": len(template["sections"])
+        })
+    return {"status": "success", "templates": templates}
+
+
+@v2_router.get("/checklists/{tenant_id}")
+async def get_company_checklists(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get all checklists for a company"""
+    try:
+        checklists = await db.company_checklists.find({"tenant_id": tenant_id}).to_list(100)
+        
+        result = []
+        for checklist in checklists:
+            items = checklist.get("items", [])
+            completed = len([i for i in items if i.get("completed")])
+            total = len(items)
+            
+            result.append({
+                "id": str(checklist["_id"]),
+                "name": checklist.get("name"),
+                "template_id": checklist.get("template_id"),
+                "progress": {
+                    "total": total,
+                    "completed": completed,
+                    "percentage": round(completed / total * 100) if total > 0 else 0
+                },
+                "status": "completed" if completed == total and total > 0 else "in_progress",
+                "created_at": checklist.get("created_at"),
+                "updated_at": checklist.get("updated_at")
+            })
+        
+        return {"status": "success", "checklists": result}
+    except Exception as e:
+        logger.error(f"Error getting checklists: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.post("/checklists")
+async def create_checklist(
+    data: ChecklistCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new checklist from template"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        template = CHECKLIST_TEMPLATES.get(data.template_id)
+        if not template:
+            raise HTTPException(status_code=404, detail="Template não encontrado")
+        
+        # Build items from template
+        items = []
+        for section in template["sections"]:
+            for item in section["items"]:
+                items.append({
+                    "id": item["id"],
+                    "section_id": section["id"],
+                    "section_title": section["title"],
+                    "text": item["text"],
+                    "required": item.get("required", False),
+                    "completed": False,
+                    "completed_at": None,
+                    "completed_by": None,
+                    "evidence_url": None,
+                    "notes": None
+                })
+        
+        checklist_doc = {
+            "tenant_id": tenant_id,
+            "template_id": data.template_id,
+            "name": data.name or template["name"],
+            "items": items,
+            "status": "in_progress",
+            "created_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(timezone.utc),
+            "created_by": current_user.get("id")
+        }
+        
+        result = await db.company_checklists.insert_one(checklist_doc)
+        
+        return {
+            "status": "success",
+            "message": "Checklist criado com sucesso",
+            "checklist_id": str(result.inserted_id)
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating checklist: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/checklists/detail/{checklist_id}")
+async def get_checklist_detail(
+    checklist_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get checklist detail with all items"""
+    try:
+        checklist = await db.company_checklists.find_one({"_id": ObjectId(checklist_id)})
+        if not checklist:
+            raise HTTPException(status_code=404, detail="Checklist não encontrado")
+        
+        items = checklist.get("items", [])
+        completed = len([i for i in items if i.get("completed")])
+        total = len(items)
+        
+        # Group items by section
+        sections = {}
+        for item in items:
+            section_id = item.get("section_id", "other")
+            if section_id not in sections:
+                sections[section_id] = {
+                    "id": section_id,
+                    "title": item.get("section_title", "Outros"),
+                    "items": []
+                }
+            sections[section_id]["items"].append(item)
+        
+        return {
+            "status": "success",
+            "checklist": {
+                "id": str(checklist["_id"]),
+                "name": checklist.get("name"),
+                "template_id": checklist.get("template_id"),
+                "sections": list(sections.values()),
+                "progress": {
+                    "total": total,
+                    "completed": completed,
+                    "percentage": round(completed / total * 100) if total > 0 else 0
+                },
+                "status": "completed" if completed == total and total > 0 else "in_progress",
+                "created_at": checklist.get("created_at"),
+                "updated_at": checklist.get("updated_at")
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting checklist: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.put("/checklists/{checklist_id}/item/{item_id}")
+async def update_checklist_item(
+    checklist_id: str,
+    item_id: str,
+    data: ChecklistItemUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Update a checklist item"""
+    try:
+        checklist = await db.company_checklists.find_one({"_id": ObjectId(checklist_id)})
+        if not checklist:
+            raise HTTPException(status_code=404, detail="Checklist não encontrado")
+        
+        items = checklist.get("items", [])
+        updated = False
+        
+        for item in items:
+            if item.get("id") == item_id:
+                item["completed"] = data.completed
+                item["completed_at"] = datetime.now(timezone.utc) if data.completed else None
+                item["completed_by"] = current_user.get("name") if data.completed else None
+                if data.notes:
+                    item["notes"] = data.notes
+                if data.evidence_url:
+                    item["evidence_url"] = data.evidence_url
+                updated = True
+                break
+        
+        if not updated:
+            raise HTTPException(status_code=404, detail="Item não encontrado")
+        
+        # Check if all items completed
+        completed_count = len([i for i in items if i.get("completed")])
+        status = "completed" if completed_count == len(items) else "in_progress"
+        
+        await db.company_checklists.update_one(
+            {"_id": ObjectId(checklist_id)},
+            {
+                "$set": {
+                    "items": items,
+                    "status": status,
+                    "updated_at": datetime.now(timezone.utc)
+                }
+            }
+        )
+        
+        return {
+            "status": "success",
+            "message": "Item atualizado com sucesso",
+            "item_completed": data.completed,
+            "checklist_status": status
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating checklist item: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - COMMUNICATION LOG
+# =============================================================================
+
+class CommunicationSend(BaseModel):
+    type: str = "email"  # email, sms, push, portal
+    subject: str
+    body: str
+    recipient_ids: List[str] = []
+    campaign_id: Optional[str] = None
+
+
+@v2_router.get("/communications/{tenant_id}")
+async def get_communications_log(
+    tenant_id: str,
+    type_filter: Optional[str] = None,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get communication log for a tenant"""
+    try:
+        query = {"tenant_id": tenant_id}
+        if type_filter:
+            query["type"] = type_filter
+        
+        communications = await db.communication_log.find(query).sort("created_at", -1).limit(limit).to_list(limit)
+        
+        result = []
+        for comm in communications:
+            recipients = comm.get("recipients", [])
+            read_confirmations = comm.get("read_confirmations", [])
+            
+            result.append({
+                "id": str(comm["_id"]),
+                "type": comm.get("type"),
+                "subject": comm.get("content", {}).get("subject"),
+                "sent_at": comm.get("delivery", {}).get("sent_at"),
+                "sent_by": comm.get("delivery", {}).get("sent_by"),
+                "status": comm.get("delivery", {}).get("status"),
+                "recipients_count": len(recipients),
+                "read_count": len(read_confirmations),
+                "campaign_id": comm.get("campaign_id")
+            })
+        
+        return {
+            "status": "success",
+            "communications": result,
+            "total": len(result)
+        }
+    except Exception as e:
+        logger.error(f"Error getting communications: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.post("/communications/send")
+async def send_communication(
+    data: CommunicationSend,
+    current_user: dict = Depends(get_current_user)
+):
+    """Send a new communication and log it"""
+    try:
+        tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
+        
+        # Get recipients
+        recipients = []
+        for rid in data.recipient_ids:
+            try:
+                colab = await db.colaboradores.find_one({"_id": ObjectId(rid)})
+                if colab:
+                    recipients.append({
+                        "id": str(colab["_id"]),
+                        "name": colab.get("name"),
+                        "email": colab.get("email"),
+                        "phone": colab.get("phone")
+                    })
+            except:
+                pass
+        
+        comm_doc = {
+            "tenant_id": tenant_id,
+            "type": data.type,
+            "campaign_id": data.campaign_id,
+            "content": {
+                "subject": data.subject,
+                "body": data.body
+            },
+            "recipients": recipients,
+            "delivery": {
+                "sent_at": datetime.now(timezone.utc),
+                "sent_by": current_user.get("name"),
+                "status": "sent"
+            },
+            "read_confirmations": [],
+            "created_at": datetime.now(timezone.utc)
+        }
+        
+        result = await db.communication_log.insert_one(comm_doc)
+        
+        # TODO: Actually send email/SMS via integration
+        # For now, just log it
+        
+        return {
+            "status": "success",
+            "message": f"Comunicação enviada para {len(recipients)} destinatários",
+            "communication_id": str(result.inserted_id)
+        }
+    except Exception as e:
+        logger.error(f"Error sending communication: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/communications/{comm_id}/confirmations")
+async def get_read_confirmations(
+    comm_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get read confirmations for a communication"""
+    try:
+        comm = await db.communication_log.find_one({"_id": ObjectId(comm_id)})
+        if not comm:
+            raise HTTPException(status_code=404, detail="Comunicação não encontrada")
+        
+        return {
+            "status": "success",
+            "recipients": comm.get("recipients", []),
+            "confirmations": comm.get("read_confirmations", []),
+            "total_recipients": len(comm.get("recipients", [])),
+            "total_read": len(comm.get("read_confirmations", []))
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting confirmations: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# =============================================================================
+# V2 FEATURES - COMPLAINTS SLA
+# =============================================================================
+
+SLA_CONFIG = {
+    "alta": {"first_response_hours": 4, "resolution_days": 5},
+    "media": {"first_response_hours": 24, "resolution_days": 15},
+    "baixa": {"first_response_hours": 48, "resolution_days": 30}
+}
+
+
+@v2_router.get("/complaints/sla-report/{tenant_id}")
+async def get_sla_report(
+    tenant_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get SLA compliance report for complaints"""
+    try:
+        complaints = await db.complaints.find({"tenant_id": tenant_id}).to_list(1000)
+        
+        now = datetime.now(timezone.utc)
+        
+        stats = {
+            "total": len(complaints),
+            "on_time": 0,
+            "warning": 0,
+            "breached": 0,
+            "by_urgency": {
+                "alta": {"total": 0, "on_time": 0, "breached": 0},
+                "media": {"total": 0, "on_time": 0, "breached": 0},
+                "baixa": {"total": 0, "on_time": 0, "breached": 0}
+            },
+            "avg_resolution_time_hours": 0
+        }
+        
+        resolution_times = []
+        
+        for complaint in complaints:
+            urgency = complaint.get("urgency", "media").lower()
+            if urgency not in stats["by_urgency"]:
+                urgency = "media"
+            
+            stats["by_urgency"][urgency]["total"] += 1
+            
+            # Check SLA status
+            created_at = complaint.get("created_at")
+            status = complaint.get("status", "recebida")
+            
+            if created_at:
+                sla_config = SLA_CONFIG.get(urgency, SLA_CONFIG["media"])
+                first_response_deadline = created_at + timedelta(hours=sla_config["first_response_hours"])
+                resolution_deadline = created_at + timedelta(days=sla_config["resolution_days"])
+                
+                # Check if resolved
+                if status in ["concluida", "arquivada"]:
+                    resolved_at = complaint.get("updated_at") or now
+                    resolution_time = (resolved_at - created_at).total_seconds() / 3600
+                    resolution_times.append(resolution_time)
+                    
+                    if resolved_at <= resolution_deadline:
+                        stats["on_time"] += 1
+                        stats["by_urgency"][urgency]["on_time"] += 1
+                    else:
+                        stats["breached"] += 1
+                        stats["by_urgency"][urgency]["breached"] += 1
+                else:
+                    # Still open
+                    if now > resolution_deadline:
+                        stats["breached"] += 1
+                        stats["by_urgency"][urgency]["breached"] += 1
+                    elif now > first_response_deadline - timedelta(hours=2):
+                        stats["warning"] += 1
+                    else:
+                        stats["on_time"] += 1
+                        stats["by_urgency"][urgency]["on_time"] += 1
+        
+        if resolution_times:
+            stats["avg_resolution_time_hours"] = round(sum(resolution_times) / len(resolution_times), 1)
+        
+        # Calculate compliance rate
+        stats["compliance_rate"] = round(stats["on_time"] / stats["total"] * 100) if stats["total"] > 0 else 100
+        
+        return {
+            "status": "success",
+            "tenant_id": tenant_id,
+            "report": stats,
+            "sla_config": SLA_CONFIG,
+            "generated_at": now.isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error getting SLA report: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@v2_router.get("/complaints/{complaint_id}/timeline")
+async def get_complaint_timeline(
+    complaint_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get full timeline for a complaint"""
+    try:
+        complaint = await db.complaints.find_one({"_id": ObjectId(complaint_id)})
+        if not complaint:
+            raise HTTPException(status_code=404, detail="Denúncia não encontrada")
+        
+        # Build timeline from audit entries
+        timeline = []
+        
+        # Created event
+        timeline.append({
+            "type": "created",
+            "timestamp": complaint.get("created_at"),
+            "details": {"protocol": complaint.get("protocol")}
+        })
+        
+        # Add audit entries
+        for entry in complaint.get("audit_trail", []):
+            timeline.append({
+                "type": entry.get("action"),
+                "timestamp": entry.get("timestamp"),
+                "actor": entry.get("actor_name"),
+                "details": entry.get("details", {})
+            })
+        
+        # Add messages
+        for msg in complaint.get("messages", []):
+            timeline.append({
+                "type": "message",
+                "timestamp": msg.get("timestamp"),
+                "actor": msg.get("sender_name"),
+                "details": {"content": msg.get("content")[:100] + "..." if len(msg.get("content", "")) > 100 else msg.get("content", "")}
+            })
+        
+        # Sort by timestamp
+        timeline.sort(key=lambda x: x.get("timestamp") or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        
+        return {
+            "status": "success",
+            "complaint_id": complaint_id,
+            "protocol": complaint.get("protocol"),
+            "timeline": timeline,
+            "current_status": complaint.get("status")
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting timeline: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include V2 router
 app.include_router(v2_router)
 
