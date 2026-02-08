@@ -18619,6 +18619,10 @@ async def get_auto_action_log(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# Include V2 router - MUST be at the end after all endpoints are defined
+app.include_router(v2_router)
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
