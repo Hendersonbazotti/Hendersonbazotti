@@ -241,18 +241,13 @@ export default function ChecklistsEmpresaPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [templatesRes, checklistsRes] = await Promise.all([
-        axios.get(`${API}/api/v2/checklists/templates`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: { templates: [] } })),
-        axios.get(`${API}/api/v2/checklists/${tenantId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: { checklists: [] } }))
-      ]);
+      const checklistsRes = await axios.get(`${API}/api/v2/checklists/${tenantId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).catch(() => ({ data: { checklists: [] } }));
 
-      // Use API templates if available, otherwise fallback to demo
-      const apiTemplates = templatesRes.data?.templates || [];
-      setTemplates(apiTemplates.length > 0 ? apiTemplates : CHECKLIST_TEMPLATES);
+      // Always use local CHECKLIST_TEMPLATES for full template data with categories
+      // API templates don't include the full category/items structure
+      setTemplates(CHECKLIST_TEMPLATES);
       setMyChecklists(checklistsRes.data?.checklists || []);
     } catch (error) {
       console.error('Error loading data:', error);
