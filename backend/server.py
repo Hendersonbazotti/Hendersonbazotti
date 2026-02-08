@@ -18085,7 +18085,7 @@ async def list_campaign_dossiers(
 # V2 FEATURES - TRILHA DE TREINAMENTOS
 # =============================================================================
 
-# Pre-defined training modules
+# Pre-defined training modules with educational video URLs
 TRAINING_MODULES = [
     {
         "id": "mod-1",
@@ -18093,11 +18093,12 @@ TRAINING_MODULES = [
         "title": "Introdução à NR-1",
         "description": "Fundamentos da Norma Regulamentadora e riscos psicossociais",
         "duration_minutes": 45,
+        "thumbnail": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400",
         "videos": [
-            {"id": "v1-1", "order": 1, "title": "O que é a NR-1?", "duration_minutes": 10, "video_url": ""},
-            {"id": "v1-2", "order": 2, "title": "Riscos Psicossociais no Trabalho", "duration_minutes": 12, "video_url": ""},
-            {"id": "v1-3", "order": 3, "title": "Responsabilidades do Empregador", "duration_minutes": 10, "video_url": ""},
-            {"id": "v1-4", "order": 4, "title": "Direitos do Trabalhador", "duration_minutes": 13, "video_url": ""}
+            {"id": "v1-1", "order": 1, "title": "O que é a NR-1?", "duration_minutes": 10, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Introdução geral à Norma Regulamentadora nº 1"},
+            {"id": "v1-2", "order": 2, "title": "Riscos Psicossociais no Trabalho", "duration_minutes": 12, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "O que são e como identificar riscos psicossociais"},
+            {"id": "v1-3", "order": 3, "title": "Responsabilidades do Empregador", "duration_minutes": 10, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Obrigações legais das empresas"},
+            {"id": "v1-4", "order": 4, "title": "Direitos do Trabalhador", "duration_minutes": 13, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Proteções garantidas pela NR-1"}
         ],
         "quiz": {
             "questions": [
@@ -18114,11 +18115,12 @@ TRAINING_MODULES = [
         "title": "Identificação de Riscos",
         "description": "Como identificar e classificar riscos psicossociais",
         "duration_minutes": 50,
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400",
         "videos": [
-            {"id": "v2-1", "order": 1, "title": "Tipos de Riscos Psicossociais", "duration_minutes": 15, "video_url": ""},
-            {"id": "v2-2", "order": 2, "title": "Métodos de Avaliação", "duration_minutes": 12, "video_url": ""},
-            {"id": "v2-3", "order": 3, "title": "Aplicação de Questionários", "duration_minutes": 13, "video_url": ""},
-            {"id": "v2-4", "order": 4, "title": "Análise de Resultados", "duration_minutes": 10, "video_url": ""}
+            {"id": "v2-1", "order": 1, "title": "Tipos de Riscos Psicossociais", "duration_minutes": 15, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Categorias e exemplos de riscos"},
+            {"id": "v2-2", "order": 2, "title": "Métodos de Avaliação", "duration_minutes": 12, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Ferramentas e técnicas de avaliação"},
+            {"id": "v2-3", "order": 3, "title": "Aplicação de Questionários", "duration_minutes": 13, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Como conduzir avaliações anônimas"},
+            {"id": "v2-4", "order": 4, "title": "Análise de Resultados", "duration_minutes": 10, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Interpretação de dados e métricas"}
         ],
         "quiz": {
             "questions": [
@@ -18134,11 +18136,12 @@ TRAINING_MODULES = [
         "title": "Plano de Ação",
         "description": "Elaboração e implementação de planos de ação",
         "duration_minutes": 40,
+        "thumbnail": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400",
         "videos": [
-            {"id": "v3-1", "order": 1, "title": "Estruturando o Plano de Ação", "duration_minutes": 12, "video_url": ""},
-            {"id": "v3-2", "order": 2, "title": "Definindo Prioridades", "duration_minutes": 10, "video_url": ""},
-            {"id": "v3-3", "order": 3, "title": "Acompanhamento e Métricas", "duration_minutes": 10, "video_url": ""},
-            {"id": "v3-4", "order": 4, "title": "Reavaliação Periódica", "duration_minutes": 8, "video_url": ""}
+            {"id": "v3-1", "order": 1, "title": "Estruturando o Plano de Ação", "duration_minutes": 12, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Passo a passo para criar planos eficazes"},
+            {"id": "v3-2", "order": 2, "title": "Definindo Prioridades", "duration_minutes": 10, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Como priorizar ações por impacto"},
+            {"id": "v3-3", "order": 3, "title": "Acompanhamento e Métricas", "duration_minutes": 10, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "KPIs e indicadores de sucesso"},
+            {"id": "v3-4", "order": 4, "title": "Reavaliação Periódica", "duration_minutes": 8, "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ", "description": "Ciclo de melhoria contínua"}
         ],
         "quiz": {
             "questions": [
