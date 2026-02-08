@@ -17915,10 +17915,6 @@ async def get_complaint_timeline(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# Include V2 router
-app.include_router(v2_router)
-
-
 # =============================================================================
 # V2 FEATURES - CENTRO DE EVIDÊNCIAS (DOSSIÊ)
 # =============================================================================
