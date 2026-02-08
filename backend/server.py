@@ -3016,10 +3016,10 @@ async def create_company_user(empresa_id: str, data: CompanyUserCreate, current_
     
     await db.users.insert_one(user_dict)
     
-    # Remove password from response
-    del user_dict["password_hash"]
+    # Remove password and _id from response
+    response_dict = {k: v for k, v in user_dict.items() if k not in ["password_hash", "_id"]}
     
-    return {"message": f"Usuário {data.role.upper()} criado com sucesso", "user": user_dict}
+    return {"message": f"Usuário {data.role.upper()} criado com sucesso", "user": response_dict}
 
 @api_router.put("/empresa/{empresa_id}/users/{user_id}")
 async def update_company_user(empresa_id: str, user_id: str, data: CompanyUserUpdate, current_user: dict = Depends(get_current_user)):
