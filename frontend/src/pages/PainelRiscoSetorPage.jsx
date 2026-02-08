@@ -164,18 +164,23 @@ export default function PainelRiscoSetorPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/api/nr1/risk-panel/${tenantId}`, {
+      const response = await axios.get(`${API}/api/v2/risk/sectors/${tenantId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSectors(response.data?.sectors || DEMO_SECTORS);
+      if (response.data?.sectors?.length > 0) {
+        setSectors(response.data.sectors);
+      } else {
+        // Use demo data if no real data
+        setSectors(DEMO_SECTORS);
+      }
     } catch (error) {
       console.error('Error loading data:', error);
       setSectors(DEMO_SECTORS);
