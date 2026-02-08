@@ -1,7 +1,12 @@
-# PRD - Dr. Line Telemedicina Empresarial + Conformidade NR-1
+# PRD - Dr. Line NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
 
 ## Visão Geral
-Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. A marca foi atualizada de "Contabilidade NR-1" para **"Dr. Line"** em 01/02/2026. Rebrandada para **NR-1 SOCIAL**.
+Plataforma SaaS de **Telemedicina Empresarial + Conformidade NR-1** para empresas de todos os portes. Marca: **NR-1 SOCIAL** (anteriormente "Dr. Line").
+
+## Última Atualização: 08/02/2026
+- Implementados 14 endpoints V2 para backend
+- Testing agent validou 100% dos endpoints e páginas
+- Corrigidas rotas faltantes (GestaoSLAPage, LogComunicacoesPage)
 
 ---
 
