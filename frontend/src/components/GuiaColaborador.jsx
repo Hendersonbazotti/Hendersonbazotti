@@ -20,7 +20,7 @@ export function GuiaColaborador({ companyName, showSendInstructions = false }) {
   const guideText = `
 🏥 GUIA DE ACESSO - TELEMEDICINA DR. LINE
 
-Olá! Sua empresa ${companyName || '[NOME DA EMPRESA]'} agora oferece acesso à telemedicina Dr. Line. Veja como utilizar:
+Olá! Sua empresa ${companyName || '[NOME DA EMPRESA]'} agora oferece acesso à telemedicina NR-1 SOCIAL. Veja como utilizar:
 
 📱 COMO ACESSAR
 1. Você receberá um email com seu link de acesso, login e senha
@@ -319,7 +319,7 @@ Aproveite este benefício! Sua saúde em primeiro lugar. 💚
           </div>
           <div>
             <h2 className="text-2xl font-bold">Guia do Colaborador</h2>
-            <p className="text-teal-100">Telemedicina Dr. Line - Saúde 24 horas</p>
+            <p className="text-teal-100">Telemedicina NR-1 SOCIAL - Saúde 24 horas</p>
           </div>
         </div>
       </div>

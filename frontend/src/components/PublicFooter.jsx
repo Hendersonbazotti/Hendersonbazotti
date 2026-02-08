@@ -13,7 +13,7 @@ function PublicFooter() {
               <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">DL</span>
               </div>
-              <span className="text-lg font-bold text-white" translate="no">Dr. Line</span>
+              <span className="text-lg font-bold text-white" translate="no">NR-1 SOCIAL</span>
             </div>
             <p className="text-sm text-slate-400">
               Telemedicina Empresarial + Conformidade NR-1.
@@ -73,7 +73,7 @@ function PublicFooter() {
 
         <div className="border-t border-slate-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} Dr. Line Telemedicina Empresarial. Todos os direitos reservados.
+            © {new Date().getFullYear()} NR-1 SOCIAL Telemedicina Empresarial. Todos os direitos reservados.
           </p>
           <TestLoginButton />
         </div>

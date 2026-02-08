@@ -29,7 +29,7 @@ function PublicNavbar() {
             <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">DL</span>
             </div>
-            <span className="text-lg font-bold text-white notranslate" translate="no">Dr. Line</span>
+            <span className="text-lg font-bold text-white notranslate" translate="no">NR-1 SOCIAL</span>
           </Link>
 
           {/* Desktop Navigation */}

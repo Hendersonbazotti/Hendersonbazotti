@@ -10,7 +10,7 @@ export function TrialBanner({ daysLeft, onPayClick }) {
 
   const openWhatsApp = () => {
     window.open(
-      `https://wa.me/${WHATSAPP_SPECIALIST}?text=Olá! Preciso de ajuda com o pagamento do setup da minha empresa na plataforma Dr. Line.`,
+      `https://wa.me/${WHATSAPP_SPECIALIST}?text=Olá! Preciso de ajuda com o pagamento do setup da minha empresa na plataforma NR-1 SOCIAL.`,
       '_blank'
     );
   };
