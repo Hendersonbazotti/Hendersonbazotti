@@ -5162,6 +5162,15 @@ async def create_colaborador(empresa_id: str, data: ColaboradorCreate, current_u
     """Criar novo colaborador"""
     await require_company_access(empresa_id, current_user)
     
+    # Validar campos obrigatórios baseado em com_telemedicina
+    if data.com_telemedicina:
+        # Com telemedicina: todos os campos são obrigatórios
+        if not all([data.telefone, data.cidade, data.cep, data.email, data.sexo]):
+            raise HTTPException(
+                status_code=400, 
+                detail="Para colaboradores COM telemedicina, os campos telefone, cidade, CEP, email e sexo são obrigatórios"
+            )
+    
     # Verificar CPF duplicado
     existing = await db.colaboradores.find_one({"company_id": empresa_id, "cpf": data.cpf, "is_active": True})
     if existing:
@@ -5181,7 +5190,7 @@ async def create_colaborador(empresa_id: str, data: ColaboradorCreate, current_u
         action_type=AuditActionType.USER_CREATED,
         entity="colaborador",
         entity_id=colaborador.id,
-        metadata={"nome": data.nome_completo, "cpf": data.cpf}
+        metadata={"nome": data.nome_completo, "cpf": data.cpf, "com_telemedicina": data.com_telemedicina}
     )
     await db.audit_logs.insert_one(audit_entry)
     
