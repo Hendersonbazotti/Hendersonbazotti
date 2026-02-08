@@ -176,18 +176,38 @@ export default function LogComunicacoesPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/api/communications/log/${tenantId}`, {
+      const response = await axios.get(`${API}/api/v2/communications/${tenantId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setCommunications(response.data?.length > 0 ? response.data : DEMO_COMMUNICATIONS);
+      
+      const apiComms = response.data?.communications || [];
+      if (apiComms.length > 0) {
+        // Transform API data to match expected format
+        const transformed = apiComms.map(c => ({
+          id: c.id,
+          tipo: c.type || 'email',
+          assunto: c.subject || 'Sem assunto',
+          destinatarios: [{ nome: 'Destinatários', quantidade: c.recipients_count || 0 }],
+          status: c.status || 'sent',
+          enviado_por: c.sent_by || 'Sistema',
+          enviado_em: c.sent_at,
+          lido_por: c.read_count || 0,
+          total_destinatarios: c.recipients_count || 0,
+          conteudo_preview: c.subject,
+          categoria: 'outros'
+        }));
+        setCommunications(transformed);
+      } else {
+        setCommunications(DEMO_COMMUNICATIONS);
+      }
     } catch (error) {
       console.error('Error loading data:', error);
       setCommunications(DEMO_COMMUNICATIONS);
