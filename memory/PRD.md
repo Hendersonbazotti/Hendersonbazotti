@@ -2974,3 +2974,55 @@ draft → pending_signature → signed
 - [ ] Integrar Twilio para envio de SMS real
 - [ ] Criar página de reset de senha com validação
 
+
+---
+
+## ✅ RBAC (CONTROLE DE ACESSO POR PAPEL) - 08/02/2026
+
+### Funcionalidade Implementada
+- **Validação de Painel no Login**: Backend valida se usuário pode acessar o painel selecionado
+- **Gestão de Usuários da Empresa**: Admin pode criar usuários com roles: admin_empresa, rh, ouvidoria
+- **Campo allowed_panel**: Cada usuário tem um painel permitido (empresa, parceiro, representante, ouvidoria, admin)
+- **Redefinição de Senha**: Admin pode resetar senha e recebe senha temporária
+
+### Endpoints de Gestão de Usuários
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/empresa/{id}/users` | GET | Lista usuários da empresa |
+| `/api/empresa/{id}/users` | POST | Cria novo usuário (rh, ouvidoria, admin_empresa) |
+| `/api/empresa/{id}/users/{id}` | PUT | Atualiza usuário |
+| `/api/empresa/{id}/users/{id}` | DELETE | Remove usuário (soft delete) |
+| `/api/empresa/{id}/users/{id}/reset-password` | POST | Reseta senha (retorna temporária) |
+
+### Mapeamento Role → Panel
+| Role | Painel Permitido | Acesso |
+|------|------------------|--------|
+| empresa, rh, admin_empresa | empresa | Dashboard Empresa |
+| contabilidade, parceiro | parceiro | Dashboard Contabilidade |
+| representante | representante | Dashboard Representante |
+| ouvidoria | ouvidoria | Dashboard Ouvidoria |
+| admin, superadmin | admin | Dashboard Admin (NR-1 SOCIAL) |
+
+### Validação no Login
+- Backend valida `allowed_panel` do usuário contra o painel selecionado
+- Se não houver `allowed_panel`, valida pela `role` do usuário
+- Retorna erro 403 com mensagem indicando o painel correto
+
+### Frontend
+- **Página**: `/empresa/usuarios`
+- **Componente**: `GerenciarUsuariosPage.jsx`
+- **Stats Cards**: Total, Administradores, RH, Ouvidoria
+- **Modal de Criação**: Nome, Email, Senha, Telefone, Função (dropdown)
+- **Modal de Reset**: Exibe senha temporária gerada
+
+### Arquivos Modificados
+- `/app/backend/server.py` - Endpoints de login e gestão de usuários
+- `/app/frontend/src/pages/Login.js` - Envio de panel no login
+- `/app/frontend/src/context/AuthContext.js` - Função login com panel
+- `/app/frontend/src/pages/GerenciarUsuariosPage.jsx` - Nova página
+
+### Credenciais de Teste
+- **empresa@teste.com / teste123** - Admin Empresa (Painel Empresa)
+- **ouvidoria@empresa-teste.com / ouv123456** - Ouvidoria (Painel Ouvidoria)
+- **admin@teste.com / teste123** - Admin Plataforma (Painel NR-1 SOCIAL)
+
