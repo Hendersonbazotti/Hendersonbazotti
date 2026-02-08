@@ -8484,7 +8484,7 @@ async def mark_notification_read(notification_id: str, current_user: dict = Depe
 
 @api_router.post("/empresa/finalize-employees")
 async def finalize_employee_registration(current_user: dict = Depends(get_current_user)):
-    """RH finalizes employee registration, generates TXT file for Dr. Line"""
+    """RH finalizes employee registration, generates TXT file para NR-1 SOCIAL"""
     tenant_id = current_user.get("tenant_id")
     if not tenant_id:
         raise HTTPException(status_code=400, detail="Usuário não vinculado a empresa")
@@ -8617,7 +8617,7 @@ async def download_employee_export(file_id: str, current_user: dict = Depends(ge
 
 @api_router.post("/admin/tenants/{tenant_id}/activate")
 async def activate_tenant(tenant_id: str, current_user: dict = Depends(get_current_user)):
-    """Activate tenant after Dr. Line enables medical access (Admin only)"""
+    """Activate tenant after NR-1 SOCIAL ativa medical access (Admin only)"""
     if current_user.get("role") not in ["super_admin", "admin"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
     
@@ -16231,7 +16231,7 @@ async def generate_compliance_dossier(
     elements.append(Spacer(1, 0.2*inch))
     elements.append(Paragraph(
         f"Este dossiê comprova as ações de conformidade com a NR-1 realizadas pela {empresa_name}. "
-        f"Todos os documentos foram gerados e assinados digitalmente através da plataforma Dr. Line, "
+        f"Todos os documentos foram gerados e assinados digitalmente através da plataforma NR-1 SOCIAL, "
         f"garantindo autenticidade e rastreabilidade para fins de auditoria.",
         normal_style
     ))
