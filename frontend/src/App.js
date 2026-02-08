@@ -506,6 +506,22 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/gestao-sla" 
+              element={
+                <PrivateRoute role="empresa">
+                  <GestaoSLAPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/log-comunicacoes" 
+              element={
+                <PrivateRoute role="empresa">
+                  <LogComunicacoesPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/livro-atas" 
               element={
                 <PrivateRoute role="empresa">
