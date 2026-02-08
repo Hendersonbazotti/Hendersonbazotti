@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { 
   Building2, FileText, GraduationCap, CreditCard, AlertTriangle, 
   CheckCircle2, XCircle, LogOut, Clock, ArrowRight, Lock,
-  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye, BookOpen, Brain, BarChart3, Shield, Play, TrendingUp, Bell
+  QrCode, Copy, Wallet, Users, ClipboardList, Heart, Eye, BookOpen, Brain, BarChart3, Shield, Play, TrendingUp, Bell, Rocket
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -15,6 +15,7 @@ import { TrialBanner, TrialReadOnlyNotice } from '@/components/TrialBanner';
 import { GuiaColaborador } from '@/components/GuiaColaborador';
 import { TutorialButton } from '@/components/Tutorial';
 import NotificationBell from '@/components/NotificationBell';
+import OnboardingWizard from '@/components/OnboardingWizard';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
