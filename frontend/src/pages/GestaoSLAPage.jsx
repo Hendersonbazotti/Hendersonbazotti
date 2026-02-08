@@ -154,18 +154,51 @@ export default function GestaoSLAPage() {
   const tenantId = user?.tenant_id || user?.empresa_id;
 
   useEffect(() => {
-    if (token) {
+    if (token && tenantId) {
       loadData();
     }
-  }, [token]);
+  }, [token, tenantId]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${API}/api/complaints/sla/${tenantId}`, {
+      // Get SLA report
+      const slaResponse = await axios.get(`${API}/api/v2/complaints/sla-report/${tenantId}`, {
         headers: { Authorization: `Bearer ${token}` }
-      });
-      setComplaints(response.data?.length > 0 ? response.data : DEMO_COMPLAINTS);
+      }).catch(() => ({ data: null }));
+      
+      // Get actual complaints
+      const complaintsResponse = await axios.get(`${API}/api/ouvidoria/complaints/${tenantId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).catch(() => ({ data: { complaints: [] } }));
+      
+      const realComplaints = complaintsResponse.data?.complaints || [];
+      
+      // Transform complaints to match expected format
+      if (realComplaints.length > 0) {
+        const transformed = realComplaints.map(c => ({
+          id: c.protocol || c.id,
+          titulo: c.description?.substring(0, 50) + '...' || 'Sem título',
+          descricao: c.description,
+          categoria: c.category,
+          prioridade: c.urgency?.toLowerCase() || 'medium',
+          status: c.status || 'new',
+          setor: c.department,
+          anonimo: c.type === 'anonima',
+          responsavel: c.assignees?.[0] || null,
+          created_at: c.created_at,
+          sla_deadline: c.sla?.resolution_deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          historico: c.audit_trail || []
+        }));
+        setComplaints(transformed);
+      } else {
+        setComplaints(DEMO_COMPLAINTS);
+      }
+      
+      // Store SLA stats for display
+      if (slaResponse.data?.report) {
+        setSlaStats(slaResponse.data.report);
+      }
     } catch (error) {
       console.error('Error loading data:', error);
       setComplaints(DEMO_COMPLAINTS);
