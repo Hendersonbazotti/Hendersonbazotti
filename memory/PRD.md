@@ -3026,3 +3026,67 @@ draft → pending_signature → signed
 - **ouvidoria@empresa-teste.com / ouv123456** - Ouvidoria (Painel Ouvidoria)
 - **admin@teste.com / teste123** - Admin Plataforma (Painel NR-1 SOCIAL)
 
+
+---
+
+## ✅ FASE 1 - SEGURANÇA COMPLETA - 08/02/2026
+
+### 1. Recuperação de Senha Segura (4 Etapas)
+
+**Fluxo Completo:**
+1. **Step 1 - Email**: Usuário digita email cadastrado
+   - Se email não existe: erro "Email não encontrado"
+   - Se telefone não cadastrado: erro "Celular não cadastrado"
+   
+2. **Step 2 - Verificação de Telefone**: 
+   - Sistema mostra hint (últimos 2 dígitos do telefone)
+   - Usuário digita os 4 últimos dígitos
+   - Se incorreto: erro "Número de telefone incorreto"
+   
+3. **Step 3 - Código SMS (MOCKADO)**:
+   - Sistema envia código de 4 dígitos por SMS
+   - Código aparece em `/var/log/supervisor/backend.out.log` com `[MOCK SMS]`
+   - Expira em 10 minutos
+   - Máximo 5 tentativas
+   
+4. **Step 4 - Email Enviado**:
+   - Após validar SMS, sistema envia link por email
+   - Link aparece em logs com `[MOCK EMAIL]`
+   - Expira em 1 hora
+
+**Requisitos de Senha:**
+- Mínimo 6 caracteres
+- 1 letra maiúscula (A-Z)
+- 1 letra minúscula (a-z)
+- 1 número (0-9)
+
+### 2. Sistema de Convites por Email
+
+**Funcionalidade:**
+- Admin envia convite com nome, email, função
+- Usuário recebe link (mockado - aparece em logs)
+- Usuário cria própria senha de forma segura
+- Auto-login após criação da conta
+
+**Endpoints:**
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/empresa/{id}/users/invite` | POST | Enviar convite |
+| `/api/auth/invite/{token}` | GET | Detalhes do convite |
+| `/api/auth/accept-invite` | POST | Aceitar e criar conta |
+
+### 3. Páginas Frontend
+
+- `/redefinir-senha` - Fluxo de 4 etapas
+- `/aceitar-convite?token=XXX` - Aceitar convite
+
+### Arquivos Modificados
+- `/app/backend/server.py` - Endpoints de segurança
+- `/app/frontend/src/pages/RedefinirSenhaPage.jsx` - Reescrita completa
+- `/app/frontend/src/pages/AceitarConvitePage.jsx` - Nova página
+- `/app/frontend/src/pages/GerenciarUsuariosPage.jsx` - Botão de convite
+
+### MOCKED (Para produção integrar):
+- ⚠️ **SMS**: Twilio ou similar
+- ⚠️ **Email**: SendGrid ou similar
+
