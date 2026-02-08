@@ -242,7 +242,7 @@ function NR1SaibaMaisPage() {
         </div>
       </section>
 
-      {/* O que a Dr. Line Entrega */}
+      {/* O que a NR-1 SOCIAL Entrega */}
       <section className="py-16 bg-slate-800/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start gap-4 mb-6">
@@ -250,7 +250,7 @@ function NR1SaibaMaisPage() {
               <Target className="w-8 h-8 text-teal-400" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white mb-4">O que a plataforma Dr. Line entrega</h2>
+              <h2 className="text-2xl font-bold text-white mb-4">O que a plataforma NR-1 SOCIAL entrega</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {entregasDrLine.map((entrega, idx) => (
@@ -271,7 +271,7 @@ function NR1SaibaMaisPage() {
           <div className="bg-gradient-to-br from-teal-600/20 to-teal-500/10 border border-teal-500/30 rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold text-white mb-4">Quer ver funcionando?</h2>
             <p className="text-slate-300 mb-8 max-w-xl mx-auto">
-              Veja como a plataforma Dr. Line organiza todo o processo de conformidade NR-1 
+              Veja como a plataforma NR-1 SOCIAL organiza todo o processo de conformidade NR-1 
               da sua empresa em um único lugar.
             </p>
             

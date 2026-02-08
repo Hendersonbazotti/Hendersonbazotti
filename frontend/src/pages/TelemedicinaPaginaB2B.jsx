@@ -132,7 +132,7 @@ function TelemedicinaPaginaB2B() {
               Benefício Corporativo de Saúde
             </div>
             <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              Dr. Line Telemedicina<br />
+              NR-1 SOCIAL Telemedicina<br />
               Empresarial 24/7
             </h1>
             <p className="text-xl lg:text-2xl text-slate-300 mb-4 max-w-3xl mx-auto">

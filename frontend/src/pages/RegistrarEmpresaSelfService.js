@@ -23,9 +23,9 @@ const MAXIMUM_EMPLOYEES = 500;
 const SETUP_FEE = 499.00;
 const WHATSAPP_SPECIALIST = '5549999142747';
 
-// Dr. Line Company Data
+// NR-1 SOCIAL Company Data
 const DR_LINE = {
-  razao_social: 'DR LINE TELEMEDICINA LTDA',
+  razao_social: 'NR-1 SOCIAL TELEMEDICINA LTDA',
   cnpj: '63.836.511/0001-68',
   endereco: 'Rua Pedro Américo, 640, APT 237, Bloco B',
   bairro: 'Capão Raso',
@@ -221,7 +221,7 @@ function RegistrarEmpresaSelfService() {
   };
 
   const openWhatsApp = () => {
-    window.open(`https://wa.me/${WHATSAPP_SPECIALIST}?text=Olá! Acabei de fazer o cadastro da minha empresa na plataforma Dr. Line e gostaria de tirar algumas dúvidas.`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_SPECIALIST}?text=Olá! Acabei de fazer o cadastro da minha empresa na plataforma NR-1 SOCIAL e gostaria de tirar algumas dúvidas.`, '_blank');
   };
 
   // ============ STEP 1: Registration Form ============
@@ -674,7 +674,7 @@ function RegistrarEmpresaSelfService() {
         {/* Summary Document */}
         <div className="bg-white text-slate-900 rounded-xl p-6 space-y-4">
           <div className="text-center border-b pb-4">
-            <h3 className="text-lg font-bold text-teal-600">DR LINE TELEMEDICINA</h3>
+            <h3 className="text-lg font-bold text-teal-600">NR-1 SOCIAL TELEMEDICINA</h3>
             <p className="text-sm text-slate-500">Resumo do Cadastro</p>
           </div>
 
@@ -813,7 +813,7 @@ function RegistrarEmpresaSelfService() {
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">3</div>
               <div>
-                <p className="text-slate-300">Dr. Line libera acesso aos colaboradores (5 dias úteis)</p>
+                <p className="text-slate-300">NR-1 SOCIAL libera acesso aos colaboradores (5 dias úteis)</p>
               </div>
             </div>
             <div className="flex items-start gap-3">

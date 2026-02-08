@@ -282,7 +282,7 @@ function CheckoutPage() {
         {/* Header */}
         <div className="text-center mb-10">
           <Link to="/" className="inline-block mb-6">
-            <span className="text-2xl font-bold text-white">Dr. Line</span>
+            <span className="text-2xl font-bold text-white">NR-1 SOCIAL</span>
           </Link>
           <h1 className="text-4xl font-bold text-white mb-3">Contrate Agora</h1>
           <p className="text-slate-400 text-lg">

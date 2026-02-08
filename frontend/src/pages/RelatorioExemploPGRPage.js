@@ -280,7 +280,7 @@ function RelatorioExemploPGRPage() {
           {/* Footer do documento */}
           <div className="bg-slate-100 p-4 text-center border-t border-slate-200">
             <p className="text-sm text-slate-500">
-              Dr. Line — Gestão de Riscos Psicossociais
+              NR-1 SOCIAL — Gestão de Riscos Psicossociais
             </p>
             <p className="text-xs text-slate-400 mt-1">
               Documento gerado automaticamente pelo sistema

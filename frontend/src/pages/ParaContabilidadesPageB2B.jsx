@@ -100,7 +100,7 @@ function ParaContabilidadesPageB2B() {
     { icon: Link2, texto: 'Link exclusivo de indicação para facilitar o acompanhamento' },
     { icon: BarChart3, texto: 'Portal do Parceiro com visão clara de status e evolução das indicações' },
     { icon: Headphones, texto: 'Suporte dedicado para dúvidas, posicionamento e boas práticas' },
-    { icon: Shield, texto: 'Entrega e operação com a Dr. Line: você não precisa montar estrutura' },
+    { icon: Shield, texto: 'Entrega e operação com a NR-1 SOCIAL: você não precisa montar estrutura' },
   ];
 
   const paraQuem = [
@@ -114,7 +114,7 @@ function ParaContabilidadesPageB2B() {
   const faqItems = [
     { 
       q: 'Preciso ter estrutura ou equipe para operar?', 
-      a: 'Não. A Dr. Line realiza a operação e entrega do serviço. Você foca apenas na indicação.' 
+      a: 'Não. A NR-1 SOCIAL realiza a operação e entrega do serviço. Você foca apenas na indicação.' 
     },
     { 
       q: 'Posso divulgar para qualquer empresa?', 
@@ -182,7 +182,7 @@ function ParaContabilidadesPageB2B() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               Programa de Parceiros
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-400">
-                Dr. Line
+                NR-1 SOCIAL
               </span>
             </h1>
 
@@ -191,7 +191,7 @@ function ParaContabilidadesPageB2B() {
             </p>
 
             <p className="text-base text-slate-400 mb-10 max-w-2xl mx-auto">
-              Se você quer diferenciar sua marca, aumentar retenção, fortalecer relacionamento e inovar seu mix de serviços, o Programa de Parceiros foi feito para você. Você indica empresas interessadas e a Dr. Line cuida do atendimento, ativação e entrega do serviço.
+              Se você quer diferenciar sua marca, aumentar retenção, fortalecer relacionamento e inovar seu mix de serviços, o Programa de Parceiros foi feito para você. Você indica empresas interessadas e a NR-1 SOCIAL cuida do atendimento, ativação e entrega do serviço.
             </p>
 
             {/* CTA */}
@@ -322,7 +322,7 @@ function ParaContabilidadesPageB2B() {
             <Award className="h-8 w-8" />
           </div>
           <h3 className="text-2xl sm:text-3xl font-bold mb-4">
-            Dr. Line — Telemedicina Empresarial + Conformidade NR-1
+            NR-1 SOCIAL — Telemedicina Empresarial + Conformidade NR-1
           </h3>
           <p className="text-lg text-teal-100 max-w-2xl mx-auto">
             Uma solução completa para empresas que buscam praticidade, cuidado com colaboradores e alinhamento com exigências atuais.
@@ -517,7 +517,7 @@ function ParaContabilidadesPageB2B() {
             Pronto para oferecer um benefício moderno?
           </h2>
           <p className="text-xl text-slate-300 mb-10">
-            Aumente o valor percebido do seu negócio com o Programa de Parceiros Dr. Line
+            Aumente o valor percebido do seu negócio com o Programa de Parceiros NR-1 SOCIAL
           </p>
           <a href="#formulario">
             <Button size="lg" className="bg-teal-500 hover:bg-teal-600 px-10 py-6 text-lg rounded-xl shadow-lg shadow-teal-500/25">

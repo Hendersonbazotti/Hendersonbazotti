@@ -560,7 +560,7 @@ function AdminSelfRegistrations() {
             <Card>
               <CardHeader>
                 <CardTitle>Arquivos TXT de Colaboradores</CardTitle>
-                <CardDescription>Downloads para integração com Dr. Line</CardDescription>
+                <CardDescription>Downloads para integração com NR-1 SOCIAL</CardDescription>
               </CardHeader>
               <CardContent>
                 {employeeExports.length === 0 ? (

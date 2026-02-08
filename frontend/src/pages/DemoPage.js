@@ -258,7 +258,7 @@ function DemoPage() {
               Demonstração do Painel
             </h1>
             <p className="text-xl text-slate-300 mb-2">
-              Dr. Line Telemedicina Empresarial + Conformidade NR-1
+              NR-1 SOCIAL Telemedicina Empresarial + Conformidade NR-1
             </p>
           </div>
 
@@ -987,7 +987,7 @@ function DemoPage() {
 
           {/* Rodape */}
           <div className="border-t pt-4 text-center text-xs text-slate-500">
-            <p>Este documento foi gerado automaticamente pela plataforma Dr. Line.</p>
+            <p>Este documento foi gerado automaticamente pela plataforma NR-1 SOCIAL.</p>
             <p>Data de geracao: 15/01/2025 14:32 - Valido como evidencia de conformidade.</p>
           </div>
         </div>
@@ -1033,7 +1033,7 @@ function DemoPage() {
                 <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-sm">DL</span>
                 </div>
-                <span className="text-lg font-bold text-white">Dr. Line</span>
+                <span className="text-lg font-bold text-white">NR-1 SOCIAL</span>
               </Link>
               <span className="text-slate-600">|</span>
               <button 

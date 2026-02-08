@@ -30,7 +30,7 @@ function GuiaColaboradorPage() {
             </h1>
             <p className="text-slate-600 max-w-2xl mx-auto">
               Guia completo para colaboradores sobre como acessar e utilizar 
-              o serviço de telemedicina Dr. Line oferecido pela sua empresa.
+              o serviço de telemedicina NR-1 SOCIAL oferecido pela sua empresa.
             </p>
           </div>
 

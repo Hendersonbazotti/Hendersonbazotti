@@ -38,7 +38,7 @@ Posso te enviar um planner gratuito e marcar uma demonstração rápida?`,
 
 Olá, [NOME],
 
-Sou [SEU NOME], representante comercial da plataforma Dr. Line.
+Sou [SEU NOME], representante comercial da plataforma NR-1 SOCIAL.
 
 Com a obrigatoriedade da gestão de riscos psicossociais em 2026, contabilidades têm uma oportunidade única de se posicionar como parceiras estratégicas dos seus clientes.
 

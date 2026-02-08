@@ -62,7 +62,7 @@ function SejaRepresentantePageB2B() {
   };
 
   const oQueVende = [
-    { icon: Briefcase, texto: 'Dr. Line Telemedicina Empresarial 24/7' },
+    { icon: Briefcase, texto: 'NR-1 SOCIAL Telemedicina Empresarial 24/7' },
     { icon: FileText, texto: 'Módulo de Conformidade NR-1 (riscos psicossociais)' },
     { icon: Zap, texto: 'Plano completo: telemedicina + NR-1 integrados' },
     { icon: Target, texto: 'Opção "Só NR-1" para quem não quer telemedicina' },
@@ -192,7 +192,7 @@ function SejaRepresentantePageB2B() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               Seja um Representante
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-                Dr. Line
+                NR-1 SOCIAL
               </span>
             </h1>
 
@@ -387,7 +387,7 @@ function SejaRepresentantePageB2B() {
             <Award className="h-8 w-8" />
           </div>
           <h3 className="text-2xl sm:text-3xl font-bold mb-4">
-            Dr. Line — Telemedicina Empresarial + Conformidade NR-1
+            NR-1 SOCIAL — Telemedicina Empresarial + Conformidade NR-1
           </h3>
           <p className="text-lg text-blue-100 max-w-2xl mx-auto">
             Um produto inovador com alta demanda no mercado. Junte-se à nossa equipe de representantes e ajude empresas a cuidar de seus colaboradores.
@@ -578,7 +578,7 @@ function SejaRepresentantePageB2B() {
             Pronto para começar?
           </h2>
           <p className="text-xl text-slate-300 mb-10">
-            Junte-se à equipe de representantes Dr. Line e venda uma solução de alta demanda
+            Junte-se à equipe de representantes NR-1 SOCIAL e venda uma solução de alta demanda
           </p>
           <a href="#formulario">
             <Button size="lg" className="bg-blue-500 hover:bg-blue-600 px-10 py-6 text-lg rounded-xl shadow-lg shadow-blue-500/25">

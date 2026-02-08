@@ -594,7 +594,7 @@ function ColaboradoresPage() {
           {/* Info about data usage */}
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-2">
             <p className="text-blue-400 text-sm">
-              <strong>Importante:</strong> Estes dados são necessários para realizar consultas na plataforma médica da Dr. Line e constarão nas receitas médicas do colaborador.
+              <strong>Importante:</strong> Estes dados são necessários para realizar consultas na plataforma médica da NR-1 SOCIAL e constarão nas receitas médicas do colaborador.
             </p>
           </div>
           
@@ -831,7 +831,7 @@ function ColaboradoresPage() {
               </p>
               <p className="text-green-700 text-sm">
                 Um arquivo TXT será gerado com os dados de todos os colaboradores para 
-                integração com a plataforma médica Dr. Line.
+                integração com a plataforma médica NR-1 SOCIAL.
               </p>
             </div>
             
