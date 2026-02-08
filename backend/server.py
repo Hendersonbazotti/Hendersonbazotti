@@ -5255,6 +5255,12 @@ async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...)
             endereco = row.get('endereco') or row.get('Endereco') or ''
             email = row.get('email') or row.get('Email') or ''
             sexo = (row.get('sexo') or row.get('Sexo') or 'M').upper()[:1]
+            setor = row.get('setor') or row.get('Setor') or ''
+            turno = row.get('turno') or row.get('Turno') or ''
+            
+            # Processar campo com_telemedicina
+            com_telemedicina_raw = (row.get('com_telemedicina') or row.get('Com_Telemedicina') or 'sim').lower().strip()
+            com_telemedicina = com_telemedicina_raw in ['sim', 's', 'yes', 'y', 'true', '1', 'x']
             
             if not nome or not cpf:
                 errors.append(f"Linha {idx}: Nome e CPF são obrigatórios")
@@ -5262,6 +5268,11 @@ async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...)
             
             nome = nome.strip()
             cpf = cpf.strip().replace('.', '').replace('-', '')
+            
+            # Validar campos obrigatórios para telemedicina
+            if com_telemedicina and not all([telefone, cidade, cep, email]):
+                warnings.append(f"Linha {idx}: {nome} - Campos incompletos para telemedicina, importando como SEM telemedicina")
+                com_telemedicina = False
             
             # Verificar duplicado
             existing = await db.colaboradores.find_one({"company_id": empresa_id, "cpf": cpf, "is_active": True})
@@ -5273,12 +5284,15 @@ async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...)
                 company_id=empresa_id,
                 nome_completo=nome,
                 cpf=cpf,
-                telefone=telefone.strip(),
-                cidade=cidade.strip(),
-                cep=cep.strip(),
-                endereco=endereco.strip(),
-                email=email.strip(),
-                sexo=sexo if sexo in ['M', 'F'] else 'M'
+                telefone=telefone.strip() if telefone else None,
+                cidade=cidade.strip() if cidade else None,
+                cep=cep.strip() if cep else None,
+                endereco=endereco.strip() if endereco else None,
+                email=email.strip() if email else None,
+                sexo=sexo if sexo in ['M', 'F'] else None,
+                setor=setor.strip() if setor else None,
+                turno=turno.strip() if turno else None,
+                com_telemedicina=com_telemedicina
             )
             await db.colaboradores.insert_one(colaborador.model_dump())
             imported += 1
