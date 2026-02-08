@@ -668,6 +668,31 @@ function DashboardEmpresa() {
           </div>
         </div>
 
+        {/* Onboarding Card - Show if not completed */}
+        {!isTrial && !localStorage.getItem(`onboarding_complete_${user?.empresa_id || user?.tenant_id}`) && (
+          <div className="mb-8 bg-gradient-to-r from-teal-500 to-emerald-600 rounded-xl p-6 text-white shadow-lg" data-testid="onboarding-card">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="bg-white/20 p-3 rounded-xl">
+                  <Rocket className="h-8 w-8" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">Configure sua Empresa</h3>
+                  <p className="text-white/80">Complete o setup inicial em poucos passos</p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => setShowOnboarding(true)}
+                className="bg-white text-teal-600 hover:bg-teal-50"
+                data-testid="start-onboarding-btn"
+              >
+                <Rocket className="h-4 w-4 mr-2" />
+                Iniciar Setup
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Módulos */}
         <h3 className="text-xl font-semibold text-slate-900 mb-4">Módulos Disponíveis</h3>
         <div className="grid md:grid-cols-3 gap-6 mb-8">
