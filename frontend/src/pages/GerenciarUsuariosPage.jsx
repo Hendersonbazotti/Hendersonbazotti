@@ -117,16 +117,6 @@ function GerenciarUsuariosPage() {
       return false;
     }
     
-    if (addModal && !formData.password) {
-      toast.error('Senha é obrigatória para novo usuário');
-      return false;
-    }
-    
-    if (formData.password && formData.password.length < 6) {
-      toast.error('Senha deve ter pelo menos 6 caracteres');
-      return false;
-    }
-    
     return true;
   };
 
@@ -135,15 +125,28 @@ function GerenciarUsuariosPage() {
     
     setSaving(true);
     try {
-      await axios.post(`${API}/api/empresa/${companyId}/users`, formData, {
+      // Send invite instead of creating with password
+      const res = await axios.post(`${API}/api/empresa/${companyId}/users/invite`, {
+        email: formData.email,
+        name: formData.name,
+        role: formData.role,
+        phone: formData.phone
+      }, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success('Usuário criado com sucesso!');
+      
+      toast.success(`Convite enviado para ${formData.email}!`);
+      
+      // Show invite link for demo/testing
+      if (res.data?.invite_link) {
+        console.log('Invite link:', res.data.invite_link);
+      }
+      
       setAddModal(false);
       resetForm();
       fetchUsers(companyId);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao criar usuário');
+      toast.error(error.response?.data?.detail || 'Erro ao enviar convite');
     } finally {
       setSaving(false);
     }
