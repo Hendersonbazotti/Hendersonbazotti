@@ -26,9 +26,7 @@ function PublicNavbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/empresas" className="flex items-center gap-2 notranslate">
-            <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">DL</span>
-            </div>
+            <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
             <span className="text-lg font-bold text-white notranslate" translate="no">NR-1 SOCIAL</span>
           </Link>
 
