@@ -274,7 +274,7 @@ function App() {
               path="/empresa/usuarios" 
               element={
                 <PrivateRoute role="empresa">
-                  <UserManagementPage />
+                  <GerenciarUsuariosPage />
                 </PrivateRoute>
               } 
             />
