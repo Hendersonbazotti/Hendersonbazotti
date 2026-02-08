@@ -1127,6 +1127,7 @@ function ColaboradoresPage() {
                       size="icon"
                       onClick={() => setAddSectorModal(true)}
                       title="Adicionar novo setor"
+                      data-testid="add-setor-btn"
                     >
                       <PlusCircle className="h-4 w-4" />
                     </Button>
@@ -1156,6 +1157,7 @@ function ColaboradoresPage() {
                       size="icon"
                       onClick={() => setAddShiftModal(true)}
                       title="Adicionar novo turno"
+                      data-testid="add-turno-btn"
                     >
                       <PlusCircle className="h-4 w-4" />
                     </Button>
