@@ -756,6 +756,7 @@ function App() {
             {/* 404 - Deve ser a ultima rota */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          <WhatsAppButton />
         </BrowserRouter>
         <Toaster position="top-right" richColors />
       </div>
