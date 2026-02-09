@@ -134,6 +134,7 @@ import RedefinirSenhaPage from './pages/RedefinirSenhaPage';
 import CriarContaPage from './pages/CriarContaPage';
 import GerenciarUsuariosPage from './pages/GerenciarUsuariosPage';
 import AceitarConvitePage from './pages/AceitarConvitePage';
+import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
