@@ -1,146 +1,160 @@
 <analysis>**original_problem_statement:**
-The user's initial goal was to prepare the Dr. Line Telemedicina platform for demonstrations. This evolved into a V2 roadmap. After recovering from data loss, the agent implemented the V2 backend and then began a major overhaul based on new user requirements.
+The user's initial goal was to prepare the Dr. Line Telemedicina platform (now NR-1 SOCIAL) for V2. The current work is driven by a series of large, detailed requirements provided by the user.
 
-The current set of requirements, provided in a very detailed message, includes:
-1.  **Phase 1: Security Overhaul (Completed)**
-    *   Enhance the Forgot Password flow to be multi-step: verify email exists, show a hint of the user's phone number, send a (mocked) SMS code for verification, and only then send the password reset link to the email.
-    *   Implement an email-based invitation system for adding new users to a company, where the user receives a link to set their own password.
-
-2.  **Phase 2: Employee Management Enhancements (In Progress)**
-    *   The employee creation form must have a dropdown for Setor (Sector) pre-populated with ~30 default options, and a button to add new sectors.
-    *   It must have a dropdown for Turno (Work Shift) with an option to add new shifts.
-    *   It must include fields for specific work hours (start, end, break).
-    *   Display an informational text/modal explaining what Telemedicine is and why employee data is needed.
-    *   Provide a link to a Portal do Colaborador (Employee Portal).
-
-3.  **Future Requirements:**
-    *   **Action Plan & Evidence Modules:** Create pages that serve as a knowledge base for actions and evidence that can be suggested in compliance reports, including explanations for each.
-    *   **Reporting & Campaign Verification:** Verify that risk-by-sector reports, participation stats, dossier generation, and digital signature features are all working correctly. Check if reassessment/pulse campaigns are functional.
-    *   **Collaborator Portal:** Develop a single-page employee portal, potentially hosted on company-specific subdomains ().
-    *   **Footer Utility Links:** Add a password-protected page containing all test credentials.
+The scope has expanded significantly to include:
+1.  **Phase 1: Security Overhaul (Completed)**: Multi-step password reset and email-based user invitations.
+2.  **Phase 2: Employee Management Enhancements (Completed in this session)**: Advanced employee form with custom sectors/shifts and informational modals.
+3.  **Onboarding Wizard (Completed in this session)**: A guided setup wizard for new company users.
+4.  **Knowledge Base Modules (Completed in this session)**: Creation of a Biblioteca de Ações (Action Library) and a Biblioteca de Evidências (Evidence Library) to serve as reference material for compliance.
+5.  **Meetings & Digital Minutes Module (In Progress/MVP Completed)**: A comprehensive module for scheduling meetings, generating pre-filled digital minutes (atas), handling digital signatures with an audit trail, and triggering automated pulse surveys based on risk levels. The user provided a highly detailed 10-point specification for this.
+6.  **Reporting Verification (In Progress)**: Verify all risk reports, participation stats, and dossier generation.
+7.  **Logo Update (New Request)**: Test three different logo versions on the website.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-- A full-stack React/FastAPI/MongoDB application branded as NR-1 SOCIAL.
-- **Completed Security Overhaul:** A multi-step password reset flow (email check -> phone hint -> SMS code -> email link) is fully implemented and tested, with SMS being mocked. A user invitation system (invite via email, user sets their own password) is also complete and tested.
-- **Completed RBAC Implementation:** The backend now enforces that users can only log in via their designated user panel (e.g., 'empresa', 'ouvidoria'). A Gerenciar Usuários page allows company admins to create sub-users (e.g., 'rh', 'ouvidoria') via the new invitation system.
-- **Completed Employee Module (V1):** The initial version of the employee management module is complete. It includes adding/editing employees, a CSV export for telemedicine users, and a dashboard with statistics. It was fully validated by the testing agent.
-- **In-Progress Employee Module (V2):** The  has been completely rewritten to incorporate the Phase 2 requirements. The UI now includes tabs, dropdowns for Sector and Shift with add new functionality, time inputs for work hours, and buttons/links for informational modals. Backend models and endpoints have been updated to support these new fields.
+A full-stack React/FastAPI/MongoDB application for the NR-1 SOCIAL platform. The following major features have been implemented and validated by the testing agent:
+- **Security & RBAC**: A multi-step password reset flow, a user invitation system, and panel-based login restrictions are complete.
+- **Employee Management (V2)**: A comprehensive employee management page () with dynamic forms, statistics, CSV export, and modals for telemedicine information. It includes dropdowns for Sectors and Shifts that are pre-populated with default values and allow adding new ones.
+- **Onboarding Wizard**: A multi-step guided setup component () that appears on the company dashboard () for new users to guide them through initial configuration (e.g., adding employees).
+- **Knowledge Base Modules**:
+    - **Action Library ()**: A page that serves as a knowledge base for predefined compliance actions, filterable by risk level. It allows companies to add their own custom actions.
+    - **Evidence Library ()**: A similar knowledge base for different types of compliance evidence.
+- **Meetings & Digital Minutes (MVP)**: A full-featured module has been implemented based on user specifications. This includes modular backend routes (, , , ), new frontend pages (, ), and functionality for creating meetings, which appear correctly on the UI. The MVP has been fully tested.
 
 **Last working item**:
--   **Last item agent was working**: The agent was verifying the UI of the newly implemented features on the . Specifically, it was attempting to take a screenshot of the Sobre Telemedicina (About Telemedicine) modal to confirm it displays correctly.
--   **Status**: IN PROGRESS
+-   **Last item agent was working**: The user interrupted the agent to request testing three different logos on the site. The agent had just acknowledged this request and was about to identify where the logo component is located to begin the replacement and screenshot process.
+-   **Status**: NOT STARTED
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: screenshot tool. The previous attempt failed because the locator was not specific enough. The agent should retry the screenshot by inspecting  to find a more reliable selector for the Sobre Telemedicina button (e.g., a ).
+-   **Which testing method agent to use?**: screenshot tool. The agent needs to locate the logo file in the codebase, replace it with the first user-provided logo, take a screenshot, and repeat for the second user-provided logo and the original logo.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-There are no pending issues. The sidebar text overlap issue from the previous session was verified and confirmed as fixed.
+- **Issue 1: Intermittent Blank Screens (P2)**
+    - **Attempted fixes:** An  was implemented in a previous session as a mitigation, but it doesn't solve the root cause.
+    - **Next debug checklist:** This is a low-priority but persistent issue. Debugging would require analyzing deployment logs, checking for memory leaks, or investigating complex state interactions that might lead to render failures.
+    - **Why fix this issue and what will be achieved with the fix?**: To improve the platform's overall stability and user experience.
+    - **Status**: NOT STARTED
+    - **Is recurring issue?**: Y
+    - **Should Test frontend/backend/both after fix?**: frontend
 
 **In progress Task List**:
--   **Task 1: (P0) Complete and Verify Phase 2 Employee Management Module**
-    -   **Where to resume**: The agent needs to successfully verify the UI of the Sobre Telemedicina modal in .
-    -   **What will be achieved with this?**: This will complete the user's requested enhancements for the employee management module, making it more flexible and informative for the HR user.
+-   **Task 1: (P0) Test new logo variations**
+    -   **Where to resume**: Identify the current logo component/file in the frontend codebase (likely in a shared layout or header component).
+    -   **What will be achieved with this?**: Fulfill the user's direct request to see three different logos on the site to help them make a design decision.
+    -   **Status**: NOT STARTED
+    -   **Should Test frontend/backend/both after fix?**: frontend (via screenshot tool).
+    -   **Blocked on something**: No.
+
+-   **Task 2: (P1) Verify Reporting and Campaign Functionality**
+    -   **Where to resume**: The agent was interrupted while testing this. It had confirmed some stats endpoints work but found a  for a sector report endpoint () and had successfully navigated to the  for a specific campaign. The next step is to investigate why the sector report failed and continue verifying other reports like dossier export.
+    -   **What will be achieved with this?**: Ensure all data analysis and reporting features are working correctly, which is critical for the product's value proposition.
     -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both. After visually verifying all new UI components, the agent must perform an end-to-end test of adding a new employee with a new custom sector and shift, and then call the  for a full regression test.
-    -   **Blocked on something**: None.
+    -   **Should Test frontend/backend/both after fix?**: both.
+    -   **Blocked on something**: Blocked by Task 1 (user's immediate request).
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **(P0) Action Plan Module:** Create a page where users can manage a list of predefined actions for compliance plans, including adding new ones and providing detailed explanations for each.
-    -   **(P1) Evidence Module:** Similar to the Action Plan module, create a page for managing a knowledge base of evidence items.
-    -   **(P2) Reporting & Campaign Verification:** Systematically test and verify that risk-by-sector reports, user participation statistics, dossier generation, and digital signature functionalities are all working as expected.
+    -   **(P2) Implement Real Email/SMS Notifications**: The user approved implementing the Meetings module with mocked notifications. A future step would be to integrate a real service like SendGrid or Twilio.
+    -   **(P2) Collaborator Portal**: Design and implement the user's concept for a simple, single-page employee portal, potentially on company-specific subdomains.
+    -   **(P2) Footer Utility Page**: Implement the password-protected page in the footer to store test credentials.
 
 -   **Future Tasks:**
-    -   **(P2) Collaborator Portal:** Design and implement the user's concept for a simple, single-page employee portal, potentially on company-specific subdomains.
-    -   **(P2) Footer Utility Page:** Implement the password-protected page in the footer to store test credentials.
-    -   **(P3) Refactor **: The monolithic backend file is a significant source of technical debt and needs to be broken down into modular routers (e.g., , , ).
+    -   **(P3) Refactor **: While new features are being built modularly, the core  file remains monolithic and contains a large amount of legacy logic. This should be progressively broken down into dedicated routers (e.g., , , ) to improve maintainability.
 
 **Completed work in this session**
--   **Landing Page Update:** The main landing page text was updated, and all pricing information was removed as requested.
--   **Dashboard UI Fix:** The overlapping text issue in the dashboard sidebar was visually verified and confirmed as fixed.
--   **Employee Management Module (V1):** Implemented and fully tested a comprehensive module for managing employees, including a  flag, dynamic forms, stats, and a CSV export.
--   **Full RBAC Implementation:** Created a user management page for company admins and implemented backend logic to restrict user login based on their assigned access panel.
--   **Security Overhaul (Phase 1):**
-    -   Implemented a multi-step, secure password reset flow involving phone/SMS verification.
-    -   Implemented a user invitation system, allowing admins to invite users via email to set their own passwords.
+-   **Employee Management Module (Phase 2)**: Completed the implementation by adding pre-populated sector/shift dropdowns and ensuring all UI components work as expected. Fully validated with the testing agent.
+-   **Guided Onboarding Wizard**: Implemented a new multi-step onboarding wizard for company dashboards to guide new users. Fully validated with the testing agent.
+-   **Action Library Module**: Created a new knowledge base page for predefined compliance actions with full CRUD for custom actions. Fully validated with the testing agent.
+-   **Evidence Library Module**: Created a new knowledge base page for types of compliance evidence.
+-   **Meetings, Atas, Signatures & Pulse Module (MVP)**: Implemented the entire backend modular structure and frontend MVP for the complex meetings module, as per the user's detailed specification. Fully validated with the testing agent.
+-   **Backend Model Fix**: Resolved a 500 error by making , , and  optional in the  Pydantic model in .
 
 **Earlier issues found/mentioned but not fixed**
--   **Intermittent Blank Screens:** The root cause of the platform's original stability issue was never identified. An  was implemented as a mitigation strategy, but the underlying problem may still exist.
+- The root cause of intermittent blank screens from the previous fork remains unknown, although it is mitigated by a React ErrorBoundary.
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
 -   **Recurrence count**: 4+
--   **Status**: IN PROGRESS (Mitigated with a React ErrorBoundary, but the root cause is unknown).
+-   **Status**: IN PROGRESS (Mitigated, but not resolved).
 
 **Code Architecture**
-ColaboradorAuditActionTypepanel
+
 
 **Key Technical Concepts**
--   **Multi-step Auth Flows:** Implemented complex, stateful UI flows for password reset (email > phone > SMS > reset) and user invitations, requiring careful state management.
--   **Mocking for Development:** The SMS sending mechanism for password recovery is mocked in the backend logs, allowing for rapid development and testing without a live Twilio integration.
--   **Timezone-Aware Datetimes:** A critical  was resolved by ensuring  is used in the backend.
--   **MongoDB Object Handling:** A  and a  were fixed by ensuring MongoDB's  field is not included in API responses and that dictionaries are copied before database insertion to prevent mutation.
+-   **Modular Backend Architecture**: Began refactoring the monolithic  by creating new features (Meetings, Pulse, etc.) in separate files under . This is a critical pattern to continue.
+-   **Test-Driven Development Cycle**: For each major feature (Onboarding, Action Library, Meetings), the agent followed a consistent pattern: Implement -> Manual Screenshot Test ->  for full regression -> Update PRD -> Finish.
+-   **Dynamic UI from Defaults & API**: The Setor (Sector) dropdown logic was fixed to correctly merge a list of hardcoded defaults with existing, user-created sectors from the database, providing a robust user experience.
+-   **User-Interruption Handling**: The agent demonstrated the ability to pause an in-progress task (Report Verification) to immediately address a new, higher-priority user request (Logo Testing).
 
 **key DB schema**
--   **users**:  (str),  (str) fields added.
--   **invites**: New collection to store UUID tokens for user email invitations.
--   **password_resets**: Collection logic was enhanced to handle multi-step verification tokens (phone verification, SMS code, final email link).
--   **colaboradores**:  (str) field added.
--   **sectors**, **shifts**: New collections created to store company-specific work structures.
+-   **action_library_items**: New collection for custom actions in the knowledge base.
+-   **evidence_library_items**: New collection for custom evidence types in the knowledge base.
+-   **meetings**: New collection to store meeting objects (uid=0(root) gid=0(root) groups=0(root), , , , , , etc.).
+-   **digital_minutes**: New collection for meeting minutes (atas), linked to a .
+-   **pulse_campaigns**: New collection for short follow-up surveys.
+-   **sectors**: Logic modified to merge default sectors with existing ones.
+-   **colaboradores**: No schema changes, but frontend form now supports , , and .
 
 **All files of reference**
--   
--   
--   
--   
--   
--   
--   
--   
--   
+-    (Heavily modified)
+-    (Heavily modified)
+-    (Heavily modified)
+-    (Modified)
+-   **New Files:**
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+-    (Updated multiple times)
 
 **Areas that need refactoring**:
--   ****: This file is critically oversized. The recent addition of RBAC, security, and multiple employee management endpoints makes its refactoring into smaller, dedicated routers an urgent priority for future maintenance.
+-   ****: This remains the highest priority for refactoring. While the agent has correctly started building new features in a modular way, a significant amount of business logic for users, employees, RBAC, and reports still resides in this monolithic file.
 
 **key api endpoints**
--   
--   
--   
--   
--   
--    (Now handles sending invites)
--   
--   
--   
+-   : CRUD for custom actions.
+-   : CRUD for custom evidence types.
+-   : Get available meeting types.
+-   : CRUD for meetings.
+-   : Get meeting details.
+-   : Manage participants.
+-   : CRUD for digital minutes (atas).
+-   : Endpoint for signing a minute.
 
 **Critical Info for New Agent**
--   The user is providing large, phased requirements. Continue the strategy of breaking down requests into phases, implementing them one by one, and seeking user approval before starting each new phase.
--   You are currently in the middle of **Phase 2 (Employee Management Enhancements)**. Your immediate task is to fix the failing screenshot verification for the Sobre Telemedicina modal on the .
--   **Login Credentials**: To access the company dashboard, you MUST use  /  and select the Empresa panel on the login screen. The backend now validates the  on login.
--   Be mindful of two common bug patterns fixed in this session: always use timezone-aware datetimes () for comparisons, and always handle the removal or copying of MongoDB's  field before returning data from an API.
+-   **Prioritize User Requests**: The user may interrupt ongoing work with new, immediate requests. You MUST pivot to the user's latest request first (in this case, testing the logos) before resuming other pending tasks.
+-   **Follow Modular Pattern**: When adding new backend features, follow the established pattern of creating separate files in  and  and including the new router in . Avoid adding more logic to .
+-   **Use Testing Agent**: For any significant feature completion or bug fix, call  for a full regression test. The user is accustomed to this workflow.
+-   **Credentials**: Use  /  with the Empresa panel for all company-level testing.
 
 **documents and test reports created in this job**
 -   
 -   
 -   
--    (has been updated multiple times)
+-   
+-   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**:  - User gives approval to proceed with all requirements for Phase 2 (Employee Management Enhancements). (Status: IN PROGRESS)
-2.  **Agent**: Finishes Phase 1 (Security) and proposes starting Phase 2. (Status: Completed)
-3.  **User**: Approves the plan for Phase 1. . (Status: Completed)
-4.  **Agent**: Proposes a multi-phase plan to tackle the user's large request. (Status: Completed)
-5.  **User**: Provides a very large list of new requirements, including enhanced security, employee management details, action plan modules, a collaborator portal, and reporting checks. (Status: This is the source for all current and upcoming tasks).
-6.  **Agent**: Finishes the RBAC implementation. (Status: Completed)
-7.  **User**:  - This is the start of the large requirement message. The user confirms they want email invites. (Status: Completed)
-8.  **Agent**: Finishes the first version of the Employee Management module. (Status: Completed)
-9.  **User**:  - Approval for the agent's initial plan at the start of the session. (Status: Completed)
+1.  **User**: *Provides a massive, detailed spec for a new Meetings, Digital Minutes, Signatures, Pulse module.* (Status: Implemented MVP)
+2.  **Agent**: Asks for clarification and confirmation to build the module.
+3.  **User**: Confirms the agent's understanding and gives detailed approval.
+4.  **Agent**: Asks to confirm starting the implementation.
+5.  **User**: Approves:  (mock email notifications and you can do the 6 phases). (Status: Implemented MVP)
+6.  **Agent**: Finishes the Meeting module and suggests enabling real notifications as a next step.
+7.  **User**: Provides the next tasks:  (Status: In Progress)
+8.  **Agent**: Implements and finishes the Evidence module.
+9.  **User**: *Interrupts with a new request.* Uploads 2 logo files and asks the agent to test 3 versions (the 2 new ones + the original) by taking a screenshot of each. (Status: **PENDING - HIGHEST PRIORITY**)
+10. **Agent**: Acknowledges the logo testing request and prepares to start.
 
 **Project Health Check:**
--   **Broken**: The root cause of intermittent blank screens is still unknown. The monolithic  file represents a significant and growing risk to project stability.
--   **Mocked**: SMS sending for the password reset flow is mocked (prints to backend logs instead of sending a real SMS). The dashboards for  and  are likely placeholders without role-specific functionality.
+-   **Broken**: The root cause of intermittent blank screens is still unknown. The reporting endpoint  returned a , indicating it might be broken or the agent used the wrong path.
+-   **Mocked**: All email and SMS notifications are mocked (they print to backend logs).
 
 **3rd Party Integrations**
 -   **Emergent LLM Key**: Used for the AI Compliance Assistant via .
@@ -148,14 +162,14 @@ ColaboradorAuditActionTypepanel
 -   **qrcode**: QR Code Generation.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent was called three times to validate the Employee Module (v1), the RBAC implementation, and the Security (Phase 1) implementation. All calls were successful.
+-   **Testing agent used after significant changes**: YES. The testing agent was used successfully four times in this session to validate major features (Employee V2, Onboarding, Action Library, Meetings Module).
+-   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: None.
--   **Known regressions**: None.
+-   **Known regressions**: None. The testing agent has confirmed no regressions after each major feature implementation.
 
 **Credentials to test flow:**
 -   **Company Admin**:  /  (Use Empresa panel on login)
 -   **Super Admin**:  /  (Use NR-1 SOCIAL panel on login)
--   Additional test credentials might be found on the  page.
 
 **What agent forgot to execute**
-The agent has been very systematic and has not forgotten any major steps. The current task is simply paused pending a fix to a tool call.</analysis>
+- The agent was interrupted while executing the **(P2) Reporting Verification** task. It did not forget, but this task remains incomplete and should be resumed after the higher-priority logo testing is done.</analysis>
