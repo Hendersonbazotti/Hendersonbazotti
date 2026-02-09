@@ -2873,6 +2873,103 @@ async def get_all_action_plans():
     """Retorna todos os planos de ação disponíveis"""
     return ACTION_PLANS
 
+# ============ BIBLIOTECA DE AÇÕES CUSTOMIZADAS ============
+
+class CustomActionCreate(BaseModel):
+    action: str
+    description: Optional[str] = None
+    responsible: str
+    deadline: str
+    evidence: Optional[str] = None
+    category: str = "organizacional"
+    risk_level: str = "medium"
+    tips: Optional[str] = None
+
+@api_router.get("/action-library/custom")
+async def list_custom_actions(current_user: dict = Depends(get_current_user)):
+    """Lista ações customizadas da empresa"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    actions = await db.action_library.find(
+        {"company_id": company_id, "is_active": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return actions
+
+@api_router.post("/action-library/custom")
+async def create_custom_action(action_data: CustomActionCreate, current_user: dict = Depends(get_current_user)):
+    """Cria uma nova ação customizada na biblioteca"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    action = {
+        "id": str(uuid.uuid4()),
+        "company_id": company_id,
+        "action": action_data.action,
+        "description": action_data.description,
+        "responsible": action_data.responsible,
+        "deadline": action_data.deadline,
+        "evidence": action_data.evidence,
+        "category": action_data.category,
+        "risk_level": action_data.risk_level,
+        "tips": action_data.tips,
+        "is_active": True,
+        "created_by": current_user.get("email"),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.action_library.insert_one(action.copy())
+    
+    return {"message": "Ação adicionada à biblioteca", "action": action}
+
+@api_router.put("/action-library/custom/{action_id}")
+async def update_custom_action(action_id: str, action_data: CustomActionCreate, current_user: dict = Depends(get_current_user)):
+    """Atualiza uma ação customizada"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    result = await db.action_library.update_one(
+        {"id": action_id, "company_id": company_id},
+        {"$set": {
+            "action": action_data.action,
+            "description": action_data.description,
+            "responsible": action_data.responsible,
+            "deadline": action_data.deadline,
+            "evidence": action_data.evidence,
+            "category": action_data.category,
+            "risk_level": action_data.risk_level,
+            "tips": action_data.tips,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Ação não encontrada")
+    
+    return {"message": "Ação atualizada"}
+
+@api_router.delete("/action-library/custom/{action_id}")
+async def delete_custom_action(action_id: str, current_user: dict = Depends(get_current_user)):
+    """Remove uma ação customizada (soft delete)"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    result = await db.action_library.update_one(
+        {"id": action_id, "company_id": company_id},
+        {"$set": {"is_active": False, "deleted_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Ação não encontrada")
+    
+    return {"message": "Ação removida"}
+
 # ============ EVIDÊNCIAS (TAREFA 7) ============
 
 @api_router.get("/nr1/company/{company_id}/evidencias")
