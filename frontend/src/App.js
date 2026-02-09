@@ -412,6 +412,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/biblioteca-acoes" 
+              element={
+                <PrivateRoute role="empresa">
+                  <BibliotecaAcoesPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
