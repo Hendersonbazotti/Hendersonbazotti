@@ -53,7 +53,7 @@ Olá! Sua empresa ${companyName || '[NOME DA EMPRESA]'} agora oferece acesso à 
 • Consultas anteriores, medicações e exames ficam registrados
 
 ❓ DÚVIDAS?
-WhatsApp: (49) 99914-2747
+WhatsApp: (49) 9 9914-2474
 
 Aproveite este benefício! Sua saúde em primeiro lugar. 💚
   `.trim();
