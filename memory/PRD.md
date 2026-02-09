@@ -3309,3 +3309,107 @@ Campos do formulário:
 - ✅ Frontend: 16/16 testes passaram
 - ✅ CRUD completo validado
 - ✅ Filtros e busca funcionando
+
+---
+
+## ✅ MÓDULO DE REUNIÕES + ATAS DIGITAIS + ASSINATURA + PULSO - 09/02/2026
+
+### Visão Geral
+Módulo completo para gerenciamento de reuniões de compliance NR-1, com atas digitais pré-preenchidas, assinatura digital com audit trail, e campanhas de pulso automáticas.
+
+### Arquitetura Modular (Backend)
+```
+/app/backend/
+├── models/
+│   └── meeting_models.py     # Modelos Pydantic
+├── routes/
+│   ├── meetings.py           # CRUD de reuniões
+│   ├── minutes.py            # Atas digitais
+│   ├── signatures.py         # Assinaturas digitais
+│   └── pulse.py              # Campanhas de pulso + regras
+```
+
+### Tipos de Reunião (Enum)
+| Tipo | Label | Cor | Descrição |
+|------|-------|-----|-----------|
+| `action_plan` | Plano de Ação | Vermelho | Obrigatória quando risco alto |
+| `kpi_review` | Revisão de Indicadores | Azul | Recorrente (mensal/trimestral) |
+| `incident_alert` | Incidente/Alerta | Laranja | Extraordinária |
+
+### Workflow de Reunião
+```
+DRAFT → (Enviar Convites) → SCHEDULED → (Iniciar) → IN_PROGRESS → (Finalizar) → COMPLETED → (Gerar Ata) → ATA_DRAFT → (Editar) → READY_FOR_SIGNATURE → (Assinar) → ARCHIVED
+```
+
+### Funcionalidades Implementadas
+
+#### 1. Reuniões
+- CRUD completo (criar, listar, editar, cancelar)
+- Filtros por tipo, status, setor, data
+- Convocação manual (RH/Gestor)
+- Convocação automática (regras de risco) - estrutura pronta
+- Snapshot de risco do setor
+- Gerenciamento de participantes
+- Envio de convites (email mockado)
+
+#### 2. Atas Digitais
+- Geração automática a partir da reunião
+- Pré-preenchimento: data, setor, participantes, pauta, indicadores de risco
+- Campos editáveis: decisões, riscos priorizados, próximos passos, observações
+- Vinculação com plano de ação
+- Status: DRAFT → READY_FOR_SIGNATURE → IN_SIGNATURE → ARCHIVED
+
+#### 3. Assinatura Digital
+- Tokens únicos por participante
+- Validação por email (link mockado)
+- Audit trail: IP, data/hora, email, user-agent
+- Status: PENDING → SIGNED / DECLINED
+- Bloqueio de arquivamento sem assinaturas obrigatórias
+- Reenvio de solicitação
+
+#### 4. Campanhas de Pulso
+- Criação manual e automática
+- Agendamento automático após reunião ACTION_PLAN (+15 dias)
+- Resultado de risco gera nova reunião se HIGH
+- Status: SCHEDULED → SENT → COMPLETED
+
+#### 5. Regras Automáticas (Engine)
+- Risco HIGH → Criar reunião ACTION_PLAN em 7 dias
+- Reunião ACTION_PLAN concluída → Agendar Pulso +15 dias
+- Pulso HIGH → Criar reunião INCIDENT_ALERT
+- Configurações por empresa
+
+### Endpoints API
+
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/meetings/types` | GET | Lista tipos de reunião |
+| `/api/meetings/company/{id}` | GET | Lista reuniões |
+| `/api/meetings/company/{id}/stats` | GET | Estatísticas |
+| `/api/meetings/company/{id}` | POST | Cria reunião |
+| `/api/meetings/company/{id}/{mid}` | GET/PUT/DELETE | CRUD reunião |
+| `/api/meetings/.../participants` | POST/DELETE | Participantes |
+| `/api/meetings/.../send-invites` | POST | Envia convites |
+| `/api/meetings/.../start` | POST | Inicia reunião |
+| `/api/meetings/.../complete` | POST | Finaliza reunião |
+| `/api/minutes/meeting/{id}/generate` | POST | Gera ata |
+| `/api/minutes/company/{id}/{mid}` | GET/PUT | CRUD ata |
+| `/api/minutes/.../send-for-signature` | POST | Envia para assinatura |
+| `/api/signatures/token/{token}` | GET | Info do token |
+| `/api/signatures/token/{token}/sign` | POST | Assina ata |
+| `/api/pulse/company/{id}/settings` | GET/PUT | Configurações |
+| `/api/pulse/company/{id}/campaigns` | GET/POST | Campanhas de pulso |
+
+### Páginas Frontend
+- `/empresa/reunioes` - Lista de reuniões com filtros
+- `/empresa/reunioes/{id}` - Detalhes da reunião (3 tabs: Detalhes, Participantes, Ata)
+
+### Status de Testes
+- ✅ Backend: 24/24 testes passaram
+- ✅ Frontend: 20/20 testes passaram
+- ✅ Workflow completo validado
+- ✅ Assinaturas com audit trail funcionando
+
+### Mocked (Para Produção)
+- ⚠️ **Email**: Notificações printam no log do backend
+- ⚠️ **SMS**: Validação de assinatura mockada
