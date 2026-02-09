@@ -26,7 +26,7 @@ function PublicNavbar() {
         <div className="flex items-center justify-between h-20 py-1">
           {/* Logo */}
           <Link to="/empresas" className="flex items-center gap-2 notranslate">
-            <img src="/logo-landing.png" alt="NR-1 SOCIAL" className="h-16 w-auto brightness-110" />
+            <img src="/logo-landing.png" alt="NR-1 SOCIAL" className="h-14 w-auto invert brightness-90" />
           </Link>
 
           {/* Desktop Navigation */}
