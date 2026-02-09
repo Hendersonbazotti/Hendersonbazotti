@@ -422,6 +422,22 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/reunioes" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ReunioesPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/empresa/reunioes/:meetingId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ReuniaoDetalhePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
