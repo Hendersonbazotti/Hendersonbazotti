@@ -4,11 +4,25 @@
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
 ## Última Atualização: 09/02/2026
-- **Verificação de Relatórios (P1)**: Todos os endpoints de estatísticas e relatórios testados e funcionando
-- **Teste de Logos**: 3 versões de logo testadas, mantido o logo original
-- Logo original restaurado no `PublicNavbar.jsx`
-- Módulo de Reuniões: 13 reuniões ativas, sistema funcionando 100%
-- Todos os endpoints de campanhas, estatísticas e bibliotecas validados
+
+### ✅ DASHBOARD EM TEMPO REAL - 09/02/2026
+- **Nova página**: `/dashboard/empresa/tempo-real`
+- **Funcionalidades**:
+  - Cards de métricas: Score de Risco, Colaboradores, Setores, Alertas
+  - Gráfico de Evolução do Risco por Nível (área empilhada)
+  - Gráfico de Distribuição Atual (rosca/donut)
+  - Gráfico de Risco por Setor (barras horizontais com cores)
+  - Gráfico de Participação em Campanhas (barras)
+  - Gráfico de Evolução do Score Geral (linha)
+  - Alertas Recentes com indicadores visuais
+  - Atualização automática (polling 30s) com botão Ao Vivo
+  - Filtro de período (7, 30, 90 dias)
+- **Arquivos**: `/app/frontend/src/pages/DashboardTempoRealPage.jsx`
+- **Menu**: Adicionado no sidebar "Dashboard Tempo Real"
+
+### Verificação de Relatórios (P1) - 09/02/2026
+- Todos os endpoints de estatísticas validados e funcionando
+- Campanhas NR1, histórico, reuniões, bibliotecas testados com sucesso
 
 ### Sessões Anteriores
 - **Branding atualizado**: Todas as referências alteradas para "NR-1 SOCIAL"
