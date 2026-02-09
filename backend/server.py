@@ -101,6 +101,13 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Import Meeting Module Routers
+import sys
+sys.path.insert(0, str(ROOT_DIR))
+from routes.meetings import create_meetings_router
+from routes.minutes import create_minutes_router
+from routes.signatures import create_signatures_router
+from routes.pulse import create_pulse_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
