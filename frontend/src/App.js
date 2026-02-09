@@ -230,6 +230,7 @@ function App() {
             <Route path="/contabilidade-estrategica" element={<ParaContabilidadesPageB2B />} />
             <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/contato" element={<QueroContatoPage />} />
+            <Route path="/demonstracao" element={<DemonstracaoGeralPage />} />
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
             <Route path="/lei-nr1" element={<LeiNR1Page />} />
