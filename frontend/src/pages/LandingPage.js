@@ -12,8 +12,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center gap-2" data-testid="logo-link">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
-              <span className="text-xl font-bold text-slate-900">NR-1 SOCIAL</span>
+              <img src="/logo-landing.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
             </Link>
             <div className="hidden md:flex items-center space-x-8">
               <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-home">Home</Link>
