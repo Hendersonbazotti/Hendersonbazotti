@@ -21,7 +21,6 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 import io
-from fastapi.responses import StreamingResponse
 
 # Import NR-1 Module
 from nr1_module import (
@@ -2253,7 +2252,7 @@ async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = De
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.units import cm
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER, TA_RIGHT
     import io
     import hashlib
     
@@ -5064,7 +5063,7 @@ async def send_follow_up_email(
         raise HTTPException(status_code=400, detail="Lead não possui email")
     
     # Preparar mensagem
-    subject = data.subject or f"Continuando nossa conversa - NR-1 SOCIAL"
+    subject = data.subject or "Continuando nossa conversa - NR-1 SOCIAL"
     message = data.message or f"""Olá {lead_name},
 
 Espero que esteja bem! Estou entrando em contato para dar continuidade à nossa conversa sobre as soluções de compliance NR-1 e saúde ocupacional.
@@ -7640,7 +7639,7 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
             "id": str(uuid.uuid4()),
             "company_id": company_id,
             "type": "ownership_converted",
-            "message": f"Empresa convertida em cliente pagante. Ownership agora é permanente.",
+            "message": "Empresa convertida em cliente pagante. Ownership agora é permanente.",
             "rep_owner_id": empresa.get("rep_owner_id"),
             "accounting_owner_id": empresa.get("accounting_owner_id"),
             "created_at": datetime.now(timezone.utc).isoformat()
@@ -10873,7 +10872,7 @@ async def convert_lead_to_customer(
         "type": "lead_converted",
         "entity_type": entity_type,
         "entity_id": entity_id,
-        "message": f"Lead/Empresa convertido em cliente. Ownership agora é permanente.",
+        "message": "Lead/Empresa convertido em cliente. Ownership agora é permanente.",
         "rep_owner_id": entity.get("rep_owner_id"),
         "accounting_owner_id": entity.get("accounting_owner_id"),
         "created_at": datetime.now(timezone.utc).isoformat()
@@ -12541,7 +12540,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     
     # Enviar email de boas-vindas com credenciais
     app_url = os.environ.get('APP_URL', 'https://drlinemed.preview.emergentagent.com')
-    email_subject = f"🎉 Bem-vindo à Contabilidade Oficial NR-1!"
+    email_subject = "🎉 Bem-vindo à Contabilidade Oficial NR-1!"
     email_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
@@ -12910,7 +12909,7 @@ async def generate_lgpd_checklist_pdf():
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
     from reportlab.lib.units import cm
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.enums import TA_CENTER
     import hashlib
     
     buffer = io.BytesIO()
@@ -17113,7 +17112,6 @@ from demo_mode_module import (
     generate_demo_response, assign_risk_to_respondents,
     get_default_guide_config, RISK_PROFILES
 )
-from nr1_module import NR1_QUESTIONS
 
 # Create a router for demo mode
 demo_router = APIRouter(prefix="/api/demo", tags=["Demo Mode"])
