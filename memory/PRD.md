@@ -3245,3 +3245,67 @@ Sistema de onboarding guiado para novos usuários empresa, orientando o RH pelas
 ### Status de Testes
 - ✅ Frontend: 13/13 testes passaram
 - ✅ Todas as funcionalidades validadas pelo testing agent
+
+---
+
+## ✅ MÓDULO BIBLIOTECA DE AÇÕES - 09/02/2026
+
+### Funcionalidade Implementada
+Base de conhecimento de ações pré-definidas para cada nível de risco psicossocial, com suporte a ações customizadas da empresa.
+
+### Componentes
+
+#### Página Biblioteca de Ações (`/dashboard/empresa/biblioteca-acoes`)
+- **Header**: Título "Biblioteca de Ações" + botão "Nova Ação"
+- **Alert**: Explicação da funcionalidade (Base de Conhecimento)
+- **Cards de Estatísticas**: Total de Ações, Risco Baixo, Médio, Alto
+- **Filtros**: Campo de busca + Dropdown por nível de risco
+- **Tabs**: "Ações do Sistema" | "Ações da Empresa"
+
+#### Ações do Sistema (Read-only)
+Organizadas por nível de risco com cards coloridos:
+- **Risco Baixo (verde)**: 5 ações preventivas
+- **Risco Médio (amarelo)**: 7 ações de intervenção
+- **Risco Alto (vermelho)**: 9 ações urgentes
+
+Cada ação mostra: título, responsável, prazo, botão copiar
+
+#### Ações Customizadas (CRUD completo)
+Campos do formulário:
+- Título da Ação (obrigatório)
+- Descrição
+- Nível de Risco (dropdown)
+- Categoria (Organizacional, Comunicação, Treinamento, etc.)
+- Responsável (obrigatório)
+- Prazo (obrigatório)
+- Evidências Recomendadas
+- Dicas de Implementação
+
+#### Modal de Detalhes
+- Badge de nível de risco
+- Responsável e Prazo
+- Evidências Recomendadas
+- Dicas de Implementação
+- Botões: Copiar, Fechar
+
+### Endpoints API
+
+| Endpoint | Método | Descrição |
+|----------|--------|-----------|
+| `/api/nr1/action-plans` | GET | Lista ações do sistema por risco |
+| `/api/action-library/custom` | GET | Lista ações customizadas da empresa |
+| `/api/action-library/custom` | POST | Cria nova ação customizada |
+| `/api/action-library/custom/{id}` | PUT | Atualiza ação customizada |
+| `/api/action-library/custom/{id}` | DELETE | Remove ação (soft delete) |
+
+### Arquivos Criados/Modificados
+- `/app/frontend/src/pages/BibliotecaAcoesPage.jsx` - Nova página
+- `/app/backend/server.py` - Novos endpoints CRUD
+- `/app/frontend/src/App.js` - Nova rota
+- `/app/frontend/src/pages/DashboardEmpresa.js` - Link no sidebar
+
+### Status de Testes
+- ✅ Backend: 17/17 testes passaram
+- ✅ Frontend: 16/16 testes passaram
+- ✅ CRUD completo validado
+- ✅ Filtros e busca funcionando
