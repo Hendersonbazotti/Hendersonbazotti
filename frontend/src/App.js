@@ -107,6 +107,7 @@ import EmpresaPlanoAcao from './pages/EmpresaPlanoAcao';
 import BibliotecaAcoesPage from './pages/BibliotecaAcoesPage';
 import ReunioesPage from './pages/ReunioesPage';
 import ReuniaoDetalhePage from './pages/ReuniaoDetalhePage';
+import BibliotecaEvidenciasPage from './pages/BibliotecaEvidenciasPage';
 import EmpresaEventos from './pages/EmpresaEventos';
 import EmpresaAlertas from './pages/EmpresaAlertas';
 // Telepsicologia
