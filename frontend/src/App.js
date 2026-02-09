@@ -104,6 +104,7 @@ import DashboardOuvidoria from './pages/DashboardOuvidoria';
 import DashboardColaborador from './pages/DashboardColaborador';
 import EmpresaPoliticas from './pages/EmpresaPoliticas';
 import EmpresaPlanoAcao from './pages/EmpresaPlanoAcao';
+import BibliotecaAcoesPage from './pages/BibliotecaAcoesPage';
 import EmpresaEventos from './pages/EmpresaEventos';
 import EmpresaAlertas from './pages/EmpresaAlertas';
 // Telepsicologia
