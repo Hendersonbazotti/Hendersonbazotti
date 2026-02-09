@@ -14097,6 +14097,18 @@ async def log_audit_action(
 # Create secondary router for new modules (loaded after api_router)
 evidencias_router = APIRouter(prefix="/api")
 
+# ============ MEETINGS MODULE INTEGRATION ============
+# Criar e incluir routers de reuniões
+meetings_router = create_meetings_router(db, get_current_user, require_company_access)
+minutes_router = create_minutes_router(db, get_current_user, require_company_access)
+signatures_router = create_signatures_router(db, get_current_user, require_company_access)
+pulse_router = create_pulse_router(db, get_current_user, require_company_access)
+
+api_router.include_router(meetings_router)
+api_router.include_router(minutes_router)
+api_router.include_router(signatures_router)
+api_router.include_router(pulse_router)
+
 app.include_router(api_router)
 
 app.add_middleware(
