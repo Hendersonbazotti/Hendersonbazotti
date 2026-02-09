@@ -353,6 +353,21 @@ function DashboardEmpresa() {
                 Plano de Ação
               </Link>
               <Link 
+                to="/dashboard/empresa/biblioteca-acoes" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-biblioteca-acoes"
+              >
+                <BookOpen className="h-4 w-4 mr-2 text-teal-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Biblioteca de Ações
+              </Link>
+              <Link 
                 to="/dashboard/empresa/eventos" 
                 className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
                 onClick={(e) => {
