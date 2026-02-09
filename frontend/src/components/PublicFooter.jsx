@@ -30,7 +30,7 @@ function PublicFooter() {
               <li><Link to="/nr1" className="hover:text-white transition-colors">Conformidade NR-1</Link></li>
               <li><Link to="/trilha-evidencias" className="hover:text-white transition-colors">Trilha de Evidências</Link></li>
               <li><Link to="/precos" className="hover:text-white transition-colors">Preços</Link></li>
-              <li><Link to="/demo" className="hover:text-white transition-colors">Demonstração</Link></li>
+              <li><Link to="/demonstracao" className="hover:text-teal-400 transition-colors font-medium">Demonstração Geral</Link></li>
             </ul>
           </div>
 
