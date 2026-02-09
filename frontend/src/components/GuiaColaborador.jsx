@@ -363,7 +363,7 @@ Aproveite este benefício! Sua saúde em primeiro lugar. 💚
             <Phone className="w-5 h-5 text-green-500" />
             <div>
               <p className="text-sm text-slate-600">Dúvidas? WhatsApp</p>
-              <p className="font-semibold">(49) 99914-2747</p>
+              <p className="font-semibold">(49) 9 9914-2474</p>
             </div>
           </div>
           
