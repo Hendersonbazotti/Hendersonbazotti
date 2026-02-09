@@ -529,6 +529,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/tempo-real" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DashboardTempoRealPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/acoes-automaticas" 
               element={
                 <PrivateRoute role="empresa">
