@@ -135,6 +135,7 @@ import CriarContaPage from './pages/CriarContaPage';
 import GerenciarUsuariosPage from './pages/GerenciarUsuariosPage';
 import AceitarConvitePage from './pages/AceitarConvitePage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
+import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
