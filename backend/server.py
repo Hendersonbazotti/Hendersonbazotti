@@ -2978,6 +2978,103 @@ async def delete_custom_action(action_id: str, current_user: dict = Depends(get_
 
 # ============ EVIDÊNCIAS (TAREFA 7) ============
 
+# Biblioteca de Evidências (Knowledge Base)
+class CustomEvidenceCreate(BaseModel):
+    name: str
+    description: str
+    category: str = "documentos"
+    requirements: Optional[List[str]] = None
+    format: Optional[str] = None
+    retention: Optional[str] = None
+    mandatory: bool = False
+    tips: Optional[str] = None
+
+@api_router.get("/evidence-library/custom")
+async def list_custom_evidences(current_user: dict = Depends(get_current_user)):
+    """Lista evidências customizadas da empresa"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    evidences = await db.evidence_library.find(
+        {"company_id": company_id, "is_active": True},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return evidences
+
+@api_router.post("/evidence-library/custom")
+async def create_custom_evidence(evidence_data: CustomEvidenceCreate, current_user: dict = Depends(get_current_user)):
+    """Cria uma nova evidência customizada na biblioteca"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    evidence = {
+        "id": str(uuid.uuid4()),
+        "company_id": company_id,
+        "name": evidence_data.name,
+        "description": evidence_data.description,
+        "category": evidence_data.category,
+        "requirements": evidence_data.requirements or [],
+        "format": evidence_data.format,
+        "retention": evidence_data.retention,
+        "mandatory": evidence_data.mandatory,
+        "tips": evidence_data.tips,
+        "is_active": True,
+        "created_by": current_user.get("email"),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.evidence_library.insert_one(evidence.copy())
+    
+    return {"message": "Evidência adicionada à biblioteca", "evidence": evidence}
+
+@api_router.put("/evidence-library/custom/{evidence_id}")
+async def update_custom_evidence(evidence_id: str, evidence_data: CustomEvidenceCreate, current_user: dict = Depends(get_current_user)):
+    """Atualiza uma evidência customizada"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    result = await db.evidence_library.update_one(
+        {"id": evidence_id, "company_id": company_id},
+        {"$set": {
+            "name": evidence_data.name,
+            "description": evidence_data.description,
+            "category": evidence_data.category,
+            "requirements": evidence_data.requirements or [],
+            "format": evidence_data.format,
+            "retention": evidence_data.retention,
+            "mandatory": evidence_data.mandatory,
+            "tips": evidence_data.tips,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Evidência não encontrada")
+    
+    return {"message": "Evidência atualizada"}
+
+@api_router.delete("/evidence-library/custom/{evidence_id}")
+async def delete_custom_evidence(evidence_id: str, current_user: dict = Depends(get_current_user)):
+    """Remove uma evidência customizada (soft delete)"""
+    company_id = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if not company_id:
+        raise HTTPException(status_code=400, detail="Empresa não identificada")
+    
+    result = await db.evidence_library.update_one(
+        {"id": evidence_id, "company_id": company_id},
+        {"$set": {"is_active": False, "deleted_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Evidência não encontrada")
+    
+    return {"message": "Evidência removida"}
+
+# Evidências geradas (PDFs)
 @api_router.get("/nr1/company/{company_id}/evidencias")
 async def list_company_evidencias(company_id: str, current_user: dict = Depends(get_current_user)):
     """Lista todas as evidências (PDFs gerados) de uma empresa"""
