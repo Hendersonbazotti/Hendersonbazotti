@@ -5,6 +5,12 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
+### ✅ CORREÇÃO - PÁGINA AÇÕES AUTOMÁTICAS - 10/02/2026
+- **Bug corrigido**: "Objects are not valid as a React child" 
+- **Causa**: Backend retornava `trigger` como objeto `{type, condition}` mas frontend esperava string
+- **Solução**: Adicionada lógica para tratar ambos os formatos e formatação legível das condições
+- **Arquivo**: `/app/frontend/src/pages/AcoesAutomaticasPage.jsx`
+
 ### ✅ PORTAL DO COLABORADOR - 10/02/2026
 - **Novas páginas**: `/portal-colaborador` (login/cadastro), `/portal-colaborador/home` (dashboard interno)
 - **Funcionalidades**:
