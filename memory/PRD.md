@@ -5,7 +5,42 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
-### ✅ SISTEMA DE CONTROLE DE CAPACIDADE - 10/02/2026 (NOVO)
+### ✅ REFATORAÇÃO MODULAR - Sessão Atual - 10/02/2026
+**Continuação da modularização do server.py**
+
+**Progresso nesta sessão:**
+- **Início**: 11.937 linhas / 197 endpoints
+- **Atual**: 11.510 linhas / 179 endpoints
+- **Removido**: ~427 linhas de código legado
+
+**Novos routers criados/ativados:**
+1. `billing_v2.py` - Subscriptions, payments, billing events
+2. `commissions_v2.py` - Comissões de representantes e contabilidades
+3. `payouts.py` - Saques e pagamentos
+4. `tenant_rbac.py` - Gerenciamento de usuários do tenant
+5. `colaborador_portal.py` - Portal do colaborador expandido
+6. `addendums_public.py` - Termos e assinaturas públicas
+
+**Código legado removido:**
+- Payouts: ~167 linhas
+- Colaborador routes: ~102 linhas
+- Addendums routes: ~168 linhas
+
+**Rotas testadas e funcionando:**
+- `/api/payouts/admin/all` ✅
+- `/api/tenant/users` ✅
+- `/api/addendums/list` ✅
+- `/api/billing/overdue` ✅
+- `/api/commissions/rules` ✅
+- `/api/colaborador/me` ✅
+
+**Status do Sistema:**
+- Login: ✅ Funcionando
+- Dashboard Admin: ✅ Funcionando
+- API Health: ✅ 200 OK
+- Frontend: ✅ Operacional
+
+### ✅ SISTEMA DE CONTROLE DE CAPACIDADE - 10/02/2026
 **Funcionalidade para limitar usuários simultâneos em questionários NR-1**
 
 **Backend - Rate Limiting Router (`/app/backend/routes/rate_limiting.py`):**
