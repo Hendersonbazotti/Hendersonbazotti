@@ -1558,7 +1558,7 @@ async def create_campaign(company_id: str, data: CampaignCreate, current_user: d
     empresa_name = empresa["name"] if empresa else "Empresa"
     
     # Gerar mensagem WhatsApp padrão
-    base_url = os.environ.get("APP_URL", "https://health-portal-83.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://portal-refactor-2.preview.emergentagent.com")
     survey_url = f"{base_url}/responder/{token}"
     
     whatsapp_msg = f"""Olá! 👋
@@ -1796,7 +1796,7 @@ async def create_pulse_campaign(company_id: str, data: CampaignCreate, current_u
     empresa_name = empresa["name"] if empresa else "Empresa"
     
     # Generate WhatsApp message for pulse
-    base_url = os.environ.get("APP_URL", "https://health-portal-83.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://portal-refactor-2.preview.emergentagent.com")
     survey_url = f"{base_url}/responder/{token}"
     
     whatsapp_msg = f"""Olá! 👋
@@ -3483,7 +3483,7 @@ async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_
     company_name = company.get("name", "Empresa") if company else "Empresa"
     
     # TODO: Send email via integration
-    invite_link = f"https://health-portal-83.preview.emergentagent.com/aceitar-convite?token={invite_token}"
+    invite_link = f"https://portal-refactor-2.preview.emergentagent.com/aceitar-convite?token={invite_token}"
     print(f"[MOCK EMAIL] Invite for {data.email}: {invite_link}")
     print(f"  Company: {company_name}")
     print(f"  Role: {data.role}")
@@ -3733,7 +3733,7 @@ async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
     
     # TODO: Send email with reset link
     # For now, log it
-    reset_link = f"https://health-portal-83.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    reset_link = f"https://portal-refactor-2.preview.emergentagent.com/redefinir-senha?token={email_token}"
     print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
     
     return {
@@ -3812,7 +3812,7 @@ async def forgot_password_resend_email(data: ForgotPasswordResend):
     )
     
     # TODO: Send email
-    reset_link = f"https://health-portal-83.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    reset_link = f"https://portal-refactor-2.preview.emergentagent.com/redefinir-senha?token={email_token}"
     print(f"[MOCK EMAIL] Password reset link resent for {data.email}: {reset_link}")
     
     return {"message": "Email reenviado"}
@@ -3847,7 +3847,7 @@ async def forgot_password_send_link(data: ForgotPasswordSendLink):
     )
     
     # TODO: Send email via integration
-    reset_link = f"https://health-portal-83.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    reset_link = f"https://portal-refactor-2.preview.emergentagent.com/redefinir-senha?token={email_token}"
     print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
     
     return {"success": True, "message": "Email enviado"}
@@ -12650,7 +12650,7 @@ async def contratar_imediato(data: CheckoutRequest, background_tasks: Background
     await db.contratacoes.insert_one(contratacao)
     
     # Enviar email de boas-vindas com credenciais
-    app_url = os.environ.get('APP_URL', 'https://health-portal-83.preview.emergentagent.com')
+    app_url = os.environ.get('APP_URL', 'https://portal-refactor-2.preview.emergentagent.com')
     email_subject = "🎉 Bem-vindo à Contabilidade Oficial NR-1!"
     email_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -14286,7 +14286,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://health-portal-83.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://portal-refactor-2.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function
@@ -16786,7 +16786,7 @@ async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_curr
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
     # Generate check-in URL
-    base_url = os.environ.get("APP_URL", "https://health-portal-83.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://portal-refactor-2.preview.emergentagent.com")
     checkin_url = f"{base_url}/checkin/{ata_id}"
     
     # Generate QR code
