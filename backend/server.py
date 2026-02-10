@@ -4217,6 +4217,10 @@ api_router.include_router(automation_router.router)
 telemedicina_router.set_dependencies(db, JWT_SECRET, require_company_access, create_audit_entry, AuditActionType)
 api_router.include_router(telemedicina_router.router)
 
+# Planner Router
+planner_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(planner_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
