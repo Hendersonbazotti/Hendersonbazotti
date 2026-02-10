@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { MessageCircle, X } from 'lucide-react';
 
 function WhatsAppButton() {
   const [isHovered, setIsHovered] = useState(false);
@@ -10,7 +9,7 @@ function WhatsAppButton() {
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-2">
+    <div className="fixed bottom-32 right-6 z-40 flex flex-col items-end gap-2">
       {/* Tooltip/Label */}
       <div 
         className={`
@@ -25,7 +24,7 @@ function WhatsAppButton() {
         <p className="text-xs text-slate-500">(49) 9 9914-2474</p>
       </div>
       
-      {/* WhatsApp Button */}
+      {/* WhatsApp Button - Static (sem pulse) */}
       <a
         href={whatsappLink}
         target="_blank"
@@ -36,9 +35,6 @@ function WhatsAppButton() {
         aria-label="Atendimento WhatsApp NR-1 SOCIAL"
         data-testid="whatsapp-float-btn"
       >
-        {/* Pulse animation */}
-        <span className="absolute inset-0 rounded-full bg-green-500 animate-ping opacity-25"></span>
-        
         {/* Button */}
         <div className="relative flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
           <svg 
