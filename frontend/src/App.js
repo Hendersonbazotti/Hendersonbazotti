@@ -137,6 +137,8 @@ import AceitarConvitePage from './pages/AceitarConvitePage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import WhatsAppButton from './components/WhatsAppButton';
+import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
+import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
