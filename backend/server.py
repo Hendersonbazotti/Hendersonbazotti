@@ -14217,12 +14217,24 @@ api_router.include_router(pulse_router)
 portal_colaborador.set_database(db)
 api_router.include_router(portal_colaborador.router)
 
-# Routers Modulares Simplificados (sem autenticação complexa)
+# Routers Modulares
 reports_router.set_dependencies(db, get_current_user)
 api_router.include_router(reports_router.router)
 
 admin_router.set_dependencies(db, get_current_user)
 api_router.include_router(admin_router.router)
+
+crm_router.set_database(db)
+api_router.include_router(crm_router.router)
+
+financeiro_router.set_database(db)
+api_router.include_router(financeiro_router.router)
+
+treinamentos_router.set_database(db)
+api_router.include_router(treinamentos_router.router)
+
+nr1_structure_router.set_database(db)
+api_router.include_router(nr1_structure_router.router)
 
 app.include_router(api_router)
 
