@@ -1004,7 +1004,7 @@ async def get_domain_config_info(current_user: dict = Depends(get_current_user))
 
 # --- Company Structure Management ---
 
-@api_router.get("/nr1/company/{company_id}/structure")
+@api_router.get("/nr1_legacy/company/{company_id}/structure")
 async def get_company_structure(company_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
     # Multi-tenant validation
@@ -1033,7 +1033,7 @@ async def get_company_structure(company_id: str, current_user: dict = Depends(ge
         "units": units
     }
 
-@api_router.post("/nr1/company/{company_id}/departments")
+@api_router.post("/nr1_legacy/company/{company_id}/departments")
 async def create_department(company_id: str, data: DepartmentCreate, current_user: dict = Depends(get_current_user)):
     """Criar setor/departamento"""
     await require_company_access(company_id, current_user)
@@ -1041,7 +1041,7 @@ async def create_department(company_id: str, data: DepartmentCreate, current_use
     await db.nr1_departments.insert_one(dept.model_dump())
     return {"message": "Setor criado", "department": dept.model_dump()}
 
-@api_router.put("/nr1/company/{company_id}/departments/{dept_id}")
+@api_router.put("/nr1_legacy/company/{company_id}/departments/{dept_id}")
 async def update_department(company_id: str, dept_id: str, data: DepartmentUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar setor (nome e/ou total de colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1054,7 +1054,7 @@ async def update_department(company_id: str, dept_id: str, data: DepartmentUpdat
     dept = await db.nr1_departments.find_one({"id": dept_id}, {"_id": 0})
     return {"message": "Setor atualizado", "department": dept}
 
-@api_router.delete("/nr1/company/{company_id}/departments/{dept_id}")
+@api_router.delete("/nr1_legacy/company/{company_id}/departments/{dept_id}")
 async def delete_department(company_id: str, dept_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar setor (não apaga para manter histórico)"""
     await require_company_access(company_id, current_user)
@@ -1064,7 +1064,7 @@ async def delete_department(company_id: str, dept_id: str, current_user: dict = 
     )
     return {"message": "Setor desativado"}
 
-@api_router.post("/nr1/company/{company_id}/shifts")
+@api_router.post("/nr1_legacy/company/{company_id}/shifts")
 async def create_shift(company_id: str, data: ShiftCreate, current_user: dict = Depends(get_current_user)):
     """Criar turno"""
     await require_company_access(company_id, current_user)
@@ -1092,7 +1092,7 @@ DEFAULT_SHIFTS = [
     {"name": "Administrativo (08:00-12:00 / 13:30-18:00)", "start": "08:00", "end": "18:00"},
 ]
 
-@api_router.post("/nr1/company/{company_id}/init-defaults")
+@api_router.post("/nr1_legacy/company/{company_id}/init-defaults")
 async def init_company_defaults(company_id: str, force: bool = False, current_user: dict = Depends(get_current_user)):
     """Inicializar/completar setores e turnos padrão para a empresa.
     Se force=True, adiciona setores padrão que estão faltando mesmo que já existam outros."""
@@ -1139,7 +1139,7 @@ async def init_company_defaults(company_id: str, force: bool = False, current_us
         "existing_shifts": len(existing_shift_names)
     }
 
-@api_router.get("/nr1/company/{company_id}/sectors-list")
+@api_router.get("/nr1_legacy/company/{company_id}/sectors-list")
 async def get_sectors_list(company_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna lista de setores para dropdown"""
     await require_company_access(company_id, current_user)
@@ -1162,7 +1162,7 @@ async def get_sectors_list(company_id: str, current_user: dict = Depends(get_cur
         "is_default": False
     }
 
-@api_router.get("/nr1/company/{company_id}/shifts-list")
+@api_router.get("/nr1_legacy/company/{company_id}/shifts-list")
 async def get_shifts_list(company_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna lista de turnos para dropdown"""
     await require_company_access(company_id, current_user)
@@ -1185,7 +1185,7 @@ async def get_shifts_list(company_id: str, current_user: dict = Depends(get_curr
         "is_default": False
     }
 
-@api_router.put("/nr1/company/{company_id}/shifts/{shift_id}")
+@api_router.put("/nr1_legacy/company/{company_id}/shifts/{shift_id}")
 async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar turno (nome e/ou total de colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1198,7 +1198,7 @@ async def update_shift(company_id: str, shift_id: str, data: ShiftUpdate, curren
     shift = await db.nr1_shifts.find_one({"id": shift_id}, {"_id": 0})
     return {"message": "Turno atualizado", "shift": shift}
 
-@api_router.delete("/nr1/company/{company_id}/shifts/{shift_id}")
+@api_router.delete("/nr1_legacy/company/{company_id}/shifts/{shift_id}")
 async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar turno"""
     await require_company_access(company_id, current_user)
@@ -1208,7 +1208,7 @@ async def delete_shift(company_id: str, shift_id: str, current_user: dict = Depe
     )
     return {"message": "Turno desativado"}
 
-@api_router.post("/nr1/company/{company_id}/roles")
+@api_router.post("/nr1_legacy/company/{company_id}/roles")
 async def create_role(company_id: str, data: RoleCreate, current_user: dict = Depends(get_current_user)):
     """Criar cargo macro"""
     await require_company_access(company_id, current_user)
@@ -1216,7 +1216,7 @@ async def create_role(company_id: str, data: RoleCreate, current_user: dict = De
     await db.nr1_roles.insert_one(role.model_dump())
     return {"message": "Cargo criado", "role": role.model_dump()}
 
-@api_router.put("/nr1/company/{company_id}/roles/{role_id}")
+@api_router.put("/nr1_legacy/company/{company_id}/roles/{role_id}")
 async def update_role(company_id: str, role_id: str, data: RoleUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar cargo (nome e/ou total de colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1229,7 +1229,7 @@ async def update_role(company_id: str, role_id: str, data: RoleUpdate, current_u
     role = await db.nr1_roles.find_one({"id": role_id}, {"_id": 0})
     return {"message": "Cargo atualizado", "role": role}
 
-@api_router.delete("/nr1/company/{company_id}/roles/{role_id}")
+@api_router.delete("/nr1_legacy/company/{company_id}/roles/{role_id}")
 async def delete_role(company_id: str, role_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar cargo"""
     await require_company_access(company_id, current_user)
@@ -1239,7 +1239,7 @@ async def delete_role(company_id: str, role_id: str, current_user: dict = Depend
     )
     return {"message": "Cargo desativado"}
 
-@api_router.post("/nr1/company/{company_id}/units")
+@api_router.post("/nr1_legacy/company/{company_id}/units")
 async def create_unit(company_id: str, data: UnitCreate, current_user: dict = Depends(get_current_user)):
     """Criar unidade"""
     await require_company_access(company_id, current_user)
@@ -1247,7 +1247,7 @@ async def create_unit(company_id: str, data: UnitCreate, current_user: dict = De
     await db.nr1_units.insert_one(unit.model_dump())
     return {"message": "Unidade criada", "unit": unit.model_dump()}
 
-@api_router.delete("/nr1/company/{company_id}/units/{unit_id}")
+@api_router.delete("/nr1_legacy/company/{company_id}/units/{unit_id}")
 async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar unidade"""
     await require_company_access(company_id, current_user)
@@ -1259,14 +1259,14 @@ async def delete_unit(company_id: str, unit_id: str, current_user: dict = Depend
 
 # --- Teams (Optional) ---
 
-@api_router.get("/nr1/company/{company_id}/teams")
+@api_router.get("/nr1_legacy/company/{company_id}/teams")
 async def list_teams(company_id: str, current_user: dict = Depends(get_current_user)):
     """Listar equipes da empresa"""
     await require_company_access(company_id, current_user)
     teams = await db.nr1_teams.find({"company_id": company_id, "is_active": True}, {"_id": 0}).to_list(100)
     return teams
 
-@api_router.post("/nr1/company/{company_id}/teams")
+@api_router.post("/nr1_legacy/company/{company_id}/teams")
 async def create_team(company_id: str, data: TeamCreate, current_user: dict = Depends(get_current_user)):
     """Criar equipe"""
     await require_company_access(company_id, current_user)
@@ -1274,7 +1274,7 @@ async def create_team(company_id: str, data: TeamCreate, current_user: dict = De
     await db.nr1_teams.insert_one(team.model_dump())
     return {"message": "Equipe criada", "team": team.model_dump()}
 
-@api_router.put("/nr1/company/{company_id}/teams/{team_id}")
+@api_router.put("/nr1_legacy/company/{company_id}/teams/{team_id}")
 async def update_team(company_id: str, team_id: str, data: TeamUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar equipe"""
     await require_company_access(company_id, current_user)
@@ -1284,7 +1284,7 @@ async def update_team(company_id: str, team_id: str, data: TeamUpdate, current_u
     team = await db.nr1_teams.find_one({"id": team_id}, {"_id": 0})
     return {"message": "Equipe atualizada", "team": team}
 
-@api_router.delete("/nr1/company/{company_id}/teams/{team_id}")
+@api_router.delete("/nr1_legacy/company/{company_id}/teams/{team_id}")
 async def delete_team(company_id: str, team_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar equipe"""
     await require_company_access(company_id, current_user)
@@ -1293,7 +1293,7 @@ async def delete_team(company_id: str, team_id: str, current_user: dict = Depend
 
 # --- Privacy Settings (k-anonimato) ---
 
-@api_router.get("/nr1/company/{company_id}/privacy-settings")
+@api_router.get("/nr1_legacy/company/{company_id}/privacy-settings")
 async def get_privacy_settings(company_id: str, current_user: dict = Depends(get_current_user)):
     """Obter configurações de privacidade da empresa"""
     await require_company_access(company_id, current_user)
@@ -1318,7 +1318,7 @@ async def get_privacy_settings(company_id: str, current_user: dict = Depends(get
     
     return settings
 
-@api_router.put("/nr1/company/{company_id}/privacy-settings")
+@api_router.put("/nr1_legacy/company/{company_id}/privacy-settings")
 async def update_privacy_settings(company_id: str, data: PrivacySettingsUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar configurações de privacidade da empresa"""
     await require_company_access(company_id, current_user)
@@ -1336,7 +1336,7 @@ async def update_privacy_settings(company_id: str, data: PrivacySettingsUpdate, 
 
 # --- CSV Import ---
 
-@api_router.post("/nr1/company/{company_id}/import/departments")
+@api_router.post("/nr1_legacy/company/{company_id}/import/departments")
 async def import_departments_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
     """Importar setores via CSV (colunas: nome, quantidade_colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1396,7 +1396,7 @@ async def import_departments_csv(company_id: str, file: UploadFile = File(...), 
         "warnings": warnings
     }
 
-@api_router.post("/nr1/company/{company_id}/import/shifts")
+@api_router.post("/nr1_legacy/company/{company_id}/import/shifts")
 async def import_shifts_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
     """Importar turnos via CSV (colunas: nome, quantidade_colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1454,7 +1454,7 @@ async def import_shifts_csv(company_id: str, file: UploadFile = File(...), curre
         "warnings": warnings
     }
 
-@api_router.post("/nr1/company/{company_id}/import/roles")
+@api_router.post("/nr1_legacy/company/{company_id}/import/roles")
 async def import_roles_csv(company_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
     """Importar cargos via CSV (colunas: nome, quantidade_colaboradores)"""
     await require_company_access(company_id, current_user)
@@ -1512,7 +1512,7 @@ async def import_roles_csv(company_id: str, file: UploadFile = File(...), curren
         "warnings": warnings
     }
 
-@api_router.get("/nr1/company/{company_id}/import/template")
+@api_router.get("/nr1_legacy/company/{company_id}/import/template")
 async def get_csv_template(company_id: str, type: str = "departments"):
     """Baixar template CSV para importação"""
     import io
@@ -1537,7 +1537,7 @@ async def get_csv_template(company_id: str, type: str = "departments"):
 
 # ============ PULSE SURVEYS & HISTORICAL COMPARISON ============
 
-@api_router.get("/nr1/campaigns/{campaign_id}/compare/{baseline_id}")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}/compare/{baseline_id}")
 async def compare_campaigns(campaign_id: str, baseline_id: str, current_user: dict = Depends(get_current_user)):
     """Compare two campaigns (typically a pulse vs baseline)"""
     # Get both campaigns
@@ -1616,7 +1616,7 @@ async def compare_campaigns(campaign_id: str, baseline_id: str, current_user: di
 
 # --- TAREFA 7: Geração de Relatório PDF ---
 
-@api_router.get("/nr1/campaigns/{campaign_id}/report/pdf")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}/report/pdf")
 async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Gerar relatório PDF da campanha NR-1 com cabeçalho completo"""
     from reportlab.lib.pagesizes import A4
@@ -2051,7 +2051,7 @@ async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = De
 
 # --- Reports & Aggregates ---
 
-@api_router.get("/nr1/campaigns/{campaign_id}/action-plan/{group_type}/{group_id}")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}/action-plan/{group_type}/{group_id}")
 async def get_group_action_plan(campaign_id: str, group_type: str, group_id: str, current_user: dict = Depends(get_current_user)):
     """Obter plano de ação para um grupo específico"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
@@ -2092,7 +2092,7 @@ async def get_group_action_plan(campaign_id: str, group_type: str, group_id: str
         "action_plan": action_plan
     }
 
-@api_router.get("/nr1/action-plans")
+@api_router.get("/nr1_legacy/action-plans")
 async def get_all_action_plans():
     """Retorna todos os planos de ação disponíveis"""
     return ACTION_PLANS
@@ -2293,7 +2293,7 @@ async def delete_custom_evidence(evidence_id: str, current_user: dict = Depends(
     return {"message": "Evidência removida"}
 
 # Evidências geradas (PDFs)
-@api_router.get("/nr1/company/{company_id}/evidencias")
+@api_router.get("/nr1_legacy/company/{company_id}/evidencias")
 async def list_company_evidencias(company_id: str, current_user: dict = Depends(get_current_user)):
     """Lista todas as evidências (PDFs gerados) de uma empresa"""
     # Multi-tenant validation
@@ -2312,7 +2312,7 @@ async def list_company_evidencias(company_id: str, current_user: dict = Depends(
     
     return evidencias
 
-@api_router.get("/nr1/company/{company_id}/evidencias/{evidence_id}/download")
+@api_router.get("/nr1_legacy/company/{company_id}/evidencias/{evidence_id}/download")
 async def download_evidencia(company_id: str, evidence_id: str, current_user: dict = Depends(get_current_user)):
     """Regenera e baixa o PDF de uma evidência"""
     # Multi-tenant validation
