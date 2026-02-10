@@ -5,8 +5,8 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
-### ✅ REFATORAÇÃO MODULAR COMPLETA - 10/02/2026
-**15 routers modulares em `/app/backend/routes/` (~488KB) - TODOS ATIVOS**:
+### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
+**17 routers modulares em `/app/backend/routes/` - ATIVOS**:
 
 | Router | Tamanho | Status | Funcionalidades |
 |--------|---------|--------|-----------------|
@@ -21,19 +21,24 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `minutes.py` | 20KB | ✅ OK | Atas (factory) |
 | `signatures.py` | 15KB | ✅ OK | Assinaturas (factory) |
 | `pulse.py` | 19KB | ✅ OK | Pesquisas de pulso (factory) |
+| `ownership.py` | 15KB | ✅ **NOVO** | Sistema de ownership 30 dias |
+| `email_tokens.py` | 12KB | 📁 Preparado | Email/Tokens (não ativado) |
 | `auth.py` | 9KB | 📁 Backup | Autenticação (código no server.py) |
 | `leads.py` | 9KB | 📁 Backup | Leads (código no server.py) |
 | `denuncias.py` | 10KB | 📁 Backup | Denúncias (código no server.py) |
 | `colaboradores.py` | 11KB | 📁 Backup | Colaboradores (código no server.py) |
 
 **Endpoints testados e funcionando:**
-- `/api/reports/dashboard` - 29 empresas, 71 collections
+- `/api/reports/dashboard` - 33 empresas
 - `/api/admin/health` - Sistema healthy
 - `/api/crm/stats` - Pipeline CRM operacional
 - `/api/financeiro/stats/empresa/{id}` - Estatísticas financeiras
 - `/api/treinamentos/stats/{id}` - Progresso de treinamentos
-- `/api/nr1-structure/company/{id}` - 31 setores, 8 turnos
-- `/api/portal-colaborador/pendentes/{id}` - 6 colaboradores pendentes
+- `/api/nr1-structure/company/{id}` - Estrutura organizacional
+- `/api/portal-colaborador/pendentes/{id}` - Colaboradores pendentes
+- `/api/ownership/stats` - **NOVO** - Estatísticas de ownership
+- `/api/ownership/expiring-soon` - **NOVO** - Leads expirando
+- `/api/ownership/check/{type}/{id}` - **NOVO** - Verificar ownership
 
 ### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
 - **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
