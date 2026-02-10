@@ -240,6 +240,7 @@ function App() {
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
+            <Route path="/manutencao" element={<MaintenancePage />} />
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
             <Route path="/lei-nr1" element={<LeiNR1Page />} />
