@@ -9125,6 +9125,10 @@ api_router.include_router(auth_router.router)
 denuncias_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(denuncias_router.router)
 
+# Leads Router
+leads_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(leads_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
