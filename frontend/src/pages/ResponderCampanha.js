@@ -49,9 +49,111 @@ function ResponderCampanha() {
   const [answers, setAnswers] = useState({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
+  // Formatador de tempo
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Countdown timer
   useEffect(() => {
-    fetchSurveyData();
+    if (countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown(countdown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else if (countdown === 0 && capacityStatus === 'unavailable') {
+      checkCapacity();
+    }
+  }, [countdown, capacityStatus]);
+
+  // Heartbeat para manter sessão ativa
+  useEffect(() => {
+    if (sessionId && capacityStatus === 'granted') {
+      const interval = setInterval(async () => {
+        try {
+          await axios.post(`${API}/api/capacity/heartbeat/${sessionId}`);
+        } catch (err) {
+          console.error('Heartbeat error:', err);
+        }
+      }, 5 * 60 * 1000); // A cada 5 minutos
+      
+      return () => clearInterval(interval);
+    }
+  }, [sessionId, capacityStatus]);
+
+  // Verificação inicial de capacidade
+  useEffect(() => {
+    checkCapacity();
   }, [token]);
+
+  const checkCapacity = async () => {
+    try {
+      setCapacityStatus('checking');
+      
+      // Primeiro verificar manutenção
+      const maintenanceRes = await axios.get(`${API}/api/maintenance/status`);
+      if (maintenanceRes.data.maintenance_mode) {
+        setCapacityStatus('maintenance');
+        setCapacityInfo({ message: maintenanceRes.data.message });
+        setLoading(false);
+        return;
+      }
+      
+      // Verificar capacidade
+      const capacityRes = await axios.get(`${API}/api/capacity/check`);
+      setCapacityInfo(capacityRes.data);
+      
+      if (capacityRes.data.available) {
+        // Solicitar acesso
+        await requestAccess();
+      } else {
+        setCapacityStatus('unavailable');
+        setCountdown(capacityRes.data.retry_in_minutes ? capacityRes.data.retry_in_minutes * 60 : 1800);
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Error checking capacity:', err);
+      // Em caso de erro na verificação, continuar normalmente
+      setCapacityStatus('granted');
+      fetchSurveyData();
+    }
+  };
+
+  const requestAccess = async () => {
+    try {
+      const response = await axios.post(`${API}/api/capacity/request-access?campaign_id=${token}`);
+      
+      if (response.data.access_granted) {
+        setSessionId(response.data.session_id);
+        setCapacityStatus('granted');
+        fetchSurveyData();
+      }
+    } catch (err) {
+      if (err.response?.status === 503) {
+        const data = err.response.data.detail || err.response.data;
+        setCapacityInfo(data);
+        setCapacityStatus('unavailable');
+        setCountdown(data?.retry_in_minutes ? data.retry_in_minutes * 60 : 1800);
+      } else {
+        // Em caso de outro erro, continuar normalmente
+        setCapacityStatus('granted');
+        fetchSurveyData();
+      }
+      setLoading(false);
+    }
+  };
+
+  const releaseSession = async () => {
+    if (sessionId) {
+      try {
+        await axios.post(`${API}/api/capacity/release/${sessionId}`);
+      } catch (err) {
+        console.error('Error releasing session:', err);
+      }
+    }
+  };
 
   const fetchSurveyData = async () => {
     try {
