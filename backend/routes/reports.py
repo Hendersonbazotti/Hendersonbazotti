@@ -29,7 +29,7 @@ def admin_only(current_user: dict):
 # ============ RELATÓRIOS DE REPRESENTANTES ============
 
 @router.get("/representantes-por-estado")
-async def get_representantes_por_estado(current_user: dict = Depends(lambda: get_current_user)):
+async def get_representantes_por_estado(current_user: dict = Depends(lambda: get_current_user())):
     """Relatório de representantes por estado"""
     admin_only(current_user)
     
