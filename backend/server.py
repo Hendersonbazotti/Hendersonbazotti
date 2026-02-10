@@ -4932,6 +4932,18 @@ api_router.include_router(dashboards_router.router)
 entidades_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(entidades_router.router)
 
+# Library Router (action-library, evidence-library)
+library_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(library_router.router)
+
+# Coupons Router
+coupons_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(coupons_router.router)
+
+# Carteira Router
+carteira_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(carteira_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
