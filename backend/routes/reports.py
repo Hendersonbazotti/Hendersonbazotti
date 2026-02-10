@@ -268,7 +268,7 @@ async def get_alertas_performance(current_user: dict = Depends(get_current_user_
 # ============ PORTAL VS TELEMEDICINA ============
 
 @router.get("/portal-vs-telemedicina")
-async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_user)):
+async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_user_wrapper)):
     """Comparativo Portal NR-1 vs Telemedicina"""
     admin_only(current_user)
     
