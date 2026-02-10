@@ -338,11 +338,18 @@ function DashboardEmpresa() {
               </button>
               <Link 
                 to="/dashboard/empresa/aprovacoes-portal" 
-                className="flex items-center px-4 py-2 rounded hover:bg-slate-800"
+                className="flex items-center px-4 py-2 rounded hover:bg-slate-800 justify-between"
                 data-testid="sidebar-aprovacoes-portal"
               >
-                <UserCheck className="h-4 w-4 mr-2 text-amber-400" />
-                Aprovações Portal
+                <div className="flex items-center">
+                  <UserCheck className="h-4 w-4 mr-2 text-amber-400" />
+                  Aprovações Portal
+                </div>
+                {pendingApprovals > 0 && (
+                  <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center">
+                    {pendingApprovals > 99 ? '99+' : pendingApprovals}
+                  </span>
+                )}
               </Link>
             </div>
             
