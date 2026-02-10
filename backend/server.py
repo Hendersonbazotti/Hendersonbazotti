@@ -11266,12 +11266,12 @@ class SimuladorInput(BaseModel):
     comissao_percentual: float = 20.0  # Em percentual (20 = 20%) - PADRÃO OFICIAL
     incluir_niveis: bool = False
 
-@api_router.get("/comissoes/config")
+@api_router.get("/comissoes_legacy/config")
 async def get_commission_config():
     """Retorna configuração de comissões - REGRAS OFICIAIS PADRONIZADAS"""
     return COMMISSION_CONFIG
 
-@api_router.post("/comissoes/simular")
+@api_router.post("/comissoes_legacy/simular")
 async def simular_ganhos(data: SimuladorInput):
     """
     Simula ganhos potenciais baseado nos parâmetros
@@ -11338,7 +11338,7 @@ async def simular_ganhos(data: SimuladorInput):
         "cenarios": cenarios
     }
 
-@api_router.get("/comissoes/meu-ledger")
+@api_router.get("/comissoes_legacy/meu-ledger")
 async def get_meu_ledger(current_user: dict = Depends(get_current_user)):
     """
     Retorna o ledger de comissões do usuário logado
