@@ -176,7 +176,7 @@ async def create_empresa(empresa: Empresa, credentials: HTTPAuthorizationCredent
     return empresa
 
 
-@router.get("/empresas", response_model=List[Empresa])
+@router.get("/empresas")
 async def list_empresas(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Listar empresas"""
     await get_current_user(credentials)
