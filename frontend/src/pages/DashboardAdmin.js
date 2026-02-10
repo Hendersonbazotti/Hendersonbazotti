@@ -104,6 +104,10 @@ function DashboardAdmin() {
               <Bell className="h-4 w-4 inline mr-2" />
               Emails
             </Link>
+            <Link to="/admin/capacidade" className="block px-4 py-2 hover:bg-slate-800 rounded text-orange-400">
+              <Users className="h-4 w-4 inline mr-2" />
+              Capacidade
+            </Link>
             <Link to="/admin/self-registrations" className="block px-4 py-2 hover:bg-slate-800 rounded text-teal-400">
               <Building2 className="h-4 w-4 inline mr-2" />
               Self-Service
