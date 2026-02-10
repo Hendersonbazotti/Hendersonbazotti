@@ -194,7 +194,7 @@ async def get_ranking_mensal(
 # ============ ALERTAS DE PERFORMANCE ============
 
 @router.get("/alertas-performance")
-async def get_alertas_performance(current_user: dict = Depends(get_current_user)):
+async def get_alertas_performance(current_user: dict = Depends(get_current_user_wrapper)):
     """Alertas de performance e riscos"""
     admin_only(current_user)
     
