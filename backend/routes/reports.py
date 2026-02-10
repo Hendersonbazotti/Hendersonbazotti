@@ -10,13 +10,15 @@ router = APIRouter(prefix="/reports", tags=["Relatórios"])
 
 # Dependências injetadas
 db = None
-get_current_user = None
+_get_current_user = None
 
 def set_dependencies(database, current_user_dep):
-    global db, get_current_user
+    global db, _get_current_user
     db = database
-    get_current_user = current_user_dep
+    _get_current_user = current_user_dep
 
+async def get_current_user_wrapper():
+    return await _get_current_user()
 
 # ============ HELPERS ============
 
@@ -29,7 +31,7 @@ def admin_only(current_user: dict):
 # ============ RELATÓRIOS DE REPRESENTANTES ============
 
 @router.get("/representantes-por-estado")
-async def get_representantes_por_estado(current_user: dict = Depends(lambda: get_current_user())):
+async def get_representantes_por_estado(current_user: dict = Depends(get_current_user_wrapper)):
     """Relatório de representantes por estado"""
     admin_only(current_user)
     
