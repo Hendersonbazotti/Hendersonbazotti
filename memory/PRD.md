@@ -6,33 +6,36 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ## Última Atualização: 10/02/2026
 
 ### ✅ REFATORAÇÃO MODULAR - Sessão Atual - 10/02/2026
-**Refatoração agressiva do server.py - GRANDE PROGRESSO!**
+**🎉 GRANDE PROGRESSO NA REFATORAÇÃO!**
 
 **Progresso nesta sessão:**
 - **Início**: 11.937 linhas / 179 endpoints
-- **Final**: **10.736 linhas / 151 endpoints**
-- **Total removido**: **~1.200 linhas / 28 endpoints**
+- **Final**: **10.427 linhas / 146 endpoints**
+- **Total removido**: **~1.510 linhas / 33 endpoints** (12.6% do código!)
 
-**Meta (<10K linhas)**: Faltam apenas **~736 linhas!**
+**Meta (<10K linhas)**: Faltam apenas **~427 linhas!** (96% da meta alcançada!)
 
-**Novos routers criados e ativados nesta sessão (11 total):**
+**13 Novos routers criados e ativados:**
 1. `billing_v2.py` - Subscriptions, payments, billing events
 2. `commissions_v2.py` - Comissões de representantes e contabilidades
 3. `dashboards.py` - Dashboards Admin, Representante e Contabilidade
 4. `entidades.py` - CRUD de Representantes, Contabilidades, Empresas, Avaliações
-5. `library.py` - Action Library + Evidence Library (CRUD completo)
+5. `library.py` - Action Library + Evidence Library
 6. `coupons.py` - Cupons de desconto
-7. `carteira.py` - Carteira de clientes (contabilidade/representante)
-8. `payouts.py` - Saques e pagamentos
-9. `tenant_rbac.py` - Gerenciamento de usuários do tenant
-10. `colaborador_portal.py` - Portal do colaborador expandido
-11. `addendums_public.py` - Termos e assinaturas públicas
+7. `carteira.py` - Carteira de clientes
+8. `automation.py` - Automação de follow-up
+9. `telemedicina.py` - Gerenciamento de telemedicina
+10. `payouts.py` - Saques e pagamentos
+11. `tenant_rbac.py` - Gerenciamento de usuários do tenant
+12. `colaborador_portal.py` - Portal do colaborador
+13. `addendums_public.py` - Termos e assinaturas públicas
 
 **Rotas testadas e funcionando:**
 - `/api/dashboard/admin` ✅
-- `/api/empresas` ✅ (33 empresas)
+- `/api/empresas` ✅
 - `/api/representantes` ✅
 - `/api/coupons` ✅
+- `/api/automation/status` ✅
 - `/api/payouts/admin/all` ✅
 - `/api/billing/overdue` ✅
 - `/api/commissions/rules` ✅
