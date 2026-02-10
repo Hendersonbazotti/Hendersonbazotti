@@ -6,34 +6,33 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ## Última Atualização: 10/02/2026
 
 ### ✅ REFATORAÇÃO MODULAR - Sessão Atual - 10/02/2026
-**Continuação agressiva da modularização do server.py**
+**Refatoração agressiva do server.py - GRANDE PROGRESSO!**
 
 **Progresso nesta sessão:**
 - **Início**: 11.937 linhas / 179 endpoints
-- **Final**: **11.140 linhas / 164 endpoints**
-- **Removido**: **~800 linhas de código legado** / 15 endpoints
+- **Final**: **10.736 linhas / 151 endpoints**
+- **Total removido**: **~1.200 linhas / 28 endpoints**
 
-**Novos routers criados e ativados:**
-1. `billing_v2.py` - Subscriptions, payments, billing events (~250 linhas)
-2. `commissions_v2.py` - Comissões de representantes e contabilidades (~280 linhas)
-3. `dashboards.py` - Dashboards Admin, Representante e Contabilidade (~140 linhas)
-4. `entidades.py` - CRUD de Representantes, Contabilidades, Empresas, Avaliações (~200 linhas)
-5. `payouts.py` - Saques e pagamentos
-6. `tenant_rbac.py` - Gerenciamento de usuários do tenant
-7. `colaborador_portal.py` - Portal do colaborador expandido
-8. `addendums_public.py` - Termos e assinaturas públicas
+**Meta (<10K linhas)**: Faltam apenas **~736 linhas!**
 
-**Código legado removido do server.py:**
-- Payouts: ~167 linhas
-- Colaborador routes: ~102 linhas
-- Addendums routes: ~168 linhas
-- Dashboards: ~280 linhas (admin, representante, contabilidade + métricas)
-- Entidades CRUD: ~100 linhas
+**Novos routers criados e ativados nesta sessão (11 total):**
+1. `billing_v2.py` - Subscriptions, payments, billing events
+2. `commissions_v2.py` - Comissões de representantes e contabilidades
+3. `dashboards.py` - Dashboards Admin, Representante e Contabilidade
+4. `entidades.py` - CRUD de Representantes, Contabilidades, Empresas, Avaliações
+5. `library.py` - Action Library + Evidence Library (CRUD completo)
+6. `coupons.py` - Cupons de desconto
+7. `carteira.py` - Carteira de clientes (contabilidade/representante)
+8. `payouts.py` - Saques e pagamentos
+9. `tenant_rbac.py` - Gerenciamento de usuários do tenant
+10. `colaborador_portal.py` - Portal do colaborador expandido
+11. `addendums_public.py` - Termos e assinaturas públicas
 
 **Rotas testadas e funcionando:**
 - `/api/dashboard/admin` ✅
 - `/api/empresas` ✅ (33 empresas)
 - `/api/representantes` ✅
+- `/api/coupons` ✅
 - `/api/payouts/admin/all` ✅
 - `/api/billing/overdue` ✅
 - `/api/commissions/rules` ✅
@@ -43,8 +42,6 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Dashboard Admin: ✅ Funcionando
 - API Health: ✅ 200 OK
 - Frontend: ✅ Operacional
-
-**Meta**: <10.000 linhas - **Faltam ~1.140 linhas** para atingir a meta
 
 ### ✅ SISTEMA DE CONTROLE DE CAPACIDADE - 10/02/2026
 **Funcionalidade para limitar usuários simultâneos em questionários NR-1**
