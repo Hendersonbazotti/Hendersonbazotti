@@ -138,6 +138,8 @@ from routes import colaborador_portal as colaborador_portal_router
 from routes import addendums_public as addendums_public_router
 from routes import billing as billing_v2_router
 from routes import commissions as commissions_v2_router
+from routes import dashboards as dashboards_router
+from routes import entidades as entidades_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
