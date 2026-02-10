@@ -234,3 +234,85 @@ async def get_dashboard_geral(role: str = "admin"):
             "campanhas_ativas": campanhas_ativas
         }
     }
+
+
+# ============ ALERTAS PERFORMANCE ============
+
+@router.get("/alertas-performance")
+async def get_alertas_performance(role: str = "admin"):
+    """Alertas de performance para admin"""
+    check_admin(role)
+    
+    alertas = []
+    now = datetime.now(timezone.utc)
+    
+    # Representantes sem vendas no mês
+    mes_atual = now.strftime("%Y-%m")
+    reps = await db.representantes.find({"is_active": True}, {"_id": 0}).to_list(1000)
+    
+    for rep in reps:
+        rep_id = rep.get("id")
+        empresas_mes = await db.empresas.count_documents({
+            "rep_id": rep_id,
+            "created_at": {"$gte": f"{mes_atual}-01"}
+        })
+        if empresas_mes == 0:
+            alertas.append({
+                "tipo": "sem_vendas",
+                "entidade": "representante",
+                "id": rep_id,
+                "nome": rep.get("name", "N/A"),
+                "mensagem": f"Sem vendas no mês de {mes_atual}"
+            })
+    
+    # Empresas com avaliações de alto risco
+    avaliacoes_alto = await db.avaliacoes_nr1.find(
+        {"classificacao": "alto"},
+        {"_id": 0, "empresa_id": 1}
+    ).to_list(100)
+    
+    for aval in avaliacoes_alto:
+        empresa = await db.empresas.find_one({"id": aval["empresa_id"]}, {"_id": 0, "name": 1})
+        if empresa:
+            alertas.append({
+                "tipo": "risco_alto",
+                "entidade": "empresa",
+                "id": aval["empresa_id"],
+                "nome": empresa.get("name", "N/A"),
+                "mensagem": "Avaliação NR-1 com risco ALTO"
+            })
+    
+    return alertas[:50]
+
+
+@router.get("/portal-vs-telemedicina")
+async def get_portal_vs_telemedicina(role: str = "admin"):
+    """Comparativo Portal vs Telemedicina"""
+    check_admin(role)
+    
+    # Contagem por tipo
+    portal = await db.empresas.count_documents({"tipo_contrato": {"$ne": "telemedicina"}})
+    telemedicina = await db.empresas.count_documents({"tipo_contrato": "telemedicina"})
+    
+    # MRR por tipo
+    subscriptions = await db.subscriptions.find({"status": "active"}, {"_id": 0}).to_list(5000)
+    
+    mrr_portal = sum(s.get("amount", 0) for s in subscriptions if s.get("tipo") != "telemedicina")
+    mrr_telemedicina = sum(s.get("amount", 0) for s in subscriptions if s.get("tipo") == "telemedicina")
+    
+    return {
+        "empresas": {
+            "portal": portal,
+            "telemedicina": telemedicina,
+            "total": portal + telemedicina
+        },
+        "mrr": {
+            "portal": mrr_portal,
+            "telemedicina": mrr_telemedicina,
+            "total": mrr_portal + mrr_telemedicina
+        },
+        "percentuais": {
+            "portal": round((portal / (portal + telemedicina) * 100) if (portal + telemedicina) > 0 else 0, 1),
+            "telemedicina": round((telemedicina / (portal + telemedicina) * 100) if (portal + telemedicina) > 0 else 0, 1)
+        }
+    }
