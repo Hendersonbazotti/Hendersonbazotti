@@ -4,35 +4,34 @@ Gerencia envio de emails, tokens de aceite LGPD, contratos e convites
 """
 
 from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 import uuid
+import jwt
 
 router = APIRouter(tags=["Email e Tokens"])
+security = HTTPBearer()
 
-# Dependencies - serão injetadas
+# Dependencies
 db = None
-get_current_user = None
-get_email_config = None
-is_email_configured = None
-send_email = None
-create_acceptance_token = None
-InviteToken = None
-generate_temp_password = None
+JWT_SECRET = None
+JWT_ALGORITHM = "HS256"
 
-# Templates
-template_lead_empresa_confirmacao = None
-template_lgpd_consent = None
-template_contrato_contabilidade = None
-template_contrato_representante = None
-template_convite_empresa_rh = None
-template_followup = None
+# Email module functions (will be set via set_dependencies)
+_get_email_config = None
+_is_email_configured = None
+_send_email = None
+_create_acceptance_token = None
+_InviteToken = None
+_generate_temp_password = None
+_templates = {}
 
 
 def set_dependencies(
     database,
-    current_user_dep,
+    jwt_secret,
     email_config_func,
     email_configured_func,
     send_email_func,
@@ -42,27 +41,38 @@ def set_dependencies(
     templates: dict
 ):
     """Injeta todas as dependências necessárias"""
-    global db, get_current_user, get_email_config, is_email_configured
-    global send_email, create_acceptance_token, InviteToken, generate_temp_password
-    global template_lead_empresa_confirmacao, template_lgpd_consent
-    global template_contrato_contabilidade, template_contrato_representante
-    global template_convite_empresa_rh, template_followup
+    global db, JWT_SECRET
+    global _get_email_config, _is_email_configured, _send_email
+    global _create_acceptance_token, _InviteToken, _generate_temp_password, _templates
     
     db = database
-    get_current_user = current_user_dep
-    get_email_config = email_config_func
-    is_email_configured = email_configured_func
-    send_email = send_email_func
-    create_acceptance_token = create_token_func
-    InviteToken = invite_token_class
-    generate_temp_password = gen_temp_password_func
-    
-    template_lead_empresa_confirmacao = templates.get("lead_confirmacao")
-    template_lgpd_consent = templates.get("lgpd_consent")
-    template_contrato_contabilidade = templates.get("contrato_contabilidade")
-    template_contrato_representante = templates.get("contrato_representante")
-    template_convite_empresa_rh = templates.get("convite_empresa")
-    template_followup = templates.get("followup")
+    JWT_SECRET = jwt_secret
+    _get_email_config = email_config_func
+    _is_email_configured = email_configured_func
+    _send_email = send_email_func
+    _create_acceptance_token = create_token_func
+    _InviteToken = invite_token_class
+    _generate_temp_password = gen_temp_password_func
+    _templates = templates
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 # ============ MODELS ============
@@ -75,22 +85,17 @@ class SendEmailRequest(BaseModel):
     custom_data: Optional[Dict[str, Any]] = {}
 
 
-class AcceptanceRequest(BaseModel):
-    token: str
-
-
 # ============ EMAIL ENDPOINTS ============
 
 @router.get("/email/config-status")
-async def get_email_config_status(current_user: dict = Depends(lambda: get_current_user)):
+async def get_email_config_status(current_user: dict = Depends(get_current_user)):
     """Verifica se o email está configurado (Admin only)"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
-    config = get_email_config()
+    config = _get_email_config()
     return {
-        "configured": is_email_configured(),
+        "configured": _is_email_configured(),
         "smtp_host": config["smtp_host"] or "(nao configurado)",
         "from_address": config["from_address"] or "(nao configurado)",
         "support_email": config["support_email"],
@@ -102,11 +107,10 @@ async def get_email_config_status(current_user: dict = Depends(lambda: get_curre
 async def get_email_logs(
     limit: int = 50,
     status: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Lista logs de emails enviados (Admin only)"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
     query = {}
@@ -120,11 +124,10 @@ async def get_email_logs(
 @router.post("/email/send")
 async def send_email_endpoint(
     request: SendEmailRequest,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Envia email usando template (Admin only)"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
     template_type = request.template_type
@@ -135,11 +138,11 @@ async def send_email_endpoint(
     # Gerar conteúdo baseado no template
     if template_type == "lead_confirmacao":
         empresa = custom_data.get("empresa", "Empresa")
-        html_content, text_content = template_lead_empresa_confirmacao(to_name, empresa)
+        html_content, text_content = _templates["lead_confirmacao"](to_name, empresa)
         subject = "Recebemos seu pedido - NR-1 SOCIAL"
         
     elif template_type == "lgpd_consent":
-        token_obj = create_acceptance_token(
+        token_obj = _create_acceptance_token(
             token_type="lgpd_consent",
             entity_type=custom_data.get("entity_type", "lead"),
             entity_id=request.entity_id or str(uuid.uuid4()),
@@ -150,12 +153,12 @@ async def send_email_endpoint(
         token_dict["expires_at"] = token_dict["expires_at"].isoformat()
         await db.acceptance_tokens.insert_one(token_dict)
         
-        html_content, text_content = template_lgpd_consent(to_name, token_obj.token)
+        html_content, text_content = _templates["lgpd_consent"](to_name, token_obj.token)
         subject = "Confirme seu consentimento - LGPD"
         
     elif template_type == "contrato_contabilidade":
         nome_contabilidade = custom_data.get("nome_contabilidade", "Contabilidade")
-        token_obj = create_acceptance_token(
+        token_obj = _create_acceptance_token(
             token_type="contract_contabilidade",
             entity_type="contabilidade",
             entity_id=request.entity_id or str(uuid.uuid4()),
@@ -166,11 +169,11 @@ async def send_email_endpoint(
         token_dict["expires_at"] = token_dict["expires_at"].isoformat()
         await db.acceptance_tokens.insert_one(token_dict)
         
-        html_content, text_content = template_contrato_contabilidade(to_name, nome_contabilidade, token_obj.token)
+        html_content, text_content = _templates["contrato_contabilidade"](to_name, nome_contabilidade, token_obj.token)
         subject = f"Contrato de Parceria - {nome_contabilidade}"
         
     elif template_type == "contrato_representante":
-        token_obj = create_acceptance_token(
+        token_obj = _create_acceptance_token(
             token_type="contract_representante",
             entity_type="representante",
             entity_id=request.entity_id or str(uuid.uuid4()),
@@ -181,16 +184,16 @@ async def send_email_endpoint(
         token_dict["expires_at"] = token_dict["expires_at"].isoformat()
         await db.acceptance_tokens.insert_one(token_dict)
         
-        html_content, text_content = template_contrato_representante(to_name, token_obj.token)
+        html_content, text_content = _templates["contrato_representante"](to_name, token_obj.token)
         subject = f"Convite Representante Comercial - {to_name}"
         
     elif template_type == "convite_empresa":
         empresa = custom_data.get("empresa", "Empresa")
         empresa_id = request.entity_id or str(uuid.uuid4())
         
-        temp_password = generate_temp_password()
+        temp_password = _generate_temp_password()
         
-        invite_token = InviteToken(
+        invite_token = _InviteToken(
             email=to_email,
             empresa_id=empresa_id,
             temp_password=temp_password,
@@ -201,19 +204,19 @@ async def send_email_endpoint(
         invite_dict["expires_at"] = invite_dict["expires_at"].isoformat()
         await db.invite_tokens.insert_one(invite_dict)
         
-        html_content, text_content = template_convite_empresa_rh(to_name, empresa, to_email, temp_password, invite_token.token)
+        html_content, text_content = _templates["convite_empresa"](to_name, empresa, to_email, temp_password, invite_token.token)
         subject = f"Seu acesso a plataforma NR-1 - {empresa}"
         
     elif template_type == "followup":
         empresa = custom_data.get("empresa", "sua empresa")
         mensagem = custom_data.get("mensagem", "")
-        html_content, text_content = template_followup(to_name, empresa, mensagem)
+        html_content, text_content = _templates["followup"](to_name, empresa, mensagem)
         subject = f"Podemos ajudar {empresa}?"
         
     else:
         raise HTTPException(status_code=400, detail=f"Template nao encontrado: {template_type}")
     
-    result = await send_email(
+    result = await _send_email(
         to_email=to_email,
         to_name=to_name,
         subject=subject,
@@ -228,22 +231,21 @@ async def send_email_endpoint(
 
 
 @router.post("/email/send-lead-confirmation/{lead_id}")
-async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Envia email de confirmação para um lead de empresa"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
     lead = await db.leads_empresa.find_one({"id": lead_id}, {"_id": 0})
     if not lead:
         raise HTTPException(status_code=404, detail="Lead nao encontrado")
     
-    html_content, text_content = template_lead_empresa_confirmacao(
+    html_content, text_content = _templates["lead_confirmacao"](
         lead.get("responsavel", "Cliente"),
         lead.get("empresa", "Empresa")
     )
     
-    result = await send_email(
+    result = await _send_email(
         to_email=lead["email"],
         to_name=lead.get("responsavel", ""),
         subject="Recebemos seu pedido - NR-1 SOCIAL",
@@ -362,11 +364,10 @@ async def confirm_acceptance(token: str, request: Request):
 async def get_acceptance_logs(
     limit: int = 50,
     token_type: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Lista logs de aceites (Admin only)"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
     query = {}
@@ -428,13 +429,12 @@ async def use_invite_token(token: str, request: Request):
 # ============ DOMAIN CONFIG ENDPOINT ============
 
 @router.get("/config/domain-info")
-async def get_domain_config_info(current_user: dict = Depends(lambda: get_current_user)):
+async def get_domain_config_info(current_user: dict = Depends(get_current_user)):
     """Retorna informações sobre configuração de domínio próprio"""
-    user = await get_current_user(current_user) if callable(get_current_user) else current_user
-    if user["role"] != "admin":
+    if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
-    config = get_email_config()
+    config = _get_email_config()
     
     return {
         "current_app_url": config["app_url"],
