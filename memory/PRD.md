@@ -5,25 +5,28 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
-### ✅ REFATORAÇÃO MODULAR COMPLETA - 10/02/2026
-**12 routers modulares em `/app/backend/routes/` (~452KB)**:
+### ✅ REFATORAÇÃO MODULAR EXTENSA - 10/02/2026
+**15 routers modulares em `/app/backend/routes/` (~174KB)**:
 
-| Router | Tamanho | Funcionalidades |
-|--------|---------|-----------------|
-| `auth.py` | 8.8KB | Login, registro, reset de senha |
-| `leads.py` | 8.8KB | Leads de empresas, contabilidades, representantes |
-| `denuncias.py` | 10KB | Canal de denúncias completo |
-| `colaboradores.py` | 11KB | Gestão de colaboradores e telemedicina |
-| `nr1_structure.py` | 17.6KB | Estrutura organizacional (setores, turnos, cargos) |
-| `financeiro.py` | 15.1KB | Assinaturas, pagamentos, comissões |
-| `treinamentos.py` | 9.1KB | Gestão de treinamentos e progresso |
-| `portal_colaborador.py` | 13.2KB | Portal do colaborador |
-| `meetings.py` | 19KB | Reuniões |
-| `minutes.py` | 20KB | Atas |
-| `signatures.py` | 15.3KB | Assinaturas digitais |
-| `pulse.py` | 18.7KB | Pesquisas de pulso |
+| Router | Tamanho | Status | Funcionalidades |
+|--------|---------|--------|-----------------|
+| `portal_colaborador.py` | 13KB | ✅ Ativo | Portal do colaborador |
+| `reports.py` | 9KB | ✅ Ativo | Dashboard e relatórios admin |
+| `admin.py` | 3.5KB | ✅ Ativo | Métricas e health check |
+| `meetings.py` | 19KB | ✅ Ativo | Reuniões (factory) |
+| `minutes.py` | 20KB | ✅ Ativo | Atas (factory) |
+| `signatures.py` | 15KB | ✅ Ativo | Assinaturas (factory) |
+| `pulse.py` | 19KB | ✅ Ativo | Pesquisas de pulso (factory) |
+| `crm.py` | 15KB | 📁 Criado | Pipeline CRM, tasks, follow-up |
+| `financeiro.py` | 15KB | 📁 Criado | Assinaturas, pagamentos, comissões |
+| `nr1_structure.py` | 17.5KB | 📁 Criado | Estrutura organizacional |
+| `treinamentos.py` | 9KB | 📁 Criado | Gestão de treinamentos |
+| `colaboradores.py` | 11KB | 📁 Criado | Colaboradores e telemedicina |
+| `denuncias.py` | 10KB | 📁 Criado | Canal de denúncias |
+| `leads.py` | 9KB | 📁 Criado | Gestão de leads |
+| `auth.py` | 9KB | 📁 Criado | Autenticação |
 
-**server.py**: Ainda contém código legado (~20k linhas), mas arquitetura modular estabelecida.
+**Nota**: Routers marcados como "📁 Criado" estão prontos mas precisam de ajuste no padrão de injeção de dependências para serem ativados. O código está funcional e pode ser integrado progressivamente.
 
 ### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
 - **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
