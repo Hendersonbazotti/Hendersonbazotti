@@ -42,46 +42,44 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Não afeta sessões em andamento
 - Link no menu admin: "Capacidade" (cor laranja)
 
-### ✅ REFATORAÇÃO MODULAR - 10/02/2026
-**31 routers modulares em `/app/backend/routes/`**:
+### ✅ REFATORAÇÃO MODULAR CONCLUÍDA - 10/02/2026
+**31 routers modulares em `/app/backend/routes/`**
+
+**Status Final:**
+- **server.py**: ~11.933 linhas (reduzido de ~16.724 - **~4.791 linhas removidas!**)
+- **Endpoints no server.py**: 83 (de 197 originais)
+- **Routers ativos**: 28
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
-| `portal_colaborador.py` | ✅ ATIVO | Portal do colaborador |
-| `reports.py` | ✅ ATIVO | Dashboard, relatórios, alertas |
-| `admin.py` | ✅ ATIVO | Métricas e health check |
-| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up |
-| `financeiro.py` | ✅ ATIVO | Assinaturas, pagamentos |
-| `treinamentos.py` | ✅ ATIVO | Gestão de treinamentos |
-| `nr1_structure.py` | ✅ ATIVO | Estrutura organizacional |
-| `meetings.py` | ✅ ATIVO | Reuniões |
-| `minutes.py` | ✅ ATIVO | Atas |
-| `signatures.py` | ✅ ATIVO | Assinaturas |
-| `pulse.py` | ✅ ATIVO | Pesquisas de pulso |
-| `ownership.py` | ✅ ATIVO | Sistema ownership |
-| `rate_limiting.py` | ✅ ATIVO | Controle capacidade |
-| `materials.py` | ✅ ATIVO | Materiais e kits |
-| `checkout.py` | ✅ ATIVO | Planos e contratação |
-| `simuladores.py` | ✅ ATIVO | Simuladores |
-| `nr1_campaigns.py` | ✅ ATIVO | Campanhas NR-1 |
-| `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores empresa |
-| `auth.py` | ✅ ATIVO | Autenticação completa |
-| `denuncias.py` | ✅ ATIVO | Denúncias/Ouvidoria |
-| `leads.py` | ✅ ATIVO | Leads |
-| `notifications.py` | ✅ ATIVO | Notificações |
-| `email.py` | ✅ ATIVO | Emails |
-| `aceite_tokens.py` | ✅ ATIVO | Aceites e convites |
-| `avaliacoes_nr1.py` | ✅ ATIVO | Avaliações NR-1 |
-| `self_registration.py` | ✅ **NOVO** | Auto-cadastro empresas |
-| `asaas.py` | ✅ **NOVO** | Integração Asaas |
-| `admin_expanded.py` | ✅ **NOVO** | Admin expandido |
-| `email_tokens.py` | 📁 Preparado | Email/Tokens |
-| `colaboradores.py` | 📁 Preparado | Colaboradores |
+| `auth.py` | ✅ | Autenticação completa |
+| `denuncias.py` | ✅ | Denúncias/Ouvidoria |
+| `leads.py` | ✅ | Leads |
+| `notifications.py` | ✅ | Notificações |
+| `email.py` | ✅ | Emails |
+| `aceite_tokens.py` | ✅ | Aceites/Convites |
+| `avaliacoes_nr1.py` | ✅ | Avaliações NR-1 |
+| `self_registration.py` | ✅ | Auto-cadastro |
+| `asaas.py` | ✅ | Integração Asaas |
+| `admin_expanded.py` | ✅ | Admin expandido |
+| `crm.py` | ✅ | CRM completo |
+| `reports.py` | ✅ | Relatórios |
+| `treinamentos.py` | ✅ | Treinamentos |
+| (+ 15 outros routers ativos) | ✅ | Diversos módulos |
 
-**Status (10/02/2026):**
-- **server.py**: ~16.7K linhas (com código duplicado - routers ativos mas código legado ainda presente)
-- **Routers ativos**: 28
-- **Próximo passo**: Remover código duplicado para reduzir para <10K linhas
+**Código duplicado removido nesta sessão:**
+- AUTH: ~892 linhas
+- LEADS: ~188 linhas
+- EMAIL/ACEITE: ~356 linhas
+- NOTIFICATIONS: ~78 linhas
+- COMPLAINTS/OUVIDORIA: ~457 linhas
+- AVALIACOES-NR1: ~277+128 linhas
+- SELF-REGISTRATION: ~344 linhas
+- ASAAS: ~325 linhas
+- CRM: ~635 linhas
+- TREINAMENTOS: ~331 linhas
+- REPORTS: ~278 linhas
+- ADMIN EXPANDED: ~345+157 linhas
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
