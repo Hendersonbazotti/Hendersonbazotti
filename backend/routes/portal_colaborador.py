@@ -256,8 +256,23 @@ async def get_cadastros_pendentes(empresa_id: str):
     if db is None:
         return {"colaboradores": [], "familiares": []}
     
+    # Buscar empresa para obter o nome fantasia
+    empresa = await db.empresas.find_one({"tenant_id": empresa_id})
+    empresa_nome = empresa.get("nome_fantasia") if empresa else None
+    
+    # Buscar pendentes por empresa_id ou pelo nome da empresa (para os que não têm empresa_id)
+    query = {"status": "pendente"}
+    if empresa_nome:
+        query["$or"] = [
+            {"empresa_id": empresa_id},
+            {"empresa_id": None, "empresa": {"$regex": empresa_nome, "$options": "i"}},
+            {"empresa_id": {"$exists": False}, "empresa": {"$regex": empresa_nome, "$options": "i"}}
+        ]
+    else:
+        query["empresa_id"] = empresa_id
+    
     colaboradores = await db.portal_colaboradores.find(
-        {"empresa_id": empresa_id, "status": "pendente"},
+        query,
         {"_id": 0, "senha_hash": 0}
     ).to_list(100)
     
