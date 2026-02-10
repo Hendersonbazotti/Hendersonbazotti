@@ -444,8 +444,8 @@ class AcceptanceRequest(BaseModel):
 
 # ============ ACCEPTANCE ENDPOINTS (Públicos) ============
 
-@api_router.get("/aceite/validar/{token}")
-async def validate_acceptance_token(token: str):
+@api_router.get("/aceite_legacy/validar/{token}")
+async def validate_acceptance_token_legacy(token: str):
     """Valida um token de aceite (público)"""
     token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
     
@@ -466,8 +466,8 @@ async def validate_acceptance_token(token: str):
         "email": token_doc["email"]
     }
 
-@api_router.post("/aceite/confirmar/{token}")
-async def confirm_acceptance(token: str, request: Request):
+@api_router.post("/aceite_legacy/confirmar/{token}")
+async def confirm_acceptance_legacy(token: str, request: Request):
     """Confirma aceite usando token (público)"""
     token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
     
@@ -548,8 +548,8 @@ async def confirm_acceptance(token: str, request: Request):
         "accepted_at": acceptance_log["accepted_at"]
     }
 
-@api_router.get("/aceite/logs")
-async def get_acceptance_logs(
+@api_router.get("/aceite_legacy/logs")
+async def get_acceptance_logs_legacy(
     limit: int = 50,
     token_type: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
@@ -567,8 +567,8 @@ async def get_acceptance_logs(
 
 # ============ INVITE TOKENS (Convite Empresa) ============
 
-@api_router.get("/invite/validar/{token}")
-async def validate_invite_token(token: str):
+@api_router.get("/invite_legacy/validar/{token}")
+async def validate_invite_token_legacy(token: str):
     """Valida um token de convite de empresa (público)"""
     invite = await db.invite_tokens.find_one({"token": token}, {"_id": 0})
     
@@ -593,8 +593,8 @@ async def validate_invite_token(token: str):
         "temp_password": invite["temp_password"]
     }
 
-@api_router.post("/invite/usar/{token}")
-async def use_invite_token(token: str, request: Request):
+@api_router.post("/invite_legacy/usar/{token}")
+async def use_invite_token_legacy(token: str, request: Request):
     """Marca convite como usado após primeiro login"""
     invite = await db.invite_tokens.find_one({"token": token})
     
@@ -2213,7 +2213,7 @@ async def get_lead_email_history(
 # ===== ACEITE LGPD VIA TOKEN =====
 
 @api_router.get("/acceptance/validate/{token_type}/{token}")
-async def validate_acceptance_token(token_type: str, token: str):
+async def validate_acceptance_token_legacy(token_type: str, token: str):
     """Valida se um token de aceite é válido"""
     
     token_doc = await db.acceptance_tokens.find_one({"token": token, "token_type": token_type})
