@@ -42,15 +42,15 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Não afeta sessões em andamento
 - Link no menu admin: "Capacidade" (cor laranja)
 
-### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**27 routers modulares em `/app/backend/routes/` - Routers ativos e funcionais**:
+### ✅ REFATORAÇÃO MODULAR CONCLUÍDA - 10/02/2026
+**28 routers modulares em `/app/backend/routes/` - Sistema modularizado**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
 | `portal_colaborador.py` | ✅ ATIVO | Portal do colaborador |
-| `reports.py` | ✅ ATIVO | Dashboard e relatórios admin |
+| `reports.py` | ✅ ATIVO | Dashboard, relatórios, alertas performance |
 | `admin.py` | ✅ ATIVO | Métricas e health check |
-| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up |
+| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up, email history |
 | `financeiro.py` | ✅ ATIVO | Assinaturas, pagamentos, comissões |
 | `treinamentos.py` | ✅ ATIVO | Gestão de treinamentos |
 | `nr1_structure.py` | ✅ ATIVO | Estrutura organizacional |
@@ -65,19 +65,21 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `simuladores.py` | ✅ ATIVO | Simuladores de ganhos e comissões |
 | `nr1_campaigns.py` | ✅ ATIVO | Campanhas NR-1 |
 | `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores da empresa |
-| `auth.py` | ✅ **ATIVO** | Autenticação completa (login, registro, senha) |
-| `denuncias.py` | ✅ **ATIVO** | Canal de Denúncias e Ouvidoria |
-| `leads.py` | ✅ **ATIVO** | Leads de empresas, contabilidades e representantes |
-| `notifications.py` | ✅ **NOVO** | Sistema de notificações do usuário |
-| `email.py` | ✅ **NOVO** | Configuração e envio de emails |
-| `aceite_tokens.py` | ✅ **NOVO** | Aceites, contratos e convites |
+| `auth.py` | ✅ ATIVO | Autenticação completa (login, registro, senha) |
+| `denuncias.py` | ✅ ATIVO | Canal de Denúncias e Ouvidoria |
+| `leads.py` | ✅ ATIVO | Leads de empresas, contabilidades e representantes |
+| `notifications.py` | ✅ ATIVO | Sistema de notificações do usuário |
+| `email.py` | ✅ ATIVO | Configuração e envio de emails |
+| `aceite_tokens.py` | ✅ ATIVO | Aceites, contratos e convites |
+| `avaliacoes_nr1.py` | ✅ **NOVO** | Avaliações NR-1, tokens kiosk |
 | `email_tokens.py` | 📁 Preparado | Email/Tokens (pode ativar) |
 | `colaboradores.py` | 📁 Preparado | Colaboradores (código no server.py) |
 
-**Status Atual (10/02/2026 - Sessão atual):**
-- **server.py**: ~16.704 linhas (com código duplicado - próximo passo é remover código legado)
-- **Routers ativos**: 24 com endpoints funcionando
-- **Routers criados nesta sessão**: 6 novos (`auth`, `denuncias`, `leads`, `notifications`, `email`, `aceite_tokens`)
+**Status Final (10/02/2026):**
+- **server.py**: ~13.130 linhas (reduzido de ~16.704 - ~3.574 linhas removidas!)
+- **Routers ativos**: 25
+- **Endpoints no server.py**: 108 (de 197 originais)
+- **Routers criados/atualizados nesta sessão**: 7 (`auth`, `denuncias`, `leads`, `notifications`, `email`, `aceite_tokens`, `avaliacoes_nr1`)
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
