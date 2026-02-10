@@ -1624,8 +1624,8 @@ async def login_legacy(credentials: UserLogin):
     
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
-@api_router.get("/auth/me", response_model=User)
-async def get_me(current_user: dict = Depends(get_current_user)):
+@api_router.get("/auth/me_legacy", response_model=User)
+async def get_me_legacy(current_user: dict = Depends(get_current_user)):
     # Calculate trial days left
     trial_days_left = None
     is_trial = current_user.get("is_trial", False)
@@ -1740,8 +1740,8 @@ async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_
         "invite_link": invite_link  # For testing/demo purposes
     }
 
-@api_router.get("/auth/invite/{token}")
-async def get_invite_details(token: str):
+@api_router.get("/auth/invite_legacy/{token}")
+async def get_invite_details_legacy(token: str):
     """Get invite details for accept page"""
     invite = await db.user_invites.find_one({"token": token, "used": False}, {"_id": 0})
     
@@ -1774,8 +1774,8 @@ class AcceptInvite(BaseModel):
     token: str
     password: str
 
-@api_router.post("/auth/accept-invite")
-async def accept_invite(data: AcceptInvite):
+@api_router.post("/auth/accept-invite_legacy")
+async def accept_invite_legacy(data: AcceptInvite):
     """Accept invite and create user account"""
     invite = await db.user_invites.find_one({"token": data.token, "used": False})
     
@@ -1859,8 +1859,8 @@ class ForgotPasswordResend(BaseModel):
     email: str
     reset_token: str
 
-@api_router.post("/auth/forgot-password/init")
-async def forgot_password_init(data: ForgotPasswordInit):
+@api_router.post("/auth/forgot-password_legacy/init")
+async def forgot_password_init_legacy(data: ForgotPasswordInit):
     """Step 1: Verify email exists and return phone hint"""
     user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
     if not user:
@@ -1876,8 +1876,8 @@ async def forgot_password_init(data: ForgotPasswordInit):
         "phone_last_2": clean_phone[-2:] if len(clean_phone) >= 2 else "**"
     }
 
-@api_router.post("/auth/forgot-password/verify-phone")
-async def forgot_password_verify_phone(data: ForgotPasswordVerifyPhone):
+@api_router.post("/auth/forgot-password_legacy/verify-phone")
+async def forgot_password_verify_phone_legacy(data: ForgotPasswordVerifyPhone):
     """Step 2: Verify phone last 4 digits and send SMS code"""
     import random
     
@@ -1926,8 +1926,8 @@ async def forgot_password_verify_phone(data: ForgotPasswordVerifyPhone):
         "message": "Código enviado por SMS"
     }
 
-@api_router.post("/auth/forgot-password/verify-code")
-async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
+@api_router.post("/auth/forgot-password_legacy/verify-code")
+async def forgot_password_verify_code_legacy(data: ForgotPasswordVerifyCode):
     """Step 3: Verify SMS code and send password reset email"""
     reset_doc = await db.password_resets.find_one({
         "email": data.email.lower(),
@@ -1986,8 +1986,8 @@ async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
         "email_sent": True
     }
 
-@api_router.post("/auth/forgot-password/resend-code")
-async def forgot_password_resend_code(data: ForgotPasswordResend):
+@api_router.post("/auth/forgot-password_legacy/resend-code")
+async def forgot_password_resend_code_legacy(data: ForgotPasswordResend):
     """Resend SMS code"""
     import random
     
@@ -2031,8 +2031,8 @@ async def forgot_password_resend_code(data: ForgotPasswordResend):
         "message": "Novo código enviado"
     }
 
-@api_router.post("/auth/forgot-password/resend-email")
-async def forgot_password_resend_email(data: ForgotPasswordResend):
+@api_router.post("/auth/forgot-password_legacy/resend-email")
+async def forgot_password_resend_email_legacy(data: ForgotPasswordResend):
     """Resend password reset email"""
     reset_doc = await db.password_resets.find_one({
         "email": data.email.lower(),
@@ -2065,8 +2065,8 @@ class ForgotPasswordSendLink(BaseModel):
     email: str
     reset_token: str
 
-@api_router.post("/auth/forgot-password/send-link")
-async def forgot_password_send_link(data: ForgotPasswordSendLink):
+@api_router.post("/auth/forgot-password_legacy/send-link")
+async def forgot_password_send_link_legacy(data: ForgotPasswordSendLink):
     """Send password reset email after SMS verification"""
     reset_doc = await db.password_resets.find_one({
         "email": data.email.lower(),
@@ -2096,8 +2096,8 @@ async def forgot_password_send_link(data: ForgotPasswordSendLink):
     
     return {"success": True, "message": "Email enviado"}
 
-@api_router.post("/auth/forgot-password/resend")
-async def forgot_password_resend(data: ForgotPasswordResend):
+@api_router.post("/auth/forgot-password_legacy/resend")
+async def forgot_password_resend_legacy(data: ForgotPasswordResend):
     """Resend SMS code - alias for resend-code"""
     return await forgot_password_resend_code(data)
 
@@ -2112,8 +2112,8 @@ class SimplePasswordReset(BaseModel):
     new_password: str
 
 
-@api_router.post("/auth/forgot-password")
-async def simple_forgot_password(data: SimplePasswordResetRequest):
+@api_router.post("/auth/forgot-password_legacy")
+async def simple_forgot_password_legacy(data: SimplePasswordResetRequest):
     """Simple forgot password - sends email with reset link"""
     email = data.email.lower().strip()
     
@@ -2159,8 +2159,8 @@ async def simple_forgot_password(data: SimplePasswordResetRequest):
     return {"success": True, "message": "Email de recuperação enviado"}
 
 
-@api_router.post("/auth/reset-password")
-async def simple_reset_password(data: SimplePasswordReset):
+@api_router.post("/auth/reset-password_legacy")
+async def simple_reset_password_legacy(data: SimplePasswordReset):
     """Reset password using token"""
     # Find reset request by email_token OR reset_token
     reset_doc = await db.password_resets.find_one({
@@ -2219,8 +2219,8 @@ async def simple_reset_password(data: SimplePasswordReset):
     return {"success": True, "message": "Senha alterada com sucesso"}
 
 
-@api_router.post("/auth/create-test-accounts")
-async def create_test_accounts():
+@api_router.post("/auth/create-test-accounts_legacy")
+async def create_test_accounts_legacy():
     """
     Creates test accounts for all user roles.
     These accounts have full access (no trial restrictions).
