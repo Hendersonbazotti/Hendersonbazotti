@@ -68,6 +68,7 @@ function PublicFooter() {
               <li><Link to="/parceiros" className="hover:text-white transition-colors">Programa de Parceiros</Link></li>
               <li><Link to="/seja-representante" className="hover:text-white transition-colors">Seja um Representante</Link></li>
               <li><Link to="/login" className="hover:text-white transition-colors">Portal do Parceiro</Link></li>
+              <li><Link to="/credenciais-teste" className="hover:text-amber-400 transition-colors text-slate-500 text-xs mt-2 block">🔐 Área de Teste</Link></li>
             </ul>
           </div>
         </div>
