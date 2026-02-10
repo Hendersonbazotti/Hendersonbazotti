@@ -5,6 +5,21 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
+### ✅ ÁREA DE APROVAÇÕES DO RH - 10/02/2026
+- **Nova página**: `/dashboard/empresa/aprovacoes-portal`
+- **Funcionalidades**:
+  - Listagem de colaboradores pendentes de aprovação
+  - Listagem de familiares pendentes (telemedicina)
+  - Aprovar/Rejeitar com um clique
+  - Modal de confirmação para rejeição
+  - Busca por nome, email ou CPF
+  - Estatísticas em tempo real
+  - Vinculação automática do empresa_id ao aprovar
+- **Backend**: Endpoint `/api/portal-colaborador/pendentes/{empresa_id}` atualizado para buscar pendentes sem empresa_id
+- **Frontend**: 
+  - `/app/frontend/src/pages/EmpresaAprovacoesPortal.jsx`
+  - Link no menu lateral do DashboardEmpresa
+
 ### ✅ CORREÇÃO - PÁGINA AÇÕES AUTOMÁTICAS - 10/02/2026
 - **Bug corrigido**: "Objects are not valid as a React child" 
 - **Causa**: Backend retornava `trigger` como objeto `{type, condition}` mas frontend esperava string
