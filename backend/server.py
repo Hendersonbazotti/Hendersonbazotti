@@ -5301,6 +5301,14 @@ api_router.include_router(billing_v2_router.router)
 commissions_v2_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(commissions_v2_router.router)
 
+# Dashboards Router
+dashboards_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(dashboards_router.router)
+
+# Entidades Router
+entidades_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(entidades_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
