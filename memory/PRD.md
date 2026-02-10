@@ -5,6 +5,24 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
+### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
+- **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
+- **Funcionalidades**:
+  - Tela de bloqueio com senha
+  - Credenciais organizadas por perfil (Empresa, Super Admin, Representante, Contabilidade, Ouvidoria, Advogado)
+  - Botões para copiar email/senha
+  - Toggle para mostrar/ocultar senhas
+  - Lista de funcionalidades por perfil
+  - Seção especial para Portal do Colaborador
+- **Link no footer**: "🔐 Área de Teste" na seção Parceiros
+- **Arquivo**: `/app/frontend/src/pages/CredenciaisTestePage.jsx`
+
+### ✅ BADGE DE APROVAÇÕES PENDENTES - 10/02/2026
+- Badge vermelho no menu lateral do dashboard da empresa
+- Mostra quantidade de colaboradores/familiares aguardando aprovação
+- Atualiza automaticamente ao carregar o dashboard
+- **Arquivo modificado**: `/app/frontend/src/pages/DashboardEmpresa.js`
+
 ### ✅ ÁREA DE APROVAÇÕES DO RH - 10/02/2026
 - **Nova página**: `/dashboard/empresa/aprovacoes-portal`
 - **Funcionalidades**:
