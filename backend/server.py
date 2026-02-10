@@ -1675,8 +1675,8 @@ class CompanyUserInvite(BaseModel):
     role: str  # rh, ouvidoria, admin_empresa
     phone: Optional[str] = None
 
-@api_router.post("/empresa/{empresa_id}/users/invite")
-async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_user: dict = Depends(get_current_user)):
+@api_router.post("/empresa/{empresa_id}/users/invite_legacy")
+async def invite_company_user_legacy(empresa_id: str, data: CompanyUserInvite, current_user: dict = Depends(get_current_user)):
     """Invite a new user to the company via email"""
     await require_company_access(empresa_id, current_user)
     
