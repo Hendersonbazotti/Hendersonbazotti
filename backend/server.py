@@ -5776,7 +5776,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://social-platform-v2.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://clean-code-api.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function
@@ -8276,7 +8276,7 @@ async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_curr
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
     # Generate check-in URL
-    base_url = os.environ.get("APP_URL", "https://social-platform-v2.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://clean-code-api.preview.emergentagent.com")
     checkin_url = f"{base_url}/checkin/{ata_id}"
     
     # Generate QR code
