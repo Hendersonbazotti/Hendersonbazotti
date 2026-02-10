@@ -92,7 +92,10 @@ const TRIGGER_OPTIONS = [
   { value: 'sector_high_risk', label: 'Score médio do setor alto risco', valueType: 'number' },
   { value: 'risk_factor_detected', label: 'Fator de risco específico detectado', valueType: 'select' },
   { value: 'low_participation', label: 'Baixa participação em avaliação', valueType: 'number' },
-  { value: 'trend_worsening', label: 'Tendência de piora', valueType: 'number' }
+  { value: 'trend_worsening', label: 'Tendência de piora', valueType: 'number' },
+  // Backend v2 trigger types
+  { value: 'risk_level', label: 'Nível de risco', valueType: 'select' },
+  { value: 'trend', label: 'Tendência', valueType: 'number' }
 ];
 
 const ACTION_OPTIONS = [
