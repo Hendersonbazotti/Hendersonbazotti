@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { 
   ClipboardList, CheckCircle2, AlertCircle, Building2, Users,
-  Clock, ChevronRight, ChevronLeft, Send, Loader2, Shield
+  Clock, ChevronRight, ChevronLeft, Send, Loader2, Shield, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -25,6 +25,12 @@ function ResponderCampanha() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
+  
+  // Rate Limiting / Capacity Check
+  const [capacityStatus, setCapacityStatus] = useState('checking'); // checking, available, unavailable, granted
+  const [capacityInfo, setCapacityInfo] = useState(null);
+  const [sessionId, setSessionId] = useState(null);
+  const [countdown, setCountdown] = useState(0);
   
   // Dados da campanha
   const [company, setCompany] = useState(null);
