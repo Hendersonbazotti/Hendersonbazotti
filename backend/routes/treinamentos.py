@@ -2,7 +2,7 @@
 Router de Treinamentos - Gestão de treinamentos e progresso
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone
@@ -10,14 +10,12 @@ import uuid
 
 router = APIRouter(prefix="/treinamentos", tags=["Treinamentos"])
 
-# Dependências injetadas
+# Database injetado
 db = None
-get_current_user = None
 
-def set_dependencies(database, current_user_dep):
-    global db, get_current_user
+def set_database(database):
+    global db
     db = database
-    get_current_user = current_user_dep
 
 
 # ============ MODELS ============
@@ -25,13 +23,13 @@ def set_dependencies(database, current_user_dep):
 class TreinamentoCreate(BaseModel):
     titulo: str
     descricao: Optional[str] = None
-    tipo: str = "video"  # video, documento, quiz
+    tipo: str = "video"
     url: Optional[str] = None
     duracao_minutos: Optional[int] = None
     categoria: Optional[str] = None
     ordem: int = 0
     obrigatorio: bool = False
-    publico_alvo: List[str] = ["empresa"]  # empresa, representante, contabilidade
+    publico_alvo: List[str] = ["empresa"]
 
 class TreinamentoUpdate(BaseModel):
     titulo: Optional[str] = None
@@ -51,31 +49,14 @@ class ProgressoCreate(BaseModel):
     concluido: bool = False
 
 
-# ============ TREINAMENTOS (ADMIN) ============
-
-@router.post("/")
-async def create_treinamento(
-    treino: TreinamentoCreate,
-    current_user: dict = Depends(get_current_user)
-):
-    """Criar treinamento (admin only)"""
-    if current_user["role"] not in ["admin"]:
-        raise HTTPException(status_code=403, detail="Sem permissão")
-    
-    treino_dict = treino.model_dump()
-    treino_dict["id"] = str(uuid.uuid4())
-    treino_dict["is_active"] = True
-    treino_dict["created_at"] = datetime.now(timezone.utc).isoformat()
-    treino_dict["created_by"] = current_user["id"]
-    
-    await db.treinamentos.insert_one(treino_dict)
-    
-    return {"success": True, "treinamento": {k: v for k, v in treino_dict.items() if k != "_id"}}
-
+# ============ TREINAMENTOS ============
 
 @router.get("/")
 async def list_treinamentos(categoria: Optional[str] = None):
-    """Listar treinamentos ativos (público)"""
+    """Listar treinamentos ativos"""
+    if db is None:
+        return []
+    
     query = {"is_active": True}
     if categoria:
         query["categoria"] = categoria
@@ -84,44 +65,43 @@ async def list_treinamentos(categoria: Optional[str] = None):
     return treinamentos
 
 
-@router.get("/admin")
-async def list_all_treinamentos(current_user: dict = Depends(get_current_user)):
-    """Listar todos os treinamentos (admin)"""
-    if current_user["role"] not in ["admin"]:
-        raise HTTPException(status_code=403, detail="Sem permissão")
-    
-    treinamentos = await db.treinamentos.find({}, {"_id": 0}).sort("ordem", 1).to_list(200)
-    return treinamentos
-
-
 @router.get("/{treino_id}")
 async def get_treinamento(treino_id: str):
     """Obter treinamento específico"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
     treino = await db.treinamentos.find_one({"id": treino_id, "is_active": True}, {"_id": 0})
     if not treino:
         raise HTTPException(status_code=404, detail="Treinamento não encontrado")
     return treino
 
 
+@router.post("/")
+async def create_treinamento(treino: TreinamentoCreate):
+    """Criar treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treino_dict = treino.model_dump()
+    treino_dict["id"] = str(uuid.uuid4())
+    treino_dict["is_active"] = True
+    treino_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.treinamentos.insert_one(treino_dict)
+    return {"success": True, "treinamento": {k: v for k, v in treino_dict.items() if k != "_id"}}
+
+
 @router.put("/{treino_id}")
-async def update_treinamento(
-    treino_id: str,
-    update: TreinamentoUpdate,
-    current_user: dict = Depends(get_current_user)
-):
-    """Atualizar treinamento (admin)"""
-    if current_user["role"] not in ["admin"]:
-        raise HTTPException(status_code=403, detail="Sem permissão")
+async def update_treinamento(treino_id: str, update: TreinamentoUpdate):
+    """Atualizar treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
     
     update_data = {k: v for k, v in update.model_dump().items() if v is not None}
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
-    update_data["updated_by"] = current_user["id"]
     
-    result = await db.treinamentos.update_one(
-        {"id": treino_id},
-        {"$set": update_data}
-    )
-    
+    result = await db.treinamentos.update_one({"id": treino_id}, {"$set": update_data})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Treinamento não encontrado")
     
@@ -129,18 +109,14 @@ async def update_treinamento(
 
 
 @router.delete("/{treino_id}")
-async def delete_treinamento(treino_id: str, current_user: dict = Depends(get_current_user)):
-    """Desativar treinamento (admin)"""
-    if current_user["role"] not in ["admin"]:
-        raise HTTPException(status_code=403, detail="Sem permissão")
+async def delete_treinamento(treino_id: str):
+    """Desativar treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
     
     result = await db.treinamentos.update_one(
         {"id": treino_id},
-        {"$set": {
-            "is_active": False,
-            "deleted_at": datetime.now(timezone.utc).isoformat(),
-            "deleted_by": current_user["id"]
-        }}
+        {"$set": {"is_active": False, "deleted_at": datetime.now(timezone.utc).isoformat()}}
     )
     
     if result.modified_count == 0:
@@ -149,21 +125,19 @@ async def delete_treinamento(treino_id: str, current_user: dict = Depends(get_cu
     return {"success": True, "message": "Treinamento desativado"}
 
 
-# ============ ACESSO POR EMPRESA ============
+# ============ PROGRESSO ============
 
 @router.get("/empresa/{empresa_id}/access")
-async def get_empresa_treinamentos(
-    empresa_id: str,
-    current_user: dict = Depends(get_current_user)
-):
+async def get_empresa_treinamentos(empresa_id: str):
     """Listar treinamentos disponíveis para a empresa com progresso"""
-    # Buscar treinamentos
+    if db is None:
+        return []
+    
     treinamentos = await db.treinamentos.find(
         {"is_active": True, "publico_alvo": "empresa"},
         {"_id": 0}
     ).sort("ordem", 1).to_list(100)
     
-    # Buscar progresso
     progressos = await db.treinamento_progresso.find(
         {"empresa_id": empresa_id},
         {"_id": 0}
@@ -171,7 +145,6 @@ async def get_empresa_treinamentos(
     
     progresso_map = {p["treinamento_id"]: p for p in progressos}
     
-    # Combinar
     for treino in treinamentos:
         prog = progresso_map.get(treino["id"], {})
         treino["progresso"] = {
@@ -183,15 +156,12 @@ async def get_empresa_treinamentos(
     return treinamentos
 
 
-# ============ PROGRESSO ============
-
 @router.post("/progress")
-async def update_progress(
-    progresso: ProgressoCreate,
-    current_user: dict = Depends(get_current_user)
-):
+async def update_progress(progresso: ProgressoCreate):
     """Registrar/atualizar progresso em treinamento"""
-    # Verificar se treinamento existe
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
     treino = await db.treinamentos.find_one({"id": progresso.treinamento_id, "is_active": True})
     if not treino:
         raise HTTPException(status_code=404, detail="Treinamento não encontrado")
@@ -205,7 +175,6 @@ async def update_progress(
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     
-    # Upsert
     await db.treinamento_progresso.update_one(
         {
             "treinamento_id": progresso.treinamento_id,
@@ -220,8 +189,11 @@ async def update_progress(
 
 
 @router.get("/progress/{empresa_id}")
-async def get_empresa_progress(empresa_id: str, current_user: dict = Depends(get_current_user)):
+async def get_empresa_progress(empresa_id: str):
     """Obter progresso de todos os treinamentos da empresa"""
+    if db is None:
+        return []
+    
     progressos = await db.treinamento_progresso.find(
         {"empresa_id": empresa_id},
         {"_id": 0}
@@ -232,25 +204,23 @@ async def get_empresa_progress(empresa_id: str, current_user: dict = Depends(get
 # ============ ESTATÍSTICAS ============
 
 @router.get("/stats/{empresa_id}")
-async def get_training_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
+async def get_training_stats(empresa_id: str):
     """Estatísticas de treinamentos da empresa"""
-    # Total de treinamentos disponíveis
-    total_treinos = await db.treinamentos.count_documents({"is_active": True, "publico_alvo": "empresa"})
+    if db is None:
+        return {}
     
-    # Treinamentos obrigatórios
+    total_treinos = await db.treinamentos.count_documents({"is_active": True, "publico_alvo": "empresa"})
     obrigatorios = await db.treinamentos.count_documents({
         "is_active": True,
         "publico_alvo": "empresa",
         "obrigatorio": True
     })
     
-    # Concluídos pela empresa
     concluidos = await db.treinamento_progresso.count_documents({
         "empresa_id": empresa_id,
         "concluido": True
     })
     
-    # Obrigatórios concluídos
     treinos_obrigatorios = await db.treinamentos.find(
         {"is_active": True, "publico_alvo": "empresa", "obrigatorio": True},
         {"id": 1}
