@@ -43,28 +43,34 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Link no menu admin: "Capacidade" (cor laranja)
 
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**18 routers modulares em `/app/backend/routes/` - ATIVOS**:
+**20 routers modulares em `/app/backend/routes/` - 168 endpoints migrados**:
 
-| Router | Tamanho | Status | Funcionalidades |
-|--------|---------|--------|-----------------|
-| `portal_colaborador.py` | 13KB | ✅ OK | Portal do colaborador |
-| `reports.py` | 9KB | ✅ OK | Dashboard e relatórios admin |
-| `admin.py` | 3.5KB | ✅ OK | Métricas e health check |
-| `crm.py` | 10KB | ✅ OK | Pipeline CRM, tasks, follow-up |
-| `financeiro.py` | 8KB | ✅ OK | Assinaturas, pagamentos, comissões |
-| `treinamentos.py` | 7KB | ✅ OK | Gestão de treinamentos |
-| `nr1_structure.py` | 10KB | ✅ OK | Estrutura organizacional |
-| `meetings.py` | 19KB | ✅ OK | Reuniões (factory) |
-| `minutes.py` | 20KB | ✅ OK | Atas (factory) |
-| `signatures.py` | 15KB | ✅ OK | Assinaturas (factory) |
-| `pulse.py` | 19KB | ✅ OK | Pesquisas de pulso (factory) |
-| `ownership.py` | 15KB | ✅ **NOVO** | Sistema de ownership 30 dias |
-| `rate_limiting.py` | 14KB | ✅ **NOVO** | Controle de capacidade |
-| `email_tokens.py` | 12KB | 📁 Preparado | Email/Tokens (não ativado) |
-| `auth.py` | 9KB | 📁 Backup | Autenticação (código no server.py) |
-| `leads.py` | 9KB | 📁 Backup | Leads (código no server.py) |
-| `denuncias.py` | 10KB | 📁 Backup | Denúncias (código no server.py) |
-| `colaboradores.py` | 11KB | 📁 Backup | Colaboradores (código no server.py) |
+| Router | Status | Funcionalidades |
+|--------|--------|-----------------|
+| `portal_colaborador.py` | ✅ OK | Portal do colaborador |
+| `reports.py` | ✅ OK | Dashboard e relatórios admin |
+| `admin.py` | ✅ OK | Métricas e health check |
+| `crm.py` | ✅ OK | Pipeline CRM, tasks, follow-up |
+| `financeiro.py` | ✅ OK | Assinaturas, pagamentos, comissões |
+| `treinamentos.py` | ✅ OK | Gestão de treinamentos |
+| `nr1_structure.py` | ✅ OK | Estrutura organizacional |
+| `meetings.py` | ✅ OK | Reuniões (factory) |
+| `minutes.py` | ✅ OK | Atas (factory) |
+| `signatures.py` | ✅ OK | Assinaturas (factory) |
+| `pulse.py` | ✅ OK | Pesquisas de pulso (factory) |
+| `ownership.py` | ✅ **NOVO** | Sistema de ownership 30 dias |
+| `rate_limiting.py` | ✅ **NOVO** | Controle de capacidade e manutenção |
+| `materials.py` | ✅ **NOVO** | Materiais, biblioteca e kits parceiros |
+| `email_tokens.py` | 📁 Preparado | Email/Tokens (não ativado) |
+| `auth.py` | 📁 Backup | Autenticação (código no server.py) |
+| `leads.py` | 📁 Backup | Leads (código no server.py) |
+| `denuncias.py` | 📁 Backup | Denúncias (código no server.py) |
+| `colaboradores.py` | 📁 Backup | Colaboradores (código no server.py) |
+
+**Status:**
+- **server.py**: ~20.462 linhas (290 endpoints, alguns migrados para `_legacy`)
+- **Routers ativos**: 14 com endpoints funcionando
+- **Endpoints migrados**: ~168 (dos 290 originais, ~25 foram movidos para `_legacy`)
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
