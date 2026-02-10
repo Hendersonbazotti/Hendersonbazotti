@@ -124,6 +124,10 @@ class User(BaseModel):
     def __init__(self, **data):
         if 'id' not in data or data['id'] is None:
             data['id'] = str(uuid.uuid4())
+        # Convert datetime to string for created_at
+        if 'created_at' in data and data['created_at'] is not None:
+            if isinstance(data['created_at'], datetime):
+                data['created_at'] = data['created_at'].isoformat()
         super().__init__(**data)
 
 
