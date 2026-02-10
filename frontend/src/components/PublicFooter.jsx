@@ -38,6 +38,7 @@ function PublicFooter() {
           <div>
             <h4 className="text-white font-semibold mb-4">Recursos</h4>
             <ul className="space-y-2 text-sm">
+              <li><Link to="/portal-colaborador" className="hover:text-teal-400 transition-colors font-medium">Portal do Colaborador</Link></li>
               <li><Link to="/ajuda" className="hover:text-white transition-colors">Central de Ajuda</Link></li>
               <li><Link to="/nr1-saiba-mais" className="hover:text-white transition-colors">Saiba mais sobre NR-1</Link></li>
               <li><Link to="/guia-colaborador" className="hover:text-white transition-colors">Guia do Colaborador</Link></li>
