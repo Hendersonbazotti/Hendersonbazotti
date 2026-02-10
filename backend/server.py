@@ -10494,6 +10494,9 @@ async def gerar_pdf_exemplo_demo():
     )
 
 # ============ TAREFA 5: OWNERSHIP, 30 DIAS, BLOQUEIOS, COMISSÃO ============
+# >>> ENDPOINTS MOVIDOS PARA /app/backend/routes/ownership.py <<<
+# Os endpoints abaixo foram migrados para o router modular.
+# Mantidos aqui apenas como backup (com prefixo _legacy).
 
 # === OWNERSHIP STATUS VALUES ===
 # pending  - Lead cadastrado mas LGPD não aceito (ownership não iniciado)
@@ -10507,8 +10510,8 @@ class OwnershipReassignRequest(BaseModel):
     new_accounting_owner_id: Optional[str] = None
     reason: str  # Motivo da reatribuição (obrigatório para auditoria)
 
-@api_router.get("/ownership/check/{entity_type}/{entity_id}")
-async def check_ownership_status(
+@api_router.get("/ownership_legacy/check/{entity_type}/{entity_id}")
+async def check_ownership_status_legacy(
     entity_type: str, 
     entity_id: str, 
     current_user: dict = Depends(get_current_user)
