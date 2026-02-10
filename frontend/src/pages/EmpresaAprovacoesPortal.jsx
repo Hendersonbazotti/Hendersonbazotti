@@ -66,7 +66,10 @@ export default function EmpresaAprovacoesPortal() {
         ? `${API}/api/portal-colaborador/aprovar-colaborador/${id}`
         : `${API}/api/portal-colaborador/aprovar-familiar/${id}`;
       
-      await axios.post(endpoint, {}, { headers: { Authorization: `Bearer ${token}` } });
+      // Passar empresa_id para vincular o colaborador
+      const body = type === 'colaborador' ? { empresa_id: tenantId } : {};
+      
+      await axios.post(endpoint, body, { headers: { Authorization: `Bearer ${token}` } });
       
       toast.success(`${type === 'colaborador' ? 'Colaborador' : 'Familiar'} "${nome}" aprovado com sucesso!`);
       
