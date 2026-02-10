@@ -8711,6 +8711,10 @@ api_router.include_router(notifications_router.router)
 email_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(email_router.router)
 
+# Aceite/Tokens Router
+aceite_tokens_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(aceite_tokens_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
