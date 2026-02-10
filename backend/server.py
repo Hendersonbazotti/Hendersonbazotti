@@ -14214,6 +14214,13 @@ api_router.include_router(pulse_router)
 portal_colaborador.set_database(db)
 api_router.include_router(portal_colaborador.router)
 
+# Routers Modulares - Denúncias e Colaboradores
+denuncias_router.set_dependencies(db, get_current_user)
+api_router.include_router(denuncias_router.router)
+
+colaboradores_router.set_dependencies(db, get_current_user)
+api_router.include_router(colaboradores_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
