@@ -1,57 +1,94 @@
 """
-Router de Autenticação - Login, Registro, Recuperação de senha
+Router de Autenticação Completo - Login, Registro, Recuperação de Senha, Convites
+Migrado do server.py para modularização
 """
 
 from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 import uuid
-import hashlib
-import secrets
+import bcrypt
 import jwt
+import random
+import string
+import os
 
-router = APIRouter(prefix="/auth", tags=["Autenticação"])
+router = APIRouter(tags=["Autenticação"])
+security = HTTPBearer()
 
-# Database e dependências serão injetadas
+# Database e dependências - injetadas via set_dependencies
 db = None
-SECRET_KEY = None
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+JWT_SECRET = None
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
 
-def set_dependencies(database, secret_key):
-    global db, SECRET_KEY
+
+def set_dependencies(database, jwt_secret):
+    """Injeta dependências do banco de dados e JWT"""
+    global db, JWT_SECRET
     db = database
-    SECRET_KEY = secret_key
+    JWT_SECRET = jwt_secret
 
 
 # ============ HELPERS ============
 
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+    """Hash password using bcrypt"""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return hash_password(plain_password) == hashed_password
+    """Verify password against hash"""
+    if not hashed_password:
+        return False
+    try:
+        return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
+    except Exception:
+        return False
+
 
 def generate_temp_password(length: int = 10) -> str:
-    alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%"
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
+    """Generate a temporary password with 1 uppercase, 1 lowercase, and 4+ numbers"""
+    uppercase = random.choice(string.ascii_uppercase)
+    lowercase = random.choice(string.ascii_lowercase)
+    numbers = ''.join(random.choices(string.digits, k=4))
+    remaining = ''.join(random.choices(string.ascii_letters + string.digits, k=length-6))
+    password = list(uppercase + lowercase + numbers + remaining)
+    random.shuffle(password)
+    return ''.join(password)
+
 
 def create_access_token(data: dict) -> str:
+    """Create JWT access token"""
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get current authenticated user from JWT token"""
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 # ============ MODELS ============
-
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str
-    panel: Optional[str] = None
-
 
 class UserRegister(BaseModel):
     email: EmailStr
@@ -62,8 +99,14 @@ class UserRegister(BaseModel):
     tenant_id: Optional[str] = None
 
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+    panel: Optional[str] = None
+
+
 class User(BaseModel):
-    id: str
+    id: str = None
     email: str
     name: str
     role: str
@@ -75,6 +118,13 @@ class User(BaseModel):
     trial_expires_at: Optional[str] = None
     allowed_panel: Optional[str] = None
     created_at: Optional[str] = None
+    phone: Optional[str] = None
+    created_by: Optional[str] = None
+
+    def __init__(self, **data):
+        if 'id' not in data or data['id'] is None:
+            data['id'] = str(uuid.uuid4())
+        super().__init__(**data)
 
 
 class TokenResponse(BaseModel):
@@ -83,44 +133,94 @@ class TokenResponse(BaseModel):
     user: User
 
 
-class ForgotPasswordRequest(BaseModel):
+class CompanyUserInvite(BaseModel):
     email: EmailStr
+    name: str
+    role: str
+    phone: Optional[str] = None
 
 
-class ResetPasswordRequest(BaseModel):
+class AcceptInvite(BaseModel):
+    token: str
+    password: str
+
+
+class ForgotPasswordInit(BaseModel):
+    email: str
+
+
+class ForgotPasswordVerifyPhone(BaseModel):
+    email: str
+    phone_last_4: str
+
+
+class ForgotPasswordVerifyCode(BaseModel):
+    email: str
+    reset_token: str
+    code: str
+
+
+class ForgotPasswordResend(BaseModel):
+    email: str
+    reset_token: str
+
+
+class ForgotPasswordSendLink(BaseModel):
+    email: str
+    reset_token: str
+
+
+class SimplePasswordResetRequest(BaseModel):
+    email: str
+
+
+class SimplePasswordReset(BaseModel):
     token: str
     new_password: str
 
 
-# ============ ENDPOINTS ============
+# ============ AUTH ENDPOINTS ============
 
-@router.post("/register", response_model=TokenResponse)
+@router.post("/auth/register", response_model=TokenResponse)
 async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
     """Registro de novo usuário"""
-    existing = await db.users.find_one({"email": user_data.email.lower()}, {"_id": 0})
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
     user_dict = user_data.model_dump(exclude={"password"})
-    user_dict["email"] = user_data.email.lower()
     user_dict["id"] = str(uuid.uuid4())
     user_dict["created_at"] = datetime.now(timezone.utc).isoformat()
     user_dict["password_hash"] = hash_password(user_data.password)
-    user_dict["is_active"] = True
     
     await db.users.insert_one(user_dict)
     
     user = User(**{k: v for k, v in user_dict.items() if k != "password_hash"})
     token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
     
+    # TAREFA 16: Enviar email de boas-vindas com kit de marketing
+    if user.role in ["contabilidade", "representante", "empresa"]:
+        # Import here to avoid circular imports
+        try:
+            from email_module import send_welcome_kit_email
+            background_tasks.add_task(
+                send_welcome_kit_email,
+                db,
+                user.email,
+                user.name,
+                user.role
+            )
+        except ImportError:
+            pass
+    
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/auth/login", response_model=TokenResponse)
 async def login(credentials: UserLogin):
     """Login de usuário"""
     user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
-    if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password", "")):
+    if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     # Check if user is active
@@ -150,7 +250,7 @@ async def login(credentials: UserLogin):
             }
             raise HTTPException(
                 status_code=403, 
-                detail=f"Usuário não tem permissão para {panel_names.get(credentials.panel, 'este painel')}."
+                detail=f"Usuário não tem permissão para {panel_names.get(credentials.panel, 'este painel')}. Tente {panel_names.get(allowed_panel, 'outro painel')}."
             )
         
         if not allowed_panel:
@@ -193,59 +293,676 @@ async def login(credentials: UserLogin):
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
 
-@router.post("/forgot-password")
-async def forgot_password(request: ForgotPasswordRequest):
-    """Inicia processo de recuperação de senha"""
-    user = await db.users.find_one({"email": request.email.lower()}, {"_id": 0})
-    if not user:
-        # Não revelar se email existe
-        return {"message": "Se o email existir, você receberá instruções para recuperar sua senha"}
+@router.get("/auth/me", response_model=User)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    """Obter dados do usuário autenticado"""
+    trial_days_left = None
+    is_trial = current_user.get("is_trial", False)
+    trial_expires_at = current_user.get("trial_expires_at")
     
-    # Gerar token de reset
-    reset_token = secrets.token_urlsafe(32)
+    if is_trial and trial_expires_at:
+        if isinstance(trial_expires_at, str):
+            trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        elif isinstance(trial_expires_at, datetime) and trial_expires_at.tzinfo is None:
+            trial_expires_at = trial_expires_at.replace(tzinfo=timezone.utc)
+        
+        now = datetime.now(timezone.utc)
+        if trial_expires_at > now:
+            trial_days_left = (trial_expires_at - now).days
+        else:
+            trial_days_left = 0
+    
+    user_data = {**current_user}
+    user_data["trial_days_left"] = trial_days_left
+    
+    return User(**user_data)
+
+
+# ============ COMPANY USER INVITE ============
+
+@router.post("/empresa/{empresa_id}/users/invite")
+async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_user: dict = Depends(get_current_user)):
+    """Invite a new user to the company via email"""
+    # Validate access
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        if current_user.get("empresa_id") != empresa_id:
+            raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem convidar usuários")
+    
+    allowed_roles = ["rh", "ouvidoria", "admin_empresa"]
+    if data.role not in allowed_roles:
+        raise HTTPException(status_code=400, detail=f"Role inválido. Apenas: {', '.join(allowed_roles)}")
+    
+    existing = await db.users.find_one({"email": data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
+    
+    invite_token = str(uuid.uuid4())
+    
+    role_panel_map = {
+        "rh": "empresa",
+        "admin_empresa": "empresa",
+        "ouvidoria": "ouvidoria"
+    }
+    
+    invite_data = {
+        "token": invite_token,
+        "email": data.email.lower(),
+        "name": data.name,
+        "role": data.role,
+        "phone": data.phone,
+        "empresa_id": empresa_id,
+        "allowed_panel": role_panel_map.get(data.role, "empresa"),
+        "invited_by": current_user["id"],
+        "invited_by_name": current_user.get("name", ""),
+        "created_at": datetime.now(timezone.utc),
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+        "used": False
+    }
+    
+    await db.user_invites.insert_one(invite_data)
+    
+    company = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    invite_link = f"{base_url}/aceitar-convite?token={invite_token}"
+    print(f"[MOCK EMAIL] Invite for {data.email}: {invite_link}")
+    print(f"  Company: {company_name}")
+    print(f"  Role: {data.role}")
+    print(f"  Invited by: {current_user.get('name')}")
+    
+    return {
+        "success": True,
+        "message": f"Convite enviado para {data.email}",
+        "invite_token": invite_token,
+        "invite_link": invite_link
+    }
+
+
+@router.get("/auth/invite/{token}")
+async def get_invite_details(token: str):
+    """Get invite details for accept page"""
+    invite = await db.user_invites.find_one({"token": token, "used": False}, {"_id": 0})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    company = await db.empresas.find_one({"tenant_id": invite.get("empresa_id")}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    return {
+        "email": invite.get("email"),
+        "name": invite.get("name"),
+        "role": invite.get("role"),
+        "company_name": company_name,
+        "invited_by": invite.get("invited_by_name")
+    }
+
+
+@router.post("/auth/accept-invite")
+async def accept_invite(data: AcceptInvite):
+    """Accept invite and create user account"""
+    invite = await db.user_invites.find_one({"token": data.token, "used": False})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    password = data.password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    user = User(
+        email=invite.get("email"),
+        name=invite.get("name"),
+        role=invite.get("role"),
+        empresa_id=invite.get("empresa_id"),
+        tenant_id=invite.get("empresa_id"),
+        phone=invite.get("phone"),
+        allowed_panel=invite.get("allowed_panel"),
+        created_by=invite.get("invited_by")
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["password_hash"] = hash_password(password)
+    
+    await db.users.insert_one(user_dict)
+    
+    await db.user_invites.update_one(
+        {"token": data.token},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc), "user_id": user.id}}
+    )
+    
+    response_dict = {k: v for k, v in user_dict.items() if k not in ["password_hash", "_id"]}
+    
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    return {
+        "success": True,
+        "message": "Conta criada com sucesso!",
+        "access_token": token,
+        "user": response_dict
+    }
+
+
+# ============ PASSWORD RECOVERY ============
+
+@router.post("/auth/forgot-password/init")
+async def forgot_password_init(data: ForgotPasswordInit):
+    """Step 1: Verify email exists and return phone hint"""
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    if len(phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado. Contate o suporte.")
+    
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    return {
+        "phone_last_2": clean_phone[-2:] if len(clean_phone) >= 2 else "**"
+    }
+
+
+@router.post("/auth/forgot-password/verify-phone")
+async def forgot_password_verify_phone(data: ForgotPasswordVerifyPhone):
+    """Step 2: Verify phone last 4 digits and send SMS code"""
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    if len(clean_phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado")
+    
+    if clean_phone[-4:] != data.phone_last_4:
+        raise HTTPException(status_code=400, detail="Dígitos incorretos")
+    
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    reset_token = str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email": data.email.lower(),
+                "code": code,
+                "reset_token": reset_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        },
+        upsert=True
+    )
+    
+    print(f"[MOCK SMS] Code for {data.email}: {code} (sent to {clean_phone})")
+    
+    return {
+        "reset_token": reset_token,
+        "message": "Código enviado por SMS"
+    }
+
+
+@router.post("/auth/forgot-password/verify-code")
+async def forgot_password_verify_code(data: ForgotPasswordVerifyCode):
+    """Step 3: Verify SMS code and send password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida ou expirada")
+    
+    expires_at = reset_doc.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at < datetime.now(timezone.utc):
+            raise HTTPException(status_code=400, detail="Código expirado. Solicite um novo.")
+    
+    attempts = reset_doc.get("attempts", 0)
+    if attempts >= 5:
+        raise HTTPException(status_code=400, detail="Muitas tentativas. Solicite um novo código.")
+    
+    if reset_doc.get("code") != data.code:
+        await db.password_resets.update_one(
+            {"email": data.email.lower()},
+            {"$inc": {"attempts": 1}}
+        )
+        raise HTTPException(status_code=400, detail="Código inválido")
+    
+    email_token = str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {
+        "success": True,
+        "message": "Email de recuperação enviado",
+        "email_sent": True
+    }
+
+
+@router.post("/auth/forgot-password/resend-code")
+async def forgot_password_resend_code(data: ForgotPasswordResend):
+    """Resend SMS code"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    new_token = str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "code": code,
+                "reset_token": new_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        }
+    )
+    
+    print(f"[MOCK SMS] New code for {data.email}: {code}")
+    
+    return {
+        "reset_token": new_token,
+        "message": "Novo código enviado"
+    }
+
+
+@router.post("/auth/forgot-password/resend-email")
+async def forgot_password_resend_email(data: ForgotPasswordResend):
+    """Resend password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link resent for {data.email}: {reset_link}")
+    
+    return {"message": "Email reenviado"}
+
+
+@router.post("/auth/forgot-password/send-link")
+async def forgot_password_send_link(data: ForgotPasswordSendLink):
+    """Send password reset email after SMS verification"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {"success": True, "message": "Email enviado"}
+
+
+@router.post("/auth/forgot-password/resend")
+async def forgot_password_resend(data: ForgotPasswordResend):
+    """Resend SMS code - alias for resend-code"""
+    return await forgot_password_resend_code(data)
+
+
+@router.post("/auth/forgot-password")
+async def simple_forgot_password(data: SimplePasswordResetRequest):
+    """Simple forgot password - sends email with reset link"""
+    email = data.email.lower().strip()
+    
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    
+    if not user:
+        return {"success": True, "message": "Se o email estiver cadastrado, você receberá o link"}
+    
+    reset_token = str(uuid.uuid4())
     expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
     
-    await db.password_reset_tokens.insert_one({
-        "token": reset_token,
-        "user_id": user["id"],
-        "email": request.email.lower(),
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "expires_at": expires_at.isoformat(),
-        "used": False
-    })
+    await db.password_resets.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "email": email,
+                "reset_token": reset_token,
+                "expires_at": expires_at,
+                "created_at": datetime.now(timezone.utc),
+                "used": False
+            }
+        },
+        upsert=True
+    )
     
-    # TODO: Enviar email com link de reset
-    # O link seria: /reset-password?token={reset_token}
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={reset_token}"
     
-    return {"message": "Se o email existir, você receberá instruções para recuperar sua senha"}
+    masked = email[0] + "***" + email[email.index("@")-1:] if "@" in email else email
+    
+    print(f"[Password Reset] Token generated for {masked}")
+    print(f"[EMAIL] Reset link for {email}: {reset_link}")
+    
+    return {"success": True, "message": "Email de recuperação enviado"}
 
 
-@router.post("/reset-password")
-async def reset_password(request: ResetPasswordRequest):
-    """Reseta a senha usando o token"""
-    token_doc = await db.password_reset_tokens.find_one({
-        "token": request.token,
-        "used": False
+@router.post("/auth/reset-password")
+async def simple_reset_password(data: SimplePasswordReset):
+    """Reset password using token"""
+    reset_doc = await db.password_resets.find_one({
+        "$or": [
+            {"email_token": data.token, "used": {"$ne": True}},
+            {"reset_token": data.token, "used": {"$ne": True}}
+        ]
     })
     
-    if not token_doc:
+    if not reset_doc:
         raise HTTPException(status_code=400, detail="Token inválido ou expirado")
     
-    # Verificar expiração
-    expires_at = datetime.fromisoformat(token_doc["expires_at"].replace('Z', '+00:00'))
-    if datetime.now(timezone.utc) > expires_at:
-        raise HTTPException(status_code=400, detail="Token expirado")
+    expires_at = reset_doc.get("email_expires_at") or reset_doc.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Token expirado. Solicite um novo link.")
     
-    # Atualizar senha
-    await db.users.update_one(
-        {"id": token_doc["user_id"]},
-        {"$set": {"password_hash": hash_password(request.new_password)}}
+    email = reset_doc.get("email")
+    
+    password = data.new_password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    
+    result = await db.users.update_one(
+        {"email": email},
+        {"$set": {"password_hash": hashed_password, "password": hashed_password, "updated_at": datetime.now(timezone.utc)}}
     )
     
-    # Marcar token como usado
-    await db.password_reset_tokens.update_one(
-        {"token": request.token},
-        {"$set": {"used": True, "used_at": datetime.now(timezone.utc).isoformat()}}
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    await db.password_resets.update_one(
+        {"email": email},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc)}}
     )
     
-    return {"message": "Senha alterada com sucesso"}
+    print(f"[Password Reset] Password changed successfully for {email}")
+    
+    return {"success": True, "message": "Senha alterada com sucesso"}
+
+
+# ============ TEST ACCOUNTS ============
+
+@router.post("/auth/create-test-accounts")
+async def create_test_accounts():
+    """
+    Creates test accounts for all user roles.
+    These accounts have full access (no trial restrictions).
+    Password for all: teste123
+    """
+    TEST_TENANT_ID = "test-tenant-plataforma"
+    
+    test_empresa = {
+        "id": TEST_TENANT_ID,
+        "tenant_id": TEST_TENANT_ID,
+        "name": "Empresa Teste Plataforma",
+        "cnpj": "00.000.000/0001-99",
+        "city": "São Paulo",
+        "state": "SP",
+        "employees_count": "100-300",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    existing_admin = await db.users.find_one({"email": "admin@teste.com"})
+    if existing_admin:
+        return {
+            "status": "already_exists",
+            "message": "Contas de teste já existem",
+            "accounts": [
+                {"email": "admin@teste.com", "role": "admin"},
+                {"email": "empresa@teste.com", "role": "empresa"},
+                {"email": "contabilidade@teste.com", "role": "contabilidade"},
+                {"email": "representante@teste.com", "role": "representante"},
+                {"email": "ouvidoria@teste.com", "role": "ouvidoria"},
+                {"email": "colaborador@teste.com", "role": "colaborador"},
+            ]
+        }
+    
+    await db.empresas.update_one(
+        {"id": TEST_TENANT_ID},
+        {"$set": test_empresa},
+        upsert=True
+    )
+    
+    test_subscription = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "plan_name": "Enterprise (Teste)",
+        "amount": 0,
+        "status": "active",
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.subscriptions.update_one(
+        {"empresa_id": TEST_TENANT_ID},
+        {"$set": test_subscription},
+        upsert=True
+    )
+    
+    hashed_password = hash_password("teste123")
+    
+    test_users = [
+        {
+            "id": str(uuid.uuid4()),
+            "email": "admin@teste.com",
+            "name": "Admin Teste",
+            "password_hash": hashed_password,
+            "role": "admin",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "empresa@teste.com",
+            "name": "RH Empresa Teste",
+            "password_hash": hashed_password,
+            "role": "empresa",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "contabilidade@teste.com",
+            "name": "Contabilidade Teste",
+            "password_hash": hashed_password,
+            "role": "contabilidade",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "representante@teste.com",
+            "name": "Representante Teste",
+            "password_hash": hashed_password,
+            "role": "representante",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "ouvidoria@teste.com",
+            "name": "Ouvidor Teste",
+            "password_hash": hashed_password,
+            "role": "ouvidoria",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "colaborador@teste.com",
+            "name": "Colaborador Teste",
+            "password_hash": hashed_password,
+            "role": "colaborador",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+    ]
+    
+    created_accounts = []
+    for user in test_users:
+        await db.users.update_one(
+            {"email": user["email"]},
+            {"$set": user},
+            upsert=True
+        )
+        created_accounts.append({
+            "email": user["email"],
+            "role": user["role"],
+            "name": user["name"]
+        })
+    
+    test_collaborator = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "tenant_id": TEST_TENANT_ID,
+        "name": "Colaborador Teste",
+        "email": "colaborador@teste.com",
+        "cpf": "000.000.000-00",
+        "sector": "Administrativo",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.colaboradores.update_one(
+        {"email": "colaborador@teste.com"},
+        {"$set": test_collaborator},
+        upsert=True
+    )
+    
+    return {
+        "status": "created",
+        "message": "Contas de teste criadas com sucesso!",
+        "tenant_id": TEST_TENANT_ID,
+        "password": "teste123",
+        "accounts": created_accounts
+    }
