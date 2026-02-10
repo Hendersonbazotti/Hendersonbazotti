@@ -422,8 +422,19 @@ export default function AcoesAutomaticasPage() {
                               // Handle both string trigger and object trigger formats
                               const triggerType = typeof rule.trigger === 'object' ? rule.trigger?.type : rule.trigger;
                               const triggerLabel = TRIGGER_OPTIONS.find(t => t.value === triggerType)?.label || triggerType || 'Personalizado';
-                              const triggerValue = rule.trigger_value || (typeof rule.trigger === 'object' ? JSON.stringify(rule.trigger.condition || {}) : '');
-                              return `${triggerLabel}${triggerValue ? ` (${triggerValue})` : ''}`;
+                              
+                              // Format the condition in a readable way
+                              let conditionText = '';
+                              if (rule.trigger_value) {
+                                conditionText = `≥ ${rule.trigger_value}`;
+                              } else if (typeof rule.trigger === 'object' && rule.trigger.condition) {
+                                const cond = rule.trigger.condition;
+                                if (cond.risk_level) conditionText = `nível: ${cond.risk_level === 'high' ? 'Alto' : cond.risk_level}`;
+                                else if (cond.trend_decline) conditionText = `piora > ${cond.trend_decline}%`;
+                                else conditionText = Object.entries(cond).map(([k, v]) => `${k}: ${v}`).join(', ');
+                              }
+                              
+                              return `${triggerLabel}${conditionText ? ` (${conditionText})` : ''}`;
                             })()}
                           </p>
                         </div>
