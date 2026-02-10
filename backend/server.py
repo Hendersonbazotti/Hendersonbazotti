@@ -3252,83 +3252,8 @@ def calcular_plano(num_colaboradores: int) -> dict:
     }
 
 
-# ============ TAREFA 9: SIMULADORES DE GANHOS E COMISSIONAMENTO ============
-
-# Configuração de comissões - REGRAS OFICIAIS PADRONIZADAS
-COMMISSION_CONFIG = {
-    "contabilidade": {
-        "percentual": 0.20,  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
-        "descricao": "20% do valor recorrente mensal das empresas ativas"
-    },
-    "representante": {
-        "percentual": 0.20,  # 20% comissão recorrente mensal (PADRÃO OFICIAL)
-        "bonus_primeira_ativacao": 400.00,  # R$ 400 na 1ª empresa da contabilidade
-        "descricao": "20% do valor recorrente mensal + R$ 400 bônus primeira ativação"
-    },
-    "preco_por_colaborador": 3.90,  # Preço médio por colaborador
-    "ticket_medio": 299,  # Ticket médio por empresa
-    "regras": {
-        "PERC_CONTABILIDADE": 20,
-        "PERC_REPRESENTANTE": 20,
-        "BONUS_PRIMEIRA_ATIVACAO": 400,
-        "descricao_bonus": "R$ 400 na primeira ativação da primeira empresa de cada contabilidade vinculada"
-    }
-}
-
-class SimuladorInput(BaseModel):
-    """Entrada do simulador de ganhos"""
-    num_empresas: int = 10
-    colaboradores_medio: int = 50
-    preco_por_colaborador: float = 3.90
-    comissao_percentual: float = 20.0  # Em percentual (20 = 20%) - PADRÃO OFICIAL
-    incluir_niveis: bool = False
-
-@api_router.get("/comissoes/detalhamento/{mes}")
-async def get_comissoes_detalhamento(mes: str, current_user: dict = Depends(get_current_user)):
-    """
-    Retorna detalhamento das comissões de um mês específico
-    Formato do mês: YYYY-MM (ex: 2026-01)
-    """
-    user_id = current_user["id"]
-    
-    # Buscar comissões do mês
-    try:
-        ano, mes_num = mes.split("-")
-        inicio = datetime(int(ano), int(mes_num), 1, tzinfo=timezone.utc)
-        if int(mes_num) == 12:
-            fim = datetime(int(ano) + 1, 1, 1, tzinfo=timezone.utc)
-        else:
-            fim = datetime(int(ano), int(mes_num) + 1, 1, tzinfo=timezone.utc)
-    except:
-        raise HTTPException(status_code=400, detail="Formato de mês inválido. Use YYYY-MM")
-    
-    comissoes = await db.commissions.find({
-        "user_id": user_id,
-        "created_at": {"$gte": inicio.isoformat(), "$lt": fim.isoformat()}
-    }, {"_id": 0}).to_list(500)
-    
-    # Agrupar por empresa
-    por_empresa = {}
-    for c in comissoes:
-        emp_id = c.get("empresa_id", "unknown")
-        if emp_id not in por_empresa:
-            por_empresa[emp_id] = {
-                "empresa_id": emp_id,
-                "empresa_nome": c.get("empresa_nome", "Empresa"),
-                "total": 0,
-                "transacoes": []
-            }
-        por_empresa[emp_id]["total"] += c.get("amount", 0)
-        por_empresa[emp_id]["transacoes"].append(c)
-    
-    total_mes = sum(c.get("amount", 0) for c in comissoes)
-    
-    return {
-        "mes": mes,
-        "total": round(total_mes, 2),
-        "por_empresa": list(por_empresa.values()),
-        "total_transacoes": len(comissoes)
-    }
+# NOTE: Simuladores migrated to routes/simuladores.py
+# COMMISSION_CONFIG and comissoes/detalhamento endpoint are in the router
 
 # ============ TAREFA 10 & 11: PÁGINAS PÚBLICAS LGPD, METODOLOGIA, EVIDÊNCIAS ============
 
