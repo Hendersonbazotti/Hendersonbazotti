@@ -3,7 +3,30 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 09/02/2026
+## Última Atualização: 10/02/2026
+
+### ✅ PORTAL DO COLABORADOR - 10/02/2026
+- **Novas páginas**: `/portal-colaborador` (login/cadastro), `/portal-colaborador/home` (dashboard interno)
+- **Funcionalidades**:
+  - Login/Cadastro de colaboradores separado do sistema principal
+  - Fluxo de aprovação pelo RH (pendente → aprovado)
+  - Dashboard interno com boas-vindas personalizadas
+  - Visualização de campanhas NR-1 ativas
+  - Cadastro de familiares para telemedicina (desconto em folha)
+  - Canal de denúncias (anônimas ou identificadas)
+  - Notificações de aprovação e status
+  - Galeria de fotos da empresa
+  - Contato do RH
+- **Backend**: `/app/backend/routes/portal_colaborador.py` (rotas async com motor/MongoDB)
+- **Frontend**: 
+  - `/app/frontend/src/pages/PortalColaboradorLoginPage.jsx`
+  - `/app/frontend/src/pages/PortalColaboradorHomePage.jsx`
+- **Collections MongoDB**: `portal_colaboradores`, `portal_familiares`, `portal_notificacoes`
+- **Testes**: 17/17 backend + 15/15 frontend (100% sucesso)
+
+### ✅ BOTÃO WHATSAPP AJUSTADO - 10/02/2026
+- Posição alterada de `bottom-32` para `bottom-6` (mais perto do ícone Emergent)
+- Componente: `/app/frontend/src/components/WhatsAppButton.jsx`
 
 ### ✅ DASHBOARD EM TEMPO REAL - 09/02/2026
 - **Nova página**: `/dashboard/empresa/tempo-real`
