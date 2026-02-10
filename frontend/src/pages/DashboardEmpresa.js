@@ -317,6 +317,14 @@ function DashboardEmpresa() {
                 <BookOpen className="h-4 w-4 mr-2 text-teal-400" />
                 Guia do Colaborador
               </button>
+              <Link 
+                to="/dashboard/empresa/aprovacoes-portal" 
+                className="flex items-center px-4 py-2 rounded hover:bg-slate-800"
+                data-testid="sidebar-aprovacoes-portal"
+              >
+                <UserCheck className="h-4 w-4 mr-2 text-amber-400" />
+                Aprovações Portal
+              </Link>
             </div>
             
             {/* Evidências RH / Diligência NR-1 */}
