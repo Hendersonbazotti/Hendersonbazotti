@@ -115,6 +115,9 @@ from routes import colaboradores as colaboradores_router
 from routes import nr1_structure as nr1_structure_router
 from routes import financeiro as financeiro_router
 from routes import treinamentos as treinamentos_router
+from routes import crm as crm_router
+from routes import reports as reports_router
+from routes import admin as admin_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
