@@ -42,44 +42,46 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Não afeta sessões em andamento
 - Link no menu admin: "Capacidade" (cor laranja)
 
-### ✅ REFATORAÇÃO MODULAR CONCLUÍDA - 10/02/2026
-**28 routers modulares em `/app/backend/routes/` - Sistema modularizado**:
+### ✅ REFATORAÇÃO MODULAR - 10/02/2026
+**31 routers modulares em `/app/backend/routes/`**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
 | `portal_colaborador.py` | ✅ ATIVO | Portal do colaborador |
-| `reports.py` | ✅ ATIVO | Dashboard, relatórios, alertas performance |
+| `reports.py` | ✅ ATIVO | Dashboard, relatórios, alertas |
 | `admin.py` | ✅ ATIVO | Métricas e health check |
-| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up, email history |
-| `financeiro.py` | ✅ ATIVO | Assinaturas, pagamentos, comissões |
+| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up |
+| `financeiro.py` | ✅ ATIVO | Assinaturas, pagamentos |
 | `treinamentos.py` | ✅ ATIVO | Gestão de treinamentos |
 | `nr1_structure.py` | ✅ ATIVO | Estrutura organizacional |
-| `meetings.py` | ✅ ATIVO | Reuniões (factory) |
-| `minutes.py` | ✅ ATIVO | Atas (factory) |
-| `signatures.py` | ✅ ATIVO | Assinaturas (factory) |
-| `pulse.py` | ✅ ATIVO | Pesquisas de pulso (factory) |
-| `ownership.py` | ✅ ATIVO | Sistema de ownership 30 dias |
-| `rate_limiting.py` | ✅ ATIVO | Controle de capacidade e manutenção |
-| `materials.py` | ✅ ATIVO | Materiais, biblioteca e kits parceiros |
-| `checkout.py` | ✅ ATIVO | Planos, preços e contratação imediata |
-| `simuladores.py` | ✅ ATIVO | Simuladores de ganhos e comissões |
+| `meetings.py` | ✅ ATIVO | Reuniões |
+| `minutes.py` | ✅ ATIVO | Atas |
+| `signatures.py` | ✅ ATIVO | Assinaturas |
+| `pulse.py` | ✅ ATIVO | Pesquisas de pulso |
+| `ownership.py` | ✅ ATIVO | Sistema ownership |
+| `rate_limiting.py` | ✅ ATIVO | Controle capacidade |
+| `materials.py` | ✅ ATIVO | Materiais e kits |
+| `checkout.py` | ✅ ATIVO | Planos e contratação |
+| `simuladores.py` | ✅ ATIVO | Simuladores |
 | `nr1_campaigns.py` | ✅ ATIVO | Campanhas NR-1 |
-| `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores da empresa |
-| `auth.py` | ✅ ATIVO | Autenticação completa (login, registro, senha) |
-| `denuncias.py` | ✅ ATIVO | Canal de Denúncias e Ouvidoria |
-| `leads.py` | ✅ ATIVO | Leads de empresas, contabilidades e representantes |
-| `notifications.py` | ✅ ATIVO | Sistema de notificações do usuário |
-| `email.py` | ✅ ATIVO | Configuração e envio de emails |
-| `aceite_tokens.py` | ✅ ATIVO | Aceites, contratos e convites |
-| `avaliacoes_nr1.py` | ✅ **NOVO** | Avaliações NR-1, tokens kiosk |
-| `email_tokens.py` | 📁 Preparado | Email/Tokens (pode ativar) |
-| `colaboradores.py` | 📁 Preparado | Colaboradores (código no server.py) |
+| `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores empresa |
+| `auth.py` | ✅ ATIVO | Autenticação completa |
+| `denuncias.py` | ✅ ATIVO | Denúncias/Ouvidoria |
+| `leads.py` | ✅ ATIVO | Leads |
+| `notifications.py` | ✅ ATIVO | Notificações |
+| `email.py` | ✅ ATIVO | Emails |
+| `aceite_tokens.py` | ✅ ATIVO | Aceites e convites |
+| `avaliacoes_nr1.py` | ✅ ATIVO | Avaliações NR-1 |
+| `self_registration.py` | ✅ **NOVO** | Auto-cadastro empresas |
+| `asaas.py` | ✅ **NOVO** | Integração Asaas |
+| `admin_expanded.py` | ✅ **NOVO** | Admin expandido |
+| `email_tokens.py` | 📁 Preparado | Email/Tokens |
+| `colaboradores.py` | 📁 Preparado | Colaboradores |
 
-**Status Final (10/02/2026):**
-- **server.py**: ~13.130 linhas (reduzido de ~16.704 - ~3.574 linhas removidas!)
-- **Routers ativos**: 25
-- **Endpoints no server.py**: 108 (de 197 originais)
-- **Routers criados/atualizados nesta sessão**: 7 (`auth`, `denuncias`, `leads`, `notifications`, `email`, `aceite_tokens`, `avaliacoes_nr1`)
+**Status (10/02/2026):**
+- **server.py**: ~16.7K linhas (com código duplicado - routers ativos mas código legado ainda presente)
+- **Routers ativos**: 28
+- **Próximo passo**: Remover código duplicado para reduzir para <10K linhas
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
