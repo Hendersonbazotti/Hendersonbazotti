@@ -14224,6 +14224,16 @@ api_router.include_router(denuncias_router.router)
 colaboradores_router.set_dependencies(db, get_current_user)
 api_router.include_router(colaboradores_router.router)
 
+# Routers Modulares - NR-1 Structure, Financeiro, Treinamentos
+nr1_structure_router.set_dependencies(db, get_current_user, require_company_access)
+api_router.include_router(nr1_structure_router.router)
+
+financeiro_router.set_dependencies(db, get_current_user)
+api_router.include_router(financeiro_router.router)
+
+treinamentos_router.set_dependencies(db, get_current_user)
+api_router.include_router(treinamentos_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
