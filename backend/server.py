@@ -124,10 +124,6 @@ from routes import nr1_campaigns as nr1_campaigns_router
 from routes import empresa_colaboradores as empresa_colaboradores_router
 from routes import auth as auth_router
 from routes import denuncias as denuncias_router
-from routes import leads as leads_router
-from routes import notifications as notifications_router
-from routes import email as email_router
-from routes import aceite_tokens as aceite_tokens_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
@@ -430,7 +426,7 @@ class ContabilidadeParceiraLead(BaseModel):
 
 # ============ LEADS ENDPOINTS ============
 
-@api_router.post("/leads/contabilidade-parceira_legacy")
+@api_router.post("/leads/contabilidade-parceira")
 async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
     """Cadastro de lead de contabilidade parceira - Kit do Parceiro"""
     # Verificar se já existe
@@ -459,7 +455,7 @@ async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
     
     return {"message": "Lead cadastrado com sucesso", "status": "created", "id": lead_dict["id"]}
 
-@api_router.get("/leads/contabilidade-parceira_legacy")
+@api_router.get("/leads/contabilidade-parceira")
 async def list_contabilidade_leads(current_user: dict = Depends(get_current_user)):
     """Lista todos os leads de contabilidades parceiras (Admin only)"""
     if current_user["role"] != "admin":
@@ -468,7 +464,7 @@ async def list_contabilidade_leads(current_user: dict = Depends(get_current_user
     leads = await db.leads_contabilidade.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return leads
 
-@api_router.put("/leads/contabilidade-parceira_legacy/{lead_id}/marcar-kit-enviado")
+@api_router.put("/leads/contabilidade-parceira/{lead_id}/marcar-kit-enviado")
 async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Marca o kit como enviado para um lead (Admin only)"""
     if current_user["role"] != "admin":
@@ -502,7 +498,7 @@ class EmpresaLead(BaseModel):
     utm_campaign: Optional[str] = None
     utm_content: Optional[str] = None
 
-@api_router.post("/leads/empresa_legacy")
+@api_router.post("/leads/empresa")
 async def create_empresa_lead(lead: EmpresaLead):
     """Cadastro de lead de empresa interessada"""
     lead_dict = lead.model_dump()
@@ -570,7 +566,7 @@ class RepresentanteLead(BaseModel):
     status: Optional[str] = "pendente"
     origem: Optional[str] = None
 
-@api_router.post("/leads/representante_legacy")
+@api_router.post("/leads/representante")
 async def create_representante_lead(lead: RepresentanteLead):
     """Cadastro de lead de representante interessado"""
     lead_dict = lead.model_dump()
@@ -607,7 +603,7 @@ async def create_representante_lead(lead: RepresentanteLead):
     
     return {"message": "Cadastro de representante recebido", "id": lead_dict["id"]}
 
-@api_router.get("/leads/representante_legacy")
+@api_router.get("/leads/representante")
 async def list_representante_leads(current_user: dict = Depends(get_current_user)):
     """Lista todos os leads de representantes (Admin only)"""
     if current_user["role"] != "admin":
@@ -628,7 +624,7 @@ class SendEmailRequest(BaseModel):
 class AcceptanceRequest(BaseModel):
     token: str
 
-@api_router.get("/email_legacy/config-status")
+@api_router.get("/email/config-status")
 async def get_email_config_status(current_user: dict = Depends(get_current_user)):
     """Verifica se o email está configurado (Admin only)"""
     if current_user["role"] != "admin":
@@ -643,7 +639,7 @@ async def get_email_config_status(current_user: dict = Depends(get_current_user)
         "app_url": config["app_url"]
     }
 
-@api_router.get("/email_legacy/logs")
+@api_router.get("/email/logs")
 async def get_email_logs(
     limit: int = 50,
     status: Optional[str] = None,
@@ -660,7 +656,7 @@ async def get_email_logs(
     logs = await db.email_logs.find(query, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
     return logs
 
-@api_router.post("/email_legacy/send")
+@api_router.post("/email/send")
 async def send_email_endpoint(
     request: SendEmailRequest,
     current_user: dict = Depends(get_current_user)
@@ -774,7 +770,7 @@ async def send_email_endpoint(
     
     return result
 
-@api_router.post("/email_legacy/send-lead-confirmation/{lead_id}")
+@api_router.post("/email/send-lead-confirmation/{lead_id}")
 async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Envia email de confirmação para um lead de empresa"""
     if current_user["role"] != "admin":
@@ -804,7 +800,7 @@ async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depend
 
 # ============ ACCEPTANCE ENDPOINTS (Públicos) ============
 
-@api_router.get("/aceite_legacy/validar/{token}")
+@api_router.get("/aceite/validar/{token}")
 async def validate_acceptance_token(token: str):
     """Valida um token de aceite (público)"""
     token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
@@ -826,7 +822,7 @@ async def validate_acceptance_token(token: str):
         "email": token_doc["email"]
     }
 
-@api_router.post("/aceite_legacy/confirmar/{token}")
+@api_router.post("/aceite/confirmar/{token}")
 async def confirm_acceptance(token: str, request: Request):
     """Confirma aceite usando token (público)"""
     token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
@@ -908,7 +904,7 @@ async def confirm_acceptance(token: str, request: Request):
         "accepted_at": acceptance_log["accepted_at"]
     }
 
-@api_router.get("/aceite_legacy/logs")
+@api_router.get("/aceite/logs")
 async def get_acceptance_logs(
     limit: int = 50,
     token_type: Optional[str] = None,
@@ -927,7 +923,7 @@ async def get_acceptance_logs(
 
 # ============ INVITE TOKENS (Convite Empresa) ============
 
-@api_router.get("/invite_legacy/validar/{token}")
+@api_router.get("/invite/validar/{token}")
 async def validate_invite_token(token: str):
     """Valida um token de convite de empresa (público)"""
     invite = await db.invite_tokens.find_one({"token": token}, {"_id": 0})
@@ -953,7 +949,7 @@ async def validate_invite_token(token: str):
         "temp_password": invite["temp_password"]
     }
 
-@api_router.post("/invite_legacy/usar/{token}")
+@api_router.post("/invite/usar/{token}")
 async def use_invite_token(token: str, request: Request):
     """Marca convite como usado após primeiro login"""
     invite = await db.invite_tokens.find_one({"token": token})
@@ -2802,7 +2798,7 @@ class NotificationCreate(BaseModel):
     related_entity_id: Optional[str] = None
     related_entity_type: Optional[str] = None  # 'empresa', 'pagamento', etc
 
-@api_router.get("/notifications_legacy")
+@api_router.get("/notifications")
 async def get_notifications(current_user: dict = Depends(get_current_user)):
     """Lista notificações do usuário logado"""
     user_id = current_user["id"]
@@ -2816,7 +2812,7 @@ async def get_notifications(current_user: dict = Depends(get_current_user)):
     
     return notifications
 
-@api_router.get("/notifications_legacy/unread-count")
+@api_router.get("/notifications/unread-count")
 async def get_unread_count(current_user: dict = Depends(get_current_user)):
     """Retorna contagem de notificações não lidas"""
     user_id = current_user["id"]
@@ -2826,7 +2822,7 @@ async def get_unread_count(current_user: dict = Depends(get_current_user)):
     })
     return {"count": count}
 
-@api_router.put("/notifications_legacy/{notification_id}/read")
+@api_router.put("/notifications/{notification_id}/read")
 async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
     """Marca notificação como lida"""
     user_id = current_user["id"]
@@ -2838,7 +2834,7 @@ async def mark_notification_read(notification_id: str, current_user: dict = Depe
         raise HTTPException(status_code=404, detail="Notificação não encontrada")
     return {"message": "Notificação marcada como lida"}
 
-@api_router.put("/notifications_legacy/mark-all-read")
+@api_router.put("/notifications/mark-all-read")
 async def mark_all_notifications_read(current_user: dict = Depends(get_current_user)):
     """Marca todas as notificações como lidas"""
     user_id = current_user["id"]
@@ -10476,22 +10472,6 @@ api_router.include_router(auth_router.router)
 # Denúncias/Ouvidoria Router
 denuncias_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(denuncias_router.router)
-
-# Leads Router
-leads_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(leads_router.router)
-
-# Notifications Router
-notifications_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(notifications_router.router)
-
-# Email Router
-email_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(email_router.router)
-
-# Aceite/Tokens Router
-aceite_tokens_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(aceite_tokens_router.router)
 
 app.include_router(api_router)
 
