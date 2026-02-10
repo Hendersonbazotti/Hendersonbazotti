@@ -145,6 +145,7 @@ from routes import coupons as coupons_router
 from routes import carteira as carteira_router
 from routes import automation as automation_router
 from routes import telemedicina as telemedicina_router
+from routes import planner as planner_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
