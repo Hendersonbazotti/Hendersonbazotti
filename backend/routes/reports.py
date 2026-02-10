@@ -81,7 +81,7 @@ async def get_representantes_por_estado(current_user: dict = Depends(get_current
 
 
 @router.get("/contabilidades-por-estado")
-async def get_contabilidades_por_estado(current_user: dict = Depends(get_current_user)):
+async def get_contabilidades_por_estado(current_user: dict = Depends(get_current_user_wrapper)):
     """Relatório de contabilidades por estado"""
     admin_only(current_user)
     
