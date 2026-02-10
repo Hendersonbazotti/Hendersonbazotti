@@ -14244,6 +14244,9 @@ api_router.include_router(nr1_structure_router.router)
 ownership_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(ownership_router.router)
 
+rate_limiting_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(rate_limiting_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
