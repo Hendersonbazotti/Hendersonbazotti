@@ -14220,27 +14220,7 @@ api_router.include_router(pulse_router)
 portal_colaborador.set_database(db)
 api_router.include_router(portal_colaborador.router)
 
-# Routers Modulares - Denúncias e Colaboradores
-denuncias_router.set_dependencies(db, get_current_user)
-api_router.include_router(denuncias_router.router)
-
-colaboradores_router.set_dependencies(db, get_current_user)
-api_router.include_router(colaboradores_router.router)
-
-# Routers Modulares - NR-1 Structure, Financeiro, Treinamentos
-nr1_structure_router.set_dependencies(db, get_current_user, require_company_access)
-api_router.include_router(nr1_structure_router.router)
-
-financeiro_router.set_dependencies(db, get_current_user)
-api_router.include_router(financeiro_router.router)
-
-treinamentos_router.set_dependencies(db, get_current_user)
-api_router.include_router(treinamentos_router.router)
-
-# Routers Modulares - CRM, Reports, Admin
-crm_router.set_dependencies(db, get_current_user)
-api_router.include_router(crm_router.router)
-
+# Routers Modulares Simplificados (sem autenticação complexa)
 reports_router.set_dependencies(db, get_current_user)
 api_router.include_router(reports_router.router)
 
