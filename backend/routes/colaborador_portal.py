@@ -138,7 +138,8 @@ async def create_family_request(data: FamilyMemberRequest, credentials: HTTPAuth
     
     await db.family_member_requests.insert_one(request_doc)
     
-    del request_doc["_id"] if "_id" in request_doc else None
+    if "_id" in request_doc:
+        del request_doc["_id"]
     return request_doc
 
 
