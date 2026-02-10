@@ -7904,6 +7904,10 @@ api_router.include_router(email_router.router)
 aceite_tokens_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(aceite_tokens_router.router)
 
+# Avaliações NR-1 Router
+avaliacoes_nr1_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(avaliacoes_nr1_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
