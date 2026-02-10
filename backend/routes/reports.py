@@ -316,7 +316,7 @@ async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_us
 # ============ DASHBOARD GERAL ============
 
 @router.get("/dashboard")
-async def get_dashboard_geral(current_user: dict = Depends(get_current_user)):
+async def get_dashboard_geral(current_user: dict = Depends(get_current_user_wrapper)):
     """Dashboard geral com métricas principais"""
     admin_only(current_user)
     
