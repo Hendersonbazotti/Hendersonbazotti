@@ -9,7 +9,7 @@ function WhatsAppButton() {
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
+    <div className="fixed bottom-20 right-6 z-40 flex flex-col items-end gap-2">
       {/* Tooltip/Label */}
       <div 
         className={`
