@@ -3281,7 +3281,7 @@ class CompanyUserUpdate(BaseModel):
     role: Optional[str] = None
     is_active: Optional[bool] = None
 
-@api_router.get("/empresa/{empresa_id}/users")
+@api_router.get("/empresa_legacy/{empresa_id}/users")
 async def list_company_users(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """List all users of a company (admin only)"""
     await require_company_access(empresa_id, current_user)
@@ -3297,7 +3297,7 @@ async def list_company_users(empresa_id: str, current_user: dict = Depends(get_c
     
     return users
 
-@api_router.post("/empresa/{empresa_id}/users")
+@api_router.post("/empresa_legacy/{empresa_id}/users")
 async def create_company_user(empresa_id: str, data: CompanyUserCreate, current_user: dict = Depends(get_current_user)):
     """Create a new user for the company (admin can create rh, ouvidoria, admin_empresa)"""
     await require_company_access(empresa_id, current_user)
@@ -3348,7 +3348,7 @@ async def create_company_user(empresa_id: str, data: CompanyUserCreate, current_
     
     return {"message": f"Usuário {data.role.upper()} criado com sucesso", "user": response_dict}
 
-@api_router.put("/empresa/{empresa_id}/users/{user_id}")
+@api_router.put("/empresa_legacy/{empresa_id}/users/{user_id}")
 async def update_company_user(empresa_id: str, user_id: str, data: CompanyUserUpdate, current_user: dict = Depends(get_current_user)):
     """Update a company user"""
     await require_company_access(empresa_id, current_user)
@@ -3375,7 +3375,7 @@ async def update_company_user(empresa_id: str, user_id: str, data: CompanyUserUp
     updated = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0, "password": 0})
     return {"message": "Usuário atualizado", "user": updated}
 
-@api_router.delete("/empresa/{empresa_id}/users/{user_id}")
+@api_router.delete("/empresa_legacy/{empresa_id}/users/{user_id}")
 async def delete_company_user(empresa_id: str, user_id: str, current_user: dict = Depends(get_current_user)):
     """Delete (deactivate) a company user"""
     await require_company_access(empresa_id, current_user)
@@ -3401,7 +3401,7 @@ async def delete_company_user(empresa_id: str, user_id: str, current_user: dict 
     
     return {"message": "Usuário removido"}
 
-@api_router.post("/empresa/{empresa_id}/users/{user_id}/reset-password")
+@api_router.post("/empresa_legacy/{empresa_id}/users/{user_id}/reset-password")
 async def reset_company_user_password(empresa_id: str, user_id: str, current_user: dict = Depends(get_current_user)):
     """Reset password for a company user (admin only) - returns temporary password"""
     await require_company_access(empresa_id, current_user)
@@ -5897,7 +5897,7 @@ async def use_coupon(code: str, company_id: Optional[str] = None):
 
 # ===== MÓDULO COLABORADORES (TELEMEDICINA) =====
 
-@api_router.get("/empresa/{empresa_id}/colaboradores")
+@api_router.get("/empresa_legacy/{empresa_id}/colaboradores")
 async def list_colaboradores(empresa_id: str, search: Optional[str] = None, status: Optional[str] = None, current_user: dict = Depends(get_current_user)):
     """Listar colaboradores da empresa com busca e filtros"""
     await require_company_access(empresa_id, current_user)
@@ -5919,7 +5919,7 @@ async def list_colaboradores(empresa_id: str, search: Optional[str] = None, stat
     
     return colaboradores
 
-@api_router.post("/empresa/{empresa_id}/colaboradores")
+@api_router.post("/empresa_legacy/{empresa_id}/colaboradores")
 async def create_colaborador(empresa_id: str, data: ColaboradorCreate, current_user: dict = Depends(get_current_user)):
     """Criar novo colaborador"""
     await require_company_access(empresa_id, current_user)
@@ -5958,7 +5958,7 @@ async def create_colaborador(empresa_id: str, data: ColaboradorCreate, current_u
     
     return {"message": "Colaborador cadastrado", "colaborador": colaborador.model_dump()}
 
-@api_router.put("/empresa/{empresa_id}/colaboradores/{colaborador_id}")
+@api_router.put("/empresa_legacy/{empresa_id}/colaboradores/{colaborador_id}")
 async def update_colaborador(empresa_id: str, colaborador_id: str, data: ColaboradorUpdate, current_user: dict = Depends(get_current_user)):
     """Atualizar colaborador"""
     await require_company_access(empresa_id, current_user)
@@ -5974,7 +5974,7 @@ async def update_colaborador(empresa_id: str, colaborador_id: str, data: Colabor
     colaborador = await db.colaboradores.find_one({"id": colaborador_id}, {"_id": 0})
     return {"message": "Colaborador atualizado", "colaborador": colaborador}
 
-@api_router.delete("/empresa/{empresa_id}/colaboradores/{colaborador_id}")
+@api_router.delete("/empresa_legacy/{empresa_id}/colaboradores/{colaborador_id}")
 async def delete_colaborador(empresa_id: str, colaborador_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar colaborador (soft delete)"""
     await require_company_access(empresa_id, current_user)
@@ -5986,7 +5986,7 @@ async def delete_colaborador(empresa_id: str, colaborador_id: str, current_user:
     
     return {"message": "Colaborador removido"}
 
-@api_router.post("/empresa/{empresa_id}/colaboradores/import")
+@api_router.post("/empresa_legacy/{empresa_id}/colaboradores/import")
 async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
     """Importar colaboradores via CSV"""
     await require_company_access(empresa_id, current_user)
@@ -6069,7 +6069,7 @@ async def import_colaboradores_csv(empresa_id: str, file: UploadFile = File(...)
         "warnings": warnings
     }
 
-@api_router.get("/empresa/{empresa_id}/colaboradores/template")
+@api_router.get("/empresa_legacy/{empresa_id}/colaboradores/template")
 async def get_colaboradores_template(empresa_id: str):
     """Baixar template CSV para importação de colaboradores"""
     import io
@@ -6267,7 +6267,7 @@ async def enviar_lote_telemedicina(empresa_id: str, colaborador_ids: List[str], 
         "message": f"{enviados} colaboradores enviados para telemedicina (MOCKADO)"
     }
 
-@api_router.get("/empresa/{empresa_id}/colaboradores/stats")
+@api_router.get("/empresa_legacy/{empresa_id}/colaboradores/stats")
 async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de colaboradores e telemedicina"""
     await require_company_access(empresa_id, current_user)
@@ -6300,7 +6300,7 @@ async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(
 
 # ===== FAMILIARES TELEMEDICINA =====
 
-@api_router.get("/empresa/{empresa_id}/familiares")
+@api_router.get("/empresa_legacy/{empresa_id}/familiares")
 async def list_familiares(empresa_id: str, status: Optional[str] = None, competencia: Optional[str] = None, current_user: dict = Depends(get_current_user)):
     """Listar solicitações de familiares"""
     await require_company_access(empresa_id, current_user)
@@ -6320,7 +6320,7 @@ async def list_familiares(empresa_id: str, status: Optional[str] = None, compete
     
     return familiares
 
-@api_router.post("/empresa/{empresa_id}/familiares")
+@api_router.post("/empresa_legacy/{empresa_id}/familiares")
 async def criar_solicitacao_familiar(empresa_id: str, data: FamiliarSolicitacaoCreate, current_user: dict = Depends(get_current_user)):
     """Criar solicitação de familiar (feito pelo colaborador)"""
     await require_company_access(empresa_id, current_user)
@@ -6348,7 +6348,7 @@ async def criar_solicitacao_familiar(empresa_id: str, data: FamiliarSolicitacaoC
     
     return {"message": "Solicitação criada", "solicitacao": solicitacao.model_dump()}
 
-@api_router.put("/empresa/{empresa_id}/familiares/{solicitacao_id}/aprovar")
+@api_router.put("/empresa_legacy/{empresa_id}/familiares/{solicitacao_id}/aprovar")
 async def aprovar_familiar(empresa_id: str, solicitacao_id: str, competencia: str, current_user: dict = Depends(get_current_user)):
     """Aprovar solicitação de familiar (RH)"""
     await require_company_access(empresa_id, current_user)
@@ -6365,7 +6365,7 @@ async def aprovar_familiar(empresa_id: str, solicitacao_id: str, competencia: st
     
     return {"message": "Familiar aprovado", "competencia_inicio": competencia}
 
-@api_router.put("/empresa/{empresa_id}/familiares/{solicitacao_id}/reprovar")
+@api_router.put("/empresa_legacy/{empresa_id}/familiares/{solicitacao_id}/reprovar")
 async def reprovar_familiar(empresa_id: str, solicitacao_id: str, motivo: str, current_user: dict = Depends(get_current_user)):
     """Reprovar solicitação de familiar (RH)"""
     await require_company_access(empresa_id, current_user)
@@ -6381,7 +6381,7 @@ async def reprovar_familiar(empresa_id: str, solicitacao_id: str, motivo: str, c
     
     return {"message": "Familiar reprovado"}
 
-@api_router.get("/empresa/{empresa_id}/familiares/export")
+@api_router.get("/empresa_legacy/{empresa_id}/familiares/export")
 async def export_familiares_folha(empresa_id: str, competencia: str, current_user: dict = Depends(get_current_user)):
     """Exportar familiares aprovados para folha de pagamento"""
     await require_company_access(empresa_id, current_user)
