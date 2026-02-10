@@ -43,7 +43,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Link no menu admin: "Capacidade" (cor laranja)
 
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**20 routers modulares em `/app/backend/routes/` - 168 endpoints migrados**:
+**21 routers modulares em `/app/backend/routes/` - 172 endpoints migrados**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
@@ -58,19 +58,21 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `minutes.py` | ✅ OK | Atas (factory) |
 | `signatures.py` | ✅ OK | Assinaturas (factory) |
 | `pulse.py` | ✅ OK | Pesquisas de pulso (factory) |
-| `ownership.py` | ✅ **NOVO** | Sistema de ownership 30 dias |
-| `rate_limiting.py` | ✅ **NOVO** | Controle de capacidade e manutenção |
-| `materials.py` | ✅ **NOVO** | Materiais, biblioteca e kits parceiros |
+| `ownership.py` | ✅ OK | Sistema de ownership 30 dias |
+| `rate_limiting.py` | ✅ OK | Controle de capacidade e manutenção |
+| `materials.py` | ✅ OK | Materiais, biblioteca e kits parceiros |
+| `checkout.py` | ✅ **NOVO** | Planos, preços e contratação imediata |
 | `email_tokens.py` | 📁 Preparado | Email/Tokens (não ativado) |
 | `auth.py` | 📁 Backup | Autenticação (código no server.py) |
 | `leads.py` | 📁 Backup | Leads (código no server.py) |
 | `denuncias.py` | 📁 Backup | Denúncias (código no server.py) |
 | `colaboradores.py` | 📁 Backup | Colaboradores (código no server.py) |
 
-**Status:**
-- **server.py**: ~20.462 linhas (290 endpoints, alguns migrados para `_legacy`)
-- **Routers ativos**: 14 com endpoints funcionando
-- **Endpoints migrados**: ~168 (dos 290 originais, ~25 foram movidos para `_legacy`)
+**Status Atual:**
+- **server.py**: ~20.466 linhas
+- **Routers ativos**: 15 com endpoints funcionando
+- **Endpoints migrados**: 172
+- **Endpoints `_legacy`**: 25 (backup no server.py)
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
