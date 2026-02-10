@@ -155,7 +155,7 @@ async def list_company_complaints(
     company_id: str,
     status: Optional[str] = None,
     priority: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Listar denúncias da empresa (ouvidoria)"""
     if current_user["role"] not in ["admin", "ouvidoria"]:
@@ -174,7 +174,7 @@ async def list_company_complaints(
 
 
 @router.get("/{complaint_id}")
-async def get_complaint(complaint_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_complaint(complaint_id: str, current_user: dict = Depends(get_current_user)):
     """Obter detalhes da denúncia (ouvidoria)"""
     complaint = await db.complaints.find_one({"id": complaint_id}, {"_id": 0})
     if not complaint:
@@ -193,7 +193,7 @@ async def get_complaint(complaint_id: str, current_user: dict = Depends(lambda: 
 async def update_complaint(
     complaint_id: str,
     update: ComplaintUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar denúncia (ouvidoria)"""
     complaint = await db.complaints.find_one({"id": complaint_id})
@@ -233,7 +233,7 @@ async def update_complaint(
 async def add_ouvidoria_message(
     complaint_id: str,
     message: ComplaintMessage,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Adicionar mensagem à denúncia (ouvidoria)"""
     complaint = await db.complaints.find_one({"id": complaint_id})
@@ -264,7 +264,7 @@ async def add_ouvidoria_message(
 # ============ ESTATÍSTICAS ============
 
 @router.get("/stats/{company_id}")
-async def get_complaint_stats(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_complaint_stats(company_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de denúncias da empresa"""
     if current_user["role"] not in ["admin", "ouvidoria", "empresa"]:
         if current_user.get("empresa_id") != company_id and current_user.get("tenant_id") != company_id:

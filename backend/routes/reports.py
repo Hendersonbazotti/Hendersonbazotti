@@ -79,7 +79,7 @@ async def get_representantes_por_estado(current_user: dict = Depends(lambda: get
 
 
 @router.get("/contabilidades-por-estado")
-async def get_contabilidades_por_estado(current_user: dict = Depends(lambda: get_current_user)):
+async def get_contabilidades_por_estado(current_user: dict = Depends(get_current_user)):
     """Relatório de contabilidades por estado"""
     admin_only(current_user)
     
@@ -120,7 +120,7 @@ async def get_contabilidades_por_estado(current_user: dict = Depends(lambda: get
 @router.get("/ranking-mensal")
 async def get_ranking_mensal(
     mes: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Ranking mensal de representantes e contabilidades"""
     admin_only(current_user)
@@ -192,7 +192,7 @@ async def get_ranking_mensal(
 # ============ ALERTAS DE PERFORMANCE ============
 
 @router.get("/alertas-performance")
-async def get_alertas_performance(current_user: dict = Depends(lambda: get_current_user)):
+async def get_alertas_performance(current_user: dict = Depends(get_current_user)):
     """Alertas de performance e riscos"""
     admin_only(current_user)
     
@@ -266,7 +266,7 @@ async def get_alertas_performance(current_user: dict = Depends(lambda: get_curre
 # ============ PORTAL VS TELEMEDICINA ============
 
 @router.get("/portal-vs-telemedicina")
-async def get_portal_vs_telemedicina(current_user: dict = Depends(lambda: get_current_user)):
+async def get_portal_vs_telemedicina(current_user: dict = Depends(get_current_user)):
     """Comparativo Portal NR-1 vs Telemedicina"""
     admin_only(current_user)
     
@@ -314,7 +314,7 @@ async def get_portal_vs_telemedicina(current_user: dict = Depends(lambda: get_cu
 # ============ DASHBOARD GERAL ============
 
 @router.get("/dashboard")
-async def get_dashboard_geral(current_user: dict = Depends(lambda: get_current_user)):
+async def get_dashboard_geral(current_user: dict = Depends(get_current_user)):
     """Dashboard geral com métricas principais"""
     admin_only(current_user)
     

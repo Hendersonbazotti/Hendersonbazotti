@@ -56,7 +56,7 @@ class ProgressoCreate(BaseModel):
 @router.post("/")
 async def create_treinamento(
     treino: TreinamentoCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar treinamento (admin only)"""
     if current_user["role"] not in ["admin"]:
@@ -85,7 +85,7 @@ async def list_treinamentos(categoria: Optional[str] = None):
 
 
 @router.get("/admin")
-async def list_all_treinamentos(current_user: dict = Depends(lambda: get_current_user)):
+async def list_all_treinamentos(current_user: dict = Depends(get_current_user)):
     """Listar todos os treinamentos (admin)"""
     if current_user["role"] not in ["admin"]:
         raise HTTPException(status_code=403, detail="Sem permissão")
@@ -107,7 +107,7 @@ async def get_treinamento(treino_id: str):
 async def update_treinamento(
     treino_id: str,
     update: TreinamentoUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar treinamento (admin)"""
     if current_user["role"] not in ["admin"]:
@@ -129,7 +129,7 @@ async def update_treinamento(
 
 
 @router.delete("/{treino_id}")
-async def delete_treinamento(treino_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def delete_treinamento(treino_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar treinamento (admin)"""
     if current_user["role"] not in ["admin"]:
         raise HTTPException(status_code=403, detail="Sem permissão")
@@ -154,7 +154,7 @@ async def delete_treinamento(treino_id: str, current_user: dict = Depends(lambda
 @router.get("/empresa/{empresa_id}/access")
 async def get_empresa_treinamentos(
     empresa_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Listar treinamentos disponíveis para a empresa com progresso"""
     # Buscar treinamentos
@@ -188,7 +188,7 @@ async def get_empresa_treinamentos(
 @router.post("/progress")
 async def update_progress(
     progresso: ProgressoCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Registrar/atualizar progresso em treinamento"""
     # Verificar se treinamento existe
@@ -220,7 +220,7 @@ async def update_progress(
 
 
 @router.get("/progress/{empresa_id}")
-async def get_empresa_progress(empresa_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_empresa_progress(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Obter progresso de todos os treinamentos da empresa"""
     progressos = await db.treinamento_progresso.find(
         {"empresa_id": empresa_id},
@@ -232,7 +232,7 @@ async def get_empresa_progress(empresa_id: str, current_user: dict = Depends(lam
 # ============ ESTATÍSTICAS ============
 
 @router.get("/stats/{empresa_id}")
-async def get_training_stats(empresa_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_training_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de treinamentos da empresa"""
     # Total de treinamentos disponíveis
     total_treinos = await db.treinamentos.count_documents({"is_active": True, "publico_alvo": "empresa"})

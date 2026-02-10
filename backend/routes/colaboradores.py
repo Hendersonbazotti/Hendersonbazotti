@@ -66,7 +66,7 @@ async def list_colaboradores(
     setor: Optional[str] = None,
     turno: Optional[str] = None,
     telemedicina: Optional[bool] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Listar colaboradores da empresa"""
     # Verificar permissão
@@ -90,7 +90,7 @@ async def list_colaboradores(
 async def create_colaborador(
     empresa_id: str,
     colaborador: ColaboradorCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Cadastrar novo colaborador"""
     # Verificar permissão
@@ -117,7 +117,7 @@ async def create_colaborador(
 
 
 @router.get("/{colaborador_id}")
-async def get_colaborador(colaborador_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_colaborador(colaborador_id: str, current_user: dict = Depends(get_current_user)):
     """Obter dados do colaborador"""
     colaborador = await db.colaboradores.find_one({"id": colaborador_id}, {"_id": 0})
     if not colaborador:
@@ -136,7 +136,7 @@ async def get_colaborador(colaborador_id: str, current_user: dict = Depends(lamb
 async def update_colaborador(
     colaborador_id: str,
     update: ColaboradorUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar dados do colaborador"""
     colaborador = await db.colaboradores.find_one({"id": colaborador_id})
@@ -162,7 +162,7 @@ async def update_colaborador(
 
 
 @router.delete("/{colaborador_id}")
-async def delete_colaborador(colaborador_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def delete_colaborador(colaborador_id: str, current_user: dict = Depends(get_current_user)):
     """Desativar colaborador (soft delete)"""
     colaborador = await db.colaboradores.find_one({"id": colaborador_id})
     if not colaborador:
@@ -189,7 +189,7 @@ async def delete_colaborador(colaborador_id: str, current_user: dict = Depends(l
 # ============ FAMILIARES TELEMEDICINA ============
 
 @router.get("/{colaborador_id}/familiares")
-async def list_familiares(colaborador_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def list_familiares(colaborador_id: str, current_user: dict = Depends(get_current_user)):
     """Listar familiares do colaborador"""
     colaborador = await db.colaboradores.find_one({"id": colaborador_id})
     if not colaborador:
@@ -207,7 +207,7 @@ async def list_familiares(colaborador_id: str, current_user: dict = Depends(lamb
 async def create_familiar(
     colaborador_id: str,
     familiar: FamiliarCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Cadastrar familiar para telemedicina"""
     colaborador = await db.colaboradores.find_one({"id": colaborador_id})
@@ -242,7 +242,7 @@ async def create_familiar(
 async def delete_familiar(
     colaborador_id: str,
     familiar_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Remover familiar"""
     familiar = await db.familiares.find_one({"id": familiar_id, "colaborador_id": colaborador_id})
@@ -264,7 +264,7 @@ async def delete_familiar(
 # ============ ESTATÍSTICAS ============
 
 @router.get("/empresa/{empresa_id}/stats")
-async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de colaboradores da empresa"""
     # Verificar permissão
     if current_user["role"] not in ["admin", "empresa", "rh"]:

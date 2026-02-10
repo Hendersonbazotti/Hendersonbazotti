@@ -86,7 +86,7 @@ DEFAULT_SHIFTS = [
 # ============ ESTRUTURA DA EMPRESA ============
 
 @router.get("/company/{company_id}/structure")
-async def get_company_structure(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_company_structure(company_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
     await require_company_access(company_id, current_user)
     
@@ -128,7 +128,7 @@ async def get_company_structure(company_id: str, current_user: dict = Depends(la
 async def create_department(
     company_id: str,
     data: DepartmentCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar setor/departamento"""
     await require_company_access(company_id, current_user)
@@ -150,7 +150,7 @@ async def update_department(
     company_id: str,
     dept_id: str,
     data: DepartmentUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar setor"""
     await require_company_access(company_id, current_user)
@@ -171,7 +171,7 @@ async def update_department(
 async def delete_department(
     company_id: str,
     dept_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Desativar setor"""
     await require_company_access(company_id, current_user)
@@ -184,7 +184,7 @@ async def delete_department(
 
 
 @router.get("/company/{company_id}/sectors-list")
-async def get_sectors_list(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_sectors_list(company_id: str, current_user: dict = Depends(get_current_user)):
     """Lista simplificada de setores para select"""
     await require_company_access(company_id, current_user)
     
@@ -202,7 +202,7 @@ async def get_sectors_list(company_id: str, current_user: dict = Depends(lambda:
 async def create_shift(
     company_id: str,
     data: ShiftCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar turno"""
     await require_company_access(company_id, current_user)
@@ -226,7 +226,7 @@ async def update_shift(
     company_id: str,
     shift_id: str,
     data: ShiftUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar turno"""
     await require_company_access(company_id, current_user)
@@ -247,7 +247,7 @@ async def update_shift(
 async def delete_shift(
     company_id: str,
     shift_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Desativar turno"""
     await require_company_access(company_id, current_user)
@@ -260,7 +260,7 @@ async def delete_shift(
 
 
 @router.get("/company/{company_id}/shifts-list")
-async def get_shifts_list(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_shifts_list(company_id: str, current_user: dict = Depends(get_current_user)):
     """Lista simplificada de turnos para select"""
     await require_company_access(company_id, current_user)
     
@@ -278,7 +278,7 @@ async def get_shifts_list(company_id: str, current_user: dict = Depends(lambda: 
 async def create_role(
     company_id: str,
     data: RoleCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar cargo"""
     await require_company_access(company_id, current_user)
@@ -299,7 +299,7 @@ async def update_role(
     company_id: str,
     role_id: str,
     data: RoleCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar cargo"""
     await require_company_access(company_id, current_user)
@@ -317,7 +317,7 @@ async def update_role(
 async def delete_role(
     company_id: str,
     role_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Desativar cargo"""
     await require_company_access(company_id, current_user)
@@ -335,7 +335,7 @@ async def delete_role(
 async def create_unit(
     company_id: str,
     data: UnitCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar unidade/filial"""
     await require_company_access(company_id, current_user)
@@ -356,7 +356,7 @@ async def create_unit(
 async def delete_unit(
     company_id: str,
     unit_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Desativar unidade"""
     await require_company_access(company_id, current_user)
@@ -371,7 +371,7 @@ async def delete_unit(
 # ============ EQUIPES ============
 
 @router.get("/company/{company_id}/teams")
-async def get_teams(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_teams(company_id: str, current_user: dict = Depends(get_current_user)):
     """Listar equipes da empresa"""
     await require_company_access(company_id, current_user)
     
@@ -385,7 +385,7 @@ async def get_teams(company_id: str, current_user: dict = Depends(lambda: get_cu
 async def create_team(
     company_id: str,
     data: TeamCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar equipe"""
     await require_company_access(company_id, current_user)
@@ -407,7 +407,7 @@ async def update_team(
     company_id: str,
     team_id: str,
     data: TeamCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar equipe"""
     await require_company_access(company_id, current_user)
@@ -429,7 +429,7 @@ async def update_team(
 async def delete_team(
     company_id: str,
     team_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Desativar equipe"""
     await require_company_access(company_id, current_user)
@@ -444,7 +444,7 @@ async def delete_team(
 # ============ CONFIGURAÇÕES DE PRIVACIDADE ============
 
 @router.get("/company/{company_id}/privacy-settings")
-async def get_privacy_settings(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_privacy_settings(company_id: str, current_user: dict = Depends(get_current_user)):
     """Obter configurações de privacidade (k-anonimato)"""
     await require_company_access(company_id, current_user)
     
@@ -467,7 +467,7 @@ async def get_privacy_settings(company_id: str, current_user: dict = Depends(lam
 async def update_privacy_settings(
     company_id: str,
     data: PrivacySettings,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar configurações de privacidade"""
     await require_company_access(company_id, current_user)
@@ -495,7 +495,7 @@ async def update_privacy_settings(
 async def init_company_defaults(
     company_id: str,
     force: bool = False,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Inicializar setores e turnos padrão para a empresa"""
     await require_company_access(company_id, current_user)

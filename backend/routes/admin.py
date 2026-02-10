@@ -52,7 +52,7 @@ class AddendumCreate(BaseModel):
 # ============ METRICS ============
 
 @router.get("/metrics")
-async def get_admin_metrics(current_user: dict = Depends(lambda: get_current_user)):
+async def get_admin_metrics(current_user: dict = Depends(get_current_user)):
     """Métricas gerais do admin"""
     admin_only(current_user)
     
@@ -101,7 +101,7 @@ async def get_admin_metrics(current_user: dict = Depends(lambda: get_current_use
 @router.get("/self-registrations")
 async def list_self_registrations(
     status: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Lista cadastros self-service"""
     admin_only(current_user)
@@ -115,7 +115,7 @@ async def list_self_registrations(
 
 
 @router.post("/self-registrations/{registration_id}/confirm-payment")
-async def confirm_payment(registration_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def confirm_payment(registration_id: str, current_user: dict = Depends(get_current_user)):
     """Confirma pagamento de cadastro self-service"""
     admin_only(current_user)
     
@@ -144,7 +144,7 @@ async def confirm_payment(registration_id: str, current_user: dict = Depends(lam
 
 
 @router.post("/self-registrations/{registration_id}/block")
-async def block_registration(registration_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def block_registration(registration_id: str, current_user: dict = Depends(get_current_user)):
     """Bloqueia cadastro self-service"""
     admin_only(current_user)
     
@@ -164,7 +164,7 @@ async def block_registration(registration_id: str, current_user: dict = Depends(
 
 
 @router.post("/self-registrations/{registration_id}/cancel")
-async def cancel_registration(registration_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def cancel_registration(registration_id: str, current_user: dict = Depends(get_current_user)):
     """Cancela cadastro self-service"""
     admin_only(current_user)
     
@@ -186,7 +186,7 @@ async def cancel_registration(registration_id: str, current_user: dict = Depends
 # ============ NOTIFICATIONS ============
 
 @router.get("/notifications")
-async def list_notifications(current_user: dict = Depends(lambda: get_current_user)):
+async def list_notifications(current_user: dict = Depends(get_current_user)):
     """Lista notificações do admin"""
     admin_only(current_user)
     
@@ -201,7 +201,7 @@ async def list_notifications(current_user: dict = Depends(lambda: get_current_us
 @router.post("/notifications")
 async def create_notification(
     notification: NotificationCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Cria notificação global"""
     admin_only(current_user)
@@ -220,7 +220,7 @@ async def create_notification(
 @router.post("/notifications/{notification_id}/read")
 async def mark_notification_read(
     notification_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Marca notificação como lida"""
     await db.admin_notifications.update_one(
@@ -237,7 +237,7 @@ async def mark_notification_read(
 async def activate_tenant(
     tenant_id: str,
     activation: TenantActivation,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Ativa um tenant"""
     admin_only(current_user)
@@ -267,7 +267,7 @@ async def activate_tenant(
 
 
 @router.post("/tenants/{tenant_id}/deactivate")
-async def deactivate_tenant(tenant_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def deactivate_tenant(tenant_id: str, current_user: dict = Depends(get_current_user)):
     """Desativa um tenant"""
     admin_only(current_user)
     
@@ -291,7 +291,7 @@ async def deactivate_tenant(tenant_id: str, current_user: dict = Depends(lambda:
 # ============ EMPLOYEE EXPORTS ============
 
 @router.get("/employee-exports")
-async def list_employee_exports(current_user: dict = Depends(lambda: get_current_user)):
+async def list_employee_exports(current_user: dict = Depends(get_current_user)):
     """Lista exportações de colaboradores"""
     admin_only(current_user)
     
@@ -300,7 +300,7 @@ async def list_employee_exports(current_user: dict = Depends(lambda: get_current
 
 
 @router.get("/employee-exports/{file_id}/download")
-async def download_employee_export(file_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def download_employee_export(file_id: str, current_user: dict = Depends(get_current_user)):
     """Download de arquivo de exportação"""
     admin_only(current_user)
     
@@ -327,7 +327,7 @@ async def download_employee_export(file_id: str, current_user: dict = Depends(la
 # ============ ADDENDUMS ============
 
 @router.get("/addendums")
-async def list_addendums(current_user: dict = Depends(lambda: get_current_user)):
+async def list_addendums(current_user: dict = Depends(get_current_user)):
     """Lista aditivos/políticas"""
     admin_only(current_user)
     
@@ -338,7 +338,7 @@ async def list_addendums(current_user: dict = Depends(lambda: get_current_user))
 @router.post("/addendums")
 async def create_addendum(
     addendum: AddendumCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Cria novo aditivo/política"""
     admin_only(current_user)
@@ -356,7 +356,7 @@ async def create_addendum(
 
 
 @router.post("/addendums/{addendum_id}/publish")
-async def publish_addendum(addendum_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def publish_addendum(addendum_id: str, current_user: dict = Depends(get_current_user)):
     """Publica aditivo"""
     admin_only(current_user)
     
@@ -376,7 +376,7 @@ async def publish_addendum(addendum_id: str, current_user: dict = Depends(lambda
 
 
 @router.get("/addendums/signatures")
-async def get_addendum_signatures(current_user: dict = Depends(lambda: get_current_user)):
+async def get_addendum_signatures(current_user: dict = Depends(get_current_user)):
     """Lista assinaturas de aditivos"""
     admin_only(current_user)
     
@@ -387,7 +387,7 @@ async def get_addendum_signatures(current_user: dict = Depends(lambda: get_curre
 # ============ SYSTEM HEALTH ============
 
 @router.get("/health")
-async def get_system_health(current_user: dict = Depends(lambda: get_current_user)):
+async def get_system_health(current_user: dict = Depends(get_current_user)):
     """Status do sistema"""
     admin_only(current_user)
     

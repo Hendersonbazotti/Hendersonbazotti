@@ -99,7 +99,7 @@ async def get_crm_leads(
     lead_type: Optional[str] = None,
     stage: Optional[str] = None,
     responsavel_id: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Lista leads do CRM com filtros"""
     user_role = current_user["role"]
@@ -163,7 +163,7 @@ async def get_crm_leads(
 async def get_crm_lead_detail(
     lead_type: str,
     lead_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Detalhes de um lead específico"""
     collection = get_lead_collection(lead_type)
@@ -198,7 +198,7 @@ async def update_crm_lead(
     lead_type: str,
     lead_id: str,
     update: CRMLeadUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualiza um lead no CRM"""
     collection = get_lead_collection(lead_type)
@@ -237,7 +237,7 @@ async def update_crm_lead(
 # ============ PIPELINE VIEW ============
 
 @router.get("/pipeline")
-async def get_pipeline_view(current_user: dict = Depends(lambda: get_current_user)):
+async def get_pipeline_view(current_user: dict = Depends(get_current_user)):
     """Visão do pipeline por estágios"""
     user_role = current_user["role"]
     user_id = current_user["id"]
@@ -267,7 +267,7 @@ async def get_pipeline_view(current_user: dict = Depends(lambda: get_current_use
 # ============ TASKS ============
 
 @router.post("/tasks")
-async def create_task(task: CRMTaskCreate, current_user: dict = Depends(lambda: get_current_user)):
+async def create_task(task: CRMTaskCreate, current_user: dict = Depends(get_current_user)):
     """Criar tarefa no CRM"""
     task_dict = task.model_dump()
     task_dict["id"] = str(uuid.uuid4())
@@ -286,7 +286,7 @@ async def list_tasks(
     status: Optional[str] = None,
     lead_type: Optional[str] = None,
     lead_id: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Listar tarefas do CRM"""
     user_role = current_user["role"]
@@ -316,7 +316,7 @@ async def list_tasks(
 async def update_task(
     task_id: str,
     update: CRMTaskUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar tarefa"""
     update_data = {k: v for k, v in update.model_dump().items() if v is not None}
@@ -338,7 +338,7 @@ async def update_task(
 
 
 @router.delete("/tasks/{task_id}")
-async def delete_task(task_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def delete_task(task_id: str, current_user: dict = Depends(get_current_user)):
     """Deletar tarefa"""
     result = await db.crm_tasks.delete_one({"id": task_id})
     
@@ -353,7 +353,7 @@ async def delete_task(task_id: str, current_user: dict = Depends(lambda: get_cur
 @router.post("/follow-up")
 async def create_follow_up(
     follow_up: FollowUpCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Registrar follow-up com lead"""
     follow_up_dict = follow_up.model_dump()
@@ -383,7 +383,7 @@ async def create_follow_up(
 async def get_follow_ups(
     lead_type: str,
     lead_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Histórico de follow-ups de um lead"""
     follow_ups = await db.crm_follow_ups.find(
@@ -400,7 +400,7 @@ async def get_follow_ups(
 async def get_email_history(
     lead_type: str,
     lead_id: str,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Histórico de emails enviados para um lead"""
     # Buscar email do lead
@@ -428,7 +428,7 @@ async def get_email_history(
 # ============ STATS ============
 
 @router.get("/stats")
-async def get_crm_stats(current_user: dict = Depends(lambda: get_current_user)):
+async def get_crm_stats(current_user: dict = Depends(get_current_user)):
     """Estatísticas do CRM"""
     user_role = current_user["role"]
     user_id = current_user["id"]

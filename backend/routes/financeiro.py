@@ -104,7 +104,7 @@ async def create_billing_event(company_id: str, event_type: str, message: str, u
 @router.post("/subscriptions")
 async def create_subscription(
     sub: SubscriptionCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar assinatura para empresa"""
     if current_user["role"] not in ["admin", "contabilidade"]:
@@ -137,7 +137,7 @@ async def create_subscription(
 
 
 @router.get("/subscriptions/empresa/{company_id}")
-async def get_subscription(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_subscription(company_id: str, current_user: dict = Depends(get_current_user)):
     """Obter assinatura da empresa"""
     subscription = await db.subscriptions.find_one(
         {"company_id": company_id, "status": {"$ne": "cancelled"}},
@@ -150,7 +150,7 @@ async def get_subscription(company_id: str, current_user: dict = Depends(lambda:
 async def update_subscription(
     subscription_id: str,
     update: SubscriptionUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar assinatura"""
     if current_user["role"] not in ["admin"]:
@@ -171,7 +171,7 @@ async def update_subscription(
 # ============ PAGAMENTOS ============
 
 @router.get("/payments/empresa/{company_id}")
-async def list_payments(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def list_payments(company_id: str, current_user: dict = Depends(get_current_user)):
     """Listar pagamentos da empresa"""
     payments = await db.payments.find(
         {"company_id": company_id},
@@ -183,7 +183,7 @@ async def list_payments(company_id: str, current_user: dict = Depends(lambda: ge
 @router.post("/payments")
 async def create_payment(
     payment: PaymentCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar registro de pagamento/cobrança"""
     if current_user["role"] not in ["admin", "contabilidade"]:
@@ -220,7 +220,7 @@ async def create_payment(
 async def mark_payment_paid(
     payment_id: str,
     data: PaymentMarkPaid,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Marcar pagamento como pago"""
     if current_user["role"] not in ["admin", "contabilidade"]:
@@ -266,7 +266,7 @@ async def mark_payment_paid(
 async def get_commissions(
     beneficiary_id: str,
     status: Optional[str] = None,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Listar comissões do beneficiário"""
     query = {"beneficiary_id": beneficiary_id}
@@ -280,7 +280,7 @@ async def get_commissions(
 @router.post("/comissoes")
 async def create_commission(
     commission: CommissionCreate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Criar registro de comissão"""
     if current_user["role"] not in ["admin"]:
@@ -306,7 +306,7 @@ async def create_commission(
 
 
 @router.put("/comissoes/{commission_id}/approve")
-async def approve_commission(commission_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def approve_commission(commission_id: str, current_user: dict = Depends(get_current_user)):
     """Aprovar comissão para pagamento"""
     if current_user["role"] not in ["admin"]:
         raise HTTPException(status_code=403, detail="Sem permissão")
@@ -327,7 +327,7 @@ async def approve_commission(commission_id: str, current_user: dict = Depends(la
 
 
 @router.put("/comissoes/{commission_id}/mark-paid")
-async def mark_commission_paid(commission_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def mark_commission_paid(commission_id: str, current_user: dict = Depends(get_current_user)):
     """Marcar comissão como paga"""
     if current_user["role"] not in ["admin"]:
         raise HTTPException(status_code=403, detail="Sem permissão")
@@ -350,7 +350,7 @@ async def mark_commission_paid(commission_id: str, current_user: dict = Depends(
 # ============ DADOS BANCÁRIOS ============
 
 @router.get("/dados-bancarios/{user_id}")
-async def get_bank_data(user_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_bank_data(user_id: str, current_user: dict = Depends(get_current_user)):
     """Obter dados bancários do usuário"""
     # Verificar permissão
     if current_user["id"] != user_id and current_user["role"] != "admin":
@@ -364,7 +364,7 @@ async def get_bank_data(user_id: str, current_user: dict = Depends(lambda: get_c
 async def update_bank_data(
     user_id: str,
     data: BankDataUpdate,
-    current_user: dict = Depends(lambda: get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Atualizar dados bancários"""
     # Verificar permissão
@@ -387,7 +387,7 @@ async def update_bank_data(
 # ============ ESTATÍSTICAS ============
 
 @router.get("/stats/empresa/{company_id}")
-async def get_financial_stats(company_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_financial_stats(company_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas financeiras da empresa"""
     # Total pago
     paid_pipeline = [
@@ -419,7 +419,7 @@ async def get_financial_stats(company_id: str, current_user: dict = Depends(lamb
 
 
 @router.get("/stats/comissoes/{beneficiary_id}")
-async def get_commission_stats(beneficiary_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_commission_stats(beneficiary_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de comissões do beneficiário"""
     pipeline = [
         {"$match": {"beneficiary_id": beneficiary_id}},
