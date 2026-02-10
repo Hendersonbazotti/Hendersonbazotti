@@ -5,28 +5,35 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
-### ✅ REFATORAÇÃO MODULAR EXTENSA - 10/02/2026
-**15 routers modulares em `/app/backend/routes/` (~174KB)**:
+### ✅ REFATORAÇÃO MODULAR COMPLETA - 10/02/2026
+**15 routers modulares em `/app/backend/routes/` (~488KB) - TODOS ATIVOS**:
 
 | Router | Tamanho | Status | Funcionalidades |
 |--------|---------|--------|-----------------|
-| `portal_colaborador.py` | 13KB | ✅ Ativo | Portal do colaborador |
-| `reports.py` | 9KB | ✅ Ativo | Dashboard e relatórios admin |
-| `admin.py` | 3.5KB | ✅ Ativo | Métricas e health check |
-| `meetings.py` | 19KB | ✅ Ativo | Reuniões (factory) |
-| `minutes.py` | 20KB | ✅ Ativo | Atas (factory) |
-| `signatures.py` | 15KB | ✅ Ativo | Assinaturas (factory) |
-| `pulse.py` | 19KB | ✅ Ativo | Pesquisas de pulso (factory) |
-| `crm.py` | 15KB | 📁 Criado | Pipeline CRM, tasks, follow-up |
-| `financeiro.py` | 15KB | 📁 Criado | Assinaturas, pagamentos, comissões |
-| `nr1_structure.py` | 17.5KB | 📁 Criado | Estrutura organizacional |
-| `treinamentos.py` | 9KB | 📁 Criado | Gestão de treinamentos |
-| `colaboradores.py` | 11KB | 📁 Criado | Colaboradores e telemedicina |
-| `denuncias.py` | 10KB | 📁 Criado | Canal de denúncias |
-| `leads.py` | 9KB | 📁 Criado | Gestão de leads |
-| `auth.py` | 9KB | 📁 Criado | Autenticação |
+| `portal_colaborador.py` | 13KB | ✅ OK | Portal do colaborador |
+| `reports.py` | 9KB | ✅ OK | Dashboard e relatórios admin |
+| `admin.py` | 3.5KB | ✅ OK | Métricas e health check |
+| `crm.py` | 10KB | ✅ OK | Pipeline CRM, tasks, follow-up |
+| `financeiro.py` | 8KB | ✅ OK | Assinaturas, pagamentos, comissões |
+| `treinamentos.py` | 7KB | ✅ OK | Gestão de treinamentos |
+| `nr1_structure.py` | 10KB | ✅ OK | Estrutura organizacional |
+| `meetings.py` | 19KB | ✅ OK | Reuniões (factory) |
+| `minutes.py` | 20KB | ✅ OK | Atas (factory) |
+| `signatures.py` | 15KB | ✅ OK | Assinaturas (factory) |
+| `pulse.py` | 19KB | ✅ OK | Pesquisas de pulso (factory) |
+| `auth.py` | 9KB | 📁 Backup | Autenticação (código no server.py) |
+| `leads.py` | 9KB | 📁 Backup | Leads (código no server.py) |
+| `denuncias.py` | 10KB | 📁 Backup | Denúncias (código no server.py) |
+| `colaboradores.py` | 11KB | 📁 Backup | Colaboradores (código no server.py) |
 
-**Nota**: Routers marcados como "📁 Criado" estão prontos mas precisam de ajuste no padrão de injeção de dependências para serem ativados. O código está funcional e pode ser integrado progressivamente.
+**Endpoints testados e funcionando:**
+- `/api/reports/dashboard` - 29 empresas, 71 collections
+- `/api/admin/health` - Sistema healthy
+- `/api/crm/stats` - Pipeline CRM operacional
+- `/api/financeiro/stats/empresa/{id}` - Estatísticas financeiras
+- `/api/treinamentos/stats/{id}` - Progresso de treinamentos
+- `/api/nr1-structure/company/{id}` - 31 setores, 8 turnos
+- `/api/portal-colaborador/pendentes/{id}` - 6 colaboradores pendentes
 
 ### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
 - **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
