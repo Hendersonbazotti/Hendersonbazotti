@@ -10469,6 +10469,10 @@ api_router.include_router(empresa_colaboradores_router.router)
 auth_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(auth_router.router)
 
+# Denúncias/Ouvidoria Router
+denuncias_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(denuncias_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
