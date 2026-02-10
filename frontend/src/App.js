@@ -133,6 +133,7 @@ import LogComunicacoesPage from './pages/LogComunicacoesPage';
 import RedefinirSenhaPage from './pages/RedefinirSenhaPage';
 import CriarContaPage from './pages/CriarContaPage';
 import GerenciarUsuariosPage from './pages/GerenciarUsuariosPage';
+import EmpresaAprovacoesPortal from './pages/EmpresaAprovacoesPortal';
 import AceitarConvitePage from './pages/AceitarConvitePage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
