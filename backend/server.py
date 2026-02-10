@@ -14237,6 +14237,9 @@ api_router.include_router(treinamentos_router.router)
 nr1_structure_router.set_database(db)
 api_router.include_router(nr1_structure_router.router)
 
+ownership_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(ownership_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
