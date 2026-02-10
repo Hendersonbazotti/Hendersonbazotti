@@ -12561,6 +12561,12 @@ api_router.include_router(checkout_router.router)
 simuladores_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(simuladores_router.router)
 
+nr1_campaigns_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(nr1_campaigns_router.router)
+
+empresa_colaboradores_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(empresa_colaboradores_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
