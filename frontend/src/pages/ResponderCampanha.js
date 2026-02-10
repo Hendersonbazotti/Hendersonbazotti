@@ -231,6 +231,8 @@ function ResponderCampanha() {
       });
       setSubmitted(true);
       setStep(3);
+      // Liberar sessão após conclusão
+      await releaseSession();
     } catch (err) {
       console.error('Error submitting:', err);
       toast.error(err.response?.data?.detail || 'Erro ao enviar respostas');
@@ -238,6 +240,98 @@ function ResponderCampanha() {
       setSubmitting(false);
     }
   };
+
+  // === UI DE CAPACIDADE EXCEDIDA ===
+  if (capacityStatus === 'unavailable' || capacityStatus === 'maintenance') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-cyan-900 flex items-center justify-center p-4">
+        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 max-w-md w-full text-center border border-white/20">
+          
+          {capacityStatus === 'maintenance' ? (
+            <>
+              <div className="w-20 h-20 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Shield className="w-10 h-10 text-yellow-400" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Plataforma em Manutenção
+              </h2>
+              <p className="text-blue-200 mb-6">
+                {capacityInfo?.message || 'Estamos realizando melhorias. Voltamos em breve!'}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="w-20 h-20 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Users className="w-10 h-10 text-orange-400" />
+              </div>
+              
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Plataforma com alta demanda
+              </h2>
+              
+              <p className="text-blue-200 mb-6">
+                {capacityInfo?.message || 'Muitos colaboradores estão respondendo neste momento. Por favor, aguarde alguns minutos.'}
+              </p>
+
+              <div className="bg-white/5 rounded-xl p-6 mb-6">
+                <div className="flex items-center justify-center gap-2 text-cyan-300 mb-3">
+                  <Clock className="w-5 h-5" />
+                  <span className="text-sm">Tente novamente em</span>
+                </div>
+                <div className="text-5xl font-bold text-white mb-2">
+                  {formatTime(countdown)}
+                </div>
+                <p className="text-blue-300 text-sm">
+                  A página será atualizada automaticamente
+                </p>
+              </div>
+
+              <div className="bg-blue-500/10 rounded-lg p-4 mb-6 text-left">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-blue-200">
+                    <p className="font-medium mb-1">Por que isso acontece?</p>
+                    <p>Para garantir a qualidade e estabilidade, limitamos o número de pessoas respondendo simultaneamente. Sua avaliação será processada corretamente quando houver disponibilidade.</p>
+                  </div>
+                </div>
+              </div>
+
+              {capacityInfo?.current_users !== undefined && capacityInfo?.max_users !== undefined && (
+                <div className="flex items-center justify-center gap-4 text-sm text-blue-200 mb-4">
+                  <span className="flex items-center gap-1">
+                    <Users className="w-4 h-4" />
+                    {capacityInfo.current_users} / {capacityInfo.max_users} usuários
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+
+          <button
+            onClick={checkCapacity}
+            disabled={countdown > 0 && capacityStatus !== 'maintenance'}
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 px-6 rounded-xl font-semibold flex items-center justify-center gap-2 hover:from-cyan-400 hover:to-blue-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <RefreshCw className="w-5 h-5" />
+            {countdown > 0 ? 'Aguarde...' : 'Verificar Novamente'}
+          </button>
+
+        </div>
+      </div>
+    );
+  }
+
+  // === UI DE VERIFICAÇÃO ===
+  if (capacityStatus === 'checking') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-10 w-10 animate-spin text-teal-600 mx-auto mb-4" />
+          <p className="text-slate-600">Verificando disponibilidade...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
