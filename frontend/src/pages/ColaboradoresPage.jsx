@@ -1027,18 +1027,61 @@ function ColaboradoresPage() {
                     data-testid="input-nome"
                   />
                 </div>
-                <div>
-                  <Label>CPF *</Label>
-                  <Input
-                    value={formData.cpf}
-                    onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
-                    placeholder="123.456.789-00"
-                    data-testid="input-cpf"
-                  />
-                </div>
                 
+                {/* Campos SEM telemedicina: Telefone e Setor */}
+                {!formData.com_telemedicina && (
+                  <>
+                    <div>
+                      <Label>Telefone Celular *</Label>
+                      <Input
+                        value={formData.telefone}
+                        onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                        placeholder="(11) 99999-8888"
+                        data-testid="input-telefone-sem-tele"
+                      />
+                    </div>
+                    <div>
+                      <Label>Setor *</Label>
+                      <div className="flex gap-2">
+                        <Select 
+                          value={formData.setor} 
+                          onValueChange={(v) => setFormData({ ...formData, setor: v })}
+                        >
+                          <SelectTrigger className="flex-1" data-testid="input-setor-sem-tele">
+                            <SelectValue placeholder="Selecione o setor" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {sectors.map((s, idx) => (
+                              <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="icon"
+                          onClick={() => setAddSectorModal(true)}
+                          title="Adicionar novo setor"
+                        >
+                          <PlusCircle className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
+                
+                {/* Campos COM telemedicina */}
                 {formData.com_telemedicina && (
                   <>
+                    <div>
+                      <Label>CPF *</Label>
+                      <Input
+                        value={formData.cpf}
+                        onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                        placeholder="123.456.789-00"
+                        data-testid="input-cpf"
+                      />
+                    </div>
                     <div>
                       <Label>Sexo *</Label>
                       <Select value={formData.sexo} onValueChange={(v) => setFormData({ ...formData, sexo: v })}>
