@@ -12544,12 +12544,12 @@ def calcular_plano(num_colaboradores: int) -> dict:
         "recursos": plano["recursos"]
     }
 
-@api_router.get("/checkout/planos")
+@api_router.get("/checkout_legacy/planos")
 async def get_planos():
     """Retorna todos os planos disponíveis"""
     return {"planos": PLANOS_NR1}
 
-@api_router.post("/checkout/calcular")
+@api_router.post("/checkout_legacy/calcular")
 async def calcular_preco(num_colaboradores: int):
     """Calcula o preço baseado no número de colaboradores"""
     if num_colaboradores < 1:
@@ -12561,7 +12561,7 @@ async def calcular_preco(num_colaboradores: int):
         "plano": plano
     }
 
-@api_router.post("/checkout/contratar")
+@api_router.post("/checkout_legacy/contratar")
 async def contratar_imediato(data: CheckoutRequest, background_tasks: BackgroundTasks):
     """
     Contratação imediata - Cria empresa ATIVA e usuário RH
@@ -12774,7 +12774,7 @@ VIDEOS_TREINAMENTO_ONBOARDING = [
     }
 ]
 
-@api_router.get("/treinamento/onboarding")
+@api_router.get("/treinamento_legacy/onboarding")
 async def get_treinamento_onboarding():
     """Retorna os vídeos de onboarding (público)"""
     return {
