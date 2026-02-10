@@ -5,8 +5,45 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
+### ✅ SISTEMA DE CONTROLE DE CAPACIDADE - 10/02/2026 (NOVO)
+**Funcionalidade para limitar usuários simultâneos em questionários NR-1**
+
+**Backend - Rate Limiting Router (`/app/backend/routes/rate_limiting.py`):**
+- `/api/capacity/check` - Verifica disponibilidade (público)
+- `/api/capacity/request-access` - Solicita acesso para questionário (público)
+- `/api/capacity/release/{session_id}` - Libera sessão após conclusão (público)
+- `/api/capacity/heartbeat/{session_id}` - Mantém sessão ativa (público)
+- `/api/capacity/config` - Configurações de capacidade (admin)
+- `/api/capacity/stats` - Estatísticas de uso (admin)
+- `/api/maintenance/status` - Status do modo de manutenção (público)
+- `/api/maintenance/toggle` - Ativa/desativa manutenção (admin)
+
+**Configurações (baseado em 4 CPUs, 15GB RAM, 79GB disco):**
+- **Máximo**: 50 usuários simultâneos (margem de segurança)
+- **Timeout**: 30 minutos por sessão
+- **Espera**: 30 minutos quando lotado
+
+**Frontend:**
+- **Página admin**: `/admin/capacidade` - Gerenciamento de capacidade e manutenção
+- **Página manutenção**: `/manutencao` - Tela exibida durante manutenção
+- **Componente**: `CapacityCheck.jsx` - Verificação antes do questionário
+- **Integração**: `ResponderCampanha.js` - Verificação automática + UI de espera
+
+**Fluxo do Colaborador:**
+1. Acessa link do questionário
+2. Sistema verifica capacidade disponível
+3. Se disponível → Registra sessão → Mostra questionário
+4. Se lotado → Mostra contador de 30 min → Atualiza automaticamente
+5. Ao concluir → Libera sessão automaticamente
+
+### ✅ MODO DE MANUTENÇÃO - 10/02/2026 (NOVO)
+- Toggle para bloquear novos acessos durante deploys
+- Mensagem customizável para usuários
+- Não afeta sessões em andamento
+- Link no menu admin: "Capacidade" (cor laranja)
+
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**17 routers modulares em `/app/backend/routes/` - ATIVOS**:
+**18 routers modulares em `/app/backend/routes/` - ATIVOS**:
 
 | Router | Tamanho | Status | Funcionalidades |
 |--------|---------|--------|-----------------|
@@ -22,6 +59,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `signatures.py` | 15KB | ✅ OK | Assinaturas (factory) |
 | `pulse.py` | 19KB | ✅ OK | Pesquisas de pulso (factory) |
 | `ownership.py` | 15KB | ✅ **NOVO** | Sistema de ownership 30 dias |
+| `rate_limiting.py` | 14KB | ✅ **NOVO** | Controle de capacidade |
 | `email_tokens.py` | 12KB | 📁 Preparado | Email/Tokens (não ativado) |
 | `auth.py` | 9KB | 📁 Backup | Autenticação (código no server.py) |
 | `leads.py` | 9KB | 📁 Backup | Leads (código no server.py) |
@@ -36,9 +74,12 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - `/api/treinamentos/stats/{id}` - Progresso de treinamentos
 - `/api/nr1-structure/company/{id}` - Estrutura organizacional
 - `/api/portal-colaborador/pendentes/{id}` - Colaboradores pendentes
-- `/api/ownership/stats` - **NOVO** - Estatísticas de ownership
-- `/api/ownership/expiring-soon` - **NOVO** - Leads expirando
-- `/api/ownership/check/{type}/{id}` - **NOVO** - Verificar ownership
+- `/api/ownership/stats` - Estatísticas de ownership
+- `/api/ownership/expiring-soon` - Leads expirando
+- `/api/ownership/check/{type}/{id}` - Verificar ownership
+- `/api/capacity/check` - **NOVO** - Verificar capacidade
+- `/api/capacity/stats` - **NOVO** - Estatísticas de uso
+- `/api/maintenance/status` - **NOVO** - Status manutenção
 
 ### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
 - **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
