@@ -1,47 +1,50 @@
 """
 Router de Leads - Gerenciamento de leads de empresas, contabilidades e representantes
+Migrado do server.py para modularização
 """
 
-from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from datetime import datetime, timezone
 import uuid
+import jwt
 
 router = APIRouter(prefix="/leads", tags=["Leads"])
+security = HTTPBearer()
 
-# Database será injetado
+# Database e dependências - injetadas via set_dependencies
 db = None
-get_current_user = None
-is_email_configured = None
-send_email = None
-create_acceptance_token = None
-template_lead_empresa_confirmacao = None
-template_lgpd_consent = None
-template_contrato_representante = None
+JWT_SECRET = None
+JWT_ALGORITHM = "HS256"
 
-def set_dependencies(
-    database,
-    current_user_dep,
-    email_configured_func,
-    send_email_func,
-    create_token_func,
-    template_lead_func,
-    template_lgpd_func,
-    template_contrato_func
-):
-    global db, get_current_user, is_email_configured, send_email
-    global create_acceptance_token, template_lead_empresa_confirmacao
-    global template_lgpd_consent, template_contrato_representante
-    
+
+def set_dependencies(database, jwt_secret):
+    """Injeta dependências do banco de dados e JWT"""
+    global db, JWT_SECRET
     db = database
-    get_current_user = current_user_dep
-    is_email_configured = email_configured_func
-    send_email = send_email_func
-    create_acceptance_token = create_token_func
-    template_lead_empresa_confirmacao = template_lead_func
-    template_lgpd_consent = template_lgpd_func
-    template_contrato_representante = template_contrato_func
+    JWT_SECRET = jwt_secret
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get current authenticated user from JWT token"""
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
 # ============ MODELS ============
@@ -119,8 +122,9 @@ async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
 
 
 @router.get("/contabilidade-parceira")
-async def list_contabilidade_leads(current_user: dict = Depends(lambda: get_current_user)):
+async def list_contabilidade_leads(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Lista todos os leads de contabilidades parceiras (Admin only)"""
+    current_user = await get_current_user(credentials)
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
@@ -129,8 +133,9 @@ async def list_contabilidade_leads(current_user: dict = Depends(lambda: get_curr
 
 
 @router.put("/contabilidade-parceira/{lead_id}/marcar-kit-enviado")
-async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def marcar_kit_enviado(lead_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Marca o kit como enviado para um lead (Admin only)"""
+    current_user = await get_current_user(credentials)
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
@@ -158,47 +163,8 @@ async def create_empresa_lead(lead: EmpresaLead):
     
     await db.leads_empresa.insert_one(lead_dict)
     
-    # Enviar email de confirmacao (se SMTP configurado)
-    if is_email_configured and is_email_configured():
-        html_content, text_content = template_lead_empresa_confirmacao(
-            lead.responsavel,
-            lead.empresa
-        )
-        await send_email(
-            to_email=lead.email,
-            to_name=lead.responsavel,
-            subject="Recebemos seu pedido - NR-1 SOCIAL",
-            html_content=html_content,
-            text_content=text_content,
-            template_type="lead_confirmacao",
-            metadata={"lead_id": lead_dict["id"]},
-            db=db
-        )
-        
-        # Criar token LGPD
-        token_obj = create_acceptance_token(
-            token_type="lgpd_consent",
-            entity_type="lead",
-            entity_id=lead_dict["id"],
-            email=lead.email
-        )
-        token_dict = token_obj.model_dump()
-        token_dict["created_at"] = token_dict["created_at"].isoformat()
-        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
-        await db.acceptance_tokens.insert_one(token_dict)
-        
-        # Enviar email de aceite LGPD
-        html_lgpd, text_lgpd = template_lgpd_consent(lead.responsavel, token_obj.token)
-        await send_email(
-            to_email=lead.email,
-            to_name=lead.responsavel,
-            subject="Confirme seu consentimento - LGPD",
-            html_content=html_lgpd,
-            text_content=text_lgpd,
-            template_type="lgpd_consent",
-            metadata={"lead_id": lead_dict["id"]},
-            db=db
-        )
+    # TODO: Enviar email de confirmação via integração
+    print(f"[MOCK EMAIL] Lead empresa cadastrado: {lead.email}")
     
     return {"message": "Lead cadastrado com sucesso", "id": lead_dict["id"]}
 
@@ -214,38 +180,16 @@ async def create_representante_lead(lead: RepresentanteLead):
     
     await db.leads_representante.insert_one(lead_dict)
     
-    # Enviar email de contrato (se SMTP configurado)
-    if is_email_configured and is_email_configured():
-        # Criar token de contrato
-        token_obj = create_acceptance_token(
-            token_type="contract_representante",
-            entity_type="representante",
-            entity_id=lead_dict["id"],
-            email=lead.email
-        )
-        token_dict = token_obj.model_dump()
-        token_dict["created_at"] = token_dict["created_at"].isoformat()
-        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
-        await db.acceptance_tokens.insert_one(token_dict)
-        
-        html_content, text_content = template_contrato_representante(lead.nome, token_obj.token)
-        await send_email(
-            to_email=lead.email,
-            to_name=lead.nome,
-            subject=f"Convite Representante Comercial - {lead.nome}",
-            html_content=html_content,
-            text_content=text_content,
-            template_type="contrato_representante",
-            metadata={"lead_id": lead_dict["id"]},
-            db=db
-        )
+    # TODO: Enviar email de contrato via integração
+    print(f"[MOCK EMAIL] Lead representante cadastrado: {lead.email}")
     
     return {"message": "Cadastro de representante recebido", "id": lead_dict["id"]}
 
 
 @router.get("/representante")
-async def list_representante_leads(current_user: dict = Depends(lambda: get_current_user)):
+async def list_representante_leads(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Lista todos os leads de representantes (Admin only)"""
+    current_user = await get_current_user(credentials)
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     
