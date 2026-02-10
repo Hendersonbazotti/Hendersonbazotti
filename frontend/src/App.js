@@ -553,6 +553,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/aprovacoes-portal" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaAprovacoesPortal />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/checklists" 
               element={
                 <PrivateRoute role="empresa">
