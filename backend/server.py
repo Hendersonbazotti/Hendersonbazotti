@@ -10562,7 +10562,7 @@ async def check_ownership_status_legacy(
         "lgpd_consent_at": entity.get("lgpd_consent_at")
     }
 
-@api_router.post("/ownership/expire-check")
+@api_router.post("/ownership_legacy/expire-check")
 async def run_ownership_expiration_check(current_user: dict = Depends(get_current_user)):
     """Executa verificação de expiração de ownership (Admin only)
     - Marca leads com ownership expirado
@@ -10639,7 +10639,7 @@ async def run_ownership_expiration_check(current_user: dict = Depends(get_curren
         "executed_at": now.isoformat()
     }
 
-@api_router.get("/ownership/expiring-soon")
+@api_router.get("/ownership_legacy/expiring-soon")
 async def get_expiring_ownership(
     days: int = 7,
     current_user: dict = Depends(get_current_user)
@@ -10709,7 +10709,7 @@ async def get_expiring_ownership(
         "items": results
     }
 
-@api_router.post("/ownership/reassign/{entity_type}/{entity_id}")
+@api_router.post("/ownership_legacy/reassign/{entity_type}/{entity_id}")
 async def reassign_ownership(
     entity_type: str,
     entity_id: str,
@@ -10838,7 +10838,7 @@ async def reassign_ownership(
         "audit_log_id": audit_log["id"]
     }
 
-@api_router.get("/ownership/audit-logs")
+@api_router.get("/ownership_legacy/audit-logs")
 async def get_ownership_audit_logs(
     limit: int = 50,
     entity_type: Optional[str] = None,
@@ -10878,7 +10878,7 @@ async def get_ownership_audit_logs(
     
     return logs
 
-@api_router.get("/ownership/stats")
+@api_router.get("/ownership_legacy/stats")
 async def get_ownership_stats(current_user: dict = Depends(get_current_user)):
     """Estatísticas de ownership (Admin only)"""
     if current_user["role"] != "admin":
@@ -10948,7 +10948,7 @@ async def get_ownership_stats(current_user: dict = Depends(get_current_user)):
     
     return stats
 
-@api_router.post("/ownership/convert-to-customer/{entity_type}/{entity_id}")
+@api_router.post("/ownership_legacy/convert-to-customer/{entity_type}/{entity_id}")
 async def convert_lead_to_customer(
     entity_type: str,
     entity_id: str,
