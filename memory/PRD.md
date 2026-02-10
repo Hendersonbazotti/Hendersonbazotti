@@ -5,6 +5,17 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
+### ✅ REFATORAÇÃO MODULAR DO SERVER.PY - 10/02/2026
+- **Novos routers criados**:
+  - `/app/backend/routes/auth.py` - Autenticação (login, registro, recuperação de senha)
+  - `/app/backend/routes/leads.py` - Gerenciamento de leads (empresa, contabilidade, representante)
+  - `/app/backend/routes/denuncias.py` - Canal de denúncias completo
+  - `/app/backend/routes/colaboradores.py` - Gestão de colaboradores e telemedicina
+- **Routers existentes**:
+  - `meetings.py`, `minutes.py`, `signatures.py`, `pulse.py`, `portal_colaborador.py`
+- **server.py**: Ainda contém ~20k linhas, mas com estrutura modular iniciada
+- **Status**: PARCIAL (módulos críticos extraídos, refatoração pode continuar progressivamente)
+
 ### ✅ PÁGINA DE CREDENCIAIS DE TESTE - 10/02/2026
 - **Nova página**: `/credenciais-teste` (protegida por senha: `nr1social2024`)
 - **Funcionalidades**:
