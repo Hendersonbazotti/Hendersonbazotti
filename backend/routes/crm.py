@@ -361,7 +361,8 @@ async def create_follow_up(data: CRMFollowUpCreate):
         {"$set": {"last_contact": datetime.now(timezone.utc).isoformat()}}
     )
     
-    del follow_up["_id"] if "_id" in follow_up else None
+    if "_id" in follow_up:
+        del follow_up["_id"]
     return follow_up
 
 
