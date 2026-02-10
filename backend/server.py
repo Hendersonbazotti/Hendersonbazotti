@@ -124,10 +124,6 @@ from routes import nr1_campaigns as nr1_campaigns_router
 from routes import empresa_colaboradores as empresa_colaboradores_router
 from routes import auth as auth_router
 from routes import denuncias as denuncias_router
-from routes import leads as leads_router
-from routes import notifications as notifications_router
-from routes import email as email_router
-from routes import aceite_tokens as aceite_tokens_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
@@ -428,6 +424,193 @@ class ContabilidadeParceiraLead(BaseModel):
     whatsapp: str
     aceite_comunicacoes: bool = False
 
+# ============ LEADS ENDPOINTS ============
+
+@api_router.post("/leads/contabilidade-parceira")
+async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
+    """Cadastro de lead de contabilidade parceira - Kit do Parceiro"""
+    # Verificar se já existe
+    existing = await db.leads_contabilidade.find_one({"email": lead.email})
+    if existing:
+        # Atualizar dados existentes
+        await db.leads_contabilidade.update_one(
+            {"email": lead.email},
+            {"$set": {
+                **lead.model_dump(),
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        return {"message": "Lead atualizado", "status": "updated"}
+    
+    # Criar novo lead
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    lead_dict["status"] = "novo"
+    lead_dict["kit_enviado"] = False
+    
+    await db.leads_contabilidade.insert_one(lead_dict)
+    
+    # TODO: Integrar com serviço de email para enviar o Kit automaticamente
+    
+    return {"message": "Lead cadastrado com sucesso", "status": "created", "id": lead_dict["id"]}
+
+@api_router.get("/leads/contabilidade-parceira")
+async def list_contabilidade_leads(current_user: dict = Depends(get_current_user)):
+    """Lista todos os leads de contabilidades parceiras (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    leads = await db.leads_contabilidade.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return leads
+
+@api_router.put("/leads/contabilidade-parceira/{lead_id}/marcar-kit-enviado")
+async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_current_user)):
+    """Marca o kit como enviado para um lead (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    result = await db.leads_contabilidade.update_one(
+        {"id": lead_id},
+        {"$set": {"kit_enviado": True, "kit_enviado_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Lead não encontrado")
+    
+    return {"message": "Kit marcado como enviado"}
+
+class EmpresaLead(BaseModel):
+    empresa: Optional[str] = None
+    responsavel: str
+    email: EmailStr
+    telefone: Optional[str] = None
+    whatsapp: Optional[str] = None
+    cnpj: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    colaboradores: Optional[str] = None
+    interesse: Optional[str] = None
+    melhor_horario: Optional[str] = None
+    mensagem: Optional[str] = None
+    origem: Optional[str] = None
+    utm_source: Optional[str] = None
+    utm_campaign: Optional[str] = None
+    utm_content: Optional[str] = None
+
+@api_router.post("/leads/empresa")
+async def create_empresa_lead(lead: EmpresaLead):
+    """Cadastro de lead de empresa interessada"""
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    lead_dict["status"] = "novo"
+    lead_dict["tipo"] = "empresa"
+    
+    await db.leads_empresa.insert_one(lead_dict)
+    
+    # Enviar email de confirmacao (se SMTP configurado)
+    if is_email_configured():
+        html_content, text_content = template_lead_empresa_confirmacao(
+            lead.responsavel,
+            lead.empresa
+        )
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.responsavel,
+            subject="Recebemos seu pedido - NR-1 SOCIAL",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="lead_confirmacao",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+        
+        # Criar token LGPD
+        token_obj = create_acceptance_token(
+            token_type="lgpd_consent",
+            entity_type="lead",
+            entity_id=lead_dict["id"],
+            email=lead.email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        # Enviar email de aceite LGPD
+        html_lgpd, text_lgpd = template_lgpd_consent(lead.responsavel, token_obj.token)
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.responsavel,
+            subject="Confirme seu consentimento - LGPD",
+            html_content=html_lgpd,
+            text_content=text_lgpd,
+            template_type="lgpd_consent",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+    
+    return {"message": "Lead cadastrado com sucesso", "id": lead_dict["id"]}
+
+# ============ LEADS REPRESENTANTE ============
+
+class RepresentanteLead(BaseModel):
+    nome: str
+    email: EmailStr
+    whatsapp: str
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    experiencia: Optional[str] = None
+    mensagem: Optional[str] = None
+    status: Optional[str] = "pendente"
+    origem: Optional[str] = None
+
+@api_router.post("/leads/representante")
+async def create_representante_lead(lead: RepresentanteLead):
+    """Cadastro de lead de representante interessado"""
+    lead_dict = lead.model_dump()
+    lead_dict["id"] = str(uuid.uuid4())
+    lead_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.leads_representante.insert_one(lead_dict)
+    
+    # Enviar email de contrato (se SMTP configurado)
+    if is_email_configured():
+        # Criar token de contrato
+        token_obj = create_acceptance_token(
+            token_type="contract_representante",
+            entity_type="representante",
+            entity_id=lead_dict["id"],
+            email=lead.email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        html_content, text_content = template_contrato_representante(lead.nome, token_obj.token)
+        await send_email(
+            to_email=lead.email,
+            to_name=lead.nome,
+            subject=f"Convite Representante Comercial - {lead.nome}",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="contrato_representante",
+            metadata={"lead_id": lead_dict["id"]},
+            db=db
+        )
+    
+    return {"message": "Cadastro de representante recebido", "id": lead_dict["id"]}
+
+@api_router.get("/leads/representante")
+async def list_representante_leads(current_user: dict = Depends(get_current_user)):
+    """Lista todos os leads de representantes (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    leads = await db.leads_representante.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return leads
 
 # ============ EMAIL & ACCEPTANCE TOKENS ============
 
@@ -441,6 +624,348 @@ class SendEmailRequest(BaseModel):
 class AcceptanceRequest(BaseModel):
     token: str
 
+@api_router.get("/email/config-status")
+async def get_email_config_status(current_user: dict = Depends(get_current_user)):
+    """Verifica se o email está configurado (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    config = get_email_config()
+    return {
+        "configured": is_email_configured(),
+        "smtp_host": config["smtp_host"] or "(nao configurado)",
+        "from_address": config["from_address"] or "(nao configurado)",
+        "support_email": config["support_email"],
+        "app_url": config["app_url"]
+    }
+
+@api_router.get("/email/logs")
+async def get_email_logs(
+    limit: int = 50,
+    status: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista logs de emails enviados (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if status:
+        query["status"] = status
+    
+    logs = await db.email_logs.find(query, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
+    return logs
+
+@api_router.post("/email/send")
+async def send_email_endpoint(
+    request: SendEmailRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """Envia email usando template (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    template_type = request.template_type
+    to_email = request.to_email
+    to_name = request.to_name
+    custom_data = request.custom_data or {}
+    
+    # Gerar conteúdo baseado no template
+    if template_type == "lead_confirmacao":
+        empresa = custom_data.get("empresa", "Empresa")
+        html_content, text_content = template_lead_empresa_confirmacao(to_name, empresa)
+        subject = "Recebemos seu pedido - NR-1 SOCIAL"
+        
+    elif template_type == "lgpd_consent":
+        # Criar token de aceite LGPD
+        token_obj = create_acceptance_token(
+            token_type="lgpd_consent",
+            entity_type=custom_data.get("entity_type", "lead"),
+            entity_id=request.entity_id or str(uuid.uuid4()),
+            email=to_email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        html_content, text_content = template_lgpd_consent(to_name, token_obj.token)
+        subject = "Confirme seu consentimento - LGPD"
+        
+    elif template_type == "contrato_contabilidade":
+        nome_contabilidade = custom_data.get("nome_contabilidade", "Contabilidade")
+        # Criar token de aceite contrato
+        token_obj = create_acceptance_token(
+            token_type="contract_contabilidade",
+            entity_type="contabilidade",
+            entity_id=request.entity_id or str(uuid.uuid4()),
+            email=to_email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        html_content, text_content = template_contrato_contabilidade(to_name, nome_contabilidade, token_obj.token)
+        subject = f"Contrato de Parceria - {nome_contabilidade}"
+        
+    elif template_type == "contrato_representante":
+        # Criar token de aceite contrato
+        token_obj = create_acceptance_token(
+            token_type="contract_representante",
+            entity_type="representante",
+            entity_id=request.entity_id or str(uuid.uuid4()),
+            email=to_email
+        )
+        token_dict = token_obj.model_dump()
+        token_dict["created_at"] = token_dict["created_at"].isoformat()
+        token_dict["expires_at"] = token_dict["expires_at"].isoformat()
+        await db.acceptance_tokens.insert_one(token_dict)
+        
+        html_content, text_content = template_contrato_representante(to_name, token_obj.token)
+        subject = f"Convite Representante Comercial - {to_name}"
+        
+    elif template_type == "convite_empresa":
+        empresa = custom_data.get("empresa", "Empresa")
+        empresa_id = request.entity_id or str(uuid.uuid4())
+        
+        # Gerar senha temporária
+        temp_password = generate_temp_password()
+        
+        # Criar token de convite
+        invite_token = InviteToken(
+            email=to_email,
+            empresa_id=empresa_id,
+            temp_password=temp_password,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=7)
+        )
+        invite_dict = invite_token.model_dump()
+        invite_dict["created_at"] = invite_dict["created_at"].isoformat()
+        invite_dict["expires_at"] = invite_dict["expires_at"].isoformat()
+        await db.invite_tokens.insert_one(invite_dict)
+        
+        html_content, text_content = template_convite_empresa_rh(to_name, empresa, to_email, temp_password, invite_token.token)
+        subject = f"Seu acesso a plataforma NR-1 - {empresa}"
+        
+    elif template_type == "followup":
+        empresa = custom_data.get("empresa", "sua empresa")
+        mensagem = custom_data.get("mensagem", "")
+        html_content, text_content = template_followup(to_name, empresa, mensagem)
+        subject = f"Podemos ajudar {empresa}?"
+        
+    else:
+        raise HTTPException(status_code=400, detail=f"Template nao encontrado: {template_type}")
+    
+    # Enviar email
+    result = await send_email(
+        to_email=to_email,
+        to_name=to_name,
+        subject=subject,
+        html_content=html_content,
+        text_content=text_content,
+        template_type=template_type,
+        metadata=custom_data,
+        db=db
+    )
+    
+    return result
+
+@api_router.post("/email/send-lead-confirmation/{lead_id}")
+async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depends(get_current_user)):
+    """Envia email de confirmação para um lead de empresa"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    lead = await db.leads_empresa.find_one({"id": lead_id}, {"_id": 0})
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead nao encontrado")
+    
+    html_content, text_content = template_lead_empresa_confirmacao(
+        lead.get("responsavel", "Cliente"),
+        lead.get("empresa", "Empresa")
+    )
+    
+    result = await send_email(
+        to_email=lead["email"],
+        to_name=lead.get("responsavel", ""),
+        subject="Recebemos seu pedido - NR-1 SOCIAL",
+        html_content=html_content,
+        text_content=text_content,
+        template_type="lead_confirmacao",
+        metadata={"lead_id": lead_id},
+        db=db
+    )
+    
+    return result
+
+# ============ ACCEPTANCE ENDPOINTS (Públicos) ============
+
+@api_router.get("/aceite/validar/{token}")
+async def validate_acceptance_token(token: str):
+    """Valida um token de aceite (público)"""
+    token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
+    
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token invalido ou nao encontrado")
+    
+    if token_doc.get("used"):
+        raise HTTPException(status_code=400, detail="Este token ja foi utilizado")
+    
+    expires_at = datetime.fromisoformat(token_doc["expires_at"].replace("Z", "+00:00")) if isinstance(token_doc["expires_at"], str) else token_doc["expires_at"]
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Token expirado")
+    
+    return {
+        "valid": True,
+        "token_type": token_doc["token_type"],
+        "entity_type": token_doc["entity_type"],
+        "email": token_doc["email"]
+    }
+
+@api_router.post("/aceite/confirmar/{token}")
+async def confirm_acceptance(token: str, request: Request):
+    """Confirma aceite usando token (público)"""
+    token_doc = await db.acceptance_tokens.find_one({"token": token}, {"_id": 0})
+    
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token invalido ou nao encontrado")
+    
+    if token_doc.get("used"):
+        raise HTTPException(status_code=400, detail="Este token ja foi utilizado")
+    
+    expires_at = datetime.fromisoformat(token_doc["expires_at"].replace("Z", "+00:00")) if isinstance(token_doc["expires_at"], str) else token_doc["expires_at"]
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Token expirado")
+    
+    # Capturar IP e User-Agent
+    client_ip = request.client.host if request.client else "unknown"
+    user_agent = request.headers.get("user-agent", "unknown")
+    
+    # Marcar token como usado
+    await db.acceptance_tokens.update_one(
+        {"token": token},
+        {"$set": {
+            "used": True,
+            "used_at": datetime.now(timezone.utc).isoformat(),
+            "used_ip": client_ip,
+            "used_user_agent": user_agent
+        }}
+    )
+    
+    # Registrar evento de aceite
+    acceptance_log = {
+        "id": str(uuid.uuid4()),
+        "token_id": token_doc["id"],
+        "token_type": token_doc["token_type"],
+        "entity_type": token_doc["entity_type"],
+        "entity_id": token_doc["entity_id"],
+        "email": token_doc["email"],
+        "ip_address": client_ip,
+        "user_agent": user_agent,
+        "accepted_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.acceptance_logs.insert_one(acceptance_log)
+    
+    # Ações específicas por tipo de token
+    if token_doc["token_type"] == "lgpd_consent":
+        # Atualizar lead/entidade com consentimento LGPD
+        if token_doc["entity_type"] == "lead":
+            await db.leads_empresa.update_one(
+                {"id": token_doc["entity_id"]},
+                {"$set": {"lgpd_consent": True, "lgpd_consent_at": datetime.now(timezone.utc).isoformat()}}
+            )
+    
+    elif token_doc["token_type"] == "contract_contabilidade":
+        # Ativar contabilidade parceira
+        await db.contabilidades.update_one(
+            {"id": token_doc["entity_id"]},
+            {"$set": {
+                "status": "ativa",
+                "contract_accepted": True,
+                "contract_accepted_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+    
+    elif token_doc["token_type"] == "contract_representante":
+        # Ativar representante
+        await db.representantes.update_one(
+            {"id": token_doc["entity_id"]},
+            {"$set": {
+                "contract_accepted": True,
+                "contract_accepted_at": datetime.now(timezone.utc).isoformat(),
+                "is_active": True
+            }}
+        )
+    
+    return {
+        "success": True,
+        "message": "Aceite confirmado com sucesso",
+        "token_type": token_doc["token_type"],
+        "accepted_at": acceptance_log["accepted_at"]
+    }
+
+@api_router.get("/aceite/logs")
+async def get_acceptance_logs(
+    limit: int = 50,
+    token_type: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lista logs de aceites (Admin only)"""
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {}
+    if token_type:
+        query["token_type"] = token_type
+    
+    logs = await db.acceptance_logs.find(query, {"_id": 0}).sort("accepted_at", -1).limit(limit).to_list(limit)
+    return logs
+
+# ============ INVITE TOKENS (Convite Empresa) ============
+
+@api_router.get("/invite/validar/{token}")
+async def validate_invite_token(token: str):
+    """Valida um token de convite de empresa (público)"""
+    invite = await db.invite_tokens.find_one({"token": token}, {"_id": 0})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite invalido ou nao encontrado")
+    
+    if invite.get("used"):
+        raise HTTPException(status_code=400, detail="Este convite ja foi utilizado")
+    
+    expires_at = datetime.fromisoformat(invite["expires_at"].replace("Z", "+00:00")) if isinstance(invite["expires_at"], str) else invite["expires_at"]
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    # Buscar dados da empresa
+    empresa = await db.empresas.find_one({"id": invite["empresa_id"]}, {"_id": 0, "name": 1})
+    
+    return {
+        "valid": True,
+        "email": invite["email"],
+        "empresa_id": invite["empresa_id"],
+        "empresa_nome": empresa.get("name") if empresa else "Empresa",
+        "temp_password": invite["temp_password"]
+    }
+
+@api_router.post("/invite/usar/{token}")
+async def use_invite_token(token: str, request: Request):
+    """Marca convite como usado após primeiro login"""
+    invite = await db.invite_tokens.find_one({"token": token})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite nao encontrado")
+    
+    await db.invite_tokens.update_one(
+        {"token": token},
+        {"$set": {
+            "used": True,
+            "used_at": datetime.now(timezone.utc).isoformat(),
+            "used_ip": request.client.host if request.client else "unknown"
+        }}
+    )
+    
     return {"success": True}
 
 # ============ DOMAIN CONFIGURATION INFO ============
@@ -988,6 +1513,898 @@ async def delete_custom_evidence(evidence_id: str, current_user: dict = Depends(
     
     return {"message": "Evidência removida"}
 
+# Evidências geradas (PDFs)
+# ============ AUTH ENDPOINTS (LEGACY - Migrado para routes/auth.py) ============
+
+@api_router.post("/auth/register_legacy", response_model=TokenResponse)
+async def register_legacy(user_data: UserRegister, background_tasks: BackgroundTasks):
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    user_dict = user_data.model_dump(exclude={"password"})
+    user_dict["id"] = str(uuid.uuid4())
+    user_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    user_dict["password_hash"] = hash_password(user_data.password)
+    
+    await db.users.insert_one(user_dict)
+    
+    user = User(**{k: v for k, v in user_dict.items() if k != "password_hash"})
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    # TAREFA 16: Enviar email de boas-vindas com kit de marketing
+    if user.role in ["contabilidade", "representante", "empresa"]:
+        background_tasks.add_task(
+            send_welcome_kit_email,
+            db,
+            user.email,
+            user.name,
+            user.role
+        )
+    
+    return TokenResponse(access_token=token, token_type="bearer", user=user)
+
+@api_router.post("/auth/login_legacy", response_model=TokenResponse)
+async def login_legacy(credentials: UserLogin):
+    user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
+    if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Check if user is active
+    if user_doc.get("is_active") == False:
+        raise HTTPException(status_code=401, detail="Conta desativada. Contate o administrador.")
+    
+    # RBAC: Validate panel access if panel is specified
+    if credentials.panel:
+        user_role = user_doc.get("role", "").lower()
+        allowed_panel = user_doc.get("allowed_panel", "")
+        
+        # Define which roles can access which panels
+        panel_role_mapping = {
+            "empresa": ["empresa", "rh", "admin_empresa", "colaborador"],
+            "parceiro": ["contabilidade", "parceiro"],
+            "representante": ["representante"],
+            "ouvidoria": ["ouvidoria"],
+            "admin": ["admin", "superadmin"]
+        }
+        
+        # Check if user has explicit allowed_panel
+        if allowed_panel and allowed_panel != credentials.panel:
+            panel_names = {
+                "empresa": "Painel Empresa",
+                "parceiro": "Painel Parceiro",
+                "representante": "Painel Representante",
+                "ouvidoria": "Painel Ouvidoria",
+                "admin": "Painel NR-1 SOCIAL"
+            }
+            raise HTTPException(
+                status_code=403, 
+                detail=f"Usuário não tem permissão para {panel_names.get(credentials.panel, 'este painel')}. Tente {panel_names.get(allowed_panel, 'outro painel')}."
+            )
+        
+        # If no explicit allowed_panel, check by role
+        if not allowed_panel:
+            allowed_roles = panel_role_mapping.get(credentials.panel, [])
+            if user_role not in allowed_roles:
+                raise HTTPException(
+                    status_code=403, 
+                    detail=f"Usuário com role '{user_role}' não pode acessar este painel"
+                )
+    
+    # Calculate trial days left if in trial mode
+    trial_days_left = None
+    is_trial = user_doc.get("is_trial", False)
+    trial_expires_at = user_doc.get("trial_expires_at")
+    
+    if is_trial and trial_expires_at:
+        # Ensure trial_expires_at is timezone-aware
+        if isinstance(trial_expires_at, str):
+            trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        elif isinstance(trial_expires_at, datetime) and trial_expires_at.tzinfo is None:
+            trial_expires_at = trial_expires_at.replace(tzinfo=timezone.utc)
+        
+        now = datetime.now(timezone.utc)
+        if trial_expires_at > now:
+            trial_days_left = (trial_expires_at - now).days
+        else:
+            trial_days_left = 0
+            # Mark user as blocked if trial expired
+            await db.users.update_one(
+                {"id": user_doc["id"]},
+                {"$set": {"is_trial": False, "is_blocked": True}}
+            )
+    
+    # Prepare user data
+    user_data = {k: v for k, v in user_doc.items() if k not in ["password_hash", "password"]}
+    user_data["trial_days_left"] = trial_days_left
+    user_data["is_trial"] = is_trial
+    user_data["trial_expires_at"] = trial_expires_at.isoformat() if isinstance(trial_expires_at, datetime) else trial_expires_at
+    
+    user = User(**user_data)
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    return TokenResponse(access_token=token, token_type="bearer", user=user)
+
+@api_router.get("/auth/me_legacy", response_model=User)
+async def get_me_legacy(current_user: dict = Depends(get_current_user)):
+    # Calculate trial days left
+    trial_days_left = None
+    is_trial = current_user.get("is_trial", False)
+    trial_expires_at = current_user.get("trial_expires_at")
+    
+    if is_trial and trial_expires_at:
+        # Ensure trial_expires_at is timezone-aware
+        if isinstance(trial_expires_at, str):
+            trial_expires_at = datetime.fromisoformat(trial_expires_at.replace('Z', '+00:00'))
+        elif isinstance(trial_expires_at, datetime) and trial_expires_at.tzinfo is None:
+            trial_expires_at = trial_expires_at.replace(tzinfo=timezone.utc)
+        
+        now = datetime.now(timezone.utc)
+        if trial_expires_at > now:
+            trial_days_left = (trial_expires_at - now).days
+        else:
+            trial_days_left = 0
+    
+    user_data = {**current_user}
+    user_data["trial_days_left"] = trial_days_left
+    
+    return User(**user_data)
+
+# =============================================================================
+# COMPANY USER MANAGEMENT (RBAC)
+# =============================================================================
+
+class CompanyUserCreate(BaseModel):
+    """Create user for company (admin can create rh, ouvidoria, admin_empresa)"""
+    email: EmailStr
+    password: str
+    name: str
+    role: str  # rh, ouvidoria, admin_empresa
+    phone: Optional[str] = None
+
+class CompanyUserUpdate(BaseModel):
+    """Update user"""
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+class CompanyUserInvite(BaseModel):
+    """Invite user to company (sends email with setup link)"""
+    email: EmailStr
+    name: str
+    role: str  # rh, ouvidoria, admin_empresa
+    phone: Optional[str] = None
+
+@api_router.post("/empresa/{empresa_id}/users/invite_legacy")
+async def invite_company_user_legacy(empresa_id: str, data: CompanyUserInvite, current_user: dict = Depends(get_current_user)):
+    """Invite a new user to the company via email"""
+    await require_company_access(empresa_id, current_user)
+    
+    # Only admin or empresa role can invite users
+    if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas administradores podem convidar usuários")
+    
+    # Validate role
+    allowed_roles = ["rh", "ouvidoria", "admin_empresa"]
+    if data.role not in allowed_roles:
+        raise HTTPException(status_code=400, detail=f"Role inválido. Apenas: {', '.join(allowed_roles)}")
+    
+    # Check if email already exists
+    existing = await db.users.find_one({"email": data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
+    
+    # Generate invite token
+    invite_token = str(uuid.uuid4())
+    
+    # Map role to allowed panel
+    role_panel_map = {
+        "rh": "empresa",
+        "admin_empresa": "empresa",
+        "ouvidoria": "ouvidoria"
+    }
+    
+    # Store pending invite
+    invite_data = {
+        "token": invite_token,
+        "email": data.email.lower(),
+        "name": data.name,
+        "role": data.role,
+        "phone": data.phone,
+        "empresa_id": empresa_id,
+        "allowed_panel": role_panel_map.get(data.role, "empresa"),
+        "invited_by": current_user["id"],
+        "invited_by_name": current_user.get("name", ""),
+        "created_at": datetime.now(timezone.utc),
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+        "used": False
+    }
+    
+    await db.user_invites.insert_one(invite_data)
+    
+    # Get company name
+    company = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    # TODO: Send email via integration
+    invite_link = f"https://social-platform-v2.preview.emergentagent.com/aceitar-convite?token={invite_token}"
+    print(f"[MOCK EMAIL] Invite for {data.email}: {invite_link}")
+    print(f"  Company: {company_name}")
+    print(f"  Role: {data.role}")
+    print(f"  Invited by: {current_user.get('name')}")
+    
+    return {
+        "success": True,
+        "message": f"Convite enviado para {data.email}",
+        "invite_token": invite_token,  # For testing/demo purposes
+        "invite_link": invite_link  # For testing/demo purposes
+    }
+
+@api_router.get("/auth/invite_legacy/{token}")
+async def get_invite_details_legacy(token: str):
+    """Get invite details for accept page"""
+    invite = await db.user_invites.find_one({"token": token, "used": False}, {"_id": 0})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    # Check expiration
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    # Get company name
+    company = await db.empresas.find_one({"tenant_id": invite.get("empresa_id")}, {"_id": 0})
+    company_name = company.get("name", "Empresa") if company else "Empresa"
+    
+    return {
+        "email": invite.get("email"),
+        "name": invite.get("name"),
+        "role": invite.get("role"),
+        "company_name": company_name,
+        "invited_by": invite.get("invited_by_name")
+    }
+
+class AcceptInvite(BaseModel):
+    token: str
+    password: str
+
+@api_router.post("/auth/accept-invite_legacy")
+async def accept_invite_legacy(data: AcceptInvite):
+    """Accept invite and create user account"""
+    invite = await db.user_invites.find_one({"token": data.token, "used": False})
+    
+    if not invite:
+        raise HTTPException(status_code=404, detail="Convite não encontrado ou já utilizado")
+    
+    # Check expiration
+    expires_at = invite.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Convite expirado")
+    
+    # Validate password
+    password = data.password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    # Create user
+    user = User(
+        email=invite.get("email"),
+        name=invite.get("name"),
+        role=invite.get("role"),
+        empresa_id=invite.get("empresa_id"),
+        tenant_id=invite.get("empresa_id"),
+        phone=invite.get("phone"),
+        allowed_panel=invite.get("allowed_panel"),
+        created_by=invite.get("invited_by")
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["password_hash"] = hash_password(password)
+    
+    await db.users.insert_one(user_dict)
+    
+    # Mark invite as used
+    await db.user_invites.update_one(
+        {"token": data.token},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc), "user_id": user.id}}
+    )
+    
+    # Remove _id from response
+    response_dict = {k: v for k, v in user_dict.items() if k not in ["password_hash", "_id"]}
+    
+    # Create token for auto-login
+    token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
+    
+    return {
+        "success": True,
+        "message": "Conta criada com sucesso!",
+        "access_token": token,
+        "user": response_dict
+    }
+
+# =============================================================================
+# PASSWORD RECOVERY ENDPOINTS
+# =============================================================================
+
+class ForgotPasswordInit(BaseModel):
+    email: str
+
+class ForgotPasswordVerifyPhone(BaseModel):
+    email: str
+    phone_last_4: str
+
+class ForgotPasswordVerifyCode(BaseModel):
+    email: str
+    reset_token: str
+    code: str
+
+class ForgotPasswordResend(BaseModel):
+    email: str
+    reset_token: str
+
+@api_router.post("/auth/forgot-password_legacy/init")
+async def forgot_password_init_legacy(data: ForgotPasswordInit):
+    """Step 1: Verify email exists and return phone hint"""
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    if len(phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado. Contate o suporte.")
+    
+    # Return last 2 digits as hint
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    return {
+        "phone_last_2": clean_phone[-2:] if len(clean_phone) >= 2 else "**"
+    }
+
+@api_router.post("/auth/forgot-password_legacy/verify-phone")
+async def forgot_password_verify_phone_legacy(data: ForgotPasswordVerifyPhone):
+    """Step 2: Verify phone last 4 digits and send SMS code"""
+    import random
+    
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Email não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    if len(clean_phone) < 4:
+        raise HTTPException(status_code=400, detail="Celular não cadastrado")
+    
+    # Verify last 4 digits
+    if clean_phone[-4:] != data.phone_last_4:
+        raise HTTPException(status_code=400, detail="Dígitos incorretos")
+    
+    # Generate 4-digit code
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    
+    # Generate reset token
+    reset_token = str(uuid.uuid4())
+    
+    # Store reset request
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email": data.email.lower(),
+                "code": code,
+                "reset_token": reset_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        },
+        upsert=True
+    )
+    
+    # TODO: Send SMS via Twilio/integration
+    # For now, log the code (in production, this would send SMS)
+    print(f"[MOCK SMS] Code for {data.email}: {code} (sent to {clean_phone})")
+    
+    return {
+        "reset_token": reset_token,
+        "message": "Código enviado por SMS"
+    }
+
+@api_router.post("/auth/forgot-password_legacy/verify-code")
+async def forgot_password_verify_code_legacy(data: ForgotPasswordVerifyCode):
+    """Step 3: Verify SMS code and send password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida ou expirada")
+    
+    # Check expiration
+    expires_at = reset_doc.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at < datetime.now(timezone.utc):
+            raise HTTPException(status_code=400, detail="Código expirado. Solicite um novo.")
+    
+    # Check attempts
+    attempts = reset_doc.get("attempts", 0)
+    if attempts >= 5:
+        raise HTTPException(status_code=400, detail="Muitas tentativas. Solicite um novo código.")
+    
+    # Verify code
+    if reset_doc.get("code") != data.code:
+        await db.password_resets.update_one(
+            {"email": data.email.lower()},
+            {"$inc": {"attempts": 1}}
+        )
+        raise HTTPException(status_code=400, detail="Código inválido")
+    
+    # Generate email reset token
+    email_token = str(uuid.uuid4())
+    
+    # Store email token
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email with reset link
+    # For now, log it
+    reset_link = f"https://social-platform-v2.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {
+        "success": True,
+        "message": "Email de recuperação enviado",
+        "email_sent": True
+    }
+
+@api_router.post("/auth/forgot-password_legacy/resend-code")
+async def forgot_password_resend_code_legacy(data: ForgotPasswordResend):
+    """Resend SMS code"""
+    import random
+    
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    user = await db.users.find_one({"email": data.email.lower()}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    phone = user.get("phone") or user.get("whatsapp") or ""
+    clean_phone = ''.join(filter(str.isdigit, phone))
+    
+    # Generate new code
+    code = ''.join([str(random.randint(0, 9)) for _ in range(4)])
+    new_token = str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "code": code,
+                "reset_token": new_token,
+                "attempts": 0,
+                "created_at": datetime.now(timezone.utc),
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
+            }
+        }
+    )
+    
+    # TODO: Send SMS
+    print(f"[MOCK SMS] New code for {data.email}: {code}")
+    
+    return {
+        "reset_token": new_token,
+        "message": "Novo código enviado"
+    }
+
+@api_router.post("/auth/forgot-password_legacy/resend-email")
+async def forgot_password_resend_email_legacy(data: ForgotPasswordResend):
+    """Resend password reset email"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email
+    reset_link = f"https://social-platform-v2.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link resent for {data.email}: {reset_link}")
+    
+    return {"message": "Email reenviado"}
+
+class ForgotPasswordSendLink(BaseModel):
+    email: str
+    reset_token: str
+
+@api_router.post("/auth/forgot-password_legacy/send-link")
+async def forgot_password_send_link_legacy(data: ForgotPasswordSendLink):
+    """Send password reset email after SMS verification"""
+    reset_doc = await db.password_resets.find_one({
+        "email": data.email.lower(),
+        "reset_token": data.reset_token
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Solicitação inválida")
+    
+    # Generate email token if not exists
+    email_token = reset_doc.get("email_token") or str(uuid.uuid4())
+    
+    await db.password_resets.update_one(
+        {"email": data.email.lower()},
+        {
+            "$set": {
+                "email_token": email_token,
+                "email_sent_at": datetime.now(timezone.utc),
+                "email_expires_at": datetime.now(timezone.utc) + timedelta(hours=1)
+            }
+        }
+    )
+    
+    # TODO: Send email via integration
+    reset_link = f"https://social-platform-v2.preview.emergentagent.com/redefinir-senha?token={email_token}"
+    print(f"[MOCK EMAIL] Password reset link for {data.email}: {reset_link}")
+    
+    return {"success": True, "message": "Email enviado"}
+
+@api_router.post("/auth/forgot-password_legacy/resend")
+async def forgot_password_resend_legacy(data: ForgotPasswordResend):
+    """Resend SMS code - alias for resend-code"""
+    return await forgot_password_resend_code_legacy(data)
+
+
+# Simplified password reset endpoints for new frontend
+class SimplePasswordResetRequest(BaseModel):
+    email: str
+
+
+class SimplePasswordReset(BaseModel):
+    token: str
+    new_password: str
+
+
+@api_router.post("/auth/forgot-password_legacy")
+async def simple_forgot_password_legacy(data: SimplePasswordResetRequest):
+    """Simple forgot password - sends email with reset link"""
+    email = data.email.lower().strip()
+    
+    # Check if user exists
+    user = await db.users.find_one({"email": email}, {"_id": 0})
+    
+    # Always return success for security (don't reveal if email exists)
+    if not user:
+        return {"success": True, "message": "Se o email estiver cadastrado, você receberá o link"}
+    
+    # Generate reset token
+    reset_token = str(uuid.uuid4())
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    
+    # Store reset request
+    await db.password_resets.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "email": email,
+                "reset_token": reset_token,
+                "expires_at": expires_at,
+                "created_at": datetime.now(timezone.utc),
+                "used": False
+            }
+        },
+        upsert=True
+    )
+    
+    # Build reset link
+    base_url = os.environ.get("FRONTEND_URL", "https://nr1social.br")
+    reset_link = f"{base_url}/redefinir-senha?token={reset_token}"
+    
+    # Mask email for log
+    masked = email[0] + "***" + email[email.index("@")-1:] if "@" in email else email
+    
+    logger.info(f"[Password Reset] Token generated for {masked}")
+    print(f"[EMAIL] Reset link for {email}: {reset_link}")
+    
+    # TODO: Send actual email via SendGrid
+    # For now, log it
+    
+    return {"success": True, "message": "Email de recuperação enviado"}
+
+
+@api_router.post("/auth/reset-password_legacy")
+async def simple_reset_password_legacy(data: SimplePasswordReset):
+    """Reset password using token"""
+    # Find reset request by email_token OR reset_token
+    reset_doc = await db.password_resets.find_one({
+        "$or": [
+            {"email_token": data.token, "used": {"$ne": True}},
+            {"reset_token": data.token, "used": {"$ne": True}}
+        ]
+    })
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail="Token inválido ou expirado")
+    
+    # Check expiration (email_expires_at or expires_at)
+    expires_at = reset_doc.get("email_expires_at") or reset_doc.get("expires_at")
+    if expires_at:
+        if isinstance(expires_at, str):
+            expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
+        elif expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
+            raise HTTPException(status_code=400, detail="Token expirado. Solicite um novo link.")
+    
+    email = reset_doc.get("email")
+    
+    # Validate password strength
+    password = data.new_password
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Senha deve ter no mínimo 6 caracteres")
+    if not any(c.isupper() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra maiúscula")
+    if not any(c.islower() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos uma letra minúscula")
+    if not any(c.isdigit() for c in password):
+        raise HTTPException(status_code=400, detail="Senha deve ter pelo menos um número")
+    
+    # Hash new password
+    hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    
+    # Update user password
+    result = await db.users.update_one(
+        {"email": email},
+        {"$set": {"password_hash": hashed_password, "password": hashed_password, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Mark token as used
+    await db.password_resets.update_one(
+        {"email": email},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc)}}
+    )
+    
+    logger.info(f"[Password Reset] Password changed successfully for {email}")
+    
+    return {"success": True, "message": "Senha alterada com sucesso"}
+
+
+@api_router.post("/auth/create-test-accounts_legacy")
+async def create_test_accounts_legacy():
+    """
+    Creates test accounts for all user roles.
+    These accounts have full access (no trial restrictions).
+    Password for all: teste123
+    """
+    # Test tenant ID for test accounts - use a fixed ID so we can find it later
+    TEST_TENANT_ID = "test-tenant-plataforma"
+    
+    # Create test empresa for empresa/ouvidoria/colaborador accounts
+    test_empresa = {
+        "id": TEST_TENANT_ID,
+        "name": "Empresa Teste Plataforma",
+        "cnpj": "00.000.000/0001-99",
+        "city": "São Paulo",
+        "state": "SP",
+        "employees_count": "100-300",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    # Check if test accounts already exist
+    existing_admin = await db.users.find_one({"email": "admin@teste.com"})
+    if existing_admin:
+        return {
+            "status": "already_exists",
+            "message": "Contas de teste já existem",
+            "accounts": [
+                {"email": "admin@teste.com", "role": "admin"},
+                {"email": "empresa@teste.com", "role": "empresa"},
+                {"email": "contabilidade@teste.com", "role": "contabilidade"},
+                {"email": "representante@teste.com", "role": "representante"},
+                {"email": "ouvidoria@teste.com", "role": "ouvidoria"},
+                {"email": "colaborador@teste.com", "role": "colaborador"},
+            ]
+        }
+    
+    # Create test empresa
+    await db.empresas.update_one(
+        {"id": TEST_TENANT_ID},
+        {"$set": test_empresa},
+        upsert=True
+    )
+    
+    # Create subscription for test empresa (active, no restrictions)
+    test_subscription = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "plan_name": "Enterprise (Teste)",
+        "amount": 0,
+        "status": "active",
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.subscriptions.update_one(
+        {"empresa_id": TEST_TENANT_ID},
+        {"$set": test_subscription},
+        upsert=True
+    )
+    
+    hashed_password = hash_password("teste123")
+    
+    test_users = [
+        {
+            "id": str(uuid.uuid4()),
+            "email": "admin@teste.com",
+            "name": "Admin Teste",
+            "password": hashed_password,
+            "role": "admin",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "empresa@teste.com",
+            "name": "RH Empresa Teste",
+            "password": hashed_password,
+            "role": "empresa",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "contabilidade@teste.com",
+            "name": "Contabilidade Teste",
+            "password": hashed_password,
+            "role": "contabilidade",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "representante@teste.com",
+            "name": "Representante Teste",
+            "password": hashed_password,
+            "role": "representante",
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "contract_signed": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "ouvidoria@teste.com",
+            "name": "Ouvidor Teste",
+            "password": hashed_password,
+            "role": "ouvidoria",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "email": "colaborador@teste.com",
+            "name": "Colaborador Teste",
+            "password": hashed_password,
+            "role": "colaborador",
+            "empresa_id": TEST_TENANT_ID,
+            "tenant_id": TEST_TENANT_ID,
+            "is_active": True,
+            "is_trial": False,
+            "is_test_account": True,
+            "created_at": datetime.now(timezone.utc)
+        },
+    ]
+    
+    created_accounts = []
+    for user in test_users:
+        await db.users.update_one(
+            {"email": user["email"]},
+            {"$set": user},
+            upsert=True
+        )
+        created_accounts.append({
+            "email": user["email"],
+            "role": user["role"],
+            "name": user["name"]
+        })
+    
+    # Create test collaborator record
+    test_collaborator = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": TEST_TENANT_ID,
+        "tenant_id": TEST_TENANT_ID,
+        "name": "Colaborador Teste",
+        "email": "colaborador@teste.com",
+        "cpf": "000.000.000-00",
+        "sector": "Administrativo",
+        "is_active": True,
+        "is_test_account": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.colaboradores.update_one(
+        {"email": "colaborador@teste.com"},
+        {"$set": test_collaborator},
+        upsert=True
+    )
+    
+    return {
+        "status": "created",
+        "message": "Contas de teste criadas com sucesso!",
+        "tenant_id": TEST_TENANT_ID,
+        "password": "teste123",
+        "accounts": created_accounts
+    }
+
+
+# =============================================================================
+# END PASSWORD RECOVERY
+# =============================================================================
 
 @api_router.get("/dashboard/admin")
 async def get_admin_dashboard(current_user: dict = Depends(get_current_user)):
@@ -1381,6 +2798,75 @@ class NotificationCreate(BaseModel):
     related_entity_id: Optional[str] = None
     related_entity_type: Optional[str] = None  # 'empresa', 'pagamento', etc
 
+@api_router.get("/notifications")
+async def get_notifications(current_user: dict = Depends(get_current_user)):
+    """Lista notificações do usuário logado"""
+    user_id = current_user["id"]
+    role = current_user["role"]
+    
+    # Buscar notificações para este usuário
+    notifications = await db.notifications.find(
+        {"recipient_id": user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    return notifications
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(current_user: dict = Depends(get_current_user)):
+    """Retorna contagem de notificações não lidas"""
+    user_id = current_user["id"]
+    count = await db.notifications.count_documents({
+        "recipient_id": user_id,
+        "read": False
+    })
+    return {"count": count}
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+    """Marca notificação como lida"""
+    user_id = current_user["id"]
+    result = await db.notifications.update_one(
+        {"id": notification_id, "recipient_id": user_id},
+        {"$set": {"read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notificação não encontrada")
+    return {"message": "Notificação marcada como lida"}
+
+@api_router.put("/notifications/mark-all-read")
+async def mark_all_notifications_read(current_user: dict = Depends(get_current_user)):
+    """Marca todas as notificações como lidas"""
+    user_id = current_user["id"]
+    await db.notifications.update_many(
+        {"recipient_id": user_id, "read": False},
+        {"$set": {"read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"message": "Todas as notificações marcadas como lidas"}
+
+async def create_notification(
+    recipient_id: str,
+    title: str,
+    message: str,
+    notification_type: str,
+    related_entity_id: Optional[str] = None,
+    related_entity_type: Optional[str] = None
+):
+    """Função helper para criar notificações"""
+    notification = {
+        "id": str(uuid.uuid4()),
+        "recipient_id": recipient_id,
+        "title": title,
+        "message": message,
+        "type": notification_type,
+        "related_entity_id": related_entity_id,
+        "related_entity_type": related_entity_type,
+        "read": False,
+        "read_at": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notifications.insert_one(notification)
+    return notification
 
 # Endpoint para a carteira de clientes do parceiro
 @api_router.get("/carteira/contabilidade")
@@ -2044,7 +3530,7 @@ async def get_lead_email_history(
 # ===== ACEITE LGPD VIA TOKEN =====
 
 @api_router.get("/acceptance/validate/{token_type}/{token}")
-async def validate_acceptance_token_legacy(token_type: str, token: str):
+async def validate_acceptance_token(token_type: str, token: str):
     """Valida se um token de aceite é válido"""
     
     token_doc = await db.acceptance_tokens.find_one({"token": token, "token_type": token_type})
@@ -5840,7 +7326,7 @@ async def get_admin_notifications(current_user: dict = Depends(get_current_user)
     return notifications
 
 @api_router.post("/admin/notifications/{notification_id}/read")
-async def mark_notification_read_legacy(notification_id: str, current_user: dict = Depends(get_current_user)):
+async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
     """Mark notification as read"""
     if current_user.get("role") not in ["super_admin", "admin"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
@@ -8065,6 +9551,463 @@ async def log_complaint_audit(complaint_id: str, action: str, user_id: str = Non
         {"$push": {"audit_log": entry}}
     )
 
+# PUBLIC: Create complaint (anonymous or identified)
+@api_router.post("/complaints/create_legacy", response_model=ComplaintCreatedResponse)
+async def create_complaint_legacy(data: ComplaintCreate, request: Request):
+    """Create a new complaint - can be anonymous or identified"""
+    
+    # Get tenant_id from request header or query param
+    tenant_id = request.headers.get("X-Tenant-ID") or request.query_params.get("tenant_id")
+    if not tenant_id:
+        raise HTTPException(status_code=400, detail="tenant_id é obrigatório")
+    
+    # Verify tenant exists (check both tenants and empresas collections)
+    tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        tenant = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Rate limiting for anonymous complaints
+    if data.complaint_type == ComplaintType.ANONIMO:
+        # Use a session identifier (not IP for privacy)
+        session_id = request.headers.get("X-Session-ID", "anonymous")
+        if not RateLimitTracker.check_rate_limit(f"{tenant_id}:{session_id}"):
+            remaining = RateLimitTracker.get_remaining(f"{tenant_id}:{session_id}")
+            raise HTTPException(
+                status_code=429, 
+                detail=f"Limite de envios atingido. Tente novamente em 1 hora. Restantes: {remaining}"
+            )
+    
+    # Validate description length
+    if len(data.description) < 50:
+        raise HTTPException(status_code=400, detail="Descrição deve ter pelo menos 50 caracteres")
+    
+    # Validate declaration
+    if not data.declaration_accepted:
+        raise HTTPException(status_code=400, detail="Você deve aceitar a declaração de responsabilidade")
+    
+    # For identified complaints, require name and email
+    if data.complaint_type == ComplaintType.IDENTIFICADO:
+        if not data.name or not data.email:
+            raise HTTPException(status_code=400, detail="Nome e email são obrigatórios para denúncia identificada")
+    
+    # Generate protocol and tracking password
+    year = datetime.now(timezone.utc).year
+    sequence = await get_next_complaint_sequence(tenant_id)
+    protocol = generate_protocol(year, sequence)
+    tracking_password = generate_tracking_password(10)
+    password_hash = hash_tracking_password(tracking_password)
+    
+    # Encrypt sensitive data
+    encrypted_description = encrypt_sensitive_data(data.description)
+    encrypted_involved = encrypt_sensitive_data(data.involved_parties) if data.involved_parties else None
+    
+    # Create complaint document
+    complaint_id = str(uuid.uuid4())
+    complaint = {
+        "_id": complaint_id,
+        "protocol": protocol,
+        "tracking_password_hash": password_hash,
+        "tenant_id": tenant_id,
+        "complaint_type": data.complaint_type.value,
+        "category": data.category.value,
+        "sector": data.sector,
+        "description_encrypted": encrypted_description,
+        "incident_date": data.incident_date,
+        "incident_date_unknown": data.incident_date_unknown,
+        "urgency": data.urgency.value,
+        "involved_parties_encrypted": encrypted_involved,
+        "status": ComplaintStatus.RECEBIDA.value,
+        "attachments": [],
+        "messages": [],
+        "audit_log": [{
+            "id": secrets.token_hex(16),
+            "action": "criada",
+            "details": f"Denúncia {data.complaint_type.value} criada",
+            "created_at": datetime.now(timezone.utc)
+        }],
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
+        "has_unread_supplements": False
+    }
+    
+    # Add identified info only for identified complaints
+    if data.complaint_type == ComplaintType.IDENTIFICADO:
+        complaint["name"] = data.name
+        complaint["email"] = data.email
+        complaint["phone"] = data.phone
+        complaint["contact_preference"] = data.contact_preference.value if data.contact_preference else None
+    
+    # DO NOT store IP/user-agent for anonymous complaints
+    # This is intentionally omitted for privacy
+    
+    await db.complaints.insert_one(complaint)
+    
+    # TODO: Send notification to OUVIDORIA (without content)
+    # This would be a simple alert like "Nova denúncia recebida - Protocolo X"
+    
+    return ComplaintCreatedResponse(
+        success=True,
+        protocol=protocol,
+        tracking_password=tracking_password,
+        message="Denúncia registrada com sucesso. Guarde o protocolo e a senha para acompanhamento."
+    )
+
+# PUBLIC: Track complaint status
+@api_router.post("/complaints/track_legacy")
+async def track_complaint_legacy(protocol: str, password: str):
+    """Track a complaint using protocol and password"""
+    
+    complaint = await db.complaints.find_one({"protocol": protocol.upper()})
+    if not complaint:
+        raise HTTPException(status_code=404, detail="Protocolo não encontrado")
+    
+    # Verify password
+    if not verify_tracking_password(password.upper(), complaint.get("tracking_password_hash", "")):
+        raise HTTPException(status_code=401, detail="Senha de acompanhamento inválida")
+    
+    # Get only public messages (not internal notes)
+    public_messages = [
+        {
+            "id": msg.get("id"),
+            "sender_type": msg.get("sender_type"),
+            "content": msg.get("content"),
+            "created_at": msg.get("created_at"),
+            "attachments": msg.get("attachments", [])
+        }
+        for msg in complaint.get("messages", [])
+        if not msg.get("is_internal", False)
+    ]
+    
+    return {
+        "protocol": complaint["protocol"],
+        "status": complaint["status"],
+        "status_label": STATUS_LABELS.get(ComplaintStatus(complaint["status"]), complaint["status"]),
+        "category": complaint["category"],
+        "category_label": CATEGORY_LABELS.get(ComplaintCategory(complaint["category"]), complaint["category"]),
+        "urgency": complaint["urgency"],
+        "created_at": complaint["created_at"],
+        "messages": public_messages,
+        "can_add_supplement": complaint["status"] != ComplaintStatus.CONCLUIDA.value
+    }
+
+# PUBLIC: Add supplement to complaint (denunciante)
+@api_router.post("/complaints/supplement_legacy")
+async def add_complaint_supplement_legacy(protocol: str, password: str, data: ComplaintSupplementCreate):
+    """Add a supplement/update to an existing complaint"""
+    
+    complaint = await db.complaints.find_one({"protocol": protocol.upper()})
+    if not complaint:
+        raise HTTPException(status_code=404, detail="Protocolo não encontrado")
+    
+    # Verify password
+    if not verify_tracking_password(password.upper(), complaint.get("tracking_password_hash", "")):
+        raise HTTPException(status_code=401, detail="Senha de acompanhamento inválida")
+    
+    # Check if complaint is not concluded
+    if complaint["status"] == ComplaintStatus.CONCLUIDA.value:
+        raise HTTPException(status_code=400, detail="Não é possível adicionar informações a uma denúncia concluída")
+    
+    # Add supplement message
+    message = {
+        "id": secrets.token_hex(16),
+        "sender_type": "denunciante",
+        "content": data.content,
+        "attachments": [],
+        "created_at": datetime.now(timezone.utc),
+        "is_internal": False
+    }
+    
+    await db.complaints.update_one(
+        {"_id": complaint["_id"]},
+        {
+            "$push": {"messages": message},
+            "$set": {
+                "has_unread_supplements": True,
+                "updated_at": datetime.now(timezone.utc)
+            }
+        }
+    )
+    
+    # TODO: Notify OUVIDORIA about new supplement (without content)
+    
+    return {"success": True, "message": "Informação adicional registrada com sucesso"}
+
+# OUVIDORIA: Get complaints list
+@api_router.get("/ouvidoria/complaints_legacy")
+async def list_complaints_legacy(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    urgency: Optional[str] = None,
+    tenant_id: Optional[str] = None
+):
+    """List all complaints - OUVIDORIA only"""
+    user = await get_current_user(credentials)
+    
+    # Check if user has ouvidoria role
+    if user.get("role") != "ouvidoria":
+        raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
+    
+    # Use user's tenant_id
+    user_tenant_id = user.get("tenant_id")
+    if not user_tenant_id:
+        raise HTTPException(status_code=403, detail="Usuário não associado a uma empresa")
+    
+    # Build query
+    query = {"tenant_id": user_tenant_id}
+    
+    if status:
+        query["status"] = status
+    if category:
+        query["category"] = category
+    if urgency:
+        query["urgency"] = urgency
+    
+    complaints = await db.complaints.find(query).sort("created_at", -1).to_list(500)
+    
+    # Log audit
+    for c in complaints[:1]:  # Log only first access
+        await log_complaint_audit(c["_id"], "visualizou_lista", user.get("id"), user.get("email"))
+    
+    return [
+        {
+            "id": c["_id"],
+            "protocol": c["protocol"],
+            "complaint_type": c["complaint_type"],
+            "category": c["category"],
+            "category_label": CATEGORY_LABELS.get(ComplaintCategory(c["category"]), c["category"]),
+            "sector": c["sector"],
+            "urgency": c["urgency"],
+            "status": c["status"],
+            "status_label": STATUS_LABELS.get(ComplaintStatus(c["status"]), c["status"]),
+            "created_at": c["created_at"],
+            "has_unread_supplements": c.get("has_unread_supplements", False)
+        }
+        for c in complaints
+    ]
+
+# OUVIDORIA: Get complaint detail
+@api_router.get("/ouvidoria/complaints_legacy/{complaint_id}")
+async def get_complaint_detail_legacy(
+    complaint_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get full complaint detail - OUVIDORIA only"""
+    user = await get_current_user(credentials)
+    
+    if user.get("role") != "ouvidoria":
+        raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
+    
+    complaint = await db.complaints.find_one({"_id": complaint_id})
+    if not complaint:
+        raise HTTPException(status_code=404, detail="Denúncia não encontrada")
+    
+    # Verify tenant access
+    if complaint.get("tenant_id") != user.get("tenant_id"):
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    # Log audit
+    await log_complaint_audit(complaint_id, "visualizou", user.get("id"), user.get("email"))
+    
+    # Mark supplements as read
+    await db.complaints.update_one(
+        {"_id": complaint_id},
+        {"$set": {"has_unread_supplements": False}}
+    )
+    
+    # Decrypt sensitive data
+    description = decrypt_sensitive_data(complaint.get("description_encrypted", ""))
+    involved = decrypt_sensitive_data(complaint.get("involved_parties_encrypted", "")) if complaint.get("involved_parties_encrypted") else None
+    
+    return {
+        "id": complaint["_id"],
+        "protocol": complaint["protocol"],
+        "tenant_id": complaint["tenant_id"],
+        "complaint_type": complaint["complaint_type"],
+        "category": complaint["category"],
+        "category_label": CATEGORY_LABELS.get(ComplaintCategory(complaint["category"]), complaint["category"]),
+        "sector": complaint["sector"],
+        "description": description,
+        "incident_date": complaint.get("incident_date"),
+        "incident_date_unknown": complaint.get("incident_date_unknown", False),
+        "urgency": complaint["urgency"],
+        "involved_parties": involved,
+        "status": complaint["status"],
+        "status_label": STATUS_LABELS.get(ComplaintStatus(complaint["status"]), complaint["status"]),
+        "name": complaint.get("name"),
+        "email": complaint.get("email"),
+        "phone": complaint.get("phone"),
+        "contact_preference": complaint.get("contact_preference"),
+        "attachments": complaint.get("attachments", []),
+        "messages": complaint.get("messages", []),
+        "audit_log": complaint.get("audit_log", []),
+        "created_at": complaint["created_at"],
+        "updated_at": complaint.get("updated_at")
+    }
+
+# OUVIDORIA: Update complaint status
+@api_router.put("/ouvidoria/complaints_legacy/{complaint_id}/status")
+async def update_complaint_status_legacy(
+    complaint_id: str,
+    data: ComplaintStatusUpdate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update complaint status - OUVIDORIA only"""
+    user = await get_current_user(credentials)
+    
+    if user.get("role") != "ouvidoria":
+        raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
+    
+    complaint = await db.complaints.find_one({"_id": complaint_id})
+    if not complaint:
+        raise HTTPException(status_code=404, detail="Denúncia não encontrada")
+    
+    if complaint.get("tenant_id") != user.get("tenant_id"):
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    old_status = complaint["status"]
+    new_status = data.status.value
+    
+    update_data = {
+        "status": new_status,
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.complaints.update_one({"_id": complaint_id}, {"$set": update_data})
+    
+    # Log audit
+    await log_complaint_audit(
+        complaint_id, 
+        "mudou_status", 
+        user.get("id"), 
+        user.get("email"),
+        f"De {old_status} para {new_status}" + (f" - {data.note}" if data.note else "")
+    )
+    
+    return {"success": True, "message": "Status atualizado com sucesso"}
+
+# OUVIDORIA: Add message/response to complaint
+@api_router.post("/ouvidoria/complaints_legacy/{complaint_id}/message")
+async def add_complaint_message_legacy(
+    complaint_id: str,
+    data: ComplaintMessageCreate,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Add a message or internal note to complaint - OUVIDORIA only"""
+    user = await get_current_user(credentials)
+    
+    if user.get("role") != "ouvidoria":
+        raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
+    
+    complaint = await db.complaints.find_one({"_id": complaint_id})
+    if not complaint:
+        raise HTTPException(status_code=404, detail="Denúncia não encontrada")
+    
+    if complaint.get("tenant_id") != user.get("tenant_id"):
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    
+    message = {
+        "id": secrets.token_hex(16),
+        "sender_type": "ouvidoria",
+        "content": data.content,
+        "attachments": [],
+        "created_at": datetime.now(timezone.utc),
+        "is_internal": data.is_internal,
+        "author_email": user.get("email")
+    }
+    
+    await db.complaints.update_one(
+        {"_id": complaint_id},
+        {
+            "$push": {"messages": message},
+            "$set": {"updated_at": datetime.now(timezone.utc)}
+        }
+    )
+    
+    # Log audit
+    action = "adicionou_nota" if data.is_internal else "enviou_resposta"
+    await log_complaint_audit(complaint_id, action, user.get("id"), user.get("email"))
+    
+    return {"success": True, "message": "Mensagem adicionada com sucesso"}
+
+# OUVIDORIA: Get statistics
+@api_router.get("/ouvidoria/stats_legacy")
+async def get_ouvidoria_stats_legacy(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Get complaint statistics - OUVIDORIA only"""
+    user = await get_current_user(credentials)
+    
+    if user.get("role") != "ouvidoria":
+        raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
+    
+    tenant_id = user.get("tenant_id")
+    if not tenant_id:
+        raise HTTPException(status_code=403, detail="Usuário não associado a uma empresa")
+    
+    # Total complaints
+    total = await db.complaints.count_documents({"tenant_id": tenant_id})
+    
+    # By status
+    pipeline_status = [
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+    ]
+    status_results = await db.complaints.aggregate(pipeline_status).to_list(10)
+    by_status = {r["_id"]: r["count"] for r in status_results}
+    
+    # By category
+    pipeline_category = [
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {"_id": "$category", "count": {"$sum": 1}}}
+    ]
+    category_results = await db.complaints.aggregate(pipeline_category).to_list(10)
+    by_category = {r["_id"]: r["count"] for r in category_results}
+    
+    # By urgency
+    pipeline_urgency = [
+        {"$match": {"tenant_id": tenant_id}},
+        {"$group": {"_id": "$urgency", "count": {"$sum": 1}}}
+    ]
+    urgency_results = await db.complaints.aggregate(pipeline_urgency).to_list(10)
+    by_urgency = {r["_id"]: r["count"] for r in urgency_results}
+    
+    # Recent (last 7 days)
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    recent_count = await db.complaints.count_documents({
+        "tenant_id": tenant_id,
+        "created_at": {"$gte": week_ago}
+    })
+    
+    return {
+        "total": total,
+        "by_status": by_status,
+        "by_category": by_category,
+        "by_urgency": by_urgency,
+        "recent_count": recent_count
+    }
+
+# PUBLIC: Get tenant info for complaint form
+@api_router.get("/complaints/tenant-info_legacy/{tenant_id}")
+async def get_complaint_tenant_info_legacy(tenant_id: str):
+    """Get basic tenant info for complaint form"""
+    # Try to find in tenants collection first (self-registered companies)
+    tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
+    if not tenant:
+        # Fallback to empresas collection (legacy companies)
+        tenant = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    return {
+        "id": tenant.get("id"),
+        "name": tenant.get("name") or tenant.get("razao_social", "Empresa"),
+        "has_complaints_enabled": tenant.get("complaints_enabled", True)
+    }
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint para Kubernetes"""
@@ -8529,22 +10472,6 @@ api_router.include_router(auth_router.router)
 # Denúncias/Ouvidoria Router
 denuncias_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(denuncias_router.router)
-
-# Leads Router
-leads_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(leads_router.router)
-
-# Notifications Router
-notifications_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(notifications_router.router)
-
-# Email Router
-email_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(email_router.router)
-
-# Aceite/Tokens Router
-aceite_tokens_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(aceite_tokens_router.router)
 
 app.include_router(api_router)
 
@@ -14372,7 +16299,7 @@ class NotificationCreate(BaseModel):
 
 
 @v2_router.get("/notifications/{tenant_id}")
-async def get_notifications_legacy(
+async def get_notifications(
     tenant_id: str,
     unread_only: bool = False,
     limit: int = 50,
@@ -14457,7 +16384,7 @@ async def create_notification(
 
 
 @v2_router.put("/notifications/{notification_id}/read")
-async def mark_notification_read_legacy(
+async def mark_notification_read(
     notification_id: str,
     current_user: dict = Depends(get_current_user)
 ):
@@ -14480,7 +16407,7 @@ async def mark_notification_read_legacy(
 
 
 @v2_router.put("/notifications/{tenant_id}/mark-all-read")
-async def mark_all_notifications_read_legacy(
+async def mark_all_notifications_read(
     tenant_id: str,
     current_user: dict = Depends(get_current_user)
 ):
