@@ -273,7 +273,7 @@ async def create_addendum(data: AddendumCreate, credentials: HTTPAuthorizationCr
     
     await db.addendums.insert_one(addendum)
     
-    del addendum["_id"] if "_id" in addendum else None
+    if "_id" in addendum: del addendum["_id"]
     return addendum
 
 
