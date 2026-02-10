@@ -310,3 +310,131 @@ async def get_crm_stats():
         "overdue_tasks": overdue_tasks,
         "conversion_rate": round((stage_counts.get("ganho", 0) / total_leads * 100) if total_leads > 0 else 0, 1)
     }
+
+
+# ============ FOLLOW-UP ============
+
+class CRMFollowUpCreate(BaseModel):
+    lead_type: str  # "empresa", "contabilidade", "representante"
+    lead_id: str
+    action_type: str  # "email", "whatsapp", "call", "meeting"
+    notes: Optional[str] = None
+    scheduled_for: Optional[str] = None
+
+
+@router.post("/follow-up")
+async def create_follow_up(data: CRMFollowUpCreate):
+    """Registra um follow-up com lead"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
+    # Verificar lead existe
+    collection_map = {
+        "empresa": "leads_empresa",
+        "contabilidade": "leads_contabilidade",
+        "representante": "leads_representante"
+    }
+    collection = collection_map.get(data.lead_type)
+    if not collection:
+        raise HTTPException(status_code=400, detail="Tipo de lead inválido")
+    
+    lead = await db[collection].find_one({"id": data.lead_id}, {"_id": 0})
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead não encontrado")
+    
+    follow_up = {
+        "id": str(uuid.uuid4()),
+        "lead_type": data.lead_type,
+        "lead_id": data.lead_id,
+        "action_type": data.action_type,
+        "notes": data.notes,
+        "scheduled_for": data.scheduled_for,
+        "status": "pendente",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.crm_follow_ups.insert_one(follow_up)
+    
+    # Atualizar último contato no lead
+    await db[collection].update_one(
+        {"id": data.lead_id},
+        {"$set": {"last_contact": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    del follow_up["_id"] if "_id" in follow_up else None
+    return follow_up
+
+
+@router.get("/email-history/{lead_type}/{lead_id}")
+async def get_email_history(lead_type: str, lead_id: str):
+    """Histórico de emails enviados para um lead"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
+    # Buscar lead para pegar email
+    collection_map = {
+        "empresa": "leads_empresa",
+        "contabilidade": "leads_contabilidade",
+        "representante": "leads_representante"
+    }
+    collection = collection_map.get(lead_type)
+    if not collection:
+        raise HTTPException(status_code=400, detail="Tipo de lead inválido")
+    
+    lead = await db[collection].find_one({"id": lead_id}, {"_id": 0})
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead não encontrado")
+    
+    email = lead.get("email")
+    if not email:
+        return []
+    
+    # Buscar logs de email
+    logs = await db.email_logs.find(
+        {"to_email": email},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    return logs
+
+
+@router.post("/accept-lgpd/{token}")
+async def accept_lgpd(token: str):
+    """Aceita consentimento LGPD via token"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
+    token_doc = await db.lgpd_tokens.find_one({"token": token})
+    if not token_doc:
+        raise HTTPException(status_code=404, detail="Token inválido")
+    
+    if token_doc.get("used"):
+        raise HTTPException(status_code=400, detail="Token já utilizado")
+    
+    # Marcar token como usado
+    await db.lgpd_tokens.update_one(
+        {"token": token},
+        {"$set": {"used": True, "used_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    # Atualizar lead com aceite LGPD
+    lead_type = token_doc.get("lead_type")
+    lead_id = token_doc.get("lead_id")
+    
+    collection_map = {
+        "empresa": "leads_empresa",
+        "contabilidade": "leads_contabilidade",
+        "representante": "leads_representante"
+    }
+    collection = collection_map.get(lead_type)
+    
+    if collection:
+        await db[collection].update_one(
+            {"id": lead_id},
+            {"$set": {
+                "lgpd_accepted": True,
+                "lgpd_accepted_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+    
+    return {"success": True, "message": "Consentimento LGPD registrado com sucesso"}
