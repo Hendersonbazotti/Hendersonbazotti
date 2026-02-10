@@ -2099,7 +2099,7 @@ async def forgot_password_send_link_legacy(data: ForgotPasswordSendLink):
 @api_router.post("/auth/forgot-password_legacy/resend")
 async def forgot_password_resend_legacy(data: ForgotPasswordResend):
     """Resend SMS code - alias for resend-code"""
-    return await forgot_password_resend_code(data)
+    return await forgot_password_resend_code_legacy(data)
 
 
 # Simplified password reset endpoints for new frontend
