@@ -5726,6 +5726,22 @@ api_router.include_router(asaas_router.router)
 admin_expanded_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(admin_expanded_router.router)
 
+# Payouts Router (Saques)
+payouts_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(payouts_router.router)
+
+# Tenant RBAC Router
+tenant_rbac_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(tenant_rbac_router.router)
+
+# Colaborador Portal Router
+colaborador_portal_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(colaborador_portal_router.router)
+
+# Addendums Public Router
+addendums_public_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(addendums_public_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
