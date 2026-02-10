@@ -1513,10 +1513,10 @@ async def delete_custom_evidence(evidence_id: str, current_user: dict = Depends(
     return {"message": "Evidência removida"}
 
 # Evidências geradas (PDFs)
-# ============ AUTH ENDPOINTS ============
+# ============ AUTH ENDPOINTS (LEGACY - Migrado para routes/auth.py) ============
 
-@api_router.post("/auth/register", response_model=TokenResponse)
-async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
+@api_router.post("/auth/register_legacy", response_model=TokenResponse)
+async def register_legacy(user_data: UserRegister, background_tasks: BackgroundTasks):
     existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
