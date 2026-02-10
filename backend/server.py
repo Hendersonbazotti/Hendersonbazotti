@@ -427,8 +427,8 @@ class ContabilidadeParceiraLead(BaseModel):
 
 # ============ LEADS ENDPOINTS ============
 
-@api_router.post("/leads/contabilidade-parceira")
-async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
+@api_router.post("/leads/contabilidade-parceira_legacy")
+async def create_contabilidade_parceira_lead_legacy(lead: ContabilidadeParceiraLead):
     """Cadastro de lead de contabilidade parceira - Kit do Parceiro"""
     # Verificar se já existe
     existing = await db.leads_contabilidade.find_one({"email": lead.email})
@@ -456,8 +456,8 @@ async def create_contabilidade_parceira_lead(lead: ContabilidadeParceiraLead):
     
     return {"message": "Lead cadastrado com sucesso", "status": "created", "id": lead_dict["id"]}
 
-@api_router.get("/leads/contabilidade-parceira")
-async def list_contabilidade_leads(current_user: dict = Depends(get_current_user)):
+@api_router.get("/leads/contabilidade-parceira_legacy")
+async def list_contabilidade_leads_legacy(current_user: dict = Depends(get_current_user)):
     """Lista todos os leads de contabilidades parceiras (Admin only)"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
@@ -465,8 +465,8 @@ async def list_contabilidade_leads(current_user: dict = Depends(get_current_user
     leads = await db.leads_contabilidade.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return leads
 
-@api_router.put("/leads/contabilidade-parceira/{lead_id}/marcar-kit-enviado")
-async def marcar_kit_enviado(lead_id: str, current_user: dict = Depends(get_current_user)):
+@api_router.put("/leads/contabilidade-parceira_legacy/{lead_id}/marcar-kit-enviado")
+async def marcar_kit_enviado_legacy(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Marca o kit como enviado para um lead (Admin only)"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
@@ -499,8 +499,8 @@ class EmpresaLead(BaseModel):
     utm_campaign: Optional[str] = None
     utm_content: Optional[str] = None
 
-@api_router.post("/leads/empresa")
-async def create_empresa_lead(lead: EmpresaLead):
+@api_router.post("/leads/empresa_legacy")
+async def create_empresa_lead_legacy(lead: EmpresaLead):
     """Cadastro de lead de empresa interessada"""
     lead_dict = lead.model_dump()
     lead_dict["id"] = str(uuid.uuid4())
@@ -567,8 +567,8 @@ class RepresentanteLead(BaseModel):
     status: Optional[str] = "pendente"
     origem: Optional[str] = None
 
-@api_router.post("/leads/representante")
-async def create_representante_lead(lead: RepresentanteLead):
+@api_router.post("/leads/representante_legacy")
+async def create_representante_lead_legacy(lead: RepresentanteLead):
     """Cadastro de lead de representante interessado"""
     lead_dict = lead.model_dump()
     lead_dict["id"] = str(uuid.uuid4())
@@ -604,8 +604,8 @@ async def create_representante_lead(lead: RepresentanteLead):
     
     return {"message": "Cadastro de representante recebido", "id": lead_dict["id"]}
 
-@api_router.get("/leads/representante")
-async def list_representante_leads(current_user: dict = Depends(get_current_user)):
+@api_router.get("/leads/representante_legacy")
+async def list_representante_leads_legacy(current_user: dict = Depends(get_current_user)):
     """Lista todos os leads de representantes (Admin only)"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
