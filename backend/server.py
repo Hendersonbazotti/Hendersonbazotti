@@ -127,6 +127,7 @@ from routes import denuncias as denuncias_router
 from routes import leads as leads_router
 from routes import notifications as notifications_router
 from routes import email as email_router
+from routes import aceite_tokens as aceite_tokens_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
