@@ -1202,74 +1202,7 @@ async def get_automation_status(current_user: dict = Depends(get_current_user)):
         }
     }
 
-@api_router.get("/coupons")
-async def list_coupons(
-    used: Optional[bool] = None,
-    current_user: dict = Depends(get_current_user)
-):
-    """Lista cupons de desconto"""
-    if current_user["role"] != "admin":
-        raise HTTPException(status_code=403, detail="Admin only")
-    
-    query = {}
-    if used is not None:
-        query["used"] = used
-    
-    coupons = await db.discount_coupons.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
-    
-    # Enriquecer com dados do lead
-    for coupon in coupons:
-        lead_type = coupon.get("lead_type")
-        lead_id = coupon.get("lead_id")
-        if lead_type == "empresa":
-            lead = await db.leads_empresa.find_one({"id": lead_id}, {"_id": 0, "responsavel": 1, "empresa": 1})
-        elif lead_type == "contabilidade":
-            lead = await db.leads_contabilidade.find_one({"id": lead_id}, {"_id": 0, "responsavel": 1, "nome": 1})
-        elif lead_type == "representante":
-            lead = await db.leads_representante.find_one({"id": lead_id}, {"_id": 0, "nome": 1})
-        else:
-            lead = None
-        coupon["lead_info"] = lead
-    
-    return coupons
-
-@api_router.post("/coupons/validate")
-async def validate_coupon(code: str):
-    """Valida um cupom de desconto"""
-    coupon = await db.discount_coupons.find_one({"code": code.upper()}, {"_id": 0})
-    
-    if not coupon:
-        return {"valid": False, "reason": "Cupom não encontrado"}
-    
-    if coupon.get("used"):
-        return {"valid": False, "reason": "Cupom já utilizado"}
-    
-    expiry = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
-    if datetime.now(timezone.utc) > expiry:
-        return {"valid": False, "reason": "Cupom expirado"}
-    
-    return {
-        "valid": True,
-        "discount_percent": coupon["discount_percent"],
-        "valid_until": coupon["valid_until"]
-    }
-
-@api_router.post("/coupons/{code}/use")
-async def use_coupon(code: str, company_id: Optional[str] = None):
-    """Marca um cupom como utilizado"""
-    result = await db.discount_coupons.update_one(
-        {"code": code.upper(), "used": False},
-        {"$set": {
-            "used": True,
-            "used_at": datetime.now(timezone.utc).isoformat(),
-            "used_by_company_id": company_id
-        }}
-    )
-    
-    if result.modified_count == 0:
-        raise HTTPException(status_code=400, detail="Cupom inválido ou já utilizado")
-    
-    return {"message": "Cupom utilizado com sucesso"}
+# NOTE: Coupons endpoints migrated to routes/coupons.py
 
 # ===== MÓDULO COLABORADORES (TELEMEDICINA) =====
 
