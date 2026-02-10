@@ -83,18 +83,22 @@ class Contabilidade(BaseModel):
 class Empresa(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    cnpj: str
+    name: Optional[str] = None
+    razao_social: Optional[str] = None
+    nome_fantasia: Optional[str] = None
+    cnpj: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     city: Optional[str] = None
+    cidade: Optional[str] = None
     state: Optional[str] = None
     num_colaboradores: int = 0
     cont_id: Optional[str] = None
     rep_id: Optional[str] = None
+    tenant_id: Optional[str] = None
     is_active: bool = True
     has_telemedicina: bool = False
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class Avaliacao(BaseModel):
