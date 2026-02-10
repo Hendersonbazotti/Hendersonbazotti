@@ -133,7 +133,7 @@ async def criar_avaliacao_publica(avaliacao: AvaliacaoNR1Create):
     }
     
     await db.avaliacoes_nr1.insert_one(doc)
-    del doc["_id"] if "_id" in doc else None
+    if "_id" in doc: del doc["_id"]
     
     return AvaliacaoNR1Completa(**doc)
 
@@ -158,7 +158,7 @@ async def criar_avaliacao_gestor(avaliacao: AvaliacaoNR1Create):
     }
     
     await db.avaliacoes_nr1.insert_one(doc)
-    del doc["_id"] if "_id" in doc else None
+    if "_id" in doc: del doc["_id"]
     
     return AvaliacaoNR1Completa(**doc)
 
@@ -352,7 +352,7 @@ async def criar_avaliacao_kiosk(token: str, avaliacao: AvaliacaoNR1Create):
         {"$inc": {"uses": 1}}
     )
     
-    del doc["_id"] if "_id" in doc else None
+    if "_id" in doc: del doc["_id"]
     return AvaliacaoNR1Completa(**doc)
 
 
