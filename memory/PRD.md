@@ -43,36 +43,38 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Link no menu admin: "Capacidade" (cor laranja)
 
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**21 routers modulares em `/app/backend/routes/` - 172 endpoints migrados**:
+**22 routers modulares em `/app/backend/routes/` (~716KB) - 177 endpoints migrados**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
-| `portal_colaborador.py` | ✅ OK | Portal do colaborador |
-| `reports.py` | ✅ OK | Dashboard e relatórios admin |
-| `admin.py` | ✅ OK | Métricas e health check |
-| `crm.py` | ✅ OK | Pipeline CRM, tasks, follow-up |
-| `financeiro.py` | ✅ OK | Assinaturas, pagamentos, comissões |
-| `treinamentos.py` | ✅ OK | Gestão de treinamentos |
-| `nr1_structure.py` | ✅ OK | Estrutura organizacional |
-| `meetings.py` | ✅ OK | Reuniões (factory) |
-| `minutes.py` | ✅ OK | Atas (factory) |
-| `signatures.py` | ✅ OK | Assinaturas (factory) |
-| `pulse.py` | ✅ OK | Pesquisas de pulso (factory) |
-| `ownership.py` | ✅ OK | Sistema de ownership 30 dias |
-| `rate_limiting.py` | ✅ OK | Controle de capacidade e manutenção |
-| `materials.py` | ✅ OK | Materiais, biblioteca e kits parceiros |
-| `checkout.py` | ✅ **NOVO** | Planos, preços e contratação imediata |
-| `email_tokens.py` | 📁 Preparado | Email/Tokens (não ativado) |
-| `auth.py` | 📁 Backup | Autenticação (código no server.py) |
-| `leads.py` | 📁 Backup | Leads (código no server.py) |
-| `denuncias.py` | 📁 Backup | Denúncias (código no server.py) |
-| `colaboradores.py` | 📁 Backup | Colaboradores (código no server.py) |
+| `portal_colaborador.py` | ✅ ATIVO | Portal do colaborador |
+| `reports.py` | ✅ ATIVO | Dashboard e relatórios admin |
+| `admin.py` | ✅ ATIVO | Métricas e health check |
+| `crm.py` | ✅ ATIVO | Pipeline CRM, tasks, follow-up |
+| `financeiro.py` | ✅ ATIVO | Assinaturas, pagamentos, comissões |
+| `treinamentos.py` | ✅ ATIVO | Gestão de treinamentos |
+| `nr1_structure.py` | ✅ ATIVO | Estrutura organizacional |
+| `meetings.py` | ✅ ATIVO | Reuniões (factory) |
+| `minutes.py` | ✅ ATIVO | Atas (factory) |
+| `signatures.py` | ✅ ATIVO | Assinaturas (factory) |
+| `pulse.py` | ✅ ATIVO | Pesquisas de pulso (factory) |
+| `ownership.py` | ✅ ATIVO | Sistema de ownership 30 dias |
+| `rate_limiting.py` | ✅ ATIVO | Controle de capacidade e manutenção |
+| `materials.py` | ✅ ATIVO | Materiais, biblioteca e kits parceiros |
+| `checkout.py` | ✅ ATIVO | Planos, preços e contratação imediata |
+| `simuladores.py` | ✅ ATIVO | Simuladores de ganhos e comissões |
+| `email_tokens.py` | 📁 Preparado | Email/Tokens (pode ativar) |
+| `auth.py` | 📁 Preparado | Autenticação (código no server.py) |
+| `leads.py` | 📁 Preparado | Leads (código no server.py) |
+| `denuncias.py` | 📁 Preparado | Denúncias (código no server.py) |
+| `colaboradores.py` | 📁 Preparado | Colaboradores (código no server.py) |
 
 **Status Atual:**
-- **server.py**: ~20.466 linhas
-- **Routers ativos**: 15 com endpoints funcionando
-- **Endpoints migrados**: 172
-- **Endpoints `_legacy`**: 25 (backup no server.py)
+- **server.py**: ~18.770 linhas (redução de ~1.700 linhas nesta sessão)
+- **Routers ativos**: 16 com endpoints funcionando
+- **Endpoints nos routers**: 177
+- **Endpoints no server.py**: 260
+- **Endpoints `_legacy` removidos**: ~25 funções limpas
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
