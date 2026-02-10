@@ -5291,13 +5291,13 @@ api_router.include_router(colaborador_portal_router.router)
 addendums_public_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(addendums_public_router.router)
 
-# Billing Router
-billing_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(billing_router.router)
+# Billing V2 Router
+billing_v2_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(billing_v2_router.router)
 
-# Commissions Router
-commissions_router.set_dependencies(db, JWT_SECRET)
-api_router.include_router(commissions_router.router)
+# Commissions V2 Router
+commissions_v2_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(commissions_v2_router.router)
 
 app.include_router(api_router)
 
