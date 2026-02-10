@@ -122,7 +122,7 @@ async def get_contabilidades_por_estado(current_user: dict = Depends(get_current
 @router.get("/ranking-mensal")
 async def get_ranking_mensal(
     mes: Optional[str] = None,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user_wrapper)
 ):
     """Ranking mensal de representantes e contabilidades"""
     admin_only(current_user)
