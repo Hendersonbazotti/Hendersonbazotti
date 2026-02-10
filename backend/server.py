@@ -12708,6 +12708,9 @@ api_router.include_router(materials_router.router)
 checkout_router.set_dependencies(db, JWT_SECRET, send_email, generate_temp_password)
 api_router.include_router(checkout_router.router)
 
+simuladores_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(simuladores_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
