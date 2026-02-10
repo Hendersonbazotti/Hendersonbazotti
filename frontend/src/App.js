@@ -234,6 +234,8 @@ function App() {
             <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/demonstracao" element={<DemonstracaoGeralPage />} />
+            <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
+            <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
             <Route path="/lei-nr1" element={<LeiNR1Page />} />
