@@ -141,6 +141,7 @@ import WhatsAppButton from './components/WhatsAppButton';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import CredenciaisTestePage from './pages/CredenciaisTestePage';
+import MaintenancePage from './pages/MaintenancePage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
