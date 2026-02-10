@@ -184,14 +184,14 @@ async def list_empresas(credentials: HTTPAuthorizationCredentials = Depends(secu
     return empresas
 
 
-@router.get("/empresas/{empresa_id}", response_model=Empresa)
+@router.get("/empresas/{empresa_id}")
 async def get_empresa(empresa_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Buscar empresa por ID"""
     await get_current_user(credentials)
     empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
     if not empresa:
         raise HTTPException(status_code=404, detail="Empresa not found")
-    return Empresa(**empresa)
+    return empresa
 
 
 # ============ AVALIAÇÕES ============
