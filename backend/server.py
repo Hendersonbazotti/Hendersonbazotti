@@ -125,6 +125,8 @@ from routes import empresa_colaboradores as empresa_colaboradores_router
 from routes import auth as auth_router
 from routes import denuncias as denuncias_router
 from routes import leads as leads_router
+from routes import notifications as notifications_router
+from routes import email as email_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
