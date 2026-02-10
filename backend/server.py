@@ -14237,6 +14237,16 @@ api_router.include_router(financeiro_router.router)
 treinamentos_router.set_dependencies(db, get_current_user)
 api_router.include_router(treinamentos_router.router)
 
+# Routers Modulares - CRM, Reports, Admin
+crm_router.set_dependencies(db, get_current_user)
+api_router.include_router(crm_router.router)
+
+reports_router.set_dependencies(db, get_current_user)
+api_router.include_router(reports_router.router)
+
+admin_router.set_dependencies(db, get_current_user)
+api_router.include_router(admin_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
