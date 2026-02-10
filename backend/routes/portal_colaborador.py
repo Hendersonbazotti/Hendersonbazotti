@@ -283,15 +283,24 @@ async def get_cadastros_pendentes(empresa_id: str):
     
     return {"colaboradores": colaboradores, "familiares": familiares}
 
+class AprovarRequest(BaseModel):
+    empresa_id: Optional[str] = None
+
 @router.post("/aprovar-colaborador/{colaborador_id}")
-async def aprovar_colaborador(colaborador_id: str):
+async def aprovar_colaborador(colaborador_id: str, data: AprovarRequest = None):
     """Aprovar cadastro de colaborador"""
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
+    update_data = {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}
+    
+    # Se empresa_id foi passado, vincular ao colaborador
+    if data and data.empresa_id:
+        update_data["empresa_id"] = data.empresa_id
+    
     result = await db.portal_colaboradores.update_one(
         {"id": colaborador_id},
-        {"$set": {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}}
+        {"$set": update_data}
     )
     
     if result.modified_count == 0:
