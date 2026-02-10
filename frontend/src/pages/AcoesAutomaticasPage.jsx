@@ -415,8 +415,13 @@ export default function AcoesAutomaticasPage() {
                         <div className="bg-slate-900/50 px-3 py-2 rounded-lg">
                           <p className="text-slate-500 text-xs mb-1">Gatilho</p>
                           <p className="text-white text-sm">
-                            {TRIGGER_OPTIONS.find(t => t.value === rule.trigger)?.label || rule.trigger}
-                            {rule.trigger_value && ` (≥ ${rule.trigger_value})`}
+                            {(() => {
+                              // Handle both string trigger and object trigger formats
+                              const triggerType = typeof rule.trigger === 'object' ? rule.trigger?.type : rule.trigger;
+                              const triggerLabel = TRIGGER_OPTIONS.find(t => t.value === triggerType)?.label || triggerType || 'Personalizado';
+                              const triggerValue = rule.trigger_value || (typeof rule.trigger === 'object' ? JSON.stringify(rule.trigger.condition || {}) : '');
+                              return `${triggerLabel}${triggerValue ? ` (${triggerValue})` : ''}`;
+                            })()}
                           </p>
                         </div>
                         <div className="bg-slate-900/50 px-3 py-2 rounded-lg">
