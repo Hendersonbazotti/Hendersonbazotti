@@ -10464,6 +10464,10 @@ api_router.include_router(nr1_campaigns_router.router)
 empresa_colaboradores_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(empresa_colaboradores_router.router)
 
+# Auth Router
+auth_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(auth_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
