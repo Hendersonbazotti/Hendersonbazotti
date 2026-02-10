@@ -43,7 +43,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Link no menu admin: "Capacidade" (cor laranja)
 
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**22 routers modulares em `/app/backend/routes/` (~716KB) - 177 endpoints migrados**:
+**27 routers modulares em `/app/backend/routes/` - Endpoints migrados e legado removido**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
@@ -63,18 +63,21 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `materials.py` | ✅ ATIVO | Materiais, biblioteca e kits parceiros |
 | `checkout.py` | ✅ ATIVO | Planos, preços e contratação imediata |
 | `simuladores.py` | ✅ ATIVO | Simuladores de ganhos e comissões |
+| `nr1_campaigns.py` | ✅ ATIVO | Campanhas NR-1 |
+| `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores da empresa |
+| `auth.py` | ✅ **NOVO** ATIVO | Autenticação completa (login, registro, senha) |
+| `denuncias.py` | ✅ **NOVO** ATIVO | Canal de Denúncias e Ouvidoria |
+| `leads.py` | ✅ **NOVO** ATIVO | Leads de empresas, contabilidades e representantes |
 | `email_tokens.py` | 📁 Preparado | Email/Tokens (pode ativar) |
-| `auth.py` | 📁 Preparado | Autenticação (código no server.py) |
-| `leads.py` | 📁 Preparado | Leads (código no server.py) |
-| `denuncias.py` | 📁 Preparado | Denúncias (código no server.py) |
 | `colaboradores.py` | 📁 Preparado | Colaboradores (código no server.py) |
 
-**Status Atual:**
-- **server.py**: ~18.770 linhas (redução de ~1.700 linhas nesta sessão)
-- **Routers ativos**: 16 com endpoints funcionando
-- **Endpoints nos routers**: 177
-- **Endpoints no server.py**: 260
-- **Endpoints `_legacy` removidos**: ~25 funções limpas
+**Status Atual (10/02/2026 - Sessão atual):**
+- **server.py**: ~15.153 linhas (reduzido de ~16.674 linhas - ~1.521 linhas removidas)
+- **Routers ativos**: 21 com endpoints funcionando
+- **Código legado removido**:
+  - Auth endpoints (~892 linhas)
+  - Complaints/Ouvidoria endpoints (~457 linhas)
+  - Leads endpoints (~182 linhas)
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
