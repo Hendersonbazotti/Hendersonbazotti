@@ -1544,7 +1544,6 @@ async def register_legacy(user_data: UserRegister, background_tasks: BackgroundT
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
 @api_router.post("/auth/login_legacy", response_model=TokenResponse)
-@api_router.post("/auth/login_legacy")
 async def login_legacy(credentials: UserLogin):
     user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
     if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
