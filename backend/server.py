@@ -117,6 +117,7 @@ from routes import treinamentos as treinamentos_router
 from routes import nr1_structure as nr1_structure_router
 from routes import ownership as ownership_router
 from routes import rate_limiting as rate_limiting_router
+from routes import materials as materials_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
