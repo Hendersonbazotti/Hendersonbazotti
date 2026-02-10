@@ -8944,6 +8944,14 @@ api_router.include_router(denuncias_router.router)
 leads_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(leads_router.router)
 
+# Notifications Router
+notifications_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(notifications_router.router)
+
+# Email Router
+email_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(email_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
