@@ -4527,6 +4527,14 @@ api_router.include_router(coupons_router.router)
 carteira_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(carteira_router.router)
 
+# Automation Router
+automation_router.set_dependencies(db, JWT_SECRET, send_followup_email_3_days, send_followup_email_7_days_discount)
+api_router.include_router(automation_router.router)
+
+# Telemedicina Router
+telemedicina_router.set_dependencies(db, JWT_SECRET, require_company_access, create_audit_entry, AuditActionType)
+api_router.include_router(telemedicina_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
