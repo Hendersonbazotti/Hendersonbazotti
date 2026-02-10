@@ -260,16 +260,17 @@ async def get_cadastros_pendentes(empresa_id: str):
     empresa = await db.empresas.find_one({"tenant_id": empresa_id})
     empresa_nome = empresa.get("nome_fantasia") if empresa else None
     
-    # Buscar pendentes por empresa_id ou pelo nome da empresa (para os que não têm empresa_id)
-    query = {"status": "pendente"}
-    if empresa_nome:
-        query["$or"] = [
+    # Buscar pendentes - incluir os que:
+    # 1. Já têm empresa_id igual ao atual
+    # 2. Não têm empresa_id definido (novos cadastros do portal)
+    query = {
+        "status": "pendente",
+        "$or": [
             {"empresa_id": empresa_id},
-            {"empresa_id": None, "empresa": {"$regex": empresa_nome, "$options": "i"}},
-            {"empresa_id": {"$exists": False}, "empresa": {"$regex": empresa_nome, "$options": "i"}}
+            {"empresa_id": None},
+            {"empresa_id": {"$exists": False}}
         ]
-    else:
-        query["empresa_id"] = empresa_id
+    }
     
     colaboradores = await db.portal_colaboradores.find(
         query,
