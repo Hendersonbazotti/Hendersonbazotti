@@ -43,7 +43,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Link no menu admin: "Capacidade" (cor laranja)
 
 ### ✅ REFATORAÇÃO MODULAR EM ANDAMENTO - 10/02/2026
-**27 routers modulares em `/app/backend/routes/` - Endpoints migrados e legado removido**:
+**27 routers modulares em `/app/backend/routes/` - Routers ativos e funcionais**:
 
 | Router | Status | Funcionalidades |
 |--------|--------|-----------------|
@@ -65,19 +65,19 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | `simuladores.py` | ✅ ATIVO | Simuladores de ganhos e comissões |
 | `nr1_campaigns.py` | ✅ ATIVO | Campanhas NR-1 |
 | `empresa_colaboradores.py` | ✅ ATIVO | Colaboradores da empresa |
-| `auth.py` | ✅ **NOVO** ATIVO | Autenticação completa (login, registro, senha) |
-| `denuncias.py` | ✅ **NOVO** ATIVO | Canal de Denúncias e Ouvidoria |
-| `leads.py` | ✅ **NOVO** ATIVO | Leads de empresas, contabilidades e representantes |
+| `auth.py` | ✅ **ATIVO** | Autenticação completa (login, registro, senha) |
+| `denuncias.py` | ✅ **ATIVO** | Canal de Denúncias e Ouvidoria |
+| `leads.py` | ✅ **ATIVO** | Leads de empresas, contabilidades e representantes |
+| `notifications.py` | ✅ **NOVO** | Sistema de notificações do usuário |
+| `email.py` | ✅ **NOVO** | Configuração e envio de emails |
+| `aceite_tokens.py` | ✅ **NOVO** | Aceites, contratos e convites |
 | `email_tokens.py` | 📁 Preparado | Email/Tokens (pode ativar) |
 | `colaboradores.py` | 📁 Preparado | Colaboradores (código no server.py) |
 
 **Status Atual (10/02/2026 - Sessão atual):**
-- **server.py**: ~15.153 linhas (reduzido de ~16.674 linhas - ~1.521 linhas removidas)
-- **Routers ativos**: 21 com endpoints funcionando
-- **Código legado removido**:
-  - Auth endpoints (~892 linhas)
-  - Complaints/Ouvidoria endpoints (~457 linhas)
-  - Leads endpoints (~182 linhas)
+- **server.py**: ~16.704 linhas (com código duplicado - próximo passo é remover código legado)
+- **Routers ativos**: 24 com endpoints funcionando
+- **Routers criados nesta sessão**: 6 novos (`auth`, `denuncias`, `leads`, `notifications`, `email`, `aceite_tokens`)
 
 **Endpoints testados e funcionando:**
 - `/api/reports/dashboard` - 33 empresas
