@@ -122,6 +122,7 @@ from routes import checkout as checkout_router
 from routes import simuladores as simuladores_router
 from routes import nr1_campaigns as nr1_campaigns_router
 from routes import empresa_colaboradores as empresa_colaboradores_router
+from routes import auth as auth_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
