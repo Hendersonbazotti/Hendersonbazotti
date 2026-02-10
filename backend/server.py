@@ -11044,7 +11044,7 @@ os.makedirs(MATERIALS_UPLOAD_DIR, exist_ok=True)
 
 # === MATERIAIS / BIBLIOTECA ===
 
-@api_router.post("/materials/upload")
+@api_router.post("/materials_legacy/upload")
 async def upload_material(
     file: UploadFile = File(...),
     title: str = Form(""),
@@ -11100,7 +11100,7 @@ async def upload_material(
         "material": {k: v for k, v in material.items() if k != "_id"}
     }
 
-@api_router.get("/materials")
+@api_router.get("/materials_legacy")
 async def list_materials(
     category: Optional[str] = None,
     tag: Optional[str] = None,
@@ -11128,7 +11128,7 @@ async def list_materials(
     materials = await db.materials.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return materials
 
-@api_router.get("/materials/admin")
+@api_router.get("/materials_legacy/admin")
 async def list_all_materials(current_user: dict = Depends(get_current_user)):
     """Lista todos os materiais (Admin only)"""
     if current_user["role"] != "admin":
@@ -11148,7 +11148,7 @@ async def list_all_materials(current_user: dict = Depends(get_current_user)):
     
     return {"materials": materials, "stats": stats}
 
-@api_router.get("/materials/download/{material_id}")
+@api_router.get("/materials_legacy/download/{material_id}")
 async def download_material(material_id: str, current_user: dict = Depends(get_current_user)):
     """Download de material"""
     material = await db.materials.find_one({"id": material_id}, {"_id": 0})
@@ -11185,7 +11185,7 @@ async def download_material(material_id: str, current_user: dict = Depends(get_c
         media_type="application/octet-stream"
     )
 
-@api_router.put("/materials/{material_id}")
+@api_router.put("/materials_legacy/{material_id}")
 async def update_material(
     material_id: str,
     title: Optional[str] = None,
@@ -11220,7 +11220,7 @@ async def update_material(
     
     return {"message": "Material atualizado", "updated_fields": list(update_fields.keys())}
 
-@api_router.delete("/materials/{material_id}")
+@api_router.delete("/materials_legacy/{material_id}")
 async def delete_material(material_id: str, current_user: dict = Depends(get_current_user)):
     """Remove material (Admin only)"""
     if current_user["role"] != "admin":
@@ -11242,7 +11242,7 @@ async def delete_material(material_id: str, current_user: dict = Depends(get_cur
 
 # === KITS PARA PARCEIROS ===
 
-@api_router.get("/kit/contabilidade")
+@api_router.get("/kit_legacy/contabilidade")
 async def get_kit_contabilidade(current_user: dict = Depends(get_current_user)):
     """Retorna kit da contabilidade com materiais e link de indicação"""
     if current_user["role"] not in ["contabilidade", "admin"]:
@@ -11290,7 +11290,7 @@ async def get_kit_contabilidade(current_user: dict = Depends(get_current_user)):
         }
     }
 
-@api_router.get("/kit/representante")
+@api_router.get("/kit_legacy/representante")
 async def get_kit_representante(current_user: dict = Depends(get_current_user)):
     """Retorna kit do representante com materiais e link de indicação"""
     if current_user["role"] not in ["representante", "admin"]:
@@ -11336,7 +11336,7 @@ async def get_kit_representante(current_user: dict = Depends(get_current_user)):
         }
     }
 
-@api_router.get("/kit/empresa")
+@api_router.get("/kit_legacy/empresa")
 async def get_kit_empresa(current_user: dict = Depends(get_current_user)):
     """Retorna kit da empresa com materiais"""
     if current_user["role"] not in ["empresa", "admin"]:
@@ -11411,7 +11411,7 @@ KITS_DISPONIVEIS = {
     }
 }
 
-@api_router.get("/kits/list")
+@api_router.get("/kits_legacy/list")
 async def list_available_kits(current_user: dict = Depends(get_current_user)):
     """Lista kits disponíveis para o usuário baseado no role"""
     user_role = current_user["role"]
@@ -11428,7 +11428,7 @@ async def list_available_kits(current_user: dict = Depends(get_current_user)):
     
     return {"kits": available, "user_role": user_role}
 
-@api_router.get("/kits/download/{kit_id}")
+@api_router.get("/kits_legacy/download/{kit_id}")
 async def download_kit_pdf(kit_id: str, current_user: dict = Depends(get_current_user)):
     """Download de kit PDF"""
     if kit_id not in KITS_DISPONIVEIS:
@@ -11476,7 +11476,7 @@ async def download_kit_pdf(kit_id: str, current_user: dict = Depends(get_current
         media_type="application/pdf"
     )
 
-@api_router.post("/kits/regenerate")
+@api_router.post("/kits_legacy/regenerate")
 async def regenerate_kits(current_user: dict = Depends(get_current_user)):
     """Regenera todos os PDFs dos kits (Admin only)"""
     if current_user["role"] != "admin":
