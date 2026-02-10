@@ -202,12 +202,26 @@ function ColaboradoresPage() {
   };
 
   const validateForm = () => {
-    if (!formData.nome_completo || !formData.cpf) {
-      toast.error('Nome e CPF são obrigatórios');
+    // Campos obrigatórios para TODOS
+    if (!formData.nome_completo) {
+      toast.error('Nome completo é obrigatório');
       return false;
     }
     
+    // SEM telemedicina: Nome, Telefone e Setor
+    if (!formData.com_telemedicina) {
+      if (!formData.telefone || !formData.setor) {
+        toast.error('Para cadastro sem telemedicina, telefone celular e setor são obrigatórios');
+        return false;
+      }
+    }
+    
+    // COM telemedicina: Dados completos para receita médica
     if (formData.com_telemedicina) {
+      if (!formData.cpf) {
+        toast.error('CPF é obrigatório para colaboradores com telemedicina');
+        return false;
+      }
       if (!formData.telefone || !formData.cidade || !formData.cep || !formData.email || !formData.sexo) {
         toast.error('Para colaboradores COM telemedicina, telefone, cidade, CEP, email e sexo são obrigatórios');
         return false;
