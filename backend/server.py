@@ -9552,8 +9552,8 @@ async def log_complaint_audit(complaint_id: str, action: str, user_id: str = Non
     )
 
 # PUBLIC: Create complaint (anonymous or identified)
-@api_router.post("/complaints/create", response_model=ComplaintCreatedResponse)
-async def create_complaint(data: ComplaintCreate, request: Request):
+@api_router.post("/complaints/create_legacy", response_model=ComplaintCreatedResponse)
+async def create_complaint_legacy(data: ComplaintCreate, request: Request):
     """Create a new complaint - can be anonymous or identified"""
     
     # Get tenant_id from request header or query param
@@ -9655,8 +9655,8 @@ async def create_complaint(data: ComplaintCreate, request: Request):
     )
 
 # PUBLIC: Track complaint status
-@api_router.post("/complaints/track")
-async def track_complaint(protocol: str, password: str):
+@api_router.post("/complaints/track_legacy")
+async def track_complaint_legacy(protocol: str, password: str):
     """Track a complaint using protocol and password"""
     
     complaint = await db.complaints.find_one({"protocol": protocol.upper()})
@@ -9693,8 +9693,8 @@ async def track_complaint(protocol: str, password: str):
     }
 
 # PUBLIC: Add supplement to complaint (denunciante)
-@api_router.post("/complaints/supplement")
-async def add_complaint_supplement(protocol: str, password: str, data: ComplaintSupplementCreate):
+@api_router.post("/complaints/supplement_legacy")
+async def add_complaint_supplement_legacy(protocol: str, password: str, data: ComplaintSupplementCreate):
     """Add a supplement/update to an existing complaint"""
     
     complaint = await db.complaints.find_one({"protocol": protocol.upper()})
@@ -9735,8 +9735,8 @@ async def add_complaint_supplement(protocol: str, password: str, data: Complaint
     return {"success": True, "message": "Informação adicional registrada com sucesso"}
 
 # OUVIDORIA: Get complaints list
-@api_router.get("/ouvidoria/complaints")
-async def list_complaints(
+@api_router.get("/ouvidoria/complaints_legacy")
+async def list_complaints_legacy(
     request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
     status: Optional[str] = None,
@@ -9790,8 +9790,8 @@ async def list_complaints(
     ]
 
 # OUVIDORIA: Get complaint detail
-@api_router.get("/ouvidoria/complaints/{complaint_id}")
-async def get_complaint_detail(
+@api_router.get("/ouvidoria/complaints_legacy/{complaint_id}")
+async def get_complaint_detail_legacy(
     complaint_id: str,
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
@@ -9849,8 +9849,8 @@ async def get_complaint_detail(
     }
 
 # OUVIDORIA: Update complaint status
-@api_router.put("/ouvidoria/complaints/{complaint_id}/status")
-async def update_complaint_status(
+@api_router.put("/ouvidoria/complaints_legacy/{complaint_id}/status")
+async def update_complaint_status_legacy(
     complaint_id: str,
     data: ComplaintStatusUpdate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -9890,8 +9890,8 @@ async def update_complaint_status(
     return {"success": True, "message": "Status atualizado com sucesso"}
 
 # OUVIDORIA: Add message/response to complaint
-@api_router.post("/ouvidoria/complaints/{complaint_id}/message")
-async def add_complaint_message(
+@api_router.post("/ouvidoria/complaints_legacy/{complaint_id}/message")
+async def add_complaint_message_legacy(
     complaint_id: str,
     data: ComplaintMessageCreate,
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -9934,8 +9934,8 @@ async def add_complaint_message(
     return {"success": True, "message": "Mensagem adicionada com sucesso"}
 
 # OUVIDORIA: Get statistics
-@api_router.get("/ouvidoria/stats")
-async def get_ouvidoria_stats(
+@api_router.get("/ouvidoria/stats_legacy")
+async def get_ouvidoria_stats_legacy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get complaint statistics - OUVIDORIA only"""
@@ -9991,8 +9991,8 @@ async def get_ouvidoria_stats(
     }
 
 # PUBLIC: Get tenant info for complaint form
-@api_router.get("/complaints/tenant-info/{tenant_id}")
-async def get_complaint_tenant_info(tenant_id: str):
+@api_router.get("/complaints/tenant-info_legacy/{tenant_id}")
+async def get_complaint_tenant_info_legacy(tenant_id: str):
     """Get basic tenant info for complaint form"""
     # Try to find in tenants collection first (self-registered companies)
     tenant = await db.tenants.find_one({"id": tenant_id}, {"_id": 0})
