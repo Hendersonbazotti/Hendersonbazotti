@@ -1004,7 +1004,7 @@ async def get_domain_config_info(current_user: dict = Depends(get_current_user))
 
 # --- Company Structure Management ---
 
-@api_router.get("/nr1/questions")
+@api_router.get("/nr1_legacy/questions")
 async def get_nr1_questions():
     """Retorna as 15 perguntas do questionário NR-1"""
     return {"questions": NR1_QUESTIONS, "options": ANSWER_OPTIONS}
@@ -1538,7 +1538,7 @@ async def get_csv_template(company_id: str, type: str = "departments"):
 
 # --- Campaign Management ---
 
-@api_router.get("/nr1/company/{company_id}/campaigns")
+@api_router.get("/nr1_legacy/company/{company_id}/campaigns")
 async def get_campaigns(company_id: str, current_user: dict = Depends(get_current_user)):
     """Listar campanhas/rodadas da empresa"""
     await require_company_access(company_id, current_user)
@@ -1553,7 +1553,7 @@ async def get_campaigns(company_id: str, current_user: dict = Depends(get_curren
     
     return campaigns
 
-@api_router.post("/nr1/company/{company_id}/campaigns")
+@api_router.post("/nr1_legacy/company/{company_id}/campaigns")
 async def create_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
     """Criar nova campanha/rodada"""
     await require_company_access(company_id, current_user)
@@ -1611,7 +1611,7 @@ RH"""
     
     return {"message": "Campanha criada", "campaign": campaign.model_dump()}
 
-@api_router.put("/nr1/campaigns/{campaign_id}/status")
+@api_router.put("/nr1_legacy/campaigns/{campaign_id}/status")
 async def update_campaign_status(campaign_id: str, status: str, current_user: dict = Depends(get_current_user)):
     """Alterar status da campanha (draft, open, closed)"""
     if status not in ["draft", "open", "closed"]:
@@ -1647,7 +1647,7 @@ async def update_campaign_status(campaign_id: str, status: str, current_user: di
     
     return {"message": f"Campanha atualizada para {status}"}
 
-@api_router.get("/nr1/campaigns/{campaign_id}")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}")
 async def get_campaign(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Obter detalhes da campanha com estatísticas"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
@@ -1688,7 +1688,7 @@ async def get_campaign(campaign_id: str, current_user: dict = Depends(get_curren
 
 # --- TAREFA 7: Endpoint público para responder via token ---
 
-@api_router.get("/nr1/survey/{token}")
+@api_router.get("/nr1_legacy/survey/{token}")
 async def get_survey_by_token(token: str):
     """Obter dados da campanha pelo token (endpoint público)"""
     campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
@@ -1726,7 +1726,7 @@ async def get_survey_by_token(token: str):
 
 # ============ PULSE SURVEYS & HISTORICAL COMPARISON ============
 
-@api_router.get("/nr1/company/{company_id}/campaigns/history")
+@api_router.get("/nr1_legacy/company/{company_id}/campaigns/history")
 async def get_campaigns_history(company_id: str, current_user: dict = Depends(get_current_user)):
     """Get historical campaign data for comparison - shows evolution over time"""
     await require_company_access(company_id, current_user)
@@ -1790,7 +1790,7 @@ async def get_campaigns_history(company_id: str, current_user: dict = Depends(ge
     }
 
 
-@api_router.post("/nr1/company/{company_id}/campaigns/pulse")
+@api_router.post("/nr1_legacy/company/{company_id}/campaigns/pulse")
 async def create_pulse_campaign(company_id: str, data: CampaignCreate, current_user: dict = Depends(get_current_user)):
     """Create a pulse survey (shorter questionnaire for follow-up)"""
     await require_company_access(company_id, current_user)
@@ -1852,7 +1852,7 @@ RH"""
     }
 
 
-@api_router.get("/nr1/pulse/questions")
+@api_router.get("/nr1_legacy/pulse/questions")
 async def get_pulse_questions():
     """Get pulse survey questions (public endpoint)"""
     return {
@@ -1862,7 +1862,7 @@ async def get_pulse_questions():
     }
 
 
-@api_router.get("/nr1/survey/{token}/pulse")
+@api_router.get("/nr1_legacy/survey/{token}/pulse")
 async def get_pulse_survey_by_token(token: str):
     """Get pulse survey data by token (public endpoint)"""
     campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
@@ -1984,7 +1984,7 @@ async def compare_campaigns(campaign_id: str, baseline_id: str, current_user: di
     }
 
 
-@api_router.post("/nr1/survey/{token}/submit")
+@api_router.post("/nr1_legacy/survey/{token}/submit")
 async def submit_survey_by_token(token: str, data: SurveySubmission):
     """Submeter resposta via token (endpoint público)"""
     campaign = await db.nr1_campaigns.find_one({"token": token.upper()}, {"_id": 0})
@@ -2016,7 +2016,7 @@ async def submit_survey_by_token(token: str, data: SurveySubmission):
 
 # --- TAREFA 7: Dashboard em tempo real ---
 
-@api_router.get("/nr1/campaigns/{campaign_id}/realtime")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}/realtime")
 async def get_campaign_realtime(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas em tempo real da campanha com regras de k-anonimato"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
@@ -2698,7 +2698,7 @@ async def generate_campaign_report_pdf(campaign_id: str, current_user: dict = De
 
 # --- Kiosk/Survey Public Endpoints (No Auth Required) ---
 
-@api_router.get("/nr1/kiosk/{company_id}/{campaign_id}")
+@api_router.get("/nr1_legacy/kiosk/{company_id}/{campaign_id}")
 async def get_kiosk_data(company_id: str, campaign_id: str):
     """Dados para o modo Kiosk (sem autenticação)"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id, "company_id": company_id}, {"_id": 0})
@@ -2725,7 +2725,7 @@ async def get_kiosk_data(company_id: str, campaign_id: str):
         "options": ANSWER_OPTIONS
     }
 
-@api_router.post("/nr1/kiosk/{company_id}/{campaign_id}/submit")
+@api_router.post("/nr1_legacy/kiosk/{company_id}/{campaign_id}/submit")
 async def submit_kiosk_response(company_id: str, campaign_id: str, data: SurveySubmission):
     """Submeter resposta via Kiosk (sem autenticação, sem dados pessoais)"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id, "company_id": company_id}, {"_id": 0})
@@ -2754,7 +2754,7 @@ async def submit_kiosk_response(company_id: str, campaign_id: str, data: SurveyS
 
 # --- Reports & Aggregates ---
 
-@api_router.get("/nr1/campaigns/{campaign_id}/results")
+@api_router.get("/nr1_legacy/campaigns/{campaign_id}/results")
 async def get_campaign_results(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Relatório agregado da campanha"""
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
