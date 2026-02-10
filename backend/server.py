@@ -440,8 +440,8 @@ class SendEmailRequest(BaseModel):
 class AcceptanceRequest(BaseModel):
     token: str
 
-@api_router.get("/email/config-status")
-async def get_email_config_status(current_user: dict = Depends(get_current_user)):
+@api_router.get("/email_legacy/config-status")
+async def get_email_config_status_legacy(current_user: dict = Depends(get_current_user)):
     """Verifica se o email está configurado (Admin only)"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
@@ -455,8 +455,8 @@ async def get_email_config_status(current_user: dict = Depends(get_current_user)
         "app_url": config["app_url"]
     }
 
-@api_router.get("/email/logs")
-async def get_email_logs(
+@api_router.get("/email_legacy/logs")
+async def get_email_logs_legacy(
     limit: int = 50,
     status: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
@@ -472,8 +472,8 @@ async def get_email_logs(
     logs = await db.email_logs.find(query, {"_id": 0}).sort("created_at", -1).limit(limit).to_list(limit)
     return logs
 
-@api_router.post("/email/send")
-async def send_email_endpoint(
+@api_router.post("/email_legacy/send")
+async def send_email_endpoint_legacy(
     request: SendEmailRequest,
     current_user: dict = Depends(get_current_user)
 ):
@@ -586,8 +586,8 @@ async def send_email_endpoint(
     
     return result
 
-@api_router.post("/email/send-lead-confirmation/{lead_id}")
-async def send_lead_confirmation_email(lead_id: str, current_user: dict = Depends(get_current_user)):
+@api_router.post("/email_legacy/send-lead-confirmation/{lead_id}")
+async def send_lead_confirmation_email_legacy(lead_id: str, current_user: dict = Depends(get_current_user)):
     """Envia email de confirmação para um lead de empresa"""
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
@@ -1722,8 +1722,8 @@ class NotificationCreate(BaseModel):
     related_entity_id: Optional[str] = None
     related_entity_type: Optional[str] = None  # 'empresa', 'pagamento', etc
 
-@api_router.get("/notifications")
-async def get_notifications(current_user: dict = Depends(get_current_user)):
+@api_router.get("/notifications_legacy")
+async def get_notifications_legacy(current_user: dict = Depends(get_current_user)):
     """Lista notificações do usuário logado"""
     user_id = current_user["id"]
     role = current_user["role"]
@@ -1736,8 +1736,8 @@ async def get_notifications(current_user: dict = Depends(get_current_user)):
     
     return notifications
 
-@api_router.get("/notifications/unread-count")
-async def get_unread_count(current_user: dict = Depends(get_current_user)):
+@api_router.get("/notifications_legacy/unread-count")
+async def get_unread_count_legacy(current_user: dict = Depends(get_current_user)):
     """Retorna contagem de notificações não lidas"""
     user_id = current_user["id"]
     count = await db.notifications.count_documents({
@@ -1746,8 +1746,8 @@ async def get_unread_count(current_user: dict = Depends(get_current_user)):
     })
     return {"count": count}
 
-@api_router.put("/notifications/{notification_id}/read")
-async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+@api_router.put("/notifications_legacy/{notification_id}/read")
+async def mark_notification_read_legacy(notification_id: str, current_user: dict = Depends(get_current_user)):
     """Marca notificação como lida"""
     user_id = current_user["id"]
     result = await db.notifications.update_one(
@@ -1758,8 +1758,8 @@ async def mark_notification_read(notification_id: str, current_user: dict = Depe
         raise HTTPException(status_code=404, detail="Notificação não encontrada")
     return {"message": "Notificação marcada como lida"}
 
-@api_router.put("/notifications/mark-all-read")
-async def mark_all_notifications_read(current_user: dict = Depends(get_current_user)):
+@api_router.put("/notifications_legacy/mark-all-read")
+async def mark_all_notifications_read_legacy(current_user: dict = Depends(get_current_user)):
     """Marca todas as notificações como lidas"""
     user_id = current_user["id"]
     await db.notifications.update_many(
@@ -6250,7 +6250,7 @@ async def get_admin_notifications(current_user: dict = Depends(get_current_user)
     return notifications
 
 @api_router.post("/admin/notifications/{notification_id}/read")
-async def mark_notification_read(notification_id: str, current_user: dict = Depends(get_current_user)):
+async def mark_notification_read_legacy(notification_id: str, current_user: dict = Depends(get_current_user)):
     """Mark notification as read"""
     if current_user.get("role") not in ["super_admin", "admin"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
@@ -14778,7 +14778,7 @@ class NotificationCreate(BaseModel):
 
 
 @v2_router.get("/notifications/{tenant_id}")
-async def get_notifications(
+async def get_notifications_legacy(
     tenant_id: str,
     unread_only: bool = False,
     limit: int = 50,
@@ -14863,7 +14863,7 @@ async def create_notification(
 
 
 @v2_router.put("/notifications/{notification_id}/read")
-async def mark_notification_read(
+async def mark_notification_read_legacy(
     notification_id: str,
     current_user: dict = Depends(get_current_user)
 ):
@@ -14886,7 +14886,7 @@ async def mark_notification_read(
 
 
 @v2_router.put("/notifications/{tenant_id}/mark-all-read")
-async def mark_all_notifications_read(
+async def mark_all_notifications_read_legacy(
     tenant_id: str,
     current_user: dict = Depends(get_current_user)
 ):
