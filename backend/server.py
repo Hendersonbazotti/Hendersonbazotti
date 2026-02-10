@@ -14207,6 +14207,10 @@ api_router.include_router(minutes_router)
 api_router.include_router(signatures_router)
 api_router.include_router(pulse_router)
 
+# Portal do Colaborador
+portal_colaborador.set_database(db)
+api_router.include_router(portal_colaborador.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
