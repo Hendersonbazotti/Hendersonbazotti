@@ -109,13 +109,6 @@ from routes.minutes import create_minutes_router
 from routes.signatures import create_signatures_router
 from routes.pulse import create_pulse_router
 from routes import portal_colaborador
-from routes import leads as leads_router
-from routes import denuncias as denuncias_router
-from routes import colaboradores as colaboradores_router
-from routes import nr1_structure as nr1_structure_router
-from routes import financeiro as financeiro_router
-from routes import treinamentos as treinamentos_router
-from routes import crm as crm_router
 from routes import reports as reports_router
 from routes import admin as admin_router
 
