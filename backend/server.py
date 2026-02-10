@@ -6922,6 +6922,18 @@ api_router.include_router(aceite_tokens_router.router)
 avaliacoes_nr1_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(avaliacoes_nr1_router.router)
 
+# Self Registration Router
+self_registration_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(self_registration_router.router)
+
+# Asaas Router
+asaas_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(asaas_router.router)
+
+# Admin Expanded Router
+admin_expanded_router.set_dependencies(db, JWT_SECRET)
+api_router.include_router(admin_expanded_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
