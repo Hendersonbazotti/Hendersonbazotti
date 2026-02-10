@@ -149,7 +149,8 @@ async def sign_addendum(addendum_id: str, request: Request, credentials: HTTPAut
     
     await db.addendum_signatures.insert_one(signature)
     
-    del signature["_id"] if "_id" in signature else None
+    if "_id" in signature:
+        del signature["_id"]
     return {"success": True, "signature": signature}
 
 
