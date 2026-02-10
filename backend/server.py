@@ -1807,60 +1807,7 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
         comm_dict["description"] = f"Comissão 20% - Empresa {empresa.get('name', company_id)}"
         await db.commission_ledger.insert_one(comm_dict)
 
-@api_router.post("/commission-rules", response_model=CommissionRule)
-async def create_commission_rule(rule: CommissionRule, current_user: dict = Depends(get_current_user)):
-    """Criar regra de comissão (Admin only)"""
-    if current_user["role"] != "admin":
-        raise HTTPException(status_code=403, detail="Admin only")
-    
-    rule_dict = rule.model_dump()
-    rule_dict["created_at"] = rule_dict["created_at"].isoformat()
-    await db.commission_rules.insert_one(rule_dict)
-    return rule
-
-@api_router.get("/commission-rules")
-async def list_commission_rules(current_user: dict = Depends(get_current_user)):
-    """Listar regras de comissão"""
-    rules = await db.commission_rules.find({}, {"_id": 0}).to_list(100)
-    return rules
-
-@api_router.get("/commissions/representante/{rep_id}")
-async def get_rep_commissions(rep_id: str, current_user: dict = Depends(get_current_user)):
-    """Buscar comissões do representante"""
-    commissions = await db.commission_ledger.find({"rep_id": rep_id}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    
-    # Calcular totais
-    total_available = sum(c["amount"] for c in commissions if c["status"] == "available")
-    total_paid = sum(c["amount"] for c in commissions if c["status"] == "paid")
-    total_pending = sum(c["amount"] for c in commissions if c["status"] == "pending")
-    
-    return {
-        "commissions": commissions,
-        "summary": {
-            "total_available": total_available,
-            "total_paid": total_paid,
-            "total_pending": total_pending
-        }
-    }
-
-@api_router.get("/commissions/contabilidade/{cont_id}")
-async def get_cont_commissions(cont_id: str, current_user: dict = Depends(get_current_user)):
-    """Buscar comissões da contabilidade"""
-    commissions = await db.commission_ledger.find({"cont_id": cont_id}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    
-    # Calcular totais
-    total_available = sum(c["amount"] for c in commissions if c["status"] == "available")
-    total_paid = sum(c["amount"] for c in commissions if c["status"] == "paid")
-    total_pending = sum(c["amount"] for c in commissions if c["status"] == "pending")
-    
-    return {
-        "commissions": commissions,
-        "summary": {
-            "total_available": total_available,
-            "total_paid": total_paid,
-            "total_pending": total_pending
-        }
-    }
+# NOTE: /commission-rules and /commissions/* endpoints moved to routes/commissions.py
 
 # ===== DADOS BANCÁRIOS E PAINEL DE COMISSÕES =====
 
