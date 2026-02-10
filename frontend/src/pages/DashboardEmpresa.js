@@ -31,12 +31,31 @@ function DashboardEmpresa() {
   const [trialInfo, setTrialInfo] = useState(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [pendingApprovals, setPendingApprovals] = useState(0);
 
   // Check if user is in trial mode
   const isTrial = user?.is_trial || false;
   const trialDaysLeft = user?.trial_days_left ?? null;
   const isTrialExpired = isTrial && trialDaysLeft !== null && trialDaysLeft <= 0;
   const isReadOnly = isTrial; // In trial mode, everything is read-only
+
+  // Fetch pending approvals count
+  useEffect(() => {
+    const fetchPendingApprovals = async () => {
+      const tenantId = user?.empresa_id || user?.tenant_id;
+      if (!tenantId || !token) return;
+      try {
+        const res = await axios.get(`${API}/portal-colaborador/pendentes/${tenantId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const total = (res.data.colaboradores?.length || 0) + (res.data.familiares?.length || 0);
+        setPendingApprovals(total);
+      } catch (error) {
+        console.log('Erro ao buscar pendentes:', error);
+      }
+    };
+    fetchPendingApprovals();
+  }, [user, token]);
 
   // Check if onboarding should be shown
   useEffect(() => {
