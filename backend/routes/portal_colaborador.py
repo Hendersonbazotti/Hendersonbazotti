@@ -1,0 +1,325 @@
+"""
+Rotas do Portal do Colaborador
+- Login e cadastro de colaboradores
+- Gestão de familiares para telemedicina
+- Notificações e campanhas
+- Canal de denúncias
+"""
+
+from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel
+from typing import Optional, List
+from datetime import datetime, timezone
+import uuid
+import hashlib
+
+router = APIRouter(prefix="/portal-colaborador", tags=["Portal Colaborador"])
+
+# Database será injetado
+db = None
+
+def set_database(database):
+    global db
+    db = database
+
+# Models
+class LoginRequest(BaseModel):
+    empresa: str
+    cidade: str
+    email: str
+    senha: str
+
+class CadastroRequest(BaseModel):
+    nome_completo: str
+    celular: str
+    turno: str
+    empresa: str
+    cidade: str
+    email: str
+    senha: str
+
+class FamiliarRequest(BaseModel):
+    nome_completo: str
+    cpf: str
+    data_nascimento: str
+    parentesco: str
+    email: str
+    telefone: str
+    colaborador_id: str
+    empresa_id: str
+
+class DenunciaRequest(BaseModel):
+    tipo: str
+    descricao: str
+    anonima: bool = True
+    colaborador_id: Optional[str] = None
+    empresa_id: str
+
+# Helpers
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def generate_token() -> str:
+    return str(uuid.uuid4())
+
+# Rotas
+
+@router.post("/login")
+async def portal_login(data: LoginRequest):
+    """Login do colaborador no portal"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar colaborador
+    colaborador = db.portal_colaboradores.find_one({
+        "email": data.email.lower(),
+        "empresa": {"$regex": data.empresa, "$options": "i"},
+        "cidade": {"$regex": data.cidade, "$options": "i"}
+    })
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado. Verifique os dados ou cadastre-se.")
+    
+    # Verificar senha
+    if colaborador.get("senha_hash") != hash_password(data.senha):
+        raise HTTPException(status_code=401, detail="Senha incorreta")
+    
+    # Verificar se está aprovado
+    if colaborador.get("status") != "aprovado":
+        raise HTTPException(status_code=403, detail="Cadastro pendente de aprovação pelo RH")
+    
+    # Gerar token
+    token = generate_token()
+    db.portal_colaboradores.update_one(
+        {"_id": colaborador["_id"]},
+        {"$set": {"ultimo_acesso": datetime.now(timezone.utc), "token": token}}
+    )
+    
+    return {
+        "success": True,
+        "token": token,
+        "colaborador": {
+            "id": colaborador["id"],
+            "nome_completo": colaborador["nome_completo"],
+            "email": colaborador["email"],
+            "empresa": colaborador["empresa"],
+            "cidade": colaborador["cidade"],
+            "empresa_id": colaborador.get("empresa_id"),
+            "turno": colaborador.get("turno")
+        }
+    }
+
+@router.post("/cadastro")
+async def portal_cadastro(data: CadastroRequest):
+    """Cadastro de novo colaborador no portal"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Verificar se email já existe
+    existing = db.portal_colaboradores.find_one({"email": data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Este email já está cadastrado")
+    
+    # Buscar empresa pelo nome/cidade
+    empresa = db.empresas.find_one({
+        "nome_fantasia": {"$regex": data.empresa, "$options": "i"},
+        "cidade": {"$regex": data.cidade, "$options": "i"}
+    })
+    
+    empresa_id = empresa.get("tenant_id") if empresa else None
+    
+    # Criar cadastro
+    colaborador = {
+        "id": str(uuid.uuid4()),
+        "nome_completo": data.nome_completo,
+        "celular": data.celular,
+        "turno": data.turno,
+        "empresa": data.empresa,
+        "cidade": data.cidade,
+        "email": data.email.lower(),
+        "senha_hash": hash_password(data.senha),
+        "empresa_id": empresa_id,
+        "status": "pendente",  # pendente, aprovado, rejeitado
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    db.portal_colaboradores.insert_one(colaborador)
+    
+    return {"success": True, "message": "Cadastro enviado. Aguarde aprovação do RH."}
+
+@router.get("/notificacoes/{colaborador_id}")
+async def get_notificacoes(colaborador_id: str):
+    """Buscar notificações do colaborador"""
+    if not db:
+        return []
+    
+    notificacoes = list(db.portal_notificacoes.find(
+        {"colaborador_id": colaborador_id, "lida": False},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(10))
+    
+    return notificacoes
+
+@router.get("/campanhas/{empresa_id}")
+async def get_campanhas(empresa_id: str):
+    """Buscar campanhas ativas da empresa"""
+    if not db:
+        return []
+    
+    # Buscar campanhas NR1 ativas
+    campanhas = list(db.campaigns.find(
+        {"tenant_id": empresa_id, "status": {"$in": ["active", "scheduled"]}},
+        {"_id": 0, "id": 1, "name": 1, "status": 1, "start_date": 1, "end_date": 1}
+    ).limit(5))
+    
+    result = []
+    for c in campanhas:
+        result.append({
+            "id": c.get("id"),
+            "nome": c.get("name", "Avaliação NR-1"),
+            "descricao": "Avaliação de riscos psicossociais - NR-1",
+            "status": "ativa" if c.get("status") == "active" else "programada"
+        })
+    
+    return result
+
+@router.get("/familiares/{colaborador_id}")
+async def get_familiares(colaborador_id: str):
+    """Buscar familiares cadastrados pelo colaborador"""
+    if not db:
+        return []
+    
+    familiares = list(db.portal_familiares.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ))
+    
+    return familiares
+
+@router.post("/familiares")
+async def cadastrar_familiar(data: FamiliarRequest):
+    """Cadastrar familiar para telemedicina"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Verificar se CPF já existe
+    existing = db.portal_familiares.find_one({"cpf": data.cpf})
+    if existing:
+        raise HTTPException(status_code=400, detail="Este CPF já está cadastrado")
+    
+    familiar = {
+        "id": str(uuid.uuid4()),
+        "nome_completo": data.nome_completo,
+        "cpf": data.cpf,
+        "data_nascimento": data.data_nascimento,
+        "parentesco": data.parentesco,
+        "email": data.email,
+        "telefone": data.telefone,
+        "colaborador_id": data.colaborador_id,
+        "empresa_id": data.empresa_id,
+        "status": "pendente",  # pendente, aprovado, rejeitado
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    db.portal_familiares.insert_one(familiar)
+    
+    return {"success": True, "message": "Familiar cadastrado. Aguarde aprovação do RH."}
+
+@router.post("/denuncia")
+async def enviar_denuncia(data: DenunciaRequest):
+    """Enviar denúncia pelo portal"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    denuncia = {
+        "id": str(uuid.uuid4()),
+        "tipo": data.tipo,
+        "descricao": data.descricao,
+        "anonima": data.anonima,
+        "colaborador_id": data.colaborador_id if not data.anonima else None,
+        "empresa_id": data.empresa_id,
+        "status": "nova",
+        "created_at": datetime.now(timezone.utc),
+        "origem": "portal_colaborador"
+    }
+    
+    db.complaints.insert_one(denuncia)
+    
+    return {"success": True, "message": "Denúncia enviada com sucesso."}
+
+# Rotas para o RH aprovar cadastros
+
+@router.get("/pendentes/{empresa_id}")
+async def get_cadastros_pendentes(empresa_id: str):
+    """Buscar cadastros pendentes de aprovação (para RH)"""
+    if not db:
+        return {"colaboradores": [], "familiares": []}
+    
+    colaboradores = list(db.portal_colaboradores.find(
+        {"empresa_id": empresa_id, "status": "pendente"},
+        {"_id": 0, "senha_hash": 0}
+    ))
+    
+    familiares = list(db.portal_familiares.find(
+        {"empresa_id": empresa_id, "status": "pendente"},
+        {"_id": 0}
+    ))
+    
+    return {"colaboradores": colaboradores, "familiares": familiares}
+
+@router.post("/aprovar-colaborador/{colaborador_id}")
+async def aprovar_colaborador(colaborador_id: str):
+    """Aprovar cadastro de colaborador"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = db.portal_colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # Criar notificação
+    colab = db.portal_colaboradores.find_one({"id": colaborador_id})
+    if colab:
+        db.portal_notificacoes.insert_one({
+            "id": str(uuid.uuid4()),
+            "colaborador_id": colaborador_id,
+            "tipo": "aprovado",
+            "mensagem": "Seu cadastro foi aprovado! Você já pode acessar o portal.",
+            "lida": False,
+            "created_at": datetime.now(timezone.utc)
+        })
+    
+    return {"success": True, "message": "Colaborador aprovado"}
+
+@router.post("/aprovar-familiar/{familiar_id}")
+async def aprovar_familiar(familiar_id: str):
+    """Aprovar cadastro de familiar"""
+    if not db:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = db.portal_familiares.update_one(
+        {"id": familiar_id},
+        {"$set": {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Familiar não encontrado")
+    
+    # Criar notificação para o colaborador
+    familiar = db.portal_familiares.find_one({"id": familiar_id})
+    if familiar:
+        db.portal_notificacoes.insert_one({
+            "id": str(uuid.uuid4()),
+            "colaborador_id": familiar.get("colaborador_id"),
+            "tipo": "aprovado",
+            "mensagem": f"O cadastro de {familiar.get('nome_completo')} foi aprovado! Em até 48h, o email cadastrado receberá as credenciais de acesso à telemedicina.",
+            "lida": False,
+            "created_at": datetime.now(timezone.utc)
+        })
+    
+    return {"success": True, "message": "Familiar aprovado"}
