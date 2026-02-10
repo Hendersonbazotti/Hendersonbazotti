@@ -119,6 +119,7 @@ from routes import ownership as ownership_router
 from routes import rate_limiting as rate_limiting_router
 from routes import materials as materials_router
 from routes import checkout as checkout_router
+from routes import simuladores as simuladores_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
