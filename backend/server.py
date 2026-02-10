@@ -132,6 +132,10 @@ from routes import avaliacoes_nr1 as avaliacoes_nr1_router
 from routes import self_registration as self_registration_router
 from routes import asaas as asaas_router
 from routes import admin_expanded as admin_expanded_router
+from routes import payouts as payouts_router
+from routes import tenant_rbac as tenant_rbac_router
+from routes import colaborador_portal as colaborador_portal_router
+from routes import addendums_public as addendums_public_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
