@@ -5,17 +5,14 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 10/02/2026
 
-### ✅ REFATORAÇÃO MODULAR - Sessão Atual - 10/02/2026
-**🎉 GRANDE PROGRESSO NA REFATORAÇÃO!**
+### 🎉 META ATINGIDA! server.py < 10K LINHAS! 🎉
 
-**Progresso nesta sessão:**
+**Progresso da sessão:**
 - **Início**: 11.937 linhas / 179 endpoints
-- **Final**: **10.427 linhas / 146 endpoints**
-- **Total removido**: **~1.510 linhas / 33 endpoints** (12.6% do código!)
+- **Final**: **9.902 linhas / ~135 endpoints**
+- **Total removido**: **~2.035 linhas / 44 endpoints** (17% do código!)
 
-**Meta (<10K linhas)**: Faltam apenas **~427 linhas!** (96% da meta alcançada!)
-
-**13 Novos routers criados e ativados:**
+**14 Novos routers criados e ativados:**
 1. `billing_v2.py` - Subscriptions, payments, billing events
 2. `commissions_v2.py` - Comissões de representantes e contabilidades
 3. `dashboards.py` - Dashboards Admin, Representante e Contabilidade
@@ -25,20 +22,30 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 7. `carteira.py` - Carteira de clientes
 8. `automation.py` - Automação de follow-up
 9. `telemedicina.py` - Gerenciamento de telemedicina
-10. `payouts.py` - Saques e pagamentos
-11. `tenant_rbac.py` - Gerenciamento de usuários do tenant
-12. `colaborador_portal.py` - Portal do colaborador
-13. `addendums_public.py` - Termos e assinaturas públicas
+10. `planner.py` - Download do Planner NR-1
+11. `payouts.py` - Saques e pagamentos
+12. `tenant_rbac.py` - Gerenciamento de usuários do tenant
+13. `colaborador_portal.py` - Portal do colaborador
+14. `addendums_public.py` - Termos e assinaturas públicas
+
+**Código legado removido do server.py:**
+- Billing (check-status, overdue, events): ~95 linhas
+- Commission Rules e Commissions: ~57 linhas
+- Commission Panels (representante, contabilidade): ~217 linhas
+- Simuladores e Config: ~75 linhas
+- Dashboards e Métricas: ~280 linhas
+- Entidades CRUD: ~100 linhas
+- Payouts, Colaborador, Addendums: ~437 linhas
+- Automation, Telemedicina, Planner: ~400 linhas
+- Library, Coupons, Carteira: ~374 linhas
 
 **Rotas testadas e funcionando:**
-- `/api/dashboard/admin` ✅
+- `/api/dashboard/admin` ✅ (total_empresas=33)
+- `/api/billing/overdue` ✅
+- `/api/commissions/rules` ✅ (2 rules)
 - `/api/empresas` ✅
-- `/api/representantes` ✅
 - `/api/coupons` ✅
 - `/api/automation/status` ✅
-- `/api/payouts/admin/all` ✅
-- `/api/billing/overdue` ✅
-- `/api/commissions/rules` ✅
 
 **Status do Sistema:**
 - Login: ✅ Funcionando
