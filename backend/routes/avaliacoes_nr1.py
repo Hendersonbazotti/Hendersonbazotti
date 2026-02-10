@@ -218,7 +218,7 @@ async def get_admin_stats(credentials: HTTPAuthorizationCredentials = Depends(se
     
     avaliacoes = await db.avaliacoes_nr1.find({}, {"_id": 0, "empresa_id": 1}).to_list(10000)
     empresas = await db.empresas.find({}, {"_id": 0}).to_list(1000)
-    empresas_dict = {e["id"]: e for e in empresas}
+    empresas_dict = {e.get("id") or e.get("tenant_id"): e for e in empresas if e.get("id") or e.get("tenant_id")}
     
     por_estado = {}
     for aval in avaliacoes:
