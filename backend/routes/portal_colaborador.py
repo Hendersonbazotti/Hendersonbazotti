@@ -67,11 +67,11 @@ def generate_token() -> str:
 @router.post("/login")
 async def portal_login(data: LoginRequest):
     """Login do colaborador no portal"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
     # Buscar colaborador
-    colaborador = db.portal_colaboradores.find_one({
+    colaborador = await db.portal_colaboradores.find_one({
         "email": data.email.lower(),
         "empresa": {"$regex": data.empresa, "$options": "i"},
         "cidade": {"$regex": data.cidade, "$options": "i"}
@@ -90,7 +90,7 @@ async def portal_login(data: LoginRequest):
     
     # Gerar token
     token = generate_token()
-    db.portal_colaboradores.update_one(
+    await db.portal_colaboradores.update_one(
         {"_id": colaborador["_id"]},
         {"$set": {"ultimo_acesso": datetime.now(timezone.utc), "token": token}}
     )
@@ -112,16 +112,16 @@ async def portal_login(data: LoginRequest):
 @router.post("/cadastro")
 async def portal_cadastro(data: CadastroRequest):
     """Cadastro de novo colaborador no portal"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
     # Verificar se email já existe
-    existing = db.portal_colaboradores.find_one({"email": data.email.lower()})
+    existing = await db.portal_colaboradores.find_one({"email": data.email.lower()})
     if existing:
         raise HTTPException(status_code=400, detail="Este email já está cadastrado")
     
     # Buscar empresa pelo nome/cidade
-    empresa = db.empresas.find_one({
+    empresa = await db.empresas.find_one({
         "nome_fantasia": {"$regex": data.empresa, "$options": "i"},
         "cidade": {"$regex": data.cidade, "$options": "i"}
     })
@@ -144,34 +144,34 @@ async def portal_cadastro(data: CadastroRequest):
         "updated_at": datetime.now(timezone.utc)
     }
     
-    db.portal_colaboradores.insert_one(colaborador)
+    await db.portal_colaboradores.insert_one(colaborador)
     
     return {"success": True, "message": "Cadastro enviado. Aguarde aprovação do RH."}
 
 @router.get("/notificacoes/{colaborador_id}")
 async def get_notificacoes(colaborador_id: str):
     """Buscar notificações do colaborador"""
-    if not db:
+    if db is None:
         return []
     
-    notificacoes = list(db.portal_notificacoes.find(
+    notificacoes = await db.portal_notificacoes.find(
         {"colaborador_id": colaborador_id, "lida": False},
         {"_id": 0}
-    ).sort("created_at", -1).limit(10))
+    ).sort("created_at", -1).limit(10).to_list(10)
     
     return notificacoes
 
 @router.get("/campanhas/{empresa_id}")
 async def get_campanhas(empresa_id: str):
     """Buscar campanhas ativas da empresa"""
-    if not db:
+    if db is None:
         return []
     
     # Buscar campanhas NR1 ativas
-    campanhas = list(db.campaigns.find(
-        {"tenant_id": empresa_id, "status": {"$in": ["active", "scheduled"]}},
+    campanhas = await db.nr1_campaigns.find(
+        {"company_id": empresa_id, "status": {"$in": ["active", "scheduled"]}},
         {"_id": 0, "id": 1, "name": 1, "status": 1, "start_date": 1, "end_date": 1}
-    ).limit(5))
+    ).limit(5).to_list(5)
     
     result = []
     for c in campanhas:
@@ -187,24 +187,24 @@ async def get_campanhas(empresa_id: str):
 @router.get("/familiares/{colaborador_id}")
 async def get_familiares(colaborador_id: str):
     """Buscar familiares cadastrados pelo colaborador"""
-    if not db:
+    if db is None:
         return []
     
-    familiares = list(db.portal_familiares.find(
+    familiares = await db.portal_familiares.find(
         {"colaborador_id": colaborador_id},
         {"_id": 0}
-    ))
+    ).to_list(100)
     
     return familiares
 
 @router.post("/familiares")
 async def cadastrar_familiar(data: FamiliarRequest):
     """Cadastrar familiar para telemedicina"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
     # Verificar se CPF já existe
-    existing = db.portal_familiares.find_one({"cpf": data.cpf})
+    existing = await db.portal_familiares.find_one({"cpf": data.cpf})
     if existing:
         raise HTTPException(status_code=400, detail="Este CPF já está cadastrado")
     
@@ -222,14 +222,14 @@ async def cadastrar_familiar(data: FamiliarRequest):
         "created_at": datetime.now(timezone.utc)
     }
     
-    db.portal_familiares.insert_one(familiar)
+    await db.portal_familiares.insert_one(familiar)
     
     return {"success": True, "message": "Familiar cadastrado. Aguarde aprovação do RH."}
 
 @router.post("/denuncia")
 async def enviar_denuncia(data: DenunciaRequest):
     """Enviar denúncia pelo portal"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
     denuncia = {
@@ -244,7 +244,7 @@ async def enviar_denuncia(data: DenunciaRequest):
         "origem": "portal_colaborador"
     }
     
-    db.complaints.insert_one(denuncia)
+    await db.complaints.insert_one(denuncia)
     
     return {"success": True, "message": "Denúncia enviada com sucesso."}
 
@@ -253,28 +253,28 @@ async def enviar_denuncia(data: DenunciaRequest):
 @router.get("/pendentes/{empresa_id}")
 async def get_cadastros_pendentes(empresa_id: str):
     """Buscar cadastros pendentes de aprovação (para RH)"""
-    if not db:
+    if db is None:
         return {"colaboradores": [], "familiares": []}
     
-    colaboradores = list(db.portal_colaboradores.find(
+    colaboradores = await db.portal_colaboradores.find(
         {"empresa_id": empresa_id, "status": "pendente"},
         {"_id": 0, "senha_hash": 0}
-    ))
+    ).to_list(100)
     
-    familiares = list(db.portal_familiares.find(
+    familiares = await db.portal_familiares.find(
         {"empresa_id": empresa_id, "status": "pendente"},
         {"_id": 0}
-    ))
+    ).to_list(100)
     
     return {"colaboradores": colaboradores, "familiares": familiares}
 
 @router.post("/aprovar-colaborador/{colaborador_id}")
 async def aprovar_colaborador(colaborador_id: str):
     """Aprovar cadastro de colaborador"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
-    result = db.portal_colaboradores.update_one(
+    result = await db.portal_colaboradores.update_one(
         {"id": colaborador_id},
         {"$set": {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}}
     )
@@ -283,9 +283,9 @@ async def aprovar_colaborador(colaborador_id: str):
         raise HTTPException(status_code=404, detail="Colaborador não encontrado")
     
     # Criar notificação
-    colab = db.portal_colaboradores.find_one({"id": colaborador_id})
+    colab = await db.portal_colaboradores.find_one({"id": colaborador_id})
     if colab:
-        db.portal_notificacoes.insert_one({
+        await db.portal_notificacoes.insert_one({
             "id": str(uuid.uuid4()),
             "colaborador_id": colaborador_id,
             "tipo": "aprovado",
@@ -299,10 +299,10 @@ async def aprovar_colaborador(colaborador_id: str):
 @router.post("/aprovar-familiar/{familiar_id}")
 async def aprovar_familiar(familiar_id: str):
     """Aprovar cadastro de familiar"""
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
-    result = db.portal_familiares.update_one(
+    result = await db.portal_familiares.update_one(
         {"id": familiar_id},
         {"$set": {"status": "aprovado", "updated_at": datetime.now(timezone.utc)}}
     )
@@ -311,9 +311,9 @@ async def aprovar_familiar(familiar_id: str):
         raise HTTPException(status_code=404, detail="Familiar não encontrado")
     
     # Criar notificação para o colaborador
-    familiar = db.portal_familiares.find_one({"id": familiar_id})
+    familiar = await db.portal_familiares.find_one({"id": familiar_id})
     if familiar:
-        db.portal_notificacoes.insert_one({
+        await db.portal_notificacoes.insert_one({
             "id": str(uuid.uuid4()),
             "colaborador_id": familiar.get("colaborador_id"),
             "tipo": "aprovado",
@@ -323,3 +323,52 @@ async def aprovar_familiar(familiar_id: str):
         })
     
     return {"success": True, "message": "Familiar aprovado"}
+
+@router.post("/rejeitar-colaborador/{colaborador_id}")
+async def rejeitar_colaborador(colaborador_id: str):
+    """Rejeitar cadastro de colaborador"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = await db.portal_colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {"status": "rejeitado", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    return {"success": True, "message": "Colaborador rejeitado"}
+
+@router.post("/rejeitar-familiar/{familiar_id}")
+async def rejeitar_familiar(familiar_id: str):
+    """Rejeitar cadastro de familiar"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = await db.portal_familiares.update_one(
+        {"id": familiar_id},
+        {"$set": {"status": "rejeitado", "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Familiar não encontrado")
+    
+    return {"success": True, "message": "Familiar rejeitado"}
+
+# Endpoint para verificar conta por token (usado para manter sessão)
+@router.get("/me")
+async def get_current_colaborador(token: str):
+    """Buscar dados do colaborador pelo token"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    colaborador = await db.portal_colaboradores.find_one(
+        {"token": token, "status": "aprovado"},
+        {"_id": 0, "senha_hash": 0}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=401, detail="Token inválido ou expirado")
+    
+    return colaborador
