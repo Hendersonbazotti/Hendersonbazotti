@@ -147,6 +147,7 @@ from routes import automation as automation_router
 from routes import telemedicina as telemedicina_router
 from routes import planner as planner_router
 from routes import public_pages as public_pages_router
+from routes import evidencias_rh as evidencias_rh_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
