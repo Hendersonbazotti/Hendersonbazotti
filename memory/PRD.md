@@ -9,8 +9,8 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 **Progresso da sessão 11/02:**
 - **Início (fork)**: 9.903 linhas
-- **Final**: **2.984 linhas** 
-- **Total removido**: **~6.919 linhas** (70% do código!)
+- **Final**: **2.947 linhas** 
+- **Total removido**: **~6.956 linhas** (70% do código!)
 - **Endpoints restantes**: apenas 6 (health, config, subscriptions legado)
 
 **Routers criados/migrados nesta sessão:**
@@ -21,9 +21,14 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 5. `rh_features.py` - ~168 linhas (Bank Data, Family Requests)
 6. `tenant_rbac.py` - ~364 linhas (atualizado com endpoints RBAC)
 
+**Limpeza de código:**
+- Funções helpers duplicadas removidas e centralizadas em `shared/helpers.py`
+- `hash_password`, `verify_password`, `generate_temp_password` agora importados
+- `calcular_classificacao`, `gerar_plano_acao` agora importados
+
 **Progresso total desde início da refatoração:**
 - **Início original**: ~11.937 linhas
-- **Final**: **2.984 linhas**
+- **Final**: **2.947 linhas**
 - **Redução total**: **~75% do código** migrado para módulos!
 
 **Arquitetura atual:**
