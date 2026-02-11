@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-const WHATSAPP_SUPPORT = '5549999142747';
+const WHATSAPP_SUPPORT = '5549999142474';
 
 export function GuiaColaborador({ companyName, showSendInstructions = false }) {
   const [expandedSection, setExpandedSection] = useState(null);

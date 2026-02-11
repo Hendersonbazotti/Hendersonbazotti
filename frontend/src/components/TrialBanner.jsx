@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle, Clock, CreditCard, Lock, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const WHATSAPP_SPECIALIST = '5549999142747';
+const WHATSAPP_SPECIALIST = '5549999142474';
 
 export function TrialBanner({ daysLeft, onPayClick }) {
   const isExpired = daysLeft <= 0;
