@@ -2849,6 +2849,10 @@ api_router.include_router(tenant_rbac_router.rbac_router)  # RBAC permissions en
 cadastro_publico_router.set_dependencies(db, hash_password)
 api_router.include_router(cadastro_publico_router.router)
 
+# RH Features Router (Bank Data + Family Requests)
+rh_features_router.set_dependencies(db, get_current_user)
+api_router.include_router(rh_features_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
