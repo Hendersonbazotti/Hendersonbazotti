@@ -40,8 +40,13 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 **Arquitetura atual:**
 - server.py: 2.947 linhas (core config, auth, schedulers, 6 endpoints essenciais)
 - routes/: **57 arquivos modulares** (consolidado!)
+- models/: **14 arquivos** (NEW - preparado para migração futura de classes)
 - shared/: helpers centralizados
 - routers/: **REMOVIDO** ✅
+
+**Próxima otimização disponível:**
+- Centralizar 43 classes do server.py para models/ (~800-1000 linhas adicionais)
+- Arquivos já criados: auth.py, entities.py, training.py, contracts.py, billing.py, commissions.py, crm.py, registration.py, assessment.py, misc.py
 
 **Endpoints testados e funcionando:**
 - ✅ `/api/health`
