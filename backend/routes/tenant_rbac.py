@@ -90,6 +90,83 @@ class AuditLogResponse(BaseModel):
     created_at: str
 
 
+# ============ RBAC PERMISSION ENDPOINTS ============
+
+# Role mapping for permissions
+from enum import Enum
+
+class UserRole(str, Enum):
+    SUPER_ADMIN = "super_admin"
+    COMPANY_ADMIN = "company_admin"
+    RH_ADMIN = "rh_admin"
+    MANAGER = "manager"
+    AUDITOR_READONLY = "auditor_readonly"
+
+class Permission(str, Enum):
+    VIEW_DASHBOARD = "view_dashboard"
+    MANAGE_CAMPAIGNS = "manage_campaigns"
+    VIEW_REPORTS = "view_reports"
+    MANAGE_USERS = "manage_users"
+    MANAGE_BILLING = "manage_billing"
+    VIEW_AUDIT_LOG = "view_audit_log"
+    MANAGE_SETTINGS = "manage_settings"
+
+ROLE_PERMISSIONS = {
+    UserRole.SUPER_ADMIN: [p.value for p in Permission],
+    UserRole.COMPANY_ADMIN: [Permission.VIEW_DASHBOARD.value, Permission.MANAGE_CAMPAIGNS.value, Permission.VIEW_REPORTS.value, Permission.MANAGE_USERS.value, Permission.MANAGE_BILLING.value, Permission.VIEW_AUDIT_LOG.value, Permission.MANAGE_SETTINGS.value],
+    UserRole.RH_ADMIN: [Permission.VIEW_DASHBOARD.value, Permission.MANAGE_CAMPAIGNS.value, Permission.VIEW_REPORTS.value, Permission.MANAGE_USERS.value, Permission.VIEW_AUDIT_LOG.value],
+    UserRole.MANAGER: [Permission.VIEW_DASHBOARD.value, Permission.VIEW_REPORTS.value],
+    UserRole.AUDITOR_READONLY: [Permission.VIEW_DASHBOARD.value, Permission.VIEW_REPORTS.value, Permission.VIEW_AUDIT_LOG.value],
+}
+
+def get_user_permissions(role: UserRole) -> list:
+    return ROLE_PERMISSIONS.get(role, [])
+
+def has_permission(role: UserRole, permission: Permission) -> bool:
+    return permission.value in get_user_permissions(role)
+
+@rbac_router.get("/permissions")
+async def get_my_permissions(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get current user's permissions based on role"""
+    user = await get_current_user(credentials)
+    user_role = user.get("role", "empresa")
+    
+    role_mapping = {
+        "admin": UserRole.SUPER_ADMIN,
+        "empresa": UserRole.RH_ADMIN,
+        "contabilidade": UserRole.COMPANY_ADMIN,
+        "representante": UserRole.MANAGER,
+        "super_admin": UserRole.SUPER_ADMIN,
+        "company_admin": UserRole.COMPANY_ADMIN,
+        "rh_admin": UserRole.RH_ADMIN,
+        "manager": UserRole.MANAGER,
+        "auditor_readonly": UserRole.AUDITOR_READONLY,
+    }
+    
+    mapped_role = role_mapping.get(user_role, UserRole.AUDITOR_READONLY)
+    permissions = get_user_permissions(mapped_role)
+    
+    return {
+        "user_id": user.get("id"),
+        "role": mapped_role.value,
+        "original_role": user_role,
+        "permissions": permissions,
+        "tenant_id": user.get("empresa_id") or user.get("contabilidade_id")
+    }
+
+@rbac_router.get("/roles")
+async def list_roles():
+    """List all available roles and their descriptions"""
+    return {
+        "roles": [
+            {"value": "super_admin", "label": "Super Admin", "description": "Acesso total à plataforma"},
+            {"value": "company_admin", "label": "Administrador da Empresa", "description": "Acesso total à empresa, incluindo cobrança"},
+            {"value": "rh_admin", "label": "RH/SST Admin", "description": "Gerencia campanhas, relatórios, planos e evidências"},
+            {"value": "manager", "label": "Gestor de Setor", "description": "Acesso apenas aos setores atribuídos"},
+            {"value": "auditor_readonly", "label": "Auditor (Somente Leitura)", "description": "Visualiza tudo, sem permissão de edição"},
+        ]
+    }
+
 # ============ ENDPOINTS ============
 
 @router.get("/users", response_model=List[TenantUserResponse])
