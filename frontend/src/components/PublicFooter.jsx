@@ -77,6 +77,11 @@ function PublicFooter() {
           <p className="text-sm text-slate-500">
             © {new Date().getFullYear()} NR-1 SOCIAL Telemedicina Empresarial. Todos os direitos reservados.
           </p>
+          <div className="flex items-center gap-6 text-sm">
+            <Link to="/politica-privacidade" className="text-slate-400 hover:text-white transition-colors">Política de Privacidade</Link>
+            <Link to="/termos-uso" className="text-slate-400 hover:text-white transition-colors">Termos de Uso</Link>
+            <Link to="/conformidade-lgpd" className="text-slate-400 hover:text-white transition-colors">LGPD</Link>
+          </div>
           <TestLoginButton />
         </div>
       </div>
