@@ -137,6 +137,9 @@ import EmpresaAprovacoesPortal from './pages/EmpresaAprovacoesPortal';
 import AceitarConvitePage from './pages/AceitarConvitePage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
+import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
+import TermosUsoPage from './pages/TermosUsoPage';
+import ConformidadeLGPDPage from './pages/ConformidadeLGPDPage';
 import WhatsAppButton from './components/WhatsAppButton';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
@@ -238,6 +241,10 @@ function App() {
             <Route path="/contabilidade-estrategica/obrigado" element={<ContabilidadeObrigado />} />
             <Route path="/contato" element={<QueroContatoPage />} />
             <Route path="/demonstracao" element={<DemonstracaoGeralPage />} />
+            {/* Legal Pages */}
+            <Route path="/politica-privacidade" element={<PoliticaPrivacidadePage />} />
+            <Route path="/termos-uso" element={<TermosUsoPage />} />
+            <Route path="/conformidade-lgpd" element={<ConformidadeLGPDPage />} />
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
