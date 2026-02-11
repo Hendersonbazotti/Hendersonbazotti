@@ -1250,15 +1250,7 @@ async def get_registration_status(registration_id: str):
 # =============================================================================
 # PORTAL DO COLABORADOR - FAMILY MEMBERS
 # =============================================================================
-
-class FamilyMemberRequest(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    nome_completo: str
-    cpf: str
-    data_nascimento: str
-    parentesco: str
-    telefone: Optional[str] = None
-    email: Optional[str] = None
+# NOTE: FamilyMemberRequest movido para models/misc.py
 
 # NOTE: /colaborador/* routes migrated to routes/colaborador_portal.py
 
@@ -1267,29 +1259,7 @@ class FamilyMemberRequest(BaseModel):
 
 
 # ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
-
-class AsaasConfig(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    api_key: str
-    environment: str = "sandbox"  # sandbox ou production
-    webhook_token: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    is_active: bool = True
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class AsaasConfigCreate(BaseModel):
-    api_key: str
-    environment: str = "sandbox"
-
-class AsaasConfigResponse(BaseModel):
-    id: str
-    environment: str
-    webhook_token: str
-    is_active: bool
-    has_api_key: bool
-    created_at: str
-    updated_at: str
+# NOTE: AsaasConfig, AsaasConfigCreate, AsaasConfigResponse movidos para models/misc.py
 
 async def get_asaas_config():
     """Busca configuração do Asaas"""
