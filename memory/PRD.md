@@ -29,6 +29,30 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Links funcionais no footer da aplicação
 - Data de última atualização: 07/02/2026
 
+### ✅ CONSOLIDAÇÃO DE ENDPOINTS LEGADOS - 12/02/2026
+**6 endpoints legados removidos do server.py (já existiam nos routers modulares):**
+
+| Endpoint | Router de Destino | Status |
+|----------|-------------------|--------|
+| `/api/config/domain-info` | `routes/email_tokens.py` | ✅ Removido |
+| `/api/subscriptions` POST | `routes/billing.py` | ✅ Removido |
+| `/api/subscriptions/empresa/{id}` GET | `routes/billing.py` | ✅ Removido |
+| `/api/payments/empresa/{id}` GET | `routes/billing.py` | ✅ Removido |
+| `/api/payments/{id}/mark-paid` PUT | `routes/billing.py` | ✅ Removido |
+| `/api/health` GET | `routes/admin.py` | ✅ Removido |
+
+**Resultado:**
+- **server.py**: Reduzido de **2.437 linhas para 2.306 linhas** (-131 linhas, ~5%)
+- **Endpoints restantes no server.py**: Apenas 1 (`/health` na raiz para Kubernetes)
+- **Funções auxiliares mantidas**: `calculate_next_due_date`, `create_billing_event`, `generate_commissions_for_payment` (usadas internamente)
+
+**Arquitetura Final:**
+- `server.py`: Core de configuração, auth, schedulers e 1 endpoint de health
+- `routes/`: **57 arquivos modulares** com todos os endpoints da API
+- `models/`: **14 arquivos** com modelos Pydantic centralizados
+
+---
+
 ### ✅ BANNER DE COOKIES LGPD - 12/02/2026
 **Componente de consentimento de cookies em conformidade com a LGPD:**
 
