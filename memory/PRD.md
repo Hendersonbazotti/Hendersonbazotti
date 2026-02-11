@@ -26,15 +26,22 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - `hash_password`, `verify_password`, `generate_temp_password` agora importados
 - `calcular_classificacao`, `gerar_plano_acao` agora importados
 
+**Consolidação de diretórios:**
+- Diretório `routers/` ELIMINADO (migrado para `routes/`)
+- 6 arquivos migrados: `action_plans`, `billing_subscription`, `diagnostico`, `leadmagnet`, `questionnaire`, `training`
+- 5 arquivos legacy removidos: `auth`, `checkout`, `commissions`, `dashboard`, `public`
+- Backup mantido em `routers_old_backup/`
+
 **Progresso total desde início da refatoração:**
 - **Início original**: ~11.937 linhas
 - **Final**: **2.947 linhas**
 - **Redução total**: **~75% do código** migrado para módulos!
 
 **Arquitetura atual:**
-- server.py: 2.984 linhas (core config, auth, schedulers, 6 endpoints essenciais)
-- routes/: 51 arquivos modulares
+- server.py: 2.947 linhas (core config, auth, schedulers, 6 endpoints essenciais)
+- routes/: **57 arquivos modulares** (consolidado!)
 - shared/: helpers centralizados
+- routers/: **REMOVIDO** ✅
 
 **Endpoints testados e funcionando:**
 - ✅ `/api/health`
@@ -47,7 +54,10 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ `/api/origem-info` (cadastro público)
 - ✅ `/api/users/bank-data`
 - ✅ `/api/rh/family-requests`
-- ✅ Dashboard Admin funcionando
+- ✅ `/api/billing/packages` (migrado de routers/)
+- ✅ `/api/billing/subscription` (migrado de routers/)
+- ✅ `/api/diagnostico/questions` (migrado de routers/)
+- ✅ Dashboard Empresa funcionando
 
 ### Status da Sessão Anterior (10/02):
 
