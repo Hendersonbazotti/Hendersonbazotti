@@ -1,95 +1,47 @@
-"""
-Miscellaneous models for NR-1 Platform
-Treinamentos, Materials, Contracts, Notifications
-"""
+"""Misc Models - Various utility models"""
+
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import List, Optional, Dict, Any
+from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
 import uuid
 
+class FamilyMemberRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    nome_completo: str
+    cpf: str
+    data_nascimento: str
+    parentesco: str
+    telefone: Optional[str] = None
+    email: Optional[str] = None
 
-class Treinamento(BaseModel):
+class AsaasConfig(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
-    description: Optional[str] = None
-    video_url: str
-    tipo: str
-    order: int = 1
-    duration_minutes: Optional[int] = None
+    api_key: str
+    environment: str = "sandbox"
+    webhook_token: str = Field(default_factory=lambda: str(uuid.uuid4()))
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class AsaasConfigCreate(BaseModel):
+    api_key: str
+    environment: str = "sandbox"
 
-class TreinamentoCreate(BaseModel):
-    title: str
-    description: Optional[str] = None
-    video_url: str
-    tipo: str
-    order: int = 1
-    duration_minutes: Optional[int] = None
+class AsaasConfigResponse(BaseModel):
+    id: str
+    environment: str
+    is_active: bool
+    webhook_url: str
+    created_at: str
 
+class OwnershipReassignRequest(BaseModel):
+    """Modelo para reatribuição de ownership"""
+    new_rep_owner_id: Optional[str] = None
+    new_accounting_owner_id: Optional[str] = None
+    reason: str
 
-class TreinamentoUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    video_url: Optional[str] = None
-    tipo: Optional[str] = None
-    order: Optional[int] = None
-    duration_minutes: Optional[int] = None
-    is_active: Optional[bool] = None
-
-
-class TreinamentoProgress(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    empresa_id: str
-    user_id: Optional[str] = None
-    treinamento_id: str
-    completed: bool = False
-    completed_at: Optional[datetime] = None
-
-
-class Material(BaseModel):
-    """Material library (PDF, DOC, etc.)"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
-    description: Optional[str] = None
-    file_name: str
-    file_type: str
-    file_size: int
-    category: str
-    tags: List[str] = []
-    is_active: bool = True
-    download_count: int = 0
-    uploaded_by: Optional[str] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-
-class ContractSignature(BaseModel):
-    """Digital contract signature record"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    user_id: str
-    user_email: str
-    user_role: str
-    entity_id: Optional[str] = None
-    contract_type: str
-    contract_version: str = "1.0"
-    signer_name: str
-    signer_document: str
-    accepted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    ip_address: str
-    user_agent: str
-    terms_accepted: bool = True
-    privacy_accepted: bool = True
-
-
-class CommissionAddendum(BaseModel):
-    """Digital commission addendum - versioned document"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+class CreateAddendumRequest(BaseModel):
     version: str
     title: str
     description: str
@@ -97,65 +49,17 @@ class CommissionAddendum(BaseModel):
     content_html: str
     content_text: str
     commission_rules: Dict[str, Any] = {}
-    status: str = "draft"
-    effective_date: Optional[datetime] = None
-    superseded_by: Optional[str] = None
-    created_by: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    published_at: Optional[datetime] = None
     requires_signature: bool = True
 
-
-class AddendumSignature(BaseModel):
-    """Digital addendum signature record"""
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    addendum_id: str
-    addendum_version: str
-    user_id: str
-    user_email: str
-    user_role: str
-    entity_id: Optional[str] = None
-    signer_name: str
-    signer_document: str
-    accepted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    ip_address: str
-    user_agent: str
-
-
-class ContactForm(BaseModel):
-    name: str
-    email: EmailStr
-    company: Optional[str] = None
-    message: str
-
-
-class NotificationCreate(BaseModel):
-    """Model for creating notification"""
-    title: str
-    message: str
-    type: str
-    related_entity_id: Optional[str] = None
-    related_entity_type: Optional[str] = None
-
-
-class BankDataUpdate(BaseModel):
-    bank_name: str
-    agency: str
-    account: str
-    account_type: str
-    pix_key: Optional[str] = None
-    pix_type: Optional[str] = None
-
-
-class SendEmailRequest(BaseModel):
-    to_email: EmailStr
-    to_name: str
-    subject: str
-    template_type: str
-    custom_message: Optional[str] = None
-
-
-class AcceptanceRequest(BaseModel):
-    signer_name: str
-    signer_document: str
+class CheckoutRequest(BaseModel):
+    """Dados para contratação imediata"""
+    empresa_nome: str
+    cnpj: str
+    cidade: str
+    estado: str
+    num_colaboradores: int
+    email_rh: EmailStr
+    nome_rh: str
+    telefone: Optional[str] = None
+    cont_id: Optional[str] = None
+    rep_id: Optional[str] = None
