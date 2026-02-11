@@ -1568,60 +1568,9 @@ async def generate_commissions_for_payment(payment_id: str, company_id: str):
 
 # NOTE: /commission-rules and /commissions/* endpoints moved to routes/commissions.py
 
-# ===== DADOS BANCÁRIOS E PAINEL DE COMISSÕES =====
 
-class BankDataUpdate(BaseModel):
-    bank_name: str
-    agency: str
-    account: str
-    account_type: str  # corrente ou poupanca
-    pix_key: Optional[str] = None
-    pix_type: Optional[str] = None  # cpf, cnpj, email, phone, random
+# NOTE: DADOS BANCÁRIOS migrados para routes/rh_features.py
 
-@api_router.put("/users/bank-data")
-async def update_bank_data(data: BankDataUpdate, current_user: dict = Depends(get_current_user)):
-    """Atualizar dados bancários do usuário"""
-    if current_user["role"] not in ["representante", "contabilidade"]:
-        raise HTTPException(status_code=403, detail="Permission denied")
-    
-    bank_data = {
-        "bank_name": data.bank_name,
-        "agency": data.agency,
-        "account": data.account,
-        "account_type": data.account_type,
-        "pix_key": data.pix_key,
-        "pix_type": data.pix_type,
-        "updated_at": datetime.now(timezone.utc).isoformat()
-    }
-    
-    # Atualizar no representante ou contabilidade
-    if current_user["role"] == "representante":
-        await db.representantes.update_one(
-            {"email": current_user["email"]},
-            {"$set": {"bank_data": bank_data}}
-        )
-    else:
-        await db.contabilidades.update_one(
-            {"email": current_user["email"]},
-            {"$set": {"bank_data": bank_data}}
-        )
-    
-    return {"message": "Dados bancários atualizados"}
-
-@api_router.get("/users/bank-data")
-async def get_bank_data(current_user: dict = Depends(get_current_user)):
-    """Buscar dados bancários do usuário"""
-    if current_user["role"] == "representante":
-        entity = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
-    elif current_user["role"] == "contabilidade":
-        entity = await db.contabilidades.find_one({"email": current_user["email"]}, {"_id": 0})
-    else:
-        return {"bank_data": None}
-    
-    return {"bank_data": entity.get("bank_data") if entity else None}
-
-# NOTE: /commissions/panel/representante and /commissions/panel/contabilidade 
-# moved to routes/commissions.py
 
 class AvaliacaoToken(BaseModel):
     model_config = ConfigDict(extra="ignore")
