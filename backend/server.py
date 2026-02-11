@@ -52,6 +52,18 @@ from shared.helpers import (
     calcular_classificacao, gerar_plano_acao
 )
 
+# Import Centralized Models
+from models.auth import User, UserRegister, UserLogin, TokenResponse
+from models.entities import Representante, Contabilidade, Empresa, Avaliacao
+from models.training import Treinamento, Material, TreinamentoProgress, TreinamentoCreate, TreinamentoUpdate
+from models.contracts import ContractSignature, CommissionAddendum, AddendumSignature
+from models.billing import CompanySubscription, PaymentRecord, BillingEventLog, SubscriptionCreate, PaymentCreate
+from models.commissions import CommissionRule, CommissionLedger, PayoutRequest, PayoutRequestCreate
+from models.crm import CRMLeadUpdate, CRMTaskCreate, CRMTaskUpdate, ContactForm, ContabilidadeParceiraLead
+from models.registration import SelfRegistrationCreate, SelfRegistrationWithContract, SelfRegistration, AvaliacaoToken
+from models.assessment import AvaliacaoNR1Completa, AvaliacaoNR1Create
+from models.misc import FamilyMemberRequest, AsaasConfig, AsaasConfigCreate, AsaasConfigResponse, OwnershipReassignRequest, CreateAddendumRequest, CheckoutRequest
+
 # Import RBAC Module for Multi-Tenant + Permissions
 from rbac_module import (
     UserRole, Permission, AuditActionType, ROLE_PERMISSIONS,
