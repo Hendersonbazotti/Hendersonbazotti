@@ -13,6 +13,7 @@ import jwt
 import bcrypt
 
 router = APIRouter(prefix="/tenant", tags=["Tenant/RBAC"])
+rbac_router = APIRouter(prefix="/rbac", tags=["RBAC"])
 security = HTTPBearer()
 
 db = None
