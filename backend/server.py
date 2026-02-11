@@ -46,6 +46,12 @@ from email_module import (
     send_welcome_kit_email
 )
 
+# Import Shared Helpers
+from shared.helpers import (
+    hash_password, verify_password,
+    calcular_classificacao, gerar_plano_acao
+)
+
 # Import RBAC Module for Multi-Tenant + Permissions
 from rbac_module import (
     UserRole, Permission, AuditActionType, ROLE_PERMISSIONS,
