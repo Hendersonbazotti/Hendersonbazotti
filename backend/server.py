@@ -250,39 +250,7 @@ async def require_company_access(company_id: str, current_user: dict) -> TenantC
 #       ContabilidadeParceiraLead) movidos para models/
 # =============================================================================
 
-# ============ DOMAIN CONFIGURATION INFO ============
-
-@api_router.get("/config/domain-info")
-async def get_domain_config_info(current_user: dict = Depends(get_current_user)):
-    """Retorna informações sobre configuração de domínio próprio"""
-    if current_user["role"] != "admin":
-        raise HTTPException(status_code=403, detail="Admin only")
-    
-    config = get_email_config()
-    
-    return {
-        "current_app_url": config["app_url"],
-        "instructions": {
-            "title": "Como configurar seu dominio proprio",
-            "steps": [
-                "1. Acesse o painel DNS do seu provedor de dominio (ex: Registro.br, Cloudflare)",
-                "2. Crie um registro CNAME apontando para o endereco do Emergent",
-                "3. Exemplo: riscopsico.seudominio.com.br → CNAME → contabilnr1.emergentapp.io",
-                "4. Aguarde a propagacao do DNS (pode levar ate 48h)",
-                "5. Atualize a variavel APP_URL no arquivo .env do backend",
-                "6. Reinicie o servidor para aplicar as mudancas"
-            ],
-            "dns_records": [
-                {
-                    "type": "CNAME",
-                    "name": "riscopsico (ou @ para dominio raiz)",
-                    "value": "contabilnr1.emergentapp.io",
-                    "ttl": "3600"
-                }
-            ],
-            "ssl": "O SSL e gerenciado automaticamente pelo Emergent apos configuracao do DNS"
-        }
-    }
+# NOTE: /config/domain-info endpoint moved to routes/email_tokens.py
 
 # ============ NR-1 MODULE ENDPOINTS ============
 
