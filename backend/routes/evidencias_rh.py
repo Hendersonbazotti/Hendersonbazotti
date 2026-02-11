@@ -83,7 +83,7 @@ async def create_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Create a new policy - RH/admin only"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -115,10 +115,10 @@ async def create_policy(
         "updated_at": None
     }
     
-    await db.policies.insert_one(policy_doc)
+    await deps.db.policies.insert_one(policy_doc)
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": tenant_id,
         "action": "policy_created",
@@ -139,7 +139,7 @@ async def list_policies(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """List policies for tenant"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     query = {"tenant_id": tenant_id}
@@ -148,12 +148,12 @@ async def list_policies(
     if policy_type:
         query["policy_type"] = policy_type
     
-    policies = await db.policies.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    policies = await deps.db.policies.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
     
     # Add ack stats for each policy
     for policy in policies:
         if policy.get("status") == PolicyStatus.PUBLISHED.value and policy.get("requires_ack"):
-            ack_stats = await db.policy_acks.aggregate([
+            ack_stats = await deps.db.policy_acks.aggregate([
                 {"$match": {"policy_id": policy["id"]}},
                 {"$group": {
                     "_id": "$status",
@@ -179,10 +179,10 @@ async def get_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get policy details"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
+    policy = await deps.db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
     if not policy:
         raise HTTPException(status_code=404, detail="Política não encontrada")
     
@@ -195,13 +195,13 @@ async def update_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update policy - only if in draft status"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
+    policy = await deps.db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
     if not policy:
         raise HTTPException(status_code=404, detail="Política não encontrada")
     
@@ -211,7 +211,7 @@ async def update_policy(
     update_data = {k: v for k, v in update.model_dump().items() if v is not None}
     update_data["updated_at"] = datetime.now(timezone.utc)
     
-    await db.policies.update_one({"id": policy_id}, {"$set": update_data})
+    await deps.db.policies.update_one({"id": policy_id}, {"$set": update_data})
     
     return {"success": True, "message": "Política atualizada"}
 
@@ -221,13 +221,13 @@ async def publish_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Publish policy and create ack records for target colaboradores"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
+    policy = await deps.db.policies.find_one({"id": policy_id, "tenant_id": tenant_id})
     if not policy:
         raise HTTPException(status_code=404, detail="Política não encontrada")
     
@@ -237,7 +237,7 @@ async def publish_policy(
     now = datetime.now(timezone.utc)
     
     # Update policy status
-    await db.policies.update_one(
+    await deps.db.policies.update_one(
         {"id": policy_id},
         {"$set": {"status": PolicyStatus.PUBLISHED.value, "published_at": now, "updated_at": now}}
     )
@@ -251,7 +251,7 @@ async def publish_policy(
         if policy.get("target_roles"):
             colab_query["cargo_id"] = {"$in": policy["target_roles"]}
         
-        colaboradores = await db.colaboradores.find(colab_query, {"_id": 0}).to_list(10000)
+        colaboradores = await deps.db.colaboradores.find(colab_query, {"_id": 0}).to_list(10000)
         
         ack_records = []
         for colab in colaboradores:
@@ -268,10 +268,10 @@ async def publish_policy(
             })
         
         if ack_records:
-            await db.policy_acks.insert_many(ack_records)
+            await deps.db.policy_acks.insert_many(ack_records)
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": tenant_id,
         "action": "policy_published",
@@ -291,13 +291,13 @@ async def archive_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Archive a policy"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    await db.policies.update_one(
+    await deps.db.policies.update_one(
         {"id": policy_id, "tenant_id": tenant_id},
         {"$set": {"status": PolicyStatus.ARCHIVED.value, "updated_at": datetime.now(timezone.utc)}}
     )
@@ -309,10 +309,10 @@ async def get_pending_policies(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get pending policies for current colaborador"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     
     # Get pending acks for this user (by email or colaborador_id)
-    pending = await db.policy_acks.find({
+    pending = await deps.db.policy_acks.find({
         "$or": [
             {"colaborador_email": user.get("email")},
             {"colaborador_id": user.get("colaborador_id")}
@@ -323,7 +323,7 @@ async def get_pending_policies(
     # Enrich with policy details
     result = []
     for ack in pending:
-        policy = await db.policies.find_one({"id": ack["policy_id"]}, {"_id": 0})
+        policy = await deps.db.policies.find_one({"id": ack["policy_id"]}, {"_id": 0})
         if policy and policy.get("status") == PolicyStatus.PUBLISHED.value:
             result.append({
                 "ack_id": ack["id"],
@@ -347,11 +347,11 @@ async def acknowledge_policy(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Acknowledge a policy"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     now = datetime.now(timezone.utc)
     
     # Find the ack record
-    ack = await db.policy_acks.find_one({
+    ack = await deps.db.policy_acks.find_one({
         "policy_id": policy_id,
         "$or": [
             {"colaborador_email": user.get("email")},
@@ -364,7 +364,7 @@ async def acknowledge_policy(
         raise HTTPException(status_code=404, detail="Aceite não encontrado ou já realizado")
     
     # Update ack
-    await db.policy_acks.update_one(
+    await deps.db.policy_acks.update_one(
         {"id": ack["id"]},
         {"$set": {
             "status": AckStatus.ACKNOWLEDGED.value,
@@ -375,7 +375,7 @@ async def acknowledge_policy(
     )
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": ack.get("tenant_id"),
         "action": "policy_acknowledged",
@@ -395,17 +395,17 @@ async def get_policy_ack_report(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get acknowledgment report for a policy"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "auditor_readonly"]:
         raise HTTPException(status_code=403, detail="Acesso restrito")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    policy = await db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
+    policy = await deps.db.policies.find_one({"id": policy_id, "tenant_id": tenant_id}, {"_id": 0})
     if not policy:
         raise HTTPException(status_code=404, detail="Política não encontrada")
     
-    acks = await db.policy_acks.find({"policy_id": policy_id}, {"_id": 0}).to_list(10000)
+    acks = await deps.db.policy_acks.find({"policy_id": policy_id}, {"_id": 0}).to_list(10000)
     
     acknowledged = [a for a in acks if a["status"] == AckStatus.ACKNOWLEDGED.value]
     pending = [a for a in acks if a["status"] == AckStatus.PENDING.value]
@@ -430,7 +430,7 @@ async def create_action_item(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Create action item - RH/admin only"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -464,7 +464,7 @@ async def create_action_item(
         "updated_at": None
     }
     
-    await db.action_items.insert_one(item_doc)
+    await deps.db.action_items.insert_one(item_doc)
     
     return {"success": True, "id": item_id, "message": "Ação criada com sucesso"}
 
@@ -477,7 +477,7 @@ async def list_action_items(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """List action items for tenant"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     query = {"tenant_id": tenant_id}
@@ -490,7 +490,7 @@ async def list_action_items(
     if assigned_to:
         query["assigned_to"] = assigned_to
     
-    items = await db.action_items.find(query, {"_id": 0}).sort("due_date", 1).to_list(500)
+    items = await deps.db.action_items.find(query, {"_id": 0}).sort("due_date", 1).to_list(500)
     
     # Check for overdue items
     now = datetime.now(timezone.utc)
@@ -511,7 +511,7 @@ async def get_action_items_stats(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get action items statistics"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
@@ -523,23 +523,23 @@ async def get_action_items_stats(
         }}
     ]
     
-    by_status = await db.action_items.aggregate(pipeline).to_list(10)
+    by_status = await deps.db.action_items.aggregate(pipeline).to_list(10)
     
     # Count overdue
-    overdue_count = await db.action_items.count_documents({
+    overdue_count = await deps.db.action_items.count_documents({
         "tenant_id": tenant_id,
         "status": {"$in": [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]},
         "due_date": {"$lt": now}
     })
     
     # By priority
-    by_priority = await db.action_items.aggregate([
+    by_priority = await deps.db.action_items.aggregate([
         {"$match": {"tenant_id": tenant_id, "status": {"$nin": [ActionItemStatus.COMPLETED.value, ActionItemStatus.CANCELLED.value]}}},
         {"$group": {"_id": "$priority", "count": {"$sum": 1}}}
     ]).to_list(10)
     
     # By category
-    by_category = await db.action_items.aggregate([
+    by_category = await deps.db.action_items.aggregate([
         {"$match": {"tenant_id": tenant_id}},
         {"$group": {"_id": "$category", "count": {"$sum": 1}}}
     ]).to_list(20)
@@ -558,10 +558,10 @@ async def get_action_item(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get action item details"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    item = await db.action_items.find_one({"id": item_id, "tenant_id": tenant_id}, {"_id": 0})
+    item = await deps.db.action_items.find_one({"id": item_id, "tenant_id": tenant_id}, {"_id": 0})
     if not item:
         raise HTTPException(status_code=404, detail="Ação não encontrada")
     
@@ -574,7 +574,7 @@ async def update_action_item(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update action item"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -583,7 +583,7 @@ async def update_action_item(
     update_data = {k: v for k, v in update.model_dump().items() if v is not None}
     update_data["updated_at"] = datetime.now(timezone.utc)
     
-    await db.action_items.update_one(
+    await deps.db.action_items.update_one(
         {"id": item_id, "tenant_id": tenant_id},
         {"$set": update_data}
     )
@@ -597,14 +597,14 @@ async def update_action_item_status(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update action item status with required evidence"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    item = await db.action_items.find_one({"id": item_id, "tenant_id": tenant_id})
+    item = await deps.db.action_items.find_one({"id": item_id, "tenant_id": tenant_id})
     if not item:
         raise HTTPException(status_code=404, detail="Ação não encontrada")
     
@@ -624,10 +624,10 @@ async def update_action_item_status(
         update_data["completed_by"] = user.get("id")
         update_data["completion_comment"] = status_update.completion_comment
     
-    await db.action_items.update_one({"id": item_id}, {"$set": update_data})
+    await deps.db.action_items.update_one({"id": item_id}, {"$set": update_data})
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": tenant_id,
         "action": f"action_item_{status_update.status.value}",
@@ -651,7 +651,7 @@ async def add_action_item_evidence(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Add evidence to action item"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -668,7 +668,7 @@ async def add_action_item_evidence(
         "comment": comment
     }
     
-    await db.action_items.update_one(
+    await deps.db.action_items.update_one(
         {"id": item_id, "tenant_id": tenant_id},
         {"$push": {"evidences": evidence}, "$set": {"updated_at": datetime.now(timezone.utc)}}
     )
@@ -683,7 +683,7 @@ async def create_event(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Create event - RH/admin only"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -718,7 +718,7 @@ async def create_event(
         "closed_at": None
     }
     
-    await db.events.insert_one(event_doc)
+    await deps.db.events.insert_one(event_doc)
     
     return {"success": True, "id": event_id, "public_id": public_id, "message": "Evento criado com sucesso"}
 
@@ -729,7 +729,7 @@ async def list_events(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """List events for tenant"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     query = {"tenant_id": tenant_id}
@@ -738,7 +738,7 @@ async def list_events(
     if event_type:
         query["event_type"] = event_type
     
-    events = await db.events.find(query, {"_id": 0}).sort("scheduled_date", -1).to_list(200)
+    events = await deps.db.events.find(query, {"_id": 0}).sort("scheduled_date", -1).to_list(200)
     
     # Add attendance count
     for event in events:
@@ -752,10 +752,10 @@ async def get_event(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get event details"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    event = await deps.db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -769,7 +769,7 @@ async def update_event(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update event"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -778,7 +778,7 @@ async def update_event(
     update_data = {k: v for k, v in update.model_dump().items() if v is not None}
     update_data["updated_at"] = datetime.now(timezone.utc)
     
-    await db.events.update_one(
+    await deps.db.events.update_one(
         {"id": event_id, "tenant_id": tenant_id},
         {"$set": update_data}
     )
@@ -795,7 +795,7 @@ async def add_event_attachment(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Add attachment to event (ata, material, photo, certificate)"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -818,7 +818,7 @@ async def add_event_attachment(
     if file_type == "ata":
         update_data["$set"]["has_ata"] = True
     
-    await db.events.update_one(
+    await deps.db.events.update_one(
         {"id": event_id, "tenant_id": tenant_id},
         update_data
     )
@@ -831,14 +831,14 @@ async def close_event(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Close/complete an event"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id})
+    event = await deps.db.events.find_one({"id": event_id, "tenant_id": tenant_id})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -846,13 +846,13 @@ async def close_event(
     if event.get("requires_ata") and not event.get("has_ata"):
         raise HTTPException(status_code=400, detail="Evento requer ata para ser encerrado")
     
-    await db.events.update_one(
+    await deps.db.events.update_one(
         {"id": event_id},
         {"$set": {"status": EventStatus.COMPLETED.value, "closed_at": now, "updated_at": now}}
     )
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": tenant_id,
         "action": "event_closed",
@@ -872,10 +872,10 @@ async def get_event_attendance(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get event attendance list"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    event = await deps.db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -893,10 +893,10 @@ async def export_event_attendance(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Export event attendance as CSV"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    event = await db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
+    event = await deps.db.events.find_one({"id": event_id, "tenant_id": tenant_id}, {"_id": 0})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -930,7 +930,7 @@ async def export_event_attendance(
 @router.get("/events/public/{event_public_id}/info")
 async def get_public_event_info(event_public_id: str):
     """Get public event info for check-in page"""
-    event = await db.events.find_one({"public_id": event_public_id}, {"_id": 0})
+    event = await deps.db.events.find_one({"public_id": event_public_id}, {"_id": 0})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -938,9 +938,9 @@ async def get_public_event_info(event_public_id: str):
         raise HTTPException(status_code=400, detail="Evento não está aberto para check-in")
     
     # Get tenant name
-    tenant = await db.tenants.find_one({"id": event["tenant_id"]}, {"_id": 0})
+    tenant = await deps.db.tenants.find_one({"id": event["tenant_id"]}, {"_id": 0})
     if not tenant:
-        tenant = await db.empresas.find_one({"id": event["tenant_id"]}, {"_id": 0})
+        tenant = await deps.db.empresas.find_one({"id": event["tenant_id"]}, {"_id": 0})
     
     return {
         "public_id": event["public_id"],
@@ -960,7 +960,7 @@ async def event_checkin(
     request: Request = None
 ):
     """Public check-in for event"""
-    event = await db.events.find_one({"public_id": event_public_id})
+    event = await deps.db.events.find_one({"public_id": event_public_id})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -979,7 +979,7 @@ async def event_checkin(
     now = datetime.now(timezone.utc)
     
     # Try to find colaborador in database
-    colab = await db.colaboradores.find_one({"email": colaborador_email, "tenant_id": event["tenant_id"]}, {"_id": 0})
+    colab = await deps.db.colaboradores.find_one({"email": colaborador_email, "tenant_id": event["tenant_id"]}, {"_id": 0})
     
     attendance_record = {
         "id": str(uuid.uuid4()),
@@ -993,7 +993,7 @@ async def event_checkin(
         "ip_address": request.client.host if request and request.client else None
     }
     
-    await db.events.update_one(
+    await deps.db.events.update_one(
         {"id": event["id"]},
         {"$push": {"attendance": attendance_record}, "$set": {"status": EventStatus.IN_PROGRESS.value}}
     )
@@ -1007,7 +1007,7 @@ async def kiosk_event_checkin(
     request: Request = None
 ):
     """Kiosk check-in using CPF"""
-    event = await db.events.find_one({"public_id": event_public_id})
+    event = await deps.db.events.find_one({"public_id": event_public_id})
     if not event:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -1015,7 +1015,7 @@ async def kiosk_event_checkin(
         raise HTTPException(status_code=400, detail="Evento não está aberto para check-in")
     
     # Find colaborador by CPF
-    colab = await db.colaboradores.find_one({"cpf": colaborador_cpf, "tenant_id": event["tenant_id"]}, {"_id": 0})
+    colab = await deps.db.colaboradores.find_one({"cpf": colaborador_cpf, "tenant_id": event["tenant_id"]}, {"_id": 0})
     if not colab:
         raise HTTPException(status_code=404, detail="Colaborador não encontrado. Verifique o CPF.")
     
@@ -1038,7 +1038,7 @@ async def kiosk_event_checkin(
         "ip_address": request.client.host if request and request.client else None
     }
     
-    await db.events.update_one(
+    await deps.db.events.update_one(
         {"id": event["id"]},
         {"$push": {"attendance": attendance_record}, "$set": {"status": EventStatus.IN_PROGRESS.value}}
     )
@@ -1054,7 +1054,7 @@ async def list_alerts(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """List alerts for tenant"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     query = {"tenant_id": tenant_id}
@@ -1063,7 +1063,7 @@ async def list_alerts(
     if alert_type:
         query["alert_type"] = alert_type
     
-    alerts = await db.alert_instances.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
+    alerts = await deps.db.alert_instances.find(query, {"_id": 0}).sort("created_at", -1).to_list(200)
     return alerts
 
 @router.post("/alerts/rules/create")
@@ -1072,7 +1072,7 @@ async def create_alert_rule(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Create alert rule - RH/admin only"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -1091,7 +1091,7 @@ async def create_alert_rule(
         "created_at": datetime.now(timezone.utc)
     }
     
-    await db.alert_rules.insert_one(rule_doc)
+    await deps.db.alert_rules.insert_one(rule_doc)
     
     return {"success": True, "id": rule_id, "message": "Regra de alerta criada"}
 
@@ -1102,13 +1102,13 @@ async def update_alert_rule(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Enable/disable alert rule"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    await db.alert_rules.update_one(
+    await deps.db.alert_rules.update_one(
         {"id": rule_id, "tenant_id": tenant_id},
         {"$set": {"is_active": is_active}}
     )
@@ -1120,7 +1120,7 @@ async def run_alerts_check(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Manually run alerts check"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -1129,14 +1129,14 @@ async def run_alerts_check(
     alerts_created = 0
     
     # Get active rules
-    rules = await db.alert_rules.find({"tenant_id": tenant_id, "is_active": True}, {"_id": 0}).to_list(50)
+    rules = await deps.db.alert_rules.find({"tenant_id": tenant_id, "is_active": True}, {"_id": 0}).to_list(50)
     
     for rule in rules:
         alert_type = rule["alert_type"]
         
         if alert_type == AlertType.ACTION_OVERDUE.value:
             # Check overdue actions
-            overdue_actions = await db.action_items.find({
+            overdue_actions = await deps.db.action_items.find({
                 "tenant_id": tenant_id,
                 "status": {"$in": [ActionItemStatus.PENDING.value, ActionItemStatus.IN_PROGRESS.value]},
                 "due_date": {"$lt": now - timedelta(days=rule.get("threshold_days", 0))}
@@ -1144,13 +1144,13 @@ async def run_alerts_check(
             
             for action in overdue_actions:
                 # Check if alert already exists
-                existing = await db.alert_instances.find_one({
+                existing = await deps.db.alert_instances.find_one({
                     "related_entity_id": action["id"],
                     "alert_type": alert_type,
                     "is_resolved": False
                 })
                 if not existing:
-                    await db.alert_instances.insert_one({
+                    await deps.db.alert_instances.insert_one({
                         "id": str(uuid.uuid4()),
                         "tenant_id": tenant_id,
                         "alert_type": alert_type,
@@ -1167,7 +1167,7 @@ async def run_alerts_check(
         
         elif alert_type == AlertType.POLICY_NO_ACK.value:
             # Check policies with pending acks past deadline
-            policies = await db.policies.find({
+            policies = await deps.db.policies.find({
                 "tenant_id": tenant_id,
                 "status": PolicyStatus.PUBLISHED.value,
                 "requires_ack": True
@@ -1179,18 +1179,18 @@ async def run_alerts_check(
                     policy.get("ack_deadline_days", 7)
                 )
                 if now > deadline + timedelta(days=rule.get("threshold_days", 0)):
-                    pending_count = await db.policy_acks.count_documents({
+                    pending_count = await deps.db.policy_acks.count_documents({
                         "policy_id": policy["id"],
                         "status": AckStatus.PENDING.value
                     })
                     if pending_count > 0:
-                        existing = await db.alert_instances.find_one({
+                        existing = await deps.db.alert_instances.find_one({
                             "related_entity_id": policy["id"],
                             "alert_type": alert_type,
                             "is_resolved": False
                         })
                         if not existing:
-                            await db.alert_instances.insert_one({
+                            await deps.db.alert_instances.insert_one({
                                 "id": str(uuid.uuid4()),
                                 "tenant_id": tenant_id,
                                 "alert_type": alert_type,
@@ -1207,7 +1207,7 @@ async def run_alerts_check(
         
         elif alert_type == AlertType.EVENT_NO_ATA.value:
             # Check completed events without ata
-            events = await db.events.find({
+            events = await deps.db.events.find({
                 "tenant_id": tenant_id,
                 "status": EventStatus.COMPLETED.value,
                 "requires_ata": True,
@@ -1215,13 +1215,13 @@ async def run_alerts_check(
             }, {"_id": 0}).to_list(100)
             
             for event in events:
-                existing = await db.alert_instances.find_one({
+                existing = await deps.db.alert_instances.find_one({
                     "related_entity_id": event["id"],
                     "alert_type": alert_type,
                     "is_resolved": False
                 })
                 if not existing:
-                    await db.alert_instances.insert_one({
+                    await deps.db.alert_instances.insert_one({
                         "id": str(uuid.uuid4()),
                         "tenant_id": tenant_id,
                         "alert_type": alert_type,
@@ -1244,10 +1244,10 @@ async def resolve_alert(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Mark alert as resolved"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    await db.alert_instances.update_one(
+    await deps.db.alert_instances.update_one(
         {"id": alert_id, "tenant_id": tenant_id},
         {"$set": {"is_resolved": True, "resolved_at": datetime.now(timezone.utc)}}
     )
@@ -1260,10 +1260,10 @@ async def mark_alert_read(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Mark alert as read"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    await db.alert_instances.update_one(
+    await deps.db.alert_instances.update_one(
         {"id": alert_id, "tenant_id": tenant_id},
         {"$set": {"is_read": True}}
     )
@@ -1281,10 +1281,10 @@ async def get_telepsico_config(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get telepsicologia configuration for company"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    config = await deps.db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
     
     if not config:
         # Return default config
@@ -1312,7 +1312,7 @@ async def update_telepsico_config(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update telepsicologia configuration"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -1330,7 +1330,7 @@ async def update_telepsico_config(
         "updated_at": now
     }
     
-    await db.telepsico_configs.update_one(
+    await deps.db.telepsico_configs.update_one(
         {"tenant_id": tenant_id},
         {"$set": config_data},
         upsert=True
@@ -1346,11 +1346,11 @@ async def get_high_risk_sectors(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get sectors with high psychosocial risk from NR-1 rounds"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     # Get config for risk threshold
-    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    config = await deps.db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
     threshold = config.get("risk_threshold", "alto") if config else "alto"
     
     # Build query for campaigns (rounds)
@@ -1359,7 +1359,7 @@ async def get_high_risk_sectors(
         campaign_query["id"] = round_id
     
     # Get closed campaigns
-    campaigns = await db.survey_campaigns.find(campaign_query, {"_id": 0}).sort("end_date", -1).to_list(10)
+    campaigns = await deps.db.survey_campaigns.find(campaign_query, {"_id": 0}).sort("end_date", -1).to_list(10)
     
     high_risk_sectors = []
     
@@ -1376,7 +1376,7 @@ async def get_high_risk_sectors(
             }}
         ]
         
-        sector_results = await db.survey_responses.aggregate(pipeline).to_list(100)
+        sector_results = await deps.db.survey_responses.aggregate(pipeline).to_list(100)
         
         for sector in sector_results:
             if not sector["_id"]:
@@ -1398,14 +1398,14 @@ async def get_high_risk_sectors(
                 continue
             
             # Get employee count for this sector
-            employee_count = await db.colaboradores.count_documents({
+            employee_count = await deps.db.colaboradores.count_documents({
                 "tenant_id": tenant_id,
                 "setor_id": sector["_id"],
                 "ativo": True
             })
             
             # Check if preventive plan exists
-            existing_plan = await db.preventive_plans.find_one({
+            existing_plan = await deps.db.preventive_plans.find_one({
                 "tenant_id": tenant_id,
                 "sector_id": sector["_id"],
                 "round_id": campaign["id"]
@@ -1441,14 +1441,14 @@ async def create_preventive_plan(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Create preventive plan for high-risk sector"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
     # Check if plan already exists
-    existing = await db.preventive_plans.find_one({
+    existing = await deps.db.preventive_plans.find_one({
         "tenant_id": tenant_id,
         "sector_id": sector_id,
         "round_id": round_id
@@ -1461,7 +1461,7 @@ async def create_preventive_plan(
     now = datetime.now(timezone.utc)
     
     # Get employee count
-    employee_count = await db.colaboradores.count_documents({
+    employee_count = await deps.db.colaboradores.count_documents({
         "tenant_id": tenant_id,
         "setor_id": sector_id,
         "ativo": True
@@ -1489,10 +1489,10 @@ async def create_preventive_plan(
         "completed_at": None
     }
     
-    await db.preventive_plans.insert_one(plan_doc)
+    await deps.db.preventive_plans.insert_one(plan_doc)
     
     # Audit log
-    await db.audit_logs.insert_one({
+    await deps.db.audit_logs.insert_one({
         "id": str(uuid.uuid4()),
         "tenant_id": tenant_id,
         "action": "preventive_plan_created",
@@ -1512,15 +1512,15 @@ async def get_preventive_plan(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get preventive plan details"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    plan = await deps.db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
     if not plan:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
     
     # Get convocations for this plan
-    convocations = await db.telepsico_convocations.find({
+    convocations = await deps.db.telepsico_convocations.find({
         "tenant_id": tenant_id,
         "sector_id": plan["sector_id"],
         "round_id": plan["round_id"]
@@ -1537,7 +1537,7 @@ async def update_preventive_plan_status(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update preventive plan status"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
@@ -1548,7 +1548,7 @@ async def update_preventive_plan_status(
     if status == PreventivePlanStatus.COMPLETED.value:
         update_data["completed_at"] = now
     
-    await db.preventive_plans.update_one(
+    await deps.db.preventive_plans.update_one(
         {"id": plan_id, "tenant_id": tenant_id},
         {"$set": update_data}
     )
@@ -1563,14 +1563,14 @@ async def complete_checklist_item(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Complete a checklist item in preventive plan"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
+    plan = await deps.db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
     if not plan:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
     
@@ -1585,7 +1585,7 @@ async def complete_checklist_item(
                 item["evidence_url"] = evidence_url
             break
     
-    await db.preventive_plans.update_one(
+    await deps.db.preventive_plans.update_one(
         {"id": plan_id},
         {"$set": {"checklist": checklist, "updated_at": now}}
     )
@@ -1600,22 +1600,22 @@ async def get_sector_colaboradores(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get colaboradores from sector for convocation"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    plan = await deps.db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
     if not plan:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
     
     # Get colaboradores from sector
-    colaboradores = await db.colaboradores.find({
+    colaboradores = await deps.db.colaboradores.find({
         "tenant_id": tenant_id,
         "setor_id": plan["sector_id"],
         "ativo": True
     }, {"_id": 0}).to_list(1000)
     
     # Get existing convocations
-    convocations = await db.telepsico_convocations.find({
+    convocations = await deps.db.telepsico_convocations.find({
         "tenant_id": tenant_id,
         "sector_id": plan["sector_id"],
         "round_id": plan["round_id"]
@@ -1646,26 +1646,26 @@ async def send_convocations(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Send convocations to colaboradores"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
+    plan = await deps.db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id})
     if not plan:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
     
     # Get config for default message
-    config = await db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
+    config = await deps.db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
     message = custom_message or (config.get("default_message") if config else TelePsicoConfig().default_message)
     
     created_count = 0
     
     for colab_id in colaborador_ids:
         # Check if already has convocation
-        existing = await db.telepsico_convocations.find_one({
+        existing = await deps.db.telepsico_convocations.find_one({
             "tenant_id": tenant_id,
             "colaborador_id": colab_id,
             "round_id": plan["round_id"]
@@ -1675,7 +1675,7 @@ async def send_convocations(
             continue
         
         # Get colaborador info
-        colab = await db.colaboradores.find_one({"id": colab_id, "tenant_id": tenant_id}, {"_id": 0})
+        colab = await deps.db.colaboradores.find_one({"id": colab_id, "tenant_id": tenant_id}, {"_id": 0})
         if not colab:
             continue
         
@@ -1700,11 +1700,11 @@ async def send_convocations(
             "created_at": now
         }
         
-        await db.telepsico_convocations.insert_one(convocation)
+        await deps.db.telepsico_convocations.insert_one(convocation)
         created_count += 1
     
     # Update plan stats
-    await db.preventive_plans.update_one(
+    await deps.db.preventive_plans.update_one(
         {"id": plan_id},
         {"$inc": {"convocations_sent": created_count}, "$set": {"updated_at": now, "status": PreventivePlanStatus.IN_PROGRESS.value}}
     )
@@ -1722,14 +1722,14 @@ async def update_convocation(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update convocation (scheduling, notes, etc.)"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    convocation = await db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
+    convocation = await deps.db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
     if not convocation:
         raise HTTPException(status_code=404, detail="Convocação não encontrada")
     
@@ -1749,12 +1749,12 @@ async def update_convocation(
     if consultation_link:
         update_data["consultation_link"] = consultation_link
     
-    await db.telepsico_convocations.update_one({"id": convocation_id}, {"$set": update_data})
+    await deps.db.telepsico_convocations.update_one({"id": convocation_id}, {"$set": update_data})
     
     # Update plan stats if status changed to scheduled or completed
     if status in [ConvocationStatus.SCHEDULED.value, ConvocationStatus.COMPLETED.value]:
         inc_field = "convocations_scheduled" if status == ConvocationStatus.SCHEDULED.value else "convocations_completed"
-        await db.preventive_plans.update_one(
+        await deps.db.preventive_plans.update_one(
             {"sector_id": convocation["sector_id"], "round_id": convocation["round_id"], "tenant_id": tenant_id},
             {"$inc": {inc_field: 1}}
         )
@@ -1767,18 +1767,18 @@ async def complete_consultation(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Mark consultation as completed"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa"]:
         raise HTTPException(status_code=403, detail="Acesso restrito a RH/Admin")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     now = datetime.now(timezone.utc)
     
-    convocation = await db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
+    convocation = await deps.db.telepsico_convocations.find_one({"id": convocation_id, "tenant_id": tenant_id})
     if not convocation:
         raise HTTPException(status_code=404, detail="Convocação não encontrada")
     
-    await db.telepsico_convocations.update_one(
+    await deps.db.telepsico_convocations.update_one(
         {"id": convocation_id},
         {"$set": {
             "status": ConvocationStatus.COMPLETED.value,
@@ -1788,7 +1788,7 @@ async def complete_consultation(
     )
     
     # Update plan stats
-    await db.preventive_plans.update_one(
+    await deps.db.preventive_plans.update_one(
         {"sector_id": convocation["sector_id"], "round_id": convocation["round_id"], "tenant_id": tenant_id},
         {"$inc": {"convocations_completed": 1}}
     )
@@ -1802,10 +1802,10 @@ async def get_my_appointments(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get appointments for current colaborador"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     
     # Find convocations by email
-    convocations = await db.telepsico_convocations.find({
+    convocations = await deps.db.telepsico_convocations.find({
         "colaborador_email": user.get("email"),
         "status": {"$in": [ConvocationStatus.SCHEDULED.value, ConvocationStatus.COMPLETED.value]}
     }, {"_id": 0}).sort("consultation_date", -1).to_list(20)
@@ -1820,10 +1820,10 @@ async def get_plan_aggregate_stats(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get aggregate stats for preventive plan (no individual data exposed)"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     tenant_id = user.get("tenant_id") or user.get("empresa_id")
     
-    plan = await db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
+    plan = await deps.db.preventive_plans.find_one({"id": plan_id, "tenant_id": tenant_id}, {"_id": 0})
     if not plan:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
     
@@ -1836,7 +1836,7 @@ async def get_plan_aggregate_stats(
         }}
     ]
     
-    status_stats = await db.telepsico_convocations.aggregate(pipeline).to_list(10)
+    status_stats = await deps.db.telepsico_convocations.aggregate(pipeline).to_list(10)
     
     by_status = {s["_id"]: s["count"] for s in status_stats}
     
@@ -1859,7 +1859,7 @@ async def get_monthly_report(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get monthly report of telepsicologia consultations"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa", "auditor_readonly"]:
         raise HTTPException(status_code=403, detail="Acesso restrito")
     
@@ -1873,7 +1873,7 @@ async def get_monthly_report(
         end_date = datetime(year, month + 1, 1, tzinfo=timezone.utc)
     
     # Get convocations for the month
-    convocations = await db.telepsico_convocations.find({
+    convocations = await deps.db.telepsico_convocations.find({
         "tenant_id": tenant_id,
         "message_sent_at": {"$gte": start_date, "$lt": end_date}
     }, {"_id": 0}).to_list(10000)
@@ -1906,13 +1906,13 @@ async def get_monthly_report(
     total_wants = sum(1 for c in convocations if c.get("status") == ConvocationStatus.WANTS_SCHEDULING.value)
     
     # Get preventive plans for the month
-    plans = await db.preventive_plans.find({
+    plans = await deps.db.preventive_plans.find({
         "tenant_id": tenant_id,
         "created_at": {"$gte": start_date, "$lt": end_date}
     }, {"_id": 0}).to_list(100)
     
     # Get high-risk sectors count
-    high_risk_sectors = await db.preventive_plans.count_documents({
+    high_risk_sectors = await deps.db.preventive_plans.count_documents({
         "tenant_id": tenant_id,
         "status": {"$ne": "archived"}
     })
@@ -1944,7 +1944,7 @@ async def get_consolidated_report(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get consolidated annual report of telepsicologia program"""
-    user = await get_current_user(credentials)
+    user = await _get_user(credentials)
     if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa", "auditor_readonly"]:
         raise HTTPException(status_code=403, detail="Acesso restrito")
     
@@ -1952,12 +1952,12 @@ async def get_consolidated_report(
     now = datetime.now(timezone.utc)
     
     # Get all convocations
-    all_convocations = await db.telepsico_convocations.find({
+    all_convocations = await deps.db.telepsico_convocations.find({
         "tenant_id": tenant_id
     }, {"_id": 0}).to_list(10000)
     
     # Get all preventive plans
-    all_plans = await db.preventive_plans.find({
+    all_plans = await deps.db.preventive_plans.find({
         "tenant_id": tenant_id
     }, {"_id": 0}).to_list(100)
     
@@ -2142,11 +2142,11 @@ class AtaSign(BaseModel):
 
 
 @router.get("/evidencias/atas/{tenant_id}")
-async def list_atas(tenant_id: str, current_user: dict = Depends(get_current_user)):
+async def list_atas(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """List all meeting minutes for a tenant"""
-    await require_company_access(tenant_id, current_user)
+    await _require_access(tenant_id, current_user)
     
-    atas = await db.atas.find(
+    atas = await deps.db.atas.find(
         {"tenant_id": tenant_id},
         {"_id": 0}
     ).sort("date", -1).to_list(200)
@@ -2155,7 +2155,7 @@ async def list_atas(tenant_id: str, current_user: dict = Depends(get_current_use
 
 
 @router.post("/evidencias/atas")
-async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_user)):
+async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_user_wrapper)):
     """Create a new meeting minutes record"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
@@ -2188,7 +2188,7 @@ async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_u
         "signature_hash": None,
     }
     
-    await db.atas.insert_one(ata)
+    await deps.db.atas.insert_one(ata)
     
     # Return without _id
     if "_id" in ata:
@@ -2198,11 +2198,11 @@ async def create_ata(data: AtaCreate, current_user: dict = Depends(get_current_u
 
 
 @router.put("/evidencias/atas/{ata_id}")
-async def update_ata(ata_id: str, data: AtaCreate, current_user: dict = Depends(get_current_user)):
+async def update_ata(ata_id: str, data: AtaCreate, current_user: dict = Depends(get_current_user_wrapper)):
     """Update a meeting minutes record"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2226,21 +2226,21 @@ async def update_ata(ata_id: str, data: AtaCreate, current_user: dict = Depends(
         "updated_at": datetime.now(timezone.utc)
     }
     
-    await db.atas.update_one({"id": ata_id}, {"$set": update_data})
+    await deps.db.atas.update_one({"id": ata_id}, {"$set": update_data})
     
     return {"message": "Ata atualizada com sucesso"}
 
 
 @router.post("/evidencias/atas/{ata_id}/finalize")
-async def finalize_ata(ata_id: str, current_user: dict = Depends(get_current_user)):
+async def finalize_ata(ata_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """Mark ata as ready for signature"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
-    await db.atas.update_one(
+    await deps.db.atas.update_one(
         {"id": ata_id},
         {"$set": {"status": "pending_signature", "finalized_at": datetime.now(timezone.utc)}}
     )
@@ -2249,11 +2249,11 @@ async def finalize_ata(ata_id: str, current_user: dict = Depends(get_current_use
 
 
 @router.post("/evidencias/atas/{ata_id}/sign")
-async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_current_user)):
+async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_current_user_wrapper)):
     """Digitally sign a meeting minutes record"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2267,7 +2267,7 @@ async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_
     
     signed_at = datetime.now(timezone.utc)
     
-    await db.atas.update_one(
+    await deps.db.atas.update_one(
         {"id": ata_id},
         {"$set": {
             "status": "signed",
@@ -2291,7 +2291,7 @@ async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_
         "signature_hash": signature_hash,
         "created_at": datetime.now(timezone.utc)
     }
-    await db.evidencias.insert_one(evidence)
+    await deps.db.evidencias.insert_one(evidence)
     
     return {
         "message": "Ata assinada digitalmente com sucesso",
@@ -2301,11 +2301,11 @@ async def sign_ata(ata_id: str, data: AtaSign, current_user: dict = Depends(get_
 
 
 @router.get("/evidencias/atas/{ata_id}/pdf")
-async def generate_ata_pdf(ata_id: str, current_user: dict = Depends(get_current_user)):
+async def generate_ata_pdf(ata_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """Generate PDF for a signed meeting minutes"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2313,7 +2313,7 @@ async def generate_ata_pdf(ata_id: str, current_user: dict = Depends(get_current
         raise HTTPException(status_code=400, detail="Apenas atas assinadas podem gerar PDF")
     
     # Get company info
-    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0, "name": 1})
+    empresa = await deps.db.empresas.find_one({"id": tenant_id}, {"_id": 0, "name": 1})
     empresa_name = empresa.get("name", "Empresa") if empresa else "Empresa"
     
     from reportlab.lib.pagesizes import A4
@@ -2407,11 +2407,11 @@ async def generate_ata_pdf(ata_id: str, current_user: dict = Depends(get_current
 
 
 @router.get("/evidencias/training-sessions/{tenant_id}")
-async def list_training_sessions(tenant_id: str, current_user: dict = Depends(get_current_user)):
+async def list_training_sessions(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """List training sessions for a tenant"""
-    await require_company_access(tenant_id, current_user)
+    await _require_access(tenant_id, current_user)
     
-    sessions = await db.training_sessions.find(
+    sessions = await deps.db.training_sessions.find(
         {"tenant_id": tenant_id},
         {"_id": 0}
     ).sort("scheduled_date", -1).to_list(200)
@@ -2422,7 +2422,7 @@ async def list_training_sessions(tenant_id: str, current_user: dict = Depends(ge
 # ============ QR CODE PRESENCE & PARTICIPANTS ============
 
 @router.get("/evidencias/atas/{ata_id}/qrcode")
-async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_current_user)):
+async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """Generate QR code for digital presence check-in"""
     import qrcode
     import io
@@ -2430,7 +2430,7 @@ async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_curr
     
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2471,7 +2471,7 @@ class ParticipantCheckin(BaseModel):
 @router.get("/evidencias/atas/{ata_id}/public-info")
 async def get_ata_public_info(ata_id: str):
     """Get basic ata information for public checkin page (no auth required)"""
-    ata = await db.atas.find_one({"id": ata_id}, {"_id": 0})
+    ata = await deps.db.atas.find_one({"id": ata_id}, {"_id": 0})
     if not ata:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
     
@@ -2489,7 +2489,7 @@ async def get_ata_public_info(ata_id: str):
 @router.post("/evidencias/atas/{ata_id}/checkin")
 async def checkin_participant(ata_id: str, data: ParticipantCheckin):
     """Register participant presence via QR code check-in (public endpoint)"""
-    ata = await db.atas.find_one({"id": ata_id}, {"_id": 0})
+    ata = await deps.db.atas.find_one({"id": ata_id}, {"_id": 0})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2512,7 +2512,7 @@ async def checkin_participant(ata_id: str, data: ParticipantCheckin):
         "method": "qrcode"
     }
     
-    await db.atas.update_one(
+    await deps.db.atas.update_one(
         {"id": ata_id},
         {
             "$push": {"participants": participant},
@@ -2533,11 +2533,11 @@ class ParticipantImport(BaseModel):
 
 
 @router.post("/evidencias/atas/{ata_id}/import-participants")
-async def import_participants(ata_id: str, data: ParticipantImport, current_user: dict = Depends(get_current_user)):
+async def import_participants(ata_id: str, data: ParticipantImport, current_user: dict = Depends(get_current_user_wrapper)):
     """Import participants from a list (manual or from collaborators)"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2558,7 +2558,7 @@ async def import_participants(ata_id: str, data: ParticipantImport, current_user
         }
         imported.append(participant)
     
-    await db.atas.update_one(
+    await deps.db.atas.update_one(
         {"id": ata_id},
         {
             "$push": {"participants": {"$each": imported}},
@@ -2573,11 +2573,11 @@ async def import_participants(ata_id: str, data: ParticipantImport, current_user
 
 
 @router.get("/evidencias/atas/{ata_id}/participants")
-async def get_ata_participants(ata_id: str, current_user: dict = Depends(get_current_user)):
+async def get_ata_participants(ata_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """Get participants list for an ata"""
     tenant_id = current_user.get("tenant_id") or current_user.get("empresa_id")
     
-    ata = await db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0, "participants": 1, "title": 1})
+    ata = await deps.db.atas.find_one({"id": ata_id, "tenant_id": tenant_id}, {"_id": 0, "participants": 1, "title": 1})
     if not ata:
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
@@ -2590,11 +2590,11 @@ async def get_ata_participants(ata_id: str, current_user: dict = Depends(get_cur
 
 
 @router.get("/evidencias/collaborators/{tenant_id}")
-async def get_collaborators_for_import(tenant_id: str, current_user: dict = Depends(get_current_user)):
+async def get_collaborators_for_import(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper)):
     """Get collaborators list for importing into atas"""
-    await require_company_access(tenant_id, current_user)
+    await _require_access(tenant_id, current_user)
     
-    collaborators = await db.colaboradores.find(
+    collaborators = await deps.db.colaboradores.find(
         {"empresa_id": tenant_id, "is_active": True},
         {"_id": 0, "id": 1, "name": 1, "email": 1, "cpf": 1, "sector": 1}
     ).to_list(500)
@@ -2607,12 +2607,12 @@ async def get_collaborators_for_import(tenant_id: str, current_user: dict = Depe
 @router.get("/evidencias/dossie/{tenant_id}")
 async def generate_compliance_dossier(
     tenant_id: str, 
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user_wrapper),
     start_date: Optional[str] = None,
     end_date: Optional[str] = None
 ):
     """Generate a comprehensive compliance dossier PDF with all evidence"""
-    await require_company_access(tenant_id, current_user)
+    await _require_access(tenant_id, current_user)
     
     from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
@@ -2622,7 +2622,7 @@ async def generate_compliance_dossier(
     import io
     
     # Get company info
-    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa = await deps.db.empresas.find_one({"id": tenant_id}, {"_id": 0})
     empresa_name = empresa.get("name", "Empresa") if empresa else "Empresa"
     
     # Build date filter
@@ -2637,21 +2637,21 @@ async def generate_compliance_dossier(
     atas_query = {"tenant_id": tenant_id, "status": "signed"}
     if date_filter:
         atas_query["signed_at"] = date_filter
-    signed_atas = await db.atas.find(atas_query, {"_id": 0}).to_list(100)
+    signed_atas = await deps.db.atas.find(atas_query, {"_id": 0}).to_list(100)
     
     # 2. Closed Campaigns
     campaigns_query = {"company_id": tenant_id, "status": "closed"}
-    closed_campaigns = await db.nr1_campaigns.find(campaigns_query, {"_id": 0}).to_list(50)
+    closed_campaigns = await deps.db.nr1_campaigns.find(campaigns_query, {"_id": 0}).to_list(50)
     
     # 3. Accepted Policies
     policies_query = {"tenant_id": tenant_id}
-    policies = await db.policies.find(policies_query, {"_id": 0}).to_list(50)
+    policies = await deps.db.policies.find(policies_query, {"_id": 0}).to_list(50)
     
     # 4. Action Plans
-    action_plans = await db.action_plans.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
+    action_plans = await deps.db.action_plans.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
     
     # 5. High-risk referrals
-    referrals = await db.telepsico_referrals.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
+    referrals = await deps.db.telepsico_referrals.find({"tenant_id": tenant_id}, {"_id": 0}).to_list(100)
     
     # Create PDF
     buffer = io.BytesIO()
@@ -2726,7 +2726,7 @@ async def generate_compliance_dossier(
         for i, c in enumerate(closed_campaigns[:10], 1):
             elements.append(Paragraph(f"<b>2.{i} {c.get('name', 'Campanha')}</b>", h3_style))
             # Get campaign stats
-            responses = await db.nr1_responses.find({"campaign_id": c["id"]}, {"_id": 0, "score_percentage": 1, "risk_level": 1}).to_list(1000)
+            responses = await deps.db.nr1_responses.find({"campaign_id": c["id"]}, {"_id": 0, "score_percentage": 1, "risk_level": 1}).to_list(1000)
             total_resp = len(responses)
             avg_score = sum(r["score_percentage"] for r in responses) / total_resp if total_resp > 0 else 0
             high_risk = sum(1 for r in responses if r["risk_level"] == "high")
@@ -2782,7 +2782,7 @@ async def generate_compliance_dossier(
     if policies:
         policies_data = [["Política", "Aceites", "Data Publicação"]]
         for p in policies[:20]:
-            accepts = await db.policy_accepts.count_documents({"policy_id": p.get("id")})
+            accepts = await deps.db.policy_accepts.count_documents({"policy_id": p.get("id")})
             policies_data.append([
                 p.get('title', '-')[:40],
                 str(accepts),
