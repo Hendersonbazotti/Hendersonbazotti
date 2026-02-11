@@ -2534,37 +2534,37 @@ async def root_health_check():
 
 # NOTE: Planner NR-1 Download migrated to routes/planner.py
 
-# Import Lead Magnet router (TAREFA 12 & 13)
-from routers.leadmagnet import router as leadmagnet_router
+# Import Lead Magnet router (TAREFA 12 & 13) - migrado para routes/
+from routes.leadmagnet import router as leadmagnet_router
 api_router.include_router(leadmagnet_router)
 
-# Import Diagnostico router (TAREFA 14)
-from routers.diagnostico import router as diagnostico_router
+# Import Diagnostico router (TAREFA 14) - migrado para routes/
+from routes.diagnostico import router as diagnostico_router
 api_router.include_router(diagnostico_router)
 
-# Import Questionnaire router (Biblioteca de Perguntas + Versionamento)
-from routers.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db, set_jwt_config as set_questionnaire_jwt
+# Import Questionnaire router (Biblioteca de Perguntas + Versionamento) - migrado para routes/
+from routes.questionnaire import router as questionnaire_router, set_db as set_questionnaire_db, set_jwt_config as set_questionnaire_jwt
 set_questionnaire_db(db)
 set_questionnaire_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(questionnaire_router)
 
-# Import Action Plans router (Plano de Ação + Evidências)
-from routers.action_plans import router as action_plans_router, set_db as set_action_plans_db, set_jwt_config as set_action_plans_jwt
+# Import Action Plans router (Plano de Ação + Evidências) - migrado para routes/
+from routes.action_plans import router as action_plans_router, set_db as set_action_plans_db, set_jwt_config as set_action_plans_jwt
 set_action_plans_db(db)
 set_action_plans_jwt(JWT_SECRET, JWT_ALGORITHM)
 api_router.include_router(action_plans_router)
 
-# Import Billing router (Cobrança + Limites + Créditos)
-from routers.billing import router as billing_router, set_db as set_billing_db, set_jwt_config as set_billing_jwt
+# Import Billing Subscription router (Cobrança + Limites + Créditos) - migrado para routes/
+from routes.billing_subscription import router as billing_subscription_router, set_db as set_billing_db, set_jwt_config as set_billing_jwt
 set_billing_db(db)
 set_billing_jwt(JWT_SECRET, JWT_ALGORITHM)
-api_router.include_router(billing_router)
+api_router.include_router(billing_subscription_router)
 
-# Import Training router (Treinamentos + Certificados)
-from routers.training import router as training_router, set_db as set_training_db, set_jwt_config as set_training_jwt
+# Import Training router (Treinamentos + Certificados) - migrado para routes/
+from routes.training import router as training_router_legacy, set_db as set_training_db, set_jwt_config as set_training_jwt
 set_training_db(db)
 set_training_jwt(JWT_SECRET, JWT_ALGORITHM)
-api_router.include_router(training_router)
+api_router.include_router(training_router_legacy)
 
 
 # NOTE: RBAC & MULTI-TENANT ENDPOINTS migrados para routes/tenant_rbac.py (~260 linhas)
