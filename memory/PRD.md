@@ -29,6 +29,26 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Links funcionais no footer da aplicação
 - Data de última atualização: 07/02/2026
 
+### ✅ BANNER DE COOKIES LGPD - 12/02/2026
+**Componente de consentimento de cookies em conformidade com a LGPD:**
+
+**Arquivo:** `/app/frontend/src/components/CookieBanner.jsx`
+
+**Funcionalidades:**
+- Aparece apenas na primeira visita (localStorage)
+- Animação suave de entrada (slide-up)
+- Links para Política de Privacidade e Conformidade LGPD
+- Botões "Recusar" e "Aceitar" com visual diferenciado
+- Badge "Em conformidade com a LGPD (Lei nº 13.709/2018)"
+- Salva preferência do usuário com timestamp
+- Design responsivo (mobile e desktop)
+- z-index alto para sempre aparecer acima de outros elementos
+
+**Comportamento:**
+- Delay de 1s antes de aparecer (evita flash)
+- Ao aceitar/recusar, armazena em `nr1social_cookie_consent`
+- Não aparece novamente após escolha do usuário
+
 ---
 
 ### 🎉🎉🎉 REFATORAÇÃO COMPLETA! server.py < 2.5K LINHAS! 🎉🎉🎉
