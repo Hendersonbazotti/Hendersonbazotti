@@ -53,3 +53,177 @@ class ContactForm(BaseModel):
     message: str
     source: Optional[str] = None
 
+
+# ============ ENDPOINTS ============
+
+@router.get("/origem-info")
+async def get_origem_info(
+    rep_id: Optional[str] = None, 
+    cont_id: Optional[str] = None,
+    rep_ref: Optional[str] = None,
+    cont_ref: Optional[str] = None
+):
+    """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro.
+    Suporta tanto IDs diretos quanto ref_codes curtos."""
+    result = {"rep": None, "cont": None}
+    
+    # Resolver ref_code para contabilidade
+    if cont_ref and not cont_id:
+        cont = await deps.db.contabilidades.find_one({"ref_code": cont_ref}, {"_id": 0, "name": 1, "id": 1})
+        if not cont:
+            cont = await deps.db.contabilidades.find_one(
+                {"id": {"$regex": f"^{cont_ref}"}}, 
+                {"_id": 0, "name": 1, "id": 1}
+            )
+        if cont:
+            result["cont"] = {"id": cont["id"], "name": cont["name"]}
+    
+    # Resolver ref_code para representante
+    if rep_ref and not rep_id:
+        rep = await deps.db.representantes.find_one({"ref_code": rep_ref}, {"_id": 0, "name": 1, "id": 1})
+        if not rep:
+            rep = await deps.db.representantes.find_one(
+                {"id": {"$regex": f"^{rep_ref}"}}, 
+                {"_id": 0, "name": 1, "id": 1}
+            )
+        if rep:
+            result["rep"] = {"id": rep["id"], "name": rep["name"]}
+    
+    # Buscar por IDs diretos
+    if rep_id and not result["rep"]:
+        rep = await deps.db.users.find_one({"id": rep_id, "role": "representante"}, {"_id": 0, "name": 1, "id": 1})
+        if rep:
+            result["rep"] = {"id": rep["id"], "name": rep["name"]}
+    
+    if cont_id and not result["cont"]:
+        cont = await deps.db.contabilidades.find_one({"id": cont_id}, {"_id": 0, "name": 1, "id": 1})
+        if cont:
+            result["cont"] = {"id": cont["id"], "name": cont["name"]}
+        else:
+            cont_user = await deps.db.users.find_one({"id": cont_id, "role": "contabilidade"}, {"_id": 0, "name": 1, "id": 1})
+            if cont_user:
+                result["cont"] = {"id": cont_user["id"], "name": cont_user["name"]}
+    
+    return result
+
+@router.post("/empresas/cadastro-publico")
+async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
+    """Endpoint público para cadastro de empresas com rastreio de origem"""
+    
+    # Verificar se email já existe
+    existing_user = await deps.db.users.find_one({"email": dados.responsible_email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Este email já está cadastrado")
+    
+    # Verificar se CNPJ já existe
+    existing_empresa = await deps.db.empresas.find_one({"cnpj": dados.cnpj})
+    if existing_empresa:
+        raise HTTPException(status_code=400, detail="Este CNPJ já está cadastrado")
+    
+    # Validar origem (rep_id e cont_id)
+    valid_rep_id = None
+    valid_cont_id = None
+    
+    if dados.rep_id:
+        rep = await deps.db.users.find_one({"id": dados.rep_id, "role": "representante"})
+        if rep:
+            valid_rep_id = dados.rep_id
+    
+    if dados.cont_id:
+        cont = await deps.db.contabilidades.find_one({"id": dados.cont_id})
+        if cont:
+            valid_cont_id = dados.cont_id
+        else:
+            cont_user = await deps.db.users.find_one({"id": dados.cont_id, "role": "contabilidade"})
+            if cont_user:
+                valid_cont_id = dados.cont_id
+    
+    # Determinar faixa de funcionários e plano
+    employees_num = int(dados.employees_count.split("-")[0].replace("+", "").strip())
+    
+    if employees_num <= 10:
+        plano_info = {"name": "Microempresa", "base_price": 99.00}
+    elif employees_num <= 50:
+        plano_info = {"name": "Pequena", "base_price": 199.00}
+    elif employees_num <= 200:
+        plano_info = {"name": "Média", "base_price": 399.00}
+    else:
+        plano_info = {"name": "Grande", "base_price": 799.00}
+    
+    # Criar empresa
+    empresa_id = str(uuid.uuid4())
+    hash_func = deps.hash_password if deps.hash_password else hash_password_local
+    
+    empresa_doc = {
+        "id": empresa_id,
+        "name": dados.company_name,
+        "cnpj": dados.cnpj,
+        "city": dados.city,
+        "state": dados.state,
+        "employees_count": dados.employees_count,
+        "finance_email": dados.finance_email,
+        "plano": plano_info["name"],
+        "base_price": plano_info["base_price"],
+        "status": "ativo",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "origem": {
+            "rep_id": valid_rep_id,
+            "cont_id": valid_cont_id
+        },
+        "setup_completed": False,
+        "setores": [],
+        "turnos": [],
+        "cargos": []
+    }
+    await deps.db.empresas.insert_one(empresa_doc)
+    
+    # Criar usuário admin da empresa
+    user_id = str(uuid.uuid4())
+    user_doc = {
+        "id": user_id,
+        "email": dados.responsible_email.lower(),
+        "name": dados.responsible_name,
+        "phone": dados.responsible_phone,
+        "password_hash": hash_func(dados.password),
+        "role": "empresa",
+        "empresa_id": empresa_id,
+        "is_active": True,
+        "is_primary_contact": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await deps.db.users.insert_one(user_doc)
+    
+    # Registrar log de cadastro
+    await deps.db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "tenant_id": empresa_id,
+        "action": "empresa_cadastro_publico",
+        "details": f"Empresa {dados.company_name} cadastrada via formulário público",
+        "user_id": user_id,
+        "user_email": dados.responsible_email,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "metadata": {
+            "origem_rep": valid_rep_id,
+            "origem_cont": valid_cont_id,
+            "plano": plano_info["name"]
+        }
+    })
+    
+    return {
+        "message": "Empresa cadastrada com sucesso",
+        "empresa_id": empresa_id,
+        "user_id": user_id,
+        "plano": plano_info['name'],
+        "origem": {
+            "rep_id": valid_rep_id,
+            "cont_id": valid_cont_id
+        }
+    }
+
+@router.post("/contact")
+async def submit_contact(form: ContactForm):
+    contact_dict = form.model_dump()
+    contact_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    contact_dict["id"] = str(uuid.uuid4())
+    await deps.db.contacts.insert_one(contact_dict)
+    return {"message": "Contact form submitted successfully"}
