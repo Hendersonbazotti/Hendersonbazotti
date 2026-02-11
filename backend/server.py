@@ -3692,6 +3692,9 @@ api_router.include_router(telemedicina_router.router)
 planner_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(planner_router.router)
 
+# Public Pages Router (PDFs públicos LGPD, Relatório Exemplo)
+api_router.include_router(public_pages_router.router)
+
 app.include_router(api_router)
 
 app.add_middleware(
