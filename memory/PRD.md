@@ -5,29 +5,30 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 11/02/2026
 
-### 🎉🎉 MEGA META ATINGIDA! server.py < 3.5K LINHAS! 🎉🎉
+### 🎉🎉🎉 MEGA META SUPERADA! server.py < 3K LINHAS! 🎉🎉🎉
 
-**Progresso da sessão 11/02 (continuação):**
+**Progresso da sessão 11/02:**
 - **Início (fork)**: 9.903 linhas
-- **Final**: **3.352 linhas** 
-- **Total removido nesta sessão**: **~6.551 linhas** (66% do código!)
+- **Final**: **2.984 linhas** 
+- **Total removido**: **~6.919 linhas** (70% do código!)
+- **Endpoints restantes**: apenas 6 (health, config, subscriptions legado)
 
 **Routers criados/migrados nesta sessão:**
 1. `evidencias_rh.py` - ~2.900 linhas (Políticas, Atas, Eventos, Telepsicologia, Dossiês)
 2. `demo_mode.py` - ~695 linhas (Demo Mode, Seed, Guiado)
 3. `v2_features.py` - ~2.582 linhas (Risk Dashboard, Training, AI, Notifications, Auto-actions)
-4. `tenant_rbac.py` - atualizado com endpoints RBAC (~364 linhas)
-5. `public_pages.py` - ativado (include_router)
-6. `shared/helpers.py` - funções utilitárias centralizadas
+4. `cadastro_publico.py` - ~229 linhas (Cadastro público, origem-info, contact)
+5. `rh_features.py` - ~168 linhas (Bank Data, Family Requests)
+6. `tenant_rbac.py` - ~364 linhas (atualizado com endpoints RBAC)
 
 **Progresso total desde início da refatoração:**
 - **Início original**: ~11.937 linhas
-- **Final**: **3.352 linhas**
-- **Redução total**: **~72% do código** migrado para módulos!
+- **Final**: **2.984 linhas**
+- **Redução total**: **~75% do código** migrado para módulos!
 
 **Arquitetura atual:**
-- server.py: 3.352 linhas (core config, auth, schedulers, 14 endpoints restantes)
-- routes/: 49 arquivos modulares
+- server.py: 2.984 linhas (core config, auth, schedulers, 6 endpoints essenciais)
+- routes/: 51 arquivos modulares
 - shared/: helpers centralizados
 
 **Endpoints testados e funcionando:**
@@ -38,6 +39,9 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ `/api/policies/list` (evidências)
 - ✅ `/api/demo/check-demo/*`
 - ✅ `/api/public/lgpd-checklist-pdf`
+- ✅ `/api/origem-info` (cadastro público)
+- ✅ `/api/users/bank-data`
+- ✅ `/api/rh/family-requests`
 - ✅ Dashboard Admin funcionando
 
 ### Status da Sessão Anterior (10/02):
