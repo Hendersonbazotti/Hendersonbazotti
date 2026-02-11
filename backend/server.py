@@ -1883,12 +1883,9 @@ async def log_complaint_audit(complaint_id: str, action: str, user_id: str = Non
         {"$push": {"audit_log": entry}}
     )
 
-@api_router.get("/health")
-async def health_check():
-    """Health check endpoint para Kubernetes"""
-    return {"status": "healthy", "service": "nr1-platform"}
+# NOTE: /api/health endpoint available via routes/admin.py (/api/admin/health)
 
-# Endpoint adicional na raiz para health check
+# Endpoint na raiz para health check (Kubernetes)
 @app.get("/health")
 async def root_health_check():
     """Health check endpoint na raiz para Kubernetes"""
