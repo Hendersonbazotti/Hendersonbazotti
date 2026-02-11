@@ -167,23 +167,7 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
-def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(plain_password.encode('utf-8'), hashed_password.encode('utf-8'))
-
-def generate_temp_password(length: int = 10) -> str:
-    """Generate a temporary password with 1 uppercase, 1 lowercase, and 4+ numbers"""
-    import random
-    import string
-    uppercase = random.choice(string.ascii_uppercase)
-    lowercase = random.choice(string.ascii_lowercase)
-    numbers = ''.join(random.choices(string.digits, k=4))
-    remaining = ''.join(random.choices(string.ascii_letters + string.digits, k=length-6))
-    password = list(uppercase + lowercase + numbers + remaining)
-    random.shuffle(password)
-    return ''.join(password)
+# NOTE: hash_password, verify_password, generate_temp_password importados de shared/helpers.py
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
