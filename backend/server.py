@@ -1924,16 +1924,7 @@ ADDENDUM_BRAND_POLICY_V1 = {
 # NOTE: /addendums/* routes migrated to routes/addendums_public.py
 
 # ============ ADMIN: GERENCIAMENTO DE ADITIVOS ============
-
-class CreateAddendumRequest(BaseModel):
-    version: str
-    title: str
-    description: str
-    applies_to: List[str]
-    content_html: str
-    content_text: str
-    commission_rules: Dict[str, Any] = {}
-    requires_signature: bool = True
+# NOTE: CreateAddendumRequest movido para models/misc.py
 
 # ============ TAREFA 8: CHECKOUT / CONTRATAÇÃO IMEDIATA ============
 
@@ -1946,19 +1937,7 @@ PLANOS_NR1 = [
     {"faixa": "1000+", "nome": "Corporate", "preco_por_colaborador": None, "minimo": None, "recursos": ["Ambiente dedicado", "Integração ERP/RH", "Treinamento in-company", "Equipe exclusiva"]}
 ]
 
-class CheckoutRequest(BaseModel):
-    """Dados para contratação imediata"""
-    empresa_nome: str
-    cnpj: str
-    cidade: str
-    estado: str
-    num_colaboradores: int
-    email_rh: EmailStr
-    nome_rh: str
-    telefone: Optional[str] = None
-    # Rastreio de origem
-    cont_id: Optional[str] = None
-    rep_id: Optional[str] = None
+# NOTE: CheckoutRequest movido para models/misc.py
 
 def calcular_plano(num_colaboradores: int) -> dict:
     """Calcula o plano baseado no número de colaboradores"""
