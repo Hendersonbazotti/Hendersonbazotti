@@ -3,11 +3,12 @@ Router de Evidências RH - Módulo de Diligência NR-1
 Migrado do server.py para modularização
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import StreamingResponse
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
+from pydantic import BaseModel, Field
 import uuid
 import io
 import hashlib
