@@ -1135,34 +1135,7 @@ PERGUNTAS_NR1 = [
     "O ambiente de trabalho tem ruídos, condições ou organização que aumentam meu estresse."
 ]
 
-def calcular_classificacao(pontuacao: int) -> str:
-    if pontuacao <= 15:
-        return "baixo"
-    elif pontuacao <= 30:
-        return "medio"
-    else:
-        return "alto"
-
-def gerar_plano_acao(classificacao: str) -> str:
-    planos = {
-        "baixo": """• Manter comunicação ativa e check-ins mensais
-• Reforçar boas práticas de clima organizacional
-• Incentivar pausas e organização de rotina
-• Treinar lideranças em prevenção de estresse
-• Aplicar nova avaliação em 90 dias""",
-        "medio": """• Realizar reunião com gestores para revisar rotinas e carga
-• Criar plano de ajuste de demandas e prazos
-• Implementar canal de escuta interna
-• Treinar gestores para prevenção de assédio e conflitos
-• Aplicar nova avaliação em 45 dias com acompanhamento""",
-        "alto": """• Abrir plano emergencial de intervenção interna
-• Revisar imediatamente carga de trabalho e conflitos
-• Ação de suporte psicológico e acolhimento estruturado
-• Treinamento obrigatório de liderança e compliance
-• Aplicar nova avaliação em 15 dias e registrar evidências
-• Registrar "Plano de Mitigação" com responsáveis e prazos"""
-    }
-    return planos.get(classificacao, "")
+# NOTE: calcular_classificacao e gerar_plano_acao importados de shared/helpers.py
 
 
 # ===== MÓDULO FINANCEIRO =====
