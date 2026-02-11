@@ -619,36 +619,7 @@ CRM_STAGES = [
     {"id": "perdido", "label": "Perdido", "color": "red", "order": 7}
 ]
 
-class CRMLeadUpdate(BaseModel):
-    """Modelo para atualizar lead no CRM"""
-    stage: Optional[str] = None
-    responsavel_id: Optional[str] = None
-    notas: Optional[str] = None
-    temperatura: Optional[str] = None  # frio, morno, quente
-    valor_estimado: Optional[float] = None
-    motivo_perda: Optional[str] = None
-
-class CRMTaskCreate(BaseModel):
-    """Modelo para criar tarefa"""
-    lead_id: str
-    lead_type: str  # empresa, contabilidade, representante
-    title: str
-    description: Optional[str] = None
-    due_date: str  # ISO date
-    due_time: Optional[str] = "09:00"
-    priority: Optional[str] = "media"  # baixa, media, alta
-    task_type: Optional[str] = "follow_up"  # primeiro_contato, follow_up, reuniao, proposta
-
-class CRMTaskUpdate(BaseModel):
-    """Modelo para atualizar tarefa"""
-    title: Optional[str] = None
-    description: Optional[str] = None
-    due_date: Optional[str] = None
-    due_time: Optional[str] = None
-    status: Optional[str] = None  # pendente, concluida, cancelada
-    priority: Optional[str] = None
-    completed_at: Optional[str] = None
-    notes: Optional[str] = None
+# NOTE: CRMLeadUpdate, CRMTaskCreate, CRMTaskUpdate movidos para models/crm.py
 
 
 # ===== AUTOMAÇÃO DE FOLLOW-UP SEQUENCIAL =====
