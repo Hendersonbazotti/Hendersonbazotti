@@ -185,6 +185,13 @@ async def get_tenant_users(credentials: HTTPAuthorizationCredentials = Depends(s
     
     users = await db.users.find(query, {"_id": 0, "password_hash": 0, "password": 0}).to_list(500)
     
+    def to_str(val):
+        if val is None:
+            return ""
+        if isinstance(val, datetime):
+            return val.isoformat()
+        return str(val)
+    
     return [TenantUserResponse(
         id=u.get("id", ""),
         email=u.get("email", ""),
@@ -192,8 +199,8 @@ async def get_tenant_users(credentials: HTTPAuthorizationCredentials = Depends(s
         role=u.get("role", ""),
         phone=u.get("phone"),
         is_active=u.get("is_active", True),
-        created_at=u.get("created_at", ""),
-        last_login=u.get("last_login")
+        created_at=to_str(u.get("created_at", "")),
+        last_login=to_str(u.get("last_login")) if u.get("last_login") else None
     ) for u in users]
 
 
