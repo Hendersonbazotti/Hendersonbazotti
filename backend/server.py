@@ -2789,8 +2789,8 @@ async def email_sequence_scheduler():
                     app_url = os.environ.get('APP_URL', 'https://modulerize-nr1.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
-                    # Import template function
-                    from routers.leadmagnet import get_planner_email_template
+                    # Import template function - migrado para routes/
+                    from routes.leadmagnet import get_planner_email_template
                     
                     step = seq["step"]
                     template = get_planner_email_template(step, seq["lead_nome"], download_url, app_url)
