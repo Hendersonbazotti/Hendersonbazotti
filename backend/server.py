@@ -1754,88 +1754,8 @@ class FamilyMemberRequest(BaseModel):
 
 # NOTE: /colaborador/* routes migrated to routes/colaborador_portal.py
 
-@api_router.get("/rh/family-requests")
-async def list_family_requests_rh(current_user: dict = Depends(get_current_user)):
-    """List all pending family requests for RH approval"""
-    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
-        raise HTTPException(status_code=403, detail="Acesso negado")
-    
-    tenant_id = current_user.get("tenant_id")
-    
-    query = {"status": "pending"}
-    if tenant_id:
-        query["tenant_id"] = tenant_id
-    
-    requests = await db.family_requests.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
-    
-    # Add employee info
-    for req in requests:
-        user = await db.users.find_one({"id": req.get("employee_user_id")}, {"_id": 0, "name": 1, "email": 1})
-        if user:
-            req["employee_name"] = user.get("name")
-            req["employee_email"] = user.get("email")
-    
-    return requests
 
-@api_router.post("/rh/family-requests/{request_id}/approve")
-async def approve_family_request(request_id: str, current_user: dict = Depends(get_current_user)):
-    """Approve a family member request"""
-    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
-        raise HTTPException(status_code=403, detail="Acesso negado")
-    
-    request = await db.family_requests.find_one({"id": request_id}, {"_id": 0})
-    if not request:
-        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
-    
-    if request.get("status") != "pending":
-        raise HTTPException(status_code=400, detail="Solicitação já processada")
-    
-    now = datetime.now(timezone.utc)
-    
-    # Create family member
-    member_id = str(uuid.uuid4())
-    member_doc = {
-        "id": member_id,
-        "employee_user_id": request.get("employee_user_id"),
-        "tenant_id": request.get("tenant_id"),
-        "nome_completo": request.get("nome_completo"),
-        "cpf": request.get("cpf"),
-        "data_nascimento": request.get("data_nascimento"),
-        "parentesco": request.get("parentesco"),
-        "telefone": request.get("telefone"),
-        "email": request.get("email"),
-        "status": "active",
-        "monthly_cost": request.get("monthly_cost", 29.90),
-        "approved_by": current_user.get("id"),
-        "approved_at": now,
-        "created_at": now
-    }
-    
-    await db.family_members.insert_one(member_doc)
-    
-    # Update request status
-    await db.family_requests.update_one(
-        {"id": request_id},
-        {"$set": {"status": "approved", "processed_at": now, "processed_by": current_user.get("id")}}
-    )
-    
-    return {"message": "Familiar aprovado com sucesso", "member_id": member_id}
-
-@api_router.post("/rh/family-requests/{request_id}/reject")
-async def reject_family_request(request_id: str, current_user: dict = Depends(get_current_user)):
-    """Reject a family member request"""
-    if current_user.get("role") not in ["rh_admin", "company_admin", "admin", "super_admin"]:
-        raise HTTPException(status_code=403, detail="Acesso negado")
-    
-    result = await db.family_requests.update_one(
-        {"id": request_id, "status": "pending"},
-        {"$set": {"status": "rejected", "processed_at": datetime.now(timezone.utc), "processed_by": current_user.get("id")}}
-    )
-    
-    if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
-    
-    return {"message": "Solicitação rejeitada"}
+# NOTE: FAMILY REQUESTS migrados para routes/rh_features.py
 
 
 # ===== MÓDULO ASAAS - INTEGRAÇÃO DE PAGAMENTOS =====
