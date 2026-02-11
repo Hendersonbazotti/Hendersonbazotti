@@ -850,9 +850,10 @@ PERGUNTAS_NR1 = [
 # ===== MÓDULO FINANCEIRO =====
 # NOTE: CompanySubscription, PaymentRecord, BillingEventLog, SubscriptionCreate, PaymentCreate
 #       movidos para models/billing.py
+# NOTE: Endpoints /subscriptions, /payments/* movidos para routes/billing.py
 
 def calculate_next_due_date(start_date: datetime, due_day: int) -> datetime:
-    """Calcula próxima data de vencimento"""
+    """Calcula próxima data de vencimento - usado internamente"""
     now = datetime.now(timezone.utc)
     next_month = now.replace(day=1) + timedelta(days=32)
     next_month = next_month.replace(day=1)
@@ -866,7 +867,7 @@ def calculate_next_due_date(start_date: datetime, due_day: int) -> datetime:
     return due_date
 
 async def create_billing_event(company_id: str, event_type: str, message: str, user_id: Optional[str] = None):
-    """Cria log de evento de cobrança"""
+    """Cria log de evento de cobrança - usado internamente"""
     event = BillingEventLog(
         company_id=company_id,
         type=event_type,
@@ -876,103 +877,6 @@ async def create_billing_event(company_id: str, event_type: str, message: str, u
     event_dict = event.model_dump()
     event_dict["created_at"] = event_dict["created_at"].isoformat()
     await db.billing_events.insert_one(event_dict)
-
-@api_router.post("/subscriptions", response_model=CompanySubscription)
-async def create_subscription(sub: SubscriptionCreate, current_user: dict = Depends(get_current_user)):
-    """Criar assinatura para empresa"""
-    if current_user["role"] not in ["admin", "contabilidade"]:
-        raise HTTPException(status_code=403, detail="Permission denied")
-    
-    # Verificar se já existe assinatura
-    existing = await db.subscriptions.find_one({"company_id": sub.company_id}, {"_id": 0})
-    if existing:
-        raise HTTPException(status_code=400, detail="Subscription already exists")
-    
-    subscription = CompanySubscription(**sub.model_dump())
-    subscription.next_due_date = calculate_next_due_date(subscription.start_date, subscription.due_day)
-    subscription.block_date = subscription.next_due_date + timedelta(days=subscription.grace_days)
-    
-    sub_dict = subscription.model_dump()
-    sub_dict["start_date"] = sub_dict["start_date"].isoformat()
-    sub_dict["next_due_date"] = sub_dict["next_due_date"].isoformat()
-    sub_dict["block_date"] = sub_dict["block_date"].isoformat()
-    sub_dict["created_at"] = sub_dict["created_at"].isoformat()
-    
-    await db.subscriptions.insert_one(sub_dict)
-    
-    # Criar primeiro PaymentRecord
-    payment = PaymentRecord(
-        company_id=subscription.company_id,
-        reference_month=subscription.next_due_date.strftime("%Y-%m"),
-        due_date=subscription.next_due_date,
-        amount=subscription.amount
-    )
-    payment_dict = payment.model_dump()
-    payment_dict["due_date"] = payment_dict["due_date"].isoformat()
-    payment_dict["created_at"] = payment_dict["created_at"].isoformat()
-    await db.payment_records.insert_one(payment_dict)
-    
-    await create_billing_event(
-        subscription.company_id,
-        "invoice_created",
-        f"Assinatura criada: {subscription.plan_name} - R$ {subscription.amount:.2f}/mês",
-        current_user["id"]
-    )
-    
-    return subscription
-
-@api_router.get("/subscriptions/empresa/{company_id}")
-async def get_subscription(company_id: str, current_user: dict = Depends(get_current_user)):
-    """Buscar assinatura da empresa"""
-    subscription = await db.subscriptions.find_one({"company_id": company_id}, {"_id": 0})
-    if not subscription:
-        return None
-    return subscription
-
-@api_router.get("/payments/empresa/{company_id}")
-async def get_payments(company_id: str, current_user: dict = Depends(get_current_user)):
-    """Histórico de pagamentos da empresa"""
-    payments = await db.payment_records.find({"company_id": company_id}, {"_id": 0}).sort("due_date", -1).to_list(100)
-    return payments
-
-@api_router.put("/payments/{payment_id}/mark-paid")
-async def mark_payment_paid(payment_id: str, payment_data: PaymentCreate, current_user: dict = Depends(get_current_user)):
-    """Registrar pagamento manual"""
-    if current_user["role"] not in ["admin", "contabilidade"]:
-        raise HTTPException(status_code=403, detail="Permission denied")
-    
-    payment = await db.payment_records.find_one({"id": payment_id}, {"_id": 0})
-    if not payment:
-        raise HTTPException(status_code=404, detail="Payment not found")
-    
-    # Atualizar pagamento
-    update_data = {
-        "status": "paid",
-        "paid_at": datetime.now(timezone.utc).isoformat(),
-        "payment_method": payment_data.payment_method,
-        "notes": payment_data.notes
-    }
-    await db.payment_records.update_one({"id": payment_id}, {"$set": update_data})
-    
-    # Atualizar status da assinatura para active
-    await db.subscriptions.update_one(
-        {"company_id": payment["company_id"]},
-        {"$set": {"status": "active"}}
-    )
-    
-    await create_billing_event(
-        payment["company_id"],
-        "payment_confirmed",
-        f"Pagamento confirmado: {payment_data.reference_month} - {payment_data.payment_method}",
-        current_user["id"]
-    )
-    
-    # GERAR COMISSÕES
-    await generate_commissions_for_payment(payment_id, payment["company_id"])
-    
-    return {"message": "Payment confirmed"}
-
-# NOTE: /billing/check-status, /billing/overdue, /billing/events moved to routes/billing.py
 
 # ===== MÓDULO DE COMISSÕES =====
 # NOTE: CommissionRule, CommissionLedger, PayoutRequest, PayoutRequestCreate
