@@ -43,17 +43,34 @@ from telepsico_module import (
 router = APIRouter(prefix="/api", tags=["Evidências RH"])
 security = HTTPBearer()
 
-# Dependencies will be injected
-db = None
-get_current_user = None
-require_company_access = None
+# Dependencies container (will be injected at runtime)
+class Dependencies:
+    db = None
+    get_current_user = None
+    require_company_access = None
+
+deps = Dependencies()
 
 def set_dependencies(database, get_user_func, require_access_func):
     """Set database and auth dependencies"""
-    global db, get_current_user, require_company_access
-    db = database
-    get_current_user = get_user_func
-    require_company_access = require_access_func
+    deps.db = database
+    deps.get_current_user = get_user_func
+    deps.require_company_access = require_access_func
+
+# Wrapper to get current user from credentials
+async def get_current_user_wrapper(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Wrapper for get_current_user that uses injected dependency"""
+    return await deps.get_current_user(credentials)
+
+# Shorthand aliases for backward compatibility
+def _db():
+    return deps.db
+
+async def _get_user(credentials):
+    return await deps.get_current_user(credentials)
+
+async def _require_access(company_id, user):
+    return await deps.require_company_access(company_id, user)
 
 # MÓDULO EVIDÊNCIAS RH / DILIGÊNCIA NR-1
 # =============================================================================
