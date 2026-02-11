@@ -850,51 +850,13 @@ PS: Esse cupom é pessoal e intransferível."""
 # ===== FAMILIARES TELEMEDICINA =====
 
 # ===== MÓDULO DE TREINAMENTOS =====
-
-class TreinamentoCreate(BaseModel):
-    title: str
-    description: Optional[str] = None
-    video_url: str
-    tipo: str  # 'gestores' ou 'colaboradores'
-    order: int = 1
-    duration_minutes: Optional[int] = None
-
-class TreinamentoUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    video_url: Optional[str] = None
-    tipo: Optional[str] = None
-    order: Optional[int] = None
-    duration_minutes: Optional[int] = None
-    is_active: Optional[bool] = None
-
+# NOTE: TreinamentoCreate, TreinamentoUpdate movidos para models/training.py
 
 
 # NOTE: CADASTRO PÚBLICO migrado para routes/cadastro_publico.py (~250 linhas)
 
 # ===== MÓDULO NR-1 PSICOSSOCIAL COMPLETO =====
-
-class AvaliacaoNR1Completa(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    empresa_id: str
-    tipo: str  # "colaborador_anonima" ou "gestor"
-    nome_gestor: Optional[str] = None
-    setor: Optional[str] = None
-    turno: Optional[str] = None
-    respostas: List[int] = []  # 15 respostas de 0 a 3
-    pontuacao_total: int = 0
-    classificacao: str = ""  # "baixo", "medio", "alto"
-    plano_acao: str = ""
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class AvaliacaoNR1Create(BaseModel):
-    empresa_id: str
-    tipo: str
-    nome_gestor: Optional[str] = None
-    setor: Optional[str] = None
-    turno: Optional[str] = None
-    respostas: List[int]
+# NOTE: AvaliacaoNR1Completa, AvaliacaoNR1Create movidos para models/assessment.py
 
 PERGUNTAS_NR1 = [
     "Minha carga de trabalho está acima do que consigo cumprir no horário normal.",
