@@ -3,7 +3,33 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 11/02/2026
+## Última Atualização: 12/02/2026
+
+### ✅ PÁGINAS LEGAIS IMPLEMENTADAS - 12/02/2026
+**Novas páginas no footer conforme documentos fornecidos pelo cliente:**
+
+| Página | Rota | Status |
+|--------|------|--------|
+| Política de Privacidade | `/politica-privacidade` | ✅ Completa |
+| Termos de Uso | `/termos-uso` | ✅ Completa |
+| Conformidade LGPD | `/conformidade-lgpd` | ✅ Completa |
+
+**Arquivos criados/modificados:**
+- `/app/frontend/src/pages/PoliticaPrivacidadePage.jsx` - Conteúdo completo
+- `/app/frontend/src/pages/TermosUsoPage.jsx` - Conteúdo completo
+- `/app/frontend/src/pages/ConformidadeLGPDPage.jsx` - Conteúdo completo com badges
+- `/app/frontend/src/App.js` - Rotas adicionadas
+- `/app/frontend/src/components/PublicFooter.jsx` - Links já existentes
+
+**Funcionalidades:**
+- Design consistente com o resto do site
+- Header com botão "Voltar ao início"
+- Ícones temáticos por seção (Lock, Shield, Users, etc.)
+- Badges de compliance na página LGPD
+- Links funcionais no footer da aplicação
+- Data de última atualização: 07/02/2026
+
+---
 
 ### 🎉🎉🎉 REFATORAÇÃO COMPLETA! server.py < 2.5K LINHAS! 🎉🎉🎉
 
