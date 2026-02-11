@@ -141,6 +141,7 @@ import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
 import TermosUsoPage from './pages/TermosUsoPage';
 import ConformidadeLGPDPage from './pages/ConformidadeLGPDPage';
 import WhatsAppButton from './components/WhatsAppButton';
+import CookieBanner from './components/CookieBanner';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import CredenciaisTestePage from './pages/CredenciaisTestePage';
@@ -790,6 +791,7 @@ function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <WhatsAppButton />
+          <CookieBanner />
         </BrowserRouter>
         <Toaster position="top-right" richColors />
       </div>
