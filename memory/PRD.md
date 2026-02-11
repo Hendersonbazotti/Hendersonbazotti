@@ -5,29 +5,40 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 11/02/2026
 
-### 🎉🎉 MEGA META ATINGIDA! server.py < 4K LINHAS! 🎉🎉
+### 🎉🎉 MEGA META ATINGIDA! server.py < 3.5K LINHAS! 🎉🎉
 
-**Progresso da sessão 11/02:**
+**Progresso da sessão 11/02 (continuação):**
 - **Início (fork)**: 9.903 linhas
-- **Final**: **3.611 linhas** 
-- **Total removido nesta sessão**: **~6.292 linhas** (63% do código!)
+- **Final**: **3.352 linhas** 
+- **Total removido nesta sessão**: **~6.551 linhas** (66% do código!)
 
 **Routers criados/migrados nesta sessão:**
 1. `evidencias_rh.py` - ~2.900 linhas (Políticas, Atas, Eventos, Telepsicologia, Dossiês)
 2. `demo_mode.py` - ~695 linhas (Demo Mode, Seed, Guiado)
 3. `v2_features.py` - ~2.582 linhas (Risk Dashboard, Training, AI, Notifications, Auto-actions)
-4. `public_pages.py` - já existia, agora ativado (include_router)
-5. `shared/helpers.py` - funções utilitárias centralizadas
+4. `tenant_rbac.py` - atualizado com endpoints RBAC (~364 linhas)
+5. `public_pages.py` - ativado (include_router)
+6. `shared/helpers.py` - funções utilitárias centralizadas
 
 **Progresso total desde início da refatoração:**
 - **Início original**: ~11.937 linhas
-- **Final**: **3.611 linhas**
-- **Redução total**: **~70% do código** migrado para módulos!
+- **Final**: **3.352 linhas**
+- **Redução total**: **~72% do código** migrado para módulos!
 
 **Arquitetura atual:**
-- server.py: 3.611 linhas (core config, auth, schedulers)
+- server.py: 3.352 linhas (core config, auth, schedulers, 14 endpoints restantes)
 - routes/: 49 arquivos modulares
 - shared/: helpers centralizados
+
+**Endpoints testados e funcionando:**
+- ✅ `/api/health`
+- ✅ `/api/rbac/permissions` e `/api/rbac/roles`
+- ✅ `/api/tenant/users`
+- ✅ `/api/v2/notifications/*`
+- ✅ `/api/policies/list` (evidências)
+- ✅ `/api/demo/check-demo/*`
+- ✅ `/api/public/lgpd-checklist-pdf`
+- ✅ Dashboard Admin funcionando
 
 ### Status da Sessão Anterior (10/02):
 
