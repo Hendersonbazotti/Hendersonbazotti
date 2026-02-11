@@ -1007,51 +1007,8 @@ async def mark_payment_paid(payment_id: str, payment_data: PaymentCreate, curren
 # NOTE: /billing/check-status, /billing/overdue, /billing/events moved to routes/billing.py
 
 # ===== MÓDULO DE COMISSÕES =====
-
-class CommissionRule(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    type: str  # representante, contabilidade
-    basis: str = "subscription_payment"
-    percentage: float = 0.20  # 20% (REGRA OFICIAL PADRONIZADA)
-    fixed_amount: Optional[float] = None
-    bonus_primeira_ativacao: float = 400.00  # R$ 400 para representante na 1ª empresa da contabilidade
-    active: bool = True
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class CommissionLedger(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    company_id: str
-    payment_record_id: str
-    rep_id: Optional[str] = None
-    cont_id: Optional[str] = None
-    role: str  # representante, contabilidade
-    amount: float
-    status: str = "pending"  # pending, available, paid, blocked
-    available_at: datetime
-    paid_at: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class PayoutRequest(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    requester_type: str  # representante, contabilidade
-    requester_id: str
-    requester_name: str
-    requester_email: str
-    amount_requested: float
-    status: str = "requested"  # requested, approved, rejected, paid
-    accepted_terms: bool = False
-    terms_pdf_url: Optional[str] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    processed_at: Optional[datetime] = None
-    processed_by_user_id: Optional[str] = None
-    notes: Optional[str] = None
-
-class PayoutRequestCreate(BaseModel):
-    amount_requested: float
-    accepted_terms: bool
+# NOTE: CommissionRule, CommissionLedger, PayoutRequest, PayoutRequestCreate
+#       movidos para models/commissions.py
 
 async def generate_commissions_for_payment(payment_id: str, company_id: str):
     """Gera comissões quando pagamento é confirmado
