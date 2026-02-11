@@ -1590,11 +1590,7 @@ async def create_asaas_charge(payment: dict, customer_id: str, config: dict) -> 
 # expired  - 30 dias passaram sem conversão, ownership perdido
 # converted - Lead converteu em cliente pagante (ownership permanente)
 
-class OwnershipReassignRequest(BaseModel):
-    """Modelo para reatribuição de ownership"""
-    new_rep_owner_id: Optional[str] = None
-    new_accounting_owner_id: Optional[str] = None
-    reason: str  # Motivo da reatribuição (obrigatório para auditoria)
+# NOTE: OwnershipReassignRequest movido para models/misc.py
 
 # === Helper function para verificar ownership ativo ===
 async def check_active_ownership(entity: dict) -> bool:
