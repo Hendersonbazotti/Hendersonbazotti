@@ -3091,6 +3091,10 @@ tenant_rbac_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(tenant_rbac_router.router)
 api_router.include_router(tenant_rbac_router.rbac_router)  # RBAC permissions endpoints
 
+# Cadastro Público Router
+cadastro_publico_router.set_dependencies(db, hash_password)
+api_router.include_router(cadastro_publico_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
