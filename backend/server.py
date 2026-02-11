@@ -3348,6 +3348,7 @@ api_router.include_router(payouts_router.router)
 # Tenant RBAC Router
 tenant_rbac_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(tenant_rbac_router.router)
+api_router.include_router(tenant_rbac_router.rbac_router)  # RBAC permissions endpoints
 
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
