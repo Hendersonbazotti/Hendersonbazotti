@@ -5,12 +5,13 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 11/02/2026
 
-### 🎉🎉🎉 MEGA META SUPERADA! server.py < 3K LINHAS! 🎉🎉🎉
+### 🎉🎉🎉 MEGA META SUPERADA! server.py < 2.5K LINHAS! 🎉🎉🎉
 
 **Progresso da sessão 11/02:**
 - **Início (fork)**: 9.903 linhas
-- **Final**: **2.947 linhas** 
-- **Total removido**: **~6.956 linhas** (70% do código!)
+- **Final**: **2.437 linhas** 
+- **Total removido**: **~7.466 linhas** (75% do código!)
+- **Classes migradas**: 43 → 0 (todas movidas para models/)
 - **Endpoints restantes**: apenas 6 (health, config, subscriptions legado)
 
 **Routers criados/migrados nesta sessão:**
@@ -32,10 +33,16 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - 5 arquivos legacy removidos: `auth`, `checkout`, `commissions`, `dashboard`, `public`
 - Backup mantido em `routers_old_backup/`
 
+**Models centralizados:**
+- **14 arquivos de models** criados em `/app/backend/models/`
+- auth.py, entities.py, training.py, contracts.py, billing.py, commissions.py, crm.py, registration.py, assessment.py, misc.py
+- **43 classes migradas** do server.py para models/
+- **0 classes** restantes no server.py
+
 **Progresso total desde início da refatoração:**
 - **Início original**: ~11.937 linhas
-- **Final**: **2.947 linhas**
-- **Redução total**: **~75% do código** migrado para módulos!
+- **Final**: **2.437 linhas**
+- **Redução total**: **~80% do código** migrado para módulos!
 
 **Arquitetura atual:**
 - server.py: 2.947 linhas (core config, auth, schedulers, 6 endpoints essenciais)
