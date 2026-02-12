@@ -164,7 +164,7 @@ function TreinamentoGestoresPage() {
               className="gap-2"
             >
               <Video className="w-4 h-4" />
-              Ver Vídeos ({videos.length})
+              Ver Vídeos ({videos.length + videosEducacionais.length})
             </Button>
             <Button 
               onClick={() => setShowNovoModal(true)}
