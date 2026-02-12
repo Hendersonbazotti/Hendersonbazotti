@@ -85,18 +85,20 @@ export default function PortalColaboradorHomePage() {
 
   const loadDashboardData = async (colab, token) => {
     try {
-      // Carregar notificações, campanhas e familiares
+      // Carregar notificações, campanhas, familiares e certificados
       const headers = { Authorization: `Bearer ${token}` };
       
-      const [notifsRes, campRes, famRes] = await Promise.all([
+      const [notifsRes, campRes, famRes, certRes] = await Promise.all([
         axios.get(`${API}/api/portal-colaborador/notificacoes/${colab.id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/campanhas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/portal-colaborador/familiares/${colab.id}`, { headers }).catch(() => ({ data: [] }))
+        axios.get(`${API}/api/portal-colaborador/familiares/${colab.id}`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/treinamentos/gestores/colaborador/${colab.id}/certificados`, { headers }).catch(() => ({ data: [] }))
       ]);
       
       setNotificacoes(notifsRes.data || []);
       setCampanhas(campRes.data || []);
       setFamiliares(famRes.data || []);
+      setCertificados(certRes.data || []);
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {
