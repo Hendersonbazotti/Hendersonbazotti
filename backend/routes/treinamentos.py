@@ -241,3 +241,316 @@ async def get_training_stats(empresa_id: str):
         "percentual_conclusao": round((concluidos / total_treinos * 100) if total_treinos > 0 else 0, 1),
         "percentual_obrigatorios": round((obrigatorios_concluidos / obrigatorios * 100) if obrigatorios > 0 else 0, 1)
     }
+
+
+# ============ TREINAMENTO DE GESTORES - MÓDULO COMPLETO ============
+
+# Lista de 8 vídeos de treinamento de gestores
+VIDEOS_TREINAMENTO_GESTORES = [
+    {
+        "id": "gestor-video-1",
+        "ordem": 1,
+        "titulo": "Integração de novos colaboradores",
+        "descricao": "Como realizar a integração de novos colaboradores na equipe",
+        "url": "https://youtu.be/-_GBOt0fAGU",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-2",
+        "ordem": 2,
+        "titulo": "Preparação para Emergências",
+        "descricao": "Como preparar a equipe para situações de emergência",
+        "url": "https://youtu.be/-vk7cXJ-aCc",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-3",
+        "ordem": 3,
+        "titulo": "Como monitorar indicadores de saúde",
+        "descricao": "Técnicas para acompanhamento de indicadores de saúde da equipe",
+        "url": "https://youtu.be/qRnhs77_ZNk",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-4",
+        "ordem": 4,
+        "titulo": "Prevenção de doenças ocupacionais",
+        "descricao": "Estratégias para prevenir doenças relacionadas ao trabalho",
+        "url": "https://youtu.be/UphpBKaypxc",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-5",
+        "ordem": 5,
+        "titulo": "Gestão de Conflitos",
+        "descricao": "Como gerenciar e resolver conflitos na equipe",
+        "url": "https://youtu.be/Acm3uNCmIos",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-6",
+        "ordem": 6,
+        "titulo": "Como criar campanhas internas",
+        "descricao": "Criação de campanhas de conscientização e engajamento",
+        "url": "https://youtu.be/Ql6PgqmU5dc",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-7",
+        "ordem": 7,
+        "titulo": "Como engajar os funcionários",
+        "descricao": "Técnicas para aumentar o engajamento da equipe",
+        "url": "https://youtu.be/NchGUUOTeTY",
+        "duracao_minutos": 15
+    },
+    {
+        "id": "gestor-video-8",
+        "ordem": 8,
+        "titulo": "Como implementar ações de saúde mental na equipe",
+        "descricao": "Implementação de programas de saúde mental no ambiente de trabalho",
+        "url": "https://youtu.be/QbNG1ETxqAI",
+        "duracao_minutos": 15
+    }
+]
+
+
+class TreinamentoGestorCreate(BaseModel):
+    """Criar atribuição de treinamento para gestor"""
+    colaborador_id: str
+    colaborador_nome: str
+    colaborador_email: Optional[str] = None
+    empresa_id: str
+    empresa_nome: str
+    data_inicio: str  # YYYY-MM-DD
+    data_fim: str  # YYYY-MM-DD
+    local: str
+    observacoes: Optional[str] = None
+
+
+class TreinamentoGestorConcluir(BaseModel):
+    """Concluir treinamento de gestor"""
+    treinamento_id: str
+
+
+@router.get("/gestores/videos")
+async def get_videos_treinamento_gestores():
+    """Retorna lista dos 8 vídeos de treinamento de gestores"""
+    return {
+        "videos": VIDEOS_TREINAMENTO_GESTORES,
+        "total": len(VIDEOS_TREINAMENTO_GESTORES),
+        "nome_curso": "Acompanhamento de Riscos Psicossociais"
+    }
+
+
+@router.get("/gestores/empresa/{empresa_id}")
+async def get_treinamentos_gestores_empresa(empresa_id: str):
+    """Lista treinamentos de gestores da empresa"""
+    if db is None:
+        return []
+    
+    treinamentos = await db.treinamentos_gestores.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(500)
+    
+    return treinamentos
+
+
+@router.post("/gestores")
+async def criar_treinamento_gestor(data: TreinamentoGestorCreate):
+    """RH cria atribuição de treinamento para um gestor/colaborador"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treinamento = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": data.colaborador_id,
+        "colaborador_nome": data.colaborador_nome,
+        "colaborador_email": data.colaborador_email,
+        "empresa_id": data.empresa_id,
+        "empresa_nome": data.empresa_nome,
+        "data_inicio": data.data_inicio,
+        "data_fim": data.data_fim,
+        "local": data.local,
+        "observacoes": data.observacoes,
+        "status": "pendente",  # pendente, em_andamento, concluido
+        "videos_assistidos": [],
+        "certificado_emitido": False,
+        "certificado_data": None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.treinamentos_gestores.insert_one(treinamento)
+    
+    # Criar notificação para o colaborador no Portal do Colaborador
+    notificacao = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": data.colaborador_id,
+        "empresa_id": data.empresa_id,
+        "tipo": "treinamento",
+        "titulo": "Novo Treinamento Atribuído",
+        "mensagem": f"Você foi convocado para o treinamento de Acompanhamento de Riscos Psicossociais. Local: {data.local}. Período: {data.data_inicio} a {data.data_fim}.",
+        "lida": False,
+        "data": {
+            "treinamento_id": treinamento["id"],
+            "local": data.local,
+            "data_inicio": data.data_inicio,
+            "data_fim": data.data_fim
+        },
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.portal_notificacoes.insert_one(notificacao)
+    
+    return {"success": True, "treinamento": {k: v for k, v in treinamento.items() if k != "_id"}}
+
+
+@router.put("/gestores/{treinamento_id}/video/{video_ordem}")
+async def marcar_video_assistido(treinamento_id: str, video_ordem: int):
+    """Marca um vídeo como assistido"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treinamento = await db.treinamentos_gestores.find_one({"id": treinamento_id})
+    if not treinamento:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    videos_assistidos = treinamento.get("videos_assistidos", [])
+    if video_ordem not in videos_assistidos:
+        videos_assistidos.append(video_ordem)
+    
+    # Atualizar status
+    status = "em_andamento"
+    if len(videos_assistidos) >= 8:
+        status = "videos_completos"
+    
+    await db.treinamentos_gestores.update_one(
+        {"id": treinamento_id},
+        {"$set": {
+            "videos_assistidos": videos_assistidos,
+            "status": status,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"success": True, "videos_assistidos": len(videos_assistidos), "total": 8}
+
+
+@router.put("/gestores/{treinamento_id}/concluir")
+async def concluir_treinamento_gestor(treinamento_id: str):
+    """RH conclui o treinamento e emite certificado"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treinamento = await db.treinamentos_gestores.find_one({"id": treinamento_id})
+    if not treinamento:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    if treinamento.get("status") == "concluido":
+        raise HTTPException(status_code=400, detail="Treinamento já foi concluído")
+    
+    data_conclusao = datetime.now(timezone.utc)
+    
+    # Gerar dados do certificado
+    certificado = {
+        "id": str(uuid.uuid4()),
+        "treinamento_id": treinamento_id,
+        "colaborador_id": treinamento["colaborador_id"],
+        "colaborador_nome": treinamento["colaborador_nome"],
+        "empresa_id": treinamento["empresa_id"],
+        "empresa_nome": treinamento["empresa_nome"],
+        "curso": "Acompanhamento de Riscos Psicossociais",
+        "carga_horaria": "2 horas",
+        "data_inicio": treinamento["data_inicio"],
+        "data_fim": treinamento["data_fim"],
+        "data_conclusao": data_conclusao.isoformat(),
+        "local": treinamento["local"],
+        "codigo_validacao": str(uuid.uuid4())[:8].upper(),
+        "created_at": data_conclusao.isoformat()
+    }
+    
+    await db.certificados_treinamento.insert_one(certificado)
+    
+    # Atualizar treinamento
+    await db.treinamentos_gestores.update_one(
+        {"id": treinamento_id},
+        {"$set": {
+            "status": "concluido",
+            "certificado_emitido": True,
+            "certificado_id": certificado["id"],
+            "certificado_data": data_conclusao.isoformat(),
+            "updated_at": data_conclusao.isoformat()
+        }}
+    )
+    
+    # Notificar colaborador sobre certificado
+    notificacao = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": treinamento["colaborador_id"],
+        "empresa_id": treinamento["empresa_id"],
+        "tipo": "certificado",
+        "titulo": "Certificado Emitido!",
+        "mensagem": f"Parabéns! Seu certificado de conclusão do treinamento de Acompanhamento de Riscos Psicossociais foi emitido. Código de validação: {certificado['codigo_validacao']}",
+        "lida": False,
+        "data": {
+            "certificado_id": certificado["id"],
+            "codigo_validacao": certificado["codigo_validacao"]
+        },
+        "created_at": data_conclusao.isoformat()
+    }
+    await db.portal_notificacoes.insert_one(notificacao)
+    
+    return {
+        "success": True,
+        "certificado": {k: v for k, v in certificado.items() if k != "_id"},
+        "message": "Treinamento concluído e certificado emitido com sucesso!"
+    }
+
+
+@router.get("/gestores/{treinamento_id}/certificado")
+async def get_certificado_treinamento(treinamento_id: str):
+    """Obtém dados do certificado"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    certificado = await db.certificados_treinamento.find_one(
+        {"treinamento_id": treinamento_id},
+        {"_id": 0}
+    )
+    
+    if not certificado:
+        raise HTTPException(status_code=404, detail="Certificado não encontrado")
+    
+    return certificado
+
+
+@router.get("/gestores/colaborador/{colaborador_id}/certificados")
+async def get_certificados_colaborador(colaborador_id: str):
+    """Lista certificados de um colaborador (para Portal do Colaborador)"""
+    if db is None:
+        return []
+    
+    certificados = await db.certificados_treinamento.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return certificados
+
+
+@router.delete("/gestores/{treinamento_id}")
+async def cancelar_treinamento_gestor(treinamento_id: str):
+    """Cancela/remove um treinamento pendente"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treinamento = await db.treinamentos_gestores.find_one({"id": treinamento_id})
+    if not treinamento:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    if treinamento.get("status") == "concluido":
+        raise HTTPException(status_code=400, detail="Não é possível cancelar treinamento já concluído")
+    
+    await db.treinamentos_gestores.delete_one({"id": treinamento_id})
+    
+    return {"success": True, "message": "Treinamento cancelado"}
