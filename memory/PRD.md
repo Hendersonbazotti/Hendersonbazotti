@@ -55,8 +55,15 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - `GET /api/treinamentos/gestores/empresa/{id}` - Lista treinamentos
 - `POST /api/treinamentos/gestores` - Criar treinamento
 - `PUT /api/treinamentos/gestores/{id}/concluir` - Concluir e emitir certificado
-- `GET /api/treinamentos/gestores/{id}/certificado` - Obter certificado
+- `GET /api/treinamentos/gestores/{id}/certificado` - Obter certificado (PÚBLICO)
 - `GET /api/treinamentos/gestores/colaborador/{id}/certificados` - Certificados do colaborador
+
+**Página de Certificado Digital:**
+- Acesso público via URL: `/certificado/{treinamento_id}`
+- Design elegante e profissional
+- Botões: Compartilhar, Imprimir
+- Código de validação único
+- Pronto para impressão (CSS @media print)
 
 **Arquivos criados/modificados:**
 - `/app/backend/routes/treinamentos.py` - Endpoints do módulo
