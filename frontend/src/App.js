@@ -640,6 +640,10 @@ function App() {
               } 
             />
             <Route 
+              path="/certificado/:certificadoId" 
+              element={<CertificadoTreinamentoPage />} 
+            />
+            <Route 
               path="/demo/simulator/:campaignId" 
               element={<DemoSimulatorPage />} 
             />
