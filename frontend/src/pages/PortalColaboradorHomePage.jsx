@@ -42,6 +42,7 @@ export default function PortalColaboradorHomePage() {
   const [notificacoes, setNotificacoes] = useState([]);
   const [campanhas, setCampanhas] = useState([]);
   const [familiares, setFamiliares] = useState([]);
+  const [certificados, setCertificados] = useState([]);
   const [showFamiliarModal, setShowFamiliarModal] = useState(false);
   const [showDenunciaModal, setShowDenunciaModal] = useState(false);
   const [savingFamiliar, setSavingFamiliar] = useState(false);
