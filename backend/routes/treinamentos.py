@@ -394,11 +394,13 @@ class TreinamentoGestorConcluir(BaseModel):
 
 @router.get("/gestores/videos")
 async def get_videos_treinamento_gestores():
-    """Retorna lista dos 8 vídeos de treinamento de gestores"""
+    """Retorna lista dos 8 vídeos de treinamento de gestores + vídeos educacionais"""
     return {
         "videos": VIDEOS_TREINAMENTO_GESTORES,
         "total": len(VIDEOS_TREINAMENTO_GESTORES),
-        "nome_curso": "Acompanhamento de Riscos Psicossociais"
+        "nome_curso": "Acompanhamento de Riscos Psicossociais",
+        "videos_educacionais": VIDEOS_EDUCACIONAIS_NR1,
+        "total_educacionais": len(VIDEOS_EDUCACIONAIS_NR1)
     }
 
 
