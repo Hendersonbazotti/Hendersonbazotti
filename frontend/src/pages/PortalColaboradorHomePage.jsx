@@ -434,6 +434,48 @@ export default function PortalColaboradorHomePage() {
               </CardContent>
             </Card>
 
+            {/* Meus Certificados */}
+            <Card className="border-purple-200 bg-purple-50/50">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Award className="w-5 h-5 text-purple-600" />
+                  Meus Certificados
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {certificados.length === 0 ? (
+                  <div className="text-center py-4 text-slate-500 text-sm">
+                    <GraduationCap className="w-10 h-10 mx-auto mb-2 text-slate-300" />
+                    <p>Nenhum certificado emitido</p>
+                    <p className="text-xs mt-1">Complete seus treinamentos para obter certificados</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {certificados.map((cert, idx) => (
+                      <Link 
+                        key={idx} 
+                        to={`/certificado/${cert.treinamento_id}`}
+                        className="block p-3 bg-white rounded-lg border border-purple-200 hover:border-purple-400 transition-colors"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-slate-900 text-sm">{cert.curso}</p>
+                            <p className="text-xs text-slate-500">
+                              {new Date(cert.data_conclusao).toLocaleDateString('pt-BR')}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1 text-purple-600">
+                            <Award className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4" />
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Denúncias */}
             <Card className="border-amber-200 bg-amber-50/50">
               <CardHeader>
