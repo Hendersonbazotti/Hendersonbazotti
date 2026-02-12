@@ -67,9 +67,11 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 **Arquivos criados/modificados:**
 - `/app/backend/routes/treinamentos.py` - Endpoints do módulo
-- `/app/frontend/src/pages/TreinamentoGestoresPage.jsx` - Página de gestão
+- `/app/frontend/src/pages/TreinamentoGestoresPage.jsx` - Página de gestão RH
+- `/app/frontend/src/pages/CertificadoTreinamentoPage.jsx` - Página do certificado
+- `/app/frontend/src/pages/PortalColaboradorHomePage.jsx` - Seção "Meus Certificados"
 - `/app/frontend/src/pages/DashboardEmpresa.js` - Link no menu lateral
-- `/app/frontend/src/App.js` - Rota adicionada
+- `/app/frontend/src/App.js` - Rotas adicionadas
 
 ---
 ### ✅ CONSOLIDAÇÃO DE ENDPOINTS LEGADOS - 12/02/2026
