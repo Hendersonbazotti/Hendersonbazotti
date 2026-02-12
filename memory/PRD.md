@@ -29,6 +29,42 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Links funcionais no footer da aplicação
 - Data de última atualização: 07/02/2026
 
+### ✅ MÓDULO DE TREINAMENTO DE GESTORES - 12/02/2026
+**Sistema completo de treinamento com 8 vídeos do YouTube e certificado digital**
+
+**Funcionalidades implementadas:**
+- 8 vídeos de treinamento configurados (YouTube não listados)
+- Painel de gestão no Dashboard do RH
+- Atribuição de treinamento para colaboradores
+- Notificação automática no Portal do Colaborador
+- Emissão de certificado digital com código de validação
+- Botão "Concluir" (vermelho) → "Certificado Emitido" (verde)
+
+**Vídeos do Curso "Acompanhamento de Riscos Psicossociais":**
+1. Integração de novos colaboradores
+2. Preparação para Emergências
+3. Como monitorar indicadores de saúde
+4. Prevenção de doenças ocupacionais
+5. Gestão de Conflitos
+6. Como criar campanhas internas
+7. Como engajar os funcionários
+8. Como implementar ações de saúde mental
+
+**Endpoints criados:**
+- `GET /api/treinamentos/gestores/videos` - Lista os 8 vídeos
+- `GET /api/treinamentos/gestores/empresa/{id}` - Lista treinamentos
+- `POST /api/treinamentos/gestores` - Criar treinamento
+- `PUT /api/treinamentos/gestores/{id}/concluir` - Concluir e emitir certificado
+- `GET /api/treinamentos/gestores/{id}/certificado` - Obter certificado
+- `GET /api/treinamentos/gestores/colaborador/{id}/certificados` - Certificados do colaborador
+
+**Arquivos criados/modificados:**
+- `/app/backend/routes/treinamentos.py` - Endpoints do módulo
+- `/app/frontend/src/pages/TreinamentoGestoresPage.jsx` - Página de gestão
+- `/app/frontend/src/pages/DashboardEmpresa.js` - Link no menu lateral
+- `/app/frontend/src/App.js` - Rota adicionada
+
+---
 ### ✅ CONSOLIDAÇÃO DE ENDPOINTS LEGADOS - 12/02/2026
 **6 endpoints legados removidos do server.py (já existiam nos routers modulares):**
 
