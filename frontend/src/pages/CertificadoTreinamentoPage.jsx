@@ -24,16 +24,9 @@ export default function CertificadoTreinamentoPage() {
 
   const loadCertificado = async () => {
     try {
-      const token = localStorage.getItem('portal_token');
-      if (!token) {
-        navigate('/portal-colaborador');
-        return;
-      }
-
-      // Buscar certificado pelo ID do treinamento
+      // Buscar certificado pelo ID do treinamento (endpoint público)
       const response = await axios.get(
-        `${API}/api/treinamentos/gestores/${certificadoId}/certificado`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        `${API}/api/treinamentos/gestores/${certificadoId}/certificado`
       );
       
       setCertificado(response.data);
