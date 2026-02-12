@@ -313,6 +313,66 @@ VIDEOS_TREINAMENTO_GESTORES = [
     }
 ]
 
+# Vídeos educacionais públicos sobre NR-1 e Saúde Mental
+VIDEOS_EDUCACIONAIS_NR1 = [
+    {
+        "id": "nr1-video-1",
+        "ordem": 1,
+        "titulo": "Impacto da NR-1 na saúde mental: guia completo sobre riscos psicossociais nas empresas",
+        "descricao": "Guia completo sobre o impacto da NR-1 na saúde mental dos colaboradores",
+        "url": "https://www.youtube.com/watch?v=_DDH0q50ZBU",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-2",
+        "ordem": 2,
+        "titulo": "Riscos Psicossociais - A nova NR-1 e a Importância da Saúde Mental no Trabalho",
+        "descricao": "Indexcast #7 - Discussão sobre riscos psicossociais e a nova NR-1",
+        "url": "https://www.youtube.com/watch?v=mFZp5mvgWPk",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-3",
+        "ordem": 3,
+        "titulo": "NR-1 e saúde mental: as mudanças que você precisa entender em 5 minutos",
+        "descricao": "Resumo rápido das principais mudanças da NR-1 relacionadas à saúde mental",
+        "url": "https://www.youtube.com/watch?v=-ycImch3y6U",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-4",
+        "ordem": 4,
+        "titulo": "NR-1 - Compreendendo a Gestão de Riscos Psicossociais",
+        "descricao": "Como implementar a gestão de riscos psicossociais conforme a NR-1",
+        "url": "https://www.youtube.com/watch?v=1tAs7U9qGMs",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-5",
+        "ordem": 5,
+        "titulo": "Entendendo a NR-1: Os riscos psicossociais e suas relações com o trabalho",
+        "descricao": "Webinar explicativo sobre a relação entre riscos psicossociais e o ambiente de trabalho",
+        "url": "https://www.youtube.com/watch?v=jJ8OSj8pDNk",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-6",
+        "ordem": 6,
+        "titulo": "NR-01 na Prática: Trabalho, Saúde Mental e Qualidade de Vida",
+        "descricao": "Aplicação prática da NR-01 para melhoria da qualidade de vida no trabalho",
+        "url": "https://www.youtube.com/watch?v=WMbDI8cNnfo",
+        "tipo": "publico"
+    },
+    {
+        "id": "nr1-video-7",
+        "ordem": 7,
+        "titulo": "NR-1 e Saúde Mental no Trabalho: O Que Muda Para Sua Empresa",
+        "descricao": "Principais mudanças da NR-1 e como afetam a gestão de saúde mental nas empresas",
+        "url": "https://www.youtube.com/watch?v=YYsduURafkY",
+        "tipo": "publico"
+    }
+]
+
 
 class TreinamentoGestorCreate(BaseModel):
     """Criar atribuição de treinamento para gestor"""
