@@ -19,6 +19,7 @@ function TreinamentoGestoresPage() {
   const { user, token } = useAuth();
   const [treinamentos, setTreinamentos] = useState([]);
   const [videos, setVideos] = useState([]);
+  const [videosEducacionais, setVideosEducacionais] = useState([]);
   const [colaboradores, setColaboradores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showNovoModal, setShowNovoModal] = useState(false);
@@ -52,6 +53,7 @@ function TreinamentoGestoresPage() {
 
       setTreinamentos(treinosRes.data || []);
       setVideos(videosRes.data?.videos || []);
+      setVideosEducacionais(videosRes.data?.videos_educacionais || []);
       setColaboradores(colabsRes.data || []);
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
