@@ -426,7 +426,7 @@ function TreinamentoGestoresPage() {
           <div className="py-4">
             <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mb-4">
               <h3 className="font-semibold text-teal-800">Acompanhamento de Riscos Psicossociais</h3>
-              <p className="text-sm text-teal-600 mt-1">8 vídeos • Aproximadamente 2 horas de conteúdo</p>
+              <p className="text-sm text-teal-600 mt-1">8 vídeos internos • Aproximadamente 2 horas de conteúdo</p>
             </div>
             
             <div className="space-y-3">
@@ -451,6 +451,39 @@ function TreinamentoGestoresPage() {
                 </div>
               ))}
             </div>
+
+            {/* Vídeos Educacionais Públicos */}
+            {videosEducacionais.length > 0 && (
+              <>
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mt-6 mb-4">
+                  <h3 className="font-semibold text-purple-800">Vídeos Educacionais Públicos sobre NR-1</h3>
+                  <p className="text-sm text-purple-600 mt-1">{videosEducacionais.length} vídeos complementares • Conteúdo de especialistas</p>
+                </div>
+                
+                <div className="space-y-3">
+                  {videosEducacionais.map((video, index) => (
+                    <div key={video.id} className="flex items-center gap-4 p-3 bg-purple-50/50 rounded-lg border border-purple-100">
+                      <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-700 font-bold text-sm">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-800">{video.titulo}</p>
+                        <p className="text-sm text-slate-500">{video.descricao}</p>
+                      </div>
+                      <a 
+                        href={video.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700"
+                      >
+                        <Play className="w-4 h-4" />
+                        Assistir
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
