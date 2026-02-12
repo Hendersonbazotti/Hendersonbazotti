@@ -125,6 +125,7 @@ import FiltrosAvancadosPage from './pages/FiltrosAvancadosPage';
 import LivroAtasDigitalPage from './pages/LivroAtasDigitalPage';
 import AssistenteCompliancePage from './pages/AssistenteCompliancePage';
 import TreinamentoGestoresPage from './pages/TreinamentoGestoresPage';
+import CertificadoTreinamentoPage from './pages/CertificadoTreinamentoPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
 import TestCredentialsPage from './pages/TestCredentialsPage';
