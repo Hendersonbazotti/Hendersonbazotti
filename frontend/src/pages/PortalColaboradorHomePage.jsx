@@ -4,7 +4,7 @@ import {
   User, LogOut, Heart, Bell, AlertTriangle, Calendar, 
   Phone, Mail, CheckCircle2, Clock, ChevronRight, 
   UserPlus, Building2, Image, MessageSquare, Shield,
-  Loader2, X, Camera
+  Loader2, X, Camera, Award, GraduationCap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
