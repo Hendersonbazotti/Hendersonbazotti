@@ -12,7 +12,7 @@ from datetime import datetime
 logger = logging.getLogger(__name__)
 
 # Configurações Zenvia
-ZENVIA_BASE_URL = "https://api.zenvia.com/v2"
+ZENVIA_BASE_URL = "https://api.zenvia.com/v1"
 
 def get_sms_config() -> Dict[str, str]:
     """Retorna configuração de SMS do ambiente"""
@@ -87,11 +87,10 @@ async def send_sms(
         logger.warning(f"Mensagem SMS truncada de {len(message)} para 160 caracteres")
         message = message[:157] + "..."
     
-    # Headers da API Zenvia
+    # Headers da API Zenvia (v1)
     headers = {
-        "X-API-Token": config["api_token"],
-        "Content-Type": "application/json",
-        "Accept": "application/json"
+        "X-API-TOKEN": config["api_token"],
+        "Content-Type": "application/json"
     }
     
     # Payload da mensagem
