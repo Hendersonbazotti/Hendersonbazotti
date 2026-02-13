@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Key, Copy, CheckCircle2, Shield, Building2, 
   Users, UserCog, Scale, MessageSquare, Lock, Eye, EyeOff,
-  ExternalLink, Info
+  ExternalLink, Info, X, Sparkles, User
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 
 const MASTER_PASSWORD = 'nr1social2024';
 
+// Credenciais de teste (sem o Super Admin)
 const TEST_CREDENTIALS = [
   {
     role: 'Empresa',
@@ -22,17 +23,19 @@ const TEST_CREDENTIALS = [
     credentials: [
       { email: 'empresa@teste.com', password: 'teste123', panel: 'Empresa' }
     ],
-    features: ['Dashboard de riscos', 'Gestão de colaboradores', 'Relatórios NR-1', 'Ações automáticas']
+    features: ['Dashboard de riscos', 'Gestão de colaboradores', 'Relatórios NR-1', 'Ações automáticas'],
+    loginUrl: '/login'
   },
   {
-    role: 'Super Admin',
-    icon: Shield,
-    color: 'purple',
-    description: 'Acesso total à plataforma NR-1 SOCIAL',
+    role: 'Parceiro (Contabilidade)',
+    icon: UserCog,
+    color: 'amber',
+    description: 'Acesso de parceiro contábil',
     credentials: [
-      { email: 'admin@teste.com', password: 'teste123', panel: 'NR-1 SOCIAL' }
+      { email: 'contabilidade@teste.com', password: 'teste123', panel: 'Parceiro' }
     ],
-    features: ['Gestão de empresas', 'Configurações globais', 'Relatórios consolidados', 'Administração']
+    features: ['Clientes do escritório', 'Relatórios fiscais', 'Documentação', 'Gestão de clientes'],
+    loginUrl: '/login'
   },
   {
     role: 'Representante',
@@ -42,17 +45,8 @@ const TEST_CREDENTIALS = [
     credentials: [
       { email: 'representante@teste.com', password: 'teste123', panel: 'Representante' }
     ],
-    features: ['Clientes vinculados', 'Comissões', 'Indicações', 'Relatórios de vendas']
-  },
-  {
-    role: 'Contabilidade',
-    icon: UserCog,
-    color: 'amber',
-    description: 'Acesso de parceiro contábil',
-    credentials: [
-      { email: 'contabilidade@teste.com', password: 'teste123', panel: 'Parceiro' }
-    ],
-    features: ['Clientes do escritório', 'Relatórios fiscais', 'Documentação', 'Gestão de clientes']
+    features: ['Clientes vinculados', 'Comissões', 'Indicações', 'Relatórios de vendas'],
+    loginUrl: '/login'
   },
   {
     role: 'Ouvidoria',
@@ -62,19 +56,39 @@ const TEST_CREDENTIALS = [
     credentials: [
       { email: 'ouvidoria@teste.com', password: 'teste123', panel: 'Ouvidoria' }
     ],
-    features: ['Denúncias recebidas', 'Gestão de casos', 'Anonimato garantido', 'Relatórios']
+    features: ['Denúncias recebidas', 'Gestão de casos', 'Anonimato garantido', 'Relatórios'],
+    loginUrl: '/login'
+  },
+  {
+    role: 'Portal do Colaborador',
+    icon: User,
+    color: 'emerald',
+    description: 'Acesso do colaborador à telemedicina e campanhas',
+    credentials: [
+      { email: 'joao.teste.portal@teste.com', password: 'senha123', panel: 'Portal Colaborador' }
+    ],
+    features: ['Telemedicina 24h', 'Responder campanhas', 'Certificados', 'Familiares'],
+    loginUrl: '/portal-colaborador',
+    extraInfo: 'Empresa: Teste Empresa | Cidade: Chapecó'
   },
   {
     role: 'Advogado',
     icon: Scale,
-    color: 'emerald',
+    color: 'purple',
     description: 'Acesso jurídico para advogados parceiros',
     credentials: [
       { email: 'advogado@teste.com', password: 'teste123', panel: 'Advogado' }
     ],
-    features: ['Casos jurídicos', 'Documentação legal', 'Pareceres', 'Clientes']
+    features: ['Casos jurídicos', 'Documentação legal', 'Pareceres', 'Clientes'],
+    loginUrl: '/login'
   }
 ];
+
+// Limites do modo demonstração
+const DEMO_LIMITS = {
+  funcionarios: 20,
+  campanhas: 3
+};
 
 export default function CredenciaisTestePage() {
   const navigate = useNavigate();
@@ -82,6 +96,7 @@ export default function CredenciaisTestePage() {
   const [password, setPassword] = useState('');
   const [showPasswords, setShowPasswords] = useState({});
   const [copiedItem, setCopiedItem] = useState(null);
+  const [showDemoModal, setShowDemoModal] = useState(false);
 
   const handleUnlock = (e) => {
     e.preventDefault();
@@ -140,10 +155,125 @@ export default function CredenciaisTestePage() {
     return colors[color] || colors.teal;
   };
 
+  // Modal de Demonstração Fixo
+  const DemoModal = () => (
+    <div 
+      className={`fixed left-0 top-0 h-full w-80 bg-slate-800 border-r border-slate-700 shadow-2xl z-50 transform transition-transform duration-300 ${showDemoModal ? 'translate-x-0' : '-translate-x-full'}`}
+      data-testid="demo-modal"
+    >
+      <div className="h-full flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b border-slate-700 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-amber-400" />
+            <span className="font-semibold text-white">Conheça o Sistema</span>
+          </div>
+          <button 
+            onClick={() => setShowDemoModal(false)}
+            className="text-slate-400 hover:text-white p-1"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Content with scroll */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Info Banner */}
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+            <p className="text-amber-200 text-sm">
+              <strong>Empresas de teste</strong> - Faça simulações sem compromisso!
+            </p>
+            <p className="text-amber-200/70 text-xs mt-1">
+              Limite: {DEMO_LIMITS.funcionarios} funcionários, {DEMO_LIMITS.campanhas} campanhas
+            </p>
+          </div>
+
+          {/* Credentials List */}
+          {TEST_CREDENTIALS.map((item, idx) => (
+            <div key={idx} className="bg-slate-900/50 rounded-lg p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${getIconBgColor(item.color)}`}>
+                  <item.icon className={`w-4 h-4 ${getIconColor(item.color)}`} />
+                </div>
+                <div>
+                  <p className="text-white text-sm font-medium">{item.role}</p>
+                  <Badge className={`${getColorClasses(item.color)} text-xs`}>
+                    {item.credentials[0].panel}
+                  </Badge>
+                </div>
+              </div>
+              
+              {item.extraInfo && (
+                <p className="text-xs text-slate-400">{item.extraInfo}</p>
+              )}
+              
+              <div className="space-y-1 text-xs">
+                <div className="flex items-center justify-between bg-slate-800 rounded px-2 py-1">
+                  <span className="text-slate-400">Email:</span>
+                  <div className="flex items-center gap-1">
+                    <span className="text-white font-mono text-xs">{item.credentials[0].email}</span>
+                    <button 
+                      onClick={() => copyToClipboard(item.credentials[0].email, `modal-email-${idx}`)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      {copiedItem === `modal-email-${idx}` ? (
+                        <CheckCircle2 className="w-3 h-3 text-green-400" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between bg-slate-800 rounded px-2 py-1">
+                  <span className="text-slate-400">Senha:</span>
+                  <div className="flex items-center gap-1">
+                    <span className="text-white font-mono text-xs">{item.credentials[0].password}</span>
+                    <button 
+                      onClick={() => copyToClipboard(item.credentials[0].password, `modal-pass-${idx}`)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      {copiedItem === `modal-pass-${idx}` ? (
+                        <CheckCircle2 className="w-3 h-3 text-green-400" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <Link to={item.loginUrl}>
+                <Button size="sm" variant="outline" className="w-full text-xs border-slate-600 text-slate-300 hover:bg-slate-700">
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  Acessar {item.credentials[0].panel}
+                </Button>
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   // Tela de senha
   if (!isUnlocked) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        {/* Banner Fixo */}
+        <button
+          onClick={() => setShowDemoModal(true)}
+          className="fixed left-0 top-1/2 -translate-y-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-4 rounded-r-xl shadow-lg z-40 hover:from-amber-600 hover:to-orange-600 transition-all"
+          style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+          data-testid="demo-banner-btn"
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4" />
+            Conheça o Sistema
+          </span>
+        </button>
+
+        <DemoModal />
+
         <Card className="bg-slate-800 border-slate-700 w-full max-w-md">
           <CardHeader className="text-center">
             <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -200,9 +330,24 @@ export default function CredenciaisTestePage() {
     );
   }
 
-  // Tela de credenciais
+  // Tela de credenciais (desbloqueada)
   return (
     <div className="min-h-screen bg-slate-900 p-4 lg:p-8">
+      {/* Banner Fixo */}
+      <button
+        onClick={() => setShowDemoModal(true)}
+        className="fixed left-0 top-1/2 -translate-y-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-4 rounded-r-xl shadow-lg z-40 hover:from-amber-600 hover:to-orange-600 transition-all"
+        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+        data-testid="demo-banner-btn"
+      >
+        <span className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4" />
+          Conheça o Sistema
+        </span>
+      </button>
+
+      <DemoModal />
+
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -233,14 +378,15 @@ export default function CredenciaisTestePage() {
           </Button>
         </div>
 
-        {/* Aviso */}
+        {/* Aviso - Demonstração */}
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-8">
           <div className="flex items-start gap-3">
             <Shield className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-amber-200 font-medium">Ambiente de Demonstração</p>
               <p className="text-amber-200/70 text-sm mt-1">
-                Estas credenciais são apenas para fins de teste e demonstração. 
+                Empresas de teste - você pode fazer simulações à vontade! 
+                Limite: até {DEMO_LIMITS.funcionarios} funcionários e {DEMO_LIMITS.campanhas} campanhas por empresa de teste.
                 Os dados podem ser resetados periodicamente.
               </p>
             </div>
@@ -266,6 +412,9 @@ export default function CredenciaisTestePage() {
                 <CardDescription className="text-slate-400 text-sm mt-2">
                   {item.description}
                 </CardDescription>
+                {item.extraInfo && (
+                  <p className="text-xs text-slate-500 mt-1">{item.extraInfo}</p>
+                )}
               </CardHeader>
               <CardContent className="space-y-4">
                 {item.credentials.map((cred, credIdx) => {
@@ -340,63 +489,18 @@ export default function CredenciaisTestePage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Login Button */}
+                <Link to={item.loginUrl}>
+                  <Button className="w-full bg-slate-700 hover:bg-slate-600 text-white mt-2">
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Acessar {item.credentials[0].panel}
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           ))}
         </div>
-
-        {/* Portal do Colaborador */}
-        <Card className="bg-slate-800 border-slate-700 mt-8">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Users className="h-5 w-5 text-teal-400" />
-              Portal do Colaborador
-            </CardTitle>
-            <CardDescription className="text-slate-400">
-              O portal do colaborador usa um sistema de login separado. Use os dados abaixo para testar:
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-slate-900 rounded-lg p-4">
-                <p className="text-slate-500 text-xs mb-2">URL do Portal</p>
-                <div className="flex items-center gap-2">
-                  <code className="text-teal-400 text-sm flex-1">/portal-colaborador</code>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => copyToClipboard('/portal-colaborador', 'portal-url')}
-                    className="text-slate-400 hover:text-white"
-                  >
-                    {copiedItem === 'portal-url' ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-400" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-              <div className="bg-slate-900 rounded-lg p-4">
-                <p className="text-slate-500 text-xs mb-2">Credencial de Teste</p>
-                <div className="space-y-1 text-sm">
-                  <p><span className="text-slate-500">Empresa:</span> <span className="text-white">Teste Empresa</span></p>
-                  <p><span className="text-slate-500">Cidade:</span> <span className="text-white">Chapecó</span></p>
-                  <p><span className="text-slate-500">Email:</span> <span className="text-white font-mono">joao.teste.portal@teste.com</span></p>
-                  <p><span className="text-slate-500">Senha:</span> <span className="text-white font-mono">senha123</span></p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-4 flex gap-2">
-              <Button 
-                onClick={() => navigate('/portal-colaborador')}
-                className="bg-teal-600 hover:bg-teal-700"
-              >
-                <ExternalLink className="h-4 w-4 mr-2" />
-                Acessar Portal do Colaborador
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
