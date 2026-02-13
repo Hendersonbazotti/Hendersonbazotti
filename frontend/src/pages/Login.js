@@ -66,6 +66,15 @@ function Login() {
       registerText: 'Acesso exclusivo para ouvidores cadastrados pela empresa',
       registerLabel: null
     },
+    { 
+      id: 'advogado', 
+      label: 'Painel Advogado', 
+      icon: Scale, 
+      description: 'Acesso para advogados e assessoria jurídica',
+      registerLink: null,
+      registerText: 'Acesso exclusivo para advogados vinculados',
+      registerLabel: null
+    },
   ];
 
   const handleSubmit = async (e) => {
