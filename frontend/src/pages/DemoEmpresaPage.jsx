@@ -618,6 +618,18 @@ export default function DemoEmpresaPage() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         {renderStep()}
       </main>
+
+      {/* Tour Guide */}
+      <TourGuide 
+        isActive={showTour} 
+        onClose={() => setShowTour(false)}
+        currentDemoStep={currentStep}
+      />
+      
+      {/* Tour Button - only show on first step */}
+      {currentStep === 'campaign' && !showTour && (
+        <TourButton onClick={() => setShowTour(true)} />
+      )}
     </div>
   );
 }
