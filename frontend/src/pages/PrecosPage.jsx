@@ -159,6 +159,9 @@ function PrecosPage() {
             </div>
           </div>
 
+          {/* Faixa de Logos das Empresas */}
+          <LogosCarousel />
+
           {/* O que está incluso */}
           <div className="mb-12">
             <h2 className="text-2xl font-bold text-white mb-6 text-center">
