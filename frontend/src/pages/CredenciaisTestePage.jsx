@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
-  ArrowLeft, Key, Copy, CheckCircle2, Shield, Building2, 
-  Users, UserCog, Scale, MessageSquare, Lock, Eye, EyeOff,
-  ExternalLink, Info, Sparkles, User, ChevronRight
+  Key, Copy, CheckCircle2, Shield, Building2, 
+  Users, UserCog, Scale, MessageSquare, Eye, EyeOff,
+  ExternalLink, Sparkles, User, ChevronRight, Play,
+  ArrowLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
-
-const MASTER_PASSWORD = 'nr1social2024';
 
 // Credenciais de teste (sem o Super Admin)
 const TEST_CREDENTIALS = [
@@ -22,11 +20,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-teal-500/10',
     borderColor: 'border-teal-500/30',
     textColor: 'text-teal-400',
-    description: 'Acesso ao painel da empresa contratante',
+    description: 'Painel completo da empresa contratante',
     email: 'empresa@teste.com',
     password: 'teste123',
     features: ['Dashboard de riscos', 'Gestão de colaboradores', 'Relatórios NR-1', 'Planos de ação'],
-    loginUrl: '/login'
+    loginUrl: '/login',
+    demoUrl: '/demo/empresa'
   },
   {
     role: 'Parceiro (Contabilidade)',
@@ -35,11 +34,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-amber-500/10',
     borderColor: 'border-amber-500/30',
     textColor: 'text-amber-400',
-    description: 'Acesso de parceiro contábil',
+    description: 'Painel de parceiro contábil',
     email: 'contabilidade@teste.com',
     password: 'teste123',
     features: ['Clientes do escritório', 'Relatórios fiscais', 'Documentação'],
-    loginUrl: '/login'
+    loginUrl: '/login',
+    demoUrl: '/demo/contabilidade'
   },
   {
     role: 'Representante',
@@ -48,11 +48,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-blue-500/10',
     borderColor: 'border-blue-500/30',
     textColor: 'text-blue-400',
-    description: 'Acesso de representante comercial',
+    description: 'Painel de representante comercial',
     email: 'representante@teste.com',
     password: 'teste123',
     features: ['Clientes vinculados', 'Comissões', 'Indicações'],
-    loginUrl: '/login'
+    loginUrl: '/login',
+    demoUrl: '/demo/representante'
   },
   {
     role: 'Portal do Colaborador',
@@ -61,11 +62,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-emerald-500/10',
     borderColor: 'border-emerald-500/30',
     textColor: 'text-emerald-400',
-    description: 'Acesso do colaborador à telemedicina e campanhas',
+    description: 'Acesso do colaborador à telemedicina',
     email: 'joao.teste.portal@teste.com',
     password: 'senha123',
     features: ['Telemedicina 24h', 'Responder campanhas', 'Certificados', 'Familiares'],
     loginUrl: '/portal-colaborador',
+    demoUrl: '/demo/colaborador',
     extraInfo: 'Empresa: Teste Empresa | Cidade: Chapecó'
   },
   {
@@ -75,11 +77,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-rose-500/10',
     borderColor: 'border-rose-500/30',
     textColor: 'text-rose-400',
-    description: 'Acesso ao canal de denúncias',
+    description: 'Canal de denúncias anônimas',
     email: 'ouvidoria@teste.com',
     password: 'teste123',
     features: ['Denúncias recebidas', 'Gestão de casos', 'Anonimato garantido'],
-    loginUrl: '/login'
+    loginUrl: '/login',
+    demoUrl: '/demo/ouvidoria'
   },
   {
     role: 'Advogado',
@@ -88,11 +91,12 @@ const TEST_CREDENTIALS = [
     bgColor: 'bg-purple-500/10',
     borderColor: 'border-purple-500/30',
     textColor: 'text-purple-400',
-    description: 'Acesso jurídico para advogados parceiros',
+    description: 'Painel jurídico para advogados',
     email: 'advogado@teste.com',
     password: 'teste123',
     features: ['Casos jurídicos', 'Documentação legal', 'Pareceres'],
-    loginUrl: '/login'
+    loginUrl: '/login',
+    demoUrl: '/demo/advogado'
   }
 ];
 
@@ -104,20 +108,8 @@ const DEMO_LIMITS = {
 
 export default function CredenciaisTestePage() {
   const navigate = useNavigate();
-  const [isUnlocked, setIsUnlocked] = useState(false);
-  const [password, setPassword] = useState('');
   const [showPasswords, setShowPasswords] = useState({});
   const [copiedItem, setCopiedItem] = useState(null);
-
-  const handleUnlock = (e) => {
-    e.preventDefault();
-    if (password === MASTER_PASSWORD) {
-      setIsUnlocked(true);
-      toast.success('Acesso liberado!');
-    } else {
-      toast.error('Senha incorreta');
-    }
-  };
 
   const copyToClipboard = (text, itemId) => {
     navigator.clipboard.writeText(text);
@@ -130,70 +122,16 @@ export default function CredenciaisTestePage() {
     setShowPasswords(prev => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  // Tela de senha
-  if (!isUnlocked) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex flex-col">
-        <PublicNavbar />
-        
-        <main className="flex-1 flex items-center justify-center px-4 pt-20 pb-12">
-          <div className="max-w-md w-full">
-            <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8 text-center">
-              <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Lock className="h-8 w-8 text-amber-400" />
-              </div>
-              <h1 className="text-2xl font-bold text-white mb-2">Área de Demonstração</h1>
-              <p className="text-slate-400 mb-6">
-                Digite a senha para acessar as credenciais de teste
-              </p>
-              
-              <form onSubmit={handleUnlock} className="space-y-4">
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Digite a senha..."
-                  className="bg-slate-900 border-slate-700 text-white text-center"
-                  data-testid="password-input"
-                />
-                <Button 
-                  type="submit" 
-                  className="w-full bg-teal-600 hover:bg-teal-700"
-                  data-testid="unlock-btn"
-                >
-                  <Key className="h-4 w-4 mr-2" />
-                  Desbloquear
-                </Button>
-              </form>
-              
-              <div className="mt-6 p-4 bg-slate-900/50 rounded-lg border border-slate-700">
-                <div className="flex items-start gap-2 text-left">
-                  <Info className="h-4 w-4 text-slate-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-slate-500">
-                    Esta página contém credenciais de teste para demonstração da plataforma. 
-                    O acesso é restrito a desenvolvedores e demonstradores autorizados.
-                  </p>
-                </div>
-              </div>
-            </div>
-            
-            <Button 
-              variant="ghost" 
-              className="w-full mt-4 text-slate-400 hover:text-white"
-              onClick={() => navigate(-1)}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Voltar
-            </Button>
-          </div>
-        </main>
-        
-        <PublicFooter />
-      </div>
-    );
-  }
+  const handleAccessDemo = (item) => {
+    // Navegar para a demonstração interativa
+    if (item.demoUrl) {
+      navigate(item.demoUrl);
+    } else {
+      // Fallback: abrir login normal
+      navigate(item.loginUrl);
+    }
+  };
 
-  // Tela de credenciais (desbloqueada)
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col">
       <PublicNavbar />
@@ -204,26 +142,26 @@ export default function CredenciaisTestePage() {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-full px-4 py-2 mb-6">
               <Sparkles className="h-4 w-4 text-amber-400" />
-              <span className="text-amber-300 text-sm font-medium">Ambiente de Demonstração</span>
+              <span className="text-amber-300 text-sm font-medium">Conheça o Sistema por Dentro</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Credenciais de Teste
+              Demonstração Interativa
             </h1>
             <p className="text-slate-400 max-w-2xl mx-auto">
-              Use estas credenciais para testar a plataforma. Empresas de teste podem fazer simulações à vontade! 
-              <span className="text-amber-400"> Limite: até {DEMO_LIMITS.funcionarios} funcionários e {DEMO_LIMITS.campanhas} campanhas.</span>
+              Clique em qualquer painel para entrar diretamente na demonstração. 
+              <span className="text-teal-400"> Explore à vontade - são dados de teste!</span>
             </p>
           </div>
 
           {/* Aviso */}
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-8">
+          <div className="bg-teal-500/10 border border-teal-500/30 rounded-xl p-4 mb-8">
             <div className="flex items-start gap-3">
-              <Shield className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <Shield className="h-5 w-5 text-teal-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-amber-200 font-medium">Conheça o sistema por dentro!</p>
-                <p className="text-amber-200/70 text-sm mt-1">
-                  Estas são empresas de teste - você pode criar campanhas, cadastrar funcionários e ver como funcionam 
-                  os relatórios, planos de ação e reavaliações. Os dados podem ser resetados periodicamente.
+                <p className="text-teal-200 font-medium">Ambiente 100% Seguro para Testes</p>
+                <p className="text-teal-200/70 text-sm mt-1">
+                  Estes são dados fictícios. Você pode criar campanhas, cadastrar funcionários e ver como funcionam 
+                  os relatórios, planos de ação e reavaliações sem afetar dados reais.
                 </p>
               </div>
             </div>
@@ -234,11 +172,12 @@ export default function CredenciaisTestePage() {
             {TEST_CREDENTIALS.map((item, idx) => (
               <div 
                 key={idx} 
-                className={`${item.bgColor} border ${item.borderColor} rounded-xl p-6 hover:scale-[1.02] transition-transform`}
+                className={`${item.bgColor} border ${item.borderColor} rounded-xl p-6 hover:scale-[1.02] transition-all cursor-pointer group`}
+                onClick={() => handleAccessDemo(item)}
               >
                 {/* Header do Card */}
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`w-12 h-12 ${item.bgColor} border ${item.borderColor} rounded-lg flex items-center justify-center`}>
+                  <div className={`w-12 h-12 ${item.bgColor} border ${item.borderColor} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
                     <item.icon className={`h-6 w-6 ${item.textColor}`} />
                   </div>
                   <div>
@@ -264,7 +203,7 @@ export default function CredenciaisTestePage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => copyToClipboard(item.email, `email-${idx}`)}
+                      onClick={(e) => { e.stopPropagation(); copyToClipboard(item.email, `email-${idx}`); }}
                       className="text-slate-400 hover:text-white h-8 w-8 p-0"
                     >
                       {copiedItem === `email-${idx}` ? (
@@ -286,7 +225,7 @@ export default function CredenciaisTestePage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => togglePasswordVisibility(idx)}
+                      onClick={(e) => { e.stopPropagation(); togglePasswordVisibility(idx); }}
                       className="text-slate-400 hover:text-white h-8 w-8 p-0"
                     >
                       {showPasswords[idx] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -294,7 +233,7 @@ export default function CredenciaisTestePage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => copyToClipboard(item.password, `pass-${idx}`)}
+                      onClick={(e) => { e.stopPropagation(); copyToClipboard(item.password, `pass-${idx}`); }}
                       className="text-slate-400 hover:text-white h-8 w-8 p-0"
                     >
                       {copiedItem === `pass-${idx}` ? (
@@ -316,21 +255,41 @@ export default function CredenciaisTestePage() {
                 </div>
 
                 {/* Botão de Acesso */}
-                <Link to={item.loginUrl}>
-                  <Button className={`w-full ${item.bgColor} border ${item.borderColor} ${item.textColor} hover:bg-slate-800`}>
-                    Acessar
-                    <ChevronRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </Link>
+                <Button className={`w-full bg-slate-800 hover:bg-slate-700 ${item.textColor} border ${item.borderColor}`}>
+                  <Play className="h-4 w-4 mr-2" />
+                  Entrar na Demonstração
+                  <ChevronRight className="h-4 w-4 ml-2" />
+                </Button>
               </div>
             ))}
           </div>
 
+          {/* Info adicional */}
+          <div className="mt-12 text-center">
+            <p className="text-slate-500 text-sm mb-4">
+              Ou se preferir, faça login manualmente com as credenciais acima
+            </p>
+            <div className="flex justify-center gap-4">
+              <Link to="/login">
+                <Button variant="outline" className="border-slate-700 text-slate-300">
+                  <Building2 className="h-4 w-4 mr-2" />
+                  Login Empresa
+                </Button>
+              </Link>
+              <Link to="/portal-colaborador">
+                <Button variant="outline" className="border-slate-700 text-slate-300">
+                  <User className="h-4 w-4 mr-2" />
+                  Portal Colaborador
+                </Button>
+              </Link>
+            </div>
+          </div>
+
           {/* Botão Voltar */}
-          <div className="text-center mt-12">
+          <div className="text-center mt-8">
             <Button 
-              variant="outline" 
-              className="border-slate-700 text-slate-300 hover:bg-slate-800"
+              variant="ghost" 
+              className="text-slate-400 hover:text-white"
               onClick={() => navigate('/empresas')}
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
