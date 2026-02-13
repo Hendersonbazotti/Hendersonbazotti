@@ -450,14 +450,29 @@ function RegistrarEmpresaSelfService() {
           </div>
         </div>
 
-        {/* Setup Fee Info */}
+        {/* Activation Fee Info */}
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
           <div className="flex items-start gap-3">
             <CreditCard className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-amber-400 font-medium">Taxa de Setup + Treinamento: R$ {SETUP_FEE.toFixed(2)}</p>
+              <p className="text-amber-400 font-medium">Taxa de Ativação: R$ {ACTIVATION_FEE.toFixed(2)}</p>
               <p className="text-slate-400 text-sm mt-1">
-                Pagamento único com boleto de 7 dias. Após confirmação, você terá acesso completo à plataforma.
+                Após {TRIAL_DAYS} dias corridos de teste gratuito, o contrato entra em vigência com o pagamento 
+                da taxa de ativação. O não pagamento implica no bloqueio do sistema e contrato sem validade.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Trial Info */}
+        <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <Clock className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-blue-400 font-medium">Período de Teste: {TRIAL_DAYS} dias grátis (Piloto)</p>
+              <p className="text-slate-400 text-sm mt-1">
+                Durante o piloto você pode: cadastrar até {TRIAL_LIMITS.funcionarios} funcionários, 
+                fazer {TRIAL_LIMITS.campanhas} campanha, {TRIAL_LIMITS.reavaliacoes} reavaliação e {TRIAL_LIMITS.pulsos} pulso.
               </p>
             </div>
           </div>
