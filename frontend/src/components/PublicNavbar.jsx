@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, User, Building2, ChevronDown } from 'lucide-react';
+import { Menu, X, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showLoginMenu, setShowLoginMenu] = useState(false);
   const location = useLocation();
 
   const navLinks = [
@@ -50,39 +49,17 @@ function PublicNavbar() {
 
           {/* CTA Buttons - Desktop */}
           <div className="hidden lg:flex items-center gap-2">
-            {/* Login Dropdown */}
-            <div className="relative">
+            <Link to="/login">
               <Button 
                 variant="ghost" 
                 size="sm" 
                 className="text-slate-300 hover:text-white flex items-center gap-1"
-                onClick={() => setShowLoginMenu(!showLoginMenu)}
-                onBlur={() => setTimeout(() => setShowLoginMenu(false), 200)}
+                data-testid="navbar-login-btn"
               >
-                <Building2 className="w-4 h-4" />
+                <LogIn className="w-4 h-4" />
                 Login
-                <ChevronDown className={`w-4 h-4 transition-transform ${showLoginMenu ? 'rotate-180' : ''}`} />
               </Button>
-              
-              {showLoginMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-2 z-50">
-                  <Link 
-                    to="/login" 
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
-                  >
-                    <Building2 className="w-4 h-4" />
-                    Empresa / Parceiro
-                  </Link>
-                  <Link 
-                    to="/portal-colaborador" 
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
-                  >
-                    <User className="w-4 h-4" />
-                    Portal do Colaborador
-                  </Link>
-                </div>
-              )}
-            </div>
+            </Link>
             
             <Link to="/registrar">
               <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
@@ -119,24 +96,15 @@ function PublicNavbar() {
                 </Link>
               ))}
               
-              {/* Mobile Login Options */}
+              {/* Mobile Login */}
               <div className="border-t border-slate-700 mt-2 pt-2">
-                <p className="px-4 py-1 text-xs text-slate-500 uppercase">Acessar</p>
                 <Link 
                   to="/login" 
                   className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Building2 className="w-4 h-4" />
-                  Empresa / Parceiro
-                </Link>
-                <Link 
-                  to="/portal-colaborador" 
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <User className="w-4 h-4" />
-                  Portal do Colaborador
+                  <LogIn className="w-4 h-4" />
+                  Login
                 </Link>
               </div>
               
