@@ -434,6 +434,15 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Dashboard Advogado */}
+            <Route 
+              path="/dashboard/advogado" 
+              element={
+                <PrivateRoute role="advogado">
+                  <DashboardAdvogado />
+                </PrivateRoute>
+              } 
+            />
             {/* Dashboard Colaborador */}
             <Route 
               path="/dashboard/colaborador" 
