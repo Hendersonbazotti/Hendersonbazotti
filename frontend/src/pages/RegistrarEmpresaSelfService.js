@@ -595,7 +595,7 @@ function RegistrarEmpresaSelfService() {
 
             <p><strong>CLÁUSULA QUARTA - DAS OBRIGAÇÕES DA CONTRATANTE</strong></p>
             <ul className="pl-8 list-disc space-y-1">
-              <li>Efetuar o pagamento da taxa de setup em até 7 dias após o cadastro</li>
+              <li>Efetuar o pagamento da taxa de ativação em até {TRIAL_DAYS} dias corridos após o cadastro</li>
               <li>Fornecer a listagem de colaboradores em até 5 dias úteis após a confirmação do pagamento</li>
               <li>Manter os dados cadastrais atualizados</li>
               <li>Informar entrada e saída de colaboradores</li>
