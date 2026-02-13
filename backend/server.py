@@ -2104,6 +2104,63 @@ api_router.include_router(planner_router.router)
 # Public Pages Router (PDFs públicos LGPD, Relatório Exemplo)
 api_router.include_router(public_pages_router.router)
 
+# =====================================================
+# SMS TEST ENDPOINT (Temporary for debugging)
+# =====================================================
+class SMSTestRequest(BaseModel):
+    phone: str
+    message: Optional[str] = "Teste NR-1 SOCIAL - Zenvia SMS"
+
+@api_router.post("/sms/test")
+async def test_sms_endpoint(request: SMSTestRequest):
+    """
+    Test SMS sending with detailed logging for debugging Zenvia integration.
+    """
+    import json
+    
+    # Get SMS config
+    config = get_sms_config()
+    logger.info(f"[SMS Test] Config loaded - API Token exists: {bool(config['api_token'])}")
+    logger.info(f"[SMS Test] Sender ID: {config['sender_id']}")
+    
+    # Format phone number
+    formatted_phone = format_phone_brazil(request.phone)
+    logger.info(f"[SMS Test] Original phone: {request.phone}")
+    logger.info(f"[SMS Test] Formatted phone: {formatted_phone}")
+    
+    # Send SMS
+    result = await send_sms(
+        to_phone=request.phone,
+        message=request.message,
+        log_to_db=True,
+        db=db
+    )
+    
+    logger.info(f"[SMS Test] Full result: {json.dumps(result, default=str)}")
+    
+    return {
+        "config": {
+            "api_token_set": bool(config['api_token']),
+            "sender_id": config['sender_id']
+        },
+        "phone": {
+            "original": request.phone,
+            "formatted": formatted_phone
+        },
+        "result": result
+    }
+
+@api_router.get("/sms/config")
+async def get_sms_config_endpoint():
+    """Check SMS configuration status."""
+    config = get_sms_config()
+    return {
+        "configured": is_sms_configured(),
+        "sender_id": config['sender_id'],
+        "api_token_set": bool(config['api_token']),
+        "api_token_preview": config['api_token'][:8] + "..." if config['api_token'] else None
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
