@@ -134,27 +134,25 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-slate-900" data-testid="login-page">
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/95 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="flex items-center gap-2">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
-              <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link to="/criar-conta">
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
-                  Criar Conta
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PublicNavbar />
       
-      <div className="pt-12 pb-16 px-4">
+      <div className="pt-24 pb-16 px-4">
         <div className="max-w-5xl mx-auto">
+          {/* Demo Interativo Button */}
+          <div className="flex justify-center mb-6">
+            <Link
+              to="/credenciais-teste"
+              className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-2xl shadow-lg border border-gray-200 transition-all duration-200 text-sm"
+              data-testid="demo-interativo-btn"
+            >
+              <Play className="w-4 h-4 fill-teal-500 text-teal-500" />
+              <div className="flex flex-col items-start">
+                <span className="font-medium">Demonstração Interativa</span>
+                <span className="text-xs text-gray-500">tour virtual</span>
+              </div>
+            </Link>
+          </div>
+
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-white mb-2">Login</h1>
             <p className="text-slate-400">Selecione o painel e entre com suas credenciais</p>
@@ -290,14 +288,7 @@ function Login() {
         </div>
       </div>
       
-      {/* Footer */}
-      <footer className="border-t border-slate-800 py-6">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm text-slate-500">
-            © 2026 NR-1 SOCIAL. Todos os direitos reservados.
-          </p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
