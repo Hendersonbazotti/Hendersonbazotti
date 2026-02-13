@@ -5,6 +5,38 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 13/02/2026
 
+### ✅ INTEGRAÇÃO EMAIL GOOGLE WORKSPACE - 13/02/2026
+**Configurado envio de emails transacionais via SMTP Google Workspace**
+
+**Configurações:**
+- Servidor: smtp.gmail.com:587
+- Email: contato@nr1.social.br
+- Autenticação: Senha de App do Google
+
+**Funcionalidades de Email Disponíveis:**
+- Confirmação de cadastro de leads
+- Aceite LGPD com link de confirmação
+- Contratos de parceria (Contabilidade/Representante)
+- Convites para empresas com senha temporária
+- Follow-up automático
+- Kit de boas-vindas
+
+**Templates implementados:**
+1. `template_lead_empresa_confirmacao` - Confirmação de lead
+2. `template_lgpd_consent` - Link de aceite LGPD
+3. `template_contrato_contabilidade` - Contrato parceiro contabilidade
+4. `template_contrato_representante` - Contrato representante
+5. `template_convite_empresa_rh` - Convite com senha temporária
+6. `template_followup` - Follow-up automático
+7. `template_kit_boas_vindas` - Kit de marketing
+
+**Arquivo configurado:**
+- `/app/backend/.env` - Credenciais SMTP
+
+**Status:** ✅ TESTADO E FUNCIONANDO
+
+---
+
 ### ✅ MELHORIAS UI/UX PÁGINAS PÚBLICAS - 13/02/2026
 **Implementadas melhorias de UI/UX solicitadas pelo usuário**
 
