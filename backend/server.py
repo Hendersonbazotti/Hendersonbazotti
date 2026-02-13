@@ -2045,6 +2045,9 @@ api_router.include_router(cadastro_publico_router.router)
 rh_features_router.set_dependencies(db, get_current_user)
 api_router.include_router(rh_features_router.router)
 
+# Advogado Router
+app.include_router(advogado_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
