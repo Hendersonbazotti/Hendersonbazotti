@@ -1,66 +1,97 @@
 <analysis>**original_problem_statement:**
-The user's primary goal was to conduct a massive refactoring of the monolithic  file for the NR-1 SOCIAL platform. The initial goal of reducing the file to under 10,000 lines was met and extended to <8,000 lines, then further to a complete architectural overhaul by modularizing all routers and models. After the refactoring, the user requested a bug fix for an incorrect WhatsApp number and a new feature to add three legal pages (Privacy Policy, Terms of Use, LGPD) to the site's footer, with content provided via documents.
+The user's initial goal was to refactor a large monolithic  file, which was successfully completed. Development then shifted to a series of feature requests and UI/UX improvements. These included fixing a WhatsApp number, adding legal pages, creating a cookie banner, implementing a comprehensive manager training module with video integration and certificate generation, and gathering requirements for major third-party integrations (Asaas for payments, Zenvia for SMS).
+
+The most recent and critical user request (from message #383) is to build a complete, interactive, public-facing demonstration flow. This involves making the test credentials page password-free and creating a simulated, multi-step experience of launching a campaign, viewing real-time-like results, generating reports, and seeing a final dossier of documents. This request also includes significant changes to the site's main navigation and login pages.
 
 PRODUCT REQUIREMENTS:
 -   The application must be stable and production-ready.
--   All core features must be functional and tested.
--   The backend architecture must be modular and scalable, with  significantly reduced in size.
--   Fix known bugs, such as the incorrect WhatsApp number.
--   Implement new features as requested, such as the legal pages.
--   Implement real email/SMS notifications as a final step once the system is stable.
+-   Implement an interactive, public demo flow to showcase the platform's features without requiring user registration.
+-   Finalize major integrations for payments (Asaas) and notifications (Zenvia for SMS, and an email provider) once the user provides the necessary credentials.
+-   Ensure the user interface is clean, intuitive, and provides good navigability.
+-   The test/demo environment must be completely isolated from production data.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-A full-stack React/FastAPI/MongoDB application that has undergone a successful and massive backend refactoring.
-
--   **Major Refactoring Complete**:  has been reduced from **~11,937 lines** to **2,437 lines** (~80% reduction).
--   **Modular Architecture**: The backend is now highly organized. All API logic has been migrated into over 50 modular router files in . All Pydantic models have been centralized in a new  directory. The legacy  directory has been removed.
--   **Bug Fix**: An incorrect WhatsApp number was found and corrected across three frontend files.
--   **New Feature Started**: In response to a user request, the agent has started creating three new legal pages. The content has been extracted from user-provided documents, and the empty React page components have been created.
+A full-stack React/FastAPI/MongoDB application. The backend is modular. A manager training module with YouTube video integration and certificate generation is fully functional, including a public page for certificate validation. The user registration flow has been updated with a new pricing model, a 15-day trial period, and a contract. The agent has just begun implementing a major user request for a public, interactive demo and a significant UI/navigation overhaul.
 
 **Last working item**:
--   **Last item agent was working**: Implementing the user's request to add Política de Privacidade, Termos de Uso, and LGPD pages to the website. The agent created the empty page components and extracted the text content from the user-provided documents.
+-   **Last item agent was working**: Implementing a large, multi-part user request to create an interactive demo and overhaul site navigation. The agent began by:
+    1.  Removing the password protection from the  page to make it a public demo entry point.
+    2.  Creating a new, dedicated page for the interactive demo: .
+    3.  Adding the route for the new demo page in .
+    4.  Starting to modify the main login page () to add the public navigation header and a new sidebar section for Portal do Colaborador user creation.
 -   **Status**: IN PROGRESS
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: screenshot tool. After populating the pages with content, adding the routes in , and adding links to the footer, the agent should use the screenshot tool to verify the links appear and navigate correctly to the new pages, and that the content is displayed properly.
+-   **Which testing method agent to use?**: screenshot tool. This is a large, multi-step frontend feature. The agent should use the screenshot tool incrementally to verify each part of the UI and flow as it's built (e.g., test the new login page layout, then test each step of the interactive demo).
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   There are no high-priority pending issues.
+-   **Issue 1: (P0) Complete the Interactive Demo and UI/UX Overhaul**
+    -   This is the current highest-priority task, based on the user's detailed request in message #383. The work has started but is far from complete.
+
+**Issues Detail**:
+-   **Issue 1: Complete the Interactive Demo and UI/UX Overhaul**
+    -   **Attempted fixes**: The agent correctly identified the relevant files and started making changes to , , and .
+    -   **Next debug checklist**:
+        1.  **Finalize  changes**: Add the main navigation header and the Portal do Colaborador sign-up link to the sidebar as requested.
+        2.  **Build **: This is the core of the task. Implement the full multi-step simulation:
+            -   Show a Create Campaign button.
+            -   After clicking, display a progress bar with the message conectando com os celulares dos colaboradores.
+            -   Simulate real-time data population in a dashboard with fictitious sector data (e.g., Setor A: 58/70 responded). Generate random risk distributions (high, medium, low) for 8 sectors.
+            -   Create a multi-step wizard flow that guides the user through the Evidências, Relatório, Plano de Ação, Ata, and Reavaliação tabs.
+            -   Simulate a notification being sent to collaborators about telemedicina sessions.
+            -   Create a final Dossier page showing all generated documents (report, action plan, ata) as signed and stored.
+        3.  **Update **: Ensure the Empresa card links directly to the new  page.
+    -   **Why fix this issue and what will be achieved with the fix?**: This will create a powerful sales and marketing tool, allowing potential customers to experience the platform's core value proposition without needing to register or commit.
+    -   **Status**: IN PROGRESS
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: frontend
+    -   **Blocked on other issue**: None
 
 **In progress Task List**:
--   **Task 1: (P0) Complete the Addition of Legal Pages**
-    -   **Where to resume**:
-        1.  Populate the new React components (, , ) with the extracted text content.
-        2.  Add routes for these new pages in .
-        3.  Modify  to add links to the three new pages.
-    -   **What will be achieved with this?**: Fulfills the user's request to have dedicated, accessible pages for legal and compliance information.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: frontend
+-   **Task 1: (P0) Asaas Payment Integration**
+    -   **Where to resume**: The entire implementation is pending. The agent has the pricing logic (R$ 29,90/employee, min 20, R$ 297 activation fee) and integration playbook.
+    -   **What will be achieved with this?**: A fully automated billing system with variable pricing, a 15-day trial, and automatic access control based on payment status.
+    -   **Status**: BLOCKED
+    -   **Should Test frontend/backend/both after fix?**: both
+    -   **Blocked on something**: Waiting for the user to provide the **Asaas Partner API Key**.
 
 **Upcoming and Future Tasks**
+-   **Upcoming Tasks:**
+    -   **(P1) Zenvia SMS Integration**: Implement real-time SMS notifications for campaigns and alerts. This is **BLOCKED** until the user provides the **Zenvia API Token**.
+    -   **(P1) Email Integration**: Implement real email notifications. This is **BLOCKED** until the user chooses a provider (e.g., SendGrid, Resend) and creates a corporate email address.
+
 -   **Future Tasks:**
-    -   **(P1) Implement Real Email/SMS Notifications**: A final task from the original plan, to be done after the application is fully stabilized.
-    -   **(P2) Consolidate Remaining Legacy Endpoints**: The  file still contains 6 endpoints for frontend compatibility. These could be aliased and moved to the appropriate router for a final cleanup.
-    -   **(P3) Investigate Intermittent Blank Screens**: A known, low-priority recurring issue.
+    -   **(P2) Investigate Intermittent Blank Screens**: A known, low-priority recurring issue where parts of the app render a blank screen.
+    -   **(P3) Final  Cleanup**: The  file still contains helper functions that could potentially be moved to shared utility files for a final cleanup.
 
 **Completed work in this session**
--   **🎉 Massive Backend Refactoring Completed**:
-    -   Reduced  from **~11,937 lines to 2,437 lines** (~80% reduction).
-    -   Migrated dozens of endpoints into over 50 modular router files (e.g., , , , etc.).
--   **Architectural Cleanup**:
-    -   Consolidated the legacy  directory into .
-    -   Created a new  directory and migrated all **43 Pydantic model classes** from  into organized files.
-    -   Centralized shared helper functions into .
--   **Bug Fix**:
-    -   Corrected an incorrect WhatsApp phone number ( -> ) in three frontend files.
--   **Testing**: Performed extensive iterative testing using  and screenshots to ensure stability throughout the refactoring.
--   **Documentation**: Created  and continuously updated .
+-   **Manager Training Module & Certificate System**:
+    -   Implemented a full training flow for managers with 8 private YouTube videos.
+    -   Created a backend and frontend () for RH to assign, track, and complete trainings.
+    -   Built an automatic certificate generation system upon training completion.
+    -   Created a public, shareable certificate page () for validation.
+-   **Content Expansion**:
+    -   Added 7 public, educational YouTube videos to the training module as supplementary material.
+-   **UI/UX and Navigation Overhaul**:
+    -   Implemented a new pricing model, 15-day trial logic, and an updated contract in the registration page ().
+    -   Completely redesigned the  page twice based on user feedback, turning it into a well-organized, public demo hub.
+    -   Improved the main site navigation by adding a Login dropdown with separate links for Empresa and Portal do Colaborador.
+-   **Initial Legal/Compliance Features**:
+    -   Added Política de Privacidade, Termos de Uso, and LGPD pages.
+    -   Implemented a cookie consent banner.
+-   **Backend Refactoring & Bug Fixes**:
+    -   Consolidated 6 legacy endpoints from , further modularizing the architecture.
+    -   Redesigned the floating WhatsApp button for better visual consistency.
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Intermittent Blank Screens**
     -   A low-priority but persistent issue where parts of the application sometimes render a blank screen. It is currently mitigated by a React , but the root cause is unknown.
+    -   **Debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze console logs for unhandled errors when the blank screen appears.
+    -   **Why to solve this issue and what will be achieved with this?**: Improves application stability and user experience.
+    -   **Should Test frontend/backend/both after fix?**: frontend
+    -   **Is recurring issue?**: Y
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
@@ -71,65 +102,66 @@ A full-stack React/FastAPI/MongoDB application that has undergone a successful a
 
 
 **Key Technical Concepts**
--   **Aggressive Backend Refactoring**: Systematically breaking down a monolithic FastAPI file into modular  files.
--   **Dependency Injection Workaround**: Implemented a lazy dependency wrapper in certain routers to handle dependencies not available at import time.
--   **Model Centralization**: Moving all Pydantic models into a dedicated  package for better organization.
+-   **Interactive Simulation**: Building a multi-step, stateful frontend demonstration that simulates backend processes (like campaign progress) without actual database writes.
+-   **Dynamic Pricing UI**: Creating a frontend calculator that updates pricing in real-time based on user input (number of employees).
+-   **Conditional Rendering**: Using React state to manage complex UI flows, such as trial periods, demo modes, and multi-step forms.
+-   **Component-Based Architecture**: Extensive use of React components for creating modular and reusable UI elements (e.g., banners, modals, navigation).
 
 **key DB schema**
--   No changes were made to the database schema.
+-   **treinamentos_gestores**: 
+-   **certificados_treinamento**: 
 
 **All files of reference**
--   **New Files Created**:
-    -   All files under 
-    -   Numerous router files under  including , , .
-    -   
-    -   
-    -   
-    -   
--   **Key Files Modified**:
-    -    (Core of the refactoring).
-    -    (WhatsApp fix).
-    -    (WhatsApp fix).
-    -    (WhatsApp fix).
-    -    (Updated with progress).
+-   **Key New/Modified Files**:
+    -   : **(New)** Created to house the interactive campaign simulation.
+    -   : **(Modified)** Completely overhauled to be a public, password-less demo hub.
+    -   : **(Modified)** Being updated to include a public header and a new sidebar section.
+    -   : **(New)** Manages the assignment and tracking of manager trainings.
+    -   : **(New)** Public page to display and validate a generated certificate.
+    -   : **(Modified)** Updated with the new pricing model, trial period, and contract terms.
+    -   : **(Modified)** Added numerous endpoints to support the entire training and certificate lifecycle.
 
 **Areas that need refactoring**:
--   : Still contains 6 legacy endpoints for frontend compatibility. These could be moved to the  router with aliases for a final cleanup.
+-   None at this time. The last refactoring was extensive, and current work is focused on new features.
 
 **key api endpoints**
--   Most endpoints are now served by their respective modular routers.
--   The 6 remaining endpoints in : ,  (POST/GET),  (GET/PUT), .
+-   : (GET, POST) Manage manager training sessions.
+-   : (POST) Mark a training as complete and generate a certificate.
+-   : (GET) Fetch lists of internal and public educational videos.
+-   : (GET) Publicly fetch certificate data for validation.
 
 **Critical Info for New Agent**
--   **Refactoring is Complete**: The main refactoring effort is finished. The architecture is stable and organized.
--   **Current Task is Frontend**: The immediate priority is a frontend task: creating three new static pages (Privacy Policy, Terms of Use, LGPD) and linking them in the footer.
--   **Content is Ready**: The text for the new pages has already been extracted from user-provided documents.
--   **Page Shells are Created**: The React components for the three pages exist but are empty of content.
--   **Password for Test Area**:  for the  page.
+-   **PRIORITY #1 is the Interactive Demo**: The user's last message (#383) is a very large and detailed request to build a public, interactive demo flow. You must focus on completing all parts of this request. The work has already been started in  and related files.
+-   **Follow User UI/UX Specifics**: The user is very particular about the user interface and flow. Re-read message #383 carefully to understand the expectations for the simulated campaign, progress bars, and multi-step report generation.
+-   **Blocked Integrations**: Do not attempt to work on Asaas, Zenvia, or Email integrations. They are all blocked pending credentials from the user. Remind the user of what is needed only after completing the current interactive demo task.
+-   **Source of Truth is the Latest Prompt**: The user has changed their mind about UI details. Trust the most recent instructions. For example, the request to add Portal do Colaborador to the login page's sidebar supersedes previous implementations.
 
 **documents and test reports created in this job**
 -   
 -    (Updated extensively)
--   User-provided artifacts (content for new pages):
-    - 
-    - 
-    - 
 
 **Last 10 User Messages and any pending HUMAN messages**
--   **User**: Provided a WhatsApp link with a wrong number and asked for it to be corrected to . (Completed)
--   **User**: Stated they forgot the password for the test area. (Agent provided password )
--   **User**: Requested the creation of Politica de Privacidade, Termo de Uso, and LGPD pages below the footer, with text provided in attached documents. (In Progress)
--   **Pending Action**: The user is waiting for the three new legal pages to be implemented.
+1.  **User (#383)**: A massive request to make the test credentials page public, remove the password, and build a complete, multi-step interactive demo simulating a campaign from start to finish, including fake real-time data and report generation. Also requested major changes to the login page navigation. (IN PROGRESS)
+2.  **User (#382)**: Acknowledges the previous UI improvements. (COMPLETED)
+3.  **User (#380, #378, #376)**: Observing and approving the step-by-step improvements to the credentials page. (COMPLETED)
+4.  **User (#356)**: Expressed dissatisfaction with the previous state of the credentials and login pages, describing them as confusing and fragmented, which prompted the latest overhaul. (ADDRESSED)
+5.  **User (#314)**: Provided detailed requirements for the 15-day trial, R$ 297 activation fee, and the concept of a public demo area. (IN PROGRESS)
+6.  **User (#312)**: Confirmed the pricing model: R$ 29,90/employee (min 20) and a 15-day trial. (COMPLETED)
+7.  **User (#310)**: Explained their Asaas account structure (partner sub-account) and confirmed payment methods. (COMPLETED)
+8.  **User (#306)**: Asked for a step-by-step guide on Asaas integration. (COMPLETED)
+9.  **User (#265)**: Provided a document with more YouTube videos to be added. (COMPLETED)
+10. **User (#215)**: Agreed to the suggestion of making the training certificate downloadable/viewable by the collaborator. (COMPLETED)
 
 **Project Health Check:**
--   **Broken**: The root cause of intermittent blank screens remains unknown.
--   **Mocked**: All email and SMS notifications are still mocked (they print to backend logs).
+-   **Broken**: The interactive demo flow is currently non-existent/broken as it is mid-implementation. The root cause of intermittent blank screens remains unknown.
+-   **Mocked**: All Email and SMS notifications are mocked (print to logs). The Asaas payment integration is not yet implemented.
 
 **3rd Party Integrations**
--   Emergent LLM Key (for AI Compliance Assistant via )
--   ReportLab (PDF Generation)
--   qrcode (QR Code Generation)
--   Recharts (Charting library)
+-   **Emergent LLM Key**: Used for the AI Compliance Assistant.
+-   **ReportLab**: Used for PDF Generation.
+-   **qrcode**: Used for QR Code Generation.
+-   **Asaas (Planned)**: For payment processing. Requires user-provided Partner API Key.
+-   **Zenvia (Planned)**: For SMS notifications. Requires user-provided API Token.
 
 **Testing status**
 -   **Testing agent used after significant changes**: NO
@@ -138,9 +170,10 @@ A full-stack React/FastAPI/MongoDB application that has undergone a successful a
 -   **Known regressions**: None.
 
 **Credentials to test flow:**
--   **Password-protected page**:  (password: )
+-   The demo area is now public at .
+-   **Password**:  (This was for the old version, the page is now public, but the password might be needed if the change is reverted or for other protected areas).
 -   **Company Admin**:  / 
 -   **Super Admin**:  / 
 
 **What agent forgot to execute**
--   The agent has been extremely thorough and has not forgotten any user requests. The current task is in progress as expected.</analysis>
+-   The agent has not forgotten anything, but the main task from message #383 is very large and only partially started. The core logic for the interactive demo in  (simulating the campaign, progress bar, fake data, and report generation steps) has not been implemented yet. This is the main piece of work to be done next.</analysis>
