@@ -88,6 +88,7 @@ function Login() {
         'contabilidade': 'parceiro',
         'representante': 'representante',
         'ouvidoria': 'ouvidoria',
+        'advogado': 'advogado',
         'admin': 'admin'
       };
       
@@ -109,6 +110,8 @@ function Login() {
           targetPath = '/dashboard/contabilidade';
         } else if (userRole === 'ouvidoria') {
           targetPath = '/dashboard/ouvidoria';
+        } else if (userRole === 'advogado') {
+          targetPath = '/dashboard/advogado';
         } else if (userRole === 'colaborador') {
           targetPath = '/dashboard/colaborador';
         } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
