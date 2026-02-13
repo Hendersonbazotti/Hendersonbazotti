@@ -5,6 +5,40 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 13/02/2026
 
+### ✅ MELHORIAS UI/UX PÁGINAS PÚBLICAS - 13/02/2026
+**Implementadas 4 melhorias de UI/UX solicitadas pelo usuário**
+
+**1. PWA Desativado:**
+- Removido link do manifest.json em `/app/frontend/public/index.html`
+- Ícone "Instalar App" não aparece mais no navegador
+
+**2. Header/Footer nas páginas de Login e Registro:**
+- Login (`/login`) agora usa `PublicNavbar` e `PublicFooter`
+- Registro (`/registrar`) já tinha, confirmado funcionamento
+
+**3. Login Simplificado na Navegação:**
+- Removido dropdown com "Empresa/Parceiro" e "Portal do Colaborador"
+- Botão único "Login" que direciona para `/login`
+- Usuário escolhe o painel diretamente na página de login
+
+**4. Botão "Demonstração Interativa":**
+- Adicionado nas páginas: Login, Registro e Preços
+- Estilo igual ao botão de "Atendimento" (fundo branco, arredondado, sombra)
+- Texto: "Demonstração Interativa" com subtítulo "tour virtual"
+- Direciona para `/credenciais-teste`
+
+**Arquivos modificados:**
+- `/app/frontend/public/index.html` - Manifest comentado
+- `/app/frontend/src/components/PublicNavbar.jsx` - Login simplificado
+- `/app/frontend/src/pages/Login.js` - Adicionado PublicNavbar, PublicFooter e botão demo
+- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js` - Adicionado botão demo
+- `/app/frontend/src/pages/PrecosPage.jsx` - Adicionado botão demo
+
+**Componente criado:**
+- `/app/frontend/src/components/DemoInterativoButton.jsx` - Componente reutilizável (não usado diretamente, código inline nas páginas)
+
+---
+
 ### ✅ DASHBOARD ADVOGADO REAL - 13/02/2026
 **Criado o dashboard real do advogado com backend e frontend**
 
