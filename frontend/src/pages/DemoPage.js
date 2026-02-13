@@ -1031,7 +1031,7 @@ function DemoPage() {
             <div className="flex items-center gap-4">
               <Link to="/empresas" className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">DL</span>
+                  <span className="text-white font-bold text-sm">NR</span>
                 </div>
                 <span className="text-lg font-bold text-white">NR-1 SOCIAL</span>
               </Link>
