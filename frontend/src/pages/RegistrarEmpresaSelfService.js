@@ -18,10 +18,19 @@ const API = process.env.REACT_APP_BACKEND_URL;
 
 // Constantes de preço
 const PRICE_PER_EMPLOYEE = 29.90;
-const MINIMUM_EMPLOYEES = 5;
+const MINIMUM_EMPLOYEES = 20;
 const MAXIMUM_EMPLOYEES = 500;
-const SETUP_FEE = 499.00;
+const ACTIVATION_FEE = 297.00;
+const TRIAL_DAYS = 15;
 const WHATSAPP_SPECIALIST = '5549999142474';
+
+// Limites do Piloto (Trial)
+const TRIAL_LIMITS = {
+  funcionarios: 20,
+  campanhas: 1,
+  reavaliacoes: 1,
+  pulsos: 1
+};
 
 // NR-1 SOCIAL Company Data
 const DR_LINE = {
