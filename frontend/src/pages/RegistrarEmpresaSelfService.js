@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   Building2, Users, CreditCard, Loader2, ArrowRight, 
   FileText, Calculator, Shield, Clock, Phone, CheckCircle2,
-  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle, BookOpen
+  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle, BookOpen, Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -875,6 +875,21 @@ function RegistrarEmpresaSelfService() {
       
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-2xl mx-auto">
+          {/* Demo Interativo Button */}
+          <div className="flex justify-center mb-6">
+            <Link
+              to="/credenciais-teste"
+              className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-2xl shadow-lg border border-gray-200 transition-all duration-200 text-sm"
+              data-testid="demo-interativo-btn"
+            >
+              <Play className="w-4 h-4 fill-teal-500 text-teal-500" />
+              <div className="flex flex-col items-start">
+                <span className="font-medium">Demonstração Interativa</span>
+                <span className="text-xs text-gray-500">tour virtual</span>
+              </div>
+            </Link>
+          </div>
+
           {/* Progress Indicator */}
           <div className="mb-8">
             <div className="flex items-center justify-center gap-2 mb-4">
