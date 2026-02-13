@@ -5,6 +5,53 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 13/02/2026
 
+### ✅ SISTEMA DE DEMONSTRAÇÃO INTERATIVA - 13/02/2026
+**6 páginas de demo público para todos os tipos de usuário do sistema**
+
+**Hub de Demonstração (`/credenciais-teste`):**
+- Página pública sem senha
+- 6 cards com credenciais de teste
+- Clique em qualquer card leva direto ao demo
+
+**Páginas de Demo Criadas:**
+| Página | Rota | Funcionalidades |
+|--------|------|-----------------|
+| Demo Empresa | `/demo/empresa` | Simulação completa de campanha NR-1 com 11 etapas |
+| Demo Contabilidade | `/demo/contabilidade` | Painel de parceiro com clientes e comissões |
+| Demo Representante | `/demo/representante` | Painel de indicações e materiais de vendas |
+| Demo Colaborador | `/demo/colaborador` | Portal com telemedicina 24h e certificados |
+| Demo Ouvidoria | `/demo/ouvidoria` | Gestão de denúncias anônimas |
+| Demo Advogado | `/demo/advogado` | Painel jurídico com documentação NR-1 |
+
+**Demo Empresa - Fluxo Completo (11 etapas):**
+1. Criar Campanha → 2. Enviando → 3. Respostas (tempo real)
+4. Análise de Riscos → 5. Evidências → 6. Relatório
+7. Plano de Ação → 8. Ata → 9. Reavaliação
+10. Notificação (simula celular) → 11. Dossiê Final
+
+**Dados Fictícios:**
+- 325 colaboradores em 8 setores
+- Riscos distribuídos: Alto/Médio/Baixo
+- Setores: Administrativo, Produção, Comercial, Logística, RH, TI, Financeiro, Manutenção
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/DemoEmpresaPage.jsx` (já existia - completo)
+- `/app/frontend/src/pages/DemoContabilidadePage.jsx` ✅
+- `/app/frontend/src/pages/DemoRepresentantePage.jsx` ✅
+- `/app/frontend/src/pages/DemoColaboradorPage.jsx` ✅
+- `/app/frontend/src/pages/DemoOuvidoriaPage.jsx` ✅
+- `/app/frontend/src/pages/DemoAdvogadoPage.jsx` ✅
+
+**Rotas adicionadas em App.js:**
+```javascript
+/demo/empresa, /demo/contabilidade, /demo/representante,
+/demo/colaborador, /demo/ouvidoria, /demo/advogado
+```
+
+**Testes:** 100% aprovados (10/10 features verificadas)
+
+---
+
 ### ✅ PÁGINAS LEGAIS IMPLEMENTADAS - 12/02/2026
 **Novas páginas no footer conforme documentos fornecidos pelo cliente:**
 
