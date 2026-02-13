@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   CheckCircle2, ArrowRight, Stethoscope, Shield,
@@ -7,6 +7,81 @@ import {
 import { Button } from '@/components/ui/button';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
+
+// Componente de logos das empresas
+function LogosCarousel() {
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return;
+
+    let animationId;
+    let scrollPos = 0;
+
+    const animate = () => {
+      scrollPos += 0.5;
+      if (scrollPos >= scrollContainer.scrollWidth / 2) {
+        scrollPos = 0;
+      }
+      scrollContainer.scrollLeft = scrollPos;
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animationId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationId);
+  }, []);
+
+  // Logos das empresas (nomes para SVG simplificados)
+  const logos = [
+    { name: 'Nubank', svg: 'nu' },
+    { name: 'Itaú', svg: 'itau', colored: true },
+    { name: 'Shell', svg: 'shell' },
+    { name: 'Vivo', svg: 'vivo' },
+    { name: 'Sadia', svg: 'sadia' },
+    { name: 'Skol', svg: 'skol' },
+    { name: 'Localiza', svg: 'localiza' },
+    { name: 'Carrefour', svg: 'carrefour' },
+    { name: 'BRF', svg: 'brf' },
+    { name: 'Natura', svg: 'natura' },
+    { name: 'Magazine Luiza', svg: 'magalu' },
+    { name: 'Ambev', svg: 'ambev' },
+    { name: 'Embraer', svg: 'embraer' },
+    { name: 'JBS', svg: 'jbs' },
+    { name: 'Suzano', svg: 'suzano' },
+  ];
+
+  return (
+    <div className="bg-slate-800 py-8 -mx-4 sm:-mx-6 lg:-mx-8 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4">
+        <p className="text-center text-slate-500 text-sm mb-6">Empresas que confiam em soluções de conformidade</p>
+      </div>
+      <div 
+        ref={scrollRef}
+        className="flex gap-12 overflow-x-hidden whitespace-nowrap"
+        style={{ scrollBehavior: 'auto' }}
+      >
+        {/* Duplicar logos para scroll infinito */}
+        {[...logos, ...logos].map((logo, idx) => (
+          <div 
+            key={idx} 
+            className="flex-shrink-0 flex items-center justify-center h-12 px-4"
+          >
+            {logo.colored ? (
+              // Itaú colorido
+              <div className="flex items-center justify-center bg-gradient-to-r from-blue-600 to-orange-500 rounded-lg px-3 py-1">
+                <span className="text-white font-bold text-lg">itaú</span>
+              </div>
+            ) : (
+              // Outros logos em cinza claro
+              <span className="text-slate-500 font-bold text-xl tracking-wide opacity-60">{logo.name}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function PrecosPage() {
   const incluso = [
