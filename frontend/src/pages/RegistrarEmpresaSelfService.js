@@ -788,7 +788,7 @@ function RegistrarEmpresaSelfService() {
         <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-400 font-medium">Dúvidas nos próximos 7 dias?</p>
+              <p className="text-green-400 font-medium">Dúvidas durante o período de teste?</p>
               <p className="text-slate-400 text-sm">Fale com um especialista pelo WhatsApp</p>
             </div>
             <Button
@@ -808,32 +808,27 @@ function RegistrarEmpresaSelfService() {
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-teal-500 flex items-center justify-center text-white text-xs font-bold">1</div>
               <div>
-                <p className="text-white">Pague o boleto de setup em até 7 dias</p>
-                <p className="text-slate-400 text-xs">Você pode acessar a plataforma em modo leitura enquanto isso</p>
+                <p className="text-white">Explore a plataforma no modo Piloto ({TRIAL_DAYS} dias)</p>
+                <p className="text-slate-400 text-xs">Cadastre até {TRIAL_LIMITS.funcionarios} funcionários e faça {TRIAL_LIMITS.campanhas} campanha de teste</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">2</div>
               <div>
-                <p className="text-slate-300">Após pagamento: envie a lista de colaboradores (5 dias úteis)</p>
+                <p className="text-slate-300">Após {TRIAL_DAYS} dias: pague a taxa de ativação (R$ {ACTIVATION_FEE.toFixed(2)})</p>
+                <p className="text-slate-400 text-xs">O não pagamento bloqueia o sistema e invalida o contrato</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">3</div>
               <div>
-                <p className="text-slate-300">NR-1 SOCIAL libera acesso aos colaboradores (5 dias úteis)</p>
+                <p className="text-slate-300">Após pagamento: cadastre todos os colaboradores</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">4</div>
               <div>
-                <p className="text-slate-300">Envie o guia de uso aos colaboradores após 10 dias</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">5</div>
-              <div>
-                <p className="text-slate-300">Primeira cobrança mensal em 40 dias</p>
+                <p className="text-slate-300">Primeira cobrança mensal em 40 dias após ativação</p>
               </div>
             </div>
           </div>
