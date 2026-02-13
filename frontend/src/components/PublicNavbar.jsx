@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User, Building2, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showLoginMenu, setShowLoginMenu] = useState(false);
   const location = useLocation();
 
   const navLinks = [
@@ -47,12 +48,43 @@ function PublicNavbar() {
             ))}
           </nav>
 
-          {/* CTA Button */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white">Login</Button>
-            </Link>
-            <Link to="/criar-conta">
+          {/* CTA Buttons - Desktop */}
+          <div className="hidden lg:flex items-center gap-2">
+            {/* Login Dropdown */}
+            <div className="relative">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-slate-300 hover:text-white flex items-center gap-1"
+                onClick={() => setShowLoginMenu(!showLoginMenu)}
+                onBlur={() => setTimeout(() => setShowLoginMenu(false), 200)}
+              >
+                <Building2 className="w-4 h-4" />
+                Login
+                <ChevronDown className={`w-4 h-4 transition-transform ${showLoginMenu ? 'rotate-180' : ''}`} />
+              </Button>
+              
+              {showLoginMenu && (
+                <div className="absolute right-0 mt-2 w-48 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-2 z-50">
+                  <Link 
+                    to="/login" 
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
+                  >
+                    <Building2 className="w-4 h-4" />
+                    Empresa / Parceiro
+                  </Link>
+                  <Link 
+                    to="/portal-colaborador" 
+                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
+                  >
+                    <User className="w-4 h-4" />
+                    Portal do Colaborador
+                  </Link>
+                </div>
+              )}
+            </div>
+            
+            <Link to="/registrar">
               <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
                 Criar Conta
               </Button>
@@ -86,11 +118,30 @@ function PublicNavbar() {
                   {link.label}
                 </Link>
               ))}
-              <div className="flex gap-2 mt-4 px-4">
-                <Link to="/login" className="flex-1">
-                  <Button variant="outline" size="sm" className="w-full border-slate-700 text-white">Login</Button>
+              
+              {/* Mobile Login Options */}
+              <div className="border-t border-slate-700 mt-2 pt-2">
+                <p className="px-4 py-1 text-xs text-slate-500 uppercase">Acessar</p>
+                <Link 
+                  to="/login" 
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Building2 className="w-4 h-4" />
+                  Empresa / Parceiro
                 </Link>
-                <Link to="/criar-conta" className="flex-1">
+                <Link 
+                  to="/portal-colaborador" 
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-slate-300"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <User className="w-4 h-4" />
+                  Portal do Colaborador
+                </Link>
+              </div>
+              
+              <div className="px-4 mt-2">
+                <Link to="/registrar" onClick={() => setMobileMenuOpen(false)}>
                   <Button size="sm" className="w-full bg-teal-600 hover:bg-teal-700">
                     Criar Conta
                   </Button>
