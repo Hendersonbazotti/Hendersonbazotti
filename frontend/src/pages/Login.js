@@ -5,8 +5,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, Handshake, Users, Shield, Eye, EyeOff, User, ArrowLeft, Home, Scale } from 'lucide-react';
+import { Building2, Handshake, Users, Shield, Eye, EyeOff, User, Scale, Play } from 'lucide-react';
 import PublicNavbar from '@/components/PublicNavbar';
+import PublicFooter from '@/components/PublicFooter';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
