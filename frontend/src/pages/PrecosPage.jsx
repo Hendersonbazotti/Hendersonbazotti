@@ -42,7 +42,7 @@ function PrecosPage() {
               <Play className="w-4 h-4 fill-teal-500 text-teal-500" />
               <div className="flex flex-col items-start">
                 <span className="font-medium">Demonstração Interativa</span>
-                <span className="text-xs text-gray-500">tour virtual</span>
+                <span className="text-xs text-gray-500">Já foram mais de 2.800 tours virtuais</span>
               </div>
             </Link>
           </div>
