@@ -42,6 +42,7 @@ export default function DemoEmpresaPage() {
   const [progress, setProgress] = useState(0);
   const [responsesReceived, setResponsesReceived] = useState(0);
   const [showPhoneNotification, setShowPhoneNotification] = useState(false);
+  const [showTour, setShowTour] = useState(false);
 
   const totalEmployees = DEMO_SECTORS.reduce((acc, s) => acc + s.total, 0);
   const totalResponded = DEMO_SECTORS.reduce((acc, s) => acc + s.responded, 0);
