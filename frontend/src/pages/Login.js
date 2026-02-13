@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, Handshake, Users, Shield, Settings, Eye, EyeOff } from 'lucide-react';
+import { Building2, Handshake, Users, Shield, Eye, EyeOff, User, ArrowLeft, Home } from 'lucide-react';
+import PublicNavbar from '@/components/PublicNavbar';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -24,7 +25,7 @@ function Login() {
       label: 'Painel Empresa', 
       icon: Building2, 
       description: 'Acesso para Admin, RH e Gestores',
-      registerLink: '/empresa/cadastro',
+      registerLink: '/registrar',
       registerText: 'Empresa ainda não está cadastrada?',
       registerLabel: 'Criar Conta'
     },
@@ -47,21 +48,22 @@ function Login() {
       registerLabel: 'Criar Conta'
     },
     { 
+      id: 'portal', 
+      label: 'Portal do Colaborador', 
+      icon: User, 
+      description: 'Acesso do colaborador à telemedicina',
+      registerLink: '/portal-colaborador',
+      registerText: 'Colaborador? Crie sua conta no portal',
+      registerLabel: 'Ir para Portal',
+      isPortal: true
+    },
+    { 
       id: 'ouvidoria', 
       label: 'Painel Ouvidoria', 
       icon: Shield, 
       description: 'Acesso restrito para ouvidores',
       registerLink: null,
       registerText: 'Acesso exclusivo para ouvidores cadastrados pela empresa',
-      registerLabel: null
-    },
-    { 
-      id: 'admin', 
-      label: 'Painel NR-1 SOCIAL', 
-      icon: Settings, 
-      description: 'Acesso administrativo da plataforma',
-      registerLink: null,
-      registerText: 'Acesso restrito à administração NR-1 SOCIAL',
       registerLabel: null
     },
   ];
