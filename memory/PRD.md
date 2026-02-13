@@ -29,6 +29,57 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Links funcionais no footer da aplicação
 - Data de última atualização: 07/02/2026
 
+### ✅ TRIAL 15 DIAS E CALCULADORA DE PREÇOS - 13/02/2026
+**Novas regras de preço e período de teste implementadas:**
+
+**Modelo de Precificação:**
+| Item | Valor |
+|------|-------|
+| Por funcionário | R$ 29,90/mês |
+| Mínimo | 20 funcionários |
+| Mensalidade mínima | R$ 598,00/mês |
+| Taxa de Ativação | R$ 297,00 (após 15 dias) |
+
+**Limites do Piloto (15 dias):**
+- 20 funcionários
+- 1 campanha
+- 1 reavaliação
+- 1 pulso
+
+**Contrato atualizado:**
+- Cláusula 2ª: Taxa de ativação R$ 297,00 após 15 dias de teste
+- Cláusula 3ª: Vigência de 12 meses após pagamento da ativação
+- Cláusula 6ª: Não pagamento = bloqueio + contrato sem validade
+
+**Arquivos modificados:**
+- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js` - Calculadora e contrato
+- `/app/frontend/src/components/TrialBanner.jsx` - Banner atualizado para 15 dias
+
+---
+
+### ✅ PÁGINA DE CREDENCIAIS COM MODAL DE DEMONSTRAÇÃO - 13/02/2026
+**Banner fixo "Conheça o Sistema" e modal lateral implementados:**
+
+**Funcionalidades:**
+- Banner vertical fixo no canto esquerdo da tela (laranja/âmbar)
+- Modal deslizante com scroll contendo todas as credenciais
+- Admin Geral REMOVIDO do modal (conforme solicitado)
+- Portal do Colaborador ADICIONADO com credenciais
+
+**Credenciais no modal:**
+1. Empresa: empresa@teste.com / teste123
+2. Parceiro (Contabilidade): contabilidade@teste.com / teste123
+3. Representante: representante@teste.com / teste123
+4. Ouvidoria: ouvidoria@teste.com / teste123
+5. Portal do Colaborador: joao.teste.portal@teste.com / senha123
+6. Advogado: advogado@teste.com / teste123
+
+**Limites demonstração:** 20 funcionários, 3 campanhas
+
+**Arquivo modificado:**
+- `/app/frontend/src/pages/CredenciaisTestePage.jsx` - Reescrito com modal
+
+---
 ### ✅ MÓDULO DE TREINAMENTO DE GESTORES - 12/02/2026
 **Sistema completo de treinamento com 8 vídeos do YouTube e certificado digital**
 
