@@ -147,6 +147,7 @@ import CookieBanner from './components/CookieBanner';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import CredenciaisTestePage from './pages/CredenciaisTestePage';
+import DemoEmpresaPage from './pages/DemoEmpresaPage';
 import MaintenancePage from './pages/MaintenancePage';
 import CapacityAdminPage from './pages/CapacityAdminPage';
 import ErrorBoundary from './components/ErrorBoundary';
