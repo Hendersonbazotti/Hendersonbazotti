@@ -6,7 +6,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ## Última Atualização: 13/02/2026
 
 ### ✅ MELHORIAS UI/UX PÁGINAS PÚBLICAS - 13/02/2026
-**Implementadas 4 melhorias de UI/UX solicitadas pelo usuário**
+**Implementadas melhorias de UI/UX solicitadas pelo usuário**
 
 **1. PWA Desativado:**
 - Removido link do manifest.json em `/app/frontend/public/index.html`
@@ -21,21 +21,34 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Botão único "Login" que direciona para `/login`
 - Usuário escolhe o painel diretamente na página de login
 
-**4. Botão "Demonstração Interativa":**
+**4. Botão "Demonstração Interativa" com contador:**
 - Adicionado nas páginas: Login, Registro e Preços
+- Texto: "Demonstração Interativa" com "Já foram mais de 2.800 tours virtuais"
 - Estilo igual ao botão de "Atendimento" (fundo branco, arredondado, sombra)
-- Texto: "Demonstração Interativa" com subtítulo "tour virtual"
 - Direciona para `/credenciais-teste`
+
+**5. Faixa de Logos de Empresas (Página de Preços):**
+- Fundo cinza escuro (`bg-slate-800`)
+- Logos em cinza claro passando da esquerda para direita (animação infinita)
+- Itaú com logo colorido (azul/laranja)
+- Empresas: Nubank, Itaú, Shell, Vivo, Sadia, Skol, Localiza, Carrefour, BRF, Natura, Magazine Luiza, Ambev, Embraer, JBS, Suzano
+
+**6. Logo Atualizada (DL → NR):**
+- Trocado "DL" para "NR" no ícone do footer (`PublicFooter.jsx`)
+- Trocado "DL" para "NR" na página de demonstração (`DemoPage.js`)
+- Ícone: quadrado azul/verde com "NR" + texto "NR-1 SOCIAL"
 
 **Arquivos modificados:**
 - `/app/frontend/public/index.html` - Manifest comentado
 - `/app/frontend/src/components/PublicNavbar.jsx` - Login simplificado
-- `/app/frontend/src/pages/Login.js` - Adicionado PublicNavbar, PublicFooter e botão demo
-- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js` - Adicionado botão demo
-- `/app/frontend/src/pages/PrecosPage.jsx` - Adicionado botão demo
+- `/app/frontend/src/components/PublicFooter.jsx` - Logo NR
+- `/app/frontend/src/pages/Login.js` - PublicNavbar, PublicFooter, botão demo
+- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js` - Botão demo
+- `/app/frontend/src/pages/PrecosPage.jsx` - Botão demo + faixa de logos
+- `/app/frontend/src/pages/DemoPage.js` - Logo NR
 
 **Componente criado:**
-- `/app/frontend/src/components/DemoInterativoButton.jsx` - Componente reutilizável (não usado diretamente, código inline nas páginas)
+- `LogosCarousel` (inline em PrecosPage.jsx) - Carrossel animado de logos
 
 ---
 
