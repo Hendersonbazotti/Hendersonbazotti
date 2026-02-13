@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import TourGuide, { TourButton } from '@/components/TourGuide';
 
 // Dados fictícios dos setores
 const DEMO_SECTORS = [
