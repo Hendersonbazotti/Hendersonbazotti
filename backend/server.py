@@ -46,6 +46,11 @@ from email_module import (
     send_welcome_kit_email
 )
 
+# Import SMS Module
+from sms_module import (
+    get_sms_config, is_sms_configured, send_sms, format_phone_brazil
+)
+
 # Import Shared Helpers
 from shared.helpers import (
     hash_password, verify_password,
