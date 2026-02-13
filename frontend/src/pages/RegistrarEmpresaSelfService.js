@@ -611,7 +611,8 @@ function RegistrarEmpresaSelfService() {
 
             <p><strong>CLÁUSULA SEXTA - DA RESCISÃO</strong></p>
             <p className="pl-4">
-              6.1. O não pagamento da taxa de setup em 7 dias implicará no bloqueio do acesso à plataforma.<br/>
+              6.1. O não pagamento da taxa de ativação em {TRIAL_DAYS} dias corridos implica no bloqueio do acesso à plataforma 
+              e o contrato será considerado sem validade.<br/>
               6.2. O não pagamento das mensalidades por período superior a 30 dias autoriza a suspensão dos serviços.
             </p>
 
