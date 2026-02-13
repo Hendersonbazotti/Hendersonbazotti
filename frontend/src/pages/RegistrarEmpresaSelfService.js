@@ -572,18 +572,25 @@ function RegistrarEmpresaSelfService() {
 
             <p><strong>CLÁUSULA SEGUNDA - DO VALOR E FORMA DE PAGAMENTO</strong></p>
             <p className="pl-4">
-              2.1. Taxa de Setup e Treinamento: R$ {SETUP_FEE.toFixed(2)} (pagamento único, boleto com vencimento em 7 dias).<br/>
-              2.2. Valor mensal: R$ {monthlyValue.toFixed(2)} ({numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}), 
-              com boleto de 40 dias de vencimento.<br/>
-              2.3. O valor mensal será reajustado proporcionalmente conforme entrada de novos colaboradores ou familiares.<br/>
-              2.4. Campanhas extras e funcionalidades adicionais serão cobradas separadamente mediante boleto específico.
+              2.1. <strong>Período de Teste (Piloto):</strong> A CONTRATANTE terá direito a {TRIAL_DAYS} (quinze) dias corridos 
+              de teste gratuito, podendo cadastrar até {TRIAL_LIMITS.funcionarios} funcionários, realizar {TRIAL_LIMITS.campanhas} campanha, 
+              {TRIAL_LIMITS.reavaliacoes} reavaliação e {TRIAL_LIMITS.pulsos} pulso.<br/><br/>
+              2.2. <strong>Taxa de Ativação:</strong> R$ {ACTIVATION_FEE.toFixed(2)} (duzentos e noventa e sete reais), 
+              a ser paga após o término do período de teste para entrada em vigência do contrato.<br/><br/>
+              2.3. <strong>Valor mensal:</strong> R$ {monthlyValue.toFixed(2)} ({numColaboradores} colaboradores × R$ {PRICE_PER_EMPLOYEE.toFixed(2)}), 
+              com valor mínimo de R$ {minimumMonthly.toFixed(2)} ({MINIMUM_EMPLOYEES} colaboradores), boleto com 40 dias de vencimento.<br/><br/>
+              2.4. O valor mensal será reajustado proporcionalmente conforme entrada de novos colaboradores ou familiares.<br/><br/>
+              2.5. Campanhas extras e funcionalidades adicionais serão cobradas separadamente mediante boleto específico.<br/><br/>
+              2.6. <strong>O não pagamento da taxa de ativação após os {TRIAL_DAYS} dias corridos implica:</strong> bloqueio imediato 
+              do acesso à plataforma e o presente contrato será considerado sem validade, não gerando obrigações entre as partes.
             </p>
 
             <p><strong>CLÁUSULA TERCEIRA - DO PRAZO</strong></p>
             <p className="pl-4">
-              O presente contrato tem vigência de 12 (doze) meses a partir da confirmação do pagamento da taxa de setup, 
+              3.1. O presente contrato tem vigência de 12 (doze) meses a partir da confirmação do pagamento da taxa de ativação, 
               renovando-se automaticamente por igual período, salvo manifestação contrária de qualquer das partes 
-              com antecedência mínima de 30 (trinta) dias.
+              com antecedência mínima de 30 (trinta) dias.<br/><br/>
+              3.2. O período de teste de {TRIAL_DAYS} dias não é contabilizado na vigência do contrato.
             </p>
 
             <p><strong>CLÁUSULA QUARTA - DAS OBRIGAÇÕES DA CONTRATANTE</strong></p>
