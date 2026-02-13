@@ -688,8 +688,8 @@ function RegistrarEmpresaSelfService() {
 
   // ============ STEP 3: Final Document ============
   const renderStep3 = () => {
-    const setupDueDate = new Date();
-    setupDueDate.setDate(setupDueDate.getDate() + 7);
+    const trialEndDate = new Date();
+    trialEndDate.setDate(trialEndDate.getDate() + TRIAL_DAYS);
     
     const monthlyDueDate = new Date();
     monthlyDueDate.setDate(monthlyDueDate.getDate() + 40);
@@ -701,7 +701,7 @@ function RegistrarEmpresaSelfService() {
             <CheckCircle2 className="w-8 h-8 text-green-400" />
           </div>
           <h2 className="text-2xl font-bold text-white mb-2">Cadastro Realizado!</h2>
-          <p className="text-slate-400">Confira os dados e efetue o pagamento</p>
+          <p className="text-slate-400">Seu período de teste de {TRIAL_DAYS} dias começou</p>
         </div>
 
         {/* Summary Document */}
@@ -738,14 +738,33 @@ function RegistrarEmpresaSelfService() {
             </div>
           </div>
 
+          {/* Trial Info Banner */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <Clock className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold text-blue-800">Período de Teste (Piloto): {TRIAL_DAYS} dias grátis</p>
+                <p className="text-blue-700 mt-1">
+                  <strong>Limites do piloto:</strong> {TRIAL_LIMITS.funcionarios} funcionários, {TRIAL_LIMITS.campanhas} campanha, 
+                  {TRIAL_LIMITS.reavaliacoes} reavaliação, {TRIAL_LIMITS.pulsos} pulso
+                </p>
+                <p className="text-blue-600 text-xs mt-1">Término: {trialEndDate.toLocaleDateString('pt-BR')}</p>
+              </div>
+            </div>
+          </div>
+
           <div className="border-t border-b py-4 space-y-2">
             <div className="flex justify-between">
-              <span>Taxa de Setup + Treinamento</span>
-              <span className="font-bold">R$ {SETUP_FEE.toFixed(2)}</span>
+              <span>Taxa de Ativação (após {TRIAL_DAYS} dias)</span>
+              <span className="font-bold">R$ {ACTIVATION_FEE.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-teal-600">
               <span>Valor Mensal ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2)})</span>
               <span className="font-bold">R$ {monthlyValue.toFixed(2)}/mês</span>
+            </div>
+            <div className="flex justify-between text-slate-500 text-sm">
+              <span>Valor mínimo ({MINIMUM_EMPLOYEES} funcionários)</span>
+              <span>R$ {minimumMonthly.toFixed(2)}/mês</span>
             </div>
           </div>
 
@@ -756,57 +775,13 @@ function RegistrarEmpresaSelfService() {
               <div className="text-sm">
                 <p className="font-semibold text-amber-800">Importante</p>
                 <p className="text-amber-700">
-                  A empresa será ativada somente após a confirmação do pagamento da taxa de setup.
-                  Você tem <strong>7 dias</strong> para efetuar o pagamento. Após este prazo, 
-                  o acesso à plataforma será bloqueado.
+                  Após {TRIAL_DAYS} dias corridos, o contrato entra em vigência com o pagamento da 
+                  <strong> taxa de ativação de R$ {ACTIVATION_FEE.toFixed(2)}</strong>. 
+                  O não pagamento implica no bloqueio do sistema e o contrato será considerado sem validade.
                 </p>
               </div>
             </div>
           </div>
-
-          {/* Payment Info */}
-          <div className="space-y-3">
-            <div className="bg-slate-100 rounded-lg p-4">
-              <p className="text-sm text-slate-600 mb-1">Boleto Setup (7 dias)</p>
-              <p className="font-bold text-lg">R$ {SETUP_FEE.toFixed(2)}</p>
-              <p className="text-xs text-slate-500">Vencimento: {setupDueDate.toLocaleDateString('pt-BR')}</p>
-              {registrationData?.boleto_url && (
-                <a href={registrationData.boleto_url} target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" variant="outline" className="mt-2">
-                    <Download className="w-4 h-4 mr-2" />
-                    Baixar Boleto
-                  </Button>
-                </a>
-              )}
-            </div>
-
-            <div className="bg-slate-100 rounded-lg p-4 opacity-60">
-              <p className="text-sm text-slate-600 mb-1">Boleto Mensal (disponível após ativação)</p>
-              <p className="font-bold text-lg">R$ {monthlyValue.toFixed(2)}</p>
-              <p className="text-xs text-slate-500">Vencimento: {monthlyDueDate.toLocaleDateString('pt-BR')} (40 dias)</p>
-            </div>
-          </div>
-
-          {/* PIX Code */}
-          {registrationData?.pix_code && (
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
-              <p className="text-sm text-teal-700 font-medium mb-2">PIX Copia e Cola</p>
-              <div className="bg-white rounded p-2 text-xs break-all font-mono">
-                {registrationData.pix_code}
-              </div>
-              <Button
-                onClick={() => {
-                  navigator.clipboard.writeText(registrationData.pix_code);
-                  toast.success('Código PIX copiado!');
-                }}
-                size="sm"
-                variant="outline"
-                className="mt-2 border-teal-300 text-teal-700"
-              >
-                Copiar PIX
-              </Button>
-            </div>
-          )}
         </div>
 
         {/* WhatsApp Contact */}
