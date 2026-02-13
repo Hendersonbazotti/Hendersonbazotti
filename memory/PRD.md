@@ -5,6 +5,37 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 13/02/2026
 
+### ✅ INTEGRAÇÃO ZENVIA SMS - 13/02/2026
+**Configurado envio de SMS transacionais via Zenvia API v1**
+
+**Configurações:**
+- API: https://api.zenvia.com/v1/channels/sms/messages
+- Token: X-API-TOKEN configurado
+- Sender ID: NR1SOCIAL
+
+**Funcionalidades de SMS Disponíveis:**
+- Confirmação de cadastro com código
+- Senhas temporárias
+- Códigos OTP para verificação
+- Convites para colaboradores
+- Lembretes de campanha NR-1
+- Alertas de prazo
+
+**Templates implementados:**
+1. `sms_confirmacao_cadastro` - Código de confirmação
+2. `sms_senha_temporaria` - Senha temporária
+3. `sms_codigo_otp` - Código OTP
+4. `sms_convite_colaborador` - Convite para avaliação
+5. `sms_lembrete_campanha` - Lembrete de campanha
+6. `sms_alerta_prazo` - Alerta de prazo
+
+**Arquivo criado:**
+- `/app/backend/sms_module.py` - Módulo completo de SMS
+
+**Status:** ✅ TESTADO E FUNCIONANDO (SMS enviado para +5549999142474)
+
+---
+
 ### ✅ INTEGRAÇÃO EMAIL GOOGLE WORKSPACE - 13/02/2026
 **Configurado envio de emails transacionais via SMTP Google Workspace**
 
