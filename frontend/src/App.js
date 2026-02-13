@@ -100,6 +100,8 @@ import KitsEmpresaPage from './pages/KitsEmpresaPage';
 // Canal de Denúncias
 import CanalDenunciasPage from './pages/CanalDenunciasPage';
 import DashboardOuvidoria from './pages/DashboardOuvidoria';
+// Advogado Dashboard
+import DashboardAdvogado from './pages/DashboardAdvogado';
 // Evidências RH
 import DashboardColaborador from './pages/DashboardColaborador';
 import EmpresaPoliticas from './pages/EmpresaPoliticas';
