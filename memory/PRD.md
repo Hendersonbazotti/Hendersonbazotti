@@ -5,6 +5,53 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 13/02/2026
 
+### ✅ DASHBOARD ADVOGADO REAL - 13/02/2026
+**Criado o dashboard real do advogado com backend e frontend**
+
+**Backend:**
+- Arquivo: `/app/backend/routes/advogado.py`
+- Endpoints:
+  - `GET /api/advogado/dashboard` - Dados do painel
+  - `GET /api/advogado/empresas/{id}/documentos` - Documentos por empresa
+  - `GET /api/advogado/jurisprudencia` - Base de conhecimento jurídico
+
+**Frontend:**
+- Arquivo: `/app/frontend/src/pages/DashboardAdvogado.jsx`
+- Rota protegida: `/dashboard/advogado`
+- Funcionalidades: Empresas clientes, Documentos NR-1, Jurisprudência
+
+**Login atualizado:**
+- Adicionado "Painel Advogado" na página de login (6º painel)
+- Redirecionamento automático para `/dashboard/advogado`
+
+**Dados são MOCKED no backend para demonstração**
+
+---
+
+### ✅ TOUR GUIADO INTERATIVO - 13/02/2026
+**Implementado tour guiado no Demo Empresa**
+
+**Componente:** `/app/frontend/src/components/TourGuide.jsx`
+
+**Funcionalidades:**
+- Botão flutuante "Tour Guiado" com animação pulse
+- 9 passos explicativos sobre o fluxo de campanha NR-1
+- Navegação anterior/próximo com indicador de progresso
+- Overlay escuro para foco no conteúdo
+
+**Passos do Tour:**
+1. Boas-vindas
+2. Barra de Progresso
+3. Iniciar Campanha
+4. Dados por Setor
+5. Respostas em Tempo Real
+6. Análise de Riscos
+7. Documentação Automática
+8. Notificação aos Colaboradores
+9. Pronto para Fiscalização
+
+---
+
 ### ✅ SISTEMA DE DEMONSTRAÇÃO INTERATIVA - 13/02/2026
 **6 páginas de demo público para todos os tipos de usuário do sistema**
 **Status: TESTADO E APROVADO (100% - 10/10 features)**
