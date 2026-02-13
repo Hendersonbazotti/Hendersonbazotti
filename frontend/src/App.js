@@ -258,6 +258,11 @@ function App() {
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
             <Route path="/demo/empresa" element={<DemoEmpresaPage />} />
+            <Route path="/demo/contabilidade" element={<DemoContabilidadePage />} />
+            <Route path="/demo/representante" element={<DemoRepresentantePage />} />
+            <Route path="/demo/colaborador" element={<DemoColaboradorPage />} />
+            <Route path="/demo/ouvidoria" element={<DemoOuvidoriaPage />} />
+            <Route path="/demo/advogado" element={<DemoAdvogadoPage />} />
             <Route path="/manutencao" element={<MaintenancePage />} />
             {/* Portal SESI/FIEP */}
             <Route path="/portal-sesi" element={<PortalSESIFIEP />} />
