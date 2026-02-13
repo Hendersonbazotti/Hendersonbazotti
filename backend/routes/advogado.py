@@ -1,39 +1,11 @@
 """
 Advogado Routes - Painel jurídico para advogados vinculados às empresas
 """
-from fastapi import APIRouter, Depends, HTTPException
-from datetime import datetime, timezone
-from bson import ObjectId
+from fastapi import APIRouter, HTTPException
 from typing import Optional, List
 from pydantic import BaseModel
-import os
 
 router = APIRouter(prefix="/api/advogado", tags=["advogado"])
-
-# Get MongoDB connection from server
-def get_db():
-    from server import db
-    return db
-
-# Models
-class AdvogadoCreate(BaseModel):
-    name: str
-    email: str
-    oab: str  # Número da OAB
-    phone: Optional[str] = None
-    empresa_ids: List[str] = []  # Empresas vinculadas
-
-class AdvogadoUpdate(BaseModel):
-    name: Optional[str] = None
-    phone: Optional[str] = None
-    oab: Optional[str] = None
-
-# Helper to convert ObjectId
-def serialize_doc(doc):
-    if doc is None:
-        return None
-    doc["id"] = str(doc.pop("_id"))
-    return doc
 
 # ==================== ENDPOINTS ====================
 
@@ -87,149 +59,54 @@ def get_advogado_dashboard():
         "documentos_recentes": [],
         "alertas": []
     }
-    alertas_count = 0
-    
-    for emp_id in empresa_ids:
-        try:
-            empresa = db.empresas.find_one({"_id": ObjectId(emp_id)})
-            if empresa:
-                # Get company documents
-                docs = list(db.documentos_nr1.find({"empresa_id": str(empresa["_id"])}))
-                doc_count = len(docs)
-                total_docs += doc_count
-                
-                # Check compliance status
-                last_campaign = db.campanhas.find_one(
-                    {"empresa_id": str(empresa["_id"])},
-                    sort=[("created_at", -1)]
-                )
-                
-                status = "pending"
-                risk_level = "none"
-                if last_campaign:
-                    days_since = (datetime.now(timezone.utc) - last_campaign.get("created_at", datetime.now(timezone.utc))).days
-                    if days_since < 90:
-                        status = "compliant"
-                        compliance_ok += 1
-                    elif days_since < 180:
-                        status = "pending"
-                    else:
-                        status = "alert"
-                        alertas_count += 1
-                    
-                    risk_level = last_campaign.get("risk_level", "none")
-                
-                empresas.append({
-                    "id": str(empresa["_id"]),
-                    "name": empresa.get("name", ""),
-                    "cnpj": empresa.get("cnpj", ""),
-                    "status": status,
-                    "risk_level": risk_level,
-                    "document_count": doc_count,
-                    "last_audit": last_campaign.get("created_at", "").isoformat() if last_campaign else None
-                })
-        except Exception as e:
-            print(f"Error processing empresa {emp_id}: {e}")
-            continue
-    
-    # Get recent documents
-    documentos_recentes = list(db.documentos_nr1.find(
-        {"empresa_id": {"$in": [str(e["id"]) for e in empresas]}},
-        sort=[("created_at", -1)],
-        limit=10
-    ))
-    
-    for doc in documentos_recentes:
-        doc["id"] = str(doc.pop("_id"))
-        empresa = next((e for e in empresas if e["id"] == doc.get("empresa_id")), None)
-        doc["empresa_name"] = empresa["name"] if empresa else "Desconhecida"
-    
-    return {
-        "advogado": {
-            "id": str(advogado["_id"]),
-            "name": advogado.get("name", ""),
-            "email": advogado.get("email", ""),
-            "oab": advogado.get("oab", "")
-        },
-        "stats": {
-            "empresas_vinculadas": len(empresas),
-            "documentos_total": total_docs,
-            "compliance_ok": compliance_ok,
-            "alertas": alertas_count
-        },
-        "empresas": empresas,
-        "documentos_recentes": documentos_recentes,
-        "alertas": []
-    }
 
 
 @router.get("/empresas/{empresa_id}/documentos")
-async def get_empresa_documentos(empresa_id: str):
-    """Get all documents for a specific empresa"""
-    db = get_db()
+def get_empresa_documentos(empresa_id: str):
+    """Get all documents for a specific empresa - returns demo data"""
     
-    # Verify empresa exists
-    try:
-        empresa = db.empresas.find_one({"_id": ObjectId(empresa_id)})
-    except:
-        raise HTTPException(status_code=404, detail="Empresa não encontrada")
-    
-    if not empresa:
-        raise HTTPException(status_code=404, detail="Empresa não encontrada")
-    
-    # Get all NR-1 documents
-    documentos = list(db.documentos_nr1.find({"empresa_id": empresa_id}))
-    
-    # Get campaigns (as evidence)
-    campanhas = list(db.campanhas.find({"empresa_id": empresa_id}))
-    
-    # Get atas
-    atas = list(db.atas.find({"empresa_id": empresa_id}))
-    
-    # Get planos de acao
-    planos = list(db.planos_acao.find({"empresa_id": empresa_id}))
-    
-    result = {
+    # Demo data
+    return {
         "empresa": {
-            "id": str(empresa["_id"]),
-            "name": empresa.get("name", ""),
-            "cnpj": empresa.get("cnpj", "")
+            "id": empresa_id,
+            "name": "Indústria ABC Ltda",
+            "cnpj": "12.345.678/0001-99"
         },
-        "documentos": [serialize_doc(d) for d in documentos],
-        "campanhas": [serialize_doc(c) for c in campanhas],
-        "atas": [serialize_doc(a) for a in atas],
-        "planos_acao": [serialize_doc(p) for p in planos]
+        "documentos": [],
+        "campanhas": [
+            {
+                "id": "1",
+                "name": "Campanha Fevereiro 2026",
+                "created_at": "2026-02-10T00:00:00Z",
+                "status": "completed"
+            },
+            {
+                "id": "2",
+                "name": "Campanha Janeiro 2026",
+                "created_at": "2026-01-15T00:00:00Z",
+                "status": "completed"
+            }
+        ],
+        "atas": [
+            {
+                "id": "1",
+                "titulo": "Ata CIPA - Fevereiro 2026",
+                "data": "2026-02-05T00:00:00Z"
+            }
+        ],
+        "planos_acao": [
+            {
+                "id": "1",
+                "titulo": "Plano de Ação - Setor Produção",
+                "created_at": "2026-02-10T00:00:00Z"
+            }
+        ]
     }
-    
-    return result
-
-
-@router.post("/vincular-empresa")
-async def vincular_empresa(advogado_email: str, empresa_id: str):
-    """Link an advogado to an empresa"""
-    db = get_db()
-    
-    # Find or create advogado
-    advogado = db.advogados.find_one({"email": advogado_email})
-    
-    if not advogado:
-        raise HTTPException(status_code=404, detail="Advogado não encontrado")
-    
-    # Add empresa to advogado's list
-    if empresa_id not in advogado.get("empresa_ids", []):
-        db.advogados.update_one(
-            {"_id": advogado["_id"]},
-            {"$push": {"empresa_ids": empresa_id}}
-        )
-    
-    return {"success": True, "message": "Empresa vinculada com sucesso"}
 
 
 @router.get("/jurisprudencia")
-async def get_jurisprudencia():
+def get_jurisprudencia():
     """Get NR-1 related jurisprudence and legal references"""
-    # This would typically come from a database
-    # For now, return static useful legal information
     return {
         "sumulas": [
             {
