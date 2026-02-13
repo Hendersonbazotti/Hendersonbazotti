@@ -38,41 +38,55 @@ def serialize_doc(doc):
 # ==================== ENDPOINTS ====================
 
 @router.get("/dashboard")
-async def get_advogado_dashboard(current_user: dict = None):
-    """Get dashboard data for advogado"""
-    db = get_db()
+def get_advogado_dashboard():
+    """Get dashboard data for advogado - returns demo data"""
+    # For demo purposes, return mock data
+    # In production, this would connect to the database
     
-    # For demo purposes, return mock data if no auth
-    # In production, this would require authentication
-    
-    # Get advogado by user email (if authenticated)
-    user_email = current_user.get("email") if current_user else "advogado@teste.com"
-    
-    advogado = db.advogados.find_one({"email": user_email})
-    if not advogado:
-        # Return demo data
-        return {
-            "advogado": {
-                "name": "Dr. João Silva",
-                "email": "advogado@teste.com",
-                "oab": "SC 12345"
+    return {
+        "advogado": {
+            "name": "Dr. João Silva",
+            "email": "advogado@teste.com",
+            "oab": "SC 12345"
+        },
+        "stats": {
+            "empresas_vinculadas": 8,
+            "documentos_total": 156,
+            "compliance_ok": 5,
+            "alertas": 2
+        },
+        "empresas": [
+            {
+                "id": "1",
+                "name": "Indústria ABC Ltda",
+                "cnpj": "12.345.678/0001-99",
+                "status": "compliant",
+                "risk_level": "low",
+                "document_count": 12,
+                "last_audit": "2026-02-10T00:00:00Z"
             },
-            "stats": {
-                "empresas_vinculadas": 8,
-                "documentos_total": 156,
-                "compliance_ok": 5,
-                "alertas": 2
+            {
+                "id": "2",
+                "name": "Comércio XYZ S.A.",
+                "cnpj": "98.765.432/0001-11",
+                "status": "pending",
+                "risk_level": "medium",
+                "document_count": 8,
+                "last_audit": "2026-01-05T00:00:00Z"
             },
-            "empresas": [],
-            "documentos_recentes": [],
-            "alertas": []
-        }
-    
-    # Get linked empresas
-    empresa_ids = advogado.get("empresa_ids", [])
-    empresas = []
-    total_docs = 0
-    compliance_ok = 0
+            {
+                "id": "3",
+                "name": "Transportadora Norte",
+                "cnpj": "55.666.777/0001-22",
+                "status": "alert",
+                "risk_level": "high",
+                "document_count": 15,
+                "last_audit": "2025-12-20T00:00:00Z"
+            }
+        ],
+        "documentos_recentes": [],
+        "alertas": []
+    }
     alertas_count = 0
     
     for emp_id in empresa_ids:
