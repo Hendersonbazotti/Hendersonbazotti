@@ -2435,7 +2435,7 @@ async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_curr
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
     # Generate check-in URL
-    base_url = os.environ.get("APP_URL", "https://live-preview-32.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://login-flow-update-2.preview.emergentagent.com")
     checkin_url = f"{base_url}/checkin/{ata_id}"
     
     # Generate QR code

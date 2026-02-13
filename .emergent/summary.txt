@@ -1,94 +1,79 @@
 <analysis>**original_problem_statement:**
-The user's initial goal was to refactor a large monolithic  file, which was successfully completed. Development then shifted to a series of feature requests and UI/UX improvements. These included fixing a WhatsApp number, adding legal pages, creating a cookie banner, implementing a comprehensive manager training module with video integration and certificate generation, and gathering requirements for major third-party integrations (Asaas for payments, Zenvia for SMS).
-
-The most recent and critical user request (from message #383) is to build a complete, interactive, public-facing demonstration flow. This involves making the test credentials page password-free and creating a simulated, multi-step experience of launching a campaign, viewing real-time-like results, generating reports, and seeing a final dossier of documents. This request also includes significant changes to the site's main navigation and login pages.
+The user wants to perform a series of UI/UX improvements on the application's public-facing pages to enhance navigation and user funnels.
 
 PRODUCT REQUIREMENTS:
--   The application must be stable and production-ready.
--   Implement an interactive, public demo flow to showcase the platform's features without requiring user registration.
--   Finalize major integrations for payments (Asaas) and notifications (Zenvia for SMS, and an email provider) once the user provides the necessary credentials.
--   Ensure the user interface is clean, intuitive, and provides good navigability.
--   The test/demo environment must be completely isolated from production data.
+1.  **Remove PWA Icon**: The Install App icon, which has no functionality, must be removed from the browser UI.
+2.  **Standardize Page Layout**: The login () and registration () pages must include the standard public header and footer (, ) for brand consistency.
+3.  **Simplify Login Flow**: The main navigation should no longer offer separate login options (e.g., Login Empresa, Login Colaborador). Instead, a single Login button should direct users to the unified login page where they can select their profile type.
+4.  **Promote Interactive Demo**: A highly visible button labeled Demonstração Interativa with the subtitle tour virtual must be added to the login, registration, and pricing pages to drive engagement with the demo.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-A full-stack React/FastAPI/MongoDB application. The backend is modular. A manager training module with YouTube video integration and certificate generation is fully functional, including a public page for certificate validation. The user registration flow has been updated with a new pricing model, a 15-day trial period, and a contract. The agent has just begun implementing a major user request for a public, interactive demo and a significant UI/navigation overhaul.
+A full-stack React/FastAPI/MongoDB application featuring a comprehensive, multi-profile interactive demo system. A Guided Tour feature has been implemented for the main company demo. The backend and frontend for a new Advogado (Lawyer) user role have been created with basic functionality and placeholder data. The login and registration pages are functional but lack the requested UI/UX improvements.
 
 **Last working item**:
--   **Last item agent was working**: Implementing a large, multi-part user request to create an interactive demo and overhaul site navigation. The agent began by:
-    1.  Removing the password protection from the  page to make it a public demo entry point.
-    2.  Creating a new, dedicated page for the interactive demo: .
-    3.  Adding the route for the new demo page in .
-    4.  Starting to modify the main login page () to add the public navigation header and a new sidebar section for Portal do Colaborador user creation.
--   **Status**: IN PROGRESS
+-   **Last item agent was working**: The agent received a new set of UI/UX change requests from the user for the login, registration, and pricing pages, and was preparing to implement them.
+-   **Status**: NOT STARTED
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: screenshot tool. This is a large, multi-step frontend feature. The agent should use the screenshot tool incrementally to verify each part of the UI and flow as it's built (e.g., test the new login page layout, then test each step of the interactive demo).
+-   **Which testing method agent to use?**: screenshot tool. The agent should take screenshots of the , , and pricing pages before and after the changes to verify them visually.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Complete the Interactive Demo and UI/UX Overhaul**
-    -   This is the current highest-priority task, based on the user's detailed request in message #383. The work has started but is far from complete.
+-   **Issue 1: (P0) Implement UI/UX changes for public pages.**
+-   **Issue 2: (P1) Asaas Payment Integration.**
+-   **Issue 3: (P1) Zenvia SMS Integration.**
+-   **Issue 4: (P1) Email Integration.**
+-   **Issue 5: (P2) Investigate Intermittent Blank Screens.**
 
 **Issues Detail**:
--   **Issue 1: Complete the Interactive Demo and UI/UX Overhaul**
-    -   **Attempted fixes**: The agent correctly identified the relevant files and started making changes to , , and .
+-   **Issue 1: Implement UI/UX changes for public pages**
+    -   **Attempted fixes**: None. This is a new task.
     -   **Next debug checklist**:
-        1.  **Finalize  changes**: Add the main navigation header and the Portal do Colaborador sign-up link to the sidebar as requested.
-        2.  **Build **: This is the core of the task. Implement the full multi-step simulation:
-            -   Show a Create Campaign button.
-            -   After clicking, display a progress bar with the message conectando com os celulares dos colaboradores.
-            -   Simulate real-time data population in a dashboard with fictitious sector data (e.g., Setor A: 58/70 responded). Generate random risk distributions (high, medium, low) for 8 sectors.
-            -   Create a multi-step wizard flow that guides the user through the Evidências, Relatório, Plano de Ação, Ata, and Reavaliação tabs.
-            -   Simulate a notification being sent to collaborators about telemedicina sessions.
-            -   Create a final Dossier page showing all generated documents (report, action plan, ata) as signed and stored.
-        3.  **Update **: Ensure the Empresa card links directly to the new  page.
-    -   **Why fix this issue and what will be achieved with the fix?**: This will create a powerful sales and marketing tool, allowing potential customers to experience the platform's core value proposition without needing to register or commit.
-    -   **Status**: IN PROGRESS
+        1.  **Remove PWA Icon**: Investigate and remove the Progressive Web App manifest link from  or modify  to prevent the install prompt.
+        2.  **Add Header/Footer**: Edit  and  to import and render the  and  components.
+        3.  **Add Demo Button**: Create a reusable button component for the Demonstração Interativa call-to-action and place it on , , and the pricing page.
+        4.  **Simplify Login Navigation**: Modify the main navigation component () to replace the split login dropdown with a single Login button that links to .
+    -   **Why fix this issue and what will be achieved with the fix?**: This will streamline the user journey, improve brand consistency across public pages, and increase visibility for the newly created interactive demo.
+    -   **Status**: NOT STARTED
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: frontend
-    -   **Blocked on other issue**: None
+    -   **Blocked on other issue**: None.
+
+-   **Issue 2: Asaas Payment Integration**
+    -   **Status**: BLOCKED. Waiting for the user to provide the Asaas Partner API Key.
+
+-   **Issue 3: Zenvia SMS Integration**
+    -   **Status**: BLOCKED. Waiting for the user to provide the Zenvia API Token.
+
+-   **Issue 4: Email Integration**
+    -   **Status**: BLOCKED. Waiting for the user to choose an email provider.
+
+-   **Issue 5: Investigate Intermittent Blank Screens**
+    -   **Status**: NOT STARTED. A recurring, low-priority issue.
 
 **In progress Task List**:
--   **Task 1: (P0) Asaas Payment Integration**
-    -   **Where to resume**: The entire implementation is pending. The agent has the pricing logic (R$ 29,90/employee, min 20, R$ 297 activation fee) and integration playbook.
-    -   **What will be achieved with this?**: A fully automated billing system with variable pricing, a 15-day trial, and automatic access control based on payment status.
-    -   **Status**: BLOCKED
-    -   **Should Test frontend/backend/both after fix?**: both
-    -   **Blocked on something**: Waiting for the user to provide the **Asaas Partner API Key**.
+-   None.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    -   **(P1) Zenvia SMS Integration**: Implement real-time SMS notifications for campaigns and alerts. This is **BLOCKED** until the user provides the **Zenvia API Token**.
-    -   **(P1) Email Integration**: Implement real email notifications. This is **BLOCKED** until the user chooses a provider (e.g., SendGrid, Resend) and creates a corporate email address.
-
--   **Future Tasks:**
-    -   **(P2) Investigate Intermittent Blank Screens**: A known, low-priority recurring issue where parts of the app render a blank screen.
-    -   **(P3) Final  Cleanup**: The  file still contains helper functions that could potentially be moved to shared utility files for a final cleanup.
+-   **Future Tasks**:
+    -   **(P2) Complete Lawyer Dashboard Backend**: The current  endpoint returns mock data. It needs to be connected to the database with proper models and logic.
+    -   **(P3) Final  Cleanup**: The  file still contains helper functions that could be moved to shared utility files.
 
 **Completed work in this session**
--   **Manager Training Module & Certificate System**:
-    -   Implemented a full training flow for managers with 8 private YouTube videos.
-    -   Created a backend and frontend () for RH to assign, track, and complete trainings.
-    -   Built an automatic certificate generation system upon training completion.
-    -   Created a public, shareable certificate page () for validation.
--   **Content Expansion**:
-    -   Added 7 public, educational YouTube videos to the training module as supplementary material.
--   **UI/UX and Navigation Overhaul**:
-    -   Implemented a new pricing model, 15-day trial logic, and an updated contract in the registration page ().
-    -   Completely redesigned the  page twice based on user feedback, turning it into a well-organized, public demo hub.
-    -   Improved the main site navigation by adding a Login dropdown with separate links for Empresa and Portal do Colaborador.
--   **Initial Legal/Compliance Features**:
-    -   Added Política de Privacidade, Termos de Uso, and LGPD pages.
-    -   Implemented a cookie consent banner.
--   **Backend Refactoring & Bug Fixes**:
-    -   Consolidated 6 legacy endpoints from , further modularizing the architecture.
-    -   Redesigned the floating WhatsApp button for better visual consistency.
+-   **Interactive Demo System**:
+    -   Created and integrated five new demo pages for the Contabilidade, Representante, Colaborador, Ouvidoria, and Advogado profiles.
+    -   Successfully validated the entire demo navigation and functionality with the testing agent.
+-   **Guided Tour Feature**:
+    -   Implemented a multi-step, interactive guided tour component () on the  to walk users through the simulation.
+-   **Lawyer (Advogado) Role Implementation**:
+    -   **Backend**: Created a new route file () with a placeholder dashboard endpoint.
+    -   **Frontend**: Built the real dashboard page () and added the Advogado panel to the login page ().
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Intermittent Blank Screens**
-    -   A low-priority but persistent issue where parts of the application sometimes render a blank screen. It is currently mitigated by a React , but the root cause is unknown.
-    -   **Debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze console logs for unhandled errors when the blank screen appears.
+    -   A low-priority but persistent issue where parts of the application sometimes render a blank screen. The root cause is unknown.
+    -   **Debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze console logs for unhandled errors.
     -   **Why to solve this issue and what will be achieved with this?**: Improves application stability and user experience.
     -   **Should Test frontend/backend/both after fix?**: frontend
     -   **Is recurring issue?**: Y
@@ -102,78 +87,74 @@ A full-stack React/FastAPI/MongoDB application. The backend is modular. A manage
 
 
 **Key Technical Concepts**
--   **Interactive Simulation**: Building a multi-step, stateful frontend demonstration that simulates backend processes (like campaign progress) without actual database writes.
--   **Dynamic Pricing UI**: Creating a frontend calculator that updates pricing in real-time based on user input (number of employees).
--   **Conditional Rendering**: Using React state to manage complex UI flows, such as trial periods, demo modes, and multi-step forms.
--   **Component-Based Architecture**: Extensive use of React components for creating modular and reusable UI elements (e.g., banners, modals, navigation).
+-   **Stateful Guided Tour**: Using a component to create a step-by-step interactive tour that highlights different elements on the page.
+-   **Full-Stack Feature Slice**: Implementing a new user role (Advogado) by creating the necessary backend routes, API endpoints, frontend dashboard component, and integrating it into the authentication/navigation flow.
+-   **UI/UX Refinement**: Modifying existing components and pages to improve user flow and visual consistency based on direct user feedback.
 
 **key DB schema**
+-   **advogados**:  (Conceptual; not yet implemented in DB)
 -   **treinamentos_gestores**: 
 -   **certificados_treinamento**: 
 
 **All files of reference**
--   **Key New/Modified Files**:
-    -   : **(New)** Created to house the interactive campaign simulation.
-    -   : **(Modified)** Completely overhauled to be a public, password-less demo hub.
-    -   : **(Modified)** Being updated to include a public header and a new sidebar section.
-    -   : **(New)** Manages the assignment and tracking of manager trainings.
-    -   : **(New)** Public page to display and validate a generated certificate.
-    -   : **(Modified)** Updated with the new pricing model, trial period, and contract terms.
-    -   : **(Modified)** Added numerous endpoints to support the entire training and certificate lifecycle.
+-   **Files for Next Task**:
+    -   
+    -   
+    -   
+    -    and/or 
+-   **New Files This Session**:
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
 
 **Areas that need refactoring**:
--   None at this time. The last refactoring was extensive, and current work is focused on new features.
+-   The backend endpoint for the lawyer dashboard () currently returns static, mock data and is not connected to the database. This needs to be built out with proper database logic.
 
 **key api endpoints**
+-   : (GET) Fetches dashboard data for a lawyer (currently returns mock data).
 -   : (GET, POST) Manage manager training sessions.
--   : (POST) Mark a training as complete and generate a certificate.
--   : (GET) Fetch lists of internal and public educational videos.
 -   : (GET) Publicly fetch certificate data for validation.
 
 **Critical Info for New Agent**
--   **PRIORITY #1 is the Interactive Demo**: The user's last message (#383) is a very large and detailed request to build a public, interactive demo flow. You must focus on completing all parts of this request. The work has already been started in  and related files.
--   **Follow User UI/UX Specifics**: The user is very particular about the user interface and flow. Re-read message #383 carefully to understand the expectations for the simulated campaign, progress bars, and multi-step report generation.
--   **Blocked Integrations**: Do not attempt to work on Asaas, Zenvia, or Email integrations. They are all blocked pending credentials from the user. Remind the user of what is needed only after completing the current interactive demo task.
--   **Source of Truth is the Latest Prompt**: The user has changed their mind about UI details. Trust the most recent instructions. For example, the request to add Portal do Colaborador to the login page's sidebar supersedes previous implementations.
+-   **PRIORITY #1 is UI/UX Changes**: Your immediate focus must be on implementing the user's latest requests from message #171. This involves modifying the login/registration pages and the main public navigation.
+-   **Ambiguity in Login Simplification**: The user requested to excluir as opçoes (exclude the options) for login. The most likely interpretation is to remove the Empresa vs. Colaborador split in the main navigation dropdown and replace it with a single Login button. Proceed with this interpretation.
+-   **Blocked Integrations**: Do not work on Asaas or Zenvia integrations. They are blocked pending API keys from the user.
 
 **documents and test reports created in this job**
 -   
--    (Updated extensively)
+-   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (#383)**: A massive request to make the test credentials page public, remove the password, and build a complete, multi-step interactive demo simulating a campaign from start to finish, including fake real-time data and report generation. Also requested major changes to the login page navigation. (IN PROGRESS)
-2.  **User (#382)**: Acknowledges the previous UI improvements. (COMPLETED)
-3.  **User (#380, #378, #376)**: Observing and approving the step-by-step improvements to the credentials page. (COMPLETED)
-4.  **User (#356)**: Expressed dissatisfaction with the previous state of the credentials and login pages, describing them as confusing and fragmented, which prompted the latest overhaul. (ADDRESSED)
-5.  **User (#314)**: Provided detailed requirements for the 15-day trial, R$ 297 activation fee, and the concept of a public demo area. (IN PROGRESS)
-6.  **User (#312)**: Confirmed the pricing model: R$ 29,90/employee (min 20) and a 15-day trial. (COMPLETED)
-7.  **User (#310)**: Explained their Asaas account structure (partner sub-account) and confirmed payment methods. (COMPLETED)
-8.  **User (#306)**: Asked for a step-by-step guide on Asaas integration. (COMPLETED)
-9.  **User (#265)**: Provided a document with more YouTube videos to be added. (COMPLETED)
-10. **User (#215)**: Agreed to the suggestion of making the training certificate downloadable/viewable by the collaborator. (COMPLETED)
+1.  **User (#171)**: Requested several UI changes: remove PWA install icon, add header/footer to login/register, simplify login navigation, and add a prominent Interactive Demo button to login/register/pricing pages. (PENDING)
+2.  **User (#72)**: Approved the agent's plan to first implement the Guided Tour and then create the Lawyer Dashboard. (COMPLETED)
+3.  **User (#68)**: Asked if the new demo pages corresponded to existing real dashboards and then approved the agent's go-forward plan. (ADDRESSED)
 
 **Project Health Check:**
--   **Broken**: The interactive demo flow is currently non-existent/broken as it is mid-implementation. The root cause of intermittent blank screens remains unknown.
--   **Mocked**: All Email and SMS notifications are mocked (print to logs). The Asaas payment integration is not yet implemented.
+-   **Broken**: The root cause of intermittent blank screens remains unknown.
+-   **Mocked**: All Email and SMS notifications are mocked. Asaas payment integration is not implemented. The backend for the Lawyer Dashboard returns mock data.
 
 **3rd Party Integrations**
--   **Emergent LLM Key**: Used for the AI Compliance Assistant.
 -   **ReportLab**: Used for PDF Generation.
 -   **qrcode**: Used for QR Code Generation.
 -   **Asaas (Planned)**: For payment processing. Requires user-provided Partner API Key.
 -   **Zenvia (Planned)**: For SMS notifications. Requires user-provided API Token.
 
 **Testing status**
--   **Testing agent used after significant changes**: NO
+-   **Testing agent used after significant changes**: YES (for the demo system)
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: []
 -   **Known regressions**: None.
 
 **Credentials to test flow:**
--   The demo area is now public at .
--   **Password**:  (This was for the old version, the page is now public, but the password might be needed if the change is reverted or for other protected areas).
+-   **Demo Area**: The interactive demos are public and accessible from .
 -   **Company Admin**:  / 
 -   **Super Admin**:  / 
+-   **Lawyer Demo**:  / 
 
 **What agent forgot to execute**
--   The agent has not forgotten anything, but the main task from message #383 is very large and only partially started. The core logic for the interactive demo in  (simulating the campaign, progress bar, fake data, and report generation steps) has not been implemented yet. This is the main piece of work to be done next.</analysis>
+-   Nothing was forgotten. The agent was about to begin the user's most recent request before the session ended.</analysis>
