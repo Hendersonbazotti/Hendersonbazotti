@@ -104,6 +104,7 @@ function RegistrarEmpresaSelfService() {
   const numColaboradores = formData.num_colaboradores;
   const monthlyValue = numColaboradores * PRICE_PER_EMPLOYEE;
   const annualValue = monthlyValue * 12;
+  const minimumMonthly = MINIMUM_EMPLOYEES * PRICE_PER_EMPLOYEE; // R$ 598,00
 
   const handleChange = (e) => {
     const { name, value } = e.target;
