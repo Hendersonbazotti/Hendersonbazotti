@@ -136,9 +136,8 @@ export default function PortalColaboradorLoginPage() {
       {/* Header */}
       <header className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/empresas" className="flex items-center gap-2">
-            <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
-            <span className="text-lg font-bold text-white">NR-1 SOCIAL</span>
+          <Link to="/empresas" className="flex items-center">
+            <NR1Logo />
           </Link>
           <div className="text-slate-400 text-sm">
             Portal do Colaborador
