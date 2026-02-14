@@ -100,6 +100,40 @@ async def list_notifications(role: str = "admin"):
     return notifications
 
 
+@router.get("/sidebar-badges")
+async def get_sidebar_badges(role: str = "admin"):
+    """Retorna contadores para os badges do sidebar do admin"""
+    check_admin(role)
+    
+    # Self-registrations pendentes (aguardando aprovação)
+    self_registrations_pending = await db.self_registrations.count_documents({"status": "pending"})
+    
+    # Empresas inadimplentes
+    empresas_inadimplentes = await db.empresas.count_documents({"status": "inadimplente"})
+    
+    # Resgates pendentes
+    resgates_pendentes = await db.resgates.count_documents({"status": "pendente"})
+    
+    # Leads novos (últimas 24h)
+    from datetime import timedelta
+    yesterday = datetime.now(timezone.utc) - timedelta(days=1)
+    leads_novos = await db.leads_empresa.count_documents({
+        "created_at": {"$gte": yesterday.isoformat()}
+    })
+    
+    # Notificações não lidas
+    notificacoes_nao_lidas = await db.admin_notifications.count_documents({"read": False})
+    
+    return {
+        "self_registrations": self_registrations_pending,
+        "inadimplencia": empresas_inadimplentes,
+        "resgates": resgates_pendentes,
+        "leads_novos": leads_novos,
+        "notificacoes": notificacoes_nao_lidas,
+        "total": self_registrations_pending + empresas_inadimplentes + resgates_pendentes + leads_novos + notificacoes_nao_lidas
+    }
+
+
 # ============ SYSTEM HEALTH ============
 
 @router.get("/health")
