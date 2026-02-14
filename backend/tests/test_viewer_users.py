@@ -198,7 +198,7 @@ class TestViewerUserUpdate:
                 "can_sign": False
             }
         )
-        assert create_response.status_code == 200
+        assert create_response.status_code == 200, f"Create failed: {create_response.text}"
         user_id = create_response.json()["user_id"]
         
         # Update the user
@@ -232,7 +232,11 @@ class TestViewerUserUpdate:
             assert updated_user["can_sign"] == True
             print(f"✅ Verified update persisted: name={updated_user['name']}, role={updated_user['role']}")
         
-        TestViewerUserUpdate.user_to_delete = user_id
+        # Cleanup
+        authenticated_client.delete(
+            f"{BASE_URL}/api/campaign-results/{TEST_TENANT_ID}/viewer-users/{user_id}"
+        )
+        print(f"   Cleaned up: {user_id}")
 
 
 class TestViewerUserDeletion:
