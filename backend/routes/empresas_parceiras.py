@@ -294,8 +294,7 @@ async def toggle_ativo_parceiro(
 
 @router.get("/admin/{parceiro_id}")
 async def get_empresa_parceira_detail(
-    parceiro_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_database)
+    parceiro_id: str
 ):
     """Retorna detalhes de uma empresa parceira."""
     parceiro = await db.empresas_parceiras.find_one(
