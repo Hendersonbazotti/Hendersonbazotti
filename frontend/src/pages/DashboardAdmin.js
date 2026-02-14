@@ -199,6 +199,17 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
+            <Link to="/admin/lawyer-approvals" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-purple-400" data-testid="sidebar-lawyer-approvals">
+              <span>
+                <Briefcase className="h-4 w-4 inline mr-2" />
+                Aprovação Advogados
+              </span>
+              {badges.lawyer_connections > 0 && (
+                <span className="bg-purple-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.lawyer_connections}
+                </span>
+              )}
+            </Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
               Home Pública
             </Link>
