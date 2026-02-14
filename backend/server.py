@@ -2161,6 +2161,86 @@ async def get_sms_config_endpoint():
         "api_token_preview": config['api_token'][:8] + "..." if config['api_token'] else None
     }
 
+# =====================================================
+# ZENVIA CONTACTS SYNC ENDPOINTS
+# =====================================================
+from zenvia_contacts_module import (
+    create_zenvia_contact, sync_colaboradores_to_zenvia,
+    get_zenvia_contacts, format_phone_for_zenvia
+)
+
+class ZenviaContactCreate(BaseModel):
+    phone: str
+    name: str
+    email: Optional[str] = None
+    empresa_id: Optional[str] = None
+
+class ZenviaSyncRequest(BaseModel):
+    empresa_id: str
+
+@api_router.post("/zenvia/contacts")
+async def create_zenvia_contact_endpoint(request: ZenviaContactCreate):
+    """Cria um contato individual na Zenvia"""
+    result = await create_zenvia_contact(
+        phone=request.phone,
+        name=request.name,
+        email=request.email,
+        empresa_id=request.empresa_id,
+        db=db
+    )
+    return result
+
+@api_router.post("/zenvia/sync-empresa/{empresa_id}")
+async def sync_empresa_contacts_to_zenvia(empresa_id: str):
+    """
+    Sincroniza todos os colaboradores de uma empresa com a Zenvia
+    """
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Buscar colaboradores da empresa
+    colaboradores = await db.colaboradores.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    if not colaboradores:
+        return {
+            "success": False,
+            "message": "Nenhum colaborador encontrado para esta empresa",
+            "empresa": empresa.get("razao_social")
+        }
+    
+    # Sincronizar com Zenvia
+    result = await sync_colaboradores_to_zenvia(
+        colaboradores=colaboradores,
+        empresa_id=empresa_id,
+        db=db
+    )
+    
+    return {
+        "success": True,
+        "empresa": empresa.get("razao_social"),
+        "sync_result": result
+    }
+
+@api_router.get("/zenvia/contacts")
+async def list_zenvia_contacts():
+    """Lista contatos cadastrados na Zenvia"""
+    result = await get_zenvia_contacts(db=db)
+    return result
+
+@api_router.get("/zenvia/contacts/local")
+async def list_local_zenvia_contacts():
+    """Lista contatos sincronizados (registro local)"""
+    contacts = await db.zenvia_contacts.find(
+        {},
+        {"_id": 0}
+    ).to_list(500)
+    return {"contacts": contacts, "total": len(contacts)}
+
 app.include_router(api_router)
 
 app.add_middleware(
