@@ -186,6 +186,11 @@ function PrivateRoute({ children, role }) {
     return <Navigate to="/login" />;
   }
   
+  // Allow admin, superadmin, and super_admin roles for admin routes
+  if (role === 'admin' && ['admin', 'superadmin', 'super_admin'].includes(user.role)) {
+    return children;
+  }
+  
   // Allow both 'empresa' and 'rh' roles for empresa routes
   if (role === 'empresa' && (user.role === 'empresa' || user.role === 'rh')) {
     return children;
@@ -193,6 +198,11 @@ function PrivateRoute({ children, role }) {
   
   // Allow ouvidoria role
   if (role === 'ouvidoria' && user.role === 'ouvidoria') {
+    return children;
+  }
+  
+  // Allow parceiro and contabilidade roles for contabilidade routes
+  if (role === 'contabilidade' && ['contabilidade', 'parceiro'].includes(user.role)) {
     return children;
   }
   
