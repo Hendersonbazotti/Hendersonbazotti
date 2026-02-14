@@ -681,7 +681,7 @@ async def send_signature_reminder(signature_id: str, user_id: Optional[str] = No
     }
 
 
-@router.get("/{tenant_id}/storage")
+@router.get("/tenant/{tenant_id}/storage")
 async def get_storage_page(tenant_id: str):
     """Página de armazenamento com todos os arquivos organizados"""
     
