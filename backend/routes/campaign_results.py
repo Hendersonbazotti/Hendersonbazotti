@@ -427,7 +427,7 @@ async def return_signed_document(request_id: str, signature: SignatureRequest):
     }
 
 
-@router.get("/{tenant_id}/signers")
+@router.get("/tenant/{tenant_id}/signers")
 async def list_signers(tenant_id: str):
     """Lista responsáveis cadastrados para assinatura"""
     signers = await db.responsible_signers.find(
@@ -437,7 +437,7 @@ async def list_signers(tenant_id: str):
     return signers
 
 
-@router.post("/{tenant_id}/signers")
+@router.post("/tenant/{tenant_id}/signers")
 async def create_signer(tenant_id: str, signer: ResponsibleSignerModel, user_id: Optional[str] = None):
     """Cadastra responsável pela assinatura"""
     signer_id = str(uuid.uuid4())
