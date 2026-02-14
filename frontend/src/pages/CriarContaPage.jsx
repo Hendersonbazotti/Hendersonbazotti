@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Building2, Handshake, Users, ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
+import { NR1Logo } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
