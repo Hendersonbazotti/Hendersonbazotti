@@ -197,9 +197,8 @@ function AceitarConvitePage() {
     <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4 py-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-10 w-auto" />
-            <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
+          <Link to="/" className="inline-flex items-center justify-center mb-6">
+            <NR1Logo size="large" />
           </Link>
           <div className="w-16 h-16 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <UserPlus className="h-8 w-8 text-teal-400" />
