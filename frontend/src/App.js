@@ -421,6 +421,14 @@ function App() {
               } 
             />
             <Route 
+              path="/admin/lawyer-approvals" 
+              element={
+                <PrivateRoute role="admin">
+                  <LawyerApprovalPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/representante" 
               element={
                 <PrivateRoute role="representante">
