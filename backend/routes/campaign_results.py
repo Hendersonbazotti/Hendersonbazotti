@@ -600,28 +600,84 @@ async def track_signatures(tenant_id: str):
 
 @router.post("/signatures/{signature_id}/notify")
 async def send_signature_reminder(signature_id: str, user_id: Optional[str] = None):
-    """Envia lembrete para responsável assinar documento"""
+    """Envia lembrete por email para responsável assinar documento"""
     
     sig = await db.campaign_signatures.find_one({"id": signature_id}, {"_id": 0})
     if not sig:
         raise HTTPException(status_code=404, detail="Assinatura não encontrada")
     
-    now = datetime.now(timezone.utc)
+    # Buscar campanha
+    campaign = await db.nr1_campaigns.find_one({"id": sig.get("campaign_id")}, {"_id": 0})
+    campaign_name = campaign.get("name", "Campanha NR-1") if campaign else "Campanha NR-1"
     
+    # Buscar empresa
+    tenant_id = sig.get("tenant_id")
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_name = empresa.get("name") or empresa.get("razao_social", "Empresa") if empresa else "Empresa"
+    
+    # Nome do documento
+    doc_name = DOCUMENT_TYPES.get(sig.get("document_type"), {}).get("name", sig.get("document_type"))
+    
+    # Calcular dias pendente
+    sent_at = sig.get("sent_at")
+    days_pending = 1
+    if sent_at:
+        try:
+            sent_date = datetime.fromisoformat(sent_at.replace("Z", "+00:00"))
+            days_pending = (datetime.now(timezone.utc) - sent_date).days
+        except:
+            pass
+    
+    # Link para assinatura
+    app_url = os.environ.get("APP_URL", "https://nr1social.stage-preview.emergentagent.com")
+    sign_link = f"{app_url}/signer-panel/{sig.get('responsible_id')}"
+    
+    now = datetime.now(timezone.utc)
+    email_sent = False
+    
+    # Tentar enviar email
+    try:
+        from modules.email_templates import get_signature_reminder_template
+        from email_module import send_email
+        
+        subject, html_body, plain_text = get_signature_reminder_template(
+            recipient_name=sig.get("responsible_name"),
+            document_name=doc_name,
+            campaign_name=campaign_name,
+            empresa_name=empresa_name,
+            days_pending=days_pending,
+            sign_link=sign_link
+        )
+        
+        await send_email(
+            to_email=sig.get("responsible_email"),
+            subject=subject,
+            html_content=html_body,
+            text_content=plain_text
+        )
+        email_sent = True
+        
+    except Exception as e:
+        print(f"Erro ao enviar email de lembrete: {e}")
+    
+    # Registrar lembrete
     await db.campaign_signatures.update_one(
         {"id": signature_id},
         {"$push": {
             "reminders": {
                 "sent_at": now.isoformat(),
-                "sent_by": user_id
+                "sent_by": user_id,
+                "email_sent": email_sent
             }
         }}
     )
     
     return {
         "success": True,
-        "message": f"Lembrete enviado para {sig.get('responsible_name')}",
-        "sent_at": now.isoformat()
+        "message": f"Lembrete enviado para {sig.get('responsible_name')}" + (" por email" if email_sent else " (email não enviado)"),
+        "sent_at": now.isoformat(),
+        "email_sent": email_sent,
+        "days_pending": days_pending
     }
 
 
