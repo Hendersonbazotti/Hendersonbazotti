@@ -297,7 +297,7 @@ function RedefinirSenhaPage() {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2 mb-6">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-10 w-auto" />
+              <NR1Logo size="large" />
               <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
             </Link>
             <h1 className="text-2xl font-bold text-white">Criar Nova Senha</h1>
@@ -429,7 +429,7 @@ function RedefinirSenhaPage() {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2 mb-6">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-10 w-auto" />
+              <NR1Logo size="large" />
               <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
             </Link>
             <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -514,7 +514,7 @@ function RedefinirSenhaPage() {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2 mb-6">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-10 w-auto" />
+              <NR1Logo size="large" />
               <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
             </Link>
             <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -595,7 +595,7 @@ function RedefinirSenhaPage() {
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-10 w-auto" />
+            <NR1Logo size="large" />
             <span className="text-xl font-bold text-white">NR-1 SOCIAL</span>
           </Link>
           <h1 className="text-2xl font-bold text-white">Redefinir Senha</h1>
