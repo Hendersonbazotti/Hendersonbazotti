@@ -454,3 +454,122 @@ Os documentos estão disponíveis para download no sistema.
 """
     
     return subject, html_body, plain_text
+
+
+
+def get_viewer_user_invite_template(
+    recipient_name: str,
+    empresa_name: str,
+    email: str,
+    temp_password: str,
+    login_link: str,
+    role_description: str
+) -> tuple:
+    """
+    Template de convite para sub-usuário de visualização
+    Returns: (subject, html_body, plain_text)
+    """
+    
+    subject = f"Convite - Acesso ao Sistema NR-1 SOCIAL - {empresa_name}"
+    
+    html_body = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: #f8fafc;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 24px;">🎉 BEM-VINDO(A)!</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 14px;">NR-1 SOCIAL</p>
+        </div>
+        
+        <!-- Content -->
+        <div style="background: white; padding: 30px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <p style="color: #1e293b; font-size: 16px; margin-bottom: 20px;">
+                Olá <strong>{recipient_name}</strong>,
+            </p>
+            
+            <p style="color: #475569; font-size: 15px; line-height: 1.6;">
+                Você foi adicionado(a) como <strong>sub-usuário</strong> no sistema NR-1 SOCIAL 
+                da empresa <strong>{empresa_name}</strong>.
+            </p>
+            
+            <p style="color: #475569; font-size: 15px; line-height: 1.6;">
+                Seu acesso permite a <strong>{role_description}</strong>.
+            </p>
+            
+            <!-- Credentials Card -->
+            <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                <h3 style="color: #0d9488; margin: 0 0 15px 0; font-size: 16px;">🔐 Suas Credenciais de Acesso</h3>
+                
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="color: #64748b; padding: 8px 0; font-size: 14px; width: 100px;">Email:</td>
+                        <td style="color: #1e293b; padding: 8px 0; font-size: 14px; font-weight: 600;">{email}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #64748b; padding: 8px 0; font-size: 14px;">Senha:</td>
+                        <td style="color: #1e293b; padding: 8px 0; font-size: 14px; font-weight: 600; font-family: monospace; background: #fef3c7; padding-left: 10px; border-radius: 4px;">{temp_password}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <!-- Warning Box -->
+            <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                <p style="color: #92400e; font-size: 13px; margin: 0;">
+                    <strong>⚠️ Importante:</strong> Por segurança, recomendamos que você altere sua senha após o primeiro acesso.
+                </p>
+            </div>
+            
+            <!-- CTA Button -->
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{login_link}" 
+                   style="background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: 600; display: inline-block;">
+                    Acessar o Sistema
+                </a>
+            </div>
+            
+            <p style="color: #64748b; font-size: 13px; text-align: center;">
+                Se o botão não funcionar, copie e cole este link no navegador:<br>
+                <a href="{login_link}" style="color: #0d9488; word-break: break-all;">{login_link}</a>
+            </p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="text-align: center; padding: 20px; color: #94a3b8; font-size: 12px;">
+            <p style="margin: 0;">Este é um email automático. Não responda.</p>
+            <p style="margin: 5px 0 0 0;">© {datetime.now().year} NR-1 SOCIAL - Conformidade NR-1 Psicossocial</p>
+        </div>
+    </div>
+</body>
+</html>
+"""
+    
+    plain_text = f"""
+NR-1 SOCIAL - CONVITE DE ACESSO
+
+Olá {recipient_name},
+
+Você foi adicionado(a) como sub-usuário no sistema NR-1 SOCIAL da empresa {empresa_name}.
+
+Seu acesso permite a {role_description}.
+
+SUAS CREDENCIAIS DE ACESSO:
+- Email: {email}
+- Senha: {temp_password}
+
+IMPORTANTE: Por segurança, recomendamos que você altere sua senha após o primeiro acesso.
+
+Para acessar o sistema, visite: {login_link}
+
+---
+Este é um email automático. Não responda.
+© {datetime.now().year} NR-1 SOCIAL
+"""
+    
+    return subject, html_body, plain_text
+
