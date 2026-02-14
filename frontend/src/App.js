@@ -680,6 +680,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/sub-usuarios" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ViewerUsersPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/assinaturas" 
               element={
                 <PrivateRoute role="empresa">
