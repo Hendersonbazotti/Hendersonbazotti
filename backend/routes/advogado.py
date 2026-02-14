@@ -250,6 +250,9 @@ async def create_case(case_data: CaseModel, user_id: Optional[str] = None):
     
     await db.advogado_casos.insert_one(case)
     
+    # Remove _id before returning
+    case.pop("_id", None)
+    
     return {"success": True, "case_id": case_id, "case": case}
 
 
