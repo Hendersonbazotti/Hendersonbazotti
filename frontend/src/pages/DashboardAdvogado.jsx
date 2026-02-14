@@ -116,7 +116,7 @@ export default function DashboardAdvogado() {
     
     setSubmitting(true);
     try {
-      await axios.post(`${API}/advogado/casos`, newCase);
+      await axios.post(`${API}/advogado/casos?user_id=${user?.id}`, newCase);
       toast.success('Caso criado com sucesso!');
       setShowNewCaseModal(false);
       setNewCase({
