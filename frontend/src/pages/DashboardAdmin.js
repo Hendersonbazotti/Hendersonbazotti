@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -6,7 +6,8 @@ import {
   Building2, Users, TrendingUp, BarChart3, LogOut, Bell, 
   DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
   Trophy, Medal, Award, Target, Activity, FileText,
-  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase, Zap
+  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase, Zap,
+  X, ExternalLink, ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
