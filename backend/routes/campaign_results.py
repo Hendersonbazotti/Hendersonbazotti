@@ -100,7 +100,14 @@ DOCUMENT_TYPES = {
 async def get_campaign_results(campaign_id: str, user_id: Optional[str] = None):
     """Obtém todos os resultados e documentos de uma campanha"""
     
+    print(f"[DEBUG] get_campaign_results called with campaign_id={campaign_id}")
+    print(f"[DEBUG] db is None: {db is None}")
+    
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    print(f"[DEBUG] campaign found: {campaign is not None}")
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
