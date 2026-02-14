@@ -219,8 +219,8 @@ export default function CertificadoTreinamentoPage() {
 
             {/* Footer do certificado */}
             <div className="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between text-sm text-slate-500">
-              <div className="flex items-center gap-2">
-                <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-6 w-auto opacity-50" />
+              <div className="flex items-center gap-2 opacity-50">
+                <NR1Icon size="small" />
                 <span>Plataforma NR-1 SOCIAL</span>
               </div>
               <div className="flex items-center gap-2">
