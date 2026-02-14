@@ -3,6 +3,25 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+// Componente do Logo NR-1 SOCIAL reutilizável
+const NR1Logo = ({ size = 'default' }) => {
+  const sizes = {
+    small: { box: 'w-6 h-6', text: 'text-xs', brand: 'text-base' },
+    default: { box: 'w-8 h-8', text: 'text-sm', brand: 'text-lg' },
+    large: { box: 'w-10 h-10', text: 'text-base', brand: 'text-xl' }
+  };
+  const s = sizes[size] || sizes.default;
+  
+  return (
+    <div className="flex items-center gap-2 notranslate">
+      <div className={`${s.box} bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center`}>
+        <span className={`text-white font-bold ${s.text}`}>NR</span>
+      </div>
+      <span className={`${s.brand} font-bold text-white`} translate="no">NR-1 SOCIAL</span>
+    </div>
+  );
+};
+
 function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
@@ -25,9 +44,8 @@ function PublicNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/empresas" className="flex items-center gap-2 notranslate">
-            <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
-            <span className="text-lg font-bold text-white notranslate" translate="no">NR-1 SOCIAL</span>
+          <Link to="/empresas" className="flex items-center">
+            <NR1Logo />
           </Link>
 
           {/* Desktop Navigation */}
