@@ -51,6 +51,8 @@ function CampaignResultsPage() {
   const [signerRole, setSignerRole] = useState('');
   const [signerCPF, setSignerCPF] = useState('');
   const [selectedSigner, setSelectedSigner] = useState(null);
+  const [fiscalEmail, setFiscalEmail] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   useEffect(() => {
     fetchResults();
