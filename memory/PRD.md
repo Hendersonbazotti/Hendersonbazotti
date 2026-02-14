@@ -5,6 +5,74 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 14/02/2026
 
+---
+
+### ✅ GERENCIAMENTO DE SUB-USUÁRIOS RH - 14/02/2026
+**Implementado sistema para criar até 4 sub-usuários de visualização**
+
+**Funcionalidades:**
+- HR admin pode criar até 4 sub-usuários com acesso de visualização
+- Sub-usuários recebem senha temporária automaticamente
+- Login funciona via /api/auth/login (verifica viewer_users_auth)
+- Tipos de acesso: Visualizador ou Assinante (pode assinar documentos)
+
+**Backend:**
+- `GET /api/campaign-results/{tenant_id}/viewer-users` - Lista sub-usuários
+- `POST /api/campaign-results/{tenant_id}/viewer-users` - Cria com senha temporária
+- `PUT /api/campaign-results/{tenant_id}/viewer-users/{id}` - Atualiza
+- `DELETE /api/campaign-results/{tenant_id}/viewer-users/{id}` - Remove (soft delete)
+
+**Frontend:**
+- Página: `/dashboard/empresa/sub-usuarios`
+- Componente: `/app/frontend/src/pages/ViewerUsersPage.jsx`
+- Link no sidebar do Dashboard Empresa
+
+**Testado:** ✅ 100% (13/13 testes backend + UI verificada)
+
+---
+
+### ✅ APROVAÇÃO ADMIN CONEXÃO ADVOGADO-EMPRESA - 14/02/2026
+**Implementado fluxo de aprovação para conexões entre advogados e empresas**
+
+**Funcionalidades:**
+- RH solicita conexão com advogado → status="pendente"
+- Admin aprova ou rejeita a conexão
+- Notificações enviadas para advogado e empresa
+- Badge no sidebar do admin mostra pendentes
+
+**Backend:**
+- `GET /api/admin/lawyer-connections` - Lista todas conexões
+- `GET /api/admin/lawyer-connections/stats` - Estatísticas
+- `POST /api/admin/lawyer-connections/{id}/approve` - Aprovar/rejeitar
+- `GET /api/admin/sidebar-badges` - Inclui lawyer_connections
+
+**Frontend:**
+- Página: `/admin/lawyer-approvals`
+- Componente: `/app/frontend/src/pages/LawyerApprovalPage.jsx`
+- Link no sidebar do Dashboard Admin
+
+**Testado:** ✅ 100% (14/14 testes backend)
+
+---
+
+### ✅ LINK DE INDICAÇÃO DO ADVOGADO - 14/02/2026
+**Melhorado sistema de indicação para notificar admin via CRM**
+
+**Funcionalidades:**
+- Advogado tem link de indicação único (ex: /indicacao/B5A024DFB780)
+- Quando empresa cadastra via link, admin recebe notificação
+- Contador de empresas indicadas atualizado automaticamente
+- Tab "Indicação" no dashboard do advogado
+
+**Backend:**
+- `GET /api/advogado/link-indicacao` - Retorna código e URL
+- `GET /api/origem-info?advogado_ref={codigo}` - Valida código
+- `POST /api/empresas/cadastro-publico` - Aceita advogado_ref
+
+**Testado:** ✅ Backend verificado
+
+---
+
 ### ✅ INTEGRAÇÃO ZENVIA SMS - CORRIGIDA 14/02/2026
 **Configurado e TESTADO envio de SMS transacionais via Zenvia API v1**
 
