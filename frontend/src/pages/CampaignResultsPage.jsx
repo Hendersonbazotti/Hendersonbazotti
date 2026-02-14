@@ -75,7 +75,7 @@ function CampaignResultsPage() {
     if (!user?.tenant_id && !user?.empresa_id) return;
     try {
       const tenantId = user.tenant_id || user.empresa_id;
-      const response = await axios.get(`${API}/api/campaign-results/${tenantId}/signers`);
+      const response = await axios.get(`${API}/api/campaign-results/tenant/${tenantId}/signers`);
       setSigners(response.data);
     } catch (error) {
       console.error('Error fetching signers:', error);
