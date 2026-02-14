@@ -22,6 +22,15 @@ function Login() {
 
   const tabs = [
     { 
+      id: 'admin', 
+      label: 'NR-1 SOCIAL', 
+      icon: Crown, 
+      description: 'Administração da plataforma',
+      registerLink: null,
+      registerText: 'Acesso exclusivo para administradores',
+      registerLabel: null
+    },
+    { 
       id: 'empresa', 
       label: 'Painel Empresa', 
       icon: Building2, 
