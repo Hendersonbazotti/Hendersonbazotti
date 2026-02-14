@@ -271,7 +271,8 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "plano": plano_info['name'],
         "origem": {
             "rep_id": valid_rep_id,
-            "cont_id": valid_cont_id
+            "cont_id": valid_cont_id,
+            "advogado_id": valid_advogado_id
         }
     }
 
