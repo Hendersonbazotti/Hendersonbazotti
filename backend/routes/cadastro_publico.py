@@ -231,9 +231,38 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "metadata": {
             "origem_rep": valid_rep_id,
             "origem_cont": valid_cont_id,
+            "origem_advogado": valid_advogado_id,
             "plano": plano_info["name"]
         }
     })
+    
+    # Se veio de indicação de advogado, criar notificação para admin e atualizar contagem
+    if valid_advogado_id:
+        # Incrementar contagem de indicações do advogado
+        await deps.db.advogado_referrals.update_one(
+            {"advogado_id": valid_advogado_id},
+            {"$inc": {"empresas_indicadas": 1}}
+        )
+        
+        # Buscar nome do advogado
+        advogado = await deps.db.users.find_one({"id": valid_advogado_id}, {"_id": 0, "name": 1})
+        advogado_nome = advogado.get("name") if advogado else "Advogado"
+        
+        # Criar notificação para o admin
+        await deps.db.admin_notifications.insert_one({
+            "id": str(uuid.uuid4()),
+            "type": "lawyer_referral",
+            "title": "Nova Empresa via Indicação de Advogado",
+            "message": f"A empresa {dados.company_name} foi cadastrada via indicação do advogado {advogado_nome}",
+            "data": {
+                "empresa_id": empresa_id,
+                "advogado_id": valid_advogado_id,
+                "advogado_ref": dados.advogado_ref
+            },
+            "read": False,
+            "priority": "high",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
     
     return {
         "message": "Empresa cadastrada com sucesso",
