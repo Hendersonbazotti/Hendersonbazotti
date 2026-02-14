@@ -559,10 +559,16 @@ function CampaignResultsPage() {
               <input
                 type="email"
                 placeholder="email@fiscalizacao.gov.br"
+                value={fiscalEmail}
+                onChange={(e) => setFiscalEmail(e.target.value)}
                 className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder:text-slate-500"
               />
-              <Button className="bg-blue-600 hover:bg-blue-700">
-                <Send className="h-4 w-4" />
+              <Button 
+                className="bg-blue-600 hover:bg-blue-700"
+                onClick={handleSendEmail}
+                disabled={sendingEmail}
+              >
+                {sendingEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               </Button>
             </div>
           </div>
