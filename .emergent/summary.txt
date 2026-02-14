@@ -1,49 +1,56 @@
 <analysis>**original_problem_statement:**
-The user initially requested a series of UI/UX improvements for the application's public-facing pages. During the session, the scope expanded to include further UI enhancements and the integration of email and SMS services.
+The user initially requested a series of UI/UX improvements. During the session, the scope expanded to include debugging the Zenvia SMS integration, standardizing the company logo across the application, creating a full suite of real user accounts for demonstration purposes, and refining the login page UI/UX for different user roles.
 
 PRODUCT REQUIREMENTS:
-1.  **Remove PWA Icon**: The Install App icon must be removed from the browser UI. (COMPLETED)
-2.  **Standardize Page Layout**: The login and registration pages must include the standard  and . (COMPLETED)
-3.  **Simplify Login Flow**: The main navigation should have a single Login button instead of a dropdown with multiple profile options. (COMPLETED)
-4.  **Promote Interactive Demo**: A prominent button labeled Demonstração Interativa must be added to the login, registration, and pricing pages. (COMPLETED)
-5.  **Update Demo Button Text**: The interactive demo button's subtitle should be updated to Já foram mais de 2.800 tours virtuais. (COMPLETED)
-6.  **Add Client Logo Carousel**: A dark grey banner with a scrolling marquee of light-grey client logos (with a colored Itaú logo) must be added to the pricing page. (COMPLETED)
-7.  **Update Company Logo**: The company logo icon must be changed from DL to NR in all locations where it appears. (COMPLETED)
-8.  **Email Integration**: Integrate Google Workspace for sending transactional emails via SMTP. (COMPLETED)
-9.  **SMS Integration**: Integrate Zenvia for sending SMS notifications. (IN PROGRESS)
+1.  **Remove PWA Icon**: (COMPLETED)
+2.  **Standardize Page Layout**: (COMPLETED)
+3.  **Simplify Login Flow**: (COMPLETED)
+4.  **Promote Interactive Demo**: (COMPLETED)
+5.  **Update Demo Button Text**: (COMPLETED)
+6.  **Add Client Logo Carousel**: (COMPLETED)
+7.  **Email Integration (Google SMTP)**: (COMPLETED)
+8.  **Zenvia SMS Integration**: Debug and fix message delivery. (COMPLETED)
+9.  **Update Company Logo**: The company logo icon must be changed from a placeholder to the NR icon in all headers/navbars. (COMPLETED)
+10. **Create Real Demo Accounts**: Create a full set of user accounts with different roles for live demonstrations. (COMPLETED)
+11. **Admin-Specific Login**: Create a dedicated NR-1 SOCIAL tab on the login page for the super admin. (COMPLETED)
+12. **Fix Login Page Layout**: Align the login form with the tabs for a cleaner UI. (COMPLETED)
+13. **Zenvia Contact Sync (Future)**: Implement automatic contact registration in Zenvia via API once the user upgrades to a paid plan. (NOT STARTED)
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application's public-facing UI/UX has been significantly overhauled per the user's requests. The login, registration, and pricing pages are now consistent and feature new promotional elements. The company logo has been updated sitewide. Google Workspace integration for sending emails via SMTP is complete and has been tested successfully. Zenvia SMS integration has been implemented, and while the API call reports success, the user has reported not receiving the test message. The backend for the Advogado role still uses mock data.
+The application's UI is now more consistent, with a standardized logo in the header across all pages, implemented via a reusable React component. The Zenvia SMS integration issue has been resolved; messages are now successfully delivered after correcting the phone number format and understanding the sandbox limitations (recipients must first text a keyword, or be added to the account on a paid plan). A comprehensive set of real demo accounts for all user roles has been created. The login page has been enhanced with a dedicated NR-1 SOCIAL tab for the admin and its layout has been visually aligned. However, a new bug was introduced where logging in as an admin causes the UI to glitch.
 
 **Last working item**:
--   **Last item agent was working**: Debugging the Zenvia SMS integration. The agent successfully sent a test message via the Zenvia v1 API (which returned a success status), but the user reported that the SMS was not delivered to their phone. The agent was about to investigate the cause of the delivery failure.
+-   **Last item agent was working**: The user reported a bug where, after logging into the admin panel, the UI starts to load and then incorrectly jumps to the tab below (Painel Empresa). The agent had just finished aligning the login panel's layout and was beginning to investigate this new issue.
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: Y (The API call was successful, returning a 200 OK status).
--   **Which testing method agent to use?**: backend testing agent. The agent should create a test to:
-    1.  Call the  endpoint.
-    2.  Inspect the full JSON response from the Zenvia API in the backend logs to check for a message ID or detailed status codes.
-    3.  If possible, use the Zenvia API to query the delivery status of the sent message using its ID.
--   **User Testing Done**: N (User confirmed the test *failed* from their end).
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: frontend testing agent. The agent should create a test to:
+    1.  Navigate to the login page.
+    2.  Select the NR-1 SOCIAL tab.
+    3.  Enter the admin credentials ( / ).
+    4.  Submit the form.
+    5.  Assert that the user is redirected to the admin dashboard () and that the active tab on the login page (if it remains visible during transition) does not change unexpectedly.
+    6.  Inspect the state management ( for ) in  during the  process.
+-   **User Testing Done**: Y (User found the bug).
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Zenvia SMS messages are not being delivered.**
+-   **Issue 1: (P0) Admin login causes active tab to jump.**
 -   **Issue 2: (P1) Asaas Payment Integration.**
 -   **Issue 3: (P2) Investigate Intermittent Blank Screens.**
 
 **Issues Detail**:
--   **Issue 1: Zenvia SMS messages are not being delivered.**
-    -   **Attempted fixes**: The agent initially used the Zenvia v2 API endpoint, which failed due to HMAC signature errors. The agent then switched to the correct v1 API endpoint () and used the  for authentication. This resulted in a successful API call, but the message was not delivered.
+-   **Issue 1: Admin login causes active tab to jump.**
+    -   **Attempted fixes**: None. The agent has just acknowledged the issue.
     -   **Next debug checklist**:
-        1.  Check the backend logs () for the complete JSON response from the last test call to Zenvia. Look for a  or any status details.
-        2.  Review the Zenvia API documentation for an endpoint to check message delivery status using the .
-        3.  Verify if a  needs to be configured in the Zenvia account or sent in the API request. An unconfigured sender can cause delivery failures.
-        4.  Re-run the test by calling the  endpoint, which sends an SMS to the user's number: .
-    -   **Why fix this issue and what will be achieved with the fix?**: To complete the SMS notification feature, which is a key business requirement.
+        1.  Examine .
+        2.  Focus on the  function. Check for any state updates () that might be incorrectly triggered during or after the API call.
+        3.  Look at the  hooks to see if any of them are re-triggered by the login process, causing the tab to change.
+        4.  Verify that the  state correctly disables UI interactions to prevent race conditions.
+    -   **Why fix this issue and what will be achieved with the fix?**: The bug prevents the user from successfully accessing the admin panel, breaking a critical user flow.
     -   **Status**: IN PROGRESS
     -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: backend
+    -   **Should Test frontend/backend/both after fix?**: frontend
     -   **Blocked on other issue**: None.
 
 -   **Issue 2: Asaas Payment Integration**
@@ -56,25 +63,20 @@ The application's public-facing UI/UX has been significantly overhauled per the 
 -   None.
 
 **Upcoming and Future Tasks**
+-   **Upcoming Tasks**:
+    -   **(P1) Implement Zenvia Automatic Contact Synchronization**: Create a feature that allows uploading a list of employees to Zenvia via their v2 API ().
+        -   The backend module  and  endpoint () already exist but are non-functional, as the API is only available on paid Zenvia plans. This task is blocked until the user upgrades their account.
+
 -   **Future Tasks**:
-    -   **(P2) Complete Lawyer Dashboard Backend**: Connect the  endpoint to the database and replace the mock data with real logic.
-    -   **(P3) Final  Cleanup**: Move helper functions to shared utility files.
+    -   **(P2) Complete Lawyer Dashboard Backend**: Connect the  endpoint to the database and replace mock data with real logic ().
+    -   **(P3) Final  Cleanup**: Move temporary test endpoints and helper functions to dedicated files.
 
 **Completed work in this session**
--   **Public Page UI/UX Overhaul**:
-    -   Removed PWA install functionality ().
-    -   Standardized Login/Registration pages with common header/footer (, ).
-    -   Simplified main navigation to a single login button ().
-    -   Added an Interactive Demo button to Login, Registration, and Pricing pages ().
--   **Second Wave of UI Enhancements**:
-    -   Updated demo button text to Já foram mais de 2.800 tours virtuais.
-    -   Added a scrolling company logo carousel to the pricing page (, ).
-    -   Replaced DL logo icon with NR sitewide (, ).
--   **Google Workspace Email Integration (SMTP)**:
-    -   Configured and successfully tested email sending using user-provided credentials (, ).
--   **Zenvia SMS Integration (Initial Implementation)**:
-    -   Added Zenvia credentials to .
-    -   Created an SMS sending module () and a test endpoint.
+-   **Zenvia SMS Integration Fixed**: Resolved delivery failures by discovering the correct number format (e.g.,  without ) and understanding the sandbox requirement for recipients to opt-in. ()
+-   **Sitewide Logo Standardization**: Created a reusable  component and replaced the old placeholder logo in all page headers and navbars for UI consistency. ()
+-   **Full Suite of Demo Accounts Created**: Programmatically created real user accounts for all roles (Admin, Empresa, Parceiro, Advogado, etc.) for demonstration purposes.
+-   **Admin Login Flow Created**: Added a dedicated NR-1 SOCIAL tab to the login page for the super admin, including backend logic updates to handle the role. (, )
+-   **Login Page UI Alignment**: Fixed the CSS layout of the login page to vertically align the form panel with the role-selection tabs. ()
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Intermittent Blank Screens**
@@ -86,95 +88,91 @@ The application's public-facing UI/UX has been significantly overhauled per the 
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
--   **Recurrence count**: 8+
+-   **Recurrence count**: 9+
 -   **Status**: NOT STARTED
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Third-Party API Integration**: Implemented REST API clients for Zenvia (SMS) and configured SMTP for Google Workspace (Email).
--   **CSS Animation**: Created a scrolling marquee effect for a logo carousel using pure CSS.
--   **Environment Configuration**: Managed sensitive credentials for external services using the  file.
--   **API Debugging**: Diagnosed and resolved an API integration issue by correcting the endpoint URL and authentication method.
+-   **Third-Party API Debugging**: Diagnosed a complex Zenvia API issue related to sandbox limitations, account status, and specific data formatting requirements (phone number without '+').
+-   **React Component Refactoring**: Abstracted the company logo into a reusable  component to ensure sitewide consistency and simplify future updates.
+-   **Full-Stack Authentication Enhancement**: Modified both the frontend  component and the backend  API to introduce and handle a new  login panel and role.
+-   **Database Seeding**: Programmatically created multiple user accounts in MongoDB using  scripts for testing and demonstration purposes.
 
 **key DB schema**
--   No changes in this session.
+-   No schema changes. New documents were added to the  collection with roles: , , , , , , .
 
 **All files of reference**
--   **Files for Next Task**:
-    -   
-    -    (specifically the  route)
-    -   
--   **New Files This Session**:
-    -   
-    -   
-    -   
--   **Updated Files This Session**:
-    -   
-    -   
-    -   
-    -   
-    -   
-    -   
-    -   
-    -   
-    -   
-    -   
+-   : The file containing the current bug with the tab jumping.
+-   : Contains the backend login endpoint logic.
+-   : The new, reusable logo component.
+-   : The fixed module for sending SMS messages.
+-   : The new module for Zenvia contact management (currently blocked).
 
 **Areas that need refactoring**:
--   The backend endpoint for the lawyer dashboard () still returns static, mock data.
--   The test endpoints  and  should be removed from  once the features are fully validated.
+-   The backend endpoint for the lawyer dashboard () still returns static mock data.
+-   The temporary test endpoints in  (e.g., ) should be removed.
+-   The Zenvia contact sync code ( and its route in ) is unused and should be properly integrated or conditionally disabled.
 
 **key api endpoints**
--    (GET): Sends a test email. (Temporary)
--    (GET): Sends a test SMS. (Temporary)
--    (POST): Endpoint in  that uses the  function.
+-   : The main login endpoint, modified to handle .
+-   : A temporary endpoint used for debugging Zenvia.
+-   : A new but non-functional endpoint for batch-uploading contacts to Zenvia.
 
 **Critical Info for New Agent**
--   **Immediate Priority**: Your first task is to solve the Zenvia SMS delivery issue. The API call is succeeding, but the message isn't arriving. Investigate the API response in the logs for a message ID and check Zenvia's documentation for a delivery status endpoint. Also, consider that a  may need to be configured in the Zenvia account.
--   **Blocked Integrations**: Do not work on Asaas integration; it is still blocked.
+-   **Your immediate priority is to fix the login bug**: When a user logs in via the NR-1 SOCIAL tab, the UI incorrectly switches to the tab below it. The investigation should start in , focusing on the  function and its interaction with the  state.
+-   **Zenvia Contact Sync is Blocked**: The user wants to automate adding contacts to Zenvia, but this requires their v2 API, which is only available on paid plans. Do not attempt to implement this until the user confirms they have upgraded their plan. The current sandbox workaround is that recipients must send a keyword to Zenvia's number first.
+-   **Use the New Demo Accounts**: A full set of credentials for every user role has been created for testing. Use them to validate fixes and new features across different permission levels.
 
 **documents and test reports created in this job**
--    (updated multiple times)
+-    (updated)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: mas nao chegou sms para mim (but I didn't receive an sms). (PENDING - This is the current issue to solve).
-2.  **User**: Provided phone number  for SMS testing. (Handled).
-3.  **User**: Provided Zenvia API credentials. (Handled).
-4.  **User**: Provided Google Workspace SMTP credentials. (Handled).
-5.  **User**: Asked how to proceed with Google Workspace integration and chose the SMTP option. (Handled).
-6.  **User**: Requested the logo carousel, updated demo button text, and DL to NR logo change. (Completed).
-7.  **User**: Approved the initial UI/UX plan. (Handled).
+10. **User**: deixar alinhado o painel coma as abas em cima e em baixo (align the panel with the tabs above and below). (COMPLETED)
+9.  **User**: ao acessar o painel admin e colar a senha ele abre e começa carregar e volta e pula para a aba de baixo (when accessing the admin panel and pasting the password, it opens and starts loading and then goes back and jumps to the tab below). (PENDING - This is the current P0 issue).
+8.  **Agent**: Acknowledged the alignment issue and fixed it. (COMPLETED)
+7.  **User**: nao da para acessar no painel empresa tem uma regra cada loguin no seu painel / pode criar a aba NR-1 SOCIAL que eu sei que sera o admin (can't access via the company panel, there's a rule for each login in its panel / you can create the NR-1 SOCIAL tab which I know will be the admin). (COMPLETED)
+6.  **User**: advogado@nr1.social.br senha Morilio2025 advogado: Advogado / e aonde esta para fazer o loguin do admin em qual parte do site (Created lawyer account / and where is the admin login on the site?). (COMPLETED)
+5.  **User**: Provided a list of all real demo accounts to be created. (COMPLETED)
+4.  **User**: mas nao é admin teste quero admin real (but it's not the test admin, I want the real admin). (COMPLETED)
+3.  **User**: qual loguin e senha do admin geral nr1 (what is the login and password for the general admin nr1). (COMPLETED)
+2.  **User**: qual loguin e senha da empresa clube delivery (what is the login and password for the clube delivery company). (COMPLETED)
+1.  **Agent**: Confirmed logo changes were applied and asked for next steps. (COMPLETED)
 
 **Project Health Check:**
 -   **Broken**:
-    -   Zenvia SMS delivery is not working.
+    -   Admin login flow is bugged; the active tab jumps to another panel upon login.
     -   The root cause of intermittent blank screens remains unknown.
 -   **Mocked**:
-    -   Asaas payment integration is not implemented.
+    -   Asaas payment integration is not implemented (blocked on keys).
     -   The backend for the Lawyer Dashboard returns mock data.
+    -   Zenvia contact synchronization is unimplemented (blocked on user's Zenvia plan).
 
 **3rd Party Integrations**
--   **Google Workspace (SMTP)**: For sending transactional emails.
--   **Zenvia (SMS)**: For sending SMS notifications.
+-   **Google Workspace (SMTP)**: For sending transactional emails. (Operational)
+-   **Zenvia (SMS)**: For sending SMS notifications. (Operational in Sandbox mode via v1 API; v2 API for contact management is unavailable on the current free plan).
 -   **ReportLab**: For PDF Generation.
 -   **qrcode**: For QR Code Generation.
--   **Asaas (Planned)**: For payment processing. Blocked on API key.
+-   **Asaas (Planned)**: For payment processing. (Blocked)
 
 **Testing status**
 -   **Testing agent used after significant changes**: NO
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: []
--   **Known regressions**: None.
+-   **Known regressions**: A new bug was introduced in the admin login flow.
 
 **Credentials to test flow:**
--   **Demo Area**: Accessible from .
--   **Company Admin**:  / 
--   **Super Admin**:  / 
--   **Lawyer Demo**:  / 
--   **Google SMTP**: Credentials are in .
--   **Zenvia SMS**: Credentials are in .
+| Perfil | Email | Senha | Painel de Login |
+|---|---|---|---|
+| **Admin** |  |  | **NR-1 SOCIAL** |
+| **Empresa** |  |  | Painel Empresa |
+| **Parceiro** |  |  | Painel Parceiro |
+| **Representante** |  |  | Painel Representante |
+| **Ouvidoria** |  |  | Painel Ouvidoria |
+| **Advogado** |  |  | Painel Advogado |
+| **Portal** |  |  | Portal do Colaborador |
+| **Empresa Teste** |  |  | Painel Empresa |
 
 **What agent forgot to execute**
--   The agent did not forget any tasks. It was actively debugging the most recent user-reported issue when the session concluded.</analysis>
+-   The agent did not forget any tasks. It was actively beginning to debug the user's latest reported issue when the session concluded.</analysis>
