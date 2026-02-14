@@ -4174,3 +4174,35 @@ DRAFT → (Enviar Convites) → SCHEDULED → (Iniciar) → IN_PROGRESS → (Fin
 - Componentes Badge inline com cores temáticas
 
 **Status:** ✅ TESTADO E FUNCIONANDO
+
+---
+
+### ✅ FEATURE: PAINEL DE NOTIFICAÇÕES EXPANDÍVEL - 14/02/2026
+**Implementado dropdown de notificações no header do Dashboard Admin**
+
+**Funcionalidades:**
+- Botão de sino com badge contador no canto superior direito do header
+- Badge vermelho com animação pulse mostrando total de notificações (máx "9+")
+- Dropdown com lista detalhada de notificações por categoria
+- Clique em cada notificação navega diretamente para a página correspondente
+- Fecha automaticamente ao clicar fora
+- Estado vazio com mensagem "Tudo em dia!"
+
+**Categorias de Notificações no Dropdown:**
+| Categoria | Cor do Ícone | Link de Destino |
+|-----------|--------------|-----------------|
+| Cadastros Pendentes | Teal | /admin/self-registrations |
+| Novos Leads | Azul | /crm |
+| Inadimplência | Vermelho | /inadimplencia |
+| Resgates Pendentes | Âmbar | /resgates |
+| Notificações | Roxo | /admin/emails |
+
+**Componentes:**
+- Ref para detectar cliques fora do dropdown
+- Estado `showNotifications` para controlar visibilidade
+- Ícones ChevronRight para indicar navegação
+
+**Arquivo Modificado:**
+- `/app/frontend/src/pages/DashboardAdmin.js`
+
+**Status:** ✅ TESTADO E FUNCIONANDO
