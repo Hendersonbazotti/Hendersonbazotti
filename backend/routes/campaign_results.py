@@ -574,7 +574,7 @@ async def get_signer_panel(user_id: str):
     }
 
 
-@router.get("/{tenant_id}/signatures/tracking")
+@router.get("/tenant/{tenant_id}/signatures/tracking")
 async def track_signatures(tenant_id: str):
     """Acompanhamento de todas as assinaturas pendentes e concluídas"""
     
