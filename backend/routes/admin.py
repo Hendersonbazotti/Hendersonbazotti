@@ -124,13 +124,17 @@ async def get_sidebar_badges(role: str = "admin"):
     # Notificações não lidas
     notificacoes_nao_lidas = await db.admin_notifications.count_documents({"read": False})
     
+    # Conexões advogado-empresa pendentes de aprovação
+    lawyer_connections_pending = await db.advogado_empresas.count_documents({"status": "pendente"})
+    
     return {
         "self_registrations": self_registrations_pending,
         "inadimplencia": empresas_inadimplentes,
         "resgates": resgates_pendentes,
         "leads_novos": leads_novos,
         "notificacoes": notificacoes_nao_lidas,
-        "total": self_registrations_pending + empresas_inadimplentes + resgates_pendentes + leads_novos + notificacoes_nao_lidas
+        "lawyer_connections": lawyer_connections_pending,
+        "total": self_registrations_pending + empresas_inadimplentes + resgates_pendentes + leads_novos + notificacoes_nao_lidas + lawyer_connections_pending
     }
 
 
