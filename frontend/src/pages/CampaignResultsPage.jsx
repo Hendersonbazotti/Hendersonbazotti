@@ -479,7 +479,12 @@ function CampaignResultsPage() {
                         {new Date(sig.sent_at).toLocaleDateString('pt-BR')}
                       </td>
                       <td className="p-4">
-                        <Button size="sm" variant="ghost" className="text-amber-400">
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="text-amber-400"
+                          onClick={() => handleNotifyPending(sig.id, sig.responsible_name)}
+                        >
                           <Bell className="h-4 w-4 mr-1" />
                           Cobrar
                         </Button>
