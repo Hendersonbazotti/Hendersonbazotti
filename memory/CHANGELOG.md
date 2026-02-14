@@ -1,5 +1,35 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-02-14] Dashboard do Advogado - COMPLETO ✅
+
+### Implementado
+**Backend (`/app/backend/routes/advogado.py`)**
+- `GET /api/advogado/dashboard` - Dashboard completo com stats e empresas
+- `GET/POST /api/advogado/casos` - Gestão de casos (ações trabalhistas)
+- `POST /api/advogado/solicitar-campanhas` - Solicitar campanhas de empresas
+- `GET /api/advogado/link-indicacao` - Link de indicação para CRM admin
+- `GET /api/advogado/conexoes` - Conexões empresa-advogado
+- `GET /api/advogado/documentos` - Documentos recebidos
+- `GET /api/advogado/jurisprudencia` - Base de conhecimento jurídico
+
+**Backend HR Workflow (`/app/backend/routes/campaign_results.py`)**
+- `POST /api/campaign-results/{tenant_id}/connect-lawyer` - Conectar advogado
+- `POST /api/campaign-results/{tenant_id}/send-to-lawyer` - Enviar campanhas
+- `POST /api/campaign-results/{tenant_id}/campaign-requests/{id}/approve` - Aprovar
+- `POST /api/campaign-results/{tenant_id}/campaign-requests/{id}/reject` - Rejeitar
+
+**Frontend (`/app/frontend/src/pages/DashboardAdvogado.jsx`)**
+- 5 tabs: Empresas, Casos, Documentos, Jurisprudência, Indicação
+- Modal para criar casos
+- Modal para solicitar campanhas
+- Link de indicação com botão copiar
+
+### Testado ✅
+- 22/22 testes backend passaram
+- Frontend 100% verificado
+
+---
+
 ## [2026-02-14] Centro de Resultados de Campanha ✅
 
 ### Implementado
