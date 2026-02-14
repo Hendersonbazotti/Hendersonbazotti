@@ -176,6 +176,7 @@ from routes import v2_features as v2_features_router
 from routes import cadastro_publico as cadastro_publico_router
 from routes import rh_features as rh_features_router
 from routes import advogado as advogado_router
+from routes import campaign_results as campaign_results_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
