@@ -101,9 +101,16 @@ function DashboardAdmin() {
               <Target className="h-4 w-4 inline mr-2" />
               Treinamentos
             </Link>
-            <Link to="/crm" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Users className="h-4 w-4 inline mr-2" />
-              CRM / Pipeline
+            <Link to="/crm" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+              <span>
+                <Users className="h-4 w-4 inline mr-2" />
+                CRM / Pipeline
+              </span>
+              {badges.leads_novos > 0 && (
+                <span className="bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.leads_novos}
+                </span>
+              )}
             </Link>
             <Link to="/automation" className="block px-4 py-2 hover:bg-slate-800 rounded">
               <Zap className="h-4 w-4 inline mr-2" />
@@ -113,25 +120,53 @@ function DashboardAdmin() {
               <Target className="h-4 w-4 inline mr-2" />
               Ownership
             </Link>
-            <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <AlertTriangle className="h-4 w-4 inline mr-2" />
-              Inadimplência
+            <Link to="/inadimplencia" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+              <span>
+                <AlertTriangle className="h-4 w-4 inline mr-2" />
+                Inadimplência
+              </span>
+              {badges.inadimplencia > 0 && (
+                <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                  {badges.inadimplencia}
+                </span>
+              )}
             </Link>
-            <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <DollarSign className="h-4 w-4 inline mr-2" />
-              Resgates
+            <Link to="/resgates" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+              <span>
+                <DollarSign className="h-4 w-4 inline mr-2" />
+                Resgates
+              </span>
+              {badges.resgates > 0 && (
+                <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                  {badges.resgates}
+                </span>
+              )}
             </Link>
-            <Link to="/admin/emails" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Bell className="h-4 w-4 inline mr-2" />
-              Emails
+            <Link to="/admin/emails" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+              <span>
+                <Bell className="h-4 w-4 inline mr-2" />
+                Emails
+              </span>
+              {badges.notificacoes > 0 && (
+                <span className="bg-purple-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                  {badges.notificacoes}
+                </span>
+              )}
             </Link>
             <Link to="/admin/capacidade" className="block px-4 py-2 hover:bg-slate-800 rounded text-orange-400">
               <Users className="h-4 w-4 inline mr-2" />
               Capacidade
             </Link>
-            <Link to="/admin/self-registrations" className="block px-4 py-2 hover:bg-slate-800 rounded text-teal-400">
-              <Building2 className="h-4 w-4 inline mr-2" />
-              Self-Service
+            <Link to="/admin/self-registrations" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-teal-400">
+              <span>
+                <Building2 className="h-4 w-4 inline mr-2" />
+                Self-Service
+              </span>
+              {badges.self_registrations > 0 && (
+                <span className="bg-teal-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.self_registrations}
+                </span>
+              )}
             </Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
               Home Pública
