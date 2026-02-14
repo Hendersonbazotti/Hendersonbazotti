@@ -983,3 +983,309 @@ async def notify_signer_by_email(campaign_id: str, request: SendForSignatureRequ
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao enviar notificação: {str(e)}")
+
+
+# ============ ENDPOINTS - ENVIO PARA ADVOGADO ============
+
+class SendToLawyerRequest(BaseModel):
+    advogado_id: str
+    campaign_ids: List[str]
+    message: Optional[str] = None
+
+@router.post("/{tenant_id}/send-to-lawyer")
+async def send_campaigns_to_lawyer(tenant_id: str, request: SendToLawyerRequest, user_id: Optional[str] = None):
+    """RH envia campanhas para o advogado vinculado"""
+    
+    now = datetime.now(timezone.utc)
+    
+    # Verificar se advogado está vinculado
+    vinculo = await db.advogado_empresas.find_one({
+        "advogado_id": request.advogado_id,
+        "empresa_id": tenant_id,
+        "status": "aprovado"
+    })
+    
+    if not vinculo:
+        raise HTTPException(status_code=400, detail="Advogado não vinculado a esta empresa")
+    
+    # Buscar dados da empresa
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
+    
+    # Enviar cada campanha
+    sent_count = 0
+    for campaign_id in request.campaign_ids:
+        campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+        if not campaign:
+            continue
+        
+        # Registrar documento enviado
+        doc_id = str(uuid.uuid4())
+        await db.advogado_documentos.insert_one({
+            "id": doc_id,
+            "advogado_id": request.advogado_id,
+            "empresa_id": tenant_id,
+            "empresa_nome": empresa_nome,
+            "campaign_id": campaign_id,
+            "campaign_name": campaign.get("name"),
+            "campaign_status": campaign.get("status"),
+            "campaign_start": campaign.get("start_date"),
+            "campaign_end": campaign.get("end_date"),
+            "message": request.message,
+            "sent_by": user_id,
+            "received_at": now.isoformat(),
+            "type": "campaign"
+        })
+        sent_count += 1
+    
+    # Criar notificação para o advogado
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": request.advogado_id,
+        "type": "campaigns_received",
+        "title": "Campanhas Recebidas",
+        "message": f"{empresa_nome} enviou {sent_count} campanha(s) para você",
+        "data": {"empresa_id": tenant_id, "campaign_count": sent_count},
+        "read": False,
+        "created_at": now.isoformat()
+    })
+    
+    return {
+        "success": True,
+        "message": f"{sent_count} campanha(s) enviada(s) para o advogado",
+        "sent_at": now.isoformat()
+    }
+
+
+@router.get("/{tenant_id}/advogados-vinculados")
+async def list_linked_lawyers(tenant_id: str):
+    """Lista advogados vinculados à empresa"""
+    
+    vinculos = await db.advogado_empresas.find(
+        {"empresa_id": tenant_id, "status": "aprovado"},
+        {"_id": 0}
+    ).to_list(50)
+    
+    advogados = []
+    for vinculo in vinculos:
+        advogado = await db.users.find_one(
+            {"id": vinculo.get("advogado_id"), "role": "advogado"},
+            {"_id": 0, "password": 0}
+        )
+        if advogado:
+            advogados.append({
+                "id": advogado.get("id"),
+                "name": advogado.get("name"),
+                "email": advogado.get("email"),
+                "oab": advogado.get("oab"),
+                "connected_at": vinculo.get("connected_at")
+            })
+    
+    return advogados
+
+
+# ============ ENDPOINTS - APROVAR SOLICITAÇÃO DE CAMPANHAS ============
+
+@router.get("/{tenant_id}/campaign-requests")
+async def list_pending_campaign_requests(tenant_id: str):
+    """Lista solicitações de campanhas pendentes para a empresa"""
+    
+    requests = await db.campaign_requests.find(
+        {"empresa_id": tenant_id, "status": "pending"},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    
+    # Enriquecer com dados do advogado
+    for req in requests:
+        advogado = await db.users.find_one(
+            {"id": req.get("advogado_id")},
+            {"_id": 0, "id": 1, "name": 1, "oab": 1}
+        )
+        if advogado:
+            req["advogado_nome"] = advogado.get("name")
+            req["advogado_oab"] = advogado.get("oab")
+    
+    return requests
+
+
+@router.post("/{tenant_id}/campaign-requests/{request_id}/approve")
+async def approve_campaign_request(tenant_id: str, request_id: str, user_id: Optional[str] = None):
+    """RH aprova solicitação de campanhas do advogado"""
+    
+    now = datetime.now(timezone.utc)
+    
+    # Buscar solicitação
+    request = await db.campaign_requests.find_one({"id": request_id, "empresa_id": tenant_id}, {"_id": 0})
+    if not request:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    # Buscar campanhas do período
+    start_date = request.get("periodo_inicio")
+    end_date = request.get("periodo_fim")
+    
+    campanhas = await db.nr1_campaigns.find({
+        "company_id": tenant_id,
+        "$or": [
+            {"start_date": {"$gte": start_date, "$lte": end_date}},
+            {"end_date": {"$gte": start_date, "$lte": end_date}}
+        ]
+    }, {"_id": 0}).to_list(100)
+    
+    # Buscar dados da empresa
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
+    
+    # Enviar campanhas para o advogado
+    advogado_id = request.get("advogado_id")
+    for campaign in campanhas:
+        await db.advogado_documentos.insert_one({
+            "id": str(uuid.uuid4()),
+            "advogado_id": advogado_id,
+            "empresa_id": tenant_id,
+            "empresa_nome": empresa_nome,
+            "campaign_id": campaign.get("id"),
+            "campaign_name": campaign.get("name"),
+            "campaign_status": campaign.get("status"),
+            "campaign_start": campaign.get("start_date"),
+            "campaign_end": campaign.get("end_date"),
+            "request_id": request_id,
+            "case_id": request.get("case_id"),
+            "sent_by": user_id,
+            "received_at": now.isoformat(),
+            "type": "campaign"
+        })
+    
+    # Atualizar status da solicitação
+    await db.campaign_requests.update_one(
+        {"id": request_id},
+        {"$set": {
+            "status": "approved",
+            "approved_at": now.isoformat(),
+            "approved_by": user_id,
+            "campaigns_sent": len(campanhas)
+        }}
+    )
+    
+    # Notificar advogado
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": advogado_id,
+        "type": "request_approved",
+        "title": "Solicitação Aprovada",
+        "message": f"{empresa_nome} aprovou sua solicitação. {len(campanhas)} campanha(s) disponível(is).",
+        "data": {"request_id": request_id, "campaign_count": len(campanhas)},
+        "read": False,
+        "created_at": now.isoformat()
+    })
+    
+    return {
+        "success": True,
+        "message": f"Solicitação aprovada. {len(campanhas)} campanha(s) enviada(s)",
+        "campaigns_sent": len(campanhas)
+    }
+
+
+@router.post("/{tenant_id}/campaign-requests/{request_id}/reject")
+async def reject_campaign_request(tenant_id: str, request_id: str, motivo: Optional[str] = None, user_id: Optional[str] = None):
+    """RH rejeita solicitação de campanhas do advogado"""
+    
+    now = datetime.now(timezone.utc)
+    
+    # Atualizar status
+    result = await db.campaign_requests.update_one(
+        {"id": request_id, "empresa_id": tenant_id},
+        {"$set": {
+            "status": "rejected",
+            "rejected_at": now.isoformat(),
+            "rejected_by": user_id,
+            "rejection_reason": motivo
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    # Buscar dados para notificação
+    request = await db.campaign_requests.find_one({"id": request_id}, {"_id": 0})
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
+    
+    # Notificar advogado
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": request.get("advogado_id"),
+        "type": "request_rejected",
+        "title": "Solicitação Recusada",
+        "message": f"{empresa_nome} recusou sua solicitação." + (f" Motivo: {motivo}" if motivo else ""),
+        "data": {"request_id": request_id},
+        "read": False,
+        "created_at": now.isoformat()
+    })
+    
+    return {"success": True, "message": "Solicitação recusada"}
+
+
+# ============ ENDPOINTS - CONECTAR ADVOGADO À EMPRESA ============
+
+class ConnectLawyerRequest(BaseModel):
+    advogado_email: str
+
+@router.post("/{tenant_id}/connect-lawyer")
+async def connect_lawyer_to_company(tenant_id: str, request: ConnectLawyerRequest, user_id: Optional[str] = None):
+    """RH conecta um advogado à empresa"""
+    
+    now = datetime.now(timezone.utc)
+    
+    # Buscar advogado pelo email
+    advogado = await db.users.find_one(
+        {"email": request.advogado_email, "role": "advogado"},
+        {"_id": 0}
+    )
+    
+    if not advogado:
+        raise HTTPException(status_code=404, detail="Advogado não encontrado. Verifique se ele já possui cadastro no sistema.")
+    
+    # Verificar se já existe conexão
+    existing = await db.advogado_empresas.find_one({
+        "advogado_id": advogado.get("id"),
+        "empresa_id": tenant_id
+    })
+    
+    if existing:
+        if existing.get("status") == "aprovado":
+            raise HTTPException(status_code=400, detail="Este advogado já está conectado à empresa")
+        else:
+            # Atualizar conexão existente
+            await db.advogado_empresas.update_one(
+                {"id": existing.get("id")},
+                {"$set": {"status": "aprovado", "connected_at": now.isoformat()}}
+            )
+            return {"success": True, "message": "Conexão reativada com sucesso"}
+    
+    # Criar nova conexão
+    conexao_id = str(uuid.uuid4())
+    await db.advogado_empresas.insert_one({
+        "id": conexao_id,
+        "advogado_id": advogado.get("id"),
+        "empresa_id": tenant_id,
+        "status": "aprovado",
+        "connected_at": now.isoformat(),
+        "connected_by": user_id
+    })
+    
+    # Notificar advogado
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
+    
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": advogado.get("id"),
+        "type": "empresa_connected",
+        "title": "Nova Empresa Conectada",
+        "message": f"{empresa_nome} conectou você como advogado responsável",
+        "data": {"empresa_id": tenant_id, "conexao_id": conexao_id},
+        "read": False,
+        "created_at": now.isoformat()
+    })
+    
+    return {"success": True, "message": f"Advogado {advogado.get('name')} conectado com sucesso"}
