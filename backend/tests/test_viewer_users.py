@@ -89,6 +89,7 @@ class TestViewerUsersListing:
 
 class TestViewerUserCreation:
     """Test POST /api/campaign-results/{tenant_id}/viewer-users"""
+    created_user_ids = []  # Track created users for cleanup
     
     def test_create_viewer_user_success(self, authenticated_client):
         """Test creating a new viewer user"""
@@ -115,11 +116,17 @@ class TestViewerUserCreation:
         assert "temp_password" in data
         assert len(data["temp_password"]) == 8  # Default temp password length
         
-        # Store user_id for cleanup
-        TestViewerUserCreation.created_user_id = data["user_id"]
+        # Track for cleanup
+        TestViewerUserCreation.created_user_ids.append(data["user_id"])
         print(f"✅ Created viewer user: {unique_email}")
         print(f"   Temp password: {data['temp_password']}")
         print(f"   User ID: {data['user_id']}")
+        
+        # Cleanup immediately to avoid hitting limit
+        authenticated_client.delete(
+            f"{BASE_URL}/api/campaign-results/{TEST_TENANT_ID}/viewer-users/{data['user_id']}"
+        )
+        print(f"   Cleaned up: {data['user_id']}")
     
     def test_create_viewer_user_duplicate_email_fails(self, authenticated_client):
         """Test that creating a user with duplicate email fails"""
@@ -165,8 +172,13 @@ class TestViewerUserCreation:
             assert data["user"].get("can_sign") == True
             assert data["user"].get("role") == "signer"
         
-        TestViewerUserCreation.created_signer_id = data["user_id"]
         print(f"✅ Created signer user: {unique_email}")
+        
+        # Cleanup immediately
+        authenticated_client.delete(
+            f"{BASE_URL}/api/campaign-results/{TEST_TENANT_ID}/viewer-users/{data['user_id']}"
+        )
+        print(f"   Cleaned up: {data['user_id']}")
 
 
 class TestViewerUserUpdate:
