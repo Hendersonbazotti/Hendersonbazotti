@@ -224,11 +224,157 @@ function DashboardAdmin() {
 
       {/* Main Content */}
       <div className="ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-semibold text-slate-900" data-testid="dashboard-title">
-            Dashboard Administrativo
-          </h2>
-          <p className="text-slate-600">Métricas e performance da plataforma</p>
+        {/* Header com Notificações */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-3xl font-semibold text-slate-900" data-testid="dashboard-title">
+              Dashboard Administrativo
+            </h2>
+            <p className="text-slate-600">Métricas e performance da plataforma</p>
+          </div>
+          
+          {/* Notification Bell */}
+          <div className="relative" ref={notificationRef}>
+            <button
+              onClick={toggleNotifications}
+              className="relative p-3 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all"
+              data-testid="notification-bell"
+            >
+              <Bell className="h-6 w-6 text-slate-600" />
+              {badges.total > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full animate-pulse">
+                  {badges.total > 9 ? '9+' : badges.total}
+                </span>
+              )}
+            </button>
+
+            {/* Notification Dropdown */}
+            {showNotifications && (
+              <div className="absolute right-0 mt-2 w-96 bg-white rounded-xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+                <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
+                  <h3 className="font-semibold text-slate-900">Notificações</h3>
+                  <button 
+                    onClick={() => setShowNotifications(false)}
+                    className="p-1 hover:bg-slate-200 rounded"
+                  >
+                    <X className="h-4 w-4 text-slate-500" />
+                  </button>
+                </div>
+                
+                <div className="max-h-96 overflow-y-auto">
+                  {/* Self-Service Pendentes */}
+                  {badges.self_registrations > 0 && (
+                    <Link 
+                      to="/admin/self-registrations"
+                      onClick={() => setShowNotifications(false)}
+                      className="flex items-center gap-3 p-4 hover:bg-teal-50 border-b border-slate-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
+                        <Building2 className="h-5 w-5 text-teal-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">Cadastros Pendentes</p>
+                        <p className="text-sm text-slate-500">{badges.self_registrations} empresa(s) aguardando aprovação</p>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-slate-400" />
+                    </Link>
+                  )}
+
+                  {/* Leads Novos */}
+                  {badges.leads_novos > 0 && (
+                    <Link 
+                      to="/crm"
+                      onClick={() => setShowNotifications(false)}
+                      className="flex items-center gap-3 p-4 hover:bg-blue-50 border-b border-slate-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                        <Users className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">Novos Leads</p>
+                        <p className="text-sm text-slate-500">{badges.leads_novos} lead(s) nas últimas 24h</p>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-slate-400" />
+                    </Link>
+                  )}
+
+                  {/* Inadimplência */}
+                  {badges.inadimplencia > 0 && (
+                    <Link 
+                      to="/inadimplencia"
+                      onClick={() => setShowNotifications(false)}
+                      className="flex items-center gap-3 p-4 hover:bg-red-50 border-b border-slate-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                        <AlertTriangle className="h-5 w-5 text-red-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">Inadimplência</p>
+                        <p className="text-sm text-slate-500">{badges.inadimplencia} empresa(s) inadimplentes</p>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-slate-400" />
+                    </Link>
+                  )}
+
+                  {/* Resgates Pendentes */}
+                  {badges.resgates > 0 && (
+                    <Link 
+                      to="/resgates"
+                      onClick={() => setShowNotifications(false)}
+                      className="flex items-center gap-3 p-4 hover:bg-amber-50 border-b border-slate-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                        <DollarSign className="h-5 w-5 text-amber-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">Resgates Pendentes</p>
+                        <p className="text-sm text-slate-500">{badges.resgates} resgate(s) para processar</p>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-slate-400" />
+                    </Link>
+                  )}
+
+                  {/* Notificações do Sistema */}
+                  {badges.notificacoes > 0 && (
+                    <Link 
+                      to="/admin/emails"
+                      onClick={() => setShowNotifications(false)}
+                      className="flex items-center gap-3 p-4 hover:bg-purple-50 border-b border-slate-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                        <Bell className="h-5 w-5 text-purple-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-slate-900">Notificações</p>
+                        <p className="text-sm text-slate-500">{badges.notificacoes} notificação(ões) não lida(s)</p>
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-slate-400" />
+                    </Link>
+                  )}
+
+                  {/* Sem notificações */}
+                  {badges.total === 0 && (
+                    <div className="p-8 text-center">
+                      <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                        <CheckCircle2 className="h-8 w-8 text-green-500" />
+                      </div>
+                      <p className="font-medium text-slate-700">Tudo em dia!</p>
+                      <p className="text-sm text-slate-500">Nenhuma notificação pendente</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer do Dropdown */}
+                {badges.total > 0 && (
+                  <div className="p-3 bg-slate-50 border-t border-slate-100">
+                    <p className="text-xs text-center text-slate-500">
+                      {badges.total} item(s) pendente(s) no total
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Overview Cards */}
