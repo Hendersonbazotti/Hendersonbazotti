@@ -260,9 +260,30 @@ function EmpresasParceirasPage() {
       <section className="py-16 bg-gradient-to-r from-teal-600 to-teal-500">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Sua empresa oferece serviços de RH ou Saúde Ocupacional?</h2>
-          <p className="text-lg text-teal-100 mb-8">
+          <p className="text-lg text-teal-100 mb-6">
             Faça parte da rede de parceiros NR-1 SOCIAL e amplie sua visibilidade no mercado.
           </p>
+          
+          {/* Segmentos de Parceiros */}
+          <div className="flex flex-wrap justify-center gap-3 mb-8">
+            {[
+              'Consultoria de SST',
+              'Consultoria de RH',
+              'Treinamento Corporativo',
+              'Seguros Empresariais',
+              'Medicina Ocupacional',
+              'Engenheiros Segurança do Trabalho',
+              'Profissionais Autônomos de Consultoria'
+            ].map((segmento, index) => (
+              <span 
+                key={index}
+                className="bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-medium border border-white/30"
+              >
+                {segmento}
+              </span>
+            ))}
+          </div>
+
           <Link to="/cadastro-parceiro">
             <Button size="lg" className="bg-white text-teal-600 hover:bg-slate-100 font-semibold px-8">
               Cadastrar Minha Empresa
