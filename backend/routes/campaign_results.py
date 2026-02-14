@@ -725,7 +725,7 @@ async def get_storage_page(tenant_id: str):
     }
 
 
-@router.get("/{tenant_id}/telemedicine-benefits")
+@router.get("/tenant/{tenant_id}/telemedicine-benefits")
 async def get_telemedicine_benefits(tenant_id: str):
     """Retorna análise de custo-benefício da telemedicina"""
     
