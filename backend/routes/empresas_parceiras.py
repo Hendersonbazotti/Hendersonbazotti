@@ -5,17 +5,22 @@ Rotas para gerenciamento de Empresas Parceiras
 - Aprovação/Rejeição pelo admin
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, EmailStr
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
-from motor.motor_asyncio import AsyncIOMotorDatabase
-import sys
-sys.path.append('/app/backend')
-from database import get_database
 
 router = APIRouter(prefix="/api/empresas-parceiras", tags=["empresas-parceiras"])
+
+# Dependências injetadas
+db = None
+get_current_user = None
+
+def set_dependencies(database, current_user_dep=None):
+    global db, get_current_user
+    db = database
+    get_current_user = current_user_dep
 
 # Models
 class EmpresaParceiraCreate(BaseModel):
