@@ -211,6 +211,10 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
+            <Link to="/admin/empresas-parceiras" className="flex items-center px-4 py-2 hover:bg-slate-800 rounded text-teal-400" data-testid="sidebar-empresas-parceiras">
+              <Handshake className="h-4 w-4 mr-2" />
+              Empresas Parceiras
+            </Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
               Home Pública
             </Link>
