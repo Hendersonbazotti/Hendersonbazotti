@@ -81,7 +81,25 @@ function ViewerUsersPage() {
           formData,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        toast.success('Usuário criado com sucesso!');
+        const response = await axios.post(
+          `${API}/api/campaign-results/${tenantId}/viewer-users`,
+          formData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        
+        // Mostrar senha temporária se email não foi enviado
+        if (response.data.temp_password && !response.data.email_sent) {
+          toast.success(
+            <div>
+              <p className="font-semibold">Usuário criado com sucesso!</p>
+              <p className="text-sm mt-1">Senha temporária: <code className="bg-amber-100 text-amber-800 px-1 rounded">{response.data.temp_password}</code></p>
+              <p className="text-xs mt-1 text-gray-500">Compartilhe a senha com o usuário</p>
+            </div>,
+            { duration: 10000 }
+          );
+        } else {
+          toast.success('Usuário criado com sucesso! Email enviado com credenciais.');
+        }
       }
       
       setShowModal(false);
