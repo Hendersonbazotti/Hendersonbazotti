@@ -16,6 +16,7 @@ import { GuiaColaborador } from '@/components/GuiaColaborador';
 import { TutorialButton } from '@/components/Tutorial';
 import NotificationBell from '@/components/NotificationBell';
 import OnboardingWizard from '@/components/OnboardingWizard';
+import { NR1Logo } from '@/components/NR1Logo';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
