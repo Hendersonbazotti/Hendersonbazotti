@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '@/context/AuthContext';
+import { NR1Logo } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
