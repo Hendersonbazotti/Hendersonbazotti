@@ -705,7 +705,7 @@ async def get_storage_page(tenant_id: str):
                     organized[year][month] = []
                 
                 organized[year][month].append(archive)
-            except:
+            except (ValueError, KeyError, AttributeError):
                 pass
     
     campaigns = await db.nr1_campaigns.find(
