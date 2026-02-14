@@ -9,6 +9,7 @@ import {
   Phone, Shield, AlertTriangle, Smartphone 
 } from 'lucide-react';
 import axios from 'axios';
+import { NR1Logo } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
