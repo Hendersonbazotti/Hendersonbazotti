@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { NR1Logo } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
