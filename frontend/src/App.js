@@ -660,6 +660,30 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/campanhas/:campaignId/resultados" 
+              element={
+                <PrivateRoute role="empresa">
+                  <CampaignResultsPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/armazenamento" 
+              element={
+                <PrivateRoute role="empresa">
+                  <StoragePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/assinaturas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <SignaturesTrackingPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/assistente-compliance" 
               element={
                 <PrivateRoute role="empresa">
