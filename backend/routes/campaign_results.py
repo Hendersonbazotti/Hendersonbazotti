@@ -4,10 +4,13 @@ Inclui todos os documentos, assinaturas digitais, arquivamento e envio
 """
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel
 import uuid
+import io
+import os
 
 router = APIRouter(prefix="/campaign-results", tags=["Resultados de Campanha"])
 
