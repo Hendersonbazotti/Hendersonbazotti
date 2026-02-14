@@ -4143,3 +4143,34 @@ DRAFT → (Enviar Convites) → SCHEDULED → (Iniciar) → IN_PROGRESS → (Fin
 - **Dashboard Advogado Backend Real**: Substituir dados mock por lógica de banco de dados
 - **Limpeza server.py**: Remover endpoints de teste temporários
 - **Investigar Telas em Branco**: Bug intermitente de baixa prioridade
+
+---
+
+### ✅ FEATURE: BADGES DE NOTIFICAÇÃO NO SIDEBAR ADMIN - 14/02/2026
+**Implementados indicadores visuais (badges) no menu lateral do admin**
+
+**Funcionalidades:**
+- Badges coloridos no sidebar do Dashboard Admin mostrando contadores pendentes
+- Atualização automática a cada 30 segundos
+- Animação pulse nos badges mais importantes (Self-Service e CRM)
+
+**Badges Implementados:**
+| Menu | Cor | Tipo de Notificação |
+|------|-----|---------------------|
+| CRM / Pipeline | Azul | Leads novos (últimas 24h) |
+| Inadimplência | Vermelho | Empresas inadimplentes |
+| Resgates | Âmbar | Resgates pendentes |
+| Emails | Roxo | Notificações não lidas |
+| Self-Service | Teal | Cadastros pendentes |
+
+**Backend:**
+- Novo endpoint: `GET /api/admin/sidebar-badges`
+- Arquivo: `/app/backend/routes/admin.py`
+- Retorna contadores de todas as notificações pendentes
+
+**Frontend:**
+- Arquivo: `/app/frontend/src/pages/DashboardAdmin.js`
+- Estado `badges` com atualização periódica via `setInterval`
+- Componentes Badge inline com cores temáticas
+
+**Status:** ✅ TESTADO E FUNCIONANDO
