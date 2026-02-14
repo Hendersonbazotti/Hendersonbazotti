@@ -62,11 +62,27 @@ async def get_origem_info(
     rep_id: Optional[str] = None, 
     cont_id: Optional[str] = None,
     rep_ref: Optional[str] = None,
-    cont_ref: Optional[str] = None
+    cont_ref: Optional[str] = None,
+    advogado_ref: Optional[str] = None
 ):
     """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro.
     Suporta tanto IDs diretos quanto ref_codes curtos."""
-    result = {"rep": None, "cont": None}
+    result = {"rep": None, "cont": None, "advogado": None}
+    
+    # Resolver código de indicação do advogado
+    if advogado_ref:
+        referral = await deps.db.advogado_referrals.find_one({"codigo": advogado_ref}, {"_id": 0})
+        if referral:
+            advogado = await deps.db.users.find_one(
+                {"id": referral.get("advogado_id")}, 
+                {"_id": 0, "name": 1, "id": 1, "email": 1}
+            )
+            if advogado:
+                result["advogado"] = {
+                    "id": advogado["id"], 
+                    "name": advogado["name"],
+                    "codigo": advogado_ref
+                }
     
     # Resolver ref_code para contabilidade
     if cont_ref and not cont_id:
