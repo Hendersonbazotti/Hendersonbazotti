@@ -160,6 +160,7 @@ import CapacityAdminPage from './pages/CapacityAdminPage';
 import CampaignResultsPage from './pages/CampaignResultsPage';
 import StoragePage from './pages/StoragePage';
 import SignaturesTrackingPage from './pages/SignaturesTrackingPage';
+import SignerPanelPage from './pages/SignerPanelPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
