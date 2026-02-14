@@ -172,6 +172,33 @@ function CampaignResultsPage() {
     }
   };
 
+  const handleSendEmail = async () => {
+    if (!fiscalEmail || !fiscalEmail.includes('@')) {
+      toast.error('Digite um email válido');
+      return;
+    }
+    
+    setSendingEmail(true);
+    try {
+      await axios.post(`${API}/api/campaign-results/${campaignId}/send-email?email=${encodeURIComponent(fiscalEmail)}`);
+      toast.success(`Documentos enviados para ${fiscalEmail}`);
+      setFiscalEmail('');
+    } catch (error) {
+      toast.error('Erro ao enviar email');
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
+  const handleNotifyPending = async (signatureId, responsibleName) => {
+    try {
+      await axios.post(`${API}/api/campaign-results/signatures/${signatureId}/notify`);
+      toast.success(`Lembrete enviado para ${responsibleName}`);
+    } catch (error) {
+      toast.error('Erro ao enviar lembrete');
+    }
+  };
+
   const getColorClasses = (color) => {
     const colors = {
       red: 'bg-red-500/10 text-red-400 border-red-500/30',
