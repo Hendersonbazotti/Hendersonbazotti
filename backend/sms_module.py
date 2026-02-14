@@ -29,25 +29,25 @@ def is_sms_configured() -> bool:
 
 def format_phone_brazil(phone: str) -> str:
     """
-    Formata número de telefone brasileiro para o padrão E.164
+    Formata número de telefone brasileiro para Zenvia API
     Entrada: qualquer formato (11999999999, (11) 99999-9999, +5511999999999)
-    Saída: +5511999999999
+    Saída: 5511999999999 (sem o +, conforme requerido pela Zenvia)
     """
     # Remove tudo que não é dígito
     digits = ''.join(filter(str.isdigit, phone))
     
-    # Se já tem código do país (55), não adiciona
+    # Se já tem código do país (55), retorna apenas os dígitos
     if digits.startswith('55') and len(digits) >= 12:
-        return f"+{digits}"
+        return digits
     
     # Adiciona código do Brasil se não tiver
     if len(digits) == 11:  # DDD + 9 dígitos (celular)
-        return f"+55{digits}"
+        return f"55{digits}"
     elif len(digits) == 10:  # DDD + 8 dígitos (fixo)
-        return f"+55{digits}"
+        return f"55{digits}"
     
-    # Se já está no formato correto ou outro formato internacional
-    return f"+{digits}" if not digits.startswith('+') else digits
+    # Retorna apenas dígitos
+    return digits
 
 
 async def send_sms(
