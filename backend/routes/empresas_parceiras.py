@@ -269,8 +269,7 @@ async def aprovar_empresa_parceira(
 
 @router.put("/admin/{parceiro_id}/toggle-ativo")
 async def toggle_ativo_parceiro(
-    parceiro_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_database)
+    parceiro_id: str
 ):
     """Ativa ou desativa um parceiro aprovado."""
     parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
