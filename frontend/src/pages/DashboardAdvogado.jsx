@@ -139,7 +139,7 @@ export default function DashboardAdvogado() {
     
     setSubmitting(true);
     try {
-      await axios.post(`${API}/advogado/solicitar-campanhas`, campaignRequest);
+      await axios.post(`${API}/advogado/solicitar-campanhas?user_id=${user?.id}`, campaignRequest);
       toast.success('Solicitação enviada! Aguarde aprovação do RH.');
       setShowRequestModal(false);
       setCampaignRequest({ empresa_id: '', periodo_inicio: '', periodo_fim: '', motivo: '', case_id: '' });
