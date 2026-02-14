@@ -65,13 +65,15 @@ export default function DashboardAdvogado() {
   });
 
   useEffect(() => {
-    fetchDashboardData();
-    fetchJurisprudencia();
-  }, []);
+    if (user?.id) {
+      fetchDashboardData();
+      fetchJurisprudencia();
+    }
+  }, [user]);
 
   const fetchDashboardData = async () => {
     try {
-      const response = await axios.get(`${API}/advogado/dashboard`);
+      const response = await axios.get(`${API}/advogado/dashboard?user_id=${user?.id}`);
       setDashboardData(response.data);
     } catch (error) {
       console.error('Error fetching dashboard:', error);
