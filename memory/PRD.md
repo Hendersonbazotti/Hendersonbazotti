@@ -4089,3 +4089,57 @@ DRAFT → (Enviar Convites) → SCHEDULED → (Iniciar) → IN_PROGRESS → (Fin
 ### Mocked (Para Produção)
 - ⚠️ **Email**: Notificações printam no log do backend
 - ⚠️ **SMS**: Validação de assinatura mockada
+
+---
+
+### ✅ BUG FIX: LOGIN ADMIN - 14/02/2026
+**Corrigido bug que fazia a aba mudar ao fazer login como admin**
+
+**Problema:**
+- Ao fazer login pela aba "NR-1 SOCIAL" (admin), a UI piscava e mudava para "Painel Empresa"
+- O usuário era redirecionado de volta para `/login` em vez de ir para `/dashboard/admin`
+
+**Causa Raiz:**
+- O componente `PrivateRoute` em `App.js` não reconhecia a role `super_admin` como válida para acessar rotas admin
+- Isso causava redirecionamento para `/login`, resetando o estado `activeTab` para o valor padrão `'empresa'`
+- O uso de `setTimeout` com `window.location.href` também contribuía para comportamentos inesperados
+
+**Correções Aplicadas:**
+1. **Login.js**: Substituído `setTimeout` + `window.location.href` por `navigate()` direto
+2. **Login.js**: Adicionado `disabled={loading}` nos botões das tabs para evitar cliques durante o carregamento
+3. **App.js**: `PrivateRoute` agora aceita `admin`, `superadmin` e `super_admin` para rotas admin
+4. **App.js**: `PrivateRoute` agora aceita `parceiro` e `contabilidade` para rotas de contabilidade
+
+**Arquivos Modificados:**
+- `/app/frontend/src/pages/Login.js`
+- `/app/frontend/src/App.js`
+
+**Status:** ✅ TESTADO E FUNCIONANDO - Login admin redireciona corretamente para `/dashboard/admin`
+
+---
+
+## Credenciais de Teste (Demo Real)
+
+| Perfil | Email | Senha | Painel de Login |
+|---|---|---|---|
+| **Admin** | `admin@nr1.social.br` | `Morilio2025` | **NR-1 SOCIAL** |
+| **Empresa** | `empresa@nr1.social.br` | `Morilio2025` | Painel Empresa |
+| **Parceiro** | `parceiro@nr1.social.br` | `Morilio2025` | Painel Parceiro |
+| **Representante** | `representante@nr1.social.br` | `Morilio2025` | Painel Representante |
+| **Ouvidoria** | `ouvidoria@nr1.social.br` | `Morilio2025` | Painel Ouvidoria |
+| **Advogado** | `advogado@nr1.social.br` | `Morilio2025` | Painel Advogado |
+| **Portal** | `portal@nr1.social.br` | `Morilio2025` | Portal do Colaborador |
+| **Empresa Teste** | `admin@clubedelivery.com.br` | `teste123` | Painel Empresa |
+
+---
+
+## Backlog Pendente
+
+### P1 - Próximas Tarefas
+- **Integração Asaas**: Aguardando chave de API do usuário para implementar pagamentos
+
+### P2 - Tarefas Futuras
+- **Sincronização Zenvia v2**: Automatizar registro de contatos (bloqueado até upgrade do plano Zenvia)
+- **Dashboard Advogado Backend Real**: Substituir dados mock por lógica de banco de dados
+- **Limpeza server.py**: Remover endpoints de teste temporários
+- **Investigar Telas em Branco**: Bug intermitente de baixa prioridade
