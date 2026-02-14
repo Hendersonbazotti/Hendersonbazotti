@@ -140,6 +140,7 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
     # Validar origem (rep_id e cont_id)
     valid_rep_id = None
     valid_cont_id = None
+    valid_advogado_id = None
     
     if dados.rep_id:
         rep = await deps.db.users.find_one({"id": dados.rep_id, "role": "representante"})
@@ -154,6 +155,12 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
             cont_user = await deps.db.users.find_one({"id": dados.cont_id, "role": "contabilidade"})
             if cont_user:
                 valid_cont_id = dados.cont_id
+    
+    # Validar indicação de advogado
+    if dados.advogado_ref:
+        referral = await deps.db.advogado_referrals.find_one({"codigo": dados.advogado_ref}, {"_id": 0})
+        if referral:
+            valid_advogado_id = referral.get("advogado_id")
     
     # Determinar faixa de funcionários e plano
     employees_num = int(dados.employees_count.split("-")[0].replace("+", "").strip())
