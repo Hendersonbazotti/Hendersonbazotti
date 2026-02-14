@@ -44,6 +44,7 @@ class CadastroEmpresaPublico(BaseModel):
     password: str
     rep_id: Optional[str] = None
     cont_id: Optional[str] = None
+    advogado_ref: Optional[str] = None  # Código de indicação do advogado
 
 class ContactForm(BaseModel):
     name: str
