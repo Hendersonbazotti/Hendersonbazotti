@@ -163,6 +163,8 @@ import LawyerApprovalPage from './pages/LawyerApprovalPage';
 import StoragePage from './pages/StoragePage';
 import SignaturesTrackingPage from './pages/SignaturesTrackingPage';
 import SignerPanelPage from './pages/SignerPanelPage';
+import EmpresasParceirasPage from './pages/EmpresasParceirasPage';
+import CadastroParceiroPage from './pages/CadastroParceiroPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
