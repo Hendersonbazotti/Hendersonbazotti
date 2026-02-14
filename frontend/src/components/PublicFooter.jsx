@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import TestLoginButton from './TestLoginButton';
+import { NR1Logo } from './NR1Logo';
 
 function PublicFooter() {
   return (
@@ -9,11 +10,8 @@ function PublicFooter() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4 notranslate">
-              <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">NR</span>
-              </div>
-              <span className="text-lg font-bold text-white" translate="no">NR-1 SOCIAL</span>
+            <div className="mb-4">
+              <NR1Logo />
             </div>
             <p className="text-sm text-slate-400">
               Telemedicina Empresarial + Conformidade NR-1.
