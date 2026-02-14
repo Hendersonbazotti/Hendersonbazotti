@@ -219,9 +219,7 @@ async def list_empresas_parceiras_admin(
 
 
 @router.get("/admin/pendentes")
-async def get_pendentes_count(
-    db: AsyncIOMotorDatabase = Depends(get_database)
-):
+async def get_pendentes_count():
     """Retorna o número de parceiros pendentes de aprovação."""
     count = await db.empresas_parceiras.count_documents({"status": "pendente"})
     return {"pendentes": count}
@@ -230,8 +228,7 @@ async def get_pendentes_count(
 @router.put("/admin/{parceiro_id}/aprovar")
 async def aprovar_empresa_parceira(
     parceiro_id: str,
-    data: EmpresaParceiraApproval,
-    db: AsyncIOMotorDatabase = Depends(get_database)
+    data: EmpresaParceiraApproval
 ):
     """
     Aprova ou rejeita uma empresa parceira.
