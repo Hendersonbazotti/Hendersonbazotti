@@ -1,0 +1,127 @@
+{
+  "summary": "Completed comprehensive testing of Viewer Users (Sub-usuários de Visualização) feature. Backend: 13/13 tests passed (100%). Frontend: All CRUD operations verified working. Bug fixed: Duplicate API call in handleSubmit was causing 'email já existe' errors.",
+  
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard", "issues": ["Console warnings about non-boolean JSX attributes (minor React warning)", "DialogContent accessibility warnings for missing DialogTitle"]}
+    ],
+    "bugs_fixed": [
+      {
+        "file": "/app/frontend/src/pages/ViewerUsersPage.jsx",
+        "issue": "Duplicate POST API call in handleSubmit causing 'Usuário com este email já existe' error",
+        "fix": "Removed duplicate axios.post() call on lines 79-83",
+        "lines_changed": "79-88"
+      }
+    ]
+  },
+  
+  "test_results": {
+    "backend_tests": {
+      "status": "PASSED (13/13)",
+      "test_file": "/app/backend/tests/test_viewer_users.py",
+      "categories_tested": [
+        "Viewer Users Listing (2 tests) - list users, verify existing user",
+        "Viewer User Creation (3 tests) - create success, duplicate email rejection, signer role creation",
+        "Viewer User Update (1 test) - update and verify persistence",
+        "Viewer User Deletion (2 tests) - delete success, delete non-existent returns 404",
+        "Viewer User Limit (1 test) - 4-user limit enforcement",
+        "Viewer User Login (3 tests) - existing user login, wrong password rejection, newly created user login",
+        "Cleanup (1 test) - remove TEST_ prefixed users"
+      ]
+    },
+    "frontend_tests": {
+      "status": "PASSED (All features verified)",
+      "tests": [
+        "✅ ViewerUsersPage accessible via /dashboard/empresa/sub-usuarios",
+        "✅ Sidebar link 'Sub-usuários (Visualização)' navigates to page correctly",
+        "✅ Page title displays 'Sub-usuários de Visualização'",
+        "✅ User counter shows 'X / 4 usuários ativos' with progress bar",
+        "✅ Info box explains feature permissions",
+        "✅ Empty state shows when no users exist",
+        "✅ 'Adicionar Usuário' button opens modal",
+        "✅ Modal has all fields: Nome Completo, Email, Tipo de Acesso (dropdown), Pode assinar documentos (checkbox)",
+        "✅ User creation works and shows temp password in toast",
+        "✅ User table displays created users with correct columns",
+        "✅ Edit button opens modal with user data",
+        "✅ Delete button removes user after confirmation",
+        "✅ Sub-user can login with temp password"
+      ]
+    }
+  },
+  
+  "features_verified": {
+    "viewer_users_page": {
+      "status": "WORKING",
+      "url": "/dashboard/empresa/sub-usuarios",
+      "sidebar_link": "data-testid='sidebar-sub-users'",
+      "elements": ["Title", "Counter", "Info box", "User table", "Add button", "Modal"]
+    },
+    "backend_endpoints": {
+      "GET /api/campaign-results/{tenant_id}/viewer-users": "WORKING - Lists active viewer users with count and limit info",
+      "POST /api/campaign-results/{tenant_id}/viewer-users": "WORKING - Creates user with temp password, returns credentials",
+      "PUT /api/campaign-results/{tenant_id}/viewer-users/{viewer_id}": "WORKING - Updates user details",
+      "DELETE /api/campaign-results/{tenant_id}/viewer-users/{viewer_id}": "WORKING - Soft deletes user (sets active=false)"
+    },
+    "sub_user_login": {
+      "status": "WORKING",
+      "endpoint": "POST /api/auth/login",
+      "notes": "Auth system checks viewer_users_auth collection when user not found in users collection"
+    }
+  },
+  
+  "test_report_links": [
+    "/app/backend/tests/test_viewer_users.py",
+    "/app/test_reports/pytest/pytest_viewer_users.xml"
+  ],
+  
+  "action_items": [],
+  
+  "critical_code_review_comments": [
+    "Backend properly enforces 4-user limit before creating new viewer users",
+    "Password hashing using bcrypt for viewer_users_auth collection",
+    "Temp password generation uses 8 random alphanumeric characters",
+    "Email stored in lowercase to prevent case-sensitivity issues",
+    "Soft delete pattern used (active=false) instead of hard delete",
+    "Login endpoint extended to check viewer_users_auth collection as fallback",
+    "data-testid attributes present: viewer-users-title, add-viewer-btn, viewer-users-table"
+  ],
+  
+  "updated_files": [
+    "/app/backend/tests/test_viewer_users.py",
+    "/app/frontend/src/pages/ViewerUsersPage.jsx (bug fix - removed duplicate API call)"
+  ],
+  
+  "success_rate": {
+    "backend": "100% (13/13 tests passed)",
+    "frontend": "100% (all features verified)"
+  },
+  
+  "test_credentials": {
+    "empresa_admin": {
+      "email": "empresa@nr1.social.br",
+      "password": "Morilio2025",
+      "panel": "empresa",
+      "tenant_id": "6e22701c-d1ed-4a22-a3c3-1c7b4b7f7fe0"
+    },
+    "existing_sub_user": {
+      "email": "joao.teste@empresa.com",
+      "password": "rZUrfA2N",
+      "tenant_id": "test-tenant",
+      "note": "Pre-existing test sub-user in test-tenant"
+    }
+  },
+  
+  "seed_data_creation": "Created viewer users during testing, cleaned up TEST_ prefixed users after tests",
+  
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  
+  "context_for_next_testing_agent": "Viewer Users (Sub-usuários de Visualização) feature fully tested. Backend: 13 API tests covering GET, POST, PUT, DELETE operations plus login. Frontend: ViewerUsersPage.jsx had a duplicate API call bug that was fixed. Page accessible via /dashboard/empresa/sub-usuarios. Two test tenants: 'test-tenant' (has joao.teste@empresa.com) and '6e22701c-d1ed-4a22-a3c3-1c7b4b7f7fe0' (empresa@nr1.social.br account). Max 4 viewer users per tenant. Sub-users can login with temp password via standard /api/auth/login endpoint."
+}
