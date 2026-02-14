@@ -1232,7 +1232,7 @@ class ConnectLawyerRequest(BaseModel):
 
 @router.post("/{tenant_id}/connect-lawyer")
 async def connect_lawyer_to_company(tenant_id: str, request: ConnectLawyerRequest, user_id: Optional[str] = None):
-    """RH conecta um advogado à empresa"""
+    """RH solicita conexão com um advogado (requer aprovação do admin)"""
     
     now = datetime.now(timezone.utc)
     
@@ -1252,43 +1252,46 @@ async def connect_lawyer_to_company(tenant_id: str, request: ConnectLawyerReques
     })
     
     if existing:
-        if existing.get("status") == "aprovado":
+        status = existing.get("status")
+        if status == "aprovado":
             raise HTTPException(status_code=400, detail="Este advogado já está conectado à empresa")
+        elif status == "pendente":
+            raise HTTPException(status_code=400, detail="Já existe uma solicitação pendente para este advogado")
         else:
-            # Atualizar conexão existente
+            # Reativar conexão rejeitada
             await db.advogado_empresas.update_one(
                 {"id": existing.get("id")},
-                {"$set": {"status": "aprovado", "connected_at": now.isoformat()}}
+                {"$set": {"status": "pendente", "requested_at": now.isoformat()}}
             )
-            return {"success": True, "message": "Conexão reativada com sucesso"}
+            return {"success": True, "message": "Solicitação de conexão reenviada para aprovação do administrador"}
     
-    # Criar nova conexão
+    # Criar nova conexão como PENDENTE (requer aprovação do admin)
     conexao_id = str(uuid.uuid4())
     await db.advogado_empresas.insert_one({
         "id": conexao_id,
         "advogado_id": advogado.get("id"),
         "empresa_id": tenant_id,
-        "status": "aprovado",
-        "connected_at": now.isoformat(),
+        "status": "pendente",
+        "requested_at": now.isoformat(),
         "connected_by": user_id
     })
     
-    # Notificar advogado
+    # Notificar admin que há nova solicitação
     empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
     empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
     
-    await db.notifications.insert_one({
+    await db.admin_notifications.insert_one({
         "id": str(uuid.uuid4()),
-        "user_id": advogado.get("id"),
-        "type": "empresa_connected",
-        "title": "Nova Empresa Conectada",
-        "message": f"{empresa_nome} conectou você como advogado responsável",
-        "data": {"empresa_id": tenant_id, "conexao_id": conexao_id},
+        "type": "lawyer_connection_request",
+        "title": "Nova Solicitação de Conexão Advogado-Empresa",
+        "message": f"{empresa_nome} solicitou conexão com o advogado {advogado.get('name')}",
+        "data": {"empresa_id": tenant_id, "advogado_id": advogado.get("id"), "conexao_id": conexao_id},
         "read": False,
+        "priority": "medium",
         "created_at": now.isoformat()
     })
     
-    return {"success": True, "message": f"Advogado {advogado.get('name')} conectado com sucesso"}
+    return {"success": True, "message": "Solicitação enviada! Aguarde a aprovação do administrador."}
 
 
 # ============ ENDPOINTS - USUÁRIOS DE VISUALIZAÇÃO (até 4 por empresa) ============
