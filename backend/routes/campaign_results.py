@@ -1319,6 +1319,9 @@ async def list_viewer_users(tenant_id: str):
 @router.post("/{tenant_id}/viewer-users")
 async def create_viewer_user(tenant_id: str, user_data: ViewerUserModel, user_id: Optional[str] = None):
     """Cria um usuário de visualização (máx 4 por empresa)"""
+    import random
+    import string
+    import bcrypt
     
     now = datetime.now(timezone.utc)
     
@@ -1327,11 +1330,17 @@ async def create_viewer_user(tenant_id: str, user_data: ViewerUserModel, user_id
     if count >= 4:
         raise HTTPException(status_code=400, detail="Limite de 4 usuários de visualização atingido")
     
-    # Verificar se email já existe
+    # Verificar se email já existe na collection viewer_users
     existing = await db.viewer_users.find_one({
         "tenant_id": tenant_id,
-        "email": user_data.email
+        "email": user_data.email.lower()
     })
+    
+    # Também verificar se existe em users (para evitar conflitos)
+    existing_user = await db.users.find_one({"email": user_data.email.lower()})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Este email já está cadastrado no sistema principal")
+    
     if existing:
         if existing.get("active"):
             raise HTTPException(status_code=400, detail="Usuário com este email já existe")
@@ -1343,13 +1352,17 @@ async def create_viewer_user(tenant_id: str, user_data: ViewerUserModel, user_id
             )
             return {"success": True, "message": "Usuário reativado", "user_id": existing.get("id")}
     
+    # Gerar senha temporária
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+    password_hash = bcrypt.hashpw(temp_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
     # Criar novo usuário
     viewer_id = str(uuid.uuid4())
     viewer = {
         "id": viewer_id,
         "tenant_id": tenant_id,
         "name": user_data.name,
-        "email": user_data.email,
+        "email": user_data.email.lower(),
         "role": user_data.role,
         "can_sign": user_data.can_sign,
         "active": True,
@@ -1358,9 +1371,58 @@ async def create_viewer_user(tenant_id: str, user_data: ViewerUserModel, user_id
     }
     
     await db.viewer_users.insert_one(viewer)
+    
+    # Salvar autenticação do viewer user
+    await db.viewer_users_auth.insert_one({
+        "id": str(uuid.uuid4()),
+        "viewer_user_id": viewer_id,
+        "password_hash": password_hash,
+        "created_at": now.isoformat(),
+        "password_changed": False
+    })
+    
     viewer.pop("_id", None)
     
-    return {"success": True, "user_id": viewer_id, "user": viewer}
+    # Buscar empresa para email
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_name = empresa.get("name") or empresa.get("razao_social", "Empresa") if empresa else "Empresa"
+    
+    # Tentar enviar email com credenciais
+    email_sent = False
+    try:
+        from modules.email_templates import get_viewer_user_invite_template
+        from email_module import send_email
+        
+        app_url = os.environ.get("APP_URL", "https://nr1social.stage-preview.emergentagent.com")
+        login_link = f"{app_url}/login"
+        
+        subject, html_body, plain_text = get_viewer_user_invite_template(
+            recipient_name=user_data.name,
+            empresa_name=empresa_name,
+            email=user_data.email.lower(),
+            temp_password=temp_password,
+            login_link=login_link,
+            role_description="visualização dos resultados de campanhas NR-1" if user_data.role == "viewer" else "visualização e assinatura de documentos"
+        )
+        
+        await send_email(
+            to_email=user_data.email.lower(),
+            subject=subject,
+            html_content=html_body,
+            text_content=plain_text
+        )
+        email_sent = True
+    except Exception as e:
+        print(f"Erro ao enviar email de convite para viewer user: {e}")
+    
+    return {
+        "success": True, 
+        "user_id": viewer_id, 
+        "user": viewer,
+        "temp_password": temp_password,  # Retornar para exibir na tela caso email falhe
+        "email_sent": email_sent,
+        "message": f"Usuário criado com sucesso!" + (" Email enviado com credenciais." if email_sent else f" Senha temporária: {temp_password}")
+    }
 
 
 @router.delete("/{tenant_id}/viewer-users/{viewer_id}")
