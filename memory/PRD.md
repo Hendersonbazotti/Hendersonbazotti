@@ -4206,3 +4206,88 @@ DRAFT → (Enviar Convites) → SCHEDULED → (Iniciar) → IN_PROGRESS → (Fin
 - `/app/frontend/src/pages/DashboardAdmin.js`
 
 **Status:** ✅ TESTADO E FUNCIONANDO
+
+---
+
+## ✅ FEATURE: CENTRO DE RESULTADOS E ARQUIVAMENTO NR-1 - 14/02/2026
+**Implementação completa do sistema de resultados, assinaturas e arquivamento de campanhas**
+
+### Módulos Implementados:
+
+#### 1. Página de Resultados da Campanha (`/dashboard/empresa/campanhas/:id/resultados`)
+- Estatísticas da campanha (respostas, níveis de risco)
+- 6 tipos de documentos com status em tempo real:
+  - Relatório de Risco Psicossocial
+  - Dossiê de Evidências
+  - Relatório de Plano de Ação
+  - Ata de Reunião
+  - Trilha de Evidências
+  - Relatório de Recomendações (com telemedicina)
+- Botões: Download, Assinar, Enviar para Responsável
+- Seção de arquivamento com envio para advogado
+- Campo de envio por email para fiscalização
+- Card de recomendação de Telemedicina 24h
+
+#### 2. Sistema de Assinatura Digital Simples
+- Modal de assinatura com nome, cargo e CPF (opcional)
+- Checkbox de declaração de concordância
+- Geração de hash de assinatura (SIG-XXXXXXXX-TIMESTAMP)
+- Registro na Trilha de Evidências
+
+#### 3. Fluxo de Envio para Responsáveis
+- RH cadastra responsáveis pela assinatura
+- Envio de documento para responsável específico
+- Status de acompanhamento (Pendente/Aguardando/Assinado)
+- Botão de cobrança/notificação
+
+#### 4. Página de Acompanhamento de Assinaturas (`/dashboard/empresa/assinaturas`)
+- Lista de todas as solicitações de assinatura
+- Filtros: Todas, Pendentes, Assinadas
+- Busca por responsável ou documento
+- Botão de envio de lembrete
+
+#### 5. Página de Armazenamento (`/dashboard/empresa/armazenamento`)
+- Organização por ano/mês
+- Busca por nome de campanha
+- Expansão de arquivos para ver documentos
+- Status de completude
+- Botões: Baixar Tudo, Enviar
+
+### Backend (API):
+
+**Novo arquivo:** `/app/backend/routes/campaign_results.py`
+
+**Endpoints criados:**
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| GET | `/api/campaign-results/{campaign_id}` | Resultados da campanha |
+| POST | `/api/campaign-results/{campaign_id}/generate/{doc_type}` | Gerar documento |
+| POST | `/api/campaign-results/{campaign_id}/generate-all` | Gerar todos |
+| POST | `/api/campaign-results/{campaign_id}/sign/{doc_type}` | Assinar documento |
+| POST | `/api/campaign-results/{campaign_id}/send-for-signature` | Enviar para responsável |
+| POST | `/api/campaign-results/signature-request/{id}/return` | Devolver assinado |
+| GET | `/api/campaign-results/{tenant_id}/signers` | Listar responsáveis |
+| POST | `/api/campaign-results/{tenant_id}/signers` | Cadastrar responsável |
+| POST | `/api/campaign-results/{campaign_id}/archive` | Arquivar campanha |
+| POST | `/api/campaign-results/{campaign_id}/send-email` | Enviar por email |
+| GET | `/api/campaign-results/{tenant_id}/signatures/tracking` | Acompanhamento |
+| POST | `/api/campaign-results/signatures/{id}/notify` | Enviar lembrete |
+| GET | `/api/campaign-results/{tenant_id}/storage` | Página de armazenamento |
+| GET | `/api/campaign-results/{tenant_id}/telemedicine-benefits` | Custo-benefício telemedicina |
+
+### Frontend (Páginas):
+
+**Novos arquivos:**
+- `/app/frontend/src/pages/CampaignResultsPage.jsx`
+- `/app/frontend/src/pages/StoragePage.jsx`
+- `/app/frontend/src/pages/SignaturesTrackingPage.jsx`
+
+### Collections MongoDB criadas:
+- `campaign_documents` - Documentos gerados
+- `campaign_signatures` - Solicitações de assinatura
+- `campaign_archives` - Arquivos de campanhas
+- `responsible_signers` - Responsáveis cadastrados
+- `lawyer_inbox` - Documentos enviados ao advogado
+- `campaign_email_sends` - Registro de envios por email
+
+### Status: ✅ IMPLEMENTADO E TESTADO
