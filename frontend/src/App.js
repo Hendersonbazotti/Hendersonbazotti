@@ -157,6 +157,9 @@ import DemoOuvidoriaPage from './pages/DemoOuvidoriaPage';
 import DemoAdvogadoPage from './pages/DemoAdvogadoPage';
 import MaintenancePage from './pages/MaintenancePage';
 import CapacityAdminPage from './pages/CapacityAdminPage';
+import CampaignResultsPage from './pages/CampaignResultsPage';
+import StoragePage from './pages/StoragePage';
+import SignaturesTrackingPage from './pages/SignaturesTrackingPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
