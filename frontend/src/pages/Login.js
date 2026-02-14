@@ -169,7 +169,7 @@ function Login() {
 
           <div className="grid lg:grid-cols-12 gap-6">
             {/* Sidebar Tabs */}
-            <div className="lg:col-span-4 space-y-2">
+            <div className="lg:col-span-4 flex flex-col space-y-2">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -200,8 +200,8 @@ function Login() {
             </div>
 
             {/* Login Form */}
-            <div className="lg:col-span-8">
-              <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8">
+            <div className="lg:col-span-8 flex">
+              <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8 w-full flex flex-col">
                 <div className="flex items-center gap-3 mb-6">
                   {currentTab && (
                     <>
@@ -216,7 +216,7 @@ function Login() {
                   )}
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6" data-testid="login-form">
+                <form onSubmit={handleSubmit} className="space-y-6 flex-grow" data-testid="login-form">
                   <div>
                     <Label htmlFor="email" className="text-slate-300">E-mail</Label>
                     <Input
