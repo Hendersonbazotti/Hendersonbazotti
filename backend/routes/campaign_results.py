@@ -729,3 +729,201 @@ async def get_telemedicine_benefits(tenant_id: str):
         ],
         "previsao_anvisa": "Até 2027, mais de 50% das consultas serão por telemedicina"
     }
+
+
+# ============ ENDPOINT: DOWNLOAD PDF ============
+
+@router.get("/{campaign_id}/download/{document_type}")
+async def download_document_pdf(campaign_id: str, document_type: str):
+    """Gera e faz download do PDF de um documento específico"""
+    
+    if document_type not in DOCUMENT_TYPES:
+        raise HTTPException(status_code=400, detail="Tipo de documento inválido")
+    
+    # Buscar campanha
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    tenant_id = campaign.get("company_id") or campaign.get("tenant_id")
+    
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_data = {
+        "name": empresa.get("name") or empresa.get("razao_social", "Empresa") if empresa else "Empresa",
+        "cnpj": empresa.get("cnpj") if empresa else None
+    }
+    
+    # Buscar dados de assinatura do documento (se assinado)
+    doc = await db.campaign_documents.find_one({
+        "campaign_id": campaign_id,
+        "document_type": document_type
+    }, {"_id": 0})
+    
+    signature_data = None
+    if doc and doc.get("signed"):
+        signature_data = {
+            "signed": True,
+            "signer_name": doc.get("signer_name"),
+            "signer_role": doc.get("signer_role"),
+            "signer_cpf": doc.get("signer_cpf"),
+            "signed_at": doc.get("signed_at"),
+            "signature_hash": doc.get("signature_hash")
+        }
+    
+    # Importar gerador de PDF
+    try:
+        from modules.pdf_generator import generate_campaign_document_pdf
+        
+        # Gerar o PDF
+        pdf_bytes = await generate_campaign_document_pdf(
+            document_type=document_type,
+            campaign=campaign,
+            empresa=empresa_data,
+            db=db,
+            signature_data=signature_data
+        )
+        
+        # Criar nome do arquivo
+        doc_name = DOCUMENT_TYPES[document_type]["name"].lower().replace(" ", "_")
+        filename = f"{doc_name}_{campaign_id[:8]}.pdf"
+        
+        # Retornar como stream
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Content-Length": str(len(pdf_bytes))
+            }
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
+
+# ============ ENDPOINT: ENVIAR NOTIFICAÇÃO DE ASSINATURA COM EMAIL ============
+
+@router.post("/{campaign_id}/notify-signer")
+async def notify_signer_by_email(campaign_id: str, request: SendForSignatureRequest, user_id: Optional[str] = None):
+    """Envia email de notificação para o responsável assinar o documento"""
+    
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    tenant_id = campaign.get("company_id") or campaign.get("tenant_id")
+    
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    empresa_name = empresa.get("name") or empresa.get("razao_social", "Empresa") if empresa else "Empresa"
+    
+    # Buscar nome do remetente
+    sender = await db.users.find_one({"id": user_id}, {"_id": 0}) if user_id else None
+    sender_name = sender.get("name", "RH") if sender else "RH"
+    
+    # Nome do documento
+    doc_name = DOCUMENT_TYPES.get(request.document_type, {}).get("name", request.document_type)
+    
+    # Link para assinatura (link do painel do assinante)
+    app_url = os.environ.get("APP_URL", "https://nr1social.stage-preview.emergentagent.com")
+    sign_link = f"{app_url}/signer-panel/{request.responsible_id}"
+    
+    # Importar templates e função de envio de email
+    try:
+        from modules.email_templates import get_signature_request_template
+        from email_module import send_email
+        
+        # Gerar template de email
+        subject, html_body, plain_text = get_signature_request_template(
+            recipient_name=request.responsible_name,
+            document_name=doc_name,
+            campaign_name=campaign.get("name", "Campanha NR-1"),
+            empresa_name=empresa_name,
+            sender_name=sender_name,
+            sign_link=sign_link
+        )
+        
+        # Enviar email
+        email_result = await send_email(
+            to_email=request.responsible_email,
+            subject=subject,
+            html_content=html_body,
+            text_content=plain_text
+        )
+        
+        now = datetime.now(timezone.utc)
+        
+        # Registrar no banco
+        await db.campaign_documents.update_one(
+            {"campaign_id": campaign_id, "document_type": request.document_type},
+            {"$set": {
+                "sent_for_signature": True,
+                "sent_at": now.isoformat(),
+                "sent_to": {
+                    "id": request.responsible_id,
+                    "name": request.responsible_name,
+                    "email": request.responsible_email,
+                    "role": request.responsible_role,
+                    "sector": request.responsible_sector
+                },
+                "email_sent": email_result.get("success", False) if isinstance(email_result, dict) else True
+            }}
+        )
+        
+        # Criar registro de assinatura pendente
+        signature_request_id = str(uuid.uuid4())
+        await db.campaign_signatures.insert_one({
+            "id": signature_request_id,
+            "campaign_id": campaign_id,
+            "tenant_id": tenant_id,
+            "document_type": request.document_type,
+            "responsible_id": request.responsible_id,
+            "responsible_name": request.responsible_name,
+            "responsible_email": request.responsible_email,
+            "responsible_role": request.responsible_role,
+            "responsible_sector": request.responsible_sector,
+            "status": "pending",
+            "sent_at": now.isoformat(),
+            "sent_by": user_id,
+            "email_sent": True
+        })
+        
+        return {
+            "success": True,
+            "message": f"Email enviado para {request.responsible_name} em {request.responsible_email}",
+            "signature_request_id": signature_request_id,
+            "sent_at": now.isoformat()
+        }
+        
+    except ImportError as e:
+        # Fallback se módulos não estiverem disponíveis
+        now = datetime.now(timezone.utc)
+        signature_request_id = str(uuid.uuid4())
+        
+        await db.campaign_signatures.insert_one({
+            "id": signature_request_id,
+            "campaign_id": campaign_id,
+            "tenant_id": tenant_id,
+            "document_type": request.document_type,
+            "responsible_id": request.responsible_id,
+            "responsible_name": request.responsible_name,
+            "responsible_email": request.responsible_email,
+            "responsible_role": request.responsible_role,
+            "responsible_sector": request.responsible_sector,
+            "status": "pending",
+            "sent_at": now.isoformat(),
+            "sent_by": user_id,
+            "email_sent": False,
+            "email_error": str(e)
+        })
+        
+        return {
+            "success": True,
+            "message": f"Solicitação registrada para {request.responsible_name} (email não enviado - módulo indisponível)",
+            "signature_request_id": signature_request_id,
+            "sent_at": now.isoformat(),
+            "email_sent": False
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao enviar notificação: {str(e)}")
