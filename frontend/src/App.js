@@ -195,7 +195,7 @@ function PrivateRoute({ children, role }) {
   }
   
   // Allow both 'empresa' and 'rh' roles for empresa routes
-  if (role === 'empresa' && (user.role === 'empresa' || user.role === 'rh')) {
+  if (role === 'empresa' && ['empresa', 'rh', 'admin_empresa'].includes(user.role)) {
     return children;
   }
   
