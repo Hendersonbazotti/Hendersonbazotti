@@ -187,8 +187,7 @@ async def cadastrar_empresa_parceira(
 
 @router.get("/admin/list")
 async def list_empresas_parceiras_admin(
-    status: Optional[str] = None,
-    db: AsyncIOMotorDatabase = Depends(get_database)
+    status: Optional[str] = None
 ):
     """
     Lista todas as empresas parceiras para o admin.
