@@ -599,6 +599,16 @@ function DashboardEmpresa() {
                 {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Logs de Auditoria
               </Link>
+              <Link 
+                to="/empresas-parceiras" 
+                className="flex items-center px-4 py-2 rounded hover:bg-teal-500/20 text-teal-300 mt-2"
+                data-testid="sidebar-empresas-parceiras"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Handshake className="h-4 w-4 mr-2 text-teal-400" />
+                Empresas Parceiras
+              </Link>
             </div>
             
             {/* Demo Section - Only for test accounts */}
