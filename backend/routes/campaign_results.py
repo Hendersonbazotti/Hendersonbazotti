@@ -625,7 +625,7 @@ async def send_signature_reminder(signature_id: str, user_id: Optional[str] = No
         try:
             sent_date = datetime.fromisoformat(sent_at.replace("Z", "+00:00"))
             days_pending = (datetime.now(timezone.utc) - sent_date).days
-        except:
+        except (ValueError, AttributeError):
             pass
     
     # Link para assinatura
