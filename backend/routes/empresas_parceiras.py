@@ -53,9 +53,7 @@ class EmpresaParceiraApproval(BaseModel):
 # ==================== ROTAS PÚBLICAS ====================
 
 @router.get("/public/list")
-async def list_empresas_parceiras_public(
-    db: AsyncIOMotorDatabase = Depends(get_database)
-):
+async def list_empresas_parceiras_public():
     """
     Lista pública de empresas parceiras aprovadas.
     Organizada por estado (ordem alfabética) e cidade (ordem alfabética).
