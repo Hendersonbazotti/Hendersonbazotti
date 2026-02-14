@@ -2061,6 +2061,7 @@ campaign_results_router.set_dependencies(db, get_current_user)
 api_router.include_router(campaign_results_router.router)
 
 # Empresas Parceiras Router
+empresas_parceiras_router.set_dependencies(db)
 app.include_router(empresas_parceiras_router.router)
 
 # Colaborador Portal Router
