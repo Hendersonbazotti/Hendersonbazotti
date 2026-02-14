@@ -3,15 +3,29 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 13/02/2026
+## Última Atualização: 14/02/2026
 
-### ✅ INTEGRAÇÃO ZENVIA SMS - 13/02/2026
-**Configurado envio de SMS transacionais via Zenvia API v1**
+### ✅ INTEGRAÇÃO ZENVIA SMS - CORRIGIDA 14/02/2026
+**Configurado e TESTADO envio de SMS transacionais via Zenvia API v1**
 
-**Configurações:**
+**Configurações Corretas:**
 - API: https://api.zenvia.com/v1/channels/sms/messages
-- Token: X-API-TOKEN configurado
-- Sender ID: NR1SOCIAL
+- Token: `o99aWoIqPFUFYb3GPHNpDhAjwwQYIvMl3Oki`
+- Sender ID: `lava-saxophone`
+- Organization ID: `OQ2AS3B`
+- Formato do número: `5549999142474` (SEM o + no início)
+
+**Correções aplicadas:**
+- Atualizado API Token para o novo token da conta
+- Atualizado Sender ID para `lava-saxophone` (nome da conta SMS)
+- Corrigido formato do telefone: removido o "+" do início (Zenvia requer apenas dígitos)
+- Adicionado endpoint de teste: `/api/sms/test` (POST)
+- Adicionado endpoint de config: `/api/sms/config` (GET)
+
+**IMPORTANTE - Modo Sandbox:**
+- Conta está em modo **Sandbox** (100 SMS gratuitos/mês)
+- Para receber SMS, o número precisa ser registrado enviando a palavra-chave `lava-saxophone` para `28577`
+- Para produção: adicionar créditos e sair do modo sandbox
 
 **Funcionalidades de SMS Disponíveis:**
 - Confirmação de cadastro com código
@@ -29,10 +43,11 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 5. `sms_lembrete_campanha` - Lembrete de campanha
 6. `sms_alerta_prazo` - Alerta de prazo
 
-**Arquivo criado:**
+**Arquivos:**
 - `/app/backend/sms_module.py` - Módulo completo de SMS
+- `/app/backend/.env` - Credenciais Zenvia
 
-**Status:** ✅ TESTADO E FUNCIONANDO (SMS enviado para +5549999142474)
+**Status:** ✅ TESTADO E FUNCIONANDO (SMS enviado e recebido em 5549999142474)
 
 ---
 
