@@ -361,7 +361,14 @@ function CampaignResultsPage() {
                   
                   <div className="flex flex-wrap gap-2">
                     {doc.generated && (
-                      <Button size="sm" variant="outline" className="text-slate-300 border-slate-700">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="text-slate-300 border-slate-700"
+                        onClick={() => {
+                          window.open(`${API}/api/campaign-results/${campaignId}/download/${docType}`, '_blank');
+                        }}
+                      >
                         <Download className="h-3 w-3 mr-1" />
                         Download
                       </Button>
