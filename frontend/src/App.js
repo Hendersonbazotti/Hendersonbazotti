@@ -320,6 +320,8 @@ function App() {
             <Route path="/nr1/survey/:companyId/:campaignId" element={<NR1Kiosk />} />
             {/* Public Checkin Page - Atas e Treinamentos */}
             <Route path="/checkin/:ataId" element={<CheckinPage />} />
+            {/* Public Signer Panel - Assinatura Digital */}
+            <Route path="/signer-panel/:userId" element={<SignerPanelPage />} />
             <Route 
               path="/empresa/configuracoes" 
               element={
