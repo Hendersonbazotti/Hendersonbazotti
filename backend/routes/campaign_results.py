@@ -1289,3 +1289,111 @@ async def connect_lawyer_to_company(tenant_id: str, request: ConnectLawyerReques
     })
     
     return {"success": True, "message": f"Advogado {advogado.get('name')} conectado com sucesso"}
+
+
+# ============ ENDPOINTS - USUÁRIOS DE VISUALIZAÇÃO (até 4 por empresa) ============
+
+class ViewerUserModel(BaseModel):
+    name: str
+    email: str
+    role: Optional[str] = "viewer"  # viewer, signer, admin
+    can_sign: bool = False
+
+@router.get("/{tenant_id}/viewer-users")
+async def list_viewer_users(tenant_id: str):
+    """Lista usuários de visualização da empresa (máx 4)"""
+    
+    users = await db.viewer_users.find(
+        {"tenant_id": tenant_id, "active": True},
+        {"_id": 0}
+    ).to_list(10)
+    
+    return {
+        "users": users,
+        "count": len(users),
+        "max_allowed": 4,
+        "can_add_more": len(users) < 4
+    }
+
+
+@router.post("/{tenant_id}/viewer-users")
+async def create_viewer_user(tenant_id: str, user_data: ViewerUserModel, user_id: Optional[str] = None):
+    """Cria um usuário de visualização (máx 4 por empresa)"""
+    
+    now = datetime.now(timezone.utc)
+    
+    # Verificar limite
+    count = await db.viewer_users.count_documents({"tenant_id": tenant_id, "active": True})
+    if count >= 4:
+        raise HTTPException(status_code=400, detail="Limite de 4 usuários de visualização atingido")
+    
+    # Verificar se email já existe
+    existing = await db.viewer_users.find_one({
+        "tenant_id": tenant_id,
+        "email": user_data.email
+    })
+    if existing:
+        if existing.get("active"):
+            raise HTTPException(status_code=400, detail="Usuário com este email já existe")
+        else:
+            # Reativar usuário
+            await db.viewer_users.update_one(
+                {"id": existing.get("id")},
+                {"$set": {"active": True, "updated_at": now.isoformat()}}
+            )
+            return {"success": True, "message": "Usuário reativado", "user_id": existing.get("id")}
+    
+    # Criar novo usuário
+    viewer_id = str(uuid.uuid4())
+    viewer = {
+        "id": viewer_id,
+        "tenant_id": tenant_id,
+        "name": user_data.name,
+        "email": user_data.email,
+        "role": user_data.role,
+        "can_sign": user_data.can_sign,
+        "active": True,
+        "created_at": now.isoformat(),
+        "created_by": user_id
+    }
+    
+    await db.viewer_users.insert_one(viewer)
+    viewer.pop("_id", None)
+    
+    return {"success": True, "user_id": viewer_id, "user": viewer}
+
+
+@router.delete("/{tenant_id}/viewer-users/{viewer_id}")
+async def delete_viewer_user(tenant_id: str, viewer_id: str):
+    """Remove um usuário de visualização"""
+    
+    result = await db.viewer_users.update_one(
+        {"id": viewer_id, "tenant_id": tenant_id},
+        {"$set": {"active": False, "deleted_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    return {"success": True, "message": "Usuário removido"}
+
+
+@router.put("/{tenant_id}/viewer-users/{viewer_id}")
+async def update_viewer_user(tenant_id: str, viewer_id: str, user_data: ViewerUserModel):
+    """Atualiza um usuário de visualização"""
+    
+    result = await db.viewer_users.update_one(
+        {"id": viewer_id, "tenant_id": tenant_id},
+        {"$set": {
+            "name": user_data.name,
+            "email": user_data.email,
+            "role": user_data.role,
+            "can_sign": user_data.can_sign,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    return {"success": True, "message": "Usuário atualizado"}
