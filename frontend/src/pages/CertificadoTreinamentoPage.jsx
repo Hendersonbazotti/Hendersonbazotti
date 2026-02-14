@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { NR1Icon } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
