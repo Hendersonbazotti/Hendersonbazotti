@@ -265,7 +265,7 @@ function Login() {
                 </form>
 
                 {/* Links section */}
-                <div className="mt-6 pt-6 border-t border-slate-700 space-y-4">
+                <div className="mt-auto pt-6 border-t border-slate-700 space-y-4">
                   <div className="text-center">
                     <Link 
                       to="/redefinir-senha" 
