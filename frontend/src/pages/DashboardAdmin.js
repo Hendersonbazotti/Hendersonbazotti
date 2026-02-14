@@ -25,6 +25,7 @@ function DashboardAdmin() {
     resgates: 0,
     leads_novos: 0,
     notificacoes: 0,
+    lawyer_connections: 0,
     total: 0
   });
   const [showNotifications, setShowNotifications] = useState(false);
