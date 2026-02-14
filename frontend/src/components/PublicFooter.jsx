@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import TestLoginButton from './TestLoginButton';
 import { NR1Logo } from './NR1Logo';
+import { Handshake } from 'lucide-react';
 
 function PublicFooter() {
   return (
@@ -13,10 +14,19 @@ function PublicFooter() {
             <div className="mb-4">
               <NR1Logo />
             </div>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-400 mb-4">
               Telemedicina Empresarial + Conformidade NR-1.
               Benefícios para colaboradores, segurança para a empresa.
             </p>
+            {/* Botão Empresas Parceiras - Estilo Emergent */}
+            <Link 
+              to="/empresas-parceiras"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white text-sm font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40"
+              data-testid="footer-empresas-parceiras-btn"
+            >
+              <Handshake className="h-4 w-4" />
+              EMPRESAS PARCEIRAS
+            </Link>
           </div>
 
           {/* Para Empresas */}
