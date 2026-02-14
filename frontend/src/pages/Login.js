@@ -112,7 +112,7 @@ function Login() {
       // Redirect based on role
       setTimeout(() => {
         let targetPath = '/dashboard/empresa';
-        if (userRole === 'admin' || userRole === 'superadmin') {
+        if (userRole === 'admin' || userRole === 'superadmin' || userRole === 'super_admin') {
           targetPath = '/dashboard/admin';
         } else if (userRole === 'representante') {
           targetPath = '/dashboard/representante';
