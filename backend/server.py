@@ -2060,6 +2060,9 @@ app.include_router(advogado_router.router)
 campaign_results_router.set_dependencies(db, get_current_user)
 api_router.include_router(campaign_results_router.router)
 
+# Empresas Parceiras Router
+app.include_router(empresas_parceiras_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
