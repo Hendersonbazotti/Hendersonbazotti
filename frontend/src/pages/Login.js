@@ -174,12 +174,13 @@ function Login() {
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => !loading && setActiveTab(tab.id)}
+                    disabled={loading}
                     className={`w-full text-left p-4 rounded-xl border transition-all ${
                       activeTab === tab.id
                         ? 'bg-teal-500/10 border-teal-500/50 text-white'
                         : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300'
-                    }`}
+                    } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     data-testid={`tab-${tab.id}`}
                   >
                     <div className="flex items-center gap-3">
