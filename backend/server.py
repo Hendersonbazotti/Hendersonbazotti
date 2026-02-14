@@ -2052,6 +2052,7 @@ rh_features_router.set_dependencies(db, get_current_user)
 api_router.include_router(rh_features_router.router)
 
 # Advogado Router
+advogado_router.set_dependencies(db, get_current_user)
 app.include_router(advogado_router.router)
 
 # Campaign Results Router
