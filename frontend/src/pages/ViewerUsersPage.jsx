@@ -76,11 +76,6 @@ function ViewerUsersPage() {
         );
         toast.success('Usuário atualizado com sucesso!');
       } else {
-        await axios.post(
-          `${API}/api/campaign-results/${tenantId}/viewer-users`,
-          formData,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
         const response = await axios.post(
           `${API}/api/campaign-results/${tenantId}/viewer-users`,
           formData,
