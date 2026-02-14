@@ -241,7 +241,8 @@ async def login(credentials: UserLogin):
             "parceiro": ["contabilidade", "parceiro"],
             "representante": ["representante"],
             "ouvidoria": ["ouvidoria"],
-            "admin": ["admin", "superadmin"]
+            "advogado": ["advogado"],
+            "admin": ["admin", "superadmin", "super_admin"]
         }
         
         if allowed_panel and allowed_panel != credentials.panel:
