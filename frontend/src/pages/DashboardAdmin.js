@@ -18,9 +18,21 @@ function DashboardAdmin() {
   const { user, logout } = useAuth();
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [badges, setBadges] = useState({
+    self_registrations: 0,
+    inadimplencia: 0,
+    resgates: 0,
+    leads_novos: 0,
+    notificacoes: 0,
+    total: 0
+  });
 
   useEffect(() => {
     fetchMetrics();
+    fetchBadges();
+    // Atualizar badges a cada 30 segundos
+    const badgeInterval = setInterval(fetchBadges, 30000);
+    return () => clearInterval(badgeInterval);
   }, []);
 
   const fetchMetrics = async () => {
@@ -31,6 +43,15 @@ function DashboardAdmin() {
       console.error('Error fetching metrics:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchBadges = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/sidebar-badges`);
+      setBadges(response.data);
+    } catch (error) {
+      console.error('Error fetching badges:', error);
     }
   };
 
