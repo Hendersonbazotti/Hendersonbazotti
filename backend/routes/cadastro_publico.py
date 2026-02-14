@@ -192,7 +192,9 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "created_at": datetime.now(timezone.utc).isoformat(),
         "origem": {
             "rep_id": valid_rep_id,
-            "cont_id": valid_cont_id
+            "cont_id": valid_cont_id,
+            "advogado_id": valid_advogado_id,
+            "advogado_ref": dados.advogado_ref if valid_advogado_id else None
         },
         "setup_completed": False,
         "setores": [],
