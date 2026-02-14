@@ -157,3 +157,139 @@ async def get_system_health(role: str = "admin"):
         "collections_count": len(collections),
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+
+# ============ APROVAÇÃO CONEXÕES ADVOGADO-EMPRESA ============
+
+class ApprovalAction(BaseModel):
+    status: str  # "aprovado" ou "rejeitado"
+    reason: Optional[str] = None
+
+@router.get("/lawyer-connections")
+async def list_lawyer_company_connections(role: str = "admin", status: Optional[str] = None):
+    """Lista todas as conexões advogado-empresa para aprovação"""
+    check_admin(role)
+    
+    query = {}
+    if status:
+        query["status"] = status
+    
+    connections = await db.advogado_empresas.find(query, {"_id": 0}).to_list(100)
+    
+    # Enriquecer com dados dos advogados e empresas
+    enriched = []
+    for conn in connections:
+        advogado = await db.users.find_one({"id": conn.get("advogado_id")}, {"_id": 0, "password_hash": 0, "password": 0})
+        empresa = await db.empresas.find_one({"id": conn.get("empresa_id")}, {"_id": 0})
+        
+        enriched.append({
+            **conn,
+            "advogado": {
+                "name": advogado.get("name") if advogado else "Desconhecido",
+                "email": advogado.get("email") if advogado else None,
+                "oab_number": advogado.get("oab_number") if advogado else None
+            } if advogado else None,
+            "empresa": {
+                "name": empresa.get("name") or empresa.get("razao_social") if empresa else "Desconhecida",
+                "cnpj": empresa.get("cnpj") if empresa else None
+            } if empresa else None
+        })
+    
+    # Contar pendentes
+    pending_count = await db.advogado_empresas.count_documents({"status": "pendente"})
+    
+    return {
+        "connections": enriched,
+        "total": len(enriched),
+        "pending_count": pending_count
+    }
+
+
+@router.post("/lawyer-connections/{connection_id}/approve")
+async def approve_lawyer_connection(connection_id: str, action: ApprovalAction, role: str = "admin"):
+    """Aprova ou rejeita uma conexão advogado-empresa"""
+    check_admin(role)
+    
+    now = datetime.now(timezone.utc)
+    
+    # Buscar conexão
+    connection = await db.advogado_empresas.find_one({"id": connection_id}, {"_id": 0})
+    if not connection:
+        raise HTTPException(status_code=404, detail="Conexão não encontrada")
+    
+    if action.status not in ["aprovado", "rejeitado"]:
+        raise HTTPException(status_code=400, detail="Status deve ser 'aprovado' ou 'rejeitado'")
+    
+    # Atualizar status
+    update_data = {
+        "status": action.status,
+        "approved_at": now.isoformat() if action.status == "aprovado" else None,
+        "rejected_at": now.isoformat() if action.status == "rejeitado" else None,
+        "rejection_reason": action.reason if action.status == "rejeitado" else None,
+        "reviewed_at": now.isoformat()
+    }
+    
+    await db.advogado_empresas.update_one(
+        {"id": connection_id},
+        {"$set": update_data}
+    )
+    
+    # Notificar o advogado
+    advogado = await db.users.find_one({"id": connection.get("advogado_id")}, {"_id": 0})
+    empresa = await db.empresas.find_one({"id": connection.get("empresa_id")}, {"_id": 0})
+    empresa_nome = empresa.get("name") or empresa.get("razao_social") if empresa else "Empresa"
+    
+    if advogado:
+        notification_msg = f"Sua conexão com {empresa_nome} foi {'aprovada' if action.status == 'aprovado' else 'rejeitada'}."
+        if action.status == "rejeitado" and action.reason:
+            notification_msg += f" Motivo: {action.reason}"
+        
+        await db.notifications.insert_one({
+            "id": str(uuid.uuid4()),
+            "user_id": advogado.get("id"),
+            "type": f"connection_{action.status}",
+            "title": f"Conexão {'Aprovada' if action.status == 'aprovado' else 'Rejeitada'}",
+            "message": notification_msg,
+            "data": {"empresa_id": connection.get("empresa_id"), "connection_id": connection_id},
+            "read": False,
+            "created_at": now.isoformat()
+        })
+    
+    # Notificar a empresa também
+    if empresa:
+        advogado_nome = advogado.get("name") if advogado else "Advogado"
+        await db.notifications.insert_one({
+            "id": str(uuid.uuid4()),
+            "user_id": connection.get("empresa_id"),  # tenant_id é usado como user_id para empresas
+            "type": f"lawyer_connection_{action.status}",
+            "title": f"Solicitação de Advogado {'Aprovada' if action.status == 'aprovado' else 'Rejeitada'}",
+            "message": f"A conexão com o advogado {advogado_nome} foi {'aprovada' if action.status == 'aprovado' else 'rejeitada'}.",
+            "data": {"advogado_id": connection.get("advogado_id"), "connection_id": connection_id},
+            "read": False,
+            "created_at": now.isoformat()
+        })
+    
+    return {
+        "success": True,
+        "message": f"Conexão {action.status} com sucesso",
+        "connection_id": connection_id,
+        "status": action.status
+    }
+
+
+@router.get("/lawyer-connections/stats")
+async def get_lawyer_connection_stats(role: str = "admin"):
+    """Estatísticas de conexões advogado-empresa"""
+    check_admin(role)
+    
+    total = await db.advogado_empresas.count_documents({})
+    pendentes = await db.advogado_empresas.count_documents({"status": "pendente"})
+    aprovados = await db.advogado_empresas.count_documents({"status": "aprovado"})
+    rejeitados = await db.advogado_empresas.count_documents({"status": "rejeitado"})
+    
+    return {
+        "total": total,
+        "pendente": pendentes,
+        "aprovado": aprovados,
+        "rejeitado": rejeitados
+    }
