@@ -116,8 +116,7 @@ async def list_empresas_parceiras_public():
 
 @router.post("/public/cadastro")
 async def cadastrar_empresa_parceira(
-    data: EmpresaParceiraCreate,
-    db: AsyncIOMotorDatabase = Depends(get_database)
+    data: EmpresaParceiraCreate
 ):
     """
     Cadastro público de nova empresa parceira.
