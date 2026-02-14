@@ -27,6 +27,20 @@ function DashboardAdmin() {
     notificacoes: 0,
     total: 0
   });
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationDetails, setNotificationDetails] = useState(null);
+  const notificationRef = useRef(null);
+
+  // Fechar dropdown ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     fetchMetrics();
@@ -54,6 +68,22 @@ function DashboardAdmin() {
     } catch (error) {
       console.error('Error fetching badges:', error);
     }
+  };
+
+  const fetchNotificationDetails = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/notification-details`);
+      setNotificationDetails(response.data);
+    } catch (error) {
+      console.error('Error fetching notification details:', error);
+    }
+  };
+
+  const toggleNotifications = () => {
+    if (!showNotifications) {
+      fetchNotificationDetails();
+    }
+    setShowNotifications(!showNotifications);
   };
 
   const formatCurrency = (value) => {
