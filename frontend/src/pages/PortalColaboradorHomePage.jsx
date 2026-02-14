@@ -203,9 +203,8 @@ export default function PortalColaboradorHomePage() {
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link to="/empresas" className="flex items-center gap-2">
-              <img src="/logo-nr1-social.png" alt="NR-1 SOCIAL" className="h-8 w-auto" />
-              <span className="text-lg font-bold text-slate-900 hidden sm:inline">NR-1 SOCIAL</span>
+            <Link to="/empresas" className="flex items-center">
+              <NR1Logo textColor="text-slate-900" />
             </Link>
             
             <div className="flex items-center gap-4">
