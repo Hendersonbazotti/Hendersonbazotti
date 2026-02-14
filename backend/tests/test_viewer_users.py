@@ -405,7 +405,7 @@ class TestViewerUserLogin:
         data = response.json()
         
         assert "access_token" in data
-        assert data["user"]["email"] == unique_email
+        assert data["user"]["email"] == unique_email.lower()  # Email is stored lowercase
         assert data["user"]["role"] == "viewer"
         
         print(f"✅ Newly created viewer user can login with temp password")
