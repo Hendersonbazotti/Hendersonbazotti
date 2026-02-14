@@ -1,3 +1,43 @@
+# NR-1 SOCIAL - CHANGELOG
+
+## [2026-02-14] Centro de Resultados de Campanha ✅
+
+### Implementado
+**Backend (`/app/backend/routes/campaign_results.py`)**
+- `GET /api/campaign-results/{campaign_id}` - Página de resultados
+- `POST /api/campaign-results/{campaign_id}/generate-all` - Gerar todos documentos
+- `GET /api/campaign-results/{campaign_id}/download/{document_type}` - Download PDF
+- `POST /api/campaign-results/{campaign_id}/sign/{document_type}` - Assinatura digital
+- `POST /api/campaign-results/{campaign_id}/send-for-signature` - Enviar p/ assinatura
+- `POST /api/campaign-results/{campaign_id}/notify-signer` - Notificar por email
+- `POST /api/campaign-results/signature-request/{request_id}/return` - Devolver assinado
+- `POST /api/campaign-results/{campaign_id}/archive` - Arquivar campanha
+- `GET /api/campaign-results/signer-panel/{user_id}` - Painel do assinante
+
+**Módulos**
+- `/app/backend/modules/pdf_generator.py` - 6 tipos de PDF com ReportLab
+- `/app/backend/modules/email_templates.py` - Templates de email
+
+**Frontend**
+- `/app/frontend/src/pages/CampaignResultsPage.jsx` - Centro de resultados
+- `/app/frontend/src/pages/SignerPanelPage.jsx` - Painel do assinante (público)
+
+### Documentos
+1. Relatório de Risco Psicossocial
+2. Dossiê de Evidências
+3. Relatório de Plano de Ação
+4. Ata de Reunião
+5. Trilha de Evidências
+6. Relatório de Recomendações
+
+### Testado ✅
+- 25/25 testes backend passaram
+- Frontend 100% verificado
+- PDFs válidos gerados
+
+---
+
+
 # Dr. Line Telemedicina - CHANGELOG
 
 ## [2026-02-04] MODO DEMO GUIADA - FASE 1 ✅
