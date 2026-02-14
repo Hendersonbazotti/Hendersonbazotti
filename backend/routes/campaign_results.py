@@ -109,7 +109,7 @@ DOCUMENT_TYPES = {
 # ============ ENDPOINTS - PÁGINA DE RESULTADOS ============
 
 @router.get("/{campaign_id}")
-async def get_campaign_results(campaign_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def get_campaign_results(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Obtém todos os resultados e documentos de uma campanha"""
     
     # Buscar campanha
@@ -194,7 +194,7 @@ async def get_campaign_results(campaign_id: str, current_user: dict = Depends(ge
 async def generate_document(
     campaign_id: str, 
     document_type: str,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Gera um documento específico para a campanha"""
     
@@ -251,7 +251,7 @@ async def generate_document(
 @router.post("/{campaign_id}/generate-all")
 async def generate_all_documents(
     campaign_id: str,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Gera todos os documentos da campanha de uma vez"""
     
@@ -311,7 +311,7 @@ async def sign_document(
     campaign_id: str,
     document_type: str,
     signature: SignatureRequest,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Assina digitalmente um documento (assinatura simples)"""
     
@@ -374,7 +374,7 @@ async def sign_document(
 async def send_for_signature(
     campaign_id: str,
     request: SendForSignatureRequest,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Envia documento para responsável assinar"""
     
@@ -436,7 +436,7 @@ async def send_for_signature(
 async def return_signed_document(
     request_id: str,
     signature: SignatureRequest,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Responsável devolve documento assinado ao RH"""
     
@@ -501,7 +501,7 @@ async def return_signed_document(
 # ============ ENDPOINTS - RESPONSÁVEIS PELA ASSINATURA ============
 
 @router.get("/{tenant_id}/signers")
-async def list_signers(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def list_signers(tenant_id: str, current_user: dict = Depends(get_current_user)):
     """Lista responsáveis cadastrados para assinatura"""
     await _require_access(tenant_id, current_user)
     
@@ -517,7 +517,7 @@ async def list_signers(tenant_id: str, current_user: dict = Depends(get_current_
 async def create_signer(
     tenant_id: str,
     signer: ResponsibleSignerModel,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Cadastra responsável pela assinatura"""
     await _require_access(tenant_id, current_user)
@@ -550,7 +550,7 @@ async def create_signer(
 async def archive_campaign(
     campaign_id: str,
     request: ArchiveRequest,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Arquiva todos os documentos da campanha"""
     
@@ -623,7 +623,7 @@ async def archive_campaign(
 async def send_campaign_by_email(
     campaign_id: str,
     email: str,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Envia pacote da campanha por email (para fiscalização)"""
     
@@ -659,7 +659,7 @@ async def send_campaign_by_email(
 # ============ ENDPOINTS - PAINEL DO RESPONSÁVEL ============
 
 @router.get("/signer-panel/{user_id}")
-async def get_signer_panel(user_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def get_signer_panel(user_id: str, current_user: dict = Depends(get_current_user)):
     """Painel do responsável com documentos pendentes de assinatura"""
     
     # Buscar assinaturas pendentes para este usuário
@@ -685,7 +685,7 @@ async def get_signer_panel(user_id: str, current_user: dict = Depends(get_curren
 # ============ ENDPOINTS - ACOMPANHAMENTO DE ASSINATURAS ============
 
 @router.get("/{tenant_id}/signatures/tracking")
-async def track_signatures(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def track_signatures(tenant_id: str, current_user: dict = Depends(get_current_user)):
     """Acompanhamento de todas as assinaturas pendentes e concluídas"""
     await _require_access(tenant_id, current_user)
     
@@ -712,7 +712,7 @@ async def track_signatures(tenant_id: str, current_user: dict = Depends(get_curr
 @router.post("/signatures/{signature_id}/notify")
 async def send_signature_reminder(
     signature_id: str,
-    current_user: dict = Depends(get_current_user_wrapper())
+    current_user: dict = Depends(get_current_user)
 ):
     """Envia lembrete para responsável assinar documento"""
     
@@ -745,7 +745,7 @@ async def send_signature_reminder(
 # ============ ENDPOINTS - PÁGINA DE ARMAZENAMENTO ============
 
 @router.get("/{tenant_id}/storage")
-async def get_storage_page(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def get_storage_page(tenant_id: str, current_user: dict = Depends(get_current_user)):
     """Página de armazenamento com todos os arquivos organizados"""
     await _require_access(tenant_id, current_user)
     
@@ -795,7 +795,7 @@ async def get_storage_page(tenant_id: str, current_user: dict = Depends(get_curr
 # ============ ENDPOINTS - CUSTO-BENEFÍCIO TELEMEDICINA ============
 
 @router.get("/{tenant_id}/telemedicine-benefits")
-async def get_telemedicine_benefits(tenant_id: str, current_user: dict = Depends(get_current_user_wrapper())):
+async def get_telemedicine_benefits(tenant_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna análise de custo-benefício da telemedicina"""
     await _require_access(tenant_id, current_user)
     
