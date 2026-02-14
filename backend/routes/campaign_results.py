@@ -102,7 +102,7 @@ async def get_campaign_results(campaign_id: str, user_id: Optional[str] = None):
     
     print(f"[DEBUG] get_campaign_results called with campaign_id={campaign_id}")
     print(f"[DEBUG] db is None: {db is None}")
-    print(f"[DEBUG] db.name: {db.name if db else 'N/A'}")
+    print(f"[DEBUG] db.name: {db.name if db is not None else 'N/A'}")
     
     if db is None:
         raise HTTPException(status_code=500, detail="Database not initialized")
