@@ -224,7 +224,41 @@ async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
 async def login(credentials: UserLogin):
     """Login de usuário"""
     user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
-    if not user_doc or not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
+    
+    # Se não encontrar em users, verificar se é um viewer_user
+    is_viewer_user = False
+    if not user_doc:
+        viewer_user = await db.viewer_users.find_one({
+            "email": credentials.email.lower(),
+            "active": True
+        }, {"_id": 0})
+        
+        if viewer_user:
+            # Verificar se a senha foi criada para esse viewer user
+            viewer_user_auth = await db.viewer_users_auth.find_one({
+                "viewer_user_id": viewer_user.get("id")
+            }, {"_id": 0})
+            
+            if viewer_user_auth and verify_password(credentials.password, viewer_user_auth.get("password_hash", "")):
+                is_viewer_user = True
+                # Criar user_doc baseado no viewer_user para o resto do fluxo
+                user_doc = {
+                    "id": viewer_user.get("id"),
+                    "email": viewer_user.get("email"),
+                    "name": viewer_user.get("name"),
+                    "role": "viewer",
+                    "allowed_panel": "empresa",
+                    "empresa_id": viewer_user.get("tenant_id"),
+                    "tenant_id": viewer_user.get("tenant_id"),
+                    "can_sign": viewer_user.get("can_sign", False),
+                    "is_viewer_user": True,
+                    "viewer_role": viewer_user.get("role", "viewer")
+                }
+            else:
+                raise HTTPException(status_code=401, detail="Invalid credentials")
+        else:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+    elif not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     # Check if user is active
