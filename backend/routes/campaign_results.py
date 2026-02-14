@@ -55,11 +55,6 @@ class ResponsibleSignerModel(BaseModel):
 
 # ============ HELPERS ============
 
-def get_current_user_wrapper():
-    async def wrapper(current_user: dict = Depends(get_current_user)):
-        return current_user
-    return Depends(wrapper) if get_current_user else None
-
 async def _require_access(tenant_id: str, current_user: dict):
     """Verifica se o usuário tem acesso ao tenant"""
     if current_user.get("role") in ["admin", "super_admin"]:
