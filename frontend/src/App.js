@@ -159,6 +159,7 @@ import MaintenancePage from './pages/MaintenancePage';
 import CapacityAdminPage from './pages/CapacityAdminPage';
 import CampaignResultsPage from './pages/CampaignResultsPage';
 import ViewerUsersPage from './pages/ViewerUsersPage';
+import LawyerApprovalPage from './pages/LawyerApprovalPage';
 import StoragePage from './pages/StoragePage';
 import SignaturesTrackingPage from './pages/SignaturesTrackingPage';
 import SignerPanelPage from './pages/SignerPanelPage';
