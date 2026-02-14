@@ -551,6 +551,139 @@ NR-1 SOCIAL
     return get_base_template(html_content, f"Ainda podemos ajudar a {empresa}?"), text_content
 
 
+# ============ TEMPLATE: SOLICITAÇÃO DE ASSINATURA ============
+
+def template_signature_request(
+    responsible_name: str,
+    document_name: str,
+    campaign_name: str,
+    empresa_name: str,
+    sender_name: str,
+    signature_link: str
+) -> tuple[str, str]:
+    """Template para solicitação de assinatura de documento"""
+    config = get_email_config()
+    
+    html_content = f"""
+        <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Olá, {responsible_name}!</h2>
+        
+        <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+            Você foi designado(a) para assinar um documento importante relacionado à gestão de riscos psicossociais da empresa <strong>{empresa_name}</strong>.
+        </p>
+        
+        <div style="background-color: #f0fdf4; border-radius: 8px; padding: 20px; margin: 25px 0; border-left: 4px solid #0d9488;">
+            <p style="color: #1e293b; font-size: 15px; margin: 0 0 10px;">
+                <strong>Documento:</strong> {document_name}
+            </p>
+            <p style="color: #1e293b; font-size: 15px; margin: 0 0 10px;">
+                <strong>Campanha:</strong> {campaign_name}
+            </p>
+            <p style="color: #1e293b; font-size: 15px; margin: 0;">
+                <strong>Solicitado por:</strong> {sender_name}
+            </p>
+        </div>
+        
+        <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+            Por favor, acesse o link abaixo para revisar e assinar o documento:
+        </p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{signature_link}" style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                Revisar e Assinar Documento
+            </a>
+        </div>
+        
+        <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px 20px; margin: 25px 0;">
+            <p style="color: #92400e; font-size: 14px; margin: 0;">
+                <strong>Importante:</strong> Este documento faz parte do processo de conformidade com a NR-1 e deve ser assinado o mais breve possível.
+            </p>
+        </div>
+        
+        <p style="color: #64748b; font-size: 13px; margin: 20px 0 0;">
+            Se o botão não funcionar, copie e cole este link no navegador:<br>
+            <a href="{signature_link}" style="color: #0d9488; word-break: break-all;">{signature_link}</a>
+        </p>
+    """
+    
+    text_content = f"""Olá, {responsible_name}!
+
+Você foi designado(a) para assinar um documento importante relacionado à gestão de riscos psicossociais da empresa {empresa_name}.
+
+Documento: {document_name}
+Campanha: {campaign_name}
+Solicitado por: {sender_name}
+
+Por favor, acesse o link abaixo para revisar e assinar o documento:
+{signature_link}
+
+IMPORTANTE: Este documento faz parte do processo de conformidade com a NR-1 e deve ser assinado o mais breve possível.
+
+Atenciosamente,
+Equipe NR-1 SOCIAL
+"""
+    
+    return get_base_template(html_content, f"Documento aguardando sua assinatura - {document_name}"), text_content
+
+
+def template_signature_reminder(
+    responsible_name: str,
+    document_name: str,
+    campaign_name: str,
+    empresa_name: str,
+    days_pending: int,
+    signature_link: str
+) -> tuple[str, str]:
+    """Template de lembrete para assinatura pendente"""
+    config = get_email_config()
+    
+    html_content = f"""
+        <h2 style="color: #1e293b; margin: 0 0 20px; font-size: 22px;">Lembrete: Documento aguardando assinatura</h2>
+        
+        <p style="color: #475569; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+            Olá, {responsible_name}! Este é um lembrete de que você tem um documento pendente de assinatura há <strong>{days_pending} dia(s)</strong>.
+        </p>
+        
+        <div style="background-color: #fef2f2; border-radius: 8px; padding: 20px; margin: 25px 0; border-left: 4px solid #dc2626;">
+            <p style="color: #1e293b; font-size: 15px; margin: 0 0 10px;">
+                <strong>Documento:</strong> {document_name}
+            </p>
+            <p style="color: #1e293b; font-size: 15px; margin: 0 0 10px;">
+                <strong>Campanha:</strong> {campaign_name}
+            </p>
+            <p style="color: #1e293b; font-size: 15px; margin: 0;">
+                <strong>Empresa:</strong> {empresa_name}
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{signature_link}" style="display: inline-block; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                Assinar Agora
+            </a>
+        </div>
+        
+        <p style="color: #64748b; font-size: 13px; margin: 20px 0 0;">
+            Se o botão não funcionar, copie e cole este link no navegador:<br>
+            <a href="{signature_link}" style="color: #dc2626; word-break: break-all;">{signature_link}</a>
+        </p>
+    """
+    
+    text_content = f"""Lembrete: Documento aguardando assinatura
+
+Olá, {responsible_name}! Este é um lembrete de que você tem um documento pendente de assinatura há {days_pending} dia(s).
+
+Documento: {document_name}
+Campanha: {campaign_name}
+Empresa: {empresa_name}
+
+Acesse o link para assinar: {signature_link}
+
+Atenciosamente,
+Equipe NR-1 SOCIAL
+"""
+    
+    return get_base_template(html_content, f"LEMBRETE: Assinatura pendente - {document_name}"), text_content
+
+
 # ============ FUNCAO DE ENVIO ============
 
 async def send_email(
