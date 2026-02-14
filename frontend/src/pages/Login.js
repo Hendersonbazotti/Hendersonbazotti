@@ -107,29 +107,28 @@ function Login() {
       
       const userRole = user.role?.toLowerCase();
       
+      // Determine target path based on role
+      let targetPath = '/dashboard/empresa';
+      if (userRole === 'admin' || userRole === 'superadmin' || userRole === 'super_admin') {
+        targetPath = '/dashboard/admin';
+      } else if (userRole === 'representante') {
+        targetPath = '/dashboard/representante';
+      } else if (userRole === 'contabilidade' || userRole === 'parceiro') {
+        targetPath = '/dashboard/contabilidade';
+      } else if (userRole === 'ouvidoria') {
+        targetPath = '/dashboard/ouvidoria';
+      } else if (userRole === 'advogado') {
+        targetPath = '/dashboard/advogado';
+      } else if (userRole === 'colaborador') {
+        targetPath = '/dashboard/colaborador';
+      } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
+        targetPath = '/dashboard/empresa';
+      }
+      
       toast.success('Login realizado com sucesso!');
       
-      // Redirect based on role
-      setTimeout(() => {
-        let targetPath = '/dashboard/empresa';
-        if (userRole === 'admin' || userRole === 'superadmin' || userRole === 'super_admin') {
-          targetPath = '/dashboard/admin';
-        } else if (userRole === 'representante') {
-          targetPath = '/dashboard/representante';
-        } else if (userRole === 'contabilidade' || userRole === 'parceiro') {
-          targetPath = '/dashboard/contabilidade';
-        } else if (userRole === 'ouvidoria') {
-          targetPath = '/dashboard/ouvidoria';
-        } else if (userRole === 'advogado') {
-          targetPath = '/dashboard/advogado';
-        } else if (userRole === 'colaborador') {
-          targetPath = '/dashboard/colaborador';
-        } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
-          targetPath = '/dashboard/empresa';
-        }
-        
-        window.location.href = targetPath;
-      }, 100);
+      // Navigate immediately without setTimeout to prevent state changes
+      navigate(targetPath, { replace: true });
     } catch (error) {
       console.error('Login error:', error);
       // Show specific error message from backend if available
