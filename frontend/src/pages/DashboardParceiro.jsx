@@ -442,18 +442,46 @@ function DashboardParceiro() {
                               <p>{ind.contato_nome}</p>
                               <p className="text-sm text-slate-400">{ind.contato_email}</p>
                             </td>
-                            <td className="p-3">{getStatusBadge(ind.status)}</td>
+                            <td className="p-3">
+                              <div className="flex flex-col gap-1">
+                                {getStatusBadge(ind.status)}
+                                {ind.email_enviado && (
+                                  <span className="text-xs text-green-400 flex items-center gap-1">
+                                    <Mail className="h-3 w-3" /> Email enviado
+                                  </span>
+                                )}
+                              </div>
+                            </td>
                             <td className="p-3 text-sm text-slate-400">
                               {new Date(ind.expira_em).toLocaleDateString('pt-BR')}
                             </td>
                             <td className="p-3 text-right">
-                              <Button 
-                                size="sm" 
-                                variant="ghost"
-                                onClick={() => copyToClipboard(`${window.location.origin}${ind.link_referencia}`)}
-                              >
-                                <Copy className="h-4 w-4" />
-                              </Button>
+                              <div className="flex justify-end gap-1">
+                                {!ind.email_enviado && (
+                                  <Button 
+                                    size="sm" 
+                                    variant="ghost"
+                                    onClick={() => handleEnviarEmail(ind.id, ind.contato_email)}
+                                    disabled={sendingEmail === ind.id}
+                                    title="Enviar email com PDF"
+                                    className="text-teal-400 hover:text-teal-300"
+                                  >
+                                    {sendingEmail === ind.id ? (
+                                      <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                      <Mail className="h-4 w-4" />
+                                    )}
+                                  </Button>
+                                )}
+                                <Button 
+                                  size="sm" 
+                                  variant="ghost"
+                                  onClick={() => copyToClipboard(`${window.location.origin}${ind.link_referencia}`)}
+                                  title="Copiar link"
+                                >
+                                  <Copy className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         ))}
