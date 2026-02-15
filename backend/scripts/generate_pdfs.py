@@ -374,7 +374,7 @@ def create_pdf_empresas_indicadas(output_path):
 def create_pdf_parceiros(output_path):
     """
     PDF 2: Proposta de Parceria para Empresas Parceiras
-    4 páginas com foco em oportunidade de negócio
+    Conteúdo otimizado para evitar páginas com apenas uma linha
     """
     doc = SimpleDocTemplate(
         output_path,
@@ -389,16 +389,15 @@ def create_pdf_parceiros(output_path):
     story = []
     
     # ==================== PÁGINA 1 - CAPA ====================
-    story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph("PROGRAMA DE PARCEIROS", styles['TitleMain']))
     story.append(Paragraph("NR-1 SOCIAL", styles['Subtitle']))
     
-    img = download_image(IMAGES["parceria_negocios"], max_width=15*cm, max_height=7*cm)
+    img = download_image(IMAGES["parceria_negocios"], max_width=15*cm, max_height=6.5*cm)
     if img:
         img.hAlign = 'CENTER'
         story.append(img)
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.3*cm))
     
     story.append(Paragraph("<b>Indique. Acompanhe. Ganhe.</b>", styles['Highlight']))
     
@@ -408,8 +407,6 @@ def create_pdf_parceiros(output_path):
         "por cada cliente ativo indicado.",
         styles['BodyTextCustom']
     ))
-    
-    story.append(Spacer(1, 0.5*cm))
     
     highlights_data = [
         ["25%", "de comissão mensal recorrente"],
@@ -435,7 +432,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 2 - OPORTUNIDADE ====================
+    # ==================== PÁGINA 2 - OPORTUNIDADE + GANHOS ====================
     story.append(Paragraph("Uma Oportunidade Real", styles['SectionTitle']))
     story.append(Paragraph("Por que se tornar um Parceiro NR-1 SOCIAL?", styles['Subtitle']))
     
@@ -450,7 +447,7 @@ def create_pdf_parceiros(output_path):
     parceiro_benefits = [
         "• <b>Agrega valor ao seu portfólio</b> - ofereça uma solução completa",
         "• <b>Gera receita recorrente</b> - 25% de comissão mensal",
-        "• <b>Acompanha os resultados</b> - dashboard com métricas",
+        "• <b>Acompanha os resultados</b> - dashboard com métricas em tempo real",
         "• <b>Identifica oportunidades</b> - ofereça seus serviços com base nos dados",
         "• <b>Fortalece relacionamentos</b> - seja o consultor de confiança"
     ]
@@ -458,7 +455,7 @@ def create_pdf_parceiros(output_path):
     for benefit in parceiro_benefits:
         story.append(Paragraph(benefit, styles['BulletText']))
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.4*cm))
     story.append(Paragraph("Simulação de Ganhos Mensais", styles['SectionTitle']))
     
     ganhos_data = [
@@ -487,7 +484,7 @@ def create_pdf_parceiros(output_path):
     ]))
     story.append(ganhos_table)
     
-    story.append(Spacer(1, 0.3*cm))
+    story.append(Spacer(1, 0.2*cm))
     story.append(Paragraph(
         "* Cálculo: R$ 29,90 x colaboradores x 25% = seu ganho mensal",
         styles['FooterCustom']
@@ -495,7 +492,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 3 - COMO FUNCIONA ====================
+    # ==================== PÁGINA 3 - COMO FUNCIONA + BENEFÍCIOS CLIENTE ====================
     story.append(Paragraph("Como Funciona", styles['SectionTitle']))
     story.append(Paragraph("Processo simples e transparente", styles['Subtitle']))
     
@@ -525,18 +522,18 @@ def create_pdf_parceiros(output_path):
     
     story.append(Paragraph("<b>5. Receba suas Comissões</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
-        "Todo dia 10, o valor das comissões é depositado via PIX.",
+        "Todo dia 10, o valor das comissões é depositado via PIX na sua conta.",
         styles['BulletText']
     ))
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.4*cm))
     story.append(Paragraph("O que Você Oferece ao Seu Cliente", styles['SectionTitle']))
     
     cliente_benefits = [
         "• <b>Telemedicina 24h</b> - consultas ilimitadas com clínicos e pediatras",
         "• <b>Psicólogos especializados</b> - 2 sessões mensais incluídas",
-        "• <b>Conformidade NR-1</b> - campanhas automatizadas",
-        "• <b>Documentação completa</b> - evidências para fiscalização",
+        "• <b>Conformidade NR-1</b> - campanhas automatizadas de avaliação",
+        "• <b>Documentação completa</b> - evidências prontas para fiscalização",
         "• <b>14 dias grátis</b> - período de teste sem compromisso"
     ]
     
@@ -545,7 +542,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 4 - CTA ====================
+    # ==================== PÁGINA 4 - SEGMENTOS + CTA ====================
     story.append(Paragraph("Comece Agora", styles['SectionTitle']))
     story.append(Paragraph("Torne-se um Parceiro NR-1 SOCIAL", styles['Subtitle']))
     
@@ -565,7 +562,7 @@ def create_pdf_parceiros(output_path):
     for seg in segmentos:
         story.append(Paragraph(seg, styles['BulletText']))
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.4*cm))
     
     resumo_data = [
         ["BENEFÍCIOS DO PROGRAMA", ""],
@@ -594,7 +591,7 @@ def create_pdf_parceiros(output_path):
     ]))
     story.append(resumo_table)
     
-    story.append(Spacer(1, 0.8*cm))
+    story.append(Spacer(1, 0.5*cm))
     
     story.append(Paragraph(
         "<b>Cadastre-se agora e comece a ganhar!</b>",
@@ -611,7 +608,7 @@ def create_pdf_parceiros(output_path):
         )
     ))
     
-    story.append(Spacer(1, 1*cm))
+    story.append(Spacer(1, 0.8*cm))
     
     story.append(Paragraph(
         "NR-1 SOCIAL - Programa de Parceiros<br/>"
