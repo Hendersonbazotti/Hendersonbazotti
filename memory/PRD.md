@@ -3,7 +3,27 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 15/02/2026 (Fase 4 - Representantes Autônomos Concluída)
+## Última Atualização: 15/02/2026 (Filtro de Estados + Fase 4)
+
+---
+
+## ✅ ATUALIZAÇÃO 15/02/2026 - Filtro de Estados Brasileiros
+
+### ✅ FILTRO DE ESTADOS - PÁGINA EMPRESAS PARCEIRAS
+**Adicionado filtro dropdown com todos os 27 estados brasileiros na página pública de Empresas Parceiras**
+
+**Funcionalidades:**
+- Dropdown com todos os 27 estados (AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO)
+- Opção "Todos os Estados" como padrão
+- Indicador visual de filtro ativo com nome do estado
+- Botão "Limpar" para resetar filtro
+- Auto-expansão do estado selecionado na lista
+- Combinável com busca por texto (cidade, empresa, serviço)
+
+**Arquivo Modificado:**
+- `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
+
+**Testado:** ✅ Frontend verificado via screenshot
 
 ---
 
