@@ -127,6 +127,9 @@ async def get_sidebar_badges(role: str = "admin"):
     # Conexões advogado-empresa pendentes de aprovação
     lawyer_connections_pending = await db.advogado_empresas.count_documents({"status": "pendente"})
     
+    # Empresas parceiras pendentes de aprovação
+    parceiros_pendentes = await db.empresas_parceiras.count_documents({"status": "pendente"})
+    
     return {
         "self_registrations": self_registrations_pending,
         "inadimplencia": empresas_inadimplentes,
@@ -134,7 +137,8 @@ async def get_sidebar_badges(role: str = "admin"):
         "leads_novos": leads_novos,
         "notificacoes": notificacoes_nao_lidas,
         "lawyer_connections": lawyer_connections_pending,
-        "total": self_registrations_pending + empresas_inadimplentes + resgates_pendentes + leads_novos + notificacoes_nao_lidas + lawyer_connections_pending
+        "parceiros_pendentes": parceiros_pendentes,
+        "total": self_registrations_pending + empresas_inadimplentes + resgates_pendentes + leads_novos + notificacoes_nao_lidas + lawyer_connections_pending + parceiros_pendentes
     }
 
 
