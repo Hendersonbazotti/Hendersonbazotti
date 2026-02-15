@@ -224,6 +224,11 @@ function PrivateRoute({ children, role }) {
     return children;
   }
   
+  // Allow representante role for representante dashboard
+  if (role === 'representante' && user.role === 'representante') {
+    return children;
+  }
+  
   if (role && user.role !== role) {
     return <Navigate to="/login" />;
   }
