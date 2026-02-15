@@ -216,6 +216,11 @@ function PrivateRoute({ children, role }) {
     return children;
   }
   
+  // Allow empresa_parceira role for partner dashboard
+  if (role === 'empresa_parceira' && user.role === 'empresa_parceira') {
+    return children;
+  }
+  
   if (role && user.role !== role) {
     return <Navigate to="/login" />;
   }
