@@ -7,7 +7,7 @@ import {
   Building2, Users, DollarSign, Link2, Mail, Send, Download, Copy,
   TrendingUp, Clock, CheckCircle, XCircle, AlertCircle, Wallet,
   Plus, Eye, RefreshCw, Loader2, ExternalLink, FileText,
-  CreditCard, Building, Phone, User
+  CreditCard, Building, Phone, User, Bell, UserPlus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -27,6 +29,11 @@ function DashboardParceiro() {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
+  
+  // Notificações
+  const [notificacoes, setNotificacoes] = useState([]);
+  const [notificacoesNaoLidas, setNotificacoesNaoLidas] = useState(0);
+  const [showNotificacoes, setShowNotificacoes] = useState(false);
   
   // Modal states
   const [showNovaIndicacao, setShowNovaIndicacao] = useState(false);
