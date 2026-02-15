@@ -169,6 +169,24 @@ function DashboardParceiro() {
     }
   };
 
+  const [sendingEmail, setSendingEmail] = useState(null);
+  
+  const handleEnviarEmail = async (indicacaoId, contato_email) => {
+    setSendingEmail(indicacaoId);
+    try {
+      await axios.post(`${API}/empresas-parceiras/dashboard/indicacoes/${indicacaoId}/enviar-email`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success(`Email enviado para ${contato_email}!`);
+      fetchDashboard();
+    } catch (error) {
+      console.error('Erro ao enviar email:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao enviar email');
+    } finally {
+      setSendingEmail(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
