@@ -3,7 +3,91 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 15/02/2026 (Fase 2 & 3 Concluídas + Notificações Push)
+## Última Atualização: 15/02/2026 (Fase 4 - Representantes Autônomos Concluída)
+
+---
+
+## ✅ FASE 4 CONCLUÍDA - Sistema de Representantes Autônomos (Sessão 15/02/2026)
+
+### ✅ REPRESENTANTES AUTÔNOMOS - SISTEMA COMPLETO
+**Sistema completo para representantes que recrutam empresas parceiras e vendem diretamente**
+
+**Modelo de Comissões:**
+- **Indicação de Parceiros**: 15% sobre a carteira de clientes do parceiro indicado
+- **Bônus por Ativação**: R$200 por empresa que ativa na carteira do parceiro
+- **Venda Direta**: 25% de R$29,90/funcionário/mês (se vender direto ao cliente final)
+- **Pagamento**: Via PIX todo dia 10
+
+**Funcionalidades Implementadas:**
+
+#### 1. Cadastro de Representantes
+- Formulário em 3 etapas: Dados Pessoais > Localização > Senha
+- Campos: Nome, CPF, Email, Telefone, Cidade, Estado, Experiência em Vendas, Como Conheceu
+- Validações: CPF, email, senha com requisitos de segurança
+- Aguarda aprovação do admin
+- Página: `/cadastro-representante`
+
+#### 2. Painel Admin de Representantes
+- Stats cards: Total, Pendentes, Aprovados, Rejeitados
+- Tabs para filtrar por status
+- Busca por nome/email/cidade
+- Modal de detalhes do representante
+- Aprovar/Rejeitar com envio de email automático
+- Página: `/admin/representantes`
+
+#### 3. Dashboard do Representante
+- **Login via "Painel Representante"** - Aba dedicada no login
+- Cards de estatísticas: Parceiros Indicados, Parceiros Ativos, Bônus Ativações, Comissão Mensal
+- Link de indicação de parceiros com botão de copiar
+- Abas: Visão Geral, Indicações, Comissões, Materiais
+- Tabela de indicações de parceiros (7 segmentos)
+- Sistema de notificações com badge
+- Criação de indicações de parceiros
+- Cadastro de dados bancários (PIX) para pagamento
+- Download PDF e compartilhamento WhatsApp
+- Página: `/dashboard/representante`
+
+#### 4. Sistema de Notificações
+- Sininho no header com badge de notificações não lidas
+- Dropdown com lista de notificações
+- Marcar como lida (individual ou todas)
+- Notificações automáticas ao criar indicação
+- Polling automático a cada 30 segundos
+
+**Backend Endpoints:**
+- `GET /api/representantes/segmentos` - Lista 8 segmentos de parceiros
+- `POST /api/representantes/public/cadastro` - Cadastro público
+- `GET /api/representantes/admin/list` - Lista admin (com filtro status)
+- `GET /api/representantes/admin/pendentes` - Contagem pendentes
+- `PUT /api/representantes/admin/{id}/aprovar` - Aprovar/rejeitar
+- `GET /api/representantes/dashboard/me` - Dados do dashboard
+- `GET /api/representantes/dashboard/indicacoes-parceiros` - Lista indicações
+- `POST /api/representantes/dashboard/indicacoes-parceiros` - Criar indicação
+- `POST /api/representantes/dashboard/indicacoes-parceiros/{id}/enviar-email` - Enviar email
+- `GET /api/representantes/dashboard/comissoes` - Histórico comissões
+- `GET /api/representantes/dashboard/dados-bancarios` - Obter dados
+- `PUT /api/representantes/dashboard/dados-bancarios` - Salvar PIX
+- `GET /api/representantes/dashboard/link-referencia` - Links de indicação
+- `GET /api/representantes/dashboard/notificacoes` - Lista notificações
+- `PUT /api/representantes/dashboard/notificacoes/{id}/marcar-lida` - Marcar lida
+- `PUT /api/representantes/dashboard/notificacoes/marcar-todas-lidas` - Marcar todas
+
+**Arquivos Criados:**
+- `/app/backend/routes/representantes.py` - Rotas completas do sistema
+- `/app/frontend/src/pages/CadastroRepresentantePage.jsx` - Cadastro público
+- `/app/frontend/src/pages/DashboardRepresentanteNovo.jsx` - Dashboard completo
+- `/app/frontend/src/pages/AdminRepresentantesPage.jsx` - Painel admin
+- `/app/backend/tests/test_representantes.py` - 32 testes automatizados
+
+**Collections MongoDB:**
+- `representantes` - Dados dos representantes com referral_code, dados_bancarios
+- `representante_indicacoes_parceiros` - Indicações de parceiros (link, status)
+- `representante_vendas_diretas` - Vendas diretas ao cliente final
+- `representante_comissoes` - Histórico de comissões
+- `representante_notificacoes` - Sistema de notificações
+
+**Testado:** ✅ Backend 100% (32/32 testes) + Frontend 100% verificado
+**Arquivo de teste:** `/app/backend/tests/test_representantes.py`
 
 ---
 
