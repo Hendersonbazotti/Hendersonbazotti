@@ -167,6 +167,9 @@ import EmpresasParceirasPage from './pages/EmpresasParceirasPage';
 import CadastroParceiroPage from './pages/CadastroParceiroPage';
 import AdminEmpresasParceirasPage from './pages/AdminEmpresasParceirasPage';
 import DashboardParceiro from './pages/DashboardParceiro';
+import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
+import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
+import AdminRepresentantesPage from './pages/AdminRepresentantesPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
