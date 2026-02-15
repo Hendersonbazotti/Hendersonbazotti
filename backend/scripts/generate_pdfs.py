@@ -136,7 +136,7 @@ def get_styles():
 def create_pdf_empresas_indicadas(output_path):
     """
     PDF 1: Apresentação para Empresas Indicadas
-    4 páginas com foco em benefícios da plataforma
+    Conteúdo otimizado para evitar páginas com apenas uma linha
     """
     doc = SimpleDocTemplate(
         output_path,
@@ -151,16 +151,15 @@ def create_pdf_empresas_indicadas(output_path):
     story = []
     
     # ==================== PÁGINA 1 - CAPA ====================
-    story.append(Spacer(1, 0.5*cm))
     story.append(Paragraph("NR-1 SOCIAL", styles['TitleMain']))
     story.append(Paragraph("Telemedicina Empresarial + Conformidade NR-1", styles['Subtitle']))
     
-    img = download_image(IMAGES["hero_telemedicina"], max_width=15*cm, max_height=7*cm)
+    img = download_image(IMAGES["hero_telemedicina"], max_width=15*cm, max_height=6.5*cm)
     if img:
         img.hAlign = 'CENTER'
         story.append(img)
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph(
         "<b>Cuide dos seus colaboradores. Proteja sua empresa.</b>",
         styles['Highlight']
@@ -172,8 +171,6 @@ def create_pdf_empresas_indicadas(output_path):
         "acessível e sem burocracia.",
         styles['BodyTextCustom']
     ))
-    
-    story.append(Spacer(1, 0.5*cm))
     
     benefits_data = [
         ["✓ Telemedicina 24h", "✓ Conformidade NR-1", "✓ Psicólogos especializados"],
@@ -191,7 +188,7 @@ def create_pdf_empresas_indicadas(output_path):
     ]))
     story.append(benefits_table)
     
-    story.append(Spacer(1, 0.8*cm))
+    story.append(Spacer(1, 0.5*cm))
     story.append(Paragraph(
         "<b>R$ 29,90 por colaborador/mês</b> | <b>14 dias de teste grátis</b>",
         styles['Highlight']
@@ -199,7 +196,7 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 2 - TELEMEDICINA ====================
+    # ==================== PÁGINA 2 - TELEMEDICINA + PSICÓLOGOS ====================
     story.append(Paragraph("Telemedicina 24 Horas", styles['SectionTitle']))
     story.append(Paragraph("Atendimento médico ilimitado para seus colaboradores", styles['Subtitle']))
     
@@ -222,7 +219,7 @@ def create_pdf_empresas_indicadas(output_path):
     for benefit in tele_benefits:
         story.append(Paragraph(benefit, styles['BulletText']))
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.4*cm))
     story.append(Paragraph("Suporte Psicológico Especializado", styles['SectionTitle']))
     
     story.append(Paragraph(
@@ -241,7 +238,7 @@ def create_pdf_empresas_indicadas(output_path):
     for benefit in psico_benefits:
         story.append(Paragraph(benefit, styles['BulletText']))
     
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph(
         "<b>Resultado:</b> Colaboradores mais saudáveis, menos afastamentos e maior produtividade.",
         styles['Highlight']
@@ -249,16 +246,16 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 3 - CONFORMIDADE NR-1 ====================
+    # ==================== PÁGINA 3 - CONFORMIDADE NR-1 + PROTEÇÃO JURÍDICA ====================
     story.append(Paragraph("Conformidade com a NR-1", styles['SectionTitle']))
     story.append(Paragraph("Campanhas de avaliação psicossocial automatizadas", styles['Subtitle']))
     
-    img2 = download_image(IMAGES["campanhas_risco"], max_width=14*cm, max_height=5.5*cm)
+    img2 = download_image(IMAGES["campanhas_risco"], max_width=14*cm, max_height=5*cm)
     if img2:
         img2.hAlign = 'CENTER'
         story.append(img2)
     
-    story.append(Spacer(1, 0.3*cm))
+    story.append(Spacer(1, 0.2*cm))
     
     story.append(Paragraph(
         "A NR-1 exige que as empresas identifiquem e gerenciem riscos psicossociais. "
@@ -277,7 +274,7 @@ def create_pdf_empresas_indicadas(output_path):
     for feature in nr1_features:
         story.append(Paragraph(feature, styles['BulletText']))
     
-    story.append(Spacer(1, 0.4*cm))
+    story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph("Proteção Jurídica Completa", styles['SectionTitle']))
     
     story.append(Paragraph(
@@ -296,7 +293,7 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(PageBreak())
     
-    # ==================== PÁGINA 4 - INVESTIMENTO ====================
+    # ==================== PÁGINA 4 - INVESTIMENTO + CTA ====================
     story.append(Paragraph("Investimento Acessível", styles['SectionTitle']))
     story.append(Paragraph("Tudo incluído em um único plano", styles['Subtitle']))
     
@@ -304,8 +301,6 @@ def create_pdf_empresas_indicadas(output_path):
         "Por apenas <b>R$ 29,90 por colaborador/mês</b>, sua empresa tem acesso a todos os benefícios:",
         styles['BodyTextCustom']
     ))
-    
-    story.append(Spacer(1, 0.3*cm))
     
     incluso_data = [
         ["INCLUÍDO NO PLANO", ""],
@@ -335,7 +330,7 @@ def create_pdf_empresas_indicadas(output_path):
     ]))
     story.append(incluso_table)
     
-    story.append(Spacer(1, 0.8*cm))
+    story.append(Spacer(1, 0.5*cm))
     
     story.append(Paragraph(
         "<b>PERÍODO DE TESTE GRATUITO: 14 DIAS</b>",
@@ -343,11 +338,12 @@ def create_pdf_empresas_indicadas(output_path):
     ))
     
     story.append(Paragraph(
-        "Experimente a plataforma completa por 14 dias, sem compromisso.",
+        "Experimente a plataforma completa por 14 dias, sem compromisso. "
+        "Não é necessário cartão de crédito para começar.",
         styles['BodyTextCustom']
     ))
     
-    story.append(Spacer(1, 0.8*cm))
+    story.append(Spacer(1, 0.5*cm))
     
     story.append(Paragraph(
         "<b>Acesse agora e comece seu período de teste gratuito!</b>",
@@ -364,7 +360,7 @@ def create_pdf_empresas_indicadas(output_path):
         )
     ))
     
-    story.append(Spacer(1, 1*cm))
+    story.append(Spacer(1, 0.8*cm))
     
     story.append(Paragraph(
         "NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1<br/>"
