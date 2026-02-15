@@ -40,12 +40,21 @@ function Login() {
       registerLabel: 'Criar Conta'
     },
     { 
+      id: 'empresa_parceira', 
+      label: 'Painel Empresa Parceira', 
+      icon: Handshake, 
+      description: 'Acesso para empresas parceiras (Consultorias, SST, RH)',
+      registerLink: '/cadastro-parceiro',
+      registerText: 'Quer ser parceiro?',
+      registerLabel: 'Cadastre-se'
+    },
+    { 
       id: 'contabilidade', 
-      label: 'Painel Parceiro', 
+      label: 'Painel Contabilidade', 
       icon: Handshake, 
       description: 'Acesso para contabilidades parceiras',
       registerLink: '/parceiro/cadastro',
-      registerText: 'Parceiro ainda não está cadastrado?',
+      registerText: 'Contabilidade ainda não está cadastrada?',
       registerLabel: 'Criar Conta'
     },
     { 
