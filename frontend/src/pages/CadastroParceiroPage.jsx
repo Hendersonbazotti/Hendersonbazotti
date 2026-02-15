@@ -189,6 +189,7 @@ function CadastroParceiroPage() {
         site: formData.site || null,
         cidade: formData.cidade,
         estado: formData.estado,
+        segmento: formData.segmento,
         descricao_servicos: formData.descricao_servicos,
         responsavel_nome: formData.responsavel_nome,
         responsavel_email: formData.responsavel_email,
