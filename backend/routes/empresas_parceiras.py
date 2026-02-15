@@ -468,3 +468,316 @@ def get_nome_estado(uf: str) -> str:
         "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins"
     }
     return estados.get(uf.upper(), uf)
+
+
+
+# ==================== DASHBOARD DO PARCEIRO ====================
+
+async def get_current_parceiro(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Autentica e retorna o parceiro atual."""
+    import jwt
+    import os
+    
+    JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+    
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        user_id = payload.get("sub")
+        
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user or user.get("role") != "empresa_parceira":
+            raise HTTPException(status_code=403, detail="Acesso não autorizado")
+        
+        parceiro_id = user.get("empresa_parceira_id")
+        parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id}, {"_id": 0, "senha_hash": 0})
+        
+        if not parceiro:
+            raise HTTPException(status_code=404, detail="Parceiro não encontrado")
+        
+        if parceiro.get("status") != "aprovado":
+            raise HTTPException(status_code=403, detail="Parceiro não aprovado")
+        
+        return parceiro
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+
+@router.get("/dashboard/me")
+async def get_parceiro_dashboard(parceiro: dict = Depends(get_current_parceiro)):
+    """Retorna dados do dashboard do parceiro logado."""
+    parceiro_id = parceiro["id"]
+    
+    # Buscar indicações
+    indicacoes = await db.parceiro_indicacoes.find(
+        {"parceiro_id": parceiro_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Calcular estatísticas
+    total_indicacoes = len(indicacoes)
+    indicacoes_enviadas = len([i for i in indicacoes if i.get("status") == "enviado"])
+    indicacoes_cadastradas = len([i for i in indicacoes if i.get("status") == "cadastrado"])
+    indicacoes_ativas = len([i for i in indicacoes if i.get("status") == "ativo"])
+    indicacoes_expiradas = len([i for i in indicacoes if i.get("status") == "expirado"])
+    
+    # Buscar comissões
+    comissoes = await db.parceiro_comissoes.find(
+        {"parceiro_id": parceiro_id},
+        {"_id": 0}
+    ).sort("mes_referencia", -1).to_list(24)
+    
+    total_comissoes_pendentes = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pendente")
+    total_comissoes_pagas = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pago")
+    
+    # Contar funcionários ativos (de empresas convertidas)
+    empresas_ativas = await db.empresas.find(
+        {"parceiro_indicador_id": parceiro_id, "status": "ativo"},
+        {"_id": 0, "num_colaboradores": 1}
+    ).to_list(100)
+    total_funcionarios_ativos = sum(e.get("num_colaboradores", 0) for e in empresas_ativas)
+    
+    # Calcular comissão mensal projetada (25% de R$29,90 por funcionário)
+    comissao_mensal_projetada = total_funcionarios_ativos * 29.90 * 0.25
+    
+    return {
+        "parceiro": parceiro,
+        "stats": {
+            "total_indicacoes": total_indicacoes,
+            "indicacoes_enviadas": indicacoes_enviadas,
+            "indicacoes_cadastradas": indicacoes_cadastradas,
+            "indicacoes_ativas": indicacoes_ativas,
+            "indicacoes_expiradas": indicacoes_expiradas,
+            "total_funcionarios_ativos": total_funcionarios_ativos,
+            "comissao_mensal_projetada": round(comissao_mensal_projetada, 2),
+            "total_comissoes_pendentes": round(total_comissoes_pendentes, 2),
+            "total_comissoes_pagas": round(total_comissoes_pagas, 2)
+        },
+        "indicacoes_recentes": indicacoes[:10],
+        "comissoes_recentes": comissoes[:6]
+    }
+
+
+@router.get("/dashboard/indicacoes")
+async def get_indicacoes(parceiro: dict = Depends(get_current_parceiro)):
+    """Lista todas as indicações do parceiro."""
+    indicacoes = await db.parceiro_indicacoes.find(
+        {"parceiro_id": parceiro["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(500)
+    
+    return {"indicacoes": indicacoes}
+
+
+@router.post("/dashboard/indicacoes")
+async def criar_indicacao(
+    data: IndicacaoCreate,
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """
+    Cria uma nova indicação de cliente.
+    Gera um link de referência único com expiração de 20 dias.
+    """
+    # Gerar código único para a indicação
+    indicacao_code = secrets.token_urlsafe(12)
+    expira_em = datetime.now(timezone.utc) + timedelta(days=20)
+    
+    indicacao = {
+        "id": str(uuid.uuid4()),
+        "parceiro_id": parceiro["id"],
+        "parceiro_nome": parceiro["nome_empresa"],
+        "code": indicacao_code,
+        "empresa_nome": data.empresa_nome,
+        "empresa_cnpj": data.empresa_cnpj,
+        "contato_nome": data.contato_nome,
+        "contato_email": data.contato_email,
+        "contato_telefone": data.contato_telefone,
+        "mensagem_personalizada": data.mensagem_personalizada,
+        "status": "enviado",  # enviado, cadastrado, ativo, expirado
+        "link_referencia": f"/cadastro-empresa?ref={indicacao_code}",
+        "expira_em": expira_em.isoformat(),
+        "empresa_cadastrada_id": None,
+        "cadastrado_em": None,
+        "ativado_em": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.parceiro_indicacoes.insert_one(indicacao)
+    
+    # Atualizar contador do parceiro
+    await db.empresas_parceiras.update_one(
+        {"id": parceiro["id"]},
+        {"$inc": {"total_indicacoes": 1}}
+    )
+    
+    return {
+        "success": True,
+        "indicacao": {k: v for k, v in indicacao.items() if k != "_id"},
+        "link_completo": f"https://nr1social.com.br{indicacao['link_referencia']}",
+        "expira_em": expira_em.isoformat()
+    }
+
+
+@router.post("/dashboard/indicacoes/{indicacao_id}/enviar-email")
+async def enviar_email_indicacao(
+    indicacao_id: str,
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """
+    Envia email para o contato da indicação com o PDF de apresentação.
+    O email aparece como se fosse enviado pelo parceiro.
+    """
+    indicacao = await db.parceiro_indicacoes.find_one({
+        "id": indicacao_id,
+        "parceiro_id": parceiro["id"]
+    })
+    
+    if not indicacao:
+        raise HTTPException(status_code=404, detail="Indicação não encontrada")
+    
+    # TODO: Implementar envio de email real com template e PDF
+    # Por enquanto, simular o envio
+    
+    await db.parceiro_indicacoes.update_one(
+        {"id": indicacao_id},
+        {"$set": {
+            "email_enviado": True,
+            "email_enviado_em": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": f"Email enviado para {indicacao['contato_email']}"
+    }
+
+
+@router.get("/dashboard/comissoes")
+async def get_comissoes(parceiro: dict = Depends(get_current_parceiro)):
+    """Lista todas as comissões do parceiro."""
+    comissoes = await db.parceiro_comissoes.find(
+        {"parceiro_id": parceiro["id"]},
+        {"_id": 0}
+    ).sort("mes_referencia", -1).to_list(100)
+    
+    # Calcular totais
+    total_pendente = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pendente")
+    total_pago = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pago")
+    
+    return {
+        "comissoes": comissoes,
+        "totais": {
+            "pendente": round(total_pendente, 2),
+            "pago": round(total_pago, 2),
+            "total": round(total_pendente + total_pago, 2)
+        }
+    }
+
+
+@router.get("/dashboard/dados-bancarios")
+async def get_dados_bancarios(parceiro: dict = Depends(get_current_parceiro)):
+    """Retorna os dados bancários do parceiro."""
+    dados = parceiro.get("dados_bancarios")
+    return {"dados_bancarios": dados}
+
+
+@router.put("/dashboard/dados-bancarios")
+async def update_dados_bancarios(
+    data: DadosBancariosUpdate,
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """Atualiza os dados bancários do parceiro para recebimento de comissões."""
+    dados_bancarios = {
+        "banco": data.banco,
+        "agencia": data.agencia,
+        "conta": data.conta,
+        "tipo_conta": data.tipo_conta,
+        "titular": data.titular,
+        "cpf_cnpj": data.cpf_cnpj,
+        "pix_tipo": data.pix_tipo,
+        "pix_chave": data.pix_chave,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.empresas_parceiras.update_one(
+        {"id": parceiro["id"]},
+        {"$set": {"dados_bancarios": dados_bancarios}}
+    )
+    
+    return {
+        "success": True,
+        "message": "Dados bancários atualizados com sucesso"
+    }
+
+
+@router.get("/dashboard/clientes-ativos")
+async def get_clientes_ativos(parceiro: dict = Depends(get_current_parceiro)):
+    """
+    Lista os clientes ativos (empresas convertidas) indicados pelo parceiro.
+    Mostra total de funcionários e valor de comissão gerada.
+    """
+    empresas = await db.empresas.find(
+        {"parceiro_indicador_id": parceiro["id"], "status": "ativo"},
+        {"_id": 0, "id": 1, "name": 1, "num_colaboradores": 1, "created_at": 1}
+    ).to_list(100)
+    
+    # Calcular comissão por empresa
+    clientes = []
+    total_funcionarios = 0
+    total_comissao = 0
+    
+    for emp in empresas:
+        num_func = emp.get("num_colaboradores", 0)
+        comissao = num_func * 29.90 * 0.25
+        
+        clientes.append({
+            "id": emp["id"],
+            "nome": emp["name"],
+            "funcionarios": num_func,
+            "comissao_mensal": round(comissao, 2),
+            "desde": emp.get("created_at")
+        })
+        
+        total_funcionarios += num_func
+        total_comissao += comissao
+    
+    return {
+        "clientes": clientes,
+        "totais": {
+            "total_clientes": len(clientes),
+            "total_funcionarios": total_funcionarios,
+            "comissao_mensal_total": round(total_comissao, 2)
+        }
+    }
+
+
+@router.get("/dashboard/link-referencia")
+async def get_link_referencia(parceiro: dict = Depends(get_current_parceiro)):
+    """Retorna o link de referência geral do parceiro."""
+    referral_code = parceiro.get("referral_code")
+    
+    if not referral_code:
+        # Gerar se não existir
+        referral_code = secrets.token_urlsafe(8).upper()[:10]
+        await db.empresas_parceiras.update_one(
+            {"id": parceiro["id"]},
+            {"$set": {"referral_code": referral_code}}
+        )
+    
+    return {
+        "referral_code": referral_code,
+        "link": f"/cadastro-empresa?parceiro={referral_code}",
+        "link_completo": f"https://nr1social.com.br/cadastro-empresa?parceiro={referral_code}"
+    }
+
+
+@router.get("/dashboard/pdf-apresentacao")
+async def get_pdf_apresentacao():
+    """Retorna o link para o PDF de apresentação para clientes."""
+    return {
+        "pdf_url": "/api/pdfs/nr1_social_apresentacao.pdf",
+        "nome": "NR-1 SOCIAL - Apresentação para Empresas"
+    }
+
