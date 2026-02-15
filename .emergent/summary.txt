@@ -1,49 +1,64 @@
 <analysis>**original_problem_statement:**
-The user requested the full implementation of a Empresas Parceiras (Partner Companies) feature, which includes:
-- A public page listing approved partners, filterable by state and city.
-- A multi-step registration form for new partners, with a mandatory selection from 8 business segments.
-- An admin panel for approving/rejecting partner applications, with notifications for pending requests.
-- A dedicated dashboard for approved partners to manage their profiles and client referrals.
-- The partner dashboard must allow partners to generate referral links, send promotional emails with a PDF, track referred clients (CRM), view activated clients, monitor commissions (25% of R9,90/employee/month), and enter bank details for monthly payouts.
-- Referred companies receive a 14-day free trial.
-- Creation of two persuasive PDF documents: one for clients and one for prospecting new partners.
-- The system should also be adaptable for Representantes Autônomos (Autonomous Representatives) with an identical structure.
+The user's initial multi-phase request was to build a comprehensive system for Empresas Parceiras (Partner Companies) and Representantes Autônomos (Autonomous Representatives).
+
+After completing the Representantes Autônomos feature, the user made a new request:
+1.  On the public page listing Empresas Parceiras, add a filter for all Brazilian states.
+2.  The user's last message was cut short (e...), indicating there might be an additional request.
+
+The original problem statement also included:
+- A public partner listing page, filterable by state and city.
+- A multi-step partner registration form.
+- An admin panel for partner application approval.
+- A partner dashboard to manage profiles, generate referral links, send promotional emails, track clients (CRM), view commissions (25%), and manage bank details.
+- A system for Representantes Autônomos to recruit Empresas Parceiras, earning a 15% commission on the partner's portfolio and a R00 bonus per activation. They can also sell directly for a 25% commission.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The Empresas Parceiras feature is now substantially complete. Following the initial registration/approval flow (Phase 1), the agent has successfully implemented and tested several major components:
-- **Phase 2 (Partner Dashboard):** The partner dashboard is fully functional, allowing partners to view statistics, generate referral links, and track the status of their referrals. A key feature, sending promotional emails with PDF attachments to referred clients, has been implemented and is operational.
-- **Login Flow:** The main login page has been enhanced with a dedicated Painel Empresa Parceira tab to provide a distinct entry point for partners, separate from other user roles.
-- **Push Notifications:** A real-time notification system has been built for the partner dashboard. Partners now receive notifications (indicated by a badge on a bell icon) when they create new referrals.
-- **Phase 3 (Commission System):** The backend logic for calculating partner commissions has been implemented, along with endpoints to fetch commission history. The partner dashboard's Comissões tab has been updated to display this information, including current commission, pending totals, and payment history.
+The application now has two complete, parallel referral systems:
+1.  **Empresas Parceiras:** A fully functional system for partners to refer end-clients. Includes registration, admin approval, a detailed dashboard with CRM, referral link generation, email promotions, real-time notifications, and commission tracking.
+2.  **Representantes Autônomos:** A new, fully implemented system for representatives to recruit partner companies. This includes a separate public registration form, admin approval workflow, and a dedicated dashboard. The dashboard is tailored for representatives, showing referral links for partners, commission/bonus summaries (15% recurring + R00 bonus), and notification features, but excludes the client-facing CRM of the partner dashboard.
 
-The entire implementation has been validated twice by the testing agent, ensuring the stability of the new features.
+The entire Representantes Autônomos feature was successfully validated by the testing agent.
 
 **Last working item**:
--   **Last item agent was working**: The agent had just received confirmation from the user to proceed after completing the commission system. The next planned task is **Phase 4: Adapting the entire partner system for Representantes Autônomos (Autonomous Representatives)**, which should have an identical structure (dashboard, CRM, commissions, notifications).
+-   **Last item agent was working**: The agent had just received a new request from the user to add all Brazilian states to the filter on the Empresas Parceiras page. The agent acknowledged the request and was about to ask for clarification on the user's incomplete follow-up message.
 -   **Status**: NOT STARTED
--   **Agent Testing Done**: Y (for all previously completed phases)
--   **Which testing method agent to use?**: both (The adaptation will require creating new routes, frontend pages, and backend logic that mirror the partner system, necessitating full E2E testing.)
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: frontend testing agent (To verify the new filter functionality on the public page).
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P1) Asaas Payment Integration**
--   **Issue 2: (P2) Investigate Intermittent Blank Screens**
+-   **Issue 1: (P0) Add all states to the Empresas Parceiras page filter.** This is the immediate task requested by the user.
+-   **Issue 2: (P1) Asaas Payment Integration.**
+-   **Issue 3: (P2) Investigate Intermittent Blank Screens.**
 
 **Issues Detail**:
--   **Issue 1: Asaas Payment Integration**
+-   **Issue 1: Add all states to the Empresas Parceiras page filter**
+    -   **Attempted fixes**: None.
+    -   **Next debug checklist**:
+        1.  Locate the frontend component responsible for the Empresas Parceiras listing page.
+        2.  Identify the current state filter implementation.
+        3.  Replace or augment the existing static state list with a comprehensive list of all Brazilian states.
+        4.  Verify the filter works correctly.
+    -   **Why fix this issue and what will be achieved with the fix?**: Fulfills a direct user request and makes the partner search feature nationally comprehensive.
+    -   **Status**: NOT STARTED
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: frontend
+    -   **Blocked on other issue**: None.
+
+-   **Issue 2: Asaas Payment Integration**
     -   **Attempted fixes**: None.
     -   **Next debug checklist**: Await the Asaas Partner API Key from the user.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is required to process subscription payments from clients and to automate commission payouts to partners.
-    -   **Status**: BLOCKED
+    -   **Why fix this issue and what will be achieved with the fix?**: This is required to process subscription payments from clients and to automate commission payouts to partners and representatives.
+    -   **Status**: BLOCKED (Waiting on user for API credentials).
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: both
-    -   **Blocked on other issue**: Waiting on user for API credentials.
+    -   **Blocked on other issue**: User credentials.
 
--   **Issue 2: Investigate Intermittent Blank Screens**
+-   **Issue 3: Investigate Intermittent Blank Screens**
     -   **Attempted fixes**: None.
-    -   **Next debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze browser console logs for unhandled errors during user sessions to identify the root cause.
+    -   **Next debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze browser console logs for unhandled errors during user sessions.
     -   **Why fix this issue and what will be achieved with the fix?**: Resolving this will improve application stability and provide a better user experience.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: Y
@@ -51,12 +66,7 @@ The entire implementation has been validated twice by the testing agent, ensurin
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement the Partner/Representative System**
-    -   **Where to resume**: Begin **Phase 4: Representative Onboarding**. This involves duplicating and adapting the existing Empresas Parceiras infrastructure (database models, backend routes, frontend components) for Representantes Autônomos.
-    -   **What will be achieved with this?**: The platform will support a second type of referral agent, expanding its growth channels.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: both
-    -   **Blocked on something**: None.
+-   None.
 
 **Upcoming and Future Tasks**
 -   **Future Tasks**:
@@ -65,19 +75,19 @@ The entire implementation has been validated twice by the testing agent, ensurin
     -   **(Blocked)** Zenvia Automatic Contact Synchronization (awaiting user plan upgrade).
 
 **Completed work in this session**
--   **Phase 2: Partner Dashboard & Email Functionality**:
-    -   Implemented backend logic to send promotional emails with PDF attachments ().
-    -   Added an Enviar Email button and handler to the referrals table on the frontend ().
--   **Login Page Enhancement**:
-    -   Added a distinct Painel Empresa Parceira tab to the login page for clarity ().
-    -   Updated the backend authentication to handle the new  panel type ().
--   **Push Notification System**:
-    -   Created backend endpoints for fetching, creating, and managing notifications for partners ().
-    -   Integrated a notification bell icon, badge, and dropdown list into the partner dashboard header with real-time polling ().
--   **Phase 3: Commission System**:
-    -   Developed backend logic to calculate and store commission history ().
-    -   Updated the Comissões tab on the partner dashboard to display commission summaries and history ().
--   **Testing**: Executed  twice, achieving 100% pass rates for both backend and frontend tests after implementing Phase 2 and Phase 3.
+-   **Phase 4: Representantes Autônomos System Implementation**:
+    -   Created backend routes and logic for representative registration, approval, dashboard data, and indications ().
+    -   Established new database collections (, , etc.) to manage representative data.
+    -   Modified  and  to integrate the new representante role.
+    -   Developed a multi-step public registration page ().
+    -   Built a dedicated representative dashboard with tailored statistics and functionality ().
+    -   Created an admin page to manage representative applications ().
+    -   Updated application routing () and the main login page () to include the Painel Representante.
+-   **Testing & Bugfix**:
+    -   Successfully executed , which passed 100% of tests for the new feature.
+    -   Fixed a minor bug identified by the testing agent in the admin panel's total representative count ().
+-   **Documentation**:
+    -   Updated  to document the completed Representantes Autônomos feature.
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Intermittent Blank Screens**
@@ -96,49 +106,49 @@ The entire implementation has been validated twice by the testing agent, ensurin
 
 
 **Key Technical Concepts**
--   **Email with Attachments**: Implemented email sending functionality that attaches PDF files using .
--   **UI Polling**: Used a  in a React  hook to periodically fetch new data (notifications) from the backend, creating a real-time feel.
--   **Dependency Injection Debugging**: Encountered and resolved a FastAPI dependency injection issue by isolating problematic admin endpoints, ensuring the main application flow remained unblocked.
--   **Modular Feature Implementation**: Successfully built and tested major features (Dashboard, Notifications, Commissions) in distinct, sequential phases.
+-   **Feature Replication**: Successfully duplicated and adapted a major feature set (database models, backend routes, frontend components) for a new user role (Representante), tailoring the logic and UI to new business rules.
+-   **End-to-End Testing**: Performed a comprehensive manual test of the entire user flow: registration, admin approval, login, and dashboard functionality for the new role.
+-   **Automated Validation**: Utilized  to perform a full regression and feature test, ensuring the new implementation did not break existing functionality and worked as expected.
 
 **key DB schema**
--   ****: Stores partner company data.
--   ****: Tracks each referral, its unique link, status (, , , ), and client data.
--   ** (New)**: Records monthly commission calculations and payment status for each partner.
--   ** (New)**: Stores notifications for partners (e.g., New Referral Created).
--   ****: Stores partner bank/PIX information for payouts.
+-   ** (New)**: Stores representative profile data.
+-   ** (New)**: Tracks partner companies referred by representatives.
+-   ** (New)**: Records commission and bonus calculations.
+-   ** (New)**: Stores representative bank/PIX information.
+-   (Existing collections for  remain unchanged).
 
 **All files of reference**
--   : Main logic for partner features. Heavily modified to add emails, notifications, and commission calculations.
--   : Login logic. Modified to support the new empresa_parceira login panel.
--   : Partner dashboard UI. Heavily modified to add email sending, notification display, and the commissions tab.
--   : Application login page. Modified to add the new Painel Empresa Parceira tab.
--   : Updated to reflect completion of Phases 2 and 3.
+-   : Contains all backend logic for the new representative system.
+-   : The public registration form for new representatives.
+-   : The dashboard for logged-in representatives.
+-   : The admin interface for managing representatives.
+-   : Modified to include routes for the new representative pages.
+-   : Modified to fix a bug in the representative count.
+-   : Updated with the completion of the representative feature.
 
 **key api endpoints**
--   : (New) Sends a promotional email with PDF to a referred client.
--   : (New) Fetches unread notifications for the logged-in partner.
--   : (New) Marks notifications as read.
--   : (New) Triggers a manual commission calculation for a partner (for testing).
--   : (New) Fetches the commission history for the logged-in partner.
+-   : (New) Creates a new representative application.
+-   : (New) Lists all representatives for the admin panel.
+-   : (New) Approves a representative's application.
+-   : (Modified) Handles login for the new  panel type.
+-   : (New) Fetches data for the representative's dashboard.
+-   : (New) Creates a new partner indication from a representative.
 
 **Critical Info for New Agent**
--   Your immediate task is **Phase 4: Implement the Representantes Autônomos system**. The user wants this to be an identical copy of the Empresas Parceiras system. You should replicate the existing database collections, backend routes, and frontend components for this new role.
--   The Jurisprudência feature is explicitly on hold. Do not work on it.
--   The Empresas Parceiras codebase is stable, tested, and should be used as the primary reference for building the Representantes functionality.
--   The user updated a test credential: the password for  is .
+-   Your first task is to implement the user's new request: **add a filter with all Brazilian states** to the Empresas Parceiras public list.
+-   After that, you **must ask the user to clarify their last message**, which was cut off (e...), as they may have another pending request.
+-   The Representantes Autônomos feature is complete and tested. You can use its implementation as a reference, but no further work is needed on it unless requested.
+-   The Asaas payment integration remains blocked, awaiting an API key from the user. Do not attempt to work on it.
 
 **documents and test reports created in this job**
 -    (Updated)
--    (Phase 2 testing results)
--    (Phase 3 testing results)
+-    (Test report from  for the Representantes Autônomos feature)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Msg 104):** notificaçaopush e depois prosegue (push notification and then proceed) - User requested the implementation of push notifications before moving on.
-2.  **Agent (Msg 105-143):** Agent implements and tests the full push notification system for partners.
-3.  **Agent (Msg 144-205):** Agent proceeds to implement and test the Phase 3 commission system.
-4.  **User (Msg 211):** Seção Jurisprudência para advogados deixar bloqueado por enquanto e as senhas eu defini antes entao deixe a senha da aba parceiro parceiro@nr2.scial.br senha Morilio2025 e pode prosseguir (The 'Jurisprudence' section for lawyers should be blocked for now and the passwords I defined before so leave the password for the partner tab parceiro@nr2.scial.br as Morilio2025 and you can proceed) - User provides clear instructions to pause one feature, update a credential, and continue with the next phase.
-5.  **Agent (Msg 212-213):** Agent acknowledges the user's instructions and correctly identifies the next task as Phase 4: Representantes Autônomos.
+- The user initially confirmed the plan to build the Representantes Autônomos feature.
+- **User (Key Message):** Provided a detailed breakdown of the business logic for Representatives: they recruit *Partner Companies* (not end-clients), earning 15% on the recruited partner's revenue and a R00 bonus per activation. They can also sell directly for 25%. This was a critical deviation from the initial plan of a simple copy.
+- The agent proceeded to implement this entire feature based on the new, complex requirements.
+- **User (Latest Message):** Na pagina de empresa parceiras pode acrescentAr todos os estados e (On the partner companies page you can add all the states and). This message introduces a new task and is incomplete.
 
 **Project Health Check:**
 -   **Broken**:
@@ -146,7 +156,7 @@ The entire implementation has been validated twice by the testing agent, ensurin
 -   **Mocked**:
     -   Asaas payment integration is not implemented as it is blocked on user-provided keys.
 -   **In Development**:
-    -   The Empresas Parceiras / Representantes Autônomos feature is actively being developed. Phases 1, 2, and 3 are complete. Phase 4 is about to begin.
+    -   None.
 
 **3rd Party Integrations**
 -   **Google Workspace (SMTP)**: Operational for emails.
@@ -155,10 +165,10 @@ The entire implementation has been validated twice by the testing agent, ensurin
 -   **Asaas (Planned)**: Blocked, awaiting user credentials for payment processing.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. Used successfully twice to validate the completion of Phase 2 and Phase 3.
+-   **Testing agent used after significant changes**: YES. Used to validate the entire Representantes Autônomos feature.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: Yes, new test reports are available at  and .
--   **Known regressions**: None in this session. A previous login regression was fixed in the last session.
+-   **Test files created**:  was generated for the representative feature test.
+-   **Known regressions**: None.
 
 **Credentials to test flow:**
 | Perfil | Email | Senha | Painel de Login |
@@ -167,6 +177,7 @@ The entire implementation has been validated twice by the testing agent, ensurin
 | **Empresa** |  |  | Painel Empresa |
 | **Advogado**|  |  | Painel Advogado |
 | **Empresa Parceira (Test)**| |  | Painel Empresa Parceira |
+| **Representante (Test)**| |  | Painel Representante |
 
 **What agent forgot to execute**
-The agent performed exceptionally well, correctly interpreting user instructions to pivot between tasks (finishing -> notifications -> commissions -> next phase). It pragmatically decided to postpone a fix for admin endpoints that were causing a dependency issue, which prevented it from getting blocked. Nothing was forgotten or missed.</analysis>
+Nothing. The agent correctly interpreted a complex change in requirements from the user (the specific logic for representatives) and implemented it fully. It then correctly identified the next user request as the new top-priority task.</analysis>
