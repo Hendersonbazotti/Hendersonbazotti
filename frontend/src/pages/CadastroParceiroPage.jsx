@@ -338,6 +338,63 @@ function CadastroParceiroPage() {
                   </div>
                 </div>
 
+                {/* Seleção de Segmento - OBRIGATÓRIO */}
+                <div>
+                  <Label htmlFor="segmento" className="flex items-center gap-2">
+                    <Briefcase className="h-4 w-4" />
+                    Segmento de Atuação *
+                  </Label>
+                  <Select onValueChange={(v) => handleSelectChange('segmento', v)} value={formData.segmento}>
+                    <SelectTrigger className="bg-slate-900 border-slate-700">
+                      <SelectValue placeholder="Selecione o segmento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {segmentos.map(s => (
+                        <SelectItem key={s.id} value={s.id}>{s.nome}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Limite de 3 parceiros por cidade em cada segmento
+                  </p>
+                </div>
+
+                {/* Indicador de Disponibilidade */}
+                {formData.cidade && formData.estado && formData.segmento && (
+                  <div className={`p-3 rounded-lg border ${
+                    checkingDisponibilidade 
+                      ? 'bg-slate-900/50 border-slate-700' 
+                      : disponibilidade?.disponivel 
+                        ? 'bg-green-900/20 border-green-500/30' 
+                        : 'bg-red-900/20 border-red-500/30'
+                  }`}>
+                    {checkingDisponibilidade ? (
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Verificando disponibilidade...
+                      </div>
+                    ) : disponibilidade ? (
+                      <div className="flex items-center gap-2">
+                        {disponibilidade.disponivel ? (
+                          <>
+                            <Check className="h-4 w-4 text-green-400" />
+                            <span className="text-green-400">
+                              {disponibilidade.vagas_restantes} vaga(s) disponível(eis) para {disponibilidade.segmento_nome} em {formData.cidade}/{formData.estado}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <AlertCircle className="h-4 w-4 text-red-400" />
+                            <span className="text-red-400">
+                              Limite atingido para {disponibilidade.segmento_nome} em {formData.cidade}/{formData.estado}. Escolha outro segmento ou cidade.
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+
                 <div>
                   <Label htmlFor="descricao_servicos">Descrição dos Serviços *</Label>
                   <Textarea
@@ -353,7 +410,11 @@ function CadastroParceiroPage() {
                 </div>
               </div>
 
-              <Button onClick={nextStep} className="w-full bg-teal-500 hover:bg-teal-600">
+              <Button 
+                onClick={nextStep} 
+                className="w-full bg-teal-500 hover:bg-teal-600"
+                disabled={disponibilidade && !disponibilidade.disponivel}
+              >
                 Próximo
                 <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
