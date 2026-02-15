@@ -188,6 +188,9 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
+# Mount static files for PDFs
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 # NOTE: hash_password, verify_password, generate_temp_password importados de shared/helpers.py
 
 def create_access_token(data: dict) -> str:
