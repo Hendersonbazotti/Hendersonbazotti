@@ -2069,6 +2069,10 @@ api_router.include_router(campaign_results_router.router)
 empresas_parceiras_router.set_dependencies(db)
 app.include_router(empresas_parceiras_router.router)
 
+# Representantes Autônomos Router
+representantes_router.set_dependencies(db)
+app.include_router(representantes_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
