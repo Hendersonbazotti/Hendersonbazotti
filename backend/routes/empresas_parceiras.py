@@ -207,7 +207,18 @@ async def cadastrar_empresa_parceira(
     """
     Cadastro público de nova empresa parceira.
     O cadastro fica pendente até aprovação do admin.
+    Validações:
+    - Segmento obrigatório (um dos 8 segmentos)
+    - Limite de 3 parceiros por cidade/segmento
     """
+    # Validar segmento
+    segmentos_validos = [s["id"] for s in SEGMENTOS_PARCEIROS]
+    if data.segmento not in segmentos_validos:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Segmento inválido. Escolha um dos seguintes: {', '.join(segmentos_validos)}"
+        )
+    
     # Verificar se já existe cadastro com este CNPJ ou email
     existing = await db.empresas_parceiras.find_one({
         "$or": [
@@ -222,9 +233,32 @@ async def cadastrar_empresa_parceira(
             detail="Já existe um cadastro com este CNPJ ou email"
         )
     
+    # Verificar limite de parceiros na cidade/segmento
+    cidade_normalized = data.cidade.strip().lower()
+    estado_normalized = data.estado.strip().upper()[:2]
+    
+    count_aprovados = await db.empresas_parceiras.count_documents({
+        "cidade": {"$regex": f"^{cidade_normalized}$", "$options": "i"},
+        "estado": estado_normalized,
+        "segmento": data.segmento,
+        "status": "aprovado",
+        "ativo": True
+    })
+    
+    segmento_nome = next((s["nome"] for s in SEGMENTOS_PARCEIROS if s["id"] == data.segmento), data.segmento)
+    
+    if count_aprovados >= LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Limite de {LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO} parceiros para '{segmento_nome}' em {data.cidade}/{estado_normalized} já foi atingido. Escolha outro segmento ou cidade."
+        )
+    
     # Hash da senha
     from shared.helpers import hash_password
     hashed_password = hash_password(data.senha)
+    
+    # Gerar código de referência único
+    referral_code = secrets.token_urlsafe(8).upper()[:10]
     
     # Criar novo registro
     novo_parceiro = {
@@ -235,14 +269,21 @@ async def cadastrar_empresa_parceira(
         "telefone": data.telefone,
         "site": data.site,
         "cidade": data.cidade,
-        "estado": data.estado.upper()[:2],
+        "estado": estado_normalized,
+        "segmento": data.segmento,
+        "segmento_nome": segmento_nome,
         "descricao_servicos": data.descricao_servicos,
         "responsavel_nome": data.responsavel_nome,
         "responsavel_email": data.responsavel_email,
         "responsavel_telefone": data.responsavel_telefone,
         "senha_hash": hashed_password,
+        "referral_code": referral_code,
         "status": "pendente",  # pendente, aprovado, rejeitado
         "ativo": True,
+        "dados_bancarios": None,
+        "total_indicacoes": 0,
+        "total_convertidos": 0,
+        "total_comissoes": 0.0,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "approved_at": None,
@@ -256,15 +297,16 @@ async def cadastrar_empresa_parceira(
         "id": str(uuid.uuid4()),
         "type": "nova_empresa_parceira",
         "title": "Nova Empresa Parceira",
-        "message": f"A empresa {data.nome_empresa} ({data.cidade}/{data.estado}) solicitou cadastro como parceira.",
+        "message": f"A empresa {data.nome_empresa} ({segmento_nome} - {data.cidade}/{estado_normalized}) solicitou cadastro como parceira.",
         "data": {"parceiro_id": novo_parceiro["id"]},
         "read": False,
+        "for_role": "admin",
         "created_at": datetime.now(timezone.utc).isoformat()
     })
     
     return {
         "success": True,
-        "message": "Cadastro realizado com sucesso! Aguarde a aprovação do administrador.",
+        "message": "Cadastro realizado com sucesso! Seu cadastro será analisado em até 48 horas. Você receberá um email quando for aprovado.",
         "parceiro_id": novo_parceiro["id"]
     }
 
