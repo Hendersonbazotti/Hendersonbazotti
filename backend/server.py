@@ -2319,7 +2319,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://multi-user-access-2.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://referral-hub-50.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function - migrado para routes/

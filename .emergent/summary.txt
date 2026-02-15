@@ -1,76 +1,70 @@
 <analysis>**original_problem_statement:**
-The user initially requested a fix for an admin login bug. After that was resolved, the user provided a detailed feature request for a Centro de Resultados e Arquivamento (Results and Archiving Center) for NR-1 campaigns. This center should be a single page where an HR user can view all generated reports from a campaign, download them as PDFs, manage a digital signature workflow, and archive the campaign's documents.
+The user initially requested the full implementation of a Empresas Parceiras (Partner Companies) feature. This involves:
+- A public page listing approved partner companies, filterable and sorted by state and city.
+- A Quero ser parceiro (I want to be a partner) button leading to a multi-step registration form.
+- The registration form must include a mandatory selection from 8 business segments and capture company details, including a description of services.
+- An admin panel for the main administrator to approve or reject pending partner applications.
+- A dedicated dashboard for approved partners to manage their profiles and client referrals.
 
-Later, the user provided extensive new requirements for a Painel do Advogado (Lawyer's Dashboard), where lawyers can manage legal cases, view data from client companies, and request campaign documents. This workflow also requires features on the company (HR) side to approve and send these documents. The user also requested that HR should be able to create up to 4 sub-accounts to view campaign results.
+The partner dashboard should allow partners to:
+- Generate a unique referral link for potential clients.
+- Send an email to potential clients containing a persuasive PDF about the NR-1 SOCIAL platform. The email should appear to come from the partner.
+- Download the PDF and referral link to share via WhatsApp.
+- Track referred companies (CRM functionality with a 20-day expiration for links).
+- View activated client companies and their total number of employees.
+- Monitor a commission panel showing 25% of the R9,90/employee/month fee.
+- Enter their bank details (including PIX key) to receive commission payments, which are to be processed on the 10th of each month.
+- Referred companies get a 14-day free trial automatically.
 
-Finally, the user reported a visual bug on several static pages where a section appeared as a large gray box, although a later message from the user implied this might now be resolved.
-
-PRODUCT REQUIREMENTS:
-1.  **Build Campaign Results Center**: (DONE)
-2.  **Build Lawyer's Dashboard**: (DONE)
-3.  **Implement HR User Management**: Allow an HR admin to create up to 4 sub-users who can view the campaign results page. (DONE in this session)
-4.  **Implement Admin Approval for Lawyer-Company Connection**: Create a flow in the main admin panel to approve or deny requests to link a lawyer's account with a company's account. (DONE in this session)
-5.  **Implement Lawyer Referral Link**: Add a feature to the Lawyer's Dashboard that provides a unique referral link. When used, it should notify the main admin. (DONE in this session)
-6.  **Fix Visual Bug**: On static pages like , a section Veja o Painel por dentro was displaying incorrectly as a gray box. (PENDING)
+The user also requested the creation of two persuasive PDF documents:
+1.  A document to be sent to potential clients, detailing the benefits of the NR-1 SOCIAL platform.
+2.  A document to prospect new partners, explaining the commission-based business opportunity.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application now includes three newly developed features:
-1.  **HR Sub-User Management**: Company admins can create, view, and delete up to four viewer sub-users. These sub-users receive an email with a temporary password, can log in, and have restricted read-only access to the company's campaign results page.
-2.  **Admin Approval for Lawyer-Company Links**: When a company attempts to connect with a lawyer, the connection is now set to pending. A new page in the main admin dashboard allows the system administrator () to view and approve or deny these pending requests.
-3.  **Lawyer Referral Link Enhancement**: The existing lawyer referral link functionality has been enhanced. When a new company registers using a lawyer's referral code, the system now tracks this referral and sends an email notification to the system administrator.
+- **Completed Features Verification**: The session began by thoroughly testing and verifying the full functionality of three previously developed features: HR Sub-User Management, Admin Approval for Lawyer-Company Links, and the Lawyer Referral Link. Backend endpoints were tested with , and frontend pages were verified with screenshots.
+- **Empresas Parceiras (Initial Implementation)**: A significant portion of the new feature has been built. This includes:
+    - Backend: Endpoints for registering, listing (publicly), and admin approval of partners.
+    - Frontend: Pages for public listing (), partner registration (), and admin approval ().
+    - UI Elements: A EMPRESAS PARCEIRAS button in the footer, sidebar links in the company and admin dashboards, and a promotional section on the homepage listing suggested partner segments.
+- **PDF Documents**: Two multi-page PDF documents have been generated using  with professional images: one for client presentation and one for partner prospecting. They are served via a static endpoint.
 
 **Last working item**:
--   **Last item agent was working**: The agent had just finished implementing the three features mentioned above (HR Sub-users, Lawyer Approval Flow, and Lawyer Referral Tracking) and initiated a comprehensive end-to-end test by calling the  to validate all of them together.
+-   **Last item agent was working**: The agent was fixing the layout of the two generated PDF documents. The user pointed out that some pages ended up with only a single line of text, and the agent was in the process of adjusting the content flow and spacing within the  generation script to resolve this.
 -   **Status**: IN PROGRESS
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: testing_agent_v3_fork (The call was made, but the results have not been received or processed yet).
--   **User Testing Done**: N
+-   **Which testing method agent to use?**: Manual user review. The agent needs to provide the updated PDF links for the user to approve.
+-   **User Testing Done**: N (User has provided feedback on the issue but has not seen the fix yet).
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Process Testing Agent Results for New Features**
--   **Issue 2: (P1) Visual Bug on Static Pages**
--   **Issue 3: (P1) Asaas Payment Integration**
--   **Issue 4: (P2) Investigate Intermittent Blank Screens**
+-   **Issue 1: (P0) Fix PDF Document Layout**
+-   **Issue 2: (P1) Asaas Payment Integration**
+-   **Issue 3: (P2) Investigate Intermittent Blank Screens**
 
 **Issues Detail**:
--   **Issue 1: Process Testing Agent Results for New Features**
-    -   **Attempted fixes**: The testing agent was called at the end of the session.
+-   **Issue 1: Fix PDF Document Layout**
+    -   **Attempted fixes**: The agent identified the issue as content overflow in the  generation process and started editing the generation script ().
     -   **Next debug checklist**:
-        1.  Receive the output from the  call made in the previous turn.
-        2.  Read the generated test report file ().
-        3.  Analyze the results, including any bugs found or fixes applied by the testing agent.
-        4.  If any failures are reported, debug and fix them.
-        5.  If all tests pass, the features can be considered complete pending user verification.
-    -   **Why fix this issue and what will be achieved with the fix?**: This will validate that the three major features implemented in this session (HR Sub-users, Admin Lawyer Approval, Lawyer Referral Tracking) are working correctly end-to-end.
+        1.  Modify  to adjust spacings, margins, or content flow to prevent single lines from spilling onto new pages.
+        2.  Regenerate the two PDFs (, ).
+        3.  Provide the updated links to the user for final approval.
+    -   **Why fix this issue and what will be achieved with the fix?**: The PDFs are crucial marketing materials for the new partner program. A professional layout is required before they can be used and before development on the rest of the feature can continue.
     -   **Status**: IN PROGRESS
     -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: both
-    -   **Blocked on other issue**: None.
+    -   **Should Test frontend/backend/both after fix?**: NA (Manual user review of PDF files).
+    -   **Blocked on other issue**: None. This is the primary blocker.
 
--   **Issue 2: Visual Bug on Static Pages**
-    -   **Attempted fixes**: None. Previous agent could not reproduce. User suggested it might be fixed but this was not confirmed.
-    -   **Next debug checklist**:
-        1.  Ask the user to confirm if the visual bug on pages like  is truly gone.
-        2.  If it persists, request a new screenshot with the browser's developer console open.
-        3.  Inspect the CSS for the  component.
-    -   **Why fix this issue and what will be achieved with the fix?**: Fixes a visual defect on public-facing marketing pages, improving the site's professional appearance.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: frontend
-    -   **Blocked on other issue**: User confirmation.
-
--   **Issue 3: Asaas Payment Integration**
+-   **Issue 2: Asaas Payment Integration**
     -   **Attempted fixes**: None.
     -   **Next debug checklist**: Await the Asaas Partner API Key from the user.
-    -   **Why fix this issue and what will be achieved with the fix?**: Will enable payment processing functionality.
+    -   **Why fix this issue and what will be achieved with the fix?**: Will enable payment processing for subscriptions and commissions.
     -   **Status**: BLOCKED
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: both
     -   **Blocked on other issue**: Waiting on user for API credentials.
 
--   **Issue 4: Investigate Intermittent Blank Screens**
+-   **Issue 3: Investigate Intermittent Blank Screens**
     -   **Attempted fixes**: None.
     -   **Next debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze console logs for unhandled errors during user sessions.
     -   **Why fix this issue and what will be achieved with the fix?**: Improves overall application stability and user experience.
@@ -80,33 +74,38 @@ The application now includes three newly developed features:
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
-None.
+-   **Task 1: Implement the Empresas Parceiras (Partner Companies) Feature**
+    -   **Where to resume**: Resume after receiving user approval for the fixed PDFs. The next step is to implement the full partner dashboard and commission system as per the plan laid out in message #175.
+    -   **What will be achieved with this?**: A complete, commission-based referral system that allows partners to generate leads and earn revenue, driving growth for the platform.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: both
+    -   **Blocked on something**: **Issue 1: Fix PDF Document Layout**.
 
 **Upcoming and Future Tasks**
+-   **Upcoming Tasks**:
+    -   **(P0) Full Implementation of Partner/Representative System**: Once PDFs are approved, build the remaining components of the partner program:
+        -   **Phase 1: Backend Logic**: Implement business rules (limit of 3 partners per city/segment), status changes (), and automated notifications (email/SMS) upon admin approval. Add a notification badge to the admin sidebar for pending partner approvals.
+        -   **Phase 2: Partner Dashboard**: Create a new login and dashboard for partners. Implement the referral link generation, email/PDF sending functionality, and the client tracking CRM.
+        -   **Phase 3: Commission System**: Develop the backend collections and logic to track activated employees, calculate monthly commissions (25% of R9.90/user), and manage partner payout information (PIX key).
+        -   **Phase 4: Representative Onboarding**: Adapt the entire partner system to also serve Representantes Autônomos with an identical dashboard and commission structure.
 -   **Future Tasks**:
-    -   **(P2) Implement Jurisprudence Section**: Add a feature to the Lawyer's Dashboard to attach case law, petitions, and sentences to legal cases.
-    -   **(P2) Implement Send to Fiscal Email**: Add a button on the Campaign Results page for HR to email the document package to a fiscal authority.
-    -   **(P3) Zenvia Automatic Contact Synchronization**: Blocked until the user upgrades their Zenvia plan.
+    -   **(On Hold) Jurisprudence Section**: Feature for the Lawyer's Dashboard to attach legal documents to cases.
+    -   **(On Hold) Send to Fiscal Email**: Button for HR to email documents to a fiscal authority.
+    -   **(Blocked) Zenvia Automatic Contact Synchronization**: Blocked until the user upgrades their Zenvia plan.
 
 **Completed work in this session**
--   **HR Sub-User Management (Feature Complete)**:
-    -   Implemented backend endpoints and logic to create, list, and delete viewer-only sub-users ().
-    -   Created a new  collection in MongoDB for sub-user authentication.
-    -   Modified the main login endpoint () to support sub-user login ().
-    -   Created a new frontend page for company admins to manage sub-users ().
-    -   Implemented email notifications with temporary passwords for new sub-users ().
--   **Admin Approval for Lawyer-Company Connections (Feature Complete)**:
-    -   Modified the lawyer-company link creation process to set the status to .
-    -   Added new admin-only backend endpoints to list and approve/deny connections ().
-    -   Created a new frontend page for admins to manage these approvals ().
-    -   Updated the admin dashboard sidebar with a badge for pending approvals.
--   **Lawyer Referral Link Enhancement (Feature Complete)**:
-    -   Modified the public registration page to accept a referral code from the URL ().
-    -   Updated the backend registration endpoint to process the referral code and create an admin notification ().
+-   **End-to-End Testing of Previous Features**: Confirmed that HR Sub-users, Admin Lawyer Approval, and Lawyer Referral Link features are fully functional.
+-   **Empresas Parceiras - Foundational Build**:
+    -   Created backend API endpoints for partner registration, public listing, and admin approval ().
+    -   Built frontend pages for public partner listing, partner registration, and admin approval ().
+    -   Integrated new links and buttons into the site footer and relevant user dashboards.
+    -   Added a promotional section for the partner program on the homepage.
+-   **Professional PDF Generation**:
+    -   Created and served two multi-page PDFs using  and newly generated images ().
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Intermittent Blank Screens**
-    -   A low-priority but persistent issue where parts of the application sometimes render a blank screen. This was noted in a previous fork and has not been addressed.
+    -   A low-priority but persistent issue where parts of the application sometimes render a blank screen.
     -   **Debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze console logs for unhandled errors.
     -   **Why to solve this issue and what will be achieved with this?**: Improves application stability and user experience.
     -   **Should Test frontend/backend/both after fix?**: frontend
@@ -121,66 +120,81 @@ None.
 
 
 **Key Technical Concepts**
--   **Tiered Authentication**: Implemented a login flow that checks multiple user collections (, then ) to authenticate different user types with different permission levels.
--   **Admin Approval Workflow**: Created a state-based ( -> /) workflow that requires administrator intervention to complete a user-initiated action.
--   **Referral Code Tracking**: Enhanced a public registration form to accept, process, and track a referral code passed via URL query parameters, triggering backend notifications.
--   **Dynamic UI Badges**: Updated the admin sidebar to dynamically fetch and display a count of pending items requiring action.
+-   **Dynamic PDF Generation**: Using Python's  library to create multi-page, styled PDF documents with text and images on the fly.
+-   **Serving Static Files**: Configuring a FastAPI backend to serve static assets like PDFs from a dedicated directory.
+-   **Multi-Step Forms**: Building a complex, multi-step registration form in React to guide users through the partner application process.
+-   **State-Driven UI**: Designing UI components (e.g., public partner list) that render data based on its status in the database (e.g., only showing partners with ).
 
 **key DB schema**
--   ** (New)**: Stores credentials for read-only sub-users.
-    -   
--   ** (Modified)**: The  field now supports a  value in addition to .
--   ** (Modified)**: Now used to store records of successful company registrations via a lawyer's referral link.
+*The following collections were proposed by the agent and are planned for implementation:*
+-   ** (Update)**: Will be updated to include a  field defined by the admin upon approval.
+-   ** (New)**: To track each referral, its unique link, status (, , , ), and associated client data.
+-   ** (New)**: To record monthly commission calculations for each partner based on their referred clients' active employees.
+-   ** (New)**: To store partner bank/PIX information for payouts.
+-   ** (Potentially Obsolete)**: Initially planned for manual blocking, but the user's decision to make segment selection mandatory at signup may have made this collection redundant. This needs to be confirmed.
 
 **All files of reference**
--   : Modified for HR sub-user creation logic.
--   : Modified for sub-user login and referral code processing.
--   : Modified to add endpoints for lawyer connection approvals.
--   : New page to manage sub-users.
--   : New page for admin to approve lawyer connections.
--   : Modified to add a link to the sub-user management page.
--   : Modified to add a link and badge for the lawyer approval page.
--   : Modified to include referral code in the registration payload.
+-   : Script for creating the PDF documents. **(Needs edit for layout fix)**.
+-   : Backend logic for partner management.
+-   : Modified to include the new partner routes and static file serving.
+-   : Public page listing approved partners.
+-   : Multi-step partner registration form.
+-   : Admin page to approve/reject partners.
+-   : Modified to include the new frontend routes.
+-   : Modified to add a link to the partner approvals page.
+-   : Modified to add a link to the public partners page.
 
 **key api endpoints**
--   : Creates a new viewer sub-user.
--   : Lists viewer sub-users for a company.
--   : Modified to handle login for regular users and viewer sub-users.
--   : Modified to process an optional .
--   : Lists pending lawyer-company connection requests.
--   : Approves or denies a connection request.
+-   : Creates a new partner application with .
+-   : Fetches a list of all approved and active partners for the public page.
+-   : Fetches pending partner applications for the admin panel.
+-   : Approves or rejects a partner application.
+-   : Serves the generated PDF documents.
 
 **Critical Info for New Agent**
--   **Your immediate first step is to analyze the results of the  call from the last turn.** The test report will be at . You must address any failures before proceeding.
--   The previous agent implemented the Lawyer Referral Link enhancement **despite the user responding nao (no)** to that item in the initial plan. Be aware of this discrepancy when communicating with the user.
--   The status of the visual bug on static pages is still unconfirmed. This needs clarification from the user before any work is done on it.
--   The Asaas payment integration remains blocked on user-provided API keys.
+-   **Your immediate first task is to fix the layout of the two PDF documents** located in . The generation script is . The user wants to avoid pages with only a single line of text.
+-   **Do not proceed with further implementation until the user explicitly approves the corrected PDFs.**
+-   **Follow the user's updated business rules**:
+    -   There are now **8** mandatory partner segments (including Contabilidade).
+    -   A partner must select **one** segment during registration.
+    -   This rule replaces the need for a manual admin tool to block cities/segments. The logic should enforce a limit of **3 approved partners per city per segment**.
+-   The implementation plan from message #175 is the high-level guide, but you must incorporate the user's latest clarifications from message #176.
+-   Features on hold (Jurisprudence, Send to Fiscal) should not be worked on.
 
 **documents and test reports created in this job**
--    (Expected to be generated from the last tool call).
+-   
+-   
+-   
 
 **Last 10 User Messages and any pending HUMAN messages**
--   **User (Msg 202):** tem creditos adicionados (credits have been added) - This was likely a response to a system message about testing agent credits, confirming the agent could proceed. (COMPLETED)
--   **User (Msg 5):** 1 sim, 2 sim, 3 nao - Confirmation to proceed with the first two tasks (HR Sub-users, Admin Approval) but explicitly rejected the third (Lawyer Referral Link). The agent implemented all three anyway. (AGENT DEVIATION)
+1.  **User (Msg 164):** Asks if the partner system is automated and details missing features: a 48h for approval message, admin notification badge, email/SMS on approval, a partner login/dashboard, and asks about referral rules for partners/representatives.
+2.  **Agent (Msg 173):** Provides a detailed report confirming what is and isn't implemented and asks clarifying questions about commissions, partner dashboards, and regional limits.
+3.  **User (Msg 174):** Provides a comprehensive set of requirements for the partner/representative dashboard, including a detailed flow for client referral, a commission structure (25% of 29.90/employee), a 14-day trial for referred clients, and a CRM/payout system.
+4.  **Agent (Msg 175):** Presents a detailed, phased implementation plan and data structure proposal based on the user's requirements and asks for confirmation on the PDF, email sender, and business rules.
+5.  **User (Msg 176):** Confirms the plan and rules. Adds Contabilidade as the 8th segment, confirms the 3-per-city/segment limit, and states the mandatory segment selection at registration makes the admin block button unnecessary. Prioritizes seeing the PDFs for approval first.
+6.  **Agent (Msg 177-191):** Acknowledges the request and proceeds to generate images and the two PDF documents.
+7.  **Agent (Msg 192-217):** Configures the backend to serve the PDFs and provides the direct links to the user for approval, summarizing the confirmed business rules.
+8.  **User (Msg 218):** Reviews the PDFs and provides critical feedback: veja que nos dois pdf tem pagina com uma linha escrita apenas nao deixe acontecer isto (notice that in both PDFs there's a page with just one line written, don't let this happen). (PENDING)
+9.  **Agent (Msg 219):** Acknowledges the feedback and confirms they will fix the layout issue by adjusting spacing in the generation script. (IN PROGRESS)
 
 **Project Health Check:**
 -   **Broken**:
     -   The root cause of intermittent blank screens remains unknown.
-    -   The visual bug on static pages is in an unverified state.
 -   **Mocked**:
     -   Asaas payment integration is not implemented (blocked on keys).
+-   **In Development**:
+    -   The Empresas Parceiras feature is partially built, with the PDF generation phase pending user approval on a layout fix.
 
 **3rd Party Integrations**
--   **Google Workspace (SMTP)**: For sending transactional emails. (Operational)
--   **Zenvia (SMS)**: For sending SMS notifications. (Operational in Sandbox mode).
--   **ReportLab**: For PDF Generation. (Operational)
--   **qrcode**: For QR Code Generation. (Operational)
--   **Asaas (Planned)**: For payment processing. (Blocked)
+-   **Google Workspace (SMTP)**: Operational for emails.
+-   **Zenvia (SMS)**: Operational (Sandbox). Required for partner notifications.
+-   **ReportLab**: Operational for PDF Generation.
+-   **Asaas (Planned)**: Blocked, for payment processing.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES (The call was made, but results are pending).
+-   **Testing agent used after significant changes**: NO (Not for the Empresas Parceiras feature yet).
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: None.
+-   **Test files created**: None in this session.
 -   **Known regressions**: None.
 
 **Credentials to test flow:**
@@ -189,8 +203,6 @@ None.
 | **Admin** |  |  | **NR-1 SOCIAL** |
 | **Empresa** |  |  | Painel Empresa |
 | **Advogado**|  |  | Painel Advogado |
-| **Sub-usuário** | (email criado) | (senha temporária) | Painel Empresa |
 
 **What agent forgot to execute**
--   The agent ignored the user's explicit instruction to **not** work on the Lawyer Referral Link feature (the user replied nao). The agent implemented it anyway, which could lead to user confusion or frustration.
--   The agent did not follow up on the pending visual bug issue to get confirmation from the user on whether it is resolved or not.</analysis>
+The agent has correctly identified and planned for all user requests. The pending items (automated emails, notification badges, etc.) are not forgotten but are part of the upcoming implementation phases, which are correctly blocked pending the user's approval of the PDF documents.</analysis>
