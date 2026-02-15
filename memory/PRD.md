@@ -3,11 +3,11 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 15/02/2026
+## Última Atualização: 15/02/2026 (Fase 2 Concluída)
 
 ---
 
-## ✅ NOVAS FUNCIONALIDADES IMPLEMENTADAS (Sessão 15/02/2026)
+## ✅ FASE 2 CONCLUÍDA - Dashboard do Parceiro (Sessão 15/02/2026)
 
 ### ✅ EMPRESAS PARCEIRAS - SISTEMA COMPLETO COM DASHBOARD
 **Sistema completo de parceiros com cadastro, aprovação, dashboard e comissões**
@@ -27,16 +27,17 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Aprovar/Rejeitar com envio automático de email
 - Página: `/admin/empresas-parceiras`
 
-#### 3. Dashboard do Parceiro (NOVO)
-- Login via "Painel Parceiro" no formulário de login
+#### 3. Dashboard do Parceiro (COMPLETO)
+- **Login via "Painel Empresa Parceira"** - Nova aba separada no formulário de login
 - Cards de estatísticas: Total Indicações, Clientes Ativos, Funcionários Ativos, Comissão Mensal
-- Link de indicação único com botão de copiar
+- Link de indicação único com botão de copiar (validade 20 dias)
 - Abas: Visão Geral, Indicações (CRM), Comissões, Materiais
 - CRM de indicações com status (enviado, cadastrado, ativo, expirado)
+- **Envio de email promocional com PDF anexo** (botão na lista de indicações)
 - Criação de novas indicações com formulário modal
 - Acompanhamento de comissões (25% de R$29,90/funcionário/mês)
 - Cadastro de dados bancários (PIX) para recebimento
-- Download/compartilhamento do PDF de apresentação
+- Download/compartilhamento do PDF de apresentação via WhatsApp
 - Página: `/dashboard/parceiro`
 
 #### 4. PDFs de Marketing (APROVADOS)
@@ -51,31 +52,32 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - `GET /api/empresas-parceiras/admin/list` - Lista admin (todos os status)
 - `PUT /api/empresas-parceiras/admin/{id}/aprovar` - Aprovar/rejeitar + enviar email
 - `GET /api/empresas-parceiras/dashboard/me` - Dados do dashboard do parceiro
+- `GET /api/empresas-parceiras/dashboard/indicacoes` - Lista indicações
 - `POST /api/empresas-parceiras/dashboard/indicacoes` - Criar indicação
+- `POST /api/empresas-parceiras/dashboard/indicacoes/{id}/enviar-email` - Enviar email com PDF
 - `GET /api/empresas-parceiras/dashboard/comissoes` - Lista de comissões
+- `GET /api/empresas-parceiras/dashboard/dados-bancarios` - Obter dados bancários
 - `PUT /api/empresas-parceiras/dashboard/dados-bancarios` - Salvar dados PIX
 - `GET /api/empresas-parceiras/dashboard/link-referencia` - Link de indicação único
-- `GET /api/admin/sidebar-badges` - Inclui parceiros_pendentes
+- `GET /api/empresas-parceiras/dashboard/clientes-ativos` - Clientes convertidos
+- `GET /api/empresas-parceiras/dashboard/pdf-apresentacao` - URL do PDF
 
 **Arquivos Criados/Modificados:**
-- `/app/backend/routes/empresas_parceiras.py` - Rotas completas
+- `/app/backend/routes/empresas_parceiras.py` - Rotas completas + envio email com PDF
 - `/app/backend/routes/admin.py` - Badge de parceiros pendentes
-- `/app/backend/routes/auth.py` - Suporte ao role empresa_parceira
-- `/app/backend/scripts/generate_pdfs.py` - Geração dos PDFs
-- `/app/frontend/src/pages/CadastroParceiroPage.jsx` - Formulário com segmentos
-- `/app/frontend/src/pages/DashboardParceiro.jsx` - Dashboard do parceiro (NOVO)
-- `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Painel admin
-- `/app/frontend/src/pages/DashboardAdmin.js` - Badge no sidebar
-- `/app/frontend/src/pages/Login.js` - Redirect para dashboard parceiro
+- `/app/backend/routes/auth.py` - Suporte ao panel empresa_parceira
+- `/app/frontend/src/pages/DashboardParceiro.jsx` - Dashboard completo com envio email
+- `/app/frontend/src/pages/Login.js` - Nova tab "Painel Empresa Parceira"
 - `/app/frontend/src/App.js` - Rota /dashboard/parceiro
 
 **Collections MongoDB:**
 - `empresas_parceiras` - Dados dos parceiros com segmento, referral_code, dados_bancarios
-- `parceiro_indicacoes` - CRM de indicações de clientes
+- `parceiro_indicacoes` - CRM de indicações de clientes (status, expira_em, email_enviado)
 - `parceiro_comissoes` - Histórico de comissões
+- `email_logs` - Log de emails enviados
 
-**Testado:** ✅ Backend 100% (13/13 testes) + Frontend 100% verificado
-**Arquivo de teste:** `/app/backend/tests/test_empresas_parceiras.py`
+**Testado:** ✅ Backend 100% (17/17 testes) + Frontend 100% verificado
+**Arquivo de teste:** `/app/backend/tests/test_parceiro_dashboard.py`
 
 ---
 
