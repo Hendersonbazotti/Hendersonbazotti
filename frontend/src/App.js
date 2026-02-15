@@ -277,6 +277,8 @@ function App() {
             {/* Empresas Parceiras */}
             <Route path="/empresas-parceiras" element={<EmpresasParceirasPage />} />
             <Route path="/cadastro-parceiro" element={<CadastroParceiroPage />} />
+            {/* Representantes Autônomos */}
+            <Route path="/cadastro-representante" element={<CadastroRepresentantePage />} />
             {/* Partner Pages (footer links only, not in main menu) */}
             <Route path="/para-contabilidades" element={<ParaContabilidadesPageB2B />} />
             <Route path="/parceiros" element={<ParaContabilidadesPageB2B />} />
