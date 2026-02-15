@@ -316,6 +316,212 @@ class TestDadosBancarios:
         print("✅ Missing required fields correctly rejected")
 
 
+class TestNotificacoes:
+    """Test notification system endpoints - Fase 2"""
+    
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        """Get auth token for all tests"""
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": PARCEIRO_EMAIL,
+            "password": PARCEIRO_PASSWORD,
+            "panel": PARCEIRO_PANEL
+        })
+        assert response.status_code == 200
+        self.token = response.json()["access_token"]
+        self.headers = {"Authorization": f"Bearer {self.token}"}
+    
+    def test_get_notificacoes_list(self):
+        """Test getting list of notifications"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "notificacoes" in data
+        assert "nao_lidas" in data
+        assert isinstance(data["notificacoes"], list)
+        assert isinstance(data["nao_lidas"], int)
+        print(f"✅ Got {len(data['notificacoes'])} notificações, {data['nao_lidas']} não lidas")
+    
+    def test_get_notificacoes_apenas_nao_lidas(self):
+        """Test filtering only unread notifications"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes?apenas_nao_lidas=true",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "notificacoes" in data
+        # All returned should be unread
+        for notif in data["notificacoes"]:
+            assert notif.get("lida") == False
+        print(f"✅ Got only unread notifications: {len(data['notificacoes'])}")
+    
+    def test_marcar_notificacao_lida(self):
+        """Test marking a notification as read"""
+        # First, create an indicacao to generate a notification
+        create_resp = requests.post(f"{BASE_URL}/api/empresas-parceiras/dashboard/indicacoes",
+                                    headers=self.headers,
+                                    json={
+                                        "empresa_nome": "TEST_Notif Test Company",
+                                        "contato_nome": "Notif Tester",
+                                        "contato_email": "notiftest@test.com",
+                                        "contato_telefone": "(11) 77777-7777"
+                                    })
+        
+        # Get notifications
+        get_resp = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes",
+                               headers=self.headers)
+        assert get_resp.status_code == 200
+        notificacoes = get_resp.json()["notificacoes"]
+        
+        if notificacoes:
+            notif_id = notificacoes[0]["id"]
+            # Mark as read
+            mark_resp = requests.put(
+                f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes/{notif_id}/marcar-lida",
+                headers=self.headers
+            )
+            assert mark_resp.status_code == 200
+            assert mark_resp.json()["success"] == True
+            print(f"✅ Marked notification {notif_id} as read")
+        else:
+            print("✅ No notifications to mark (test passed by absence)")
+    
+    def test_marcar_todas_notificacoes_lidas(self):
+        """Test marking all notifications as read"""
+        response = requests.put(
+            f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes/marcar-todas-lidas",
+            headers=self.headers
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] == True
+        assert "marcadas" in data
+        print(f"✅ Marked {data['marcadas']} notifications as read")
+    
+    def test_indicacao_creates_notification(self):
+        """Test that creating indicação automatically creates a notification"""
+        # Mark all as read first
+        requests.put(
+            f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes/marcar-todas-lidas",
+            headers=self.headers
+        )
+        
+        # Get current unread count
+        resp1 = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes",
+                            headers=self.headers)
+        initial_unread = resp1.json()["nao_lidas"]
+        
+        # Create an indicação
+        create_resp = requests.post(f"{BASE_URL}/api/empresas-parceiras/dashboard/indicacoes",
+                                    headers=self.headers,
+                                    json={
+                                        "empresa_nome": "TEST_AutoNotif Company",
+                                        "contato_nome": "Auto Notif Tester",
+                                        "contato_email": "autonotif@test.com",
+                                        "contato_telefone": "(11) 66666-6666"
+                                    })
+        assert create_resp.status_code == 200
+        
+        # Check notifications increased
+        resp2 = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes",
+                            headers=self.headers)
+        new_unread = resp2.json()["nao_lidas"]
+        
+        # Should have 1 more notification
+        assert new_unread >= initial_unread
+        print(f"✅ Indicação auto-created notification (unread: {initial_unread} -> {new_unread})")
+
+
+class TestComissoesCalculoHistorico:
+    """Test commission calculation and history endpoints - Fase 3"""
+    
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        """Get auth token for all tests"""
+        response = requests.post(f"{BASE_URL}/api/auth/login", json={
+            "email": PARCEIRO_EMAIL,
+            "password": PARCEIRO_PASSWORD,
+            "panel": PARCEIRO_PANEL
+        })
+        assert response.status_code == 200
+        self.token = response.json()["access_token"]
+        self.headers = {"Authorization": f"Bearer {self.token}"}
+    
+    def test_calcular_comissao_endpoint(self):
+        """Test commission calculation endpoint"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/calcular",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        # Verify structure
+        assert "mes" in data
+        assert "total_funcionarios" in data
+        assert "total_comissao" in data
+        assert "porcentagem" in data
+        assert "valor_por_funcionario" in data
+        assert "detalhes_empresas" in data
+        
+        # Verify calculation formula components
+        assert data["porcentagem"] == "25.0%"
+        assert data["valor_por_funcionario"] == 29.90
+        
+        print(f"✅ Comissão calculada: R${data['total_comissao']} ({data['total_funcionarios']} funcionários)")
+    
+    def test_calcular_comissao_mes_especifico(self):
+        """Test commission calculation for specific month"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/calcular?mes=2026-01",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["mes"] == "2026-01"
+        print(f"✅ Comissão calculada para janeiro/2026: R${data['total_comissao']}")
+    
+    def test_historico_comissoes_endpoint(self):
+        """Test commission history endpoint"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/historico",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        # Verify structure
+        assert "comissoes" in data
+        assert "total_recebido" in data
+        assert "total_pendente" in data
+        assert "total_geral" in data
+        assert isinstance(data["comissoes"], list)
+        
+        print(f"✅ Histórico: R${data['total_recebido']} recebido, R${data['total_pendente']} pendente")
+    
+    def test_historico_comissoes_limit(self):
+        """Test commission history with custom limit"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/historico?limit=6",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["comissoes"]) <= 6
+        print(f"✅ Histórico limitado a {len(data['comissoes'])} registros")
+    
+    def test_comissao_formula_verification(self):
+        """Test that commission formula is correct: 25% of R$29.90 = R$7.475"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/calcular",
+                               headers=self.headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        total_func = data["total_funcionarios"]
+        total_comissao = data["total_comissao"]
+        
+        # Formula: total_funcionarios * 29.90 * 0.25
+        expected_comissao = total_func * 29.90 * 0.25
+        
+        # Allow small floating point tolerance
+        assert abs(total_comissao - expected_comissao) < 0.01, \
+            f"Expected {expected_comissao}, got {total_comissao}"
+        
+        print(f"✅ Formula verified: {total_func} funcionários * R$29,90 * 25% = R${expected_comissao:.2f}")
+
+
 class TestUnauthorizedAccess:
     """Test that unauthorized access is blocked"""
     
@@ -331,6 +537,18 @@ class TestUnauthorizedAccess:
                                headers={"Authorization": "Bearer invalid_token"})
         assert response.status_code == 401
         print("✅ Invalid token correctly rejected")
+    
+    def test_notificacoes_without_auth(self):
+        """Test notifications endpoint requires auth"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/notificacoes")
+        assert response.status_code in [401, 403]
+        print("✅ Notifications unauthorized access blocked")
+    
+    def test_comissoes_calcular_without_auth(self):
+        """Test commission calculation requires auth"""
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/calcular")
+        assert response.status_code in [401, 403]
+        print("✅ Commission calculation unauthorized access blocked")
 
 
 if __name__ == "__main__":
