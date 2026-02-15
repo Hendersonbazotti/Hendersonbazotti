@@ -177,7 +177,7 @@ def create_pdf_empresas_indicadas(output_path):
         "Uma única plataforma que oferece <b>telemedicina 24 horas</b>, <b>campanhas de avaliação psicossocial</b> "
         "e <b>documentação completa para conformidade com a NR-1</b>. Tudo isso com um investimento "
         "acessível e sem burocracia.",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 1*cm))
@@ -210,13 +210,13 @@ def create_pdf_empresas_indicadas(output_path):
         "Ofereça aos seus colaboradores acesso a médicos <b>clínicos gerais e pediatras 24 horas por dia, "
         "7 dias por semana</b>, sem necessidade de agendamento prévio. Um benefício de saúde real que "
         "demonstra o cuidado da empresa com sua equipe.",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 0.5*cm))
     
     # Benefícios da telemedicina
-    story.append(Paragraph("<b>O que está incluído:</b>", styles['BodyText']))
+    story.append(Paragraph("<b>O que está incluído:</b>", styles['BodyTextCustom']))
     
     tele_benefits = [
         "• <b>Consultas ilimitadas</b> com clínicos gerais e pediatras",
@@ -238,7 +238,7 @@ def create_pdf_empresas_indicadas(output_path):
     story.append(Paragraph(
         "Além da telemedicina, a plataforma oferece <b>psicólogos especializados em saúde ocupacional</b> "
         "para atender principalmente colaboradores em setores de risco. O serviço inclui:",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     psico_benefits = [
@@ -275,7 +275,7 @@ def create_pdf_empresas_indicadas(output_path):
     story.append(Paragraph(
         "A Norma Regulamentadora NR-1 exige que as empresas identifiquem e gerenciem riscos psicossociais "
         "no ambiente de trabalho. Com a <b>NR-1 SOCIAL</b>, esse processo é <b>automatizado e documentado</b>:",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     nr1_features = [
@@ -303,7 +303,7 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(Paragraph(
         "Toda documentação gerada pela plataforma serve como <b>evidência documentada</b> para:",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     juridico = [
@@ -324,7 +324,7 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(Paragraph(
         "Por apenas <b>R$ 29,90 por colaborador/mês</b>, sua empresa tem acesso a todos os benefícios:",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 0.5*cm))
@@ -369,7 +369,7 @@ def create_pdf_empresas_indicadas(output_path):
     story.append(Paragraph(
         "Experimente a plataforma completa por 14 dias, sem compromisso. "
         "Cancele a qualquer momento se não ficar satisfeito.",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 1*cm))
@@ -397,7 +397,7 @@ def create_pdf_empresas_indicadas(output_path):
     story.append(Paragraph(
         "NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1<br/>"
         "Cuide dos seus colaboradores. Proteja sua empresa.",
-        styles['Footer']
+        styles['FooterCustom']
     ))
     
     # Build PDF
@@ -445,7 +445,7 @@ def create_pdf_parceiros(output_path):
         "Torne-se um parceiro NR-1 SOCIAL e ofereça aos seus clientes uma solução completa de "
         "<b>telemedicina empresarial + conformidade NR-1</b>. Além de agregar valor ao seu portfólio, "
         "você receberá <b>comissão recorrente mensal</b> por cada cliente ativo indicado.",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 1*cm))
@@ -482,12 +482,12 @@ def create_pdf_parceiros(output_path):
     story.append(Paragraph(
         "A <b>NR-1</b> exige que todas as empresas brasileiras identifiquem e gerenciem riscos psicossociais "
         "no ambiente de trabalho. Isso representa um <b>mercado de milhões de empresas</b> que precisam se adequar.",
-        styles['BodyText']
+        styles['BodyTextCustom']
     ))
     
     story.append(Spacer(1, 0.5*cm))
     
-    story.append(Paragraph("<b>Como parceiro, você:</b>", styles['BodyText']))
+    story.append(Paragraph("<b>Como parceiro, você:</b>", styles['BodyTextCustom']))
     
     parceiro_benefits = [
         "• <b>Agrega valor ao seu portfólio</b> - ofereça uma solução completa aos seus clientes",
@@ -535,7 +535,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Paragraph(
         "* Cálculo: R$ 29,90 x colaboradores x 25% = seu ganho mensal",
-        styles['Footer']
+        styles['FooterCustom']
     ))
     
     story.append(PageBreak())
@@ -544,7 +544,7 @@ def create_pdf_parceiros(output_path):
     story.append(Paragraph("Como Funciona", styles['SectionTitle']))
     story.append(Paragraph("Processo simples e transparente", styles['Subtitle']))
     
-    story.append(Paragraph("<b>1. Cadastre-se como Parceiro</b>", styles['BodyText']))
+    story.append(Paragraph("<b>1. Cadastre-se como Parceiro</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
         "Acesse nosso portal e faça seu cadastro. Em até 48h seu acesso será liberado "
         "e você receberá suas credenciais para o painel de parceiros.",
@@ -553,7 +553,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Spacer(1, 0.3*cm))
     
-    story.append(Paragraph("<b>2. Indique seus Clientes</b>", styles['BodyText']))
+    story.append(Paragraph("<b>2. Indique seus Clientes</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
         "No painel de parceiros, cadastre as empresas que deseja indicar. Um link exclusivo "
         "será gerado e você poderá enviar por email ou WhatsApp junto com nossa apresentação.",
@@ -562,7 +562,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Spacer(1, 0.3*cm))
     
-    story.append(Paragraph("<b>3. Acompanhe as Conversões</b>", styles['BodyText']))
+    story.append(Paragraph("<b>3. Acompanhe as Conversões</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
         "Todas as empresas que se cadastrarem através do seu link aparecerão no seu painel. "
         "Acompanhe o status de cada indicação em tempo real.",
@@ -571,7 +571,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Spacer(1, 0.3*cm))
     
-    story.append(Paragraph("<b>4. Monitore os Resultados</b>", styles['BodyText']))
+    story.append(Paragraph("<b>4. Monitore os Resultados</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
         "Com autorização do cliente, você pode acompanhar os resultados das campanhas de "
         "avaliação psicossocial e identificar oportunidades para oferecer seus serviços.",
@@ -580,7 +580,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Spacer(1, 0.3*cm))
     
-    story.append(Paragraph("<b>5. Receba suas Comissões</b>", styles['BodyText']))
+    story.append(Paragraph("<b>5. Receba suas Comissões</b>", styles['BodyTextCustom']))
     story.append(Paragraph(
         "Todo dia 10, o valor das comissões referente aos pagamentos já efetivados pelos clientes "
         "indicados é depositado na sua conta via PIX.",
@@ -613,7 +613,7 @@ def create_pdf_parceiros(output_path):
     story.append(Spacer(1, 0.5*cm))
     
     # Quem pode ser parceiro
-    story.append(Paragraph("<b>Segmentos elegíveis:</b>", styles['BodyText']))
+    story.append(Paragraph("<b>Segmentos elegíveis:</b>", styles['BodyTextCustom']))
     
     segmentos = [
         "• Consultoria de SST",
@@ -684,7 +684,7 @@ def create_pdf_parceiros(output_path):
     story.append(Paragraph(
         "NR-1 SOCIAL - Programa de Parceiros<br/>"
         "Indique. Acompanhe. Ganhe.",
-        styles['Footer']
+        styles['FooterCustom']
     ))
     
     # Build PDF
