@@ -3,59 +3,79 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 14/02/2026
+## Última Atualização: 15/02/2026
 
 ---
 
-## ✅ NOVAS FUNCIONALIDADES IMPLEMENTADAS (Sessão 14/02/2026)
+## ✅ NOVAS FUNCIONALIDADES IMPLEMENTADAS (Sessão 15/02/2026)
 
-### ✅ EMPRESAS PARCEIRAS - MÓDULO COMPLETO
-**Sistema de cadastro, aprovação e listagem de empresas parceiras**
+### ✅ EMPRESAS PARCEIRAS - SISTEMA COMPLETO COM DASHBOARD
+**Sistema completo de parceiros com cadastro, aprovação, dashboard e comissões**
 
-**Funcionalidades:**
-- Página pública de listagem de empresas parceiras aprovadas (`/empresas-parceiras`)
-- Cadastro público de novas empresas parceiras (`/cadastro-parceiro`)
-- Organização por Estado (ordem alfabética) > Cidade (ordem alfabética)
-- Expansão de estado ao clicar para ver cidades e empresas
-- Campo "Descrição dos Serviços" no formulário de cadastro
-- Fluxo de aprovação pelo admin
-- Painel admin para gerenciar aprovações (`/admin/empresas-parceiras`)
-- Botão "EMPRESAS PARCEIRAS" no rodapé (estilo Emergent)
-- Link no sidebar do Dashboard Empresa
+**Funcionalidades Implementadas:**
 
-**Backend:**
+#### 1. Cadastro de Parceiros com Segmento Obrigatório
+- 8 segmentos disponíveis: Consultoria SST, Consultoria RH, Treinamento Corporativo, Seguros Empresariais, Medicina Ocupacional, Contabilidade, Engenheiros de Segurança, Profissionais Autônomos
+- Limite de 3 parceiros por cidade/segmento
+- Verificação de disponibilidade em tempo real
+- Formulário em 3 etapas: Dados da Empresa > Responsável > Senha
+- Página: `/cadastro-parceiro`
+
+#### 2. Painel Admin de Aprovação
+- Badge de notificação no sidebar mostrando parceiros pendentes
+- Listagem com filtros por status (pendente, aprovado, rejeitado)
+- Aprovar/Rejeitar com envio automático de email
+- Página: `/admin/empresas-parceiras`
+
+#### 3. Dashboard do Parceiro (NOVO)
+- Login via "Painel Parceiro" no formulário de login
+- Cards de estatísticas: Total Indicações, Clientes Ativos, Funcionários Ativos, Comissão Mensal
+- Link de indicação único com botão de copiar
+- Abas: Visão Geral, Indicações (CRM), Comissões, Materiais
+- CRM de indicações com status (enviado, cadastrado, ativo, expirado)
+- Criação de novas indicações com formulário modal
+- Acompanhamento de comissões (25% de R$29,90/funcionário/mês)
+- Cadastro de dados bancários (PIX) para recebimento
+- Download/compartilhamento do PDF de apresentação
+- Página: `/dashboard/parceiro`
+
+#### 4. PDFs de Marketing (APROVADOS)
+- PDF de apresentação para clientes: `/api/pdfs/nr1_social_apresentacao.pdf`
+- PDF do programa de parceiros: `/api/pdfs/nr1_social_programa_parceiros.pdf`
+
+**Backend Endpoints:**
+- `GET /api/empresas-parceiras/segmentos` - Lista 8 segmentos
+- `GET /api/empresas-parceiras/verificar-disponibilidade` - Verifica limite cidade/segmento
+- `POST /api/empresas-parceiras/public/cadastro` - Cadastro com segmento obrigatório
 - `GET /api/empresas-parceiras/public/list` - Lista pública de parceiros aprovados
-- `POST /api/empresas-parceiras/public/cadastro` - Cadastro público
 - `GET /api/empresas-parceiras/admin/list` - Lista admin (todos os status)
-- `GET /api/empresas-parceiras/admin/pendentes` - Contagem de pendentes
-- `PUT /api/empresas-parceiras/admin/{id}/aprovar` - Aprovar/rejeitar
-- `PUT /api/empresas-parceiras/admin/{id}/toggle-ativo` - Ativar/desativar
+- `PUT /api/empresas-parceiras/admin/{id}/aprovar` - Aprovar/rejeitar + enviar email
+- `GET /api/empresas-parceiras/dashboard/me` - Dados do dashboard do parceiro
+- `POST /api/empresas-parceiras/dashboard/indicacoes` - Criar indicação
+- `GET /api/empresas-parceiras/dashboard/comissoes` - Lista de comissões
+- `PUT /api/empresas-parceiras/dashboard/dados-bancarios` - Salvar dados PIX
+- `GET /api/empresas-parceiras/dashboard/link-referencia` - Link de indicação único
+- `GET /api/admin/sidebar-badges` - Inclui parceiros_pendentes
 
-**Frontend:**
-- Página pública: `/empresas-parceiras` 
-- Cadastro: `/cadastro-parceiro` (3 etapas)
-- Admin: `/admin/empresas-parceiras`
-- Botão no footer (PublicFooter.jsx)
-- Link no sidebar (DashboardEmpresa.js e DashboardAdmin.js)
+**Arquivos Criados/Modificados:**
+- `/app/backend/routes/empresas_parceiras.py` - Rotas completas
+- `/app/backend/routes/admin.py` - Badge de parceiros pendentes
+- `/app/backend/routes/auth.py` - Suporte ao role empresa_parceira
+- `/app/backend/scripts/generate_pdfs.py` - Geração dos PDFs
+- `/app/frontend/src/pages/CadastroParceiroPage.jsx` - Formulário com segmentos
+- `/app/frontend/src/pages/DashboardParceiro.jsx` - Dashboard do parceiro (NOVO)
+- `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Painel admin
+- `/app/frontend/src/pages/DashboardAdmin.js` - Badge no sidebar
+- `/app/frontend/src/pages/Login.js` - Redirect para dashboard parceiro
+- `/app/frontend/src/App.js` - Rota /dashboard/parceiro
 
-**Arquivos criados:**
-- `/app/backend/routes/empresas_parceiras.py`
-- `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
-- `/app/frontend/src/pages/CadastroParceiroPage.jsx`
-- `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx`
+**Collections MongoDB:**
+- `empresas_parceiras` - Dados dos parceiros com segmento, referral_code, dados_bancarios
+- `parceiro_indicacoes` - CRM de indicações de clientes
+- `parceiro_comissoes` - Histórico de comissões
 
-**Arquivos modificados:**
-- `/app/frontend/src/components/PublicFooter.jsx` - Botão EMPRESAS PARCEIRAS
-- `/app/frontend/src/pages/DashboardEmpresa.js` - Link no sidebar
-- `/app/frontend/src/pages/DashboardAdmin.js` - Link no sidebar
-- `/app/frontend/src/App.js` - Rotas adicionadas
-- `/app/backend/server.py` - Router registrado
-
-**Collection MongoDB:**
-- `empresas_parceiras` - Dados dos parceiros
-  - `{ id, nome_empresa, cnpj, email, telefone, site, cidade, estado, descricao_servicos, responsavel_nome, responsavel_email, responsavel_telefone, senha_hash, status, ativo, created_at, approved_at }`
-
-**Testado:** ✅ Backend 100% + Frontend verificado
+**Testado:** ✅ Backend 100% (13/13 testes) + Frontend 100% verificado
+**Arquivo de teste:** `/app/backend/tests/test_empresas_parceiras.py`
 
 ---
 
