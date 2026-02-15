@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="11" time="2.537" timestamp="2026-02-15T23:55:40.407696+00:00" hostname="agent-env-dcdf67f8-c23a-459d-b006-78eede8823c3"><testcase classname="backend.tests.test_main_flows.TestAuthenticationFlows" name="test_admin_login" time="0.423"><failure message="AssertionError: assert 'super_admin' == 'admin'&#10;  &#10;  - admin&#10;  + super_admin">backend/tests/test_main_flows.py:23: in test_admin_login
+    assert data["user"]["role"] == "admin"
+E   AssertionError: assert 'super_admin' == 'admin'
+E     
+E     - admin
+E     + super_admin</failure></testcase><testcase classname="backend.tests.test_main_flows.TestAuthenticationFlows" name="test_empresa_login" time="0.346"><failure message="AssertionError: assert 'admin_empresa' == 'empresa'&#10;  &#10;  - empresa&#10;  + admin_empresa">backend/tests/test_main_flows.py:36: in test_empresa_login
+    assert data["user"]["role"] == "empresa"
+E   AssertionError: assert 'admin_empresa' == 'empresa'
+E     
+E     - empresa
+E     + admin_empresa</failure></testcase><testcase classname="backend.tests.test_main_flows.TestAuthenticationFlows" name="test_parceiro_login" time="0.346" /><testcase classname="backend.tests.test_main_flows.TestAuthenticationFlows" name="test_invalid_credentials" time="0.136" /><testcase classname="backend.tests.test_main_flows.TestTrainingEndpoints" name="test_get_gestor_videos" time="0.173" /><testcase classname="backend.tests.test_main_flows.TestTrainingEndpoints" name="test_list_treinamentos" time="0.308" /><testcase classname="backend.tests.test_main_flows.TestTrainingEndpoints" name="test_missing_admin_endpoint" time="0.108" /><testcase classname="backend.tests.test_main_flows.TestEmpresasParceirasEndpoints" name="test_get_parceiros_publico" time="0.143"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code">backend/tests/test_main_flows.py:97: in test_get_parceiros_publico
+    assert response.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_main_flows.TestEmpresasParceirasEndpoints" name="test_get_parceiros_por_estado" time="0.122"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code">backend/tests/test_main_flows.py:105: in test_get_parceiros_por_estado
+    assert response.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_main_flows.TestHealthCheck" name="test_api_health" time="0.200" /><testcase classname="backend.tests.test_main_flows.TestHealthCheck" name="test_frontend_loads" time="0.154" /></testsuite></testsuites>
