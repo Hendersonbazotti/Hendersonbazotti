@@ -41,6 +41,24 @@ class TreinamentoUpdate(BaseModel):
     obrigatorio: Optional[bool] = None
     is_active: Optional[bool] = None
 
+# Modelos para o painel Admin (formato inglês)
+class TreinamentoAdminCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    video_url: Optional[str] = None
+    tipo: str = "gestores"
+    order: int = 1
+    duration_minutes: Optional[int] = None
+
+class TreinamentoAdminUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    video_url: Optional[str] = None
+    tipo: Optional[str] = None
+    order: Optional[int] = None
+    duration_minutes: Optional[int] = None
+    is_active: Optional[bool] = None
+
 class ProgressoCreate(BaseModel):
     treinamento_id: str
     empresa_id: str
