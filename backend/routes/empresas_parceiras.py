@@ -623,6 +623,15 @@ async def criar_indicacao(
         {"$inc": {"total_indicacoes": 1}}
     )
     
+    # Criar notificação para o parceiro
+    await criar_notificacao_parceiro(
+        parceiro_id=parceiro["id"],
+        tipo="indicacao_enviada",
+        titulo="Nova Indicação Criada",
+        mensagem=f"Indicação para {data.empresa_nome} criada com sucesso. Link válido até {expira_em.strftime('%d/%m/%Y')}.",
+        dados={"indicacao_id": indicacao["id"], "empresa_nome": data.empresa_nome}
+    )
+    
     return {
         "success": True,
         "indicacao": {k: v for k, v in indicacao.items() if k != "_id"},
