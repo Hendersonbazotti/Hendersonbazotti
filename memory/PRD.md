@@ -141,12 +141,20 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | **Admin** | admin@nr1.social.br | Morilio2025 | NR-1 SOCIAL |
 | **Empresa** | empresa@nr1.social.br | Morilio2025 | Painel Empresa |
 | **Advogado** | advogado@nr1.social.br | Morilio2025 | Painel Advogado |
+| **Empresa Parceira** | parceiro@nr1.social.br | Morilio2025 | Painel Empresa Parceira |
 
 ---
 
 ## ✅ HISTÓRICO DE SESSÕES
 
-### Sessão 14/02/2026 (Atual)
+### Sessão 15/02/2026 (Fase 2 - Dashboard Parceiro)
+- Dashboard do Parceiro completo com CRM de indicações
+- Envio de email promocional com PDF anexo implementado
+- Nova aba "Painel Empresa Parceira" no login
+- 17 testes automatizados passando (100%)
+- Credenciais de teste: parceiro@nr1.social.br / Morilio2025
+
+### Sessão 14/02/2026
 - Implementado módulo completo de Empresas Parceiras
 - Backend: 6 endpoints funcionais
 - Frontend: 3 páginas novas + modificações em 4 arquivos
