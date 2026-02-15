@@ -55,6 +55,7 @@ function EmpresasParceirasPage() {
   const [loading, setLoading] = useState(true);
   const [expandedStates, setExpandedStates] = useState({});
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedEstado, setSelectedEstado] = useState('todos');
 
   useEffect(() => {
     fetchParceiros();
