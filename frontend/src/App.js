@@ -489,6 +489,15 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Dashboard Empresa Parceira */}
+            <Route 
+              path="/dashboard/parceiro" 
+              element={
+                <PrivateRoute role="empresa_parceira">
+                  <DashboardParceiro />
+                </PrivateRoute>
+              } 
+            />
             {/* Dashboard Colaborador */}
             <Route 
               path="/dashboard/colaborador" 
