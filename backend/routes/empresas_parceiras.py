@@ -20,12 +20,18 @@ security = HTTPBearer()
 
 # Dependências injetadas
 db = None
-get_current_user = None
+_current_user_dep = None
 
 def set_dependencies(database, current_user_dep=None):
-    global db, get_current_user
+    global db, _current_user_dep
     db = database
-    get_current_user = current_user_dep
+    _current_user_dep = current_user_dep
+
+async def get_current_user():
+    """Wrapper para dependência de usuário atual."""
+    if _current_user_dep is None:
+        raise HTTPException(status_code=500, detail="Dependência não configurada")
+    return await _current_user_dep()
 
 # 8 Segmentos de Parceiros Obrigatórios
 SEGMENTOS_PARCEIROS = [
