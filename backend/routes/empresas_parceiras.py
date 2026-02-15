@@ -91,6 +91,47 @@ class DadosBancariosUpdate(BaseModel):
 
 # ==================== ROTAS PÚBLICAS ====================
 
+@router.get("/segmentos")
+async def get_segmentos():
+    """Retorna a lista de segmentos de parceiros disponíveis."""
+    return {"segmentos": SEGMENTOS_PARCEIROS}
+
+
+@router.get("/verificar-disponibilidade")
+async def verificar_disponibilidade(cidade: str, estado: str, segmento: str):
+    """
+    Verifica se há vaga disponível para um novo parceiro em uma cidade/segmento.
+    Limite: 3 parceiros aprovados por cidade/segmento.
+    """
+    cidade_normalized = cidade.strip().lower()
+    estado_normalized = estado.strip().upper()[:2]
+    
+    # Contar parceiros aprovados e ativos nesta cidade/segmento
+    count = await db.empresas_parceiras.count_documents({
+        "cidade": {"$regex": f"^{cidade_normalized}$", "$options": "i"},
+        "estado": estado_normalized,
+        "segmento": segmento,
+        "status": "aprovado",
+        "ativo": True
+    })
+    
+    disponivel = count < LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO
+    vagas_restantes = max(0, LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO - count)
+    
+    segmento_nome = next((s["nome"] for s in SEGMENTOS_PARCEIROS if s["id"] == segmento), segmento)
+    
+    return {
+        "disponivel": disponivel,
+        "vagas_restantes": vagas_restantes,
+        "limite": LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO,
+        "cidade": cidade,
+        "estado": estado_normalized,
+        "segmento": segmento,
+        "segmento_nome": segmento_nome,
+        "mensagem": f"{'Há' if disponivel else 'Não há'} vaga disponível para {segmento_nome} em {cidade}/{estado_normalized}. {vagas_restantes} vaga(s) restante(s)."
+    }
+
+
 @router.get("/public/list")
 async def list_empresas_parceiras_public():
     """
