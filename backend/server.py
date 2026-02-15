@@ -2256,6 +2256,19 @@ async def list_local_zenvia_contacts():
     ).to_list(500)
     return {"contacts": contacts, "total": len(contacts)}
 
+# Rota para download de PDFs
+@api_router.get("/pdfs/{pdf_name}")
+async def download_pdf(pdf_name: str):
+    """Download PDF files"""
+    pdf_path = Path(f"static/pdfs/{pdf_name}")
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="PDF não encontrado")
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        filename=pdf_name
+    )
+
 app.include_router(api_router)
 
 app.add_middleware(
