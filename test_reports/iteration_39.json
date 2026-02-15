@@ -1,0 +1,96 @@
+{
+  "summary": "E2E Testing of NR-1 SOCIAL platform - Admin sidebar, Dashboards, Empresas Parceiras, and Treinamentos. All core dashboards load correctly. Admin sidebar is working. Training videos endpoint works but admin management page has missing API endpoint.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/treinamentos/admin",
+        "issue": "Missing endpoint - Frontend AdminTreinamentos.js line 41 calls this endpoint but it doesn't exist. Backend route pattern /treinamentos/{treino_id} catches 'admin' as an ID and returns 404",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "Authentication roles",
+        "issue": "Admin login returns role='super_admin' not 'admin', Empresa login returns role='admin_empresa' not 'empresa' - not a bug, just noting for documentation"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AdminTreinamentos",
+        "issue": "Shows 'Erro ao carregar treinamentos' because backend /api/treinamentos/admin endpoint is missing",
+        "selector": "Toast error message",
+        "priority": "HIGH"
+      },
+      {
+        "component": "DashboardEmpresa onboarding modal",
+        "issue": "Persistent 'Configure os Setores' modal keeps appearing and blocks sidebar navigation clicks. Users can still use force-click but modal is intrusive",
+        "selector": "[role='dialog'][data-state='open']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "features_tested": {
+    "admin_dashboard": {
+      "status": "WORKING",
+      "sidebar": "✅ Fully visible and functional",
+      "empresas_parceiras_button": "✅ Visible in sidebar",
+      "scrollbar": "✅ Working",
+      "navigation": "✅ All links working"
+    },
+    "empresa_dashboard": {
+      "status": "WORKING",
+      "sidebar": "✅ Visible with all menu items",
+      "modules": "✅ Shows Avaliações NR-1, Treinamentos, Financeiro cards",
+      "treinamentos_access": "⚠️ Blocked by subscription requirement (expected behavior)"
+    },
+    "parceiro_dashboard": {
+      "status": "WORKING",
+      "login": "✅ Works with parceiro@nr1.social.br (NOT nr2)",
+      "features": "✅ Shows indicações, comissões, materiais tabs"
+    },
+    "representante_dashboard": {
+      "status": "NOT TESTED - Invalid credentials",
+      "issue": "Provided credential representante@test.com/123456 is invalid"
+    },
+    "empresas_parceiras_page": {
+      "status": "WORKING",
+      "button_quero_ser_parceiro": "✅ Visible",
+      "scrollbar": "✅ Working",
+      "data": "✅ Shows 11 partners in 5 states"
+    },
+    "training_videos": {
+      "empresa_view": "✅ Page loads, shows Trilha Gestores (12 videos) and Trilha Colaboradores (12 videos) - access blocked by subscription",
+      "admin_view": "❌ /admin/treinamentos shows error - missing backend endpoint",
+      "api_gestor_videos": "✅ /api/treinamentos/gestores/videos returns 8 gestor + 7 educational videos"
+    }
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_main_flows.py",
+    "/app/test_reports/pytest/main_flows.xml"
+  ],
+  "action_items": [
+    "CRITICAL: Add /api/treinamentos/admin endpoint to backend to fix AdminTreinamentos page error",
+    "MEDIUM: Consider adding option to skip/dismiss the 'Configure os Setores' onboarding modal in Empresa Dashboard",
+    "LOW: Create valid test credentials for Representante role if needed for testing"
+  ],
+  "credentials_tested": {
+    "admin": {"email": "admin@nr1.social.br", "password": "Morilio2025", "status": "✅ Working"},
+    "empresa": {"email": "empresa@nr1.social.br", "password": "Morilio2025", "status": "✅ Working"},
+    "parceiro": {"email": "parceiro@nr1.social.br", "password": "Morilio2025", "status": "✅ Working (NOTE: provided email nr2 was incorrect)"},
+    "representante": {"email": "representante@test.com", "password": "123456", "status": "❌ Invalid credentials"}
+  },
+  "updated_files": [
+    "/app/backend/tests/test_main_flows.py"
+  ],
+  "success_rate": {
+    "backend": "100% (11/11 tests passed)",
+    "frontend": "90% - All core features work except AdminTreinamentos due to missing backend endpoint"
+  },
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The main reported issues from user (sidebar, scrollbar, empresas parceiras button) are all FIXED. The remaining bug is AdminTreinamentos page which calls /api/treinamentos/admin endpoint that doesn't exist in backend. The provided Representante credentials are invalid - need to create or provide correct test account."
+}
