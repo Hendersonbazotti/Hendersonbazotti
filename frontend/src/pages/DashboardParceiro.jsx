@@ -281,6 +281,71 @@ function DashboardParceiro() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            {/* Notificações */}
+            <Popover open={showNotificacoes} onOpenChange={setShowNotificacoes}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="border-slate-600 relative" data-testid="btn-notificacoes">
+                  <Bell className="h-4 w-4" />
+                  {notificacoesNaoLidas > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                      {notificacoesNaoLidas > 9 ? '9+' : notificacoesNaoLidas}
+                    </span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0 bg-slate-800 border-slate-700" align="end">
+                <div className="flex items-center justify-between p-3 border-b border-slate-700">
+                  <h4 className="font-semibold text-white">Notificações</h4>
+                  {notificacoesNaoLidas > 0 && (
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={marcarTodasLidas}
+                      className="text-xs text-teal-400 hover:text-teal-300"
+                    >
+                      Marcar todas como lidas
+                    </Button>
+                  )}
+                </div>
+                <ScrollArea className="h-[300px]">
+                  {notificacoes.length > 0 ? (
+                    <div className="divide-y divide-slate-700">
+                      {notificacoes.map((notif) => (
+                        <div 
+                          key={notif.id} 
+                          className={`p-3 hover:bg-slate-700/50 cursor-pointer ${!notif.lida ? 'bg-slate-700/30' : ''}`}
+                          onClick={() => !notif.lida && marcarNotificacaoLida(notif.id)}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="mt-1">
+                              {getNotificacaoIcon(notif.tipo)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-sm text-white">{notif.titulo}</p>
+                              <p className="text-xs text-slate-400 mt-1 line-clamp-2">{notif.mensagem}</p>
+                              <p className="text-xs text-slate-500 mt-1">
+                                {new Date(notif.created_at).toLocaleDateString('pt-BR', { 
+                                  day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' 
+                                })}
+                              </p>
+                            </div>
+                            {!notif.lida && (
+                              <div className="w-2 h-2 bg-teal-400 rounded-full mt-2" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-8 text-center text-slate-400">
+                      <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Nenhuma notificação</p>
+                    </div>
+                  )}
+                </ScrollArea>
+              </PopoverContent>
+            </Popover>
+            
             <Button onClick={fetchDashboard} variant="outline" size="sm" className="border-slate-600">
               <RefreshCw className="h-4 w-4" />
             </Button>
