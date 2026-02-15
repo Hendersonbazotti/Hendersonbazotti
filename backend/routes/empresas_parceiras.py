@@ -150,9 +150,15 @@ async def list_empresas_parceiras_public():
             "site": 1,
             "cidade": 1,
             "estado": 1,
+            "segmento": 1,
             "descricao_servicos": 1
         }
     ).sort([("estado", 1), ("cidade", 1), ("nome_empresa", 1)]).to_list(500)
+    
+    # Adicionar nome do segmento
+    segmento_map = {s["id"]: s["nome"] for s in SEGMENTOS_PARCEIROS}
+    for p in parceiros:
+        p["segmento_nome"] = segmento_map.get(p.get("segmento"), p.get("segmento", ""))
     
     # Organizar por estado
     por_estado = {}
