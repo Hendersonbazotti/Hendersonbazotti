@@ -648,21 +648,34 @@ async def enviar_email_indicacao(
     if not indicacao:
         raise HTTPException(status_code=404, detail="Indicação não encontrada")
     
-    # TODO: Implementar envio de email real com template e PDF
-    # Por enquanto, simular o envio
-    
-    await db.parceiro_indicacoes.update_one(
-        {"id": indicacao_id},
-        {"$set": {
-            "email_enviado": True,
-            "email_enviado_em": datetime.now(timezone.utc).isoformat()
-        }}
-    )
-    
-    return {
-        "success": True,
-        "message": f"Email enviado para {indicacao['contato_email']}"
-    }
+    # Enviar email real com PDF
+    try:
+        await send_referral_email_with_pdf(
+            to_email=indicacao["contato_email"],
+            to_name=indicacao["contato_nome"],
+            empresa_nome=indicacao["empresa_nome"],
+            parceiro_nome=parceiro["nome_empresa"],
+            parceiro_email=parceiro["email"],
+            link_referencia=indicacao["link_referencia"],
+            mensagem_personalizada=indicacao.get("mensagem_personalizada"),
+            indicacao_id=indicacao_id
+        )
+        
+        await db.parceiro_indicacoes.update_one(
+            {"id": indicacao_id},
+            {"$set": {
+                "email_enviado": True,
+                "email_enviado_em": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        
+        return {
+            "success": True,
+            "message": f"Email enviado para {indicacao['contato_email']}"
+        }
+    except Exception as e:
+        print(f"Erro ao enviar email de indicação: {e}")
+        raise HTTPException(status_code=500, detail=f"Erro ao enviar email: {str(e)}")
 
 
 @router.get("/dashboard/comissoes")
