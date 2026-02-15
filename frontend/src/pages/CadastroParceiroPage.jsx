@@ -131,8 +131,16 @@ function CadastroParceiroPage() {
       toast.error('Preencha a cidade e o estado');
       return false;
     }
+    if (!formData.segmento) {
+      toast.error('Selecione o segmento de atuação da sua empresa');
+      return false;
+    }
     if (!formData.descricao_servicos) {
       toast.error('Descreva os serviços da sua empresa');
+      return false;
+    }
+    if (disponibilidade && !disponibilidade.disponivel) {
+      toast.error('Não há vagas disponíveis para este segmento nesta cidade. Escolha outro segmento ou cidade.');
       return false;
     }
     return true;
