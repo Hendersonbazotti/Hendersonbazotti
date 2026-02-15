@@ -3,14 +3,14 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 15/02/2026 (Fase 2 Concluída)
+## Última Atualização: 15/02/2026 (Fase 2 & 3 Concluídas + Notificações Push)
 
 ---
 
-## ✅ FASE 2 CONCLUÍDA - Dashboard do Parceiro (Sessão 15/02/2026)
+## ✅ FASE 2 & 3 CONCLUÍDAS - Dashboard do Parceiro + Comissões + Notificações (Sessão 15/02/2026)
 
 ### ✅ EMPRESAS PARCEIRAS - SISTEMA COMPLETO COM DASHBOARD
-**Sistema completo de parceiros com cadastro, aprovação, dashboard e comissões**
+**Sistema completo de parceiros com cadastro, aprovação, dashboard, comissões e notificações push**
 
 **Funcionalidades Implementadas:**
 
@@ -40,7 +40,25 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Download/compartilhamento do PDF de apresentação via WhatsApp
 - Página: `/dashboard/parceiro`
 
-#### 4. PDFs de Marketing (APROVADOS)
+#### 4. Sistema de Notificações Push (NOVO)
+- Sininho no header com badge de notificações não lidas
+- Dropdown com lista de notificações
+- Marcar como lida (individual ou todas)
+- Notificações automáticas ao:
+  - Criar indicação
+  - Indicação mudar de status (cadastrado, ativo, expirado)
+  - Comissão ser calculada, aprovada ou paga
+- Polling automático a cada 30 segundos
+- Tipos: `indicacao_enviada`, `indicacao_cadastrada`, `indicacao_ativa`, `indicacao_expirada`, `comissao_gerada`, `comissao_paga`
+
+#### 5. Sistema de Comissões (NOVO)
+- **Fórmula**: 25% de R$29,90 = R$7,475 por funcionário/mês
+- Cards de resumo: Comissão Atual, Total Pendente, Total Recebido
+- Explicação visual do modelo de comissões
+- Histórico de comissões com status (pendente, aprovado, pago)
+- Endpoints para cálculo e histórico
+
+#### 6. PDFs de Marketing (APROVADOS)
 - PDF de apresentação para clientes: `/api/pdfs/nr1_social_apresentacao.pdf`
 - PDF do programa de parceiros: `/api/pdfs/nr1_social_programa_parceiros.pdf`
 
