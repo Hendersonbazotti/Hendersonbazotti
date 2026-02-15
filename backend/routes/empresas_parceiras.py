@@ -27,12 +27,6 @@ def set_dependencies(database, current_user_dep=None):
     db = database
     _current_user_dep = current_user_dep
 
-async def get_current_user():
-    """Wrapper para dependência de usuário atual."""
-    if _current_user_dep is None:
-        raise HTTPException(status_code=500, detail="Dependência não configurada")
-    return await _current_user_dep()
-
 # 8 Segmentos de Parceiros Obrigatórios
 SEGMENTOS_PARCEIROS = [
     {"id": "consultoria_sst", "nome": "Consultoria de SST"},
