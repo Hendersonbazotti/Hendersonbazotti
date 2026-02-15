@@ -183,21 +183,70 @@ function EmpresasParceirasPage() {
         </div>
       </section>
 
-      {/* Search */}
+      {/* Search and State Filter */}
       <section className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-md mx-auto">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
-              <Input
-                type="text"
-                placeholder="Buscar por cidade, empresa ou serviço..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
-                data-testid="search-input"
-              />
+          <div className="max-w-2xl mx-auto">
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* Filtro por Estado */}
+              <div className="sm:w-64">
+                <Select value={selectedEstado} onValueChange={setSelectedEstado}>
+                  <SelectTrigger 
+                    className="bg-slate-800 border-slate-700 text-white"
+                    data-testid="state-filter-select"
+                  >
+                    <Filter className="h-4 w-4 mr-2 text-slate-400" />
+                    <SelectValue placeholder="Filtrar por estado" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 max-h-[300px]">
+                    <SelectItem value="todos" className="text-white hover:bg-slate-700">
+                      Todos os Estados
+                    </SelectItem>
+                    {ESTADOS_BRASIL.map((estado) => (
+                      <SelectItem 
+                        key={estado.sigla} 
+                        value={estado.sigla}
+                        className="text-white hover:bg-slate-700"
+                        data-testid={`state-option-${estado.sigla}`}
+                      >
+                        {estado.sigla} - {estado.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {/* Busca por texto */}
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
+                <Input
+                  type="text"
+                  placeholder="Buscar por cidade, empresa ou serviço..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+                  data-testid="search-input"
+                />
+              </div>
             </div>
+            
+            {/* Indicador de filtro ativo */}
+            {selectedEstado !== 'todos' && (
+              <div className="mt-3 flex items-center justify-center gap-2">
+                <span className="text-sm text-slate-400">
+                  Filtrando por: <span className="text-teal-400 font-medium">
+                    {ESTADOS_BRASIL.find(e => e.sigla === selectedEstado)?.nome || selectedEstado}
+                  </span>
+                </span>
+                <button 
+                  onClick={() => setSelectedEstado('todos')}
+                  className="text-xs text-slate-500 hover:text-white underline"
+                  data-testid="clear-state-filter"
+                >
+                  Limpar
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
