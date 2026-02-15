@@ -806,6 +806,111 @@ async def get_pdf_apresentacao():
     }
 
 
+# ==================== NOTIFICAÇÕES DO PARCEIRO ====================
+
+@router.get("/dashboard/notificacoes")
+async def get_notificacoes(
+    parceiro: dict = Depends(get_current_parceiro),
+    apenas_nao_lidas: bool = False
+):
+    """
+    Retorna as notificações do parceiro.
+    Inclui mudanças de status de indicações, comissões, etc.
+    """
+    query = {"parceiro_id": parceiro["id"]}
+    if apenas_nao_lidas:
+        query["lida"] = False
+    
+    notificacoes = await db.parceiro_notificacoes.find(
+        query,
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    
+    # Contar não lidas
+    nao_lidas = await db.parceiro_notificacoes.count_documents({
+        "parceiro_id": parceiro["id"],
+        "lida": False
+    })
+    
+    return {
+        "notificacoes": notificacoes,
+        "nao_lidas": nao_lidas
+    }
+
+
+@router.put("/dashboard/notificacoes/{notificacao_id}/marcar-lida")
+async def marcar_notificacao_lida(
+    notificacao_id: str,
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """Marca uma notificação como lida."""
+    result = await db.parceiro_notificacoes.update_one(
+        {"id": notificacao_id, "parceiro_id": parceiro["id"]},
+        {"$set": {"lida": True, "lida_em": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notificação não encontrada")
+    
+    return {"success": True}
+
+
+@router.put("/dashboard/notificacoes/marcar-todas-lidas")
+async def marcar_todas_notificacoes_lidas(
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """Marca todas as notificações como lidas."""
+    result = await db.parceiro_notificacoes.update_many(
+        {"parceiro_id": parceiro["id"], "lida": False},
+        {"$set": {"lida": True, "lida_em": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"success": True, "marcadas": result.modified_count}
+
+
+async def criar_notificacao_parceiro(
+    parceiro_id: str,
+    tipo: str,
+    titulo: str,
+    mensagem: str,
+    dados: dict = None,
+    icone: str = None
+):
+    """
+    Cria uma notificação para o parceiro.
+    Tipos: indicacao_cadastrada, indicacao_ativa, indicacao_expirada, comissao_gerada, comissao_paga
+    """
+    notificacao = {
+        "id": str(uuid.uuid4()),
+        "parceiro_id": parceiro_id,
+        "tipo": tipo,
+        "titulo": titulo,
+        "mensagem": mensagem,
+        "dados": dados or {},
+        "icone": icone or get_icone_notificacao(tipo),
+        "lida": False,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.parceiro_notificacoes.insert_one(notificacao)
+    return notificacao
+
+
+def get_icone_notificacao(tipo: str) -> str:
+    """Retorna o ícone apropriado para o tipo de notificação."""
+    icones = {
+        "indicacao_enviada": "send",
+        "indicacao_cadastrada": "user-plus",
+        "indicacao_ativa": "check-circle",
+        "indicacao_expirada": "clock",
+        "comissao_gerada": "dollar-sign",
+        "comissao_paga": "wallet",
+        "aprovacao": "badge-check",
+        "sistema": "bell"
+    }
+    return icones.get(tipo, "bell")
+
+
 
 # ==================== EMAIL HELPERS ====================
 
