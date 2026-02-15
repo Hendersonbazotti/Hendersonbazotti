@@ -96,6 +96,85 @@ async def list_treinamentos_admin():
     return result
 
 
+@router.post("/admin")
+async def create_treinamento_admin(treino: TreinamentoAdminCreate):
+    """Criar treinamento via painel Admin"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    treino_dict = {
+        "id": str(uuid.uuid4()),
+        "title": treino.title,
+        "titulo": treino.title,  # Compatibilidade
+        "description": treino.description,
+        "descricao": treino.description,  # Compatibilidade
+        "video_url": treino.video_url,
+        "url": treino.video_url,  # Compatibilidade
+        "tipo": treino.tipo,
+        "order": treino.order,
+        "ordem": treino.order,  # Compatibilidade
+        "duration_minutes": treino.duration_minutes,
+        "duracao_minutos": treino.duration_minutes,  # Compatibilidade
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.treinamentos.insert_one(treino_dict)
+    return {k: v for k, v in treino_dict.items() if k != "_id"}
+
+
+@router.put("/admin/{treino_id}")
+async def update_treinamento_admin(treino_id: str, update: TreinamentoAdminUpdate):
+    """Atualizar treinamento via painel Admin"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    if update.title is not None:
+        update_data["title"] = update.title
+        update_data["titulo"] = update.title
+    if update.description is not None:
+        update_data["description"] = update.description
+        update_data["descricao"] = update.description
+    if update.video_url is not None:
+        update_data["video_url"] = update.video_url
+        update_data["url"] = update.video_url
+    if update.tipo is not None:
+        update_data["tipo"] = update.tipo
+    if update.order is not None:
+        update_data["order"] = update.order
+        update_data["ordem"] = update.order
+    if update.duration_minutes is not None:
+        update_data["duration_minutes"] = update.duration_minutes
+        update_data["duracao_minutos"] = update.duration_minutes
+    if update.is_active is not None:
+        update_data["is_active"] = update.is_active
+    
+    result = await db.treinamentos.update_one({"id": treino_id}, {"$set": update_data})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    return {"success": True, "message": "Treinamento atualizado"}
+
+
+@router.delete("/admin/{treino_id}")
+async def delete_treinamento_admin(treino_id: str):
+    """Desativar treinamento via painel Admin"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = await db.treinamentos.update_one(
+        {"id": treino_id},
+        {"$set": {"is_active": False, "deleted_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    return {"success": True, "message": "Treinamento desativado"}
+
+
 # ============ TREINAMENTOS ============
 
 @router.get("/")
