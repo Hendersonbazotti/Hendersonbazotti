@@ -1026,8 +1026,264 @@ async def webhook_atualizar_status_indicacao(
     return {"success": True, "status": status}
 
 
+# ==================== SISTEMA DE COMISSÕES ====================
 
-# ==================== EMAIL HELPERS ====================
+VALOR_POR_FUNCIONARIO = 29.90
+PORCENTAGEM_COMISSAO = 0.25  # 25%
+
+async def calcular_comissao_parceiro(parceiro_id: str, mes: str = None) -> dict:
+    """
+    Calcula a comissão do parceiro para um mês específico.
+    Se não informado, calcula para o mês atual.
+    
+    Comissão: 25% de R$29,90 por funcionário ativo de empresas indicadas
+    """
+    from calendar import monthrange
+    
+    if not mes:
+        now = datetime.now(timezone.utc)
+        mes = now.strftime("%Y-%m")
+    
+    ano, mes_num = mes.split("-")
+    _, ultimo_dia = monthrange(int(ano), int(mes_num))
+    
+    # Buscar indicações ativas do parceiro
+    indicacoes_ativas = await db.parceiro_indicacoes.find({
+        "parceiro_id": parceiro_id,
+        "status": "ativo"
+    }).to_list(1000)
+    
+    total_funcionarios = 0
+    total_comissao = 0.0
+    detalhes_empresas = []
+    
+    for indicacao in indicacoes_ativas:
+        empresa_id = indicacao.get("empresa_cadastrada_id")
+        if not empresa_id:
+            continue
+        
+        # Buscar dados da empresa
+        empresa = await db.empresas.find_one(
+            {"id": empresa_id, "status": "ativo"},
+            {"_id": 0, "id": 1, "name": 1, "num_colaboradores": 1}
+        )
+        
+        if empresa:
+            num_func = empresa.get("num_colaboradores", 0)
+            comissao_empresa = num_func * VALOR_POR_FUNCIONARIO * PORCENTAGEM_COMISSAO
+            
+            total_funcionarios += num_func
+            total_comissao += comissao_empresa
+            
+            detalhes_empresas.append({
+                "empresa_id": empresa["id"],
+                "empresa_nome": empresa["name"],
+                "funcionarios": num_func,
+                "valor_base": num_func * VALOR_POR_FUNCIONARIO,
+                "comissao": comissao_empresa
+            })
+    
+    return {
+        "mes": mes,
+        "total_funcionarios": total_funcionarios,
+        "total_comissao": round(total_comissao, 2),
+        "porcentagem": f"{PORCENTAGEM_COMISSAO * 100}%",
+        "valor_por_funcionario": VALOR_POR_FUNCIONARIO,
+        "detalhes_empresas": detalhes_empresas
+    }
+
+
+async def registrar_comissao_mensal(parceiro_id: str, mes: str = None):
+    """
+    Registra a comissão do mês na collection de comissões.
+    Usado para histórico e pagamento.
+    """
+    if not mes:
+        now = datetime.now(timezone.utc)
+        mes = now.strftime("%Y-%m")
+    
+    # Verificar se já existe registro para este mês
+    existente = await db.parceiro_comissoes.find_one({
+        "parceiro_id": parceiro_id,
+        "mes": mes
+    })
+    
+    if existente:
+        return existente
+    
+    # Calcular comissão
+    calculo = await calcular_comissao_parceiro(parceiro_id, mes)
+    
+    # Buscar parceiro
+    parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id}, {"_id": 0})
+    
+    comissao = {
+        "id": str(uuid.uuid4()),
+        "parceiro_id": parceiro_id,
+        "parceiro_nome": parceiro.get("nome_empresa", ""),
+        "mes": mes,
+        "total_funcionarios": calculo["total_funcionarios"],
+        "valor_comissao": calculo["total_comissao"],
+        "detalhes": calculo["detalhes_empresas"],
+        "status": "pendente",  # pendente, aprovado, pago
+        "aprovado_em": None,
+        "pago_em": None,
+        "comprovante_url": None,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.parceiro_comissoes.insert_one(comissao)
+    
+    # Notificar parceiro
+    if calculo["total_comissao"] > 0:
+        await criar_notificacao_parceiro(
+            parceiro_id=parceiro_id,
+            tipo="comissao_gerada",
+            titulo=f"Comissão de {mes} Calculada",
+            mensagem=f"Sua comissão do mês de {mes} foi calculada: R$ {calculo['total_comissao']:.2f} ({calculo['total_funcionarios']} funcionários ativos)",
+            dados={"comissao_id": comissao["id"], "valor": calculo["total_comissao"]}
+        )
+    
+    return comissao
+
+
+@router.get("/dashboard/comissoes/calcular")
+async def calcular_comissao_atual(
+    mes: str = None,
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """
+    Calcula a comissão do parceiro para um mês específico.
+    Endpoint para visualização, não registra no histórico.
+    """
+    calculo = await calcular_comissao_parceiro(parceiro["id"], mes)
+    return calculo
+
+
+@router.get("/dashboard/comissoes/historico")
+async def get_historico_comissoes(
+    parceiro: dict = Depends(get_current_parceiro),
+    limit: int = 12
+):
+    """
+    Retorna o histórico de comissões do parceiro.
+    Por padrão, retorna os últimos 12 meses.
+    """
+    comissoes = await db.parceiro_comissoes.find(
+        {"parceiro_id": parceiro["id"]},
+        {"_id": 0}
+    ).sort("mes", -1).limit(limit).to_list(limit)
+    
+    # Calcular totais
+    total_recebido = sum(c["valor_comissao"] for c in comissoes if c.get("status") == "pago")
+    total_pendente = sum(c["valor_comissao"] for c in comissoes if c.get("status") in ["pendente", "aprovado"])
+    
+    return {
+        "comissoes": comissoes,
+        "total_recebido": round(total_recebido, 2),
+        "total_pendente": round(total_pendente, 2),
+        "total_geral": round(total_recebido + total_pendente, 2)
+    }
+
+
+@router.post("/admin/comissoes/{comissao_id}/aprovar")
+async def aprovar_comissao(
+    comissao_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Admin aprova uma comissão para pagamento.
+    """
+    if current_user.get("role") not in ["admin", "superadmin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso não autorizado")
+    
+    result = await db.parceiro_comissoes.update_one(
+        {"id": comissao_id},
+        {"$set": {
+            "status": "aprovado",
+            "aprovado_em": datetime.now(timezone.utc).isoformat(),
+            "aprovado_por": current_user.get("id")
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Comissão não encontrada")
+    
+    # Buscar comissão e notificar parceiro
+    comissao = await db.parceiro_comissoes.find_one({"id": comissao_id}, {"_id": 0})
+    if comissao:
+        await criar_notificacao_parceiro(
+            parceiro_id=comissao["parceiro_id"],
+            tipo="comissao_gerada",
+            titulo="Comissão Aprovada para Pagamento",
+            mensagem=f"Sua comissão de R$ {comissao['valor_comissao']:.2f} referente a {comissao['mes']} foi aprovada e será paga em breve.",
+            dados={"comissao_id": comissao_id}
+        )
+    
+    return {"success": True}
+
+
+@router.post("/admin/comissoes/{comissao_id}/pagar")
+async def registrar_pagamento_comissao(
+    comissao_id: str,
+    comprovante_url: str = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Admin registra o pagamento de uma comissão.
+    """
+    if current_user.get("role") not in ["admin", "superadmin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso não autorizado")
+    
+    result = await db.parceiro_comissoes.update_one(
+        {"id": comissao_id},
+        {"$set": {
+            "status": "pago",
+            "pago_em": datetime.now(timezone.utc).isoformat(),
+            "pago_por": current_user.get("id"),
+            "comprovante_url": comprovante_url
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Comissão não encontrada")
+    
+    # Buscar comissão e notificar parceiro
+    comissao = await db.parceiro_comissoes.find_one({"id": comissao_id}, {"_id": 0})
+    if comissao:
+        await criar_notificacao_parceiro(
+            parceiro_id=comissao["parceiro_id"],
+            tipo="comissao_paga",
+            titulo="💰 Comissão Paga!",
+            mensagem=f"Sua comissão de R$ {comissao['valor_comissao']:.2f} referente a {comissao['mes']} foi paga! Verifique sua conta.",
+            dados={"comissao_id": comissao_id, "valor": comissao["valor_comissao"]}
+        )
+        
+        # Atualizar total de comissões do parceiro
+        await db.empresas_parceiras.update_one(
+            {"id": comissao["parceiro_id"]},
+            {"$inc": {"total_comissoes": comissao["valor_comissao"]}}
+        )
+    
+    return {"success": True}
+
+
+@router.get("/admin/comissoes/pendentes")
+async def get_comissoes_pendentes(
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Lista todas as comissões pendentes de aprovação/pagamento.
+    """
+    if current_user.get("role") not in ["admin", "superadmin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso não autorizado")
+    
+    comissoes = await db.parceiro_comissoes.find(
+        {"status": {"$in": ["pendente", "aprovado"]}},
+        {"_id": 0}
+    ).sort("mes", -1).to_list(100)
+    
+    return {"comissoes": comissoes}
 
 async def send_partner_approval_email(parceiro: dict):
     """Envia email de aprovação para o parceiro."""
