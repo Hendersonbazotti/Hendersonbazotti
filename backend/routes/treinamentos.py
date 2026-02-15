@@ -49,6 +49,35 @@ class ProgressoCreate(BaseModel):
     concluido: bool = False
 
 
+# ============ ADMIN ENDPOINTS ============
+
+@router.get("/admin")
+async def list_treinamentos_admin():
+    """Listar TODOS treinamentos para administração (ativos e inativos)"""
+    if db is None:
+        return []
+    
+    treinamentos = await db.treinamentos.find({}, {"_id": 0}).sort("order", 1).to_list(500)
+    
+    # Transformar campos para o formato esperado pelo frontend
+    result = []
+    for t in treinamentos:
+        result.append({
+            "id": t.get("id"),
+            "title": t.get("titulo") or t.get("title", ""),
+            "description": t.get("descricao") or t.get("description", ""),
+            "video_url": t.get("url") or t.get("video_url", ""),
+            "tipo": t.get("tipo", "gestores"),
+            "order": t.get("ordem") or t.get("order", 0),
+            "duration_minutes": t.get("duracao_minutos") or t.get("duration_minutes"),
+            "is_active": t.get("is_active", True),
+            "created_at": t.get("created_at"),
+            "updated_at": t.get("updated_at")
+        })
+    
+    return result
+
+
 # ============ TREINAMENTOS ============
 
 @router.get("/")
