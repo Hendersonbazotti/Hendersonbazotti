@@ -272,7 +272,8 @@ async def login(credentials: UserLogin):
         
         panel_role_mapping = {
             "empresa": ["empresa", "rh", "admin_empresa", "colaborador"],
-            "parceiro": ["contabilidade", "parceiro", "empresa_parceira"],
+            "empresa_parceira": ["empresa_parceira"],
+            "parceiro": ["contabilidade", "parceiro"],
             "representante": ["representante"],
             "ouvidoria": ["ouvidoria"],
             "advogado": ["advogado"],
@@ -282,9 +283,11 @@ async def login(credentials: UserLogin):
         if allowed_panel and allowed_panel != credentials.panel:
             panel_names = {
                 "empresa": "Painel Empresa",
-                "parceiro": "Painel Parceiro",
+                "empresa_parceira": "Painel Empresa Parceira",
+                "parceiro": "Painel Contabilidade",
                 "representante": "Painel Representante",
                 "ouvidoria": "Painel Ouvidoria",
+                "advogado": "Painel Advogado",
                 "admin": "Painel NR-1 SOCIAL"
             }
             raise HTTPException(
