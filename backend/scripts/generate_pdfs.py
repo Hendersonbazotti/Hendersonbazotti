@@ -91,7 +91,7 @@ def get_styles():
     ))
     
     styles.add(ParagraphStyle(
-        name='BodyText',
+        name='BodyTextCustom',
         parent=styles['Normal'],
         fontSize=11,
         textColor=SLATE_DARK,
@@ -124,7 +124,7 @@ def get_styles():
     ))
     
     styles.add(ParagraphStyle(
-        name='Footer',
+        name='FooterCustom',
         parent=styles['Normal'],
         fontSize=9,
         textColor=SLATE_LIGHT,
