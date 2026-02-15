@@ -104,6 +104,7 @@ function Login() {
       // Map tab ID to panel name expected by backend
       const panelMap = {
         'empresa': 'empresa',
+        'empresa_parceira': 'empresa_parceira',
         'contabilidade': 'parceiro',
         'representante': 'representante',
         'ouvidoria': 'ouvidoria',
