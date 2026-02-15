@@ -61,10 +61,10 @@ function Login() {
       id: 'representante', 
       label: 'Painel Representante', 
       icon: Users, 
-      description: 'Acesso para representantes comerciais',
-      registerLink: '/representante/cadastro',
-      registerText: 'Representante ainda não está cadastrado?',
-      registerLabel: 'Criar Conta'
+      description: 'Acesso para representantes autônomos',
+      registerLink: '/cadastro-representante',
+      registerText: 'Quer ser representante?',
+      registerLabel: 'Cadastre-se'
     },
     { 
       id: 'portal', 
