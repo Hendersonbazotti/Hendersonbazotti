@@ -95,20 +95,21 @@ class TestEmpresasParceirasEndpoints:
     
     def test_get_parceiros_publico(self):
         """Test getting public partners list"""
-        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/publico")
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/public/list")
         assert response.status_code == 200
         data = response.json()
-        assert "empresas" in data
-        print(f"✅ Empresas Parceiras loaded - {len(data['empresas'])} partners")
+        assert "estados" in data
+        assert "total" in data
+        print(f"✅ Empresas Parceiras loaded - {data['total']} partners in {len(data['estados'])} states")
     
     def test_get_parceiros_por_estado(self):
         """Test getting partners by state"""
-        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/publico")
+        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/public/list")
         assert response.status_code == 200
         data = response.json()
         # Check that we have states
-        if data.get("empresas"):
-            print(f"✅ Partners available in {len(data['empresas'])} records")
+        assert len(data.get("estados", [])) > 0
+        print(f"✅ Partners available in {len(data['estados'])} states")
 
 
 class TestHealthCheck:
