@@ -219,16 +219,45 @@ async def create_treinamento(treino: TreinamentoCreate):
 
 
 @router.put("/{treino_id}")
-async def update_treinamento(treino_id: str, update: TreinamentoUpdate):
-    """Atualizar treinamento"""
+async def update_treinamento(treino_id: str, update: dict):
+    """Atualizar treinamento - aceita campos em inglês ou português"""
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
-    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
-    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    # Aceitar campos em inglês ou português
+    if "title" in update or "titulo" in update:
+        val = update.get("title") or update.get("titulo")
+        update_data["title"] = val
+        update_data["titulo"] = val
+    if "description" in update or "descricao" in update:
+        val = update.get("description") or update.get("descricao")
+        update_data["description"] = val
+        update_data["descricao"] = val
+    if "video_url" in update or "url" in update:
+        val = update.get("video_url") or update.get("url")
+        update_data["video_url"] = val
+        update_data["url"] = val
+    if "tipo" in update:
+        update_data["tipo"] = update["tipo"]
+    if "order" in update or "ordem" in update:
+        val = update.get("order") or update.get("ordem")
+        update_data["order"] = val
+        update_data["ordem"] = val
+    if "duration_minutes" in update or "duracao_minutos" in update:
+        val = update.get("duration_minutes") or update.get("duracao_minutos")
+        update_data["duration_minutes"] = val
+        update_data["duracao_minutos"] = val
+    if "is_active" in update:
+        update_data["is_active"] = update["is_active"]
+    if "obrigatorio" in update:
+        update_data["obrigatorio"] = update["obrigatorio"]
+    if "categoria" in update:
+        update_data["categoria"] = update["categoria"]
     
     result = await db.treinamentos.update_one({"id": treino_id}, {"$set": update_data})
-    if result.modified_count == 0:
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Treinamento não encontrado")
     
     return {"success": True, "message": "Treinamento atualizado"}
