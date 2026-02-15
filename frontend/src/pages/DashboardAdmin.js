@@ -211,9 +211,16 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
-            <Link to="/admin/empresas-parceiras" className="flex items-center px-4 py-2 hover:bg-slate-800 rounded text-teal-400" data-testid="sidebar-empresas-parceiras">
-              <Handshake className="h-4 w-4 mr-2" />
-              Empresas Parceiras
+            <Link to="/admin/empresas-parceiras" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-teal-400" data-testid="sidebar-empresas-parceiras">
+              <span>
+                <Handshake className="h-4 w-4 inline mr-2" />
+                Empresas Parceiras
+              </span>
+              {badges.parceiros_pendentes > 0 && (
+                <span className="bg-teal-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.parceiros_pendentes}
+                </span>
+              )}
             </Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
               Home Pública
