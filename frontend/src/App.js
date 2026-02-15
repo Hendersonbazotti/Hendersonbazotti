@@ -458,11 +458,20 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Admin Representantes */}
+            <Route 
+              path="/admin/representantes" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminRepresentantesPage />
+                </PrivateRoute>
+              } 
+            />
             <Route 
               path="/dashboard/representante" 
               element={
                 <PrivateRoute role="representante">
-                  <DashboardRepresentante />
+                  <DashboardRepresentanteNovo />
                 </PrivateRoute>
               } 
             />
