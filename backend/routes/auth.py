@@ -272,7 +272,7 @@ async def login(credentials: UserLogin):
         
         panel_role_mapping = {
             "empresa": ["empresa", "rh", "admin_empresa", "colaborador"],
-            "parceiro": ["contabilidade", "parceiro"],
+            "parceiro": ["contabilidade", "parceiro", "empresa_parceira"],
             "representante": ["representante"],
             "ouvidoria": ["ouvidoria"],
             "advogado": ["advogado"],
