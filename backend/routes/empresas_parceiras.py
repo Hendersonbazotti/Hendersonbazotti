@@ -360,6 +360,7 @@ async def aprovar_empresa_parceira(
 ):
     """
     Aprova ou rejeita uma empresa parceira.
+    Envia email de notificação ao parceiro.
     """
     parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
     if not parceiro:
@@ -377,16 +378,26 @@ async def aprovar_empresa_parceira(
         update_data["approved_at"] = datetime.now(timezone.utc).isoformat()
         # Criar usuário para acesso ao dashboard
         await create_parceiro_user(db, parceiro)
+        
+        # Enviar email de aprovação
+        try:
+            await send_partner_approval_email(parceiro)
+        except Exception as e:
+            print(f"Erro ao enviar email de aprovação: {e}")
+            
     elif data.status == "rejeitado":
         update_data["motivo_rejeicao"] = data.motivo_rejeicao
+        
+        # Enviar email de rejeição
+        try:
+            await send_partner_rejection_email(parceiro, data.motivo_rejeicao)
+        except Exception as e:
+            print(f"Erro ao enviar email de rejeição: {e}")
     
     await db.empresas_parceiras.update_one(
         {"id": parceiro_id},
         {"$set": update_data}
     )
-    
-    # Enviar email de notificação (se configurado)
-    # TODO: Implementar envio de email
     
     return {
         "success": True,
