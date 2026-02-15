@@ -1,0 +1,791 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { 
+  Building2, Users, DollarSign, Link2, Mail, Send, Download, Copy,
+  TrendingUp, Clock, CheckCircle, XCircle, AlertCircle, Wallet,
+  Plus, Eye, RefreshCw, Loader2, ExternalLink, FileText,
+  CreditCard, Building, Phone, User
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+function DashboardParceiro() {
+  const { user, token, logout } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [dashboardData, setDashboardData] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
+  
+  // Modal states
+  const [showNovaIndicacao, setShowNovaIndicacao] = useState(false);
+  const [showDadosBancarios, setShowDadosBancarios] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+  
+  // Form states
+  const [novaIndicacao, setNovaIndicacao] = useState({
+    empresa_nome: '',
+    empresa_cnpj: '',
+    contato_nome: '',
+    contato_email: '',
+    contato_telefone: '',
+    mensagem_personalizada: ''
+  });
+  
+  const [dadosBancarios, setDadosBancarios] = useState({
+    banco: '',
+    agencia: '',
+    conta: '',
+    tipo_conta: 'corrente',
+    titular: '',
+    cpf_cnpj: '',
+    pix_tipo: '',
+    pix_chave: ''
+  });
+
+  useEffect(() => {
+    if (!user || user.role !== 'empresa_parceira') {
+      toast.error('Acesso não autorizado');
+      navigate('/login');
+      return;
+    }
+    fetchDashboard();
+  }, [user]);
+
+  const fetchDashboard = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(`${API}/empresas-parceiras/dashboard/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setDashboardData(res.data);
+      
+      // Carregar dados bancários se existirem
+      if (res.data.parceiro?.dados_bancarios) {
+        setDadosBancarios(res.data.parceiro.dados_bancarios);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar dashboard:', error);
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        toast.error('Sessão expirada. Faça login novamente.');
+        logout();
+        navigate('/login');
+      } else {
+        toast.error('Erro ao carregar dashboard');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCriarIndicacao = async () => {
+    if (!novaIndicacao.empresa_nome || !novaIndicacao.contato_nome || !novaIndicacao.contato_email) {
+      toast.error('Preencha os campos obrigatórios');
+      return;
+    }
+    
+    setActionLoading(true);
+    try {
+      const res = await axios.post(`${API}/empresas-parceiras/dashboard/indicacoes`, novaIndicacao, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Indicação criada com sucesso!');
+      setShowNovaIndicacao(false);
+      setNovaIndicacao({
+        empresa_nome: '',
+        empresa_cnpj: '',
+        contato_nome: '',
+        contato_email: '',
+        contato_telefone: '',
+        mensagem_personalizada: ''
+      });
+      fetchDashboard();
+    } catch (error) {
+      console.error('Erro ao criar indicação:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao criar indicação');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleSalvarDadosBancarios = async () => {
+    if (!dadosBancarios.banco || !dadosBancarios.agencia || !dadosBancarios.conta || !dadosBancarios.titular) {
+      toast.error('Preencha os campos obrigatórios');
+      return;
+    }
+    
+    setActionLoading(true);
+    try {
+      await axios.put(`${API}/empresas-parceiras/dashboard/dados-bancarios`, dadosBancarios, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Dados bancários salvos com sucesso!');
+      setShowDadosBancarios(false);
+      fetchDashboard();
+    } catch (error) {
+      console.error('Erro ao salvar dados bancários:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao salvar dados bancários');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    toast.success('Link copiado para a área de transferência!');
+  };
+
+  const formatPhone = (value) => {
+    return value
+      .replace(/\D/g, '')
+      .replace(/^(\d{2})(\d)/, '($1) $2')
+      .replace(/(\d{5})(\d)/, '$1-$2')
+      .substring(0, 15);
+  };
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'enviado':
+        return <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/50">Enviado</Badge>;
+      case 'cadastrado':
+        return <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/50">Cadastrado</Badge>;
+      case 'ativo':
+        return <Badge className="bg-green-500/20 text-green-400 border-green-500/50">Ativo</Badge>;
+      case 'expirado':
+        return <Badge className="bg-red-500/20 text-red-400 border-red-500/50">Expirado</Badge>;
+      default:
+        return <Badge className="bg-slate-500/20 text-slate-400">{status}</Badge>;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-teal-500 mx-auto mb-4" />
+          <p className="text-slate-400">Carregando dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { parceiro, stats, indicacoes_recentes, comissoes_recentes } = dashboardData || {};
+  const linkReferencia = `${window.location.origin}/cadastro-empresa?parceiro=${parceiro?.referral_code}`;
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white" data-testid="dashboard-parceiro">
+      {/* Header */}
+      <header className="bg-slate-800 border-b border-slate-700 px-6 py-4">
+        <div className="flex justify-between items-center max-w-7xl mx-auto">
+          <div className="flex items-center gap-4">
+            <div className="bg-teal-500/20 p-2 rounded-lg">
+              <Building2 className="h-6 w-6 text-teal-400" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">{parceiro?.nome_empresa}</h1>
+              <p className="text-sm text-slate-400">Painel do Parceiro</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <Button onClick={fetchDashboard} variant="outline" size="sm" className="border-slate-600">
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+            <Button onClick={logout} variant="ghost" size="sm" className="text-slate-400 hover:text-white">
+              Sair
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <Card className="bg-slate-800 border-slate-700">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-400">Total de Indicações</p>
+                  <p className="text-3xl font-bold">{stats?.total_indicacoes || 0}</p>
+                </div>
+                <div className="bg-blue-500/20 p-3 rounded-lg">
+                  <Send className="h-6 w-6 text-blue-400" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-400">Clientes Ativos</p>
+                  <p className="text-3xl font-bold text-green-400">{stats?.indicacoes_ativas || 0}</p>
+                </div>
+                <div className="bg-green-500/20 p-3 rounded-lg">
+                  <CheckCircle className="h-6 w-6 text-green-400" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-400">Funcionários Ativos</p>
+                  <p className="text-3xl font-bold text-teal-400">{stats?.total_funcionarios_ativos || 0}</p>
+                </div>
+                <div className="bg-teal-500/20 p-3 rounded-lg">
+                  <Users className="h-6 w-6 text-teal-400" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-400">Comissão Mensal</p>
+                  <p className="text-3xl font-bold text-yellow-400">
+                    R$ {(stats?.comissao_mensal_projetada || 0).toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-yellow-500/20 p-3 rounded-lg">
+                  <DollarSign className="h-6 w-6 text-yellow-400" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Link de Referência */}
+        <Card className="bg-gradient-to-r from-teal-900/50 to-teal-800/30 border-teal-500/30 mb-8">
+          <CardContent className="pt-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Link2 className="h-5 w-5 text-teal-400" />
+                  Seu Link de Indicação
+                </h3>
+                <p className="text-sm text-slate-400 mt-1">
+                  Compartilhe este link com potenciais clientes. Válido por 20 dias após o envio.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Input 
+                  value={linkReferencia}
+                  readOnly
+                  className="bg-slate-900/50 border-slate-600 text-sm w-96"
+                />
+                <Button onClick={() => copyToClipboard(linkReferencia)} className="bg-teal-600 hover:bg-teal-700">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="bg-slate-800 border border-slate-700">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-teal-500">Visão Geral</TabsTrigger>
+            <TabsTrigger value="indicacoes" className="data-[state=active]:bg-teal-500">Indicações</TabsTrigger>
+            <TabsTrigger value="comissoes" className="data-[state=active]:bg-teal-500">Comissões</TabsTrigger>
+            <TabsTrigger value="materiais" className="data-[state=active]:bg-teal-500">Materiais</TabsTrigger>
+          </TabsList>
+
+          {/* Tab: Visão Geral */}
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Indicações Recentes */}
+              <Card className="bg-slate-800 border-slate-700">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-lg">Indicações Recentes</CardTitle>
+                    <CardDescription>Últimas indicações enviadas</CardDescription>
+                  </div>
+                  <Button onClick={() => setShowNovaIndicacao(true)} size="sm" className="bg-teal-600 hover:bg-teal-700">
+                    <Plus className="h-4 w-4 mr-1" />
+                    Nova
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {indicacoes_recentes?.length > 0 ? (
+                    <div className="space-y-3">
+                      {indicacoes_recentes.slice(0, 5).map((ind) => (
+                        <div key={ind.id} className="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg">
+                          <div>
+                            <p className="font-medium">{ind.empresa_nome}</p>
+                            <p className="text-sm text-slate-400">{ind.contato_nome}</p>
+                          </div>
+                          {getStatusBadge(ind.status)}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-slate-400">
+                      <Send className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Nenhuma indicação ainda</p>
+                      <Button onClick={() => setShowNovaIndicacao(true)} className="mt-4 bg-teal-600 hover:bg-teal-700">
+                        Criar Primeira Indicação
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Resumo de Comissões */}
+              <Card className="bg-slate-800 border-slate-700">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-lg">Resumo de Comissões</CardTitle>
+                    <CardDescription>25% de R$29,90 por funcionário/mês</CardDescription>
+                  </div>
+                  <Button onClick={() => setShowDadosBancarios(true)} size="sm" variant="outline" className="border-slate-600">
+                    <Wallet className="h-4 w-4 mr-1" />
+                    PIX
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center p-4 bg-yellow-500/10 rounded-lg border border-yellow-500/30">
+                      <div>
+                        <p className="text-sm text-slate-400">Comissão Pendente</p>
+                        <p className="text-2xl font-bold text-yellow-400">
+                          R$ {(stats?.total_comissoes_pendentes || 0).toFixed(2)}
+                        </p>
+                      </div>
+                      <Clock className="h-8 w-8 text-yellow-400" />
+                    </div>
+                    <div className="flex justify-between items-center p-4 bg-green-500/10 rounded-lg border border-green-500/30">
+                      <div>
+                        <p className="text-sm text-slate-400">Total Pago</p>
+                        <p className="text-2xl font-bold text-green-400">
+                          R$ {(stats?.total_comissoes_pagas || 0).toFixed(2)}
+                        </p>
+                      </div>
+                      <CheckCircle className="h-8 w-8 text-green-400" />
+                    </div>
+                    <p className="text-xs text-slate-500 text-center">
+                      Pagamentos realizados todo dia 10 via PIX
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Tab: Indicações */}
+          <TabsContent value="indicacoes">
+            <Card className="bg-slate-800 border-slate-700">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Minhas Indicações</CardTitle>
+                  <CardDescription>Gerencie suas indicações de clientes</CardDescription>
+                </div>
+                <Button onClick={() => setShowNovaIndicacao(true)} className="bg-teal-600 hover:bg-teal-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nova Indicação
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {indicacoes_recentes?.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-slate-900/50">
+                        <tr>
+                          <th className="text-left p-3 text-slate-400 font-medium">Empresa</th>
+                          <th className="text-left p-3 text-slate-400 font-medium">Contato</th>
+                          <th className="text-left p-3 text-slate-400 font-medium">Status</th>
+                          <th className="text-left p-3 text-slate-400 font-medium">Expira em</th>
+                          <th className="text-right p-3 text-slate-400 font-medium">Ações</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-700">
+                        {indicacoes_recentes.map((ind) => (
+                          <tr key={ind.id} className="hover:bg-slate-700/50">
+                            <td className="p-3">
+                              <p className="font-medium">{ind.empresa_nome}</p>
+                              <p className="text-sm text-slate-400">{ind.empresa_cnpj}</p>
+                            </td>
+                            <td className="p-3">
+                              <p>{ind.contato_nome}</p>
+                              <p className="text-sm text-slate-400">{ind.contato_email}</p>
+                            </td>
+                            <td className="p-3">{getStatusBadge(ind.status)}</td>
+                            <td className="p-3 text-sm text-slate-400">
+                              {new Date(ind.expira_em).toLocaleDateString('pt-BR')}
+                            </td>
+                            <td className="p-3 text-right">
+                              <Button 
+                                size="sm" 
+                                variant="ghost"
+                                onClick={() => copyToClipboard(`${window.location.origin}${ind.link_referencia}`)}
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-slate-400">
+                    <Send className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg mb-2">Nenhuma indicação criada</p>
+                    <p className="text-sm mb-6">Comece indicando empresas para ganhar comissões</p>
+                    <Button onClick={() => setShowNovaIndicacao(true)} className="bg-teal-600 hover:bg-teal-700">
+                      Criar Primeira Indicação
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tab: Comissões */}
+          <TabsContent value="comissoes">
+            <Card className="bg-slate-800 border-slate-700">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Histórico de Comissões</CardTitle>
+                  <CardDescription>Acompanhe seus ganhos mensais</CardDescription>
+                </div>
+                <Button onClick={() => setShowDadosBancarios(true)} variant="outline" className="border-slate-600">
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Dados Bancários
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {comissoes_recentes?.length > 0 ? (
+                  <div className="space-y-4">
+                    {comissoes_recentes.map((com) => (
+                      <div key={com.id} className="flex items-center justify-between p-4 bg-slate-900/50 rounded-lg">
+                        <div>
+                          <p className="font-medium">{com.mes_referencia}</p>
+                          <p className="text-sm text-slate-400">{com.descricao}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-teal-400">R$ {com.valor?.toFixed(2)}</p>
+                          <Badge className={com.status === 'pago' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
+                            {com.status === 'pago' ? 'Pago' : 'Pendente'}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-slate-400">
+                    <DollarSign className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg mb-2">Nenhuma comissão ainda</p>
+                    <p className="text-sm">Suas comissões aparecerão aqui quando seus clientes indicados se tornarem ativos</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tab: Materiais */}
+          <TabsContent value="materiais">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="bg-slate-800 border-slate-700">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-teal-400" />
+                    PDF de Apresentação
+                  </CardTitle>
+                  <CardDescription>Material para enviar aos seus clientes</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Use este PDF para apresentar os benefícios da plataforma NR-1 SOCIAL aos seus clientes potenciais.
+                  </p>
+                  <div className="flex gap-2">
+                    <a 
+                      href={`${API}/pdfs/nr1_social_apresentacao.pdf`} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex-1"
+                    >
+                      <Button className="w-full bg-teal-600 hover:bg-teal-700">
+                        <Eye className="h-4 w-4 mr-2" />
+                        Visualizar
+                      </Button>
+                    </a>
+                    <a 
+                      href={`${API}/pdfs/nr1_social_apresentacao.pdf`} 
+                      download
+                      className="flex-1"
+                    >
+                      <Button variant="outline" className="w-full border-slate-600">
+                        <Download className="h-4 w-4 mr-2" />
+                        Download
+                      </Button>
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-slate-800 border-slate-700">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Link2 className="h-5 w-5 text-teal-400" />
+                    Link para WhatsApp
+                  </CardTitle>
+                  <CardDescription>Copie o link e envie por WhatsApp</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Compartilhe seu link de indicação junto com o PDF via WhatsApp para facilitar o contato.
+                  </p>
+                  <div className="space-y-3">
+                    <div className="flex gap-2">
+                      <Input 
+                        value={linkReferencia}
+                        readOnly
+                        className="bg-slate-900/50 border-slate-600 text-sm"
+                      />
+                      <Button onClick={() => copyToClipboard(linkReferencia)} variant="outline" className="border-slate-600">
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <a 
+                      href={`https://wa.me/?text=Olá! Conheça a plataforma NR-1 SOCIAL para conformidade com a NR-1 e telemedicina empresarial. Acesse: ${encodeURIComponent(linkReferencia)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button className="w-full bg-green-600 hover:bg-green-700">
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Compartilhar no WhatsApp
+                      </Button>
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* Modal: Nova Indicação */}
+      <Dialog open={showNovaIndicacao} onOpenChange={setShowNovaIndicacao}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5 text-teal-400" />
+              Nova Indicação de Cliente
+            </DialogTitle>
+            <DialogDescription>
+              Preencha os dados do cliente potencial. Um link único será gerado para acompanhamento.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Nome da Empresa *</Label>
+              <Input
+                value={novaIndicacao.empresa_nome}
+                onChange={(e) => setNovaIndicacao(prev => ({ ...prev, empresa_nome: e.target.value }))}
+                placeholder="Razão social ou nome fantasia"
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+            <div>
+              <Label>CNPJ (opcional)</Label>
+              <Input
+                value={novaIndicacao.empresa_cnpj}
+                onChange={(e) => setNovaIndicacao(prev => ({ ...prev, empresa_cnpj: e.target.value }))}
+                placeholder="00.000.000/0000-00"
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Nome do Contato *</Label>
+                <Input
+                  value={novaIndicacao.contato_nome}
+                  onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_nome: e.target.value }))}
+                  placeholder="Nome completo"
+                  className="bg-slate-900 border-slate-700"
+                />
+              </div>
+              <div>
+                <Label>Telefone</Label>
+                <Input
+                  value={novaIndicacao.contato_telefone}
+                  onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_telefone: formatPhone(e.target.value) }))}
+                  placeholder="(00) 00000-0000"
+                  className="bg-slate-900 border-slate-700"
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Email do Contato *</Label>
+              <Input
+                type="email"
+                value={novaIndicacao.contato_email}
+                onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_email: e.target.value }))}
+                placeholder="email@empresa.com"
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+            <div>
+              <Label>Mensagem Personalizada (opcional)</Label>
+              <Textarea
+                value={novaIndicacao.mensagem_personalizada}
+                onChange={(e) => setNovaIndicacao(prev => ({ ...prev, mensagem_personalizada: e.target.value }))}
+                placeholder="Adicione uma mensagem pessoal para o cliente..."
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowNovaIndicacao(false)} className="border-slate-600">
+              Cancelar
+            </Button>
+            <Button onClick={handleCriarIndicacao} disabled={actionLoading} className="bg-teal-600 hover:bg-teal-700">
+              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+              Criar Indicação
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Dados Bancários */}
+      <Dialog open={showDadosBancarios} onOpenChange={setShowDadosBancarios}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-teal-400" />
+              Dados Bancários para Recebimento
+            </DialogTitle>
+            <DialogDescription>
+              Configure sua conta para receber as comissões via PIX todo dia 10.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Banco *</Label>
+                <Input
+                  value={dadosBancarios.banco}
+                  onChange={(e) => setDadosBancarios(prev => ({ ...prev, banco: e.target.value }))}
+                  placeholder="Nome do banco"
+                  className="bg-slate-900 border-slate-700"
+                />
+              </div>
+              <div>
+                <Label>Tipo de Conta *</Label>
+                <Select 
+                  value={dadosBancarios.tipo_conta} 
+                  onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, tipo_conta: v }))}
+                >
+                  <SelectTrigger className="bg-slate-900 border-slate-700">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="corrente">Corrente</SelectItem>
+                    <SelectItem value="poupanca">Poupança</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Agência *</Label>
+                <Input
+                  value={dadosBancarios.agencia}
+                  onChange={(e) => setDadosBancarios(prev => ({ ...prev, agencia: e.target.value }))}
+                  placeholder="0000"
+                  className="bg-slate-900 border-slate-700"
+                />
+              </div>
+              <div>
+                <Label>Conta *</Label>
+                <Input
+                  value={dadosBancarios.conta}
+                  onChange={(e) => setDadosBancarios(prev => ({ ...prev, conta: e.target.value }))}
+                  placeholder="00000-0"
+                  className="bg-slate-900 border-slate-700"
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Nome do Titular *</Label>
+              <Input
+                value={dadosBancarios.titular}
+                onChange={(e) => setDadosBancarios(prev => ({ ...prev, titular: e.target.value }))}
+                placeholder="Nome completo"
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+            <div>
+              <Label>CPF/CNPJ do Titular *</Label>
+              <Input
+                value={dadosBancarios.cpf_cnpj}
+                onChange={(e) => setDadosBancarios(prev => ({ ...prev, cpf_cnpj: e.target.value }))}
+                placeholder="000.000.000-00"
+                className="bg-slate-900 border-slate-700"
+              />
+            </div>
+            <div className="border-t border-slate-700 pt-4">
+              <Label className="text-teal-400">Chave PIX (preferencial)</Label>
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div>
+                  <Label className="text-sm text-slate-400">Tipo</Label>
+                  <Select 
+                    value={dadosBancarios.pix_tipo} 
+                    onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, pix_tipo: v }))}
+                  >
+                    <SelectTrigger className="bg-slate-900 border-slate-700">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cpf">CPF</SelectItem>
+                      <SelectItem value="cnpj">CNPJ</SelectItem>
+                      <SelectItem value="email">E-mail</SelectItem>
+                      <SelectItem value="telefone">Telefone</SelectItem>
+                      <SelectItem value="aleatoria">Chave Aleatória</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm text-slate-400">Chave</Label>
+                  <Input
+                    value={dadosBancarios.pix_chave}
+                    onChange={(e) => setDadosBancarios(prev => ({ ...prev, pix_chave: e.target.value }))}
+                    placeholder="Sua chave PIX"
+                    className="bg-slate-900 border-slate-700"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDadosBancarios(false)} className="border-slate-600">
+              Cancelar
+            </Button>
+            <Button onClick={handleSalvarDadosBancarios} disabled={actionLoading} className="bg-teal-600 hover:bg-teal-700">
+              {actionLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle className="h-4 w-4 mr-2" />}
+              Salvar Dados
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export default DashboardParceiro;
