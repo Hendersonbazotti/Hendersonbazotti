@@ -87,8 +87,13 @@ function EmpresasParceirasPage() {
     }));
   };
 
-  // Filtrar por busca
+  // Filtrar por busca e estado selecionado
   const filteredEstados = dados?.estados?.map(estado => {
+    // Filtrar por estado selecionado
+    if (selectedEstado !== 'todos' && estado.estado !== selectedEstado) {
+      return null;
+    }
+    
     if (!searchTerm) return estado;
     
     const cidadesFiltradas = estado.cidades.filter(cidade => {
@@ -109,6 +114,16 @@ function EmpresasParceirasPage() {
     
     return cidadesFiltradas.length > 0 ? { ...estado, cidades: cidadesFiltradas } : null;
   }).filter(Boolean) || [];
+
+  // Auto-expandir quando um estado específico é selecionado
+  useEffect(() => {
+    if (selectedEstado !== 'todos') {
+      setExpandedStates(prev => ({
+        ...prev,
+        [selectedEstado]: true
+      }));
+    }
+  }, [selectedEstado]);
 
   return (
     <div className="min-h-screen bg-slate-900 text-white" data-testid="empresas-parceiras-page">
