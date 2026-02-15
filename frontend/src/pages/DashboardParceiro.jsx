@@ -68,6 +68,11 @@ function DashboardParceiro() {
       return;
     }
     fetchDashboard();
+    fetchNotificacoes();
+    
+    // Polling de notificações a cada 30 segundos
+    const interval = setInterval(fetchNotificacoes, 30000);
+    return () => clearInterval(interval);
   }, [user]);
 
   const fetchDashboard = async () => {
@@ -93,6 +98,59 @@ function DashboardParceiro() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchNotificacoes = async () => {
+    try {
+      const res = await axios.get(`${API}/empresas-parceiras/dashboard/notificacoes`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setNotificacoes(res.data.notificacoes || []);
+      setNotificacoesNaoLidas(res.data.nao_lidas || 0);
+    } catch (error) {
+      console.error('Erro ao carregar notificações:', error);
+    }
+  };
+
+  const marcarNotificacaoLida = async (notificacaoId) => {
+    try {
+      await axios.put(`${API}/empresas-parceiras/dashboard/notificacoes/${notificacaoId}/marcar-lida`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchNotificacoes();
+    } catch (error) {
+      console.error('Erro ao marcar notificação como lida:', error);
+    }
+  };
+
+  const marcarTodasLidas = async () => {
+    try {
+      await axios.put(`${API}/empresas-parceiras/dashboard/notificacoes/marcar-todas-lidas`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchNotificacoes();
+      toast.success('Todas as notificações foram marcadas como lidas');
+    } catch (error) {
+      console.error('Erro ao marcar todas como lidas:', error);
+    }
+  };
+
+  const getNotificacaoIcon = (tipo) => {
+    switch (tipo) {
+      case 'indicacao_enviada':
+        return <Send className="h-4 w-4 text-blue-400" />;
+      case 'indicacao_cadastrada':
+        return <UserPlus className="h-4 w-4 text-yellow-400" />;
+      case 'indicacao_ativa':
+        return <CheckCircle className="h-4 w-4 text-green-400" />;
+      case 'indicacao_expirada':
+        return <Clock className="h-4 w-4 text-red-400" />;
+      case 'comissao_gerada':
+      case 'comissao_paga':
+        return <DollarSign className="h-4 w-4 text-yellow-400" />;
+      default:
+        return <Bell className="h-4 w-4 text-slate-400" />;
     }
   };
 
