@@ -3,15 +3,20 @@ Rotas para gerenciamento de Empresas Parceiras
 - Cadastro público de empresas parceiras
 - Listagem pública de parceiros aprovados
 - Aprovação/Rejeição pelo admin
+- Dashboard do Parceiro com CRM de indicações
+- Sistema de comissões (25% de R$29,90/funcionário)
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr
 from typing import Optional, List
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import uuid
+import secrets
 
 router = APIRouter(prefix="/api/empresas-parceiras", tags=["empresas-parceiras"])
+security = HTTPBearer()
 
 # Dependências injetadas
 db = None
@@ -22,6 +27,21 @@ def set_dependencies(database, current_user_dep=None):
     db = database
     get_current_user = current_user_dep
 
+# 8 Segmentos de Parceiros Obrigatórios
+SEGMENTOS_PARCEIROS = [
+    {"id": "consultoria_sst", "nome": "Consultoria de SST"},
+    {"id": "consultoria_rh", "nome": "Consultoria de RH"},
+    {"id": "treinamento_corporativo", "nome": "Treinamento Corporativo"},
+    {"id": "seguros_empresariais", "nome": "Seguros Empresariais"},
+    {"id": "medicina_ocupacional", "nome": "Medicina Ocupacional"},
+    {"id": "contabilidade", "nome": "Contabilidade"},
+    {"id": "engenheiro_seguranca", "nome": "Engenheiros de Segurança do Trabalho"},
+    {"id": "profissional_autonomo", "nome": "Profissionais Autônomos de Consultoria"},
+]
+
+# Limite de parceiros por cidade/segmento
+LIMITE_PARCEIROS_POR_CIDADE_SEGMENTO = 3
+
 # Models
 class EmpresaParceiraCreate(BaseModel):
     nome_empresa: str
@@ -31,6 +51,7 @@ class EmpresaParceiraCreate(BaseModel):
     site: Optional[str] = None
     cidade: str
     estado: str  # UF de 2 caracteres
+    segmento: str  # ID do segmento (obrigatório)
     descricao_servicos: str  # Frase de descrição (ex: "Assessoria para RH")
     responsavel_nome: str
     responsavel_email: EmailStr
@@ -48,6 +69,24 @@ class EmpresaParceiraUpdate(BaseModel):
 class EmpresaParceiraApproval(BaseModel):
     status: str  # "aprovado" ou "rejeitado"
     motivo_rejeicao: Optional[str] = None
+
+class IndicacaoCreate(BaseModel):
+    empresa_nome: str
+    empresa_cnpj: Optional[str] = None
+    contato_nome: str
+    contato_email: EmailStr
+    contato_telefone: str
+    mensagem_personalizada: Optional[str] = None
+
+class DadosBancariosUpdate(BaseModel):
+    banco: str
+    agencia: str
+    conta: str
+    tipo_conta: str  # corrente, poupanca
+    titular: str
+    cpf_cnpj: str
+    pix_tipo: Optional[str] = None  # cpf, cnpj, email, telefone, aleatoria
+    pix_chave: Optional[str] = None
 
 
 # ==================== ROTAS PÚBLICAS ====================
