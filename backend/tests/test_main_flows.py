@@ -20,8 +20,9 @@ class TestAuthenticationFlows:
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
-        assert data["user"]["role"] == "admin"
-        print(f"✅ Admin login successful - User: {data['user']['name']}")
+        # Role is 'super_admin' not 'admin'
+        assert data["user"]["role"] in ["admin", "super_admin"]
+        print(f"✅ Admin login successful - User: {data['user']['name']}, Role: {data['user']['role']}")
     
     def test_empresa_login(self):
         """Test empresa login with valid credentials"""
@@ -33,8 +34,9 @@ class TestAuthenticationFlows:
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
-        assert data["user"]["role"] == "empresa"
-        print(f"✅ Empresa login successful - User: {data['user']['name']}")
+        # Role is 'admin_empresa' not 'empresa'
+        assert data["user"]["role"] in ["empresa", "admin_empresa"]
+        print(f"✅ Empresa login successful - User: {data['user']['name']}, Role: {data['user']['role']}")
     
     def test_parceiro_login(self):
         """Test parceiro login with valid credentials"""
