@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -6,7 +6,7 @@ import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 import { 
   Building2, User, Mail, Phone, Globe, MapPin, FileText, Lock, 
-  Check, ArrowRight, ArrowLeft, Loader2
+  Check, ArrowRight, ArrowLeft, Loader2, Briefcase, AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +37,9 @@ function CadastroParceiroPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [segmentos, setSegmentos] = useState([]);
+  const [disponibilidade, setDisponibilidade] = useState(null);
+  const [checkingDisponibilidade, setCheckingDisponibilidade] = useState(false);
   const [formData, setFormData] = useState({
     // Dados da Empresa
     nome_empresa: '',
@@ -46,6 +49,7 @@ function CadastroParceiroPage() {
     site: '',
     cidade: '',
     estado: '',
+    segmento: '',
     descricao_servicos: '',
     // Responsável
     responsavel_nome: '',
@@ -55,6 +59,41 @@ function CadastroParceiroPage() {
     senha: '',
     confirmar_senha: ''
   });
+
+  useEffect(() => {
+    // Buscar segmentos disponíveis
+    axios.get(`${API}/empresas-parceiras/segmentos`)
+      .then(res => setSegmentos(res.data.segmentos || []))
+      .catch(err => console.error('Erro ao buscar segmentos:', err));
+  }, []);
+
+  // Verificar disponibilidade quando cidade, estado e segmento mudam
+  useEffect(() => {
+    if (formData.cidade && formData.estado && formData.segmento) {
+      checkDisponibilidade();
+    } else {
+      setDisponibilidade(null);
+    }
+  }, [formData.cidade, formData.estado, formData.segmento]);
+
+  const checkDisponibilidade = async () => {
+    setCheckingDisponibilidade(true);
+    try {
+      const res = await axios.get(`${API}/empresas-parceiras/verificar-disponibilidade`, {
+        params: {
+          cidade: formData.cidade,
+          estado: formData.estado,
+          segmento: formData.segmento
+        }
+      });
+      setDisponibilidade(res.data);
+    } catch (error) {
+      console.error('Erro ao verificar disponibilidade:', error);
+      setDisponibilidade(null);
+    } finally {
+      setCheckingDisponibilidade(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
