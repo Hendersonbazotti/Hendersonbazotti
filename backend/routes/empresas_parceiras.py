@@ -920,6 +920,112 @@ def get_icone_notificacao(tipo: str) -> str:
     return icones.get(tipo, "bell")
 
 
+# ==================== FUNÇÕES PARA ATUALIZAÇÃO DE STATUS ====================
+
+async def atualizar_status_indicacao(
+    indicacao_code: str,
+    novo_status: str,
+    empresa_id: str = None
+):
+    """
+    Atualiza o status de uma indicação e notifica o parceiro.
+    Chamado quando uma empresa indicada se cadastra ou ativa.
+    
+    Status possíveis: enviado -> cadastrado -> ativo | expirado
+    """
+    indicacao = await db.parceiro_indicacoes.find_one({"code": indicacao_code})
+    if not indicacao:
+        return None
+    
+    status_atual = indicacao.get("status")
+    parceiro_id = indicacao.get("parceiro_id")
+    empresa_nome = indicacao.get("empresa_nome")
+    
+    # Validar transição de status
+    transicoes_validas = {
+        "enviado": ["cadastrado", "expirado"],
+        "cadastrado": ["ativo", "expirado"],
+        "ativo": [],
+        "expirado": []
+    }
+    
+    if novo_status not in transicoes_validas.get(status_atual, []):
+        return None
+    
+    # Atualizar indicação
+    update_data = {
+        "status": novo_status,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    if novo_status == "cadastrado":
+        update_data["cadastrado_em"] = datetime.now(timezone.utc).isoformat()
+        update_data["empresa_cadastrada_id"] = empresa_id
+    elif novo_status == "ativo":
+        update_data["ativado_em"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.parceiro_indicacoes.update_one(
+        {"code": indicacao_code},
+        {"$set": update_data}
+    )
+    
+    # Criar notificação para o parceiro
+    notificacoes_config = {
+        "cadastrado": {
+            "tipo": "indicacao_cadastrada",
+            "titulo": "Cliente Cadastrado!",
+            "mensagem": f"A empresa {empresa_nome} se cadastrou através do seu link! Acompanhe o progresso no seu CRM."
+        },
+        "ativo": {
+            "tipo": "indicacao_ativa",
+            "titulo": "Cliente Ativado! 💰",
+            "mensagem": f"A empresa {empresa_nome} ativou a assinatura! Você começará a receber comissões."
+        },
+        "expirado": {
+            "tipo": "indicacao_expirada",
+            "titulo": "Link Expirado",
+            "mensagem": f"O link de indicação para {empresa_nome} expirou. Crie uma nova indicação se necessário."
+        }
+    }
+    
+    if novo_status in notificacoes_config:
+        config = notificacoes_config[novo_status]
+        await criar_notificacao_parceiro(
+            parceiro_id=parceiro_id,
+            tipo=config["tipo"],
+            titulo=config["titulo"],
+            mensagem=config["mensagem"],
+            dados={"indicacao_id": indicacao["id"], "empresa_nome": empresa_nome, "empresa_id": empresa_id}
+        )
+    
+    # Se ativou, atualizar contador de convertidos
+    if novo_status == "ativo":
+        await db.empresas_parceiras.update_one(
+            {"id": parceiro_id},
+            {"$inc": {"total_convertidos": 1}}
+        )
+    
+    return indicacao
+
+
+@router.post("/webhook/indicacao-status")
+async def webhook_atualizar_status_indicacao(
+    code: str,
+    status: str,
+    empresa_id: str = None
+):
+    """
+    Webhook interno para atualizar status de indicação.
+    Chamado pelo sistema quando uma empresa indicada realiza uma ação.
+    """
+    resultado = await atualizar_status_indicacao(code, status, empresa_id)
+    
+    if not resultado:
+        raise HTTPException(status_code=404, detail="Indicação não encontrada ou transição inválida")
+    
+    return {"success": True, "status": status}
+
+
 
 # ==================== EMAIL HELPERS ====================
 
