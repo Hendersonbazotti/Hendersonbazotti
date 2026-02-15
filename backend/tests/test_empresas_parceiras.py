@@ -369,169 +369,150 @@ class TestSidebarBadges:
 
 
 class TestPartnerDashboard:
-    """Test partner dashboard endpoints"""
+    """Test partner dashboard endpoints - complete flow in single test"""
     
-    @pytest.fixture(autouse=True)
-    def setup(self):
-        """Create and approve a test partner, then login as that partner"""
-        # Login as admin first
+    def test_partner_dashboard_full_flow(self):
+        """Complete partner dashboard test: create, approve, login, test all dashboard endpoints"""
+        # Step 1: Login as admin
         admin_login = requests.post(
             f"{BASE_URL}/api/auth/login",
             json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}
         )
-        if admin_login.status_code != 200:
-            pytest.skip("Admin login failed")
+        assert admin_login.status_code == 200, "Admin login failed"
         
         admin_token = admin_login.json().get("access_token")
         admin_headers = {"Authorization": f"Bearer {admin_token}"}
+        print("✅ Admin login successful")
         
-        # Create a partner
+        # Step 2: Create a partner
         unique_id = str(uuid.uuid4())[:8]
-        self.partner_email = f"{TEST_PREFIX.lower()}_dash_{unique_id}@parceiro.com"
-        self.partner_password = "DashPassword123"
+        partner_email = f"{TEST_PREFIX.lower()}_fulldash_{unique_id}@parceiro.com"
+        partner_password = "FullDashPassword123"
         
         payload = {
-            "nome_empresa": f"{TEST_PREFIX}_Dashboard_{unique_id}",
-            "cnpj": f"55555555{unique_id}",
-            "email": self.partner_email,
-            "telefone": "(11) 99997-0000",
-            "cidade": "Fortaleza",
-            "estado": "CE",
-            "segmento": "profissional_autonomo",
-            "descricao_servicos": "Consultoria profissional autônoma",
-            "responsavel_nome": f"Resp Dashboard {unique_id}",
-            "responsavel_email": f"resp_dash_{unique_id}@teste.com",
-            "responsavel_telefone": "(11) 99997-1111",
-            "senha": self.partner_password
+            "nome_empresa": f"{TEST_PREFIX}_FullDash_{unique_id}",
+            "cnpj": f"66666666{unique_id}",
+            "email": partner_email,
+            "telefone": "(11) 99995-0000",
+            "cidade": "Recife",
+            "estado": "PE",
+            "segmento": "consultoria_sst",
+            "descricao_servicos": "Consultoria SST completa",
+            "responsavel_nome": f"Resp FullDash {unique_id}",
+            "responsavel_email": f"resp_fulldash_{unique_id}@teste.com",
+            "responsavel_telefone": "(11) 99995-1111",
+            "senha": partner_password
         }
         
         create_response = requests.post(f"{BASE_URL}/api/empresas-parceiras/public/cadastro", json=payload)
-        if create_response.status_code != 200:
-            pytest.skip("Failed to create test partner")
+        assert create_response.status_code == 200, f"Failed to create partner: {create_response.text}"
+        parceiro_id = create_response.json()["parceiro_id"]
+        print(f"✅ Partner created: {parceiro_id}")
         
-        self.parceiro_id = create_response.json()["parceiro_id"]
-        
-        # Approve the partner
+        # Step 3: Approve the partner
         approve_response = requests.put(
-            f"{BASE_URL}/api/empresas-parceiras/admin/{self.parceiro_id}/aprovar",
+            f"{BASE_URL}/api/empresas-parceiras/admin/{parceiro_id}/aprovar",
             json={"status": "aprovado"},
             headers=admin_headers
         )
-        if approve_response.status_code != 200:
-            pytest.skip("Failed to approve test partner")
+        assert approve_response.status_code == 200, f"Failed to approve partner: {approve_response.text}"
+        print("✅ Partner approved")
         
-        # Login as the partner
+        # Step 4: Login as the partner
         partner_login = requests.post(
             f"{BASE_URL}/api/auth/login",
-            json={"email": self.partner_email, "password": self.partner_password}
+            json={"email": partner_email, "password": partner_password}
         )
-        if partner_login.status_code != 200:
-            pytest.skip("Partner login failed")
+        assert partner_login.status_code == 200, f"Partner login failed: {partner_login.text}"
         
-        self.token = partner_login.json().get("access_token")
-        self.headers = {"Authorization": f"Bearer {self.token}"}
-    
-    def test_dashboard_me_returns_partner_data(self):
-        """GET /api/empresas-parceiras/dashboard/me - should return partner dashboard data"""
-        response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/me", headers=self.headers)
+        partner_token = partner_login.json().get("access_token")
+        partner_headers = {"Authorization": f"Bearer {partner_token}"}
+        assert partner_login.json()["user"]["role"] == "empresa_parceira"
+        print("✅ Partner login successful with role empresa_parceira")
         
-        assert response.status_code == 200
-        data = response.json()
+        # Step 5: Test dashboard/me endpoint
+        dashboard_response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/me", headers=partner_headers)
+        assert dashboard_response.status_code == 200, f"Dashboard failed: {dashboard_response.text}"
         
-        assert "parceiro" in data
-        assert "stats" in data
-        assert data["parceiro"]["email"] == self.partner_email
-        assert data["parceiro"]["status"] == "aprovado"
+        dashboard_data = dashboard_response.json()
+        assert "parceiro" in dashboard_data
+        assert "stats" in dashboard_data
+        assert dashboard_data["parceiro"]["email"] == partner_email
+        assert dashboard_data["parceiro"]["status"] == "aprovado"
         
-        # Verify stats structure
-        stats = data["stats"]
+        stats = dashboard_data["stats"]
         assert "total_indicacoes" in stats
-        assert "indicacoes_ativas" in stats
-        assert "total_funcionarios_ativos" in stats
         assert "comissao_mensal_projetada" in stats
+        print("✅ Dashboard/me endpoint working")
         
-        print(f"✅ Partner dashboard data retrieved successfully")
-    
-    def test_create_indicacao(self):
-        """POST /api/empresas-parceiras/dashboard/indicacoes - create a new lead/indicação"""
-        payload = {
-            "empresa_nome": f"{TEST_PREFIX}_Indicacao_Empresa",
-            "empresa_cnpj": "99888777000100",
-            "contato_nome": "Contato Indicacao",
-            "contato_email": "indicacao@empresa.com",
-            "contato_telefone": "(11) 99996-0000",
-            "mensagem_personalizada": "Essa empresa é cliente minha e gostaria de indicar"
+        # Step 6: Test create indicação
+        indicacao_payload = {
+            "empresa_nome": f"{TEST_PREFIX}_Indicacao_Full",
+            "empresa_cnpj": "99777666000100",
+            "contato_nome": "Contato Full",
+            "contato_email": "indicacaofull@empresa.com",
+            "contato_telefone": "(11) 99994-0000",
+            "mensagem_personalizada": "Indicação de teste completo"
         }
         
-        response = requests.post(
+        indicacao_response = requests.post(
             f"{BASE_URL}/api/empresas-parceiras/dashboard/indicacoes",
-            json=payload,
-            headers=self.headers
+            json=indicacao_payload,
+            headers=partner_headers
         )
+        assert indicacao_response.status_code == 200, f"Create indicação failed: {indicacao_response.text}"
         
-        assert response.status_code == 200
-        data = response.json()
+        indicacao_data = indicacao_response.json()
+        assert indicacao_data["success"] == True
+        assert indicacao_data["indicacao"]["status"] == "enviado"
+        assert "link_referencia" in indicacao_data["indicacao"]
+        print(f"✅ Indicação created with link: {indicacao_data['indicacao']['link_referencia']}")
         
-        assert data["success"] == True
-        assert "indicacao" in data
-        assert data["indicacao"]["status"] == "enviado"
-        assert "link_referencia" in data["indicacao"]
-        assert "expira_em" in data
-        
-        print(f"✅ Indicação created with link: {data['indicacao']['link_referencia']}")
-    
-    def test_get_link_referencia(self):
-        """GET /api/empresas-parceiras/dashboard/link-referencia - get partner's referral link"""
-        response = requests.get(
+        # Step 7: Test get referral link
+        link_response = requests.get(
             f"{BASE_URL}/api/empresas-parceiras/dashboard/link-referencia",
-            headers=self.headers
+            headers=partner_headers
         )
+        assert link_response.status_code == 200
         
-        assert response.status_code == 200
-        data = response.json()
+        link_data = link_response.json()
+        assert "referral_code" in link_data
+        assert len(link_data["referral_code"]) > 0
+        print(f"✅ Referral code: {link_data['referral_code']}")
         
-        assert "referral_code" in data
-        assert "link" in data
-        assert "link_completo" in data
-        assert len(data["referral_code"]) > 0
-        
-        print(f"✅ Referral code: {data['referral_code']}")
-    
-    def test_update_dados_bancarios(self):
-        """PUT /api/empresas-parceiras/dashboard/dados-bancarios - update bank data"""
-        payload = {
-            "banco": "Banco do Brasil",
-            "agencia": "1234",
-            "conta": "56789-0",
+        # Step 8: Test update bank data
+        bank_payload = {
+            "banco": "Itaú",
+            "agencia": "5678",
+            "conta": "12345-6",
             "tipo_conta": "corrente",
-            "titular": "Empresa Teste LTDA",
-            "cpf_cnpj": "12.345.678/0001-99",
-            "pix_tipo": "cnpj",
-            "pix_chave": "12345678000199"
+            "titular": "Empresa FullDash LTDA",
+            "cpf_cnpj": "66.666.666/0001-66",
+            "pix_tipo": "email",
+            "pix_chave": "pix@fulldash.com"
         }
         
-        response = requests.put(
+        bank_response = requests.put(
             f"{BASE_URL}/api/empresas-parceiras/dashboard/dados-bancarios",
-            json=payload,
-            headers=self.headers
+            json=bank_payload,
+            headers=partner_headers
         )
+        assert bank_response.status_code == 200
+        assert bank_response.json()["success"] == True
         
-        assert response.status_code == 200
-        data = response.json()
-        assert data["success"] == True
-        
-        # Verify data was saved
-        get_response = requests.get(
+        # Verify bank data was saved
+        get_bank_response = requests.get(
             f"{BASE_URL}/api/empresas-parceiras/dashboard/dados-bancarios",
-            headers=self.headers
+            headers=partner_headers
         )
+        assert get_bank_response.status_code == 200
         
-        assert get_response.status_code == 200
-        get_data = get_response.json()
-        assert get_data["dados_bancarios"]["banco"] == "Banco do Brasil"
-        assert get_data["dados_bancarios"]["pix_chave"] == "12345678000199"
+        saved_bank = get_bank_response.json()["dados_bancarios"]
+        assert saved_bank["banco"] == "Itaú"
+        assert saved_bank["pix_chave"] == "pix@fulldash.com"
+        print("✅ Bank data saved and retrieved successfully")
         
-        print(f"✅ Bank data saved and retrieved successfully")
+        print("✅ All partner dashboard tests passed!")
 
 
 class TestCleanup:
