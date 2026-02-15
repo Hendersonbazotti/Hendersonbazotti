@@ -792,3 +792,178 @@ async def get_pdf_apresentacao():
         "nome": "NR-1 SOCIAL - Apresentação para Empresas"
     }
 
+
+
+# ==================== EMAIL HELPERS ====================
+
+async def send_partner_approval_email(parceiro: dict):
+    """Envia email de aprovação para o parceiro."""
+    try:
+        from email_module import send_email
+        
+        nome = parceiro.get("responsavel_nome", parceiro.get("nome_empresa"))
+        email = parceiro.get("email")
+        empresa = parceiro.get("nome_empresa")
+        referral_code = parceiro.get("referral_code", "")
+        
+        html_content = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <div style="background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 24px;">🎉 Parabéns! Você é um Parceiro NR-1 SOCIAL</h1>
+            </div>
+            <div style="background: #f8fafc; padding: 30px; border-radius: 0 0 10px 10px;">
+                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome}</strong>!</p>
+                
+                <p style="color: #334155; font-size: 16px;">
+                    Temos o prazer de informar que sua empresa <strong>{empresa}</strong> foi aprovada como 
+                    <strong>Parceira NR-1 SOCIAL</strong>!
+                </p>
+                
+                <div style="background: #0D9488; color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
+                    <p style="margin: 0 0 10px 0; font-size: 14px;">Seu código de parceiro:</p>
+                    <p style="margin: 0; font-size: 24px; font-weight: bold; letter-spacing: 2px;">{referral_code}</p>
+                </div>
+                
+                <h3 style="color: #0D9488; margin-top: 30px;">Próximos Passos:</h3>
+                <ol style="color: #334155; font-size: 14px; line-height: 1.8;">
+                    <li>Acesse o <strong>Painel do Parceiro</strong> com seu email e senha cadastrados</li>
+                    <li>Configure seus <strong>dados bancários</strong> para recebimento de comissões</li>
+                    <li>Comece a <strong>indicar clientes</strong> e acompanhe seus resultados</li>
+                </ol>
+                
+                <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0;">
+                    <p style="color: #92400E; margin: 0; font-size: 14px;">
+                        <strong>💰 Comissão:</strong> Você receberá <strong>25%</strong> de R$29,90 por cada 
+                        funcionário ativo das empresas que você indicar. Pagamento via PIX todo dia 10!
+                    </p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="https://nr1social.com.br/login" 
+                       style="background: #0D9488; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+                        Acessar Painel do Parceiro
+                    </a>
+                </div>
+                
+                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+                
+                <p style="color: #64748b; font-size: 12px; text-align: center;">
+                    NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1<br>
+                    Dúvidas? Responda este email ou acesse nossa Central de Ajuda.
+                </p>
+            </div>
+        </div>
+        """
+        
+        text_content = f"""
+Parabéns, {nome}!
+
+Sua empresa {empresa} foi aprovada como Parceira NR-1 SOCIAL!
+
+Seu código de parceiro: {referral_code}
+
+Próximos Passos:
+1. Acesse o Painel do Parceiro em https://nr1social.com.br/login
+2. Configure seus dados bancários para recebimento de comissões
+3. Comece a indicar clientes e acompanhe seus resultados
+
+Comissão: 25% de R$29,90 por funcionário ativo. Pagamento via PIX todo dia 10!
+
+NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
+        """
+        
+        await send_email(
+            to_email=email,
+            to_name=nome,
+            subject="🎉 Sua Parceria foi Aprovada! - NR-1 SOCIAL",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="partner_approval",
+            metadata={"parceiro_id": parceiro.get("id"), "empresa": empresa},
+            db=db
+        )
+        
+        print(f"Email de aprovação enviado para {email}")
+        
+    except Exception as e:
+        print(f"Erro ao enviar email de aprovação: {e}")
+
+
+async def send_partner_rejection_email(parceiro: dict, motivo: str = None):
+    """Envia email de rejeição para o parceiro."""
+    try:
+        from email_module import send_email
+        
+        nome = parceiro.get("responsavel_nome", parceiro.get("nome_empresa"))
+        email = parceiro.get("email")
+        empresa = parceiro.get("nome_empresa")
+        
+        motivo_texto = motivo or "Não foi possível aprovar sua solicitação neste momento."
+        
+        html_content = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <div style="background: #64748b; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 24px;">Atualização sobre sua Solicitação</h1>
+            </div>
+            <div style="background: #f8fafc; padding: 30px; border-radius: 0 0 10px 10px;">
+                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome}</strong>!</p>
+                
+                <p style="color: #334155; font-size: 16px;">
+                    Agradecemos seu interesse em se tornar um parceiro NR-1 SOCIAL.
+                </p>
+                
+                <p style="color: #334155; font-size: 16px;">
+                    Após análise, infelizmente não foi possível aprovar a solicitação da empresa 
+                    <strong>{empresa}</strong> neste momento.
+                </p>
+                
+                <div style="background: #FEE2E2; border-left: 4px solid #EF4444; padding: 15px; margin: 20px 0;">
+                    <p style="color: #991B1B; margin: 0; font-size: 14px;">
+                        <strong>Motivo:</strong> {motivo_texto}
+                    </p>
+                </div>
+                
+                <p style="color: #334155; font-size: 14px;">
+                    Se você acredita que houve um engano ou deseja mais informações, 
+                    entre em contato conosco respondendo este email.
+                </p>
+                
+                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+                
+                <p style="color: #64748b; font-size: 12px; text-align: center;">
+                    NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
+                </p>
+            </div>
+        </div>
+        """
+        
+        text_content = f"""
+Olá, {nome}!
+
+Agradecemos seu interesse em se tornar um parceiro NR-1 SOCIAL.
+
+Após análise, infelizmente não foi possível aprovar a solicitação da empresa {empresa} neste momento.
+
+Motivo: {motivo_texto}
+
+Se você acredita que houve um engano, entre em contato conosco.
+
+NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
+        """
+        
+        await send_email(
+            to_email=email,
+            to_name=nome,
+            subject="Atualização sobre sua Solicitação de Parceria - NR-1 SOCIAL",
+            html_content=html_content,
+            text_content=text_content,
+            template_type="partner_rejection",
+            metadata={"parceiro_id": parceiro.get("id"), "empresa": empresa, "motivo": motivo_texto},
+            db=db
+        )
+        
+        print(f"Email de rejeição enviado para {email}")
+        
+    except Exception as e:
+        print(f"Erro ao enviar email de rejeição: {e}")
+
