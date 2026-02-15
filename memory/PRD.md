@@ -244,6 +244,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 | **Empresa** | empresa@nr1.social.br | Morilio2025 | Painel Empresa |
 | **Advogado** | advogado@nr1.social.br | Morilio2025 | Painel Advogado |
 | **Empresa Parceira** | parceiro@nr1.social.br | Morilio2025 | Painel Empresa Parceira |
+| **Representante** | representante_teste@nr1.social.br | Teste123 | Painel Representante |
 
 ---
 
