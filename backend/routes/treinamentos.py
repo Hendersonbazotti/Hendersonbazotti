@@ -204,15 +204,43 @@ async def get_treinamento(treino_id: str):
 
 
 @router.post("/")
-async def create_treinamento(treino: TreinamentoCreate):
-    """Criar treinamento"""
+async def create_treinamento(treino: dict):
+    """Criar treinamento - aceita campos em inglês ou português"""
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
-    treino_dict = treino.model_dump()
-    treino_dict["id"] = str(uuid.uuid4())
-    treino_dict["is_active"] = True
-    treino_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    treino_dict = {
+        "id": str(uuid.uuid4()),
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Aceitar campos em inglês ou português
+    title = treino.get("title") or treino.get("titulo", "")
+    treino_dict["title"] = title
+    treino_dict["titulo"] = title
+    
+    desc = treino.get("description") or treino.get("descricao", "")
+    treino_dict["description"] = desc
+    treino_dict["descricao"] = desc
+    
+    url = treino.get("video_url") or treino.get("url", "")
+    treino_dict["video_url"] = url
+    treino_dict["url"] = url
+    
+    treino_dict["tipo"] = treino.get("tipo", "gestores")
+    
+    order = treino.get("order") or treino.get("ordem", 1)
+    treino_dict["order"] = order
+    treino_dict["ordem"] = order
+    
+    duration = treino.get("duration_minutes") or treino.get("duracao_minutos")
+    treino_dict["duration_minutes"] = duration
+    treino_dict["duracao_minutos"] = duration
+    
+    treino_dict["obrigatorio"] = treino.get("obrigatorio", False)
+    treino_dict["categoria"] = treino.get("categoria")
+    treino_dict["publico_alvo"] = treino.get("publico_alvo", ["empresa"])
     
     await db.treinamentos.insert_one(treino_dict)
     return {"success": True, "treinamento": {k: v for k, v in treino_dict.items() if k != "_id"}}
