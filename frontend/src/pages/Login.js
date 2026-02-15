@@ -121,6 +121,8 @@ function Login() {
         targetPath = '/dashboard/advogado';
       } else if (userRole === 'colaborador') {
         targetPath = '/dashboard/colaborador';
+      } else if (userRole === 'empresa_parceira') {
+        targetPath = '/dashboard/parceiro';
       } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
         targetPath = '/dashboard/empresa';
       }
