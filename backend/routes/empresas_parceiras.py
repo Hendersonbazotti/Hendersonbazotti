@@ -980,3 +980,196 @@ NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
     except Exception as e:
         print(f"Erro ao enviar email de rejeição: {e}")
 
+
+
+async def send_referral_email_with_pdf(
+    to_email: str,
+    to_name: str,
+    empresa_nome: str,
+    parceiro_nome: str,
+    parceiro_email: str,
+    link_referencia: str,
+    mensagem_personalizada: str = None,
+    indicacao_id: str = None
+):
+    """
+    Envia email de indicação para um cliente potencial com PDF anexo.
+    O email é personalizado com os dados do parceiro que indicou.
+    """
+    import smtplib
+    import os
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.application import MIMEApplication
+    
+    try:
+        # Configurações SMTP
+        smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+        smtp_user = os.environ.get("SMTP_USER", "")
+        smtp_pass = os.environ.get("SMTP_PASS", "")
+        from_name = os.environ.get("EMAIL_FROM_NAME", "NR-1 SOCIAL")
+        from_address = os.environ.get("EMAIL_FROM_ADDRESS", "")
+        app_url = os.environ.get("APP_URL", "https://nr1social.com.br")
+        
+        if not smtp_user or not smtp_pass:
+            print("SMTP não configurado, simulando envio de email")
+            return
+        
+        # Link completo
+        link_completo = f"{app_url}{link_referencia}"
+        
+        # Mensagem personalizada ou padrão
+        msg_personalizada = mensagem_personalizada or f"Através de nossa parceria com {parceiro_nome}, gostaríamos de apresentar a plataforma NR-1 SOCIAL para sua empresa."
+        
+        # Criar email
+        msg = MIMEMultipart('mixed')
+        msg['Subject'] = f"💼 {parceiro_nome} indica: Conformidade NR-1 para {empresa_nome}"
+        msg['From'] = f"{from_name} <{from_address}>"
+        msg['To'] = f"{to_name} <{to_email}>"
+        msg['Reply-To'] = parceiro_email
+        
+        # HTML do email
+        html_content = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <div style="background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 24px;">Conformidade NR-1 Simplificada</h1>
+                <p style="color: #E0F2F1; margin: 10px 0 0 0;">Telemedicina Empresarial + Saúde Mental</p>
+            </div>
+            <div style="background: #f8fafc; padding: 30px; border-radius: 0 0 10px 10px;">
+                <p style="color: #334155; font-size: 16px;">Olá, <strong>{to_name}</strong>!</p>
+                
+                <div style="background: #E0F2F1; border-left: 4px solid #0D9488; padding: 15px; margin: 20px 0;">
+                    <p style="color: #0F766E; margin: 0; font-size: 14px;">
+                        <strong>{parceiro_nome}</strong> indicou a plataforma NR-1 SOCIAL para sua empresa <strong>{empresa_nome}</strong>.
+                    </p>
+                </div>
+                
+                <p style="color: #334155; font-size: 14px;">
+                    {msg_personalizada}
+                </p>
+                
+                <h3 style="color: #0D9488; margin-top: 25px;">Por que NR-1 SOCIAL?</h3>
+                <ul style="color: #334155; font-size: 14px; line-height: 1.8;">
+                    <li>✅ <strong>Conformidade NR-1</strong> garantida com a legislação trabalhista</li>
+                    <li>✅ <strong>Telemedicina 24h</strong> para todos os colaboradores</li>
+                    <li>✅ <strong>Avaliações de Saúde Mental</strong> com relatórios completos</li>
+                    <li>✅ <strong>Canal de Denúncias</strong> anônimo e seguro</li>
+                    <li>✅ <strong>Preço acessível:</strong> R$29,90/colaborador/mês</li>
+                </ul>
+                
+                <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0;">
+                    <p style="color: #92400E; margin: 0; font-size: 14px;">
+                        <strong>🎁 OFERTA ESPECIAL:</strong> Por ter sido indicado por {parceiro_nome}, 
+                        sua empresa tem direito a <strong>14 dias grátis</strong> para testar a plataforma!
+                    </p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="{link_completo}" 
+                       style="background: #0D9488; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+                        Começar Gratuitamente
+                    </a>
+                </div>
+                
+                <p style="color: #64748b; font-size: 12px; text-align: center; margin-top: 25px;">
+                    Em anexo, você encontra nosso material de apresentação completo.
+                </p>
+                
+                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+                
+                <p style="color: #64748b; font-size: 12px; text-align: center;">
+                    NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1<br>
+                    <strong>Indicação de:</strong> {parceiro_nome} ({parceiro_email})
+                </p>
+            </div>
+        </div>
+        """
+        
+        text_content = f"""
+Olá, {to_name}!
+
+{parceiro_nome} indicou a plataforma NR-1 SOCIAL para sua empresa {empresa_nome}.
+
+{msg_personalizada}
+
+Por que NR-1 SOCIAL?
+✅ Conformidade NR-1 garantida com a legislação trabalhista
+✅ Telemedicina 24h para todos os colaboradores
+✅ Avaliações de Saúde Mental com relatórios completos
+✅ Canal de Denúncias anônimo e seguro
+✅ Preço acessível: R$29,90/colaborador/mês
+
+🎁 OFERTA ESPECIAL: Por ter sido indicado por {parceiro_nome}, sua empresa tem direito a 14 dias grátis!
+
+Acesse: {link_completo}
+
+Em anexo, você encontra nosso material de apresentação completo.
+
+---
+NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
+Indicação de: {parceiro_nome} ({parceiro_email})
+        """
+        
+        # Anexar conteúdo
+        msg_alternative = MIMEMultipart('alternative')
+        msg_alternative.attach(MIMEText(text_content, 'plain', 'utf-8'))
+        msg_alternative.attach(MIMEText(html_content, 'html', 'utf-8'))
+        msg.attach(msg_alternative)
+        
+        # Anexar PDF
+        pdf_path = "/app/backend/static/pdfs/nr1_social_apresentacao.pdf"
+        if os.path.exists(pdf_path):
+            with open(pdf_path, 'rb') as pdf_file:
+                pdf_attachment = MIMEApplication(pdf_file.read(), _subtype='pdf')
+                pdf_attachment.add_header(
+                    'Content-Disposition', 
+                    'attachment', 
+                    filename='NR1_SOCIAL_Apresentacao.pdf'
+                )
+                msg.attach(pdf_attachment)
+        
+        # Enviar
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        
+        print(f"Email de indicação enviado para {to_email}")
+        
+        # Registrar no log de emails
+        await db.email_logs.insert_one({
+            "id": str(uuid.uuid4()),
+            "to_email": to_email,
+            "to_name": to_name,
+            "subject": msg['Subject'],
+            "template_type": "partner_referral",
+            "status": "sent",
+            "metadata": {
+                "indicacao_id": indicacao_id,
+                "parceiro_nome": parceiro_nome,
+                "empresa_indicada": empresa_nome
+            },
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "sent_at": datetime.now(timezone.utc).isoformat()
+        })
+        
+    except Exception as e:
+        print(f"Erro ao enviar email de indicação: {e}")
+        # Registrar falha
+        await db.email_logs.insert_one({
+            "id": str(uuid.uuid4()),
+            "to_email": to_email,
+            "to_name": to_name,
+            "subject": f"Indicação de {parceiro_nome}",
+            "template_type": "partner_referral",
+            "status": "failed",
+            "error_message": str(e),
+            "metadata": {
+                "indicacao_id": indicacao_id,
+                "parceiro_nome": parceiro_nome,
+                "empresa_indicada": empresa_nome
+            },
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+        raise
