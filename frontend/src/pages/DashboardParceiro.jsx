@@ -634,44 +634,120 @@ function DashboardParceiro() {
 
           {/* Tab: Comissões */}
           <TabsContent value="comissoes">
-            <Card className="bg-slate-800 border-slate-700">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle>Histórico de Comissões</CardTitle>
-                  <CardDescription>Acompanhe seus ganhos mensais</CardDescription>
-                </div>
-                <Button onClick={() => setShowDadosBancarios(true)} variant="outline" className="border-slate-600">
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  Dados Bancários
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {comissoes_recentes?.length > 0 ? (
-                  <div className="space-y-4">
-                    {comissoes_recentes.map((com) => (
-                      <div key={com.id} className="flex items-center justify-between p-4 bg-slate-900/50 rounded-lg">
-                        <div>
-                          <p className="font-medium">{com.mes_referencia}</p>
-                          <p className="text-sm text-slate-400">{com.descricao}</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-lg font-bold text-teal-400">R$ {com.valor?.toFixed(2)}</p>
-                          <Badge className={com.status === 'pago' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
-                            {com.status === 'pago' ? 'Pago' : 'Pendente'}
-                          </Badge>
-                        </div>
+            <div className="space-y-6">
+              {/* Resumo de Comissões */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="bg-slate-800 border-slate-700">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-400">Comissão Atual</p>
+                        <p className="text-2xl font-bold text-teal-400">R$ {(stats?.comissao_mensal || 0).toFixed(2)}</p>
+                        <p className="text-xs text-slate-500 mt-1">{stats?.funcionarios_ativos || 0} funcionários ativos</p>
                       </div>
-                    ))}
+                      <div className="bg-teal-500/20 p-3 rounded-lg">
+                        <DollarSign className="h-6 w-6 text-teal-400" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-slate-800 border-slate-700">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-400">Total Pendente</p>
+                        <p className="text-2xl font-bold text-yellow-400">R$ {(stats?.comissao_pendente || 0).toFixed(2)}</p>
+                        <p className="text-xs text-slate-500 mt-1">Aguardando pagamento</p>
+                      </div>
+                      <div className="bg-yellow-500/20 p-3 rounded-lg">
+                        <Clock className="h-6 w-6 text-yellow-400" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="bg-slate-800 border-slate-700">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-400">Total Recebido</p>
+                        <p className="text-2xl font-bold text-green-400">R$ {(parceiro?.total_comissoes || 0).toFixed(2)}</p>
+                        <p className="text-xs text-slate-500 mt-1">Desde o início</p>
+                      </div>
+                      <div className="bg-green-500/20 p-3 rounded-lg">
+                        <Wallet className="h-6 w-6 text-green-400" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Explicação do Modelo */}
+              <Card className="bg-gradient-to-r from-teal-900/50 to-slate-800 border-teal-700">
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-4">
+                    <div className="bg-teal-500/20 p-3 rounded-lg flex-shrink-0">
+                      <TrendingUp className="h-6 w-6 text-teal-400" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-teal-300 mb-2">Como funciona sua comissão?</h4>
+                      <p className="text-sm text-slate-300">
+                        Você recebe <span className="font-bold text-teal-400">25% de R$29,90</span> por cada funcionário ativo 
+                        nas empresas que você indicou. Isso significa <span className="font-bold text-teal-400">R$7,48</span> por 
+                        funcionário por mês, creditado automaticamente enquanto a empresa permanecer ativa!
+                      </p>
+                    </div>
                   </div>
-                ) : (
-                  <div className="text-center py-12 text-slate-400">
-                    <DollarSign className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                    <p className="text-lg mb-2">Nenhuma comissão ainda</p>
-                    <p className="text-sm">Suas comissões aparecerão aqui quando seus clientes indicados se tornarem ativos</p>
+                </CardContent>
+              </Card>
+              
+              {/* Histórico */}
+              <Card className="bg-slate-800 border-slate-700">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Histórico de Comissões</CardTitle>
+                    <CardDescription>Acompanhe seus ganhos mensais</CardDescription>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                  <Button onClick={() => setShowDadosBancarios(true)} variant="outline" className="border-slate-600" data-testid="btn-dados-bancarios">
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    Dados Bancários
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {comissoes_recentes?.length > 0 ? (
+                    <div className="space-y-4">
+                      {comissoes_recentes.map((com) => (
+                        <div key={com.id} className="flex items-center justify-between p-4 bg-slate-900/50 rounded-lg">
+                          <div>
+                            <p className="font-medium">{com.mes}</p>
+                            <p className="text-sm text-slate-400">{com.total_funcionarios} funcionários ativos</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-lg font-bold text-teal-400">R$ {(com.valor_comissao || 0).toFixed(2)}</p>
+                            <Badge className={
+                              com.status === 'pago' 
+                                ? 'bg-green-500/20 text-green-400 border-green-500/50' 
+                                : com.status === 'aprovado'
+                                  ? 'bg-blue-500/20 text-blue-400 border-blue-500/50'
+                                  : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50'
+                            }>
+                              {com.status === 'pago' ? 'Pago' : com.status === 'aprovado' ? 'Aprovado' : 'Pendente'}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 text-slate-400">
+                      <DollarSign className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                      <p className="text-lg mb-2">Nenhuma comissão ainda</p>
+                      <p className="text-sm">Suas comissões aparecerão aqui quando seus clientes indicados se tornarem ativos</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Tab: Materiais */}
