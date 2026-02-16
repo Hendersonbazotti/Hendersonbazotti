@@ -564,6 +564,7 @@ function CRMPage() {
                 ))}
               </tbody>
             </table>
+            </div>
             {filteredLeads.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 Nenhum lead encontrado
