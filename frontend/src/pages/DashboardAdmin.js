@@ -740,6 +740,113 @@ function DashboardAdmin() {
           </TabsContent>
         </Tabs>
 
+        {/* Métricas por Localização - EPIC 3 */}
+        <div className="mt-8 grid md:grid-cols-2 gap-6">
+          {/* Empresas por UF */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <MapPin className="h-5 w-5 text-blue-600" />
+              Empresas por Estado
+            </h3>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {locationMetrics?.empresas_por_uf?.map((uf, idx) => (
+                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-700 w-8">{uf._id || 'N/A'}</span>
+                    <div className="flex-1 bg-slate-200 rounded-full h-2 w-24">
+                      <div 
+                        className="bg-blue-500 h-2 rounded-full" 
+                        style={{ width: `${(uf.total / Math.max(...(locationMetrics?.empresas_por_uf?.map(u => u.total) || [1]))) * 100}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-600">{uf.total} total</span>
+                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">{uf.ativas} ativas</span>
+                    {uf.inadimplentes > 0 && (
+                      <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">{uf.inadimplentes} inad.</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {(!locationMetrics?.empresas_por_uf || locationMetrics.empresas_por_uf.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhuma empresa com estado cadastrado</p>
+              )}
+            </div>
+          </div>
+
+          {/* Top Cidades */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Building2 className="h-5 w-5 text-purple-600" />
+              Top 10 Cidades
+            </h3>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {locationMetrics?.top_cidades?.map((cidade, idx) => (
+                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 flex items-center justify-center bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
+                      {idx + 1}
+                    </span>
+                    <span className="font-medium text-slate-700">{cidade.city}/{cidade.state}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-600">{cidade.total} empresas</span>
+                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">{cidade.ativas} ativas</span>
+                  </div>
+                </div>
+              ))}
+              {(!locationMetrics?.top_cidades || locationMetrics.top_cidades.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhuma cidade cadastrada</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Parceiros e Contabilidades por UF */}
+        <div className="mt-6 grid md:grid-cols-2 gap-6">
+          {/* Parceiros por UF */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Handshake className="h-5 w-5 text-teal-600" />
+              Parceiros por Estado
+            </h3>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {locationMetrics?.parceiros_por_uf?.map((uf, idx) => (
+                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                  <span className="font-bold text-slate-700">{uf._id || 'N/A'}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-600">{uf.total} total</span>
+                    <span className="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded">{uf.aprovados} aprovados</span>
+                  </div>
+                </div>
+              ))}
+              {(!locationMetrics?.parceiros_por_uf || locationMetrics.parceiros_por_uf.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhum parceiro com estado cadastrado</p>
+              )}
+            </div>
+          </div>
+
+          {/* Contabilidades por UF */}
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Scale className="h-5 w-5 text-amber-600" />
+              Contabilidades por Estado
+            </h3>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {locationMetrics?.contabilidades_por_uf?.map((uf, idx) => (
+                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                  <span className="font-bold text-slate-700">{uf._id || 'N/A'}</span>
+                  <span className="text-sm font-medium text-slate-600">{uf.total} contabilidades</span>
+                </div>
+              ))}
+              {(!locationMetrics?.contabilidades_por_uf || locationMetrics.contabilidades_por_uf.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">Nenhuma contabilidade com estado cadastrado</p>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Últimos Eventos */}
         <div className="mt-8 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
