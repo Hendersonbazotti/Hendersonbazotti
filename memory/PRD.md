@@ -3,7 +3,7 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 16/02/2026 - Bug Crítico de Sessão CORRIGIDO
+## Última Atualização: 16/02/2026 - Teste de Regressão COMPLETO
 
 ---
 
