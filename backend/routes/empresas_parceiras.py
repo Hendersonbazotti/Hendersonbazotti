@@ -1233,125 +1233,164 @@ NR-1 SOCIAL"""
         from email_module import send_email
         
         html_content = f"""
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
-                <h1 style="color: white; margin: 0; font-size: 24px;">🎉 Parabéns! Você é um Parceiro NR-1 SOCIAL</h1>
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc;">
+            <div style="background: #0D9488; padding: 20px; text-align: center;">
+                <h1 style="color: white; margin: 0;">NR-1 SOCIAL</h1>
             </div>
-            <div style="background: #f8fafc; padding: 30px; border-radius: 0 0 10px 10px;">
-                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome}</strong>!</p>
+            <div style="background: white; padding: 30px;">
+                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome_empresa}</strong>.</p>
                 
                 <p style="color: #334155; font-size: 16px;">
-                    Temos o prazer de informar que sua empresa <strong>{empresa}</strong> foi aprovada como 
-                    <strong>Parceira NR-1 SOCIAL</strong>!
+                    Estamos gratos por sua inscrição. Agora sua empresa faz parte do 
+                    <strong>Núcleo de Empresas Parceiras da NR-1 SOCIAL</strong>.
                 </p>
                 
-                <div style="background: #0D9488; color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
-                    <p style="margin: 0 0 10px 0; font-size: 14px;">Seu código de parceiro:</p>
-                    <p style="margin: 0; font-size: 24px; font-weight: bold; letter-spacing: 2px;">{referral_code}</p>
-                </div>
+                <p style="color: #334155; font-size: 16px;">
+                    O objetivo do Núcleo é promover a indicação de serviços entre empresas (B2B), 
+                    fortalecendo conexões e oportunidades.
+                </p>
                 
-                <h3 style="color: #0D9488; margin-top: 30px;">Próximos Passos:</h3>
-                <ol style="color: #334155; font-size: 14px; line-height: 1.8;">
-                    <li>Acesse o <strong>Painel do Parceiro</strong> com seu email e senha cadastrados</li>
-                    <li>Configure seus <strong>dados bancários</strong> para recebimento de comissões</li>
-                    <li>Comece a <strong>indicar clientes</strong> e acompanhe seus resultados</li>
-                </ol>
-                
-                <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0;">
-                    <p style="color: #92400E; margin: 0; font-size: 14px;">
-                        <strong>💰 Comissão:</strong> Você receberá <strong>25%</strong> de R$29,90 por cada 
-                        funcionário ativo das empresas que você indicar. Pagamento via PIX todo dia 10!
-                    </p>
-                </div>
-                
-                <div style="text-align: center; margin-top: 30px;">
-                    <a href="https://nr1social.com.br/login" 
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="{login_url}" 
                        style="background: #0D9488; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
-                        Acessar Painel do Parceiro
+                        Acessar Dashboard
                     </a>
                 </div>
                 
-                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+                <p style="color: #334155; font-size: 16px;">
+                    Entre no seu dashboard para ver o passo a passo de como indicar a plataforma 
+                    NR-1 SOCIAL às empresas que você atende e acompanhar o status diretamente pelo painel.
+                </p>
                 
-                <p style="color: #64748b; font-size: 12px; text-align: center;">
-                    NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1<br>
-                    Dúvidas? Responda este email ou acesse nossa Central de Ajuda.
+                <p style="color: #334155; font-size: 16px;">
+                    Complete seu cadastro para gerar o link exclusivo da sua empresa. Esse link poderá 
+                    ser compartilhado dentro do Núcleo e sua empresa aparecerá no dashboard de todas 
+                    as empresas que usam a plataforma NR-1 SOCIAL.
+                </p>
+                
+                <p style="color: #334155; font-size: 16px; margin-top: 30px;">
+                    Atenciosamente,<br>
+                    <strong>NR-1 SOCIAL</strong>
                 </p>
             </div>
         </div>
         """
         
-        text_content = f"""
-Parabéns, {nome}!
-
-Sua empresa {empresa} foi aprovada como Parceira NR-1 SOCIAL!
-
-Seu código de parceiro: {referral_code}
-
-Próximos Passos:
-1. Acesse o Painel do Parceiro em https://nr1social.com.br/login
-2. Configure seus dados bancários para recebimento de comissões
-3. Comece a indicar clientes e acompanhe seus resultados
-
-Comissão: 25% de R$29,90 por funcionário ativo. Pagamento via PIX todo dia 10!
-
-NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
-        """
-        
         await send_email(
             to_email=email,
-            to_name=nome,
-            subject="🎉 Sua Parceria foi Aprovada! - NR-1 SOCIAL",
+            to_name=nome_empresa,
+            subject=subject,
             html_content=html_content,
-            text_content=text_content,
+            text_content=body_text,
             template_type="partner_approval",
-            metadata={"parceiro_id": parceiro.get("id"), "empresa": empresa},
+            metadata={"parceiro_id": parceiro.get("id"), "nome_empresa": nome_empresa},
             db=db
         )
+        
+        # Atualizar log como enviado
+        if log:
+            await update_notification_status(log["id"], "SENT")
         
         print(f"Email de aprovação enviado para {email}")
         
     except Exception as e:
+        # Atualizar log com erro
+        if log:
+            await update_notification_status(log["id"], "ERROR", str(e))
         print(f"Erro ao enviar email de aprovação: {e}")
 
 
-async def send_partner_rejection_email(parceiro: dict, motivo: str = None):
-    """Envia email de rejeição para o parceiro."""
+async def send_partner_archived_email(parceiro: dict):
+    """
+    Envia email de arquivamento para o parceiro.
+    Template EXATO conforme especificação do cliente.
+    Registra em notification_logs.
+    """
+    from routes.notification_logs import create_notification_log, update_notification_status
+    
+    nome_empresa = parceiro.get("nome_empresa")
+    email = parceiro.get("email")
+    
+    subject = "Cadastro arquivado — Núcleo de Empresas Parceiras NR-1 SOCIAL"
+    
+    body_text = f"""Olá, {nome_empresa}.
+
+Seu cadastro ficará com status pendente em nossos arquivos, pois atingimos o número ideal para o seu segmento na sua cidade, para que as indicações sejam mais efetivas.
+
+Se houver alteração e abertura de novas vagas, enviaremos um comunicado.
+
+Atenciosamente,
+NR-1 SOCIAL"""
+    
+    # Criar log de notificação
+    log = await create_notification_log(
+        type="PARTNER_ARCHIVED",
+        channel="EMAIL",
+        to_email=email,
+        from_email="contato@nr1.social.br",
+        subject=subject,
+        body_preview=body_text[:200],
+        status="PENDING",
+        metadata={"parceiro_id": parceiro.get("id"), "nome_empresa": nome_empresa}
+    )
+    
     try:
         from email_module import send_email
         
-        nome = parceiro.get("responsavel_nome", parceiro.get("nome_empresa"))
-        email = parceiro.get("email")
-        empresa = parceiro.get("nome_empresa")
-        
-        motivo_texto = motivo or "Não foi possível aprovar sua solicitação neste momento."
-        
         html_content = f"""
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="background: #64748b; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
-                <h1 style="color: white; margin: 0; font-size: 24px;">Atualização sobre sua Solicitação</h1>
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc;">
+            <div style="background: #64748b; padding: 20px; text-align: center;">
+                <h1 style="color: white; margin: 0;">NR-1 SOCIAL</h1>
             </div>
-            <div style="background: #f8fafc; padding: 30px; border-radius: 0 0 10px 10px;">
-                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome}</strong>!</p>
+            <div style="background: white; padding: 30px;">
+                <p style="color: #334155; font-size: 16px;">Olá, <strong>{nome_empresa}</strong>.</p>
                 
                 <p style="color: #334155; font-size: 16px;">
-                    Agradecemos seu interesse em se tornar um parceiro NR-1 SOCIAL.
+                    Seu cadastro ficará com status pendente em nossos arquivos, pois atingimos o 
+                    número ideal para o seu segmento na sua cidade, para que as indicações sejam 
+                    mais efetivas.
                 </p>
                 
                 <p style="color: #334155; font-size: 16px;">
-                    Após análise, infelizmente não foi possível aprovar a solicitação da empresa 
-                    <strong>{empresa}</strong> neste momento.
+                    Se houver alteração e abertura de novas vagas, enviaremos um comunicado.
                 </p>
                 
-                <div style="background: #FEE2E2; border-left: 4px solid #EF4444; padding: 15px; margin: 20px 0;">
-                    <p style="color: #991B1B; margin: 0; font-size: 14px;">
-                        <strong>Motivo:</strong> {motivo_texto}
-                    </p>
-                </div>
-                
-                <p style="color: #334155; font-size: 14px;">
-                    Se você acredita que houve um engano ou deseja mais informações, 
-                    entre em contato conosco respondendo este email.
+                <p style="color: #334155; font-size: 16px; margin-top: 30px;">
+                    Atenciosamente,<br>
+                    <strong>NR-1 SOCIAL</strong>
+                </p>
+            </div>
+        </div>
+        """
+        
+        await send_email(
+            to_email=email,
+            to_name=nome_empresa,
+            subject=subject,
+            html_content=html_content,
+            text_content=body_text,
+            template_type="partner_archived",
+            metadata={"parceiro_id": parceiro.get("id"), "nome_empresa": nome_empresa},
+            db=db
+        )
+        
+        # Atualizar log como enviado
+        if log:
+            await update_notification_status(log["id"], "SENT")
+        
+        print(f"Email de arquivamento enviado para {email}")
+        
+    except Exception as e:
+        # Atualizar log com erro
+        if log:
+            await update_notification_status(log["id"], "ERROR", str(e))
+        print(f"Erro ao enviar email de arquivamento: {e}")
+
+
+# Manter compatibilidade com nome antigo
+async def send_partner_rejection_email(parceiro: dict, motivo: str = None):
+    """Alias para send_partner_archived_email para compatibilidade."""
+    await send_partner_archived_email(parceiro)
                 </p>
                 
                 <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
