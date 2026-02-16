@@ -196,6 +196,29 @@ function CRMPage() {
     }
   };
 
+  const handleCreateLead = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/crm/leads`, newLeadForm);
+      toast.success('Lead criado com sucesso!');
+      setShowNewLeadModal(false);
+      setNewLeadForm({
+        tipo: 'empresa',
+        responsavel: '',
+        empresa: '',
+        email: '',
+        whatsapp: '',
+        cidade: '',
+        uf: '',
+        mensagem: ''
+      });
+      fetchData();
+    } catch (error) {
+      console.error('Error creating lead:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao criar lead');
+    }
+  };
+
   const handleCompleteTask = async (taskId) => {
     try {
       await axios.put(`${API}/crm/tasks/${taskId}`, { status: 'concluida' });
