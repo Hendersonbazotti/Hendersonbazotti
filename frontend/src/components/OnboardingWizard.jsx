@@ -461,15 +461,32 @@ function OnboardingWizard({ isOpen, onClose, companyId, onComplete }) {
 
         {/* Footer Navigation */}
         <div className="border-t border-slate-200 p-4 bg-slate-50 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={handlePrev}
-            disabled={currentStep === 0}
-            data-testid="prev-step"
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Voltar
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              onClick={handlePrev}
+              disabled={currentStep === 0}
+              data-testid="prev-step"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Voltar
+            </Button>
+            
+            {currentStep > 0 && currentStep < ONBOARDING_STEPS.length - 1 && (
+              <Button
+                variant="ghost"
+                className="text-slate-500 hover:text-slate-700"
+                onClick={() => {
+                  localStorage.setItem(`onboarding_complete_${companyId}`, 'skipped');
+                  onClose();
+                  toast.info('Você pode retomar a configuração a qualquer momento pelo menu');
+                }}
+                data-testid="skip-onboarding"
+              >
+                Configurar Depois
+              </Button>
+            )}
+          </div>
           
           {currentStep < ONBOARDING_STEPS.length - 1 ? (
             <Button
