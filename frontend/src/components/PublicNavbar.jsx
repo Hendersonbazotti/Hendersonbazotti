@@ -17,6 +17,7 @@ function PublicNavbar() {
     { href: '/periodicidade', label: 'Ciclos' },
     { href: '/precos', label: 'Preços' },
     { href: '/so-nr1', label: 'Só NR-1' },
+    { href: '/empresas-parceiras', label: 'Parceiros' },
   ];
 
   const isActive = (href) => location.pathname === href;
