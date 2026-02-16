@@ -321,19 +321,19 @@ function AdminEmpresasParceirasPage() {
 
       {/* Detail Modal */}
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl">
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl text-white">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-white">
               <Building2 className="h-5 w-5 text-teal-400" />
               {selectedParceiro?.nome_empresa}
             </DialogTitle>
           </DialogHeader>
           {selectedParceiro && (
-            <div className="space-y-4">
+            <div className="space-y-4 text-white">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm text-slate-400">CNPJ</label>
-                  <p className="font-medium">{selectedParceiro.cnpj}</p>
+                  <p className="font-medium text-white">{selectedParceiro.cnpj}</p>
                 </div>
                 <div>
                   <label className="text-sm text-slate-400">Status</label>
@@ -344,11 +344,11 @@ function AdminEmpresasParceirasPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-slate-400" />
-                  <span>{selectedParceiro.email}</span>
+                  <span className="text-white">{selectedParceiro.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4 text-slate-400" />
-                  <span>{selectedParceiro.telefone}</span>
+                  <span className="text-white">{selectedParceiro.telefone}</span>
                 </div>
               </div>
 
@@ -363,17 +363,17 @@ function AdminEmpresasParceirasPage() {
 
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-slate-400" />
-                <span>{selectedParceiro.cidade}/{selectedParceiro.estado}</span>
+                <span className="text-white">{selectedParceiro.cidade}/{selectedParceiro.estado}</span>
               </div>
 
               <div className="bg-slate-900/50 p-4 rounded-lg">
                 <label className="text-sm text-slate-400 block mb-1">Descrição dos Serviços</label>
-                <p>{selectedParceiro.descricao_servicos}</p>
+                <p className="text-white">{selectedParceiro.descricao_servicos}</p>
               </div>
 
               <div className="bg-slate-900/50 p-4 rounded-lg">
                 <label className="text-sm text-slate-400 block mb-2">Responsável</label>
-                <div className="space-y-1">
+                <div className="space-y-1 text-white">
                   <p><strong>Nome:</strong> {selectedParceiro.responsavel_nome}</p>
                   <p><strong>Email:</strong> {selectedParceiro.responsavel_email}</p>
                   <p><strong>Telefone:</strong> {selectedParceiro.responsavel_telefone}</p>
@@ -383,7 +383,7 @@ function AdminEmpresasParceirasPage() {
               {selectedParceiro.motivo_rejeicao && (
                 <div className="bg-red-900/30 border border-red-500/30 p-4 rounded-lg">
                   <label className="text-sm text-red-400 block mb-1">Motivo da Rejeição</label>
-                  <p>{selectedParceiro.motivo_rejeicao}</p>
+                  <p className="text-white">{selectedParceiro.motivo_rejeicao}</p>
                 </div>
               )}
             </div>
