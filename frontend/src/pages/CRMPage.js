@@ -488,18 +488,18 @@ function CRMPage() {
 
         {/* List View */}
         {view === 'list' && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm" style={{ maxWidth: '100%', overflow: 'hidden' }}>
-            <div style={{ overflowX: 'scroll', WebkitOverflowScrolling: 'touch' }}>
-              <table style={{ minWidth: '1100px', width: '1100px' }}>
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+              <table className="w-full">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '200px' }}>Lead</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '100px' }}>Tipo</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '220px' }}>Contato</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '100px' }}>Local</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '140px' }}>Estágio</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '100px' }}>LGPD</th>
-                    <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ width: '140px' }}>Ações</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Lead</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Tipo</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Contato</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap hidden lg:table-cell">Local</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Estágio</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap hidden md:table-cell">LGPD</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
               <tbody>
