@@ -72,6 +72,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     """Get current authenticated user from JWT token"""
     try:
         token = credentials.credentials
+        
+        # Verificar se token foi invalidado via logout
+        if token in invalidated_tokens:
+            raise HTTPException(status_code=401, detail="Sessão encerrada. Faça login novamente.")
+        
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         user_id = payload.get("sub")
         if user_id is None:
@@ -84,7 +89,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="Token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
-    except Exception:
+    except Exception as e:
+        if "Sessão encerrada" in str(e):
+            raise e
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
