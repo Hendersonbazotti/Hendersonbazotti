@@ -658,7 +658,7 @@ function CRMPage() {
 
               {/* LGPD Status */}
               <div className={`p-4 rounded-lg ${selectedLead.lgpd_consent ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'}`}>
-                <h4 className="font-semibold mb-2">{selectedLead.lgpd_consent ? '✅ LGPD Aceito' : '⏳ LGPD Pendente'}</h4>
+                <h4 className="font-semibold mb-2 text-slate-900">{selectedLead.lgpd_consent ? '✅ LGPD Aceito' : '⏳ LGPD Pendente'}</h4>
                 {selectedLead.lgpd_consent && (
                   <p className="text-sm text-green-700">
                     Aceito em: {new Date(selectedLead.lgpd_consent_at).toLocaleString('pt-BR')}
@@ -669,7 +669,7 @@ function CRMPage() {
               {/* Tasks do Lead */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Tarefas</h4>
+                  <h4 className="font-semibold text-slate-900">Tarefas</h4>
                   <Button size="sm" variant="outline" onClick={() => { setShowLeadModal(false); openTaskModal(selectedLead); }}>
                     <Plus className="h-4 w-4 mr-1" />
                     Nova
@@ -679,7 +679,7 @@ function CRMPage() {
                   {selectedLead.tasks?.map((task) => (
                     <div key={task.id} className={`p-3 rounded-lg border ${task.status === 'concluida' ? 'bg-green-50' : 'bg-slate-50'}`}>
                       <div className="flex items-center justify-between">
-                        <p className="font-medium">{task.title}</p>
+                        <p className="font-medium text-slate-900">{task.title}</p>
                         <span className={`text-xs px-2 py-0.5 rounded-full ${
                           task.status === 'concluida' ? 'bg-green-100 text-green-700' :
                           task.status === 'pendente' ? 'bg-yellow-100 text-yellow-700' :
@@ -702,7 +702,7 @@ function CRMPage() {
               {/* Histórico de Emails */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Histórico de Emails</h4>
+                  <h4 className="font-semibold text-slate-900">Histórico de Emails</h4>
                   <Button size="sm" variant="outline" onClick={() => { setShowLeadModal(false); openFollowUpModal(selectedLead); }}>
                     <Mail className="h-4 w-4 mr-1" />
                     Enviar
@@ -712,7 +712,7 @@ function CRMPage() {
                   {selectedLead.email_history?.map((email, idx) => (
                     <div key={idx} className="p-3 rounded-lg bg-slate-50 border">
                       <div className="flex items-center justify-between">
-                        <p className="font-medium text-sm">{email.subject}</p>
+                        <p className="font-medium text-sm text-slate-900">{email.subject}</p>
                         <span className={`text-xs px-2 py-0.5 rounded-full ${
                           email.status === 'sent' ? 'bg-green-100 text-green-700' :
                           email.status === 'simulated' ? 'bg-blue-100 text-blue-700' :
