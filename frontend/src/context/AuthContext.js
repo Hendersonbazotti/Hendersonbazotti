@@ -1,9 +1,12 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 
 const AuthContext = createContext();
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+// Chave para marcar logout ativo (previne reentrada)
+const LOGOUT_FLAG_KEY = 'nr1_logout_in_progress';
 
 // Helper para decodificar JWT e verificar expiração
 const isTokenExpired = (token) => {
@@ -30,39 +33,102 @@ const getTokenExpiresIn = (token) => {
   }
 };
 
+// Limpar TODOS os dados de autenticação do navegador
+const clearAllAuthData = () => {
+  // Lista completa de chaves relacionadas à autenticação
+  const authKeys = [
+    'token',
+    'user',
+    'panel',
+    'nr1_user',
+    'nr1_token',
+    'auth_token',
+    'access_token',
+    'refresh_token',
+    'session',
+    'nr1_session',
+    LOGOUT_FLAG_KEY
+  ];
+  
+  // Limpar localStorage
+  authKeys.forEach(key => localStorage.removeItem(key));
+  
+  // Limpar sessionStorage completamente
+  sessionStorage.clear();
+  
+  // Remover header de autorização do axios
+  delete axios.defaults.headers.common['Authorization'];
+  
+  console.log('[AUTH] Todos os dados de autenticação foram limpos');
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(() => {
+    // Verificar se logout foi solicitado antes de carregar a página
+    if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
+      clearAllAuthData();
+      return null;
+    }
+    
     const savedToken = localStorage.getItem('token');
     // Verificar se token existe e não expirou
     if (savedToken && !isTokenExpired(savedToken)) {
       return savedToken;
     }
     // Limpar token expirado
-    localStorage.removeItem('token');
+    clearAllAuthData();
     return null;
   });
+  
+  // Ref para prevenir múltiplos logouts simultâneos
+  const logoutInProgress = useRef(false);
 
-  // Função de logout completo
-  const logout = useCallback(() => {
-    // Limpar localStorage completamente
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('panel');
+  // Função de logout completo - chama backend e limpa tudo
+  const logout = useCallback(async (redirectToLogin = true) => {
+    // Prevenir múltiplos logouts simultâneos
+    if (logoutInProgress.current) {
+      console.log('[AUTH] Logout já em progresso, ignorando chamada duplicada');
+      return;
+    }
     
-    // Limpar sessionStorage também
-    sessionStorage.clear();
+    logoutInProgress.current = true;
     
-    // Limpar estado
+    // Marcar que logout está em progresso (persiste em refresh)
+    sessionStorage.setItem(LOGOUT_FLAG_KEY, 'true');
+    
+    const currentToken = token || localStorage.getItem('token');
+    
+    // Chamar endpoint de logout no backend (invalidar token no servidor)
+    if (currentToken) {
+      try {
+        await axios.post(`${API}/auth/logout`, {}, {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+        console.log('[AUTH] Token invalidado no servidor');
+      } catch (error) {
+        // Mesmo se falhar, continuar com logout local
+        console.warn('[AUTH] Falha ao invalidar token no servidor:', error.message);
+      }
+    }
+    
+    // Limpar TODOS os dados de autenticação
+    clearAllAuthData();
+    
+    // Limpar estado React
     setToken(null);
     setUser(null);
     
-    // Remover header de autorização
-    delete axios.defaults.headers.common['Authorization'];
+    logoutInProgress.current = false;
     
-    console.log('Logout completo - sessão limpa');
-  }, []);
+    console.log('[AUTH] Logout completo - sessão totalmente limpa');
+    
+    // Redirecionar para login se solicitado
+    if (redirectToLogin && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
+  }, [token]);
 
   // Verificar token periodicamente
   useEffect(() => {
