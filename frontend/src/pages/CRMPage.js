@@ -509,7 +509,7 @@ function CRMPage() {
                       <p className="font-medium text-slate-900">{lead.responsavel || lead.nome}</p>
                       {lead.empresa && <p className="text-sm text-slate-500">{lead.empresa}</p>}
                     </td>
-                    <td className="p-4">
+                    <td className="p-3">
                       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
                         lead.tipo === 'empresa' ? 'bg-blue-100 text-blue-700' :
                         lead.tipo === 'contabilidade' ? 'bg-green-100 text-green-700' :
@@ -519,19 +519,18 @@ function CRMPage() {
                         {lead.tipo}
                       </span>
                     </td>
-                    <td className="p-4">
-                      <p className="text-sm text-slate-600">{lead.email}</p>
-                      <p className="text-sm text-slate-500">{lead.whatsapp}</p>
+                    <td className="p-3">
+                      <p className="text-sm text-slate-600 truncate max-w-[180px]">{lead.email}</p>
+                      {lead.whatsapp && <p className="text-sm text-slate-500">{lead.whatsapp}</p>}
                     </td>
-                    <td className="p-4 text-sm text-slate-600">
+                    <td className="p-3 text-sm text-slate-600 hidden lg:table-cell">
                       {lead.cidade ? `${lead.cidade}/${lead.uf}` : '-'}
                     </td>
-                    <td className="p-4">
+                    <td className="p-3">
                       <select
                         value={lead.stage || 'novo'}
                         onChange={(e) => handleStageChange(lead.id, lead.tipo, e.target.value)}
-                        className={`text-xs px-3 py-2 rounded-full border-0 ${STAGE_COLORS[lead.stage || 'novo']} text-white cursor-pointer`}
-                        style={{ minWidth: '120px' }}
+                        className={`text-xs px-2 py-1 rounded-full border-0 ${STAGE_COLORS[lead.stage || 'novo']} text-white cursor-pointer`}
                       >
                         {pipeline.map((s) => (
                           <option key={s.id} value={s.id} className="bg-slate-800 text-white">
@@ -540,22 +539,22 @@ function CRMPage() {
                         ))}
                       </select>
                     </td>
-                    <td className="p-4">
+                    <td className="p-3 hidden md:table-cell">
                       {lead.lgpd_consent ? (
                         <span className="text-green-600 text-sm">✓ Aceito</span>
                       ) : (
                         <span className="text-slate-400 text-sm">Pendente</span>
                       )}
                     </td>
-                    <td className="p-4">
-                      <div className="flex items-center justify-center gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => openLeadDetail(lead)}>
+                    <td className="p-3">
+                      <div className="flex items-center justify-center gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => openLeadDetail(lead)} className="h-8 w-8 p-0">
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => openFollowUpModal(lead)}>
+                        <Button size="sm" variant="ghost" onClick={() => openFollowUpModal(lead)} className="h-8 w-8 p-0">
                           <Mail className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => openTaskModal(lead)}>
+                        <Button size="sm" variant="ghost" onClick={() => openTaskModal(lead)} className="h-8 w-8 p-0">
                           <Plus className="h-4 w-4" />
                         </Button>
                       </div>
