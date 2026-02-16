@@ -542,3 +542,125 @@ async def export_familiares(empresa_id: str, current_user: dict = Depends(get_cu
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=familiares_aprovados.csv"}
     )
+
+
+
+# ============ TELEMEDICINA - EPIC D ============
+
+@router.get("/empresa/{empresa_id}/telemedicina/config")
+async def get_telemedicina_config(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Retorna configuração de telemedicina da empresa (EPIC D2)"""
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Verificar se empresa tem telemedicina
+    has_telemedicina = empresa.get("has_telemedicina", False) or empresa.get("plano_telemedicina", False)
+    
+    return {
+        "empresa_id": empresa_id,
+        "has_telemedicina": has_telemedicina,
+        "plano": empresa.get("plano", "basico"),
+        "limite_colaboradores": empresa.get("limite_colaboradores_telemedicina"),
+        "colaboradores_enviados": await db.colaboradores.count_documents({
+            "empresa_id": empresa_id,
+            "telemedicina_enviado": True
+        })
+    }
+
+
+@router.get("/empresa/{empresa_id}/telemedicina/csv")
+async def generate_telemedicina_csv(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Gera CSV de colaboradores para telemedicina (EPIC D4)"""
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Verificar se empresa tem telemedicina
+    has_telemedicina = empresa.get("has_telemedicina", False) or empresa.get("plano_telemedicina", False)
+    if not has_telemedicina:
+        raise HTTPException(status_code=403, detail="Empresa não possui plano de telemedicina")
+    
+    # Buscar colaboradores elegíveis (com dados completos)
+    colaboradores = await db.colaboradores.find({
+        "empresa_id": empresa_id,
+        "status": "ativo",
+        "cpf": {"$ne": None, "$exists": True}
+    }, {"_id": 0}).to_list(10000)
+    
+    # Gerar CSV
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    writer.writerow([
+        "Nome", "CPF", "Email", "Telefone", "Cidade", "CEP", "Sexo",
+        "Empresa", "CNPJ_Empresa", "Cidade_Empresa", "UF_Empresa"
+    ])
+    
+    for c in colaboradores:
+        writer.writerow([
+            c.get("nome", ""),
+            c.get("cpf", ""),
+            c.get("email", ""),
+            c.get("telefone", ""),
+            c.get("cidade", empresa.get("city", "")),
+            c.get("cep", ""),
+            c.get("sexo", ""),
+            empresa.get("name", ""),
+            empresa.get("cnpj", ""),
+            empresa.get("city", ""),
+            empresa.get("state", "")
+        ])
+    
+    output.seek(0)
+    
+    # Registrar log de geração
+    await db.telemedicina_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "empresa_id": empresa_id,
+        "empresa_nome": empresa.get("name", ""),
+        "tipo": "csv_gerado",
+        "quantidade": len(colaboradores),
+        "gerado_por": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return StreamingResponse(
+        io.BytesIO(output.getvalue().encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=telemedicina_{empresa_id}_{datetime.now().strftime('%Y%m%d')}.csv"}
+    )
+
+
+@router.post("/empresa/{empresa_id}/telemedicina/marcar-enviados")
+async def marcar_colaboradores_enviados(
+    empresa_id: str,
+    colaborador_ids: List[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Marca colaboradores como enviados para telemedicina (EPIC D4)"""
+    query = {"empresa_id": empresa_id, "status": "ativo"}
+    if colaborador_ids:
+        query["id"] = {"$in": colaborador_ids}
+    
+    result = await db.colaboradores.update_many(
+        query,
+        {"$set": {
+            "telemedicina_enviado": True,
+            "telemedicina_enviado_em": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "marcados": result.modified_count,
+        "message": f"{result.modified_count} colaboradores marcados como enviados"
+    }
+
+
+@router.get("/empresa/{empresa_id}/telemedicina/logs")
+async def get_telemedicina_logs(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Lista logs de telemedicina da empresa (EPIC D6)"""
+    logs = await db.telemedicina_logs.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(100).to_list(100)
+    return logs
