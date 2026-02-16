@@ -2262,6 +2262,10 @@ async def list_local_zenvia_contacts():
     ).to_list(500)
     return {"contacts": contacts, "total": len(contacts)}
 
+# Notification Logs Router (registro de todos emails/notificações)
+notification_logs_router.set_dependencies(db)
+api_router.include_router(notification_logs_router.router)
+
 # Rota para download de PDFs
 @api_router.get("/pdfs/{pdf_name}")
 async def download_pdf(pdf_name: str):
