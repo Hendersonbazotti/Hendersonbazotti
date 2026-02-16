@@ -115,9 +115,10 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ### Arquivos Modificados:
 - `/app/backend/routes/empresas_parceiras.py` - Templates de email atualizados
 - `/app/backend/routes/treinamentos.py` - 8 vídeos de gestores
+- `/app/backend/routes/admin.py` - Endpoints /metrics e /metrics/by-location reescritos com dados reais
 - `/app/backend/server.py` - Routers notification_logs e inadimplencia registrados
 - `/app/frontend/src/context/AuthContext.js` - Lógica de expiração de token
-- `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações
+- `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações + seções por UF/cidade
 - `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Modal arquivar + contraste
 - `/app/frontend/src/pages/AdminTreinamentos.js` - Apenas gestores + aviso colaboradores
 - `/app/frontend/src/App.js` - Rota /admin/notificacoes
