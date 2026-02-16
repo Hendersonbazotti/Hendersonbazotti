@@ -73,11 +73,11 @@ class TestEpicA_Authentication:
     """EPIC A - Autenticação: logout, token validation"""
     
     def test_login_admin_success(self):
-        """Test admin login returns valid token"""
+        """Test admin login returns valid token - super_admin no panel needed"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": ADMIN_EMAIL,
-            "password": ADMIN_PASSWORD,
-            "panel": "NR-1 SOCIAL"
+            "password": ADMIN_PASSWORD
+            # Note: super_admin doesn't specify panel
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
