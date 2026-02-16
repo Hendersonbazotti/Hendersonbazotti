@@ -1189,14 +1189,48 @@ async def get_historico_comissoes(
 
 
 async def send_partner_approval_email(parceiro: dict):
-    """Envia email de aprovação para o parceiro."""
+    """
+    Envia email de aprovação para o parceiro.
+    Template EXATO conforme especificação do cliente.
+    Registra em notification_logs.
+    """
+    from routes.notification_logs import create_notification_log, update_notification_status
+    
+    nome_empresa = parceiro.get("nome_empresa")
+    email = parceiro.get("email")
+    login_url = "https://nr1social.com.br/login"
+    
+    subject = "Cadastro aprovado — Núcleo de Empresas Parceiras NR-1 SOCIAL"
+    
+    body_text = f"""Olá, {nome_empresa}.
+
+Estamos gratos por sua inscrição. Agora sua empresa faz parte do Núcleo de Empresas Parceiras da NR-1 SOCIAL.
+
+O objetivo do Núcleo é promover a indicação de serviços entre empresas (B2B), fortalecendo conexões e oportunidades.
+
+Acesse: {login_url}
+
+Entre no seu dashboard para ver o passo a passo de como indicar a plataforma NR-1 SOCIAL às empresas que você atende e acompanhar o status diretamente pelo painel.
+
+Complete seu cadastro para gerar o link exclusivo da sua empresa. Esse link poderá ser compartilhado dentro do Núcleo e sua empresa aparecerá no dashboard de todas as empresas que usam a plataforma NR-1 SOCIAL.
+
+Atenciosamente,
+NR-1 SOCIAL"""
+    
+    # Criar log de notificação
+    log = await create_notification_log(
+        type="PARTNER_APPROVED",
+        channel="EMAIL",
+        to_email=email,
+        from_email="contato@nr1.social.br",
+        subject=subject,
+        body_preview=body_text[:200],
+        status="PENDING",
+        metadata={"parceiro_id": parceiro.get("id"), "nome_empresa": nome_empresa}
+    )
+    
     try:
         from email_module import send_email
-        
-        nome = parceiro.get("responsavel_nome", parceiro.get("nome_empresa"))
-        email = parceiro.get("email")
-        empresa = parceiro.get("nome_empresa")
-        referral_code = parceiro.get("referral_code", "")
         
         html_content = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
