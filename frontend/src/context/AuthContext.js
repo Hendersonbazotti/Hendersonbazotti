@@ -192,6 +192,9 @@ export function AuthProvider({ children }) {
   }, [token, logout]);
 
   const login = async (email, password, panel = null) => {
+    // Limpar qualquer flag de logout anterior
+    sessionStorage.removeItem(LOGOUT_FLAG_KEY);
+    
     const payload = { email, password };
     if (panel) {
       payload.panel = panel;
@@ -206,12 +209,15 @@ export function AuthProvider({ children }) {
     setUser(userData);
     axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
     
-    console.log(`Login bem-sucedido. Token expira em ${getTokenExpiresIn(access_token)} minutos`);
+    console.log(`[AUTH] Login bem-sucedido. Token expira em ${getTokenExpiresIn(access_token)} minutos`);
     
     return userData;
   };
 
   const register = async (userData) => {
+    // Limpar qualquer flag de logout anterior
+    sessionStorage.removeItem(LOGOUT_FLAG_KEY);
+    
     const response = await axios.post(`${API}/auth/register`, userData);
     const { access_token, user: newUser } = response.data;
     
@@ -223,8 +229,36 @@ export function AuthProvider({ children }) {
     return newUser;
   };
 
-  // Verificar se usuário está autenticado
-  const isAuthenticated = !!token && !!user && !isTokenExpired(token);
+  // Verificar se usuário está autenticado (verificação rigorosa)
+  const isAuthenticated = (() => {
+    // Se logout em progresso, não autenticado
+    if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
+      return false;
+    }
+    // Deve ter token válido e usuário carregado
+    return !!token && !!user && !isTokenExpired(token);
+  })();
+
+  // Função para forçar revalidação da sessão
+  const revalidateSession = useCallback(async () => {
+    const currentToken = token || localStorage.getItem('token');
+    
+    if (!currentToken || isTokenExpired(currentToken)) {
+      logout(true);
+      return false;
+    }
+    
+    try {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${currentToken}`;
+      const response = await axios.get(`${API}/auth/me`);
+      setUser(response.data);
+      return true;
+    } catch (error) {
+      console.error('[AUTH] Revalidação falhou:', error);
+      logout(true);
+      return false;
+    }
+  }, [token, logout]);
 
   return (
     <AuthContext.Provider value={{ 
