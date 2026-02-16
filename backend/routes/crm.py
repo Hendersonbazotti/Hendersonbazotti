@@ -194,7 +194,19 @@ async def get_pipeline_view():
     if db is None:
         return []
     
-    pipeline = {stage["id"]: {"stage": stage, "leads": [], "count": 0, "total_value": 0} for stage in CRM_STAGES}
+    # Formato esperado pelo frontend: {id, label, leads, count, ...}
+    pipeline = {
+        stage["id"]: {
+            "id": stage["id"],
+            "label": stage["label"],
+            "color": stage["color"],
+            "order": stage["order"],
+            "leads": [],
+            "count": 0,
+            "total_value": 0
+        }
+        for stage in CRM_STAGES
+    }
     
     for collection, tipo in [("leads_empresa", "empresa"), ("leads_contabilidade", "contabilidade"), ("leads_representante", "representante")]:
         leads = await db[collection].find({}, {"_id": 0}).to_list(500)
@@ -206,7 +218,8 @@ async def get_pipeline_view():
                 pipeline[stage]["count"] += 1
                 pipeline[stage]["total_value"] += lead.get("valor_estimado", 0) or 0
     
-    return list(pipeline.values())
+    # Retornar ordenado pelo campo order
+    return sorted(pipeline.values(), key=lambda x: x["order"])
 
 
 # ============ TASKS ============
