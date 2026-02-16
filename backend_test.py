@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 
 class ContabilidadeNR1APITester:
-    def __init__(self, base_url="https://delinquency-mgmt.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://secure-auth-sprint.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.admin_token = None
         self.rep_token = None
