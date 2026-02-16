@@ -113,3 +113,10 @@ code {
         border-bottom-color: inherit;
     }
 }
+
+/* Force horizontal scroll on table containers */
+.table-scroll-container {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
