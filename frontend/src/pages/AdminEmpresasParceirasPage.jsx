@@ -78,23 +78,47 @@ function AdminEmpresasParceirasPage() {
 
   const handleReject = async () => {
     if (!rejectReason.trim()) {
-      toast.error('Informe o motivo da rejeição');
+      toast.error('Informe o motivo do arquivamento');
       return;
     }
     setActionLoading(true);
     try {
-      await axios.put(`${API}/empresas-parceiras/admin/${selectedParceiro.id}/aprovar`, 
-        { status: 'rejeitado', motivo_rejeicao: rejectReason },
+      const response = await axios.put(`${API}/empresas-parceiras/admin/${selectedParceiro.id}/aprovar`, 
+        { status: 'arquivado', motivo_rejeicao: rejectReason },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      toast.success(`${selectedParceiro.nome_empresa} rejeitada`);
+      
+      if (response.data.email_enviado) {
+        toast.success(`${selectedParceiro.nome_empresa} arquivada. Email de notificação enviado.`);
+      } else {
+        toast.success(`${selectedParceiro.nome_empresa} arquivada`);
+      }
+      
       fetchParceiros();
       setShowRejectModal(false);
       setShowDetailModal(false);
       setRejectReason('');
     } catch (error) {
-      console.error('Erro ao rejeitar:', error);
-      toast.error('Erro ao rejeitar parceiro');
+      console.error('Erro ao arquivar:', error);
+      toast.error('Erro ao arquivar parceiro: ' + (error.response?.data?.detail || error.message));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleSetPending = async (parceiro) => {
+    // Manter como pendente - NÃO envia email
+    setActionLoading(true);
+    try {
+      await axios.put(`${API}/empresas-parceiras/admin/${parceiro.id}/aprovar`, 
+        { status: 'pendente' },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.info(`${parceiro.nome_empresa} mantida como pendente (sem email enviado)`);
+      fetchParceiros();
+    } catch (error) {
+      console.error('Erro ao manter pendente:', error);
+      toast.error('Erro ao atualizar status');
     } finally {
       setActionLoading(false);
     }
