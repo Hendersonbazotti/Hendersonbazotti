@@ -38,13 +38,18 @@ class BlockRequest(BaseModel):
 
 
 @router.get("/dashboard")
-async def get_inadimplencia_dashboard():
+async def get_inadimplencia_dashboard(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Retorna dados do dashboard de inadimplência:
     - due_soon: Empresas com vencimento nos próximos 10 dias (D-10)
     - overdue: Empresas com pagamento vencido
     - blocked: Empresas bloqueadas
     """
+    # Verificar autenticação
+    if get_current_user:
+        current_user = await get_current_user(credentials)
+        require_admin(current_user)
+    
     if db is None:
         return {"due_soon": [], "overdue": [], "blocked": []}
     
