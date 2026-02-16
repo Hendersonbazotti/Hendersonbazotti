@@ -454,7 +454,7 @@ function AdminEmpresasParceirasPage() {
               onClick={handleReject}
               disabled={actionLoading}
             >
-              {actionLoading ? 'Rejeitando...' : 'Confirmar Rejeição'}
+              {actionLoading ? 'Arquivando...' : 'Confirmar Arquivamento'}
             </Button>
           </DialogFooter>
         </DialogContent>
