@@ -203,48 +203,101 @@ function ColaboradoresPage() {
   };
 
   const validateForm = () => {
+    // Estado para erros de campo
+    const errors = {};
+    
     // Campos obrigatórios para TODOS
-    if (!formData.nome_completo) {
-      toast.error('Nome completo é obrigatório');
-      return false;
+    if (!formData.nome_completo || formData.nome_completo.trim().length < 3) {
+      errors.nome_completo = 'Nome completo é obrigatório (mínimo 3 caracteres)';
     }
     
     // SEM telemedicina: Nome, Telefone e Setor
     if (!formData.com_telemedicina) {
-      if (!formData.telefone || !formData.setor) {
-        toast.error('Para cadastro sem telemedicina, telefone celular e setor são obrigatórios');
-        return false;
+      if (!formData.telefone || formData.telefone.replace(/\D/g, '').length < 10) {
+        errors.telefone = 'Telefone celular é obrigatório (mínimo 10 dígitos)';
+      }
+      if (!formData.setor) {
+        errors.setor = 'Setor é obrigatório';
       }
     }
     
     // COM telemedicina: Dados completos para receita médica
     if (formData.com_telemedicina) {
+      // Validação de CPF
       if (!formData.cpf) {
-        toast.error('CPF é obrigatório para colaboradores com telemedicina');
-        return false;
+        errors.cpf = 'CPF é obrigatório para colaboradores com telemedicina';
+      } else {
+        const cpfValidation = validateCPF(formData.cpf);
+        if (!cpfValidation.valid) {
+          errors.cpf = cpfValidation.message;
+        }
       }
-      if (!formData.telefone || !formData.cidade || !formData.cep || !formData.email || !formData.sexo) {
-        toast.error('Para colaboradores COM telemedicina, telefone, cidade, CEP, email e sexo são obrigatórios');
-        return false;
+      
+      if (!formData.telefone || formData.telefone.replace(/\D/g, '').length < 10) {
+        errors.telefone = 'Telefone é obrigatório';
+      }
+      if (!formData.cidade) {
+        errors.cidade = 'Cidade é obrigatória';
+      }
+      if (!formData.cep || formData.cep.replace(/\D/g, '').length !== 8) {
+        errors.cep = 'CEP é obrigatório (8 dígitos)';
+      }
+      if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        errors.email = 'Email válido é obrigatório';
+      }
+      if (!formData.sexo) {
+        errors.sexo = 'Sexo é obrigatório';
       }
     }
     
+    // Se houver erros, mostrar todos e retornar false
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      const firstError = Object.values(errors)[0];
+      toast.error('Por favor, corrija os campos destacados', {
+        description: firstError
+      });
+      return false;
+    }
+    
+    setFormErrors({});
     return true;
   };
 
   const handleAdd = async () => {
     if (!validateForm()) return;
     
+    setSubmitting(true);
     try {
-      await axios.post(`${API}/api/empresa/${companyId}/colaboradores`, formData, {
+      // Limpar CPF para envio
+      const dataToSend = {
+        ...formData,
+        cpf: formData.cpf ? formData.cpf.replace(/\D/g, '') : null
+      };
+      
+      await axios.post(`${API}/api/empresa/${companyId}/colaboradores`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success('Colaborador cadastrado!');
+      toast.success('Colaborador cadastrado com sucesso!');
       setAddModal(false);
       resetForm();
       fetchData(companyId);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao cadastrar');
+      // Tratamento de erros padronizado - EPIC B
+      const errorInfo = showApiError(error, {
+        onValidationError: (fields) => {
+          const newErrors = {};
+          fields.forEach(f => { newErrors[f.field] = f.message; });
+          setFormErrors(newErrors);
+        }
+      });
+      
+      // Se for erro de CPF duplicado (409), mostrar no campo
+      if (error.response?.status === 400 && error.response?.data?.detail?.includes('CPF')) {
+        setFormErrors(prev => ({ ...prev, cpf: error.response.data.detail }));
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
