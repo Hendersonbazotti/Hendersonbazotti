@@ -2267,6 +2267,10 @@ async def list_local_zenvia_contacts():
 notification_logs_router.set_dependencies(db)
 api_router.include_router(notification_logs_router.router)
 
+# Inadimplência Router (gestão de vencimentos e bloqueios)
+inadimplencia_router.set_dependencies(db)
+api_router.include_router(inadimplencia_router.router)
+
 # Rota para download de PDFs
 @api_router.get("/pdfs/{pdf_name}")
 async def download_pdf(pdf_name: str):
