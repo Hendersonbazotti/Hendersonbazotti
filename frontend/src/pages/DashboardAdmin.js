@@ -73,6 +73,15 @@ function DashboardAdmin() {
     }
   };
 
+  const fetchLocationMetrics = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/metrics/by-location`);
+      setLocationMetrics(response.data);
+    } catch (error) {
+      console.error('Error fetching location metrics:', error);
+    }
+  };
+
   const fetchNotificationDetails = async () => {
     try {
       const response = await axios.get(`${API}/admin/notification-details`);
