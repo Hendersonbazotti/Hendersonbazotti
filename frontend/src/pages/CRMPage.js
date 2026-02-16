@@ -488,19 +488,20 @@ function CRMPage() {
 
         {/* List View */}
         {view === 'list' && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table className="w-full min-w-[1000px]">
-              <thead className="bg-slate-50">
-                <tr>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Lead</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Tipo</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Contato</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Local</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Estágio</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">LGPD</th>
-                  <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Ações</th>
-                </tr>
-              </thead>
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full" style={{ minWidth: '1100px' }}>
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[200px]">Lead</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">Tipo</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[200px]">Contato</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">Local</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[130px]">Estágio</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">LGPD</th>
+                    <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[120px]">Ações</th>
+                  </tr>
+                </thead>
               <tbody>
                 {filteredLeads.map((lead) => (
                   <tr key={lead.id} className="border-t border-slate-100 hover:bg-slate-50">
