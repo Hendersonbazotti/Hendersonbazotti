@@ -166,6 +166,7 @@ import SignerPanelPage from './pages/SignerPanelPage';
 import EmpresasParceirasPage from './pages/EmpresasParceirasPage';
 import CadastroParceiroPage from './pages/CadastroParceiroPage';
 import AdminEmpresasParceirasPage from './pages/AdminEmpresasParceirasPage';
+import AdminNotificacoesPage from './pages/AdminNotificacoesPage';
 import DashboardParceiro from './pages/DashboardParceiro';
 import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
 import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
