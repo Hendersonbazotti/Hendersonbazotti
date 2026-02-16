@@ -47,6 +47,7 @@ function DashboardAdmin() {
   useEffect(() => {
     fetchMetrics();
     fetchBadges();
+    fetchLocationMetrics();
     // Atualizar badges a cada 30 segundos
     const badgeInterval = setInterval(fetchBadges, 30000);
     return () => clearInterval(badgeInterval);
