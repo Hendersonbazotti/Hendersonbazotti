@@ -397,7 +397,7 @@ function AdminEmpresasParceirasPage() {
                   onClick={() => setShowRejectModal(true)}
                 >
                   <X className="h-4 w-4 mr-2" />
-                  Rejeitar
+                  Arquivar
                 </Button>
                 <Button 
                   className="bg-green-600 hover:bg-green-700"
@@ -421,30 +421,36 @@ function AdminEmpresasParceirasPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Reject Modal */}
+      {/* Archive/Reject Modal */}
       <Dialog open={showRejectModal} onOpenChange={setShowRejectModal}>
-        <DialogContent className="bg-slate-800 border-slate-700">
+        <DialogContent className="bg-slate-800 border-slate-700 text-white">
           <DialogHeader>
-            <DialogTitle className="text-red-400">Rejeitar Empresa Parceira</DialogTitle>
+            <DialogTitle className="text-amber-400">Arquivar Empresa Parceira</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-slate-300">
-              Você está prestes a rejeitar <strong>{selectedParceiro?.nome_empresa}</strong>.
-              Por favor, informe o motivo:
+            <p className="text-slate-200">
+              Você está prestes a arquivar <strong className="text-white">{selectedParceiro?.nome_empresa}</strong>.
             </p>
-            <Textarea
-              placeholder="Motivo da rejeição..."
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              className="bg-slate-900 border-slate-700 min-h-[100px]"
-            />
+            <p className="text-slate-300 text-sm">
+              Um email será enviado informando que o cadastro ficará pendente em arquivos 
+              devido ao limite de parceiros atingido para o segmento/cidade.
+            </p>
+            <div>
+              <label className="text-sm text-slate-300 block mb-2">Motivo (interno):</label>
+              <Textarea
+                placeholder="Motivo do arquivamento (ex: limite de parceiros atingido)..."
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                className="bg-slate-900 border-slate-600 min-h-[100px] text-white placeholder:text-slate-500"
+              />
+            </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowRejectModal(false)}>
+            <Button variant="outline" onClick={() => setShowRejectModal(false)} className="text-white border-slate-600">
               Cancelar
             </Button>
             <Button 
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-amber-600 hover:bg-amber-700"
               onClick={handleReject}
               disabled={actionLoading}
             >
