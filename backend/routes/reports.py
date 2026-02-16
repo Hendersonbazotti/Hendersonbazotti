@@ -316,3 +316,207 @@ async def get_portal_vs_telemedicina(role: str = "admin"):
             "telemedicina": round((telemedicina / (portal + telemedicina) * 100) if (portal + telemedicina) > 0 else 0, 1)
         }
     }
+
+
+
+# ============ EPIC 5: LEADS POR SEGMENTO ============
+
+SEGMENTOS = [
+    {"id": "consultoria_sst", "nome": "Consultoria de SST"},
+    {"id": "consultoria_rh", "nome": "Consultoria de RH"},
+    {"id": "treinamento_corporativo", "nome": "Treinamento Corporativo"},
+    {"id": "seguros_empresariais", "nome": "Seguros Empresariais"},
+    {"id": "medicina_ocupacional", "nome": "Medicina Ocupacional"},
+    {"id": "contabilidade", "nome": "Contabilidade"},
+    {"id": "engenheiro_seguranca", "nome": "Engenheiros de Segurança do Trabalho"},
+    {"id": "profissional_autonomo", "nome": "Profissionais Autônomos de Consultoria"},
+]
+
+
+@router.get("/leads-por-segmento")
+async def get_leads_por_segmento(role: str = "admin"):
+    """Relatório de leads por segmento - EPIC 5"""
+    check_admin(role)
+    
+    # Buscar todos os leads de empresas parceiras
+    parceiros = await db.empresas_parceiras.find({}, {"_id": 0}).to_list(10000)
+    
+    # Agrupar por segmento
+    por_segmento = {}
+    for seg in SEGMENTOS:
+        seg_id = seg["id"]
+        seg_parceiros = [p for p in parceiros if p.get("segmento") == seg_id]
+        
+        por_segmento[seg_id] = {
+            "nome": seg["nome"],
+            "total": len(seg_parceiros),
+            "aprovados": len([p for p in seg_parceiros if p.get("status") == "aprovado"]),
+            "pendentes": len([p for p in seg_parceiros if p.get("status") == "pendente"]),
+            "arquivados": len([p for p in seg_parceiros if p.get("status") == "arquivado"]),
+            "por_estado": {}
+        }
+        
+        # Agrupar por estado dentro do segmento
+        for parceiro in seg_parceiros:
+            estado = parceiro.get("estado") or parceiro.get("state") or "N/A"
+            if estado not in por_segmento[seg_id]["por_estado"]:
+                por_segmento[seg_id]["por_estado"][estado] = 0
+            por_segmento[seg_id]["por_estado"][estado] += 1
+    
+    # Total geral
+    total_geral = sum(s["total"] for s in por_segmento.values())
+    
+    return {
+        "segmentos": SEGMENTOS,
+        "por_segmento": por_segmento,
+        "total_geral": total_geral,
+        "resumo": {
+            "total_aprovados": sum(s["aprovados"] for s in por_segmento.values()),
+            "total_pendentes": sum(s["pendentes"] for s in por_segmento.values()),
+            "total_arquivados": sum(s["arquivados"] for s in por_segmento.values())
+        }
+    }
+
+
+# ============ EPIC 6: RANKINGS POR SEGMENTO ============
+
+@router.get("/ranking-segmentos")
+async def get_ranking_segmentos(role: str = "admin"):
+    """Rankings de parceiros por segmento - EPIC 6"""
+    check_admin(role)
+    
+    # Buscar todos os parceiros aprovados
+    parceiros = await db.empresas_parceiras.find({"status": "aprovado"}, {"_id": 0}).to_list(10000)
+    
+    # Buscar empresas associadas a parceiros
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    
+    # Buscar pagamentos
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    
+    rankings = {}
+    
+    for seg in SEGMENTOS:
+        seg_id = seg["id"]
+        seg_parceiros = [p for p in parceiros if p.get("segmento") == seg_id]
+        
+        # Calcular métricas para cada parceiro do segmento
+        parceiros_com_metricas = []
+        for parceiro in seg_parceiros:
+            parceiro_id = parceiro.get("id")
+            
+            # Empresas indicadas pelo parceiro
+            parceiro_empresas = [e for e in empresas if e.get("parceiro_id") == parceiro_id]
+            empresas_ativas = [e for e in parceiro_empresas if e.get("status") in ["active", "ativa"] or e.get("is_active")]
+            
+            # Receita dos pagamentos das empresas indicadas
+            receita = sum(
+                p.get("amount", 0) 
+                for p in payments 
+                if any(e.get("id") == p.get("company_id") for e in parceiro_empresas)
+            )
+            
+            parceiros_com_metricas.append({
+                "id": parceiro_id,
+                "nome": parceiro.get("nome_empresa", ""),
+                "email": parceiro.get("email", ""),
+                "cidade": parceiro.get("cidade", ""),
+                "estado": parceiro.get("estado") or parceiro.get("state", ""),
+                "total_empresas": len(parceiro_empresas),
+                "empresas_ativas": len(empresas_ativas),
+                "receita_gerada": receita,
+                "taxa_conversao": round((len(empresas_ativas) / len(parceiro_empresas) * 100) if len(parceiro_empresas) > 0 else 0, 1)
+            })
+        
+        # Ordenar por empresas ativas
+        parceiros_com_metricas.sort(key=lambda x: x["empresas_ativas"], reverse=True)
+        
+        rankings[seg_id] = {
+            "nome": seg["nome"],
+            "total_parceiros": len(seg_parceiros),
+            "ranking": parceiros_com_metricas[:10],  # Top 10
+            "totais": {
+                "total_empresas": sum(p["total_empresas"] for p in parceiros_com_metricas),
+                "empresas_ativas": sum(p["empresas_ativas"] for p in parceiros_com_metricas),
+                "receita_total": sum(p["receita_gerada"] for p in parceiros_com_metricas)
+            }
+        }
+    
+    return {
+        "segmentos": SEGMENTOS,
+        "rankings": rankings
+    }
+
+
+@router.get("/segmento/{segmento_id}")
+async def get_detalhes_segmento(segmento_id: str, role: str = "admin"):
+    """Detalhes de um segmento específico - EPIC 6"""
+    check_admin(role)
+    
+    # Validar segmento
+    segmento = next((s for s in SEGMENTOS if s["id"] == segmento_id), None)
+    if not segmento:
+        raise HTTPException(status_code=404, detail="Segmento não encontrado")
+    
+    # Buscar parceiros do segmento
+    parceiros = await db.empresas_parceiras.find({"segmento": segmento_id}, {"_id": 0}).to_list(1000)
+    
+    # Buscar empresas associadas
+    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
+    
+    # Buscar pagamentos
+    payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
+    
+    # Calcular métricas
+    parceiros_detalhados = []
+    for parceiro in parceiros:
+        parceiro_id = parceiro.get("id")
+        parceiro_empresas = [e for e in empresas if e.get("parceiro_id") == parceiro_id]
+        empresas_ativas = [e for e in parceiro_empresas if e.get("status") in ["active", "ativa"] or e.get("is_active")]
+        
+        receita = sum(
+            p.get("amount", 0) 
+            for p in payments 
+            if any(e.get("id") == p.get("company_id") for e in parceiro_empresas)
+        )
+        
+        parceiros_detalhados.append({
+            "id": parceiro_id,
+            "nome": parceiro.get("nome_empresa", ""),
+            "email": parceiro.get("email", ""),
+            "telefone": parceiro.get("telefone", ""),
+            "cidade": parceiro.get("cidade", ""),
+            "estado": parceiro.get("estado") or parceiro.get("state", ""),
+            "status": parceiro.get("status", "pendente"),
+            "created_at": parceiro.get("created_at", ""),
+            "total_empresas": len(parceiro_empresas),
+            "empresas_ativas": len(empresas_ativas),
+            "receita_gerada": receita
+        })
+    
+    # Agrupar por estado
+    por_estado = {}
+    for p in parceiros:
+        estado = p.get("estado") or p.get("state") or "N/A"
+        if estado not in por_estado:
+            por_estado[estado] = {"total": 0, "aprovados": 0, "pendentes": 0}
+        por_estado[estado]["total"] += 1
+        if p.get("status") == "aprovado":
+            por_estado[estado]["aprovados"] += 1
+        elif p.get("status") == "pendente":
+            por_estado[estado]["pendentes"] += 1
+    
+    return {
+        "segmento": segmento,
+        "parceiros": parceiros_detalhados,
+        "por_estado": por_estado,
+        "totais": {
+            "total_parceiros": len(parceiros),
+            "aprovados": len([p for p in parceiros if p.get("status") == "aprovado"]),
+            "pendentes": len([p for p in parceiros if p.get("status") == "pendente"]),
+            "arquivados": len([p for p in parceiros if p.get("status") == "arquivado"]),
+            "total_empresas": sum(p["total_empresas"] for p in parceiros_detalhados),
+            "empresas_ativas": sum(p["empresas_ativas"] for p in parceiros_detalhados),
+            "receita_total": sum(p["receita_gerada"] for p in parceiros_detalhados)
+        }
+    }
