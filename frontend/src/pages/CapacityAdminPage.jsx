@@ -124,7 +124,7 @@ const CapacityAdminPage = () => {
     }
   };
 
-  if (user?.role !== 'admin') {
+  if (!['admin', 'super_admin', 'superadmin'].includes(user?.role)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
