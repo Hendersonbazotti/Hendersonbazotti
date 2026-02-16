@@ -13,7 +13,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://parceiros-estados.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://delinquency-mgmt.preview.emergentagent.com')
 
 # Test credentials
 OUVIDORIA_EMAIL = "ouvidoria@teste.com"

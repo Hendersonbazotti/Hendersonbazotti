@@ -1,174 +1,207 @@
 <analysis>**original_problem_statement:**
-The user's initial multi-phase request was to build a comprehensive system for Empresas Parceiras (Partner Companies) and Representantes Autônomos (Autonomous Representatives).
+The user, deeply frustrated with platform instability, bugs, and incorrect data, has provided a comprehensive and non-negotiable SPRINT GOAL to stabilize and productionize the entire application. This new directive supersedes all previous requests.
 
-After completing the Representantes Autônomos feature, the user made a new request:
-1.  On the public page listing Empresas Parceiras, add a filter for all Brazilian states.
-2.  The user's last message was cut short (e...), indicating there might be an additional request.
+The sprint's core objectives are:
+1.  **Eliminate Bugs & Instability:** Fix broken logic, UI/UX issues (contrast, layout), 404 errors, and session management problems.
+2.  **Use Real Data:** Replace all mock/demo data with real data from the database, building out necessary backend models and endpoints.
+3.  **Clarify Concepts:** Standardize the distinction between Empresas Usuárias (Clients), Empresas Parceiras (Partners), and Representantes.
+4.  **Implement Complete Workflows:** Deliver end-to-end functionality for critical business processes, including:
+    *   Partner approval with automated, templated emails and logging.
+    *   Inadimplência (delinquency) management with notifications, manual blocking, and automated commission generation upon payment.
+    *   Partner commission payout (resgate) requests and approvals.
+5.  **Refine & Correct Features:** Overhaul all major sections (Dashboards, Reports, Trainings, CRM, etc.) to be functional, data-driven, and aligned with the user's detailed specifications.
 
-The original problem statement also included:
-- A public partner listing page, filterable by state and city.
-- A multi-step partner registration form.
-- An admin panel for partner application approval.
-- A partner dashboard to manage profiles, generate referral links, send promotional emails, track clients (CRM), view commissions (25%), and manage bank details.
-- A system for Representantes Autônomos to recruit Empresas Parceiras, earning a 15% commission on the partner's portfolio and a R00 bonus per activation. They can also sell directly for a 25% commission.
+The user has provided an exhaustive 17-EPIC backlog with detailed definitions, business rules, and acceptance criteria that must be followed precisely.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application now has two complete, parallel referral systems:
-1.  **Empresas Parceiras:** A fully functional system for partners to refer end-clients. Includes registration, admin approval, a detailed dashboard with CRM, referral link generation, email promotions, real-time notifications, and commission tracking.
-2.  **Representantes Autônomos:** A new, fully implemented system for representatives to recruit partner companies. This includes a separate public registration form, admin approval workflow, and a dedicated dashboard. The dashboard is tailored for representatives, showing referral links for partners, commission/bonus summaries (15% recurring + R00 bonus), and notification features, but excludes the client-facing CRM of the partner dashboard.
+The application has foundational features for Empresas Parceiras and Representantes Autônomos. In this session, the agent addressed the user's initial urgent complaints by:
+*   Fixing a critical admin sidebar scrolling issue.
+*   Correcting the training video data, first by cleaning it and later by implementing a list of 8 valid YouTube links provided by the user. The admin training page UI was simplified to only show Gestores videos.
+*   Implementing a new backend endpoint () to fix a bug where training videos weren't loading in the admin panel.
+*   Adding a Parceiros link to the public-facing navigation bar.
+*   Beginning the large-scale refactoring sprint mandated by the user.
 
-The entire Representantes Autônomos feature was successfully validated by the testing agent.
+Work on the sprint has started, with the following progress:
+*   **EPIC 2 & 4:** A  system has been created (DB collection, backend routes, and an admin page) to log email events. The partner approval/archival flow now sends the exact email templates specified by the user and logs the action.
+*   **EPIC 8:** The training video data has been corrected to use the 8 valid YouTube URLs provided by the user, and the UI has been simplified.
+*   **EPIC 1 & 13:** Work has begun on overhauling the authentication/session management and the Inadimplência (delinquency) module.
 
 **Last working item**:
--   **Last item agent was working**: The agent had just received a new request from the user to add all Brazilian states to the filter on the Empresas Parceiras page. The agent acknowledged the request and was about to ask for clarification on the user's incomplete follow-up message.
--   **Status**: NOT STARTED
+-   **Last item agent was working**: The agent was simultaneously working on two high-priority epics from the user's sprint:
+    1.  **EPIC 1 (Authentication/Session):** Modifying  and  to handle token expiration correctly and ensure a full logout, addressing the user stays logged in forever bug.
+    2.  **EPIC 13 (Inadimplência):** Beginning a complete rewrite of the  and creating the corresponding backend file  to support the required features (lists for due soon and past due, manual blocking, etc.).
+-   **Status**: IN PROGRESS
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: frontend testing agent (To verify the new filter functionality on the public page).
+-   **Which testing method agent to use?**: both (The changes impact core authentication and introduce significant new backend/frontend logic, requiring a full-stack testing agent run after completion).
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Add all states to the Empresas Parceiras page filter.** This is the immediate task requested by the user.
--   **Issue 2: (P1) Asaas Payment Integration.**
--   **Issue 3: (P2) Investigate Intermittent Blank Screens.**
+The user has provided a detailed sprint backlog. The following issues (EPICs) are the complete set of tasks.
+
+-   **Issue 1: (P0) Complete EPIC 1 - Authentication / Session.** Fix session persistence bugs.
+-   **Issue 2: (P0) Complete EPIC 13 - Inadimplência.** Build the full delinquency management flow.
+-   **Issue 3: (P0) Complete EPIC 2 - Empresas Parceiras (CRUD).** The email flow is done, but the list page needs pagination and filters.
+-   **Issue 4: (P1) Implement EPIC 3 - DASHBOARD ADMIN.** Rebuild dashboard cards and views with real data.
+-   **Issue 5: (P1) Implement EPIC 0 - HIGIENE & BLOQUEIOS.** General cleanup, fix 404s and UI contrast.
+-   **Issue 6: (P1) Implement EPIC 14 - RESGATES (payout).** Build the partner payout request and approval flow.
+-   **Issue 7: (P2) All other remaining EPICs** from the user's SPRINT BACKLOG (EPICs 5, 6, 7, 9, 10, 11, 12, 15, 16, 17).
 
 **Issues Detail**:
--   **Issue 1: Add all states to the Empresas Parceiras page filter**
-    -   **Attempted fixes**: None.
+-   **Issue 1: Complete EPIC 1 - Authentication / Session**
+    -   **Attempted fixes**: The agent started modifying  to include logic for token expiration and improved the logout function. The work is incomplete.
     -   **Next debug checklist**:
-        1.  Locate the frontend component responsible for the Empresas Parceiras listing page.
-        2.  Identify the current state filter implementation.
-        3.  Replace or augment the existing static state list with a comprehensive list of all Brazilian states.
-        4.  Verify the filter works correctly.
-    -   **Why fix this issue and what will be achieved with the fix?**: Fulfills a direct user request and makes the partner search feature nationally comprehensive.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: frontend
+        1.  Finalize the logic in  to parse the JWT, check its  claim, and update the  state accordingly.
+        2.  Ensure the  function clears the token from , resets the  header, and fully resets the application state.
+        3.  Modify  to use the new authentication logic, redirecting to  if the token is missing or expired.
+        4.  Test the complete flow: login, refresh page (should stay logged in), wait for token to expire (should redirect on next action/refresh), logout (should clear session completely).
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical security and stability fix, directly addressing a major user complaint and a P0 requirement from the sprint.
+    -   **Status**: IN PROGRESS
+    -   **Is recurring issue?**: Y
+    -   **Should Test frontend/backend/both after fix?**: both
     -   **Blocked on other issue**: None.
 
--   **Issue 2: Asaas Payment Integration**
-    -   **Attempted fixes**: None.
-    -   **Next debug checklist**: Await the Asaas Partner API Key from the user.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is required to process subscription payments from clients and to automate commission payouts to partners and representatives.
-    -   **Status**: BLOCKED (Waiting on user for API credentials).
+-   **Issue 2: Complete EPIC 13 - Inadimplência**
+    -   **Attempted fixes**: The agent created the shell for  and started rewriting the frontend page .
+    -   **Next debug checklist**:
+        1.  Implement the backend endpoints in  to fetch user companies based on due dates ( and ).
+        2.  Implement the manual block/unblock endpoint for .
+        3.  Implement the frontend UI to display the two lists correctly, with visual cues (e.g., red for overdue).
+        4.  Connect the UI to the new backend endpoints to fetch and display data.
+        5.  Implement the manual block/unblock buttons and their API calls.
+        6.  (Future steps) Implement email sending, payment reconciliation (Asaas), and automatic commission generation.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a core business function required by the user for financial management.
+    -   **Status**: IN PROGRESS
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: both
-    -   **Blocked on other issue**: User credentials.
-
--   **Issue 3: Investigate Intermittent Blank Screens**
-    -   **Attempted fixes**: None.
-    -   **Next debug checklist**: Investigate React component lifecycle, check for race conditions in data fetching, and analyze browser console logs for unhandled errors during user sessions.
-    -   **Why fix this issue and what will be achieved with the fix?**: Resolving this will improve application stability and provide a better user experience.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: Y
-    -   **Should Test frontend/backend/both after fix?**: frontend
-    -   **Blocked on other issue**: None.
+    -   **Blocked on other issue**: None (though full payment automation is blocked on Asaas keys).
 
 **In progress Task List**:
--   None.
+-   **Task 1: Finalize Authentication Logic**
+    -   **Where to resume**:  and .
+    -   **What will be achieved with this?**: A secure, reliable session management system that correctly handles token expiration and logout.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: both
+    -   **Blocked on something**: None.
+
+-   **Task 2: Build Inadimplência Backend & Frontend**
+    -   **Where to resume**:  and .
+    -   **What will be achieved with this?**: A functional admin page to view and manage delinquent and upcoming client payments.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?**: both
+    -   **Blocked on something**: Full payment automation is blocked on Asaas credentials.
 
 **Upcoming and Future Tasks**
--   **Future Tasks**:
-    -   **(On Hold)** Jurisprudence Section for the Lawyer's Dashboard (explicitly put on hold by the user).
-    -   **(On Hold)** Send to Fiscal Email button for HR.
-    -   **(Blocked)** Zenvia Automatic Contact Synchronization (awaiting user plan upgrade).
+The remaining work is defined by the user's sprint backlog. The next agent must proceed through these EPICs systematically.
+
+-   **Upcoming Tasks (P1)**:
+    -   **EPIC 0 — HIGIENE & BLOQUEIOS**: Fix all 404s, UI contrast issues, and ensure all buttons have actions.
+    -   **EPIC 3 — DASHBOARD ADMIN**: Rebuild admin dashboard cards and location-based views with real, aggregated data.
+    -   **EPIC 5 — LEADS**: Ensure the leads page correctly represents  or  data with all 8 segments and proper filters.
+    -   **EPIC 6 — RANKINGS & PÁGINA POR SEGMENTO**: Create partner rankings and detailed segment pages based on real performance metrics.
+    -   **EPIC 14 — RESGATES (payout)**: Implement the full workflow for partners to request commission payouts and for admins to approve them.
+    -   **EPIC 15 — BUGS DE NAVEGAÇÃO**: Fix incorrect sidebar redirects and remove the Spinning up Servers message from the normal user flow.
+
+-   **Future Tasks (P2)**:
+    -   **EPIC 7 — RELATÓRIOS**: Build objective, filterable reports for Partners, Users, and Representatives.
+    -   **EPIC 9 — INTEGRAÇÕES**: Create a clear status page for Asaas, Zenvia, and Google Workspace integrations with test buttons.
+    -   **EPIC 10 — CRM / PIPELINE**: Define and implement a minimal, functional CRM pipeline.
+    -   **EPIC 11 — AUTOMAÇÃO**: Create a real task automation panel with history and execution logs.
+    -   **EPIC 12 — OWNERSHIP**: Clarify the purpose of this page or remove it.
+    -   **EPIC 16 — CAPACIDADE / SELF SERVICE**: Fix admin permissions and clarify the purpose of these pages or remove them.
+    -   **EPIC 17 — REPRESENTANTES**: Enhance the representatives page to show a portfolio of managed companies and their performance.
 
 **Completed work in this session**
--   **Phase 4: Representantes Autônomos System Implementation**:
-    -   Created backend routes and logic for representative registration, approval, dashboard data, and indications ().
-    -   Established new database collections (, , etc.) to manage representative data.
-    -   Modified  and  to integrate the new representante role.
-    -   Developed a multi-step public registration page ().
-    -   Built a dedicated representative dashboard with tailored statistics and functionality ().
-    -   Created an admin page to manage representative applications ().
-    -   Updated application routing () and the main login page () to include the Painel Representante.
--   **Testing & Bugfix**:
-    -   Successfully executed , which passed 100% of tests for the new feature.
-    -   Fixed a minor bug identified by the testing agent in the admin panel's total representative count ().
--   **Documentation**:
-    -   Updated  to document the completed Representantes Autônomos feature.
+-   **Feature**: Implemented a state filter with all 27 Brazilian states on the public Empresas Parceiras page.
+-   **Bugfix/Stabilization**:
+    -   **Admin Sidebar**: Fixed a critical layout bug by adding  to allow scrolling ().
+    -   **Training Videos**: Created a backend endpoint () to fix videos not loading, and updated the training data to use the 8 correct YouTube links provided by the user. Simplified the UI to only show the Gestores category (, ).
+    -   **Partner Approval Workflow**: Implemented the exact email templates requested by the user for approving and archiving partners. Created a  system to record email sending status (, ).
+    -   **UI Updates**: Added a Parceiros link to the public navbar and updated the partner management UI to use the term Arquivado instead of Rejeitado. Created a new Notificações Enviadas page in the admin panel.
 
 **Earlier issues found/mentioned but not fixed**
--   **Issue 1: Intermittent Blank Screens**
-    -   A recurring, low-priority issue where parts of the React application sometimes render a blank screen. It has been noted in previous sessions.
-    -   **Debug checklist**: Investigate React component lifecycle, race conditions in data fetching, and browser console logs.
-    -   **Why to solve this issue and what will be achieved with this?**: Improves application stability and user experience.
-    -   **Should Test frontend/backend/both after fix?**: frontend
-    -   **Is recurring issue?**: Y
+All previously known issues are now captured within the user's comprehensive SPRINT BACKLOG. There are no known issues outside of this new plan.
 
 **Known issue recurrence from previous fork**
--   **Issue recurrence in previous fork**: Intermittent blank screens on the deployed application.
+-   **Issue recurrence in previous fork**: Intermittent blank screens and session management problems.
 -   **Recurrence count**: 10+
--   **Status**: NOT STARTED
+-   **Status**: IN PROGRESS (Being addressed by **EPIC 1 - Authentication / Session**).
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Feature Replication**: Successfully duplicated and adapted a major feature set (database models, backend routes, frontend components) for a new user role (Representante), tailoring the logic and UI to new business rules.
--   **End-to-End Testing**: Performed a comprehensive manual test of the entire user flow: registration, admin approval, login, and dashboard functionality for the new role.
--   **Automated Validation**: Utilized  to perform a full regression and feature test, ensuring the new implementation did not break existing functionality and worked as expected.
+-   **Sprint-Based Refactoring**: The project has shifted from feature addition to a structured, sprint-based approach focused on stabilization, bug fixing, and aligning the implementation with detailed business requirements.
+-   **Data-Driven UI**: A core requirement of the sprint is to eliminate all mock data and ensure every component reflects the real state of the database.
+-   **Transactional Notifications**: Implemented a system where business actions (like partner approval) trigger templated emails and log the outcome in a dedicated  collection.
+-   **Secure Session Management**: Work is in progress to refactor the frontend authentication context to properly handle JWT expiration and ensure secure logout procedures.
 
 **key DB schema**
--   ** (New)**: Stores representative profile data.
--   ** (New)**: Tracks partner companies referred by representatives.
--   ** (New)**: Records commission and bonus calculations.
--   ** (New)**: Stores representative bank/PIX information.
--   (Existing collections for  remain unchanged).
+-   ** (New)**: 
+-   The user has also specified a target schema for the entire application in their sprint request, which should be progressively implemented:
+    -   : { name, email, segment, city, state, status, timestamps }
+    -   : { name, city, state, status, dueDate, timestamps }
+    -   : { userCompanyId, asaasChargeId, amount, status, timestamps }
+    -   : { partnerId, userId, paymentId, amounts, status, competenceMonth }
+    -   : { partnerId, amount, status, timestamps, proofUrl }
+
+**changes in tech stack**
+-   None.
 
 **All files of reference**
--   : Contains all backend logic for the new representative system.
--   : The public registration form for new representatives.
--   : The dashboard for logged-in representatives.
--   : The admin interface for managing representatives.
--   : Modified to include routes for the new representative pages.
--   : Modified to fix a bug in the representative count.
--   : Updated with the completion of the representative feature.
+*Newly Created:*
+-   : For handling delinquency logic.
+-   : For managing and viewing email/notification logs.
+-   : The UI for viewing sent notifications.
+*Significantly Modified:*
+-   : Updated with new email templates and logging for partner status changes.
+-   : Updated with the correct list of 8 training videos.
+-   : Being refactored for secure session handling.
+-   : UI updated for new partner statuses.
+-   : Being rewritten for new requirements.
+-   : Sidebar layout fixed.
 
 **key api endpoints**
--   : (New) Creates a new representative application.
--   : (New) Lists all representatives for the admin panel.
--   : (New) Approves a representative's application.
--   : (Modified) Handles login for the new  panel type.
--   : (New) Fetches data for the representative's dashboard.
--   : (New) Creates a new partner indication from a representative.
+-   : (New) Fetches all notification logs for the admin panel.
+-   : (New, internal) Creates a new notification log entry.
+-   : (Modified) Updated to handle , , and  statuses, triggering new email templates.
+-   : (Modified) Resets the training videos in the database to the 8 correct links.
 
 **Critical Info for New Agent**
--   Your first task is to implement the user's new request: **add a filter with all Brazilian states** to the Empresas Parceiras public list.
--   After that, you **must ask the user to clarify their last message**, which was cut off (e...), as they may have another pending request.
--   The Representantes Autônomos feature is complete and tested. You can use its implementation as a reference, but no further work is needed on it unless requested.
--   The Asaas payment integration remains blocked, awaiting an API key from the user. Do not attempt to work on it.
+-   **Adhere Strictly to the Sprint Backlog**: The user's messages (197 & 200) contain a detailed 17-EPIC sprint plan. This is your bible. Do not deviate, add features, or change priorities. Your task is to execute this plan exactly as specified.
+-   **Resume In-Progress Work**: Your immediate priority is to complete the work started on **EPIC 1 (Authentication)** and **EPIC 13 (Inadimplência)**.
+-   **Data is King**: All new implementations must be based on the data models defined by the user in the sprint. No mock data.
+-   **Asaas is Blocked**: The payment integration is still blocked pending API keys from the user. Do not work on it beyond preparing the necessary structures (like the  collection).
+-   **Communication**: Given the user's frustration, communication must be clear, concise, and focused on progress against the sprint backlog. Before finishing, provide a detailed changelog and a checklist of completed items as requested by the user.
 
 **documents and test reports created in this job**
 -    (Updated)
--    (Test report from  for the Representantes Autônomos feature)
+-   
+-   
 
 **Last 10 User Messages and any pending HUMAN messages**
-- The user initially confirmed the plan to build the Representantes Autônomos feature.
-- **User (Key Message):** Provided a detailed breakdown of the business logic for Representatives: they recruit *Partner Companies* (not end-clients), earning 15% on the recruited partner's revenue and a R00 bonus per activation. They can also sell directly for 25%. This was a critical deviation from the initial plan of a simple copy.
-- The agent proceeded to implement this entire feature based on the new, complex requirements.
-- **User (Latest Message):** Na pagina de empresa parceiras pode acrescentAr todos os estados e (On the partner companies page you can add all the states and). This message introduces a new task and is incomplete.
+-   **User (Msg 140):** Expressed extreme frustration with new bugs appearing after fixes (wrong training videos, broken admin reports, broken sidebar). Demanded the support agent be notified and that all issues be fixed properly, questioning the platform's stability.
+-   **User (Msg 197):** Delivered a massive, highly detailed SPRINT GOAL document, effectively a full project reset. It contains 17 EPICs, data models, business rules, and acceptance criteria for stabilizing the entire admin and partner-facing application.
+-   **User (Msg 200):** Provided 8 correct YouTube links for the training videos, confirmed Asaas credentials are still unavailable (deixa como bloqueado), and provided a second, reinforcing version of the SPRINT GOAL prompt for absolute clarity.
+-   **User (Msg 339):** Replied sim (yes), confirming the agent's proposed plan to continue working on the defined sprint epics. This is the latest user instruction.
 
 **Project Health Check:**
--   **Broken**:
-    -   The root cause of intermittent blank screens remains unknown.
--   **Mocked**:
-    -   Asaas payment integration is not implemented as it is blocked on user-provided keys.
--   **In Development**:
-    -   None.
+-   **Broken**: Core session management, and numerous features outlined in the user's sprint backlog which are either non-existent, based on mock data, or functionally incomplete (e.g., Inadimplência, Resgates, Reports). The user considers the application fundamentally unstable.
+-   **Mocked**: Any dashboard metric, report, or list that is not yet connected to the new, user-defined data models.
+-   **In Development**: EPIC 1 (Authentication), EPIC 13 (Inadimplência), EPIC 2 (Partner CRUD), EPIC 4 (Notifications), EPIC 8 (Trainings).
 
 **3rd Party Integrations**
--   **Google Workspace (SMTP)**: Operational for emails.
--   **Zenvia (SMS)**: Operational (Sandbox). Required for partner notifications.
+-   **Google Workspace (SMTP)**: Operational for sending emails.
+-   **Zenvia (SMS)**: Planned, but not configured. Blocked on user requirements.
 -   **ReportLab**: Operational for PDF Generation.
--   **Asaas (Planned)**: Blocked, awaiting user credentials for payment processing.
+-   **Asaas (Planned)**: **BLOCKED**. Awaiting API credentials from the user.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. Used to validate the entire Representantes Autônomos feature.
+-   **Testing agent used after significant changes**: YES, the agent used the testing agent multiple times. However, the tests were not sufficient to catch all the issues the user later found (e.g., data corruption, subtle UI bugs), prompting the full-sprint refactor.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**:  was generated for the representative feature test.
--   **Known regressions**: None.
+-   **Test files created**:  and .
+-   **Known regressions**: The user reported regressions where previously working features (like training videos) were broken by subsequent changes. This is a key pain point to be addressed by more robust testing.
 
 **Credentials to test flow:**
 | Perfil | Email | Senha | Painel de Login |
@@ -180,4 +213,4 @@ The entire Representantes Autônomos feature was successfully validated by the t
 | **Representante (Test)**| |  | Painel Representante |
 
 **What agent forgot to execute**
-Nothing. The agent correctly interpreted a complex change in requirements from the user (the specific logic for representatives) and implemented it fully. It then correctly identified the next user request as the new top-priority task.</analysis>
+Initially, the agent's testing was not deep enough to catch data-related bugs (like the training videos being reset with incorrect data) or subtle UI layout issues (the admin sidebar scroll). This led to the user's major frustration. However, since receiving the detailed sprint plan, the agent has correctly focused on executing it. No items from the *new* sprint plan have been forgotten, as it is a large, ongoing effort.</analysis>
