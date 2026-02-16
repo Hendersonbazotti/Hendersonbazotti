@@ -915,6 +915,145 @@ function CRMPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* New Lead Modal */}
+      <Dialog open={showNewLeadModal} onOpenChange={setShowNewLeadModal}>
+        <DialogContent className="max-w-lg bg-white">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-slate-900">
+              <Users className="h-5 w-5 text-teal-500" />
+              Novo Lead
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateLead} className="space-y-4">
+            <div>
+              <Label htmlFor="lead-tipo" className="text-slate-700">Tipo de Lead</Label>
+              <select
+                id="lead-tipo"
+                value={newLeadForm.tipo}
+                onChange={(e) => setNewLeadForm({ ...newLeadForm, tipo: e.target.value })}
+                className="w-full border border-slate-300 rounded-md p-2 text-sm bg-white text-slate-900"
+              >
+                <option value="empresa">Empresa</option>
+                <option value="contabilidade">Contabilidade</option>
+                <option value="representante">Representante</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="lead-responsavel" className="text-slate-700">Nome do Responsável *</Label>
+                <Input
+                  id="lead-responsavel"
+                  value={newLeadForm.responsavel}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, responsavel: e.target.value })}
+                  placeholder="João Silva"
+                  required
+                  className="bg-white text-slate-900"
+                />
+              </div>
+              <div>
+                <Label htmlFor="lead-empresa" className="text-slate-700">Empresa</Label>
+                <Input
+                  id="lead-empresa"
+                  value={newLeadForm.empresa}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, empresa: e.target.value })}
+                  placeholder="Empresa LTDA"
+                  className="bg-white text-slate-900"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="lead-email" className="text-slate-700">Email *</Label>
+                <Input
+                  id="lead-email"
+                  type="email"
+                  value={newLeadForm.email}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
+                  placeholder="contato@empresa.com"
+                  required
+                  className="bg-white text-slate-900"
+                />
+              </div>
+              <div>
+                <Label htmlFor="lead-whatsapp" className="text-slate-700">WhatsApp</Label>
+                <Input
+                  id="lead-whatsapp"
+                  value={newLeadForm.whatsapp}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, whatsapp: e.target.value })}
+                  placeholder="(11) 99999-9999"
+                  className="bg-white text-slate-900"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="lead-cidade" className="text-slate-700">Cidade</Label>
+                <Input
+                  id="lead-cidade"
+                  value={newLeadForm.cidade}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, cidade: e.target.value })}
+                  placeholder="São Paulo"
+                  className="bg-white text-slate-900"
+                />
+              </div>
+              <div>
+                <Label htmlFor="lead-uf" className="text-slate-700">UF</Label>
+                <select
+                  id="lead-uf"
+                  value={newLeadForm.uf}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, uf: e.target.value })}
+                  className="w-full border border-slate-300 rounded-md p-2 text-sm bg-white text-slate-900"
+                >
+                  <option value="">Selecione</option>
+                  <option value="AC">AC</option>
+                  <option value="AL">AL</option>
+                  <option value="AP">AP</option>
+                  <option value="AM">AM</option>
+                  <option value="BA">BA</option>
+                  <option value="CE">CE</option>
+                  <option value="DF">DF</option>
+                  <option value="ES">ES</option>
+                  <option value="GO">GO</option>
+                  <option value="MA">MA</option>
+                  <option value="MT">MT</option>
+                  <option value="MS">MS</option>
+                  <option value="MG">MG</option>
+                  <option value="PA">PA</option>
+                  <option value="PB">PB</option>
+                  <option value="PR">PR</option>
+                  <option value="PE">PE</option>
+                  <option value="PI">PI</option>
+                  <option value="RJ">RJ</option>
+                  <option value="RN">RN</option>
+                  <option value="RS">RS</option>
+                  <option value="RO">RO</option>
+                  <option value="RR">RR</option>
+                  <option value="SC">SC</option>
+                  <option value="SP">SP</option>
+                  <option value="SE">SE</option>
+                  <option value="TO">TO</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="lead-mensagem" className="text-slate-700">Observações</Label>
+              <textarea
+                id="lead-mensagem"
+                value={newLeadForm.mensagem}
+                onChange={(e) => setNewLeadForm({ ...newLeadForm, mensagem: e.target.value })}
+                className="w-full border border-slate-300 rounded-md p-2 text-sm bg-white text-slate-900"
+                rows={3}
+                placeholder="Anotações sobre o lead..."
+              />
+            </div>
+            <Button type="submit" className="w-full bg-teal-600 hover:bg-teal-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Criar Lead
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
