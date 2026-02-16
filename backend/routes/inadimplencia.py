@@ -238,11 +238,16 @@ NR-1 SOCIAL"""
 
 
 @router.post("/block/{empresa_id}")
-async def block_empresa(empresa_id: str, request: BlockRequest):
+async def block_empresa(empresa_id: str, request: BlockRequest, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Bloqueia uma empresa (MANUAL).
     Registra motivo e envia notificação.
     """
+    # Verificar autenticação
+    if get_current_user:
+        current_user = await get_current_user(credentials)
+        require_admin(current_user)
+    
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
