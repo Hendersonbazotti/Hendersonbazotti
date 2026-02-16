@@ -143,11 +143,11 @@ async def get_all_payout_requests(status: Optional[str] = None, credentials: HTT
 async def approve_payout(payout_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Aprova solicitação de saque (Admin only)"""
     current_user = await get_current_user(credentials)
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     result = await db.payouts.update_one(
-        {"id": payout_id, "status": "pending"},
+        {"id": payout_id, "status": "requested"},
         {"$set": {
             "status": "approved",
             "processed_at": datetime.now(timezone.utc).isoformat(),
