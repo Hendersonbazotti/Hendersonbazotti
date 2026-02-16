@@ -191,7 +191,7 @@ function AdminTreinamentos() {
         </div>
 
         {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
           <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm">
             <div className="flex items-center gap-4">
               <Video className="h-8 w-8 text-blue-600" />
@@ -210,16 +210,17 @@ function AdminTreinamentos() {
               </div>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm">
-            <div className="flex items-center gap-4">
-              <Users className="h-8 w-8 text-purple-600" />
-              <div>
-                <p className="text-sm text-slate-600">Trilha Colaboradores</p>
-                <p className="text-2xl font-bold text-slate-900">{colaboradores.length}</p>
-              </div>
-            </div>
-          </div>
         </div>
+
+        {/* Aviso sobre colaboradores */}
+        {colaboradores.length === 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+            <p className="text-amber-800 text-sm">
+              <strong>Nota:</strong> A trilha de colaboradores ainda não possui vídeos configurados. 
+              Quando disponível, os vídeos serão adicionados aqui.
+            </p>
+          </div>
+        )}
 
         {/* Tabs com Trilhas */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -231,15 +232,17 @@ function AdminTreinamentos() {
                   className="data-[state=active]:bg-white data-[state=active]:shadow-sm rounded-t-lg border-b-2 data-[state=active]:border-blue-500"
                 >
                   <UserCheck className="h-4 w-4 mr-2" />
-                  Gestores ({gestores.length}/12)
+                  Gestores ({gestores.length})
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="colaboradores" 
-                  className="data-[state=active]:bg-white data-[state=active]:shadow-sm rounded-t-lg border-b-2 data-[state=active]:border-green-500"
-                >
-                  <Users className="h-4 w-4 mr-2" />
-                  Colaboradores ({colaboradores.length}/12)
-                </TabsTrigger>
+                {colaboradores.length > 0 && (
+                  <TabsTrigger 
+                    value="colaboradores" 
+                    className="data-[state=active]:bg-white data-[state=active]:shadow-sm rounded-t-lg border-b-2 data-[state=active]:border-green-500"
+                  >
+                    <Users className="h-4 w-4 mr-2" />
+                    Colaboradores ({colaboradores.length})
+                  </TabsTrigger>
+                )}
               </TabsList>
               <Button 
                 onClick={() => openAddModal(activeTab)}
@@ -261,15 +264,17 @@ function AdminTreinamentos() {
               />
             </TabsContent>
 
-            <TabsContent value="colaboradores" className="p-6 m-0">
-              <TreinoList 
-                treinos={colaboradores}
-                onEdit={openEditModal}
-                onDelete={handleDelete}
-                onToggleActive={handleToggleActive}
-                onReorder={handleReorder}
-              />
-            </TabsContent>
+            {colaboradores.length > 0 && (
+              <TabsContent value="colaboradores" className="p-6 m-0">
+                <TreinoList 
+                  treinos={colaboradores}
+                  onEdit={openEditModal}
+                  onDelete={handleDelete}
+                  onToggleActive={handleToggleActive}
+                  onReorder={handleReorder}
+                />
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </div>
