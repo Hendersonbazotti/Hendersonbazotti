@@ -56,14 +56,14 @@ class PayoutRequestCreate(BaseModel):
 class PayoutRequest(BaseModel):
     id: str
     user_id: str
-    user_email: str
-    user_name: str
-    user_role: str
-    amount: float
+    requester_email: str
+    requester_name: str
+    requester_type: str
+    amount_requested: float
     pix_key: str
     pix_key_type: str
     notes: Optional[str] = None
-    status: str  # pending, approved, rejected, paid
+    status: str  # requested, approved, rejected, paid
     created_at: str
     processed_at: Optional[str] = None
     processed_by: Optional[str] = None
