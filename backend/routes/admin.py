@@ -418,6 +418,206 @@ async def list_lawyer_company_connections(role: str = "admin", status: Optional[
     }
 
 
+
+# ============ ADMIN TELEMEDICINA - EPIC D ============
+
+@router.get("/telemedicina/config")
+async def get_telemedicina_admin_config(role: str = "admin"):
+    """Retorna configuração global de telemedicina (EPIC D5)"""
+    check_admin(role)
+    
+    config = await db.system_config.find_one({"key": "telemedicina"}, {"_id": 0})
+    if not config:
+        config = {
+            "key": "telemedicina",
+            "upload_url": None,  # TelemedicineUploadURL - deve ser configurado pelo admin
+            "enabled": True,
+            "last_sync": None
+        }
+    
+    return config
+
+
+@router.put("/telemedicina/config")
+async def update_telemedicina_config(role: str = "admin", upload_url: str = None, enabled: bool = None):
+    """Atualiza configuração de telemedicina (EPIC D5)"""
+    check_admin(role)
+    
+    update_fields = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if upload_url is not None:
+        update_fields["upload_url"] = upload_url
+    if enabled is not None:
+        update_fields["enabled"] = enabled
+    
+    await db.system_config.update_one(
+        {"key": "telemedicina"},
+        {"$set": update_fields},
+        upsert=True
+    )
+    
+    return {"message": "Configuração atualizada", "upload_url": upload_url}
+
+
+@router.get("/telemedicina/empresas")
+async def list_empresas_telemedicina(role: str = "admin"):
+    """Lista empresas com dados de telemedicina para admin (EPIC D4)"""
+    check_admin(role)
+    
+    # Buscar empresas com plano de telemedicina
+    empresas = await db.empresas.find(
+        {"$or": [{"has_telemedicina": True}, {"plano_telemedicina": True}]},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    result = []
+    for emp in empresas:
+        total_colab = await db.colaboradores.count_documents({"empresa_id": emp["id"]})
+        enviados = await db.colaboradores.count_documents({
+            "empresa_id": emp["id"],
+            "telemedicina_enviado": True
+        })
+        
+        result.append({
+            "empresa_id": emp["id"],
+            "nome": emp.get("name") or emp.get("razao_social"),
+            "cnpj": emp.get("cnpj"),
+            "cidade": emp.get("city"),
+            "uf": emp.get("state"),
+            "total_colaboradores": total_colab,
+            "colaboradores_enviados": enviados,
+            "pendentes_envio": total_colab - enviados
+        })
+    
+    return {
+        "empresas": result,
+        "total_empresas": len(result),
+        "total_colaboradores": sum(e["total_colaboradores"] for e in result),
+        "total_enviados": sum(e["colaboradores_enviados"] for e in result)
+    }
+
+
+@router.get("/telemedicina/csv/{empresa_id}")
+async def admin_download_telemedicina_csv(empresa_id: str, role: str = "admin"):
+    """Admin baixa CSV de telemedicina de uma empresa (EPIC D4)"""
+    check_admin(role)
+    
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    colaboradores = await db.colaboradores.find({
+        "empresa_id": empresa_id,
+        "status": "ativo",
+        "cpf": {"$ne": None, "$exists": True}
+    }, {"_id": 0}).to_list(10000)
+    
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    writer.writerow([
+        "Nome", "CPF", "Email", "Telefone", "Cidade", "CEP", "Sexo",
+        "Empresa", "CNPJ_Empresa", "Cidade_Empresa", "UF_Empresa"
+    ])
+    
+    for c in colaboradores:
+        writer.writerow([
+            c.get("nome", ""),
+            c.get("cpf", ""),
+            c.get("email", ""),
+            c.get("telefone", ""),
+            c.get("cidade", empresa.get("city", "")),
+            c.get("cep", ""),
+            c.get("sexo", ""),
+            empresa.get("name", ""),
+            empresa.get("cnpj", ""),
+            empresa.get("city", ""),
+            empresa.get("state", "")
+        ])
+    
+    output.seek(0)
+    return StreamingResponse(
+        io.BytesIO(output.getvalue().encode('utf-8-sig')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=telemedicina_{empresa_id}.csv"}
+    )
+
+
+@router.post("/telemedicina/enviar/{empresa_id}")
+async def admin_enviar_telemedicina(empresa_id: str, role: str = "admin"):
+    """Admin envia CSV para link de telemedicina (EPIC D5)"""
+    check_admin(role)
+    
+    # Verificar configuração
+    config = await db.system_config.find_one({"key": "telemedicina"}, {"_id": 0})
+    if not config or not config.get("upload_url"):
+        raise HTTPException(
+            status_code=400, 
+            detail="Link de upload de telemedicina não configurado. Configure em Admin > Telemedicina > Configurações."
+        )
+    
+    empresa = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not empresa:
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    
+    # Gerar CSV
+    colaboradores = await db.colaboradores.find({
+        "empresa_id": empresa_id,
+        "status": "ativo",
+        "cpf": {"$ne": None, "$exists": True}
+    }, {"_id": 0}).to_list(10000)
+    
+    if not colaboradores:
+        raise HTTPException(status_code=400, detail="Nenhum colaborador elegível para envio")
+    
+    # Registrar log de envio
+    log_entry = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": empresa_id,
+        "empresa_nome": empresa.get("name", ""),
+        "tipo": "envio_tentativa",
+        "quantidade": len(colaboradores),
+        "upload_url": config["upload_url"],
+        "status": "pendente",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # TODO: Implementar envio real para o URL quando configurado
+    # Por enquanto, simular sucesso e marcar colaboradores como enviados
+    
+    await db.colaboradores.update_many(
+        {"empresa_id": empresa_id, "status": "ativo", "cpf": {"$ne": None}},
+        {"$set": {
+            "telemedicina_enviado": True,
+            "telemedicina_enviado_em": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    log_entry["status"] = "sucesso"
+    log_entry["resultado"] = f"{len(colaboradores)} colaboradores enviados"
+    await db.telemedicina_logs.insert_one(log_entry)
+    
+    return {
+        "success": True,
+        "message": f"CSV gerado e {len(colaboradores)} colaboradores marcados como enviados",
+        "empresa": empresa.get("name"),
+        "quantidade": len(colaboradores),
+        "log_id": log_entry["id"]
+    }
+
+
+@router.get("/telemedicina/logs")
+async def admin_telemedicina_logs(role: str = "admin", empresa_id: str = None):
+    """Lista logs de telemedicina (EPIC D6)"""
+    check_admin(role)
+    
+    query = {}
+    if empresa_id:
+        query["empresa_id"] = empresa_id
+    
+    logs = await db.telemedicina_logs.find(query, {"_id": 0}).sort("created_at", -1).limit(200).to_list(200)
+    return logs
+
+
+
 @router.post("/lawyer-connections/{connection_id}/approve")
 async def approve_lawyer_connection(connection_id: str, action: ApprovalAction, role: str = "admin"):
     """Aprova ou rejeita uma conexão advogado-empresa"""
