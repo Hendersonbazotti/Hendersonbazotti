@@ -189,7 +189,7 @@ async def reject_payout(payout_id: str, notes: str = "Não especificado", creden
 async def mark_payout_paid(payout_id: str, payment_proof: Optional[str] = None, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Marca saque como pago (Admin only)"""
     current_user = await get_current_user(credentials)
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     payout = await db.payouts.find_one({"id": payout_id}, {"_id": 0})
