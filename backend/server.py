@@ -180,6 +180,7 @@ from routes import advogado as advogado_router
 from routes import campaign_results as campaign_results_router
 from routes import empresas_parceiras as empresas_parceiras_router
 from routes import representantes as representantes_router
+from routes import notification_logs as notification_logs_router
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
 JWT_ALGORITHM = "HS256"
