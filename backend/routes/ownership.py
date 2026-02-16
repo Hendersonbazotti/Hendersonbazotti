@@ -113,7 +113,7 @@ async def check_ownership_status(
 @router.post("/expire-check")
 async def run_ownership_expiration_check(current_user: dict = Depends(get_current_user)):
     """Executa verificação de expiração de ownership (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     now = datetime.now(timezone.utc)
@@ -211,7 +211,7 @@ async def get_expiring_ownership(
         rep = await db.representantes.find_one({"email": current_user["email"]}, {"_id": 0})
         if rep:
             expiring_query["rep_owner_id"] = rep["id"]
-    elif role != "admin":
+    elif role not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
     
     results = []
@@ -262,7 +262,7 @@ async def reassign_ownership(
     current_user: dict = Depends(get_current_user)
 ):
     """Reatribui ownership de um lead/empresa (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Apenas admin pode reatribuir ownership")
     
     # Buscar collection
@@ -380,7 +380,7 @@ async def get_ownership_audit_logs(
     current_user: dict = Depends(get_current_user)
 ):
     """Lista logs de auditoria de reatribuição (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     query = {}
@@ -413,7 +413,7 @@ async def get_ownership_audit_logs(
 @router.get("/stats")
 async def get_ownership_stats(current_user: dict = Depends(get_current_user)):
     """Estatísticas de ownership (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     now = datetime.now(timezone.utc)
@@ -488,7 +488,7 @@ async def convert_lead_to_customer(
     current_user: dict = Depends(get_current_user)
 ):
     """Marca lead/empresa como convertido (ownership permanente)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     # Buscar collection
