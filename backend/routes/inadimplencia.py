@@ -282,10 +282,15 @@ async def block_empresa(empresa_id: str, request: BlockRequest, credentials: HTT
 
 
 @router.post("/unblock/{empresa_id}")
-async def unblock_empresa(empresa_id: str):
+async def unblock_empresa(empresa_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Desbloqueia uma empresa.
     """
+    # Verificar autenticação
+    if get_current_user:
+        current_user = await get_current_user(credentials)
+        require_admin(current_user)
+    
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
