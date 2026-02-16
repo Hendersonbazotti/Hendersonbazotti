@@ -118,5 +118,22 @@ code {
 .table-scroll-container {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
 }
