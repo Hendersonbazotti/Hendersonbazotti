@@ -41,6 +41,18 @@ class CRMLeadUpdate(BaseModel):
     valor_estimado: Optional[float] = None
     motivo_perda: Optional[str] = None
 
+
+class CRMLeadCreate(BaseModel):
+    tipo: str  # empresa, contabilidade, representante
+    responsavel: str
+    empresa: Optional[str] = None
+    email: str
+    whatsapp: Optional[str] = None
+    cidade: Optional[str] = None
+    uf: Optional[str] = None
+    mensagem: Optional[str] = None
+
+
 class CRMTaskCreate(BaseModel):
     lead_id: str
     lead_type: str
