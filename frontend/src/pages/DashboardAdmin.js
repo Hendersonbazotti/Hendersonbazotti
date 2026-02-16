@@ -18,6 +18,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 function DashboardAdmin() {
   const { user, logout } = useAuth();
   const [metrics, setMetrics] = useState(null);
+  const [locationMetrics, setLocationMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [badges, setBadges] = useState({
     self_registrations: 0,
