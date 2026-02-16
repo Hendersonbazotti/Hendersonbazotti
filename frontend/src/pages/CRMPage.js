@@ -642,10 +642,12 @@ function CRMPage() {
                       handleStageChange(selectedLead.id, selectedLead.tipo, e.target.value);
                       setSelectedLead({ ...selectedLead, stage: e.target.value });
                     }}
-                    className="border border-slate-300 rounded px-3 py-1 mt-1"
+                    className="border border-slate-300 rounded px-3 py-2 mt-1 bg-white text-slate-900 w-full"
                   >
                     {pipeline.map((s) => (
-                      <option key={s.id} value={s.id}>{s.label}</option>
+                      <option key={s.id} value={s.id} className="bg-white text-slate-900 py-2">
+                        {s.label}
+                      </option>
                     ))}
                   </select>
                 </div>
