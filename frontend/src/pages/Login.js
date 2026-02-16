@@ -253,6 +253,7 @@ function Login() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         placeholder="••••••••"
+                        autoComplete="off"
                         className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 pr-10"
                         data-testid="login-password-input"
                       />
