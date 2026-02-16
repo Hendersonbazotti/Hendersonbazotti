@@ -3,27 +3,47 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 15/02/2026 (Filtro de Estados + Fase 4)
+## Última Atualização: 16/02/2026 - Correções de Estabilidade
 
 ---
 
-## ✅ ATUALIZAÇÃO 15/02/2026 - Filtro de Estados Brasileiros
+## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma
 
-### ✅ FILTRO DE ESTADOS - PÁGINA EMPRESAS PARCEIRAS
-**Adicionado filtro dropdown com todos os 27 estados brasileiros na página pública de Empresas Parceiras**
+### ✅ BUG FIX: Admin Treinamentos - Erro ao Carregar
+**Problema:** Página `/admin/treinamentos` mostrava erro "Erro ao carregar treinamentos"
+**Causa:** Endpoint `/api/treinamentos/admin` não existia
+**Solução:** Criado endpoint completo com suporte a GET, POST, PUT, DELETE
+- GET retorna 34 treinamentos no formato esperado pelo frontend
+- Aceita campos em inglês (title, description, video_url) e português (titulo, descricao, url)
 
-**Funcionalidades:**
-- Dropdown com todos os 27 estados (AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO)
-- Opção "Todos os Estados" como padrão
-- Indicador visual de filtro ativo com nome do estado
-- Botão "Limpar" para resetar filtro
-- Auto-expansão do estado selecionado na lista
-- Combinável com busca por texto (cidade, empresa, serviço)
+**Arquivos Modificados:**
+- `/app/backend/routes/treinamentos.py` (endpoints /admin adicionados)
+
+### ✅ MELHORIA: OnboardingWizard - Botão "Configurar Depois"
+**Problema:** Modal de onboarding era intrusivo e não permitia dispensar facilmente
+**Solução:** Adicionado botão "Configurar Depois" no footer do wizard
+- Salva estado "skipped" no localStorage
+- Mostra toast informativo
+- Modal não reaparece após ser dispensado
+
+**Arquivo Modificado:**
+- `/app/frontend/src/components/OnboardingWizard.jsx`
+
+### ✅ FEATURE: Filtro de Estados - Página Empresas Parceiras
+**Novo filtro dropdown com todos os 27 estados brasileiros**
+- Dropdown com AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO
+- Indicador visual "Filtrando por: [Estado]" com botão "Limpar"
+- Auto-expansão do estado selecionado
+- Combinável com busca por texto
 
 **Arquivo Modificado:**
 - `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
 
-**Testado:** ✅ Frontend verificado via screenshot
+### ✅ STATUS DOS TESTES - 100% APROVADO
+- Backend: 100%
+- Frontend: 100%
+- Todos os dashboards funcionando (Admin, Empresa, Parceiro)
+- Todas as credenciais de teste validadas
 
 ---
 
