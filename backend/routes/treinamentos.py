@@ -177,72 +177,109 @@ async def delete_treinamento_admin(treino_id: str):
 
 @router.post("/admin/reset")
 async def reset_treinamentos():
-    """Reset treinamentos para os valores padrão (12 vídeos originais)"""
+    """
+    Reset treinamentos para os 8 vídeos de GESTORES fornecidos pelo cliente.
+    NOTA: Por enquanto só existem vídeos de gestores, não de colaboradores.
+    """
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
     # Limpar todos os treinamentos existentes
     await db.treinamentos.delete_many({})
     
-    # Inserir os 12 vídeos padrão (6 gestores + 6 colaboradores)
-    treinamentos_padrao = [
-        # Trilha Gestores (6 vídeos)
-        {"id": "gestor-1", "title": "Módulo 1 - Introdução à NR-1", "titulo": "Módulo 1 - Introdução à NR-1", 
-         "description": "Entenda os fundamentos da NR-1 e sua importância", "descricao": "Entenda os fundamentos da NR-1 e sua importância",
-         "video_url": "https://youtu.be/-_GBOt0fAGU", "url": "https://youtu.be/-_GBOt0fAGU",
-         "tipo": "gestores", "order": 1, "ordem": 1, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        {"id": "gestor-2", "title": "Módulo 2 - Riscos Psicossociais", "titulo": "Módulo 2 - Riscos Psicossociais",
-         "description": "Identificação e gestão de riscos psicossociais", "descricao": "Identificação e gestão de riscos psicossociais",
-         "video_url": "https://youtu.be/-vk7cXJ-aCc", "url": "https://youtu.be/-vk7cXJ-aCc",
-         "tipo": "gestores", "order": 2, "ordem": 2, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        {"id": "gestor-3", "title": "Módulo 3 - Monitoramento de Saúde", "titulo": "Módulo 3 - Monitoramento de Saúde",
-         "description": "Como monitorar indicadores de saúde da equipe", "descricao": "Como monitorar indicadores de saúde da equipe",
-         "video_url": "https://youtu.be/qRnhs77_ZNk", "url": "https://youtu.be/qRnhs77_ZNk",
-         "tipo": "gestores", "order": 3, "ordem": 3, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        {"id": "gestor-4", "title": "Módulo 4 - Prevenção de Doenças", "titulo": "Módulo 4 - Prevenção de Doenças",
-         "description": "Estratégias para prevenir doenças ocupacionais", "descricao": "Estratégias para prevenir doenças ocupacionais",
-         "video_url": "https://youtu.be/UphpBKaypxc", "url": "https://youtu.be/UphpBKaypxc",
-         "tipo": "gestores", "order": 4, "ordem": 4, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        {"id": "gestor-5", "title": "Módulo 5 - Gestão de Conflitos", "titulo": "Módulo 5 - Gestão de Conflitos",
-         "description": "Como gerenciar e resolver conflitos na equipe", "descricao": "Como gerenciar e resolver conflitos na equipe",
-         "video_url": "https://youtu.be/Acm3uNCmIos", "url": "https://youtu.be/Acm3uNCmIos",
-         "tipo": "gestores", "order": 5, "ordem": 5, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        {"id": "gestor-6", "title": "Módulo 6 - Saúde Mental no Trabalho", "titulo": "Módulo 6 - Saúde Mental no Trabalho",
-         "description": "Implementação de programas de saúde mental", "descricao": "Implementação de programas de saúde mental",
-         "video_url": "https://youtu.be/QbNG1ETxqAI", "url": "https://youtu.be/QbNG1ETxqAI",
-         "tipo": "gestores", "order": 6, "ordem": 6, "duration_minutes": 15, "duracao_minutos": 15, "is_active": True},
-        # Trilha Colaboradores (6 vídeos)
-        {"id": "colab-1", "title": "Módulo 1 - Seus Direitos e Deveres", "titulo": "Módulo 1 - Seus Direitos e Deveres",
-         "description": "Conheça seus direitos e responsabilidades no trabalho", "descricao": "Conheça seus direitos e responsabilidades no trabalho",
-         "video_url": "https://www.youtube.com/watch?v=_DDH0q50ZBU", "url": "https://www.youtube.com/watch?v=_DDH0q50ZBU",
-         "tipo": "colaboradores", "order": 1, "ordem": 1, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
-        {"id": "colab-2", "title": "Módulo 2 - Identificando Riscos", "titulo": "Módulo 2 - Identificando Riscos",
-         "description": "Como identificar riscos no ambiente de trabalho", "descricao": "Como identificar riscos no ambiente de trabalho",
-         "video_url": "https://www.youtube.com/watch?v=mFZp5mvgWPk", "url": "https://www.youtube.com/watch?v=mFZp5mvgWPk",
-         "tipo": "colaboradores", "order": 2, "ordem": 2, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
-        {"id": "colab-3", "title": "Módulo 3 - Saúde Mental", "titulo": "Módulo 3 - Saúde Mental",
-         "description": "Cuidando da sua saúde mental no trabalho", "descricao": "Cuidando da sua saúde mental no trabalho",
-         "video_url": "https://www.youtube.com/watch?v=-ycImch3y6U", "url": "https://www.youtube.com/watch?v=-ycImch3y6U",
-         "tipo": "colaboradores", "order": 3, "ordem": 3, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
-        {"id": "colab-4", "title": "Módulo 4 - Ergonomia", "titulo": "Módulo 4 - Ergonomia",
-         "description": "Postura e ergonomia no ambiente de trabalho", "descricao": "Postura e ergonomia no ambiente de trabalho",
-         "video_url": "https://www.youtube.com/watch?v=1tAs7U9qGMs", "url": "https://www.youtube.com/watch?v=1tAs7U9qGMs",
-         "tipo": "colaboradores", "order": 4, "ordem": 4, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
-        {"id": "colab-5", "title": "Módulo 5 - Canal de Denúncias", "titulo": "Módulo 5 - Canal de Denúncias",
-         "description": "Como usar o canal de denúncias da empresa", "descricao": "Como usar o canal de denúncias da empresa",
-         "video_url": "https://www.youtube.com/watch?v=jJ8OSj8pDNk", "url": "https://www.youtube.com/watch?v=jJ8OSj8pDNk",
-         "tipo": "colaboradores", "order": 5, "ordem": 5, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
-        {"id": "colab-6", "title": "Módulo 6 - Qualidade de Vida", "titulo": "Módulo 6 - Qualidade de Vida",
-         "description": "Melhorando sua qualidade de vida no trabalho", "descricao": "Melhorando sua qualidade de vida no trabalho",
-         "video_url": "https://www.youtube.com/watch?v=WMbDI8cNnfo", "url": "https://www.youtube.com/watch?v=WMbDI8cNnfo",
-         "tipo": "colaboradores", "order": 6, "ordem": 6, "duration_minutes": 10, "duracao_minutos": 10, "is_active": True},
+    # Os 8 vídeos REAIS de GESTORES (fornecidos pelo cliente)
+    treinamentos_gestores = [
+        {
+            "id": "gestor-1", 
+            "title": "Módulo 1 - NR-1 e Saúde Mental", 
+            "titulo": "Módulo 1 - NR-1 e Saúde Mental",
+            "description": "Introdução à NR-1 e saúde mental no trabalho", 
+            "descricao": "Introdução à NR-1 e saúde mental no trabalho",
+            "video_url": "https://youtu.be/-_GBOt0fAGU", 
+            "url": "https://youtu.be/-_GBOt0fAGU",
+            "tipo": "gestores", "order": 1, "ordem": 1, "is_active": True
+        },
+        {
+            "id": "gestor-2", 
+            "title": "Módulo 2 - Riscos Psicossociais", 
+            "titulo": "Módulo 2 - Riscos Psicossociais",
+            "description": "Identificação e gestão de riscos psicossociais", 
+            "descricao": "Identificação e gestão de riscos psicossociais",
+            "video_url": "https://youtu.be/-vk7cXJ-aCc", 
+            "url": "https://youtu.be/-vk7cXJ-aCc",
+            "tipo": "gestores", "order": 2, "ordem": 2, "is_active": True
+        },
+        {
+            "id": "gestor-3", 
+            "title": "Módulo 3 - Monitoramento e Indicadores", 
+            "titulo": "Módulo 3 - Monitoramento e Indicadores",
+            "description": "Como monitorar indicadores de saúde da equipe", 
+            "descricao": "Como monitorar indicadores de saúde da equipe",
+            "video_url": "https://youtu.be/qRnhs77_ZNk", 
+            "url": "https://youtu.be/qRnhs77_ZNk",
+            "tipo": "gestores", "order": 3, "ordem": 3, "is_active": True
+        },
+        {
+            "id": "gestor-4", 
+            "title": "Módulo 4 - Prevenção e Intervenção", 
+            "titulo": "Módulo 4 - Prevenção e Intervenção",
+            "description": "Estratégias de prevenção e intervenção precoce", 
+            "descricao": "Estratégias de prevenção e intervenção precoce",
+            "video_url": "https://youtu.be/UphpBKaypxc", 
+            "url": "https://youtu.be/UphpBKaypxc",
+            "tipo": "gestores", "order": 4, "ordem": 4, "is_active": True
+        },
+        {
+            "id": "gestor-5", 
+            "title": "Módulo 5 - Gestão de Crises", 
+            "titulo": "Módulo 5 - Gestão de Crises",
+            "description": "Como gerenciar situações de crise", 
+            "descricao": "Como gerenciar situações de crise",
+            "video_url": "https://youtu.be/Acm3uNCmIos", 
+            "url": "https://youtu.be/Acm3uNCmIos",
+            "tipo": "gestores", "order": 5, "ordem": 5, "is_active": True
+        },
+        {
+            "id": "gestor-6", 
+            "title": "Módulo 6 - Cultura Organizacional", 
+            "titulo": "Módulo 6 - Cultura Organizacional",
+            "description": "Construindo uma cultura de bem-estar", 
+            "descricao": "Construindo uma cultura de bem-estar",
+            "video_url": "https://youtu.be/Ql6PgqmU5dc", 
+            "url": "https://youtu.be/Ql6PgqmU5dc",
+            "tipo": "gestores", "order": 6, "ordem": 6, "is_active": True
+        },
+        {
+            "id": "gestor-7", 
+            "title": "Módulo 7 - Documentação e Compliance", 
+            "titulo": "Módulo 7 - Documentação e Compliance",
+            "description": "Documentação necessária para conformidade", 
+            "descricao": "Documentação necessária para conformidade",
+            "video_url": "https://youtu.be/NchGUUOTeTY", 
+            "url": "https://youtu.be/NchGUUOTeTY",
+            "tipo": "gestores", "order": 7, "ordem": 7, "is_active": True
+        },
+        {
+            "id": "gestor-8", 
+            "title": "Módulo 8 - Plano de Ação", 
+            "titulo": "Módulo 8 - Plano de Ação",
+            "description": "Elaborando seu plano de ação NR-1", 
+            "descricao": "Elaborando seu plano de ação NR-1",
+            "video_url": "https://youtu.be/QbNG1ETxqAI", 
+            "url": "https://youtu.be/QbNG1ETxqAI",
+            "tipo": "gestores", "order": 8, "ordem": 8, "is_active": True
+        },
     ]
     
-    for treino in treinamentos_padrao:
+    for treino in treinamentos_gestores:
         treino["created_at"] = datetime.now(timezone.utc).isoformat()
         await db.treinamentos.insert_one(treino)
     
-    return {"success": True, "message": f"Reset completo. {len(treinamentos_padrao)} treinamentos inseridos (6 gestores + 6 colaboradores)"}
+    return {
+        "success": True, 
+        "message": f"Reset completo. {len(treinamentos_gestores)} treinamentos de gestores inseridos.",
+        "nota": "Vídeos de colaboradores ainda não disponíveis."
+    }
 
 
 # ============ TREINAMENTOS ============
