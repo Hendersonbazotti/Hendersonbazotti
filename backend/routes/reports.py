@@ -19,8 +19,8 @@ def set_dependencies(database, current_user_dep):
 # ============ HELPERS ============
 
 def check_admin(role: str):
-    """Verifica se é admin"""
-    if role != "admin":
+    """Verifica se é admin ou super_admin"""
+    if role not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
 
 
