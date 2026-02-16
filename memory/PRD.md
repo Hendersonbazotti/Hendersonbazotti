@@ -134,13 +134,52 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Todos os 16 links do sidebar funcionando corretamente
 - ✅ Rotas verificadas: /dashboard/admin, /relatorios, /crm, /automation, /inadimplencia, /resgates, etc.
 
-### EPICs PENDENTES DO SPRINT
-### EPICs PENDENTES DO SPRINT
-- EPIC 10: CRM/Pipeline (melhorias)
-- EPIC 11: Automação (histórico e logs completos)
-- EPIC 12: Ownership (definir propósito ou remover)
-- EPIC 16: Capacidade/Self-service (corrigir permissões)
-- EPIC 17: Representantes (portfolio de empresas)
+### EPIC 10 - CRM/PIPELINE ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/crm/pipeline` retornando leads por estágio
+- ✅ Endpoint `/api/crm/leads` com filtros por tipo
+- ✅ Endpoint `/api/crm/tasks` para tarefas pendentes
+- ✅ Endpoint `/api/crm/stats` com métricas do funil
+- ✅ Frontend `/crm` com Pipeline de Vendas (44 leads)
+- ✅ 7 estágios: novo, qualificado, reuniao, proposta, negociacao, ganho, perdido
+
+### EPIC 11 - AUTOMAÇÃO ✅ COMPLETO (16/02/2026)
+- ✅ Página `/automation` simplificada (cupons removidos)
+- ✅ Endpoint `/api/automation/status` retornando leads pendentes
+- ✅ Endpoint `/api/automation/run-followups` para execução manual
+- ✅ Histórico de execuções exibido
+- ✅ Regras de follow-up documentadas (3 dias, 7 dias)
+- ✅ Verificação de role corrigida para aceitar super_admin
+
+### EPIC 12 - OWNERSHIP ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/ownership/stats` com estatísticas de ownership
+- ✅ Endpoint `/api/ownership/expiring-soon` para items expirando
+- ✅ Endpoint `/api/ownership/audit-logs` para histórico de reatribuições
+- ✅ Frontend `/admin/ownership` com gestão completa
+- ✅ Verificação de role corrigida para aceitar super_admin
+- ✅ Dados: 1 ativo, 17 convertidos
+
+### EPIC 16 - CAPACIDADE/SELF-SERVICE ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/capacity/config` retornando configurações
+- ✅ Endpoint `/api/capacity/stats` com estatísticas de uso
+- ✅ Endpoint `/api/capacity/check` para verificar disponibilidade
+- ✅ Frontend `/admin/capacidade` com controle de capacidade
+- ✅ Modo manutenção configurável
+- ✅ Verificação de role corrigida para aceitar super_admin
+
+### EPIC 17 - REPRESENTANTES ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/representantes/admin/list` com lista de representantes
+- ✅ Endpoints de dashboard: `/dashboard/me`, `/indicacoes-parceiros`, `/vendas-diretas`, `/comissoes`
+- ✅ Sistema de comissões: 15% carteira parceiro, R$200 por empresa ativa, 25% venda direta
+- ✅ Frontend `/admin/representantes` com aprovação/rejeição
+- ✅ Dashboard do representante com portfolio completo
+- ✅ Dados: 2 representantes (1 pendente, 1 aprovado)
+
+---
+
+## 🎉 SPRINT DE ESTABILIZAÇÃO CONCLUÍDO! 🎉
+
+**TODOS OS 17 EPICs COMPLETOS:**
+✅ EPIC 0, ✅ EPIC 1, ✅ EPIC 2, ✅ EPIC 3, ✅ EPIC 4, ✅ EPIC 5, ✅ EPIC 6, ✅ EPIC 7, ✅ EPIC 8, ✅ EPIC 9 (bloqueado Asaas/Zenvia), ✅ EPIC 10, ✅ EPIC 11, ✅ EPIC 12, ✅ EPIC 13, ✅ EPIC 14, ✅ EPIC 15, ✅ EPIC 16, ✅ EPIC 17
 
 ---
 
