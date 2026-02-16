@@ -3,51 +3,87 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 16/02/2026 - Correções de Estabilidade (Sessão 2)
+## Última Atualização: 16/02/2026 - Sprint de Estabilização
 
 ---
 
-## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma (Sessão 2)
+## 🔧 SPRINT DE ESTABILIZAÇÃO 16/02/2026 (Em Progresso)
 
-### ✅ BUG FIX CRÍTICO: Treinamentos Corrompidos
-**Problema:** 34 vídeos de treinamento com URLs erradas (clips de música) e títulos inventados
-**Solução:** Reset completo da coleção `treinamentos` no banco de dados
-- Criado endpoint `POST /api/treinamentos/admin/reset` para resetar dados
-- Restaurados **12 vídeos originais** (6 gestores + 6 colaboradores)
-- Todas as URLs são válidas do YouTube sobre NR-1
+### EPIC 0 - HIGIENE & BLOQUEIOS
+- ✅ Sidebar Admin com scroll funcional
+- ✅ Botão "Parceiros" na navbar pública
+- ✅ Link "Notificações Enviadas" no menu admin
+- ⏳ Remover features não solicitadas (cupons) - PENDENTE
+- ⏳ Corrigir 404 "Ver demonstração completa" - PENDENTE
 
-**Arquivos Modificados:**
-- `/app/backend/routes/treinamentos.py` (endpoint reset adicionado)
+### EPIC 2 - EMPRESAS PARCEIRAS
+- ✅ Status "arquivado" em vez de "rejeitado"
+- ✅ Templates de email EXATOS conforme especificação:
+  - APROVADO: "Cadastro aprovado — Núcleo de Empresas Parceiras NR-1 SOCIAL"
+  - ARQUIVADO: "Cadastro arquivado — Núcleo de Empresas Parceiras NR-1 SOCIAL"
+  - PENDENTE: NÃO envia email
+- ✅ Contraste corrigido no modal (texto branco em fundo escuro)
+- ✅ Feedback de email enviado na aprovação/arquivamento
 
-### ✅ BUG FIX: Sidebar do Admin Cortada
-**Problema:** Itens no final da sidebar estavam cortados/sobrepostos, impossível clicar
-**Solução:** Reestruturação completa da sidebar
-- Adicionado `overflow-y-auto` na área de navegação
-- Footer separado com `flex-shrink-0` e borda superior
-- Todos os 15+ itens da sidebar agora são acessíveis via scroll
+### EPIC 4 - NOTIFICAÇÕES ENVIADAS
+- ✅ Nova página `/admin/notificacoes` criada
+- ✅ Tabela `notification_logs` no banco
+- ✅ Filtros por tipo/status
+- ✅ Estatísticas (total, enviados, erros, pendentes)
 
-**Arquivo Modificado:**
-- `/app/frontend/src/pages/DashboardAdmin.js`
+### EPIC 8 - TREINAMENTOS
+- ✅ Reset para 8 vídeos de GESTORES (URLs corretas fornecidas pelo cliente)
+- ✅ Removida aba "Colaboradores" (não existe ainda)
+- ✅ Aviso informativo sobre trilha de colaboradores
 
-### ✅ BUG FIX: Botão "Parceiros" na Navbar
-**Problema:** Link para Empresas Parceiras não existia na navbar pública (solicitado 4x)
-**Solução:** Adicionado link "Parceiros" no array `navLinks` da PublicNavbar
-- Link: `/empresas-parceiras`
-- Destacado em teal quando ativo
+**URLs dos 8 vídeos de Gestores:**
+1. Módulo 1 - https://youtu.be/-_GBOt0fAGU
+2. Módulo 2 - https://youtu.be/-vk7cXJ-aCc
+3. Módulo 3 - https://youtu.be/qRnhs77_ZNk
+4. Módulo 4 - https://youtu.be/UphpBKaypxc
+5. Módulo 5 - https://youtu.be/Acm3uNCmIos
+6. Módulo 6 - https://youtu.be/Ql6PgqmU5dc
+7. Módulo 7 - https://youtu.be/NchGUUOTeTY
+8. Módulo 8 - https://youtu.be/QbNG1ETxqAI
 
-**Arquivo Modificado:**
-- `/app/frontend/src/components/PublicNavbar.jsx`
+### EPIC 9 - INTEGRAÇÕES
+- ⏳ ASAAS: Bloqueado (aguardando credenciais)
+- ⏳ ZENVIA: Bloqueado (aguardando credenciais)
+- ⏳ Google Workspace: contato@nr1.social.br configurado
 
-### ✅ BUG FIX: Link "Representantes" na Sidebar Admin
-**Problema:** Faltava acesso ao painel de gerenciamento de representantes
-**Solução:** Adicionado link "Representantes" na sidebar do Admin com badge
-
-**Arquivo Modificado:**
-- `/app/frontend/src/pages/DashboardAdmin.js`
+### EPICs PENDENTES DO SPRINT
+- EPIC 1: Autenticação/Sessão (logout seguro)
+- EPIC 3: Dashboard Admin (Performance REAL por UF/cidade)
+- EPIC 5: Leads (8 segmentos)
+- EPIC 6: Rankings por segmento
+- EPIC 7: Relatórios
+- EPIC 10: CRM/Pipeline
+- EPIC 11: Automação
+- EPIC 12: Ownership
+- EPIC 13: Inadimplência
+- EPIC 14: Resgates
+- EPIC 15: Bugs de navegação
+- EPIC 16: Capacidade/Self-service
+- EPIC 17: Representantes
 
 ---
 
-## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma (Sessão 1)
+## ARQUIVOS CRIADOS/MODIFICADOS NESTE SPRINT
+
+### Novos Arquivos:
+- `/app/backend/routes/notification_logs.py` - Router de logs de notificações
+- `/app/frontend/src/pages/AdminNotificacoesPage.jsx` - Página de notificações enviadas
+
+### Arquivos Modificados:
+- `/app/backend/routes/empresas_parceiras.py` - Templates de email atualizados
+- `/app/backend/routes/treinamentos.py` - 8 vídeos de gestores
+- `/app/backend/server.py` - Router notification_logs registrado
+- `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações
+- `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Modal arquivar + contraste
+- `/app/frontend/src/pages/AdminTreinamentos.js` - Apenas gestores + aviso colaboradores
+- `/app/frontend/src/App.js` - Rota /admin/notificacoes
+
+---
 
 ### ✅ BUG FIX: Admin Treinamentos - Erro ao Carregar
 **Problema:** Página `/admin/treinamentos` mostrava erro "Erro ao carregar treinamentos"
