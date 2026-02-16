@@ -216,6 +216,69 @@ async def get_admin_metrics(role: str = "admin"):
     }
 
 
+@router.get("/metrics/by-location")
+async def get_metrics_by_location(role: str = "admin"):
+    """Métricas agregadas por UF e cidade - EPIC 3"""
+    check_admin(role)
+    
+    # Agregação por UF
+    empresas_por_uf = await db.empresas.aggregate([
+        {"$match": {"state": {"$ne": None}}},
+        {"$group": {
+            "_id": "$state",
+            "total": {"$sum": 1},
+            "ativas": {"$sum": {"$cond": [{"$in": ["$status", ["active", "ativa"]]}, 1, 0]}},
+            "inadimplentes": {"$sum": {"$cond": [{"$in": ["$status", ["past_due", "inadimplente"]]}, 1, 0]}}
+        }},
+        {"$sort": {"total": -1}}
+    ]).to_list(27)
+    
+    parceiros_por_uf = await db.empresas_parceiras.aggregate([
+        {"$match": {"state": {"$ne": None}}},
+        {"$group": {
+            "_id": "$state",
+            "total": {"$sum": 1},
+            "aprovados": {"$sum": {"$cond": [{"$eq": ["$status", "aprovado"]}, 1, 0]}}
+        }},
+        {"$sort": {"total": -1}}
+    ]).to_list(27)
+    
+    contabilidades_por_uf = await db.contabilidades.aggregate([
+        {"$match": {"$or": [{"state": {"$ne": None}}, {"uf": {"$ne": None}}]}},
+        {"$group": {
+            "_id": {"$ifNull": ["$state", "$uf"]},
+            "total": {"$sum": 1}
+        }},
+        {"$sort": {"total": -1}}
+    ]).to_list(27)
+    
+    # Top 10 cidades com mais empresas
+    top_cidades = await db.empresas.aggregate([
+        {"$match": {"city": {"$ne": None}}},
+        {"$group": {
+            "_id": {"city": "$city", "state": "$state"},
+            "total": {"$sum": 1},
+            "ativas": {"$sum": {"$cond": [{"$in": ["$status", ["active", "ativa"]]}, 1, 0]}}
+        }},
+        {"$sort": {"total": -1}},
+        {"$limit": 10}
+    ]).to_list(10)
+    
+    return {
+        "empresas_por_uf": empresas_por_uf,
+        "parceiros_por_uf": parceiros_por_uf,
+        "contabilidades_por_uf": contabilidades_por_uf,
+        "top_cidades": [
+            {
+                "city": c["_id"]["city"],
+                "state": c["_id"]["state"],
+                "total": c["total"],
+                "ativas": c["ativas"]
+            } for c in top_cidades
+        ]
+    }
+
+
 # ============ SELF REGISTRATIONS ============
 
 @router.get("/self-registrations")
