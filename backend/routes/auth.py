@@ -844,9 +844,6 @@ async def simple_reset_password(data: SimplePasswordReset):
 
 # ============ LOGOUT ============
 
-# Lista de tokens invalidados (em produção, usar Redis ou banco de dados)
-invalidated_tokens = set()
-
 
 @router.post("/auth/logout")
 async def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
