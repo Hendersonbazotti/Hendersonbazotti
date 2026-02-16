@@ -24,11 +24,11 @@ EMPRESA_PASSWORD = "Morilio2025"
 
 @pytest.fixture(scope="module")
 def admin_token():
-    """Get admin token for testing"""
+    """Get admin token for testing - super_admin doesn't need panel"""
     response = requests.post(f"{BASE_URL}/api/auth/login", json={
         "email": ADMIN_EMAIL,
-        "password": ADMIN_PASSWORD,
-        "panel": "NR-1 SOCIAL"
+        "password": ADMIN_PASSWORD
+        # Note: super_admin doesn't specify panel
     })
     if response.status_code == 200:
         return response.json().get("access_token")
