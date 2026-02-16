@@ -239,7 +239,46 @@ async def create_colaborador(
     data: ColaboradorCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    """Cria novo colaborador"""
+    """Cria novo colaborador - EPIC C com validações"""
+    
+    # Validação de CPF se fornecido
+    if data.cpf:
+        cpf_clean = data.cpf.replace('.', '').replace('-', '').replace(' ', '')
+        
+        # Validar formato
+        if len(cpf_clean) != 11 or not cpf_clean.isdigit():
+            raise HTTPException(status_code=400, detail="CPF inválido: deve conter 11 dígitos")
+        
+        # Validar dígitos verificadores
+        def validate_cpf_digits(cpf):
+            # Verifica se todos os dígitos são iguais
+            if len(set(cpf)) == 1:
+                return False
+            
+            # Calcula primeiro dígito verificador
+            soma = sum(int(cpf[i]) * (10 - i) for i in range(9))
+            d1 = (soma * 10 % 11) % 10
+            
+            # Calcula segundo dígito verificador
+            soma = sum(int(cpf[i]) * (11 - i) for i in range(10))
+            d2 = (soma * 10 % 11) % 10
+            
+            return cpf[-2:] == f"{d1}{d2}"
+        
+        if not validate_cpf_digits(cpf_clean):
+            raise HTTPException(status_code=400, detail="CPF inválido: dígitos verificadores incorretos")
+        
+        # Verificar duplicidade na empresa
+        existing = await db.colaboradores.find_one({
+            "empresa_id": empresa_id,
+            "cpf": cpf_clean
+        })
+        if existing:
+            raise HTTPException(status_code=400, detail="CPF já cadastrado nesta empresa")
+        
+        # Atualizar CPF limpo
+        data.cpf = cpf_clean
+    
     colaborador = {
         "id": str(uuid.uuid4()),
         "empresa_id": empresa_id,
