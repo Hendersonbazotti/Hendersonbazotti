@@ -269,6 +269,7 @@ export function AuthProvider({ children }) {
       register, 
       logout,
       isAuthenticated,
+      revalidateSession,
       tokenExpiresIn: getTokenExpiresIn(token)
     }}>
       {children}
