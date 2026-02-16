@@ -61,16 +61,22 @@ function AdminEmpresasParceirasPage() {
   const handleApprove = async (parceiro) => {
     setActionLoading(true);
     try {
-      await axios.put(`${API}/empresas-parceiras/admin/${parceiro.id}/aprovar`, 
+      const response = await axios.put(`${API}/empresas-parceiras/admin/${parceiro.id}/aprovar`, 
         { status: 'aprovado' },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      toast.success(`${parceiro.nome_empresa} aprovada com sucesso!`);
+      
+      if (response.data.email_enviado) {
+        toast.success(`${parceiro.nome_empresa} aprovada! Email de boas-vindas enviado.`);
+      } else {
+        toast.success(`${parceiro.nome_empresa} aprovada com sucesso!`);
+      }
+      
       fetchParceiros();
       setShowDetailModal(false);
     } catch (error) {
       console.error('Erro ao aprovar:', error);
-      toast.error('Erro ao aprovar parceiro');
+      toast.error('Erro ao aprovar parceiro: ' + (error.response?.data?.detail || error.message));
     } finally {
       setActionLoading(false);
     }
