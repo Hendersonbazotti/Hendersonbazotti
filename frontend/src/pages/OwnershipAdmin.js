@@ -44,13 +44,13 @@ function OwnershipAdmin() {
         axios.get(`${API}/ownership/stats`),
         axios.get(`${API}/ownership/expiring-soon?days=${expirationDays}`),
         axios.get(`${API}/ownership/audit-logs?limit=20`),
-        axios.get(`${API}/representantes`),
+        axios.get(`${API}/representantes/admin/list`),
         axios.get(`${API}/contabilidades`)
       ]);
       setStats(statsRes.data);
       setExpiringItems(expiringRes.data.items || []);
       setAuditLogs(logsRes.data);
-      setRepresentatives(repsRes.data);
+      setRepresentatives(repsRes.data.representantes || []);
       setContabilidades(contsRes.data);
     } catch (error) {
       console.error('Error fetching data:', error);
