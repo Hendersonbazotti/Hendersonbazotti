@@ -488,16 +488,16 @@ function CRMPage() {
 
         {/* List View */}
         {view === 'list' && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <table className="w-full">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table className="w-full min-w-[1000px]">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">Lead</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">Tipo</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">Contato</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">Local</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">Estágio</th>
-                  <th className="text-left p-4 text-sm font-semibold text-slate-600">LGPD</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Lead</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Tipo</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Contato</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Local</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Estágio</th>
+                  <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">LGPD</th>
                   <th className="text-center p-4 text-sm font-semibold text-slate-600">Ações</th>
                 </tr>
               </thead>
