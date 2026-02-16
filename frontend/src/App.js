@@ -186,7 +186,16 @@ function ScrollToTop() {
 }
 
 function PrivateRoute({ children, role }) {
-  const { user, loading, isAuthenticated, logout } = useAuth();
+  const { user, loading, isAuthenticated, logout, revalidateSession } = useAuth();
+  const location = useLocation();
+  
+  // Verificar revalidação na montagem do componente
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      // Se não autenticado, forçar logout para limpar qualquer estado residual
+      logout(false);
+    }
+  }, [loading, isAuthenticated, logout]);
   
   if (loading) {
     return (
@@ -201,11 +210,8 @@ function PrivateRoute({ children, role }) {
   
   // Verificar se autenticado (inclui verificação de token expirado)
   if (!isAuthenticated || !user) {
-    // Forçar logout para limpar qualquer estado residual
-    if (!isAuthenticated && user) {
-      logout();
-    }
-    return <Navigate to="/login" replace />;
+    console.log('[PrivateRoute] Usuário não autenticado, redirecionando para login');
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
   
   // Allow admin, superadmin, and super_admin roles for admin routes
@@ -239,7 +245,7 @@ function PrivateRoute({ children, role }) {
   }
   
   if (role && user.role !== role) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
   
   return children;
