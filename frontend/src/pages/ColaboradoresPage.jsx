@@ -102,6 +102,8 @@ function ColaboradoresPage() {
   const [finalizing, setFinalizing] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
   
   // Sectors and shifts from API
   const [sectors, setSectors] = useState([]);
