@@ -135,13 +135,12 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Rotas verificadas: /dashboard/admin, /relatorios, /crm, /automation, /inadimplencia, /resgates, etc.
 
 ### EPICs PENDENTES DO SPRINT
-- EPIC 6: Rankings por segmento
-- EPIC 7: Relatórios
-- EPIC 10: CRM/Pipeline
-- EPIC 11: Automação (histórico e logs)
-- EPIC 12: Ownership
-- EPIC 16: Capacidade/Self-service
-- EPIC 17: Representantes
+### EPICs PENDENTES DO SPRINT
+- EPIC 10: CRM/Pipeline (melhorias)
+- EPIC 11: Automação (histórico e logs completos)
+- EPIC 12: Ownership (definir propósito ou remover)
+- EPIC 16: Capacidade/Self-service (corrigir permissões)
+- EPIC 17: Representantes (portfolio de empresas)
 
 ---
 
@@ -157,6 +156,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - `/app/backend/routes/treinamentos.py` - 8 vídeos de gestores
 - `/app/backend/routes/admin.py` - Endpoints /metrics e /metrics/by-location reescritos com dados reais + check_admin para super_admin
 - `/app/backend/routes/payouts.py` - Campos padronizados (requester_*, amount_requested, status 'requested')
+- `/app/backend/routes/reports.py` - Novos endpoints: leads-por-segmento, ranking-segmentos, segmento/{id}
 - `/app/backend/server.py` - Routers notification_logs e inadimplencia registrados
 - `/app/frontend/src/context/AuthContext.js` - Lógica de expiração de token
 - `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações + seções por UF/cidade
