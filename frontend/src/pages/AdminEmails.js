@@ -23,7 +23,7 @@ function AdminEmails() {
   const [activeTab, setActiveTab] = useState('config');
 
   useEffect(() => {
-    if (user?.role !== 'admin') {
+    if (user?.role !== 'admin' && user?.role !== 'super_admin') {
       navigate('/login');
       return;
     }
