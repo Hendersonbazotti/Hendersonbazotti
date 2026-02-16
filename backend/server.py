@@ -2268,7 +2268,7 @@ notification_logs_router.set_dependencies(db)
 api_router.include_router(notification_logs_router.router)
 
 # Inadimplência Router (gestão de vencimentos e bloqueios)
-inadimplencia_router.set_dependencies(db)
+inadimplencia_router.set_dependencies(db, get_current_user)
 api_router.include_router(inadimplencia_router.router)
 
 # Rota para download de PDFs
