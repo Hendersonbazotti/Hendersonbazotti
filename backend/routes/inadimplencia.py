@@ -3,9 +3,10 @@ Router de Inadimplência - Gestão de vencimentos, cobranças e bloqueios
 EPIC 13 do Sprint de Estabilização
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Callable
 from datetime import datetime, timezone, timedelta
 import uuid
 
@@ -13,10 +14,19 @@ router = APIRouter(prefix="/inadimplencia", tags=["inadimplencia"])
 
 # Dependências
 db = None
+get_current_user = None
+security = HTTPBearer()
 
-def set_dependencies(database):
-    global db
+def set_dependencies(database, auth_func=None):
+    global db, get_current_user
     db = database
+    get_current_user = auth_func
+
+
+def require_admin(current_user: dict):
+    """Verifica se o usuário é admin"""
+    if current_user.get("role") not in ["admin", "superadmin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Acesso negado: apenas administradores podem acessar esta funcionalidade")
 
 
 class ReminderRequest(BaseModel):
