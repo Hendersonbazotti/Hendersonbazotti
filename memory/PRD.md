@@ -98,6 +98,29 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Cupons removidos da página de Automação (simplificada para follow-ups apenas)
 - ✅ Verificação de admin corrigida para incluir super_admin
 
+### EPIC 5 - LEADS POR SEGMENTO ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/reports/leads-por-segmento` retorna 8 segmentos com totais
+- ✅ 8 segmentos definidos: consultoria_sst, consultoria_rh, treinamento_corporativo, seguros_empresariais, medicina_ocupacional, contabilidade, engenheiro_seguranca, profissional_autonomo
+- ✅ Retorna total_aprovados, total_pendentes, total_arquivados por segmento
+- ✅ Distribuição por estado para cada segmento
+- ✅ Frontend com nova aba "Leads por Segmento" na página de Relatórios
+
+### EPIC 6 - RANKINGS POR SEGMENTO ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/reports/ranking-segmentos` retorna rankings de parceiros por segmento
+- ✅ Endpoint `/api/reports/segmento/{segmento_id}` retorna detalhes de um segmento
+- ✅ Métricas por parceiro: total_empresas, empresas_ativas, receita_gerada, taxa_conversao
+- ✅ Top 10 parceiros por segmento
+- ✅ Frontend com nova aba "Rankings Segmentos" na página de Relatórios
+
+### EPIC 7 - RELATÓRIOS FILTRÁVEIS ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/reports/representantes-por-estado` com rankings por empresas e receita
+- ✅ Endpoint `/api/reports/contabilidades-por-estado` com rankings por empresas e receita
+- ✅ Endpoint `/api/reports/ranking-mensal` aceita parâmetro mes (YYYY-MM)
+- ✅ Endpoint `/api/reports/alertas-performance` para alertas críticos
+- ✅ Endpoint `/api/reports/portal-vs-telemedicina` para comparativos
+- ✅ Exportação CSV funcionando
+- ✅ Frontend DashboardRelatorios.js com 7 abas completas
+
 ### EPIC 14 - RESGATES ✅ COMPLETO (16/02/2026)
 - ✅ Endpoint `/api/payouts/admin/all` - lista todos os saques
 - ✅ Endpoint `/api/payouts/{id}/approve` - aprova saque
@@ -112,7 +135,6 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Rotas verificadas: /dashboard/admin, /relatorios, /crm, /automation, /inadimplencia, /resgates, etc.
 
 ### EPICs PENDENTES DO SPRINT
-- EPIC 5: Leads (8 segmentos)
 - EPIC 6: Rankings por segmento
 - EPIC 7: Relatórios
 - EPIC 10: CRM/Pipeline
