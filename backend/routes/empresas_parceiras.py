@@ -1391,47 +1391,6 @@ NR-1 SOCIAL"""
 async def send_partner_rejection_email(parceiro: dict, motivo: str = None):
     """Alias para send_partner_archived_email para compatibilidade."""
     await send_partner_archived_email(parceiro)
-                </p>
-                
-                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
-                
-                <p style="color: #64748b; font-size: 12px; text-align: center;">
-                    NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
-                </p>
-            </div>
-        </div>
-        """
-        
-        text_content = f"""
-Olá, {nome}!
-
-Agradecemos seu interesse em se tornar um parceiro NR-1 SOCIAL.
-
-Após análise, infelizmente não foi possível aprovar a solicitação da empresa {empresa} neste momento.
-
-Motivo: {motivo_texto}
-
-Se você acredita que houve um engano, entre em contato conosco.
-
-NR-1 SOCIAL - Telemedicina Empresarial + Conformidade NR-1
-        """
-        
-        await send_email(
-            to_email=email,
-            to_name=nome,
-            subject="Atualização sobre sua Solicitação de Parceria - NR-1 SOCIAL",
-            html_content=html_content,
-            text_content=text_content,
-            template_type="partner_rejection",
-            metadata={"parceiro_id": parceiro.get("id"), "empresa": empresa, "motivo": motivo_texto},
-            db=db
-        )
-        
-        print(f"Email de rejeição enviado para {email}")
-        
-    except Exception as e:
-        print(f"Erro ao enviar email de rejeição: {e}")
-
 
 
 async def send_referral_email_with_pdf(
