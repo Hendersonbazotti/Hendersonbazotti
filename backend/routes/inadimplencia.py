@@ -326,11 +326,16 @@ async def unblock_empresa(empresa_id: str, credentials: HTTPAuthorizationCredent
 
 
 @router.post("/mark-paid/{empresa_id}")
-async def mark_as_paid(empresa_id: str):
+async def mark_as_paid(empresa_id: str, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Registra pagamento manualmente.
     Se empresa foi indicada por parceiro, gera comissão automaticamente.
     """
+    # Verificar autenticação
+    if get_current_user:
+        current_user = await get_current_user(credentials)
+        require_admin(current_user)
+    
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
