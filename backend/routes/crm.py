@@ -93,6 +93,44 @@ async def get_crm_stages():
 
 # ============ LEADS ============
 
+@router.post("/leads")
+async def create_lead(lead: CRMLeadCreate):
+    """Cria um novo lead no CRM"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    collection = get_lead_collection(lead.tipo)
+    if not collection:
+        raise HTTPException(status_code=400, detail="Tipo de lead inválido")
+    
+    # Criar documento do lead
+    lead_doc = {
+        "id": str(uuid.uuid4()),
+        "responsavel": lead.responsavel,
+        "empresa": lead.empresa,
+        "email": lead.email,
+        "whatsapp": lead.whatsapp,
+        "cidade": lead.cidade,
+        "uf": lead.uf,
+        "mensagem": lead.mensagem,
+        "stage": "novo",
+        "origem": "manual_crm",
+        "created_at": datetime.now(timezone.utc),
+        "lgpd_consent": False
+    }
+    
+    await db[collection].insert_one(lead_doc)
+    
+    # Remover _id antes de retornar
+    lead_doc.pop("_id", None)
+    
+    return {
+        "success": True,
+        "message": "Lead criado com sucesso",
+        "lead": lead_doc
+    }
+
+
 @router.get("/leads")
 async def get_crm_leads(lead_type: Optional[str] = None, stage: Optional[str] = None):
     """Lista leads do CRM com filtros"""
