@@ -321,7 +321,7 @@ async def toggle_maintenance_mode(
     current_user: dict = Depends(get_current_user)
 ):
     """Ativa/desativa modo de manutenção (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     message = request.message or CAPACITY_CONFIG["maintenance_message"]
@@ -365,7 +365,7 @@ class CapacityConfigRequest(BaseModel):
 @router.get("/capacity/config")
 async def get_capacity_config(current_user: dict = Depends(get_current_user)):
     """Retorna configurações de capacidade (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     config = await db.platform_config.find_one({"key": "rate_limiting"}, {"_id": 0})
@@ -393,7 +393,7 @@ async def update_capacity_config(
     current_user: dict = Depends(get_current_user)
 ):
     """Atualiza configurações de capacidade (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     update_fields = {}
@@ -437,7 +437,7 @@ async def update_capacity_config(
 @router.get("/capacity/stats")
 async def get_capacity_stats(current_user: dict = Depends(get_current_user)):
     """Estatísticas de uso de capacidade (Admin only)"""
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     now = datetime.now(timezone.utc)
