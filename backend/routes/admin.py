@@ -31,46 +31,188 @@ def check_admin(role: str):
 
 @router.get("/metrics")
 async def get_admin_metrics(role: str = "admin"):
-    """Métricas gerais do admin"""
+    """Métricas completas do admin dashboard - EPIC 3"""
     check_admin(role)
     
-    # Contagens
-    empresas = await db.empresas.count_documents({})
-    empresas_ativas = await db.empresas.count_documents({"is_active": True})
-    representantes = await db.representantes.count_documents({})
-    contabilidades = await db.contabilidades.count_documents({})
-    usuarios = await db.users.count_documents({})
+    from datetime import timedelta
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    last_month_start = (month_start - timedelta(days=1)).replace(day=1)
     
-    # Leads
-    leads_empresa = await db.leads_empresa.count_documents({})
-    leads_contabilidade = await db.leads_contabilidade.count_documents({})
-    leads_representante = await db.leads_representante.count_documents({})
+    # === OVERVIEW ===
+    total_representantes = await db.representantes.count_documents({})
+    total_contabilidades = await db.contabilidades.count_documents({})
+    total_empresas = await db.empresas.count_documents({})
+    empresas_ativas = await db.empresas.count_documents({"status": {"$in": ["active", "ativa", True]}, "is_active": {"$ne": False}})
+    empresas_pendentes = await db.empresas.count_documents({"status": {"$in": ["pending", "pendente", "trial"]}})
+    empresas_inadimplentes = await db.empresas.count_documents({"status": {"$in": ["past_due", "inadimplente"]}})
+    empresas_bloqueadas = await db.empresas.count_documents({"status": "blocked"})
     
-    # NR-1
-    campanhas = await db.nr1_campaigns.count_documents({})
-    respostas = await db.nr1_responses.count_documents({})
+    # === CADASTROS DE EMPRESAS ===
+    cadastros_hoje = await db.empresas.count_documents({
+        "created_at": {"$gte": today_start.isoformat()}
+    })
+    cadastros_mes = await db.empresas.count_documents({
+        "created_at": {"$gte": month_start.isoformat()}
+    })
+    cadastros_mes_anterior = await db.empresas.count_documents({
+        "created_at": {"$gte": last_month_start.isoformat(), "$lt": month_start.isoformat()}
+    })
+    
+    # Variação percentual
+    variacao = 0
+    if cadastros_mes_anterior > 0:
+        variacao = round(((cadastros_mes - cadastros_mes_anterior) / cadastros_mes_anterior) * 100, 1)
+    
+    # Histórico diário (últimos 15 dias)
+    historico_diario = []
+    for i in range(15, 0, -1):
+        day_start = (now - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
+        day_end = day_start + timedelta(days=1)
+        count = await db.empresas.count_documents({
+            "created_at": {"$gte": day_start.isoformat(), "$lt": day_end.isoformat()}
+        })
+        historico_diario.append({
+            "date": day_start.strftime("%d/%m"),
+            "count": count
+        })
+    
+    # === NOTIFICAÇÕES ===
+    notificacoes_hoje = await db.notification_logs.count_documents({
+        "createdAt": {"$gte": today_start.isoformat()}
+    })
+    notificacoes_mes = await db.notification_logs.count_documents({
+        "createdAt": {"$gte": month_start.isoformat()}
+    })
+    notificacoes_total = await db.notification_logs.count_documents({})
+    
+    # Por tipo
+    notificacoes_por_tipo = await db.notification_logs.aggregate([
+        {"$group": {"_id": "$type", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 5}
+    ]).to_list(5)
+    
+    # === FINANCEIRO ===
+    # Receita do mês (soma de pagamentos confirmados)
+    pagamentos_mes = await db.payments.find({
+        "status": {"$in": ["PAID", "paid", "confirmed"]},
+        "paid_at": {"$gte": month_start.isoformat()}
+    }, {"_id": 0, "amount": 1}).to_list(1000)
+    receita_mes = sum(p.get("amount", 0) for p in pagamentos_mes)
+    
+    # Também contar assinaturas ativas * valor médio se não houver pagamentos
+    if receita_mes == 0:
+        subscriptions = await db.subscriptions.find({"status": "active"}, {"_id": 0, "amount": 1}).to_list(1000)
+        receita_mes = sum(s.get("amount", 299) for s in subscriptions)
+    
+    # === LEADS ===
+    leads_empresas = await db.leads_empresa.count_documents({})
+    leads_contabilidades = await db.leads_contabilidade.count_documents({})
+    leads_representantes = await db.leads_representante.count_documents({})
+    leads_total = leads_empresas + leads_contabilidades + leads_representantes
+    
+    # === RANKING REPRESENTANTES ===
+    representantes_list = await db.representantes.find({}, {"_id": 0}).to_list(100)
+    ranking_representantes = []
+    for rep in representantes_list:
+        rep_id = rep.get("id")
+        total_conts = await db.contabilidades.count_documents({"rep_id": rep_id})
+        total_empresas_rede = await db.empresas.count_documents({"rep_id": rep_id})
+        empresas_ativas_rep = await db.empresas.count_documents({"rep_id": rep_id, "status": {"$in": ["active", "ativa"]}})
+        # Estimativa de receita: 10% do valor das empresas ativas
+        receita_estimada = empresas_ativas_rep * 299 * 0.10
+        
+        ranking_representantes.append({
+            "id": rep_id,
+            "name": rep.get("name") or rep.get("nome_completo") or "Sem nome",
+            "email": rep.get("email"),
+            "total_contabilidades": total_conts,
+            "total_empresas_rede": total_empresas_rede,
+            "empresas_ativas": empresas_ativas_rep,
+            "receita_estimada": receita_estimada
+        })
+    
+    # Ordenar por empresas ativas
+    ranking_representantes.sort(key=lambda x: x["empresas_ativas"], reverse=True)
+    ranking_representantes = ranking_representantes[:10]
+    
+    # === RANKING CONTABILIDADES ===
+    contabilidades_list = await db.contabilidades.find({}, {"_id": 0}).to_list(100)
+    ranking_contabilidades = []
+    for cont in contabilidades_list:
+        cont_id = cont.get("id")
+        total_empresas_cont = await db.empresas.count_documents({"cont_id": cont_id})
+        empresas_ativas_cont = await db.empresas.count_documents({"cont_id": cont_id, "status": {"$in": ["active", "ativa"]}})
+        # Estimativa de receita: 20% do valor das empresas ativas
+        receita_estimada = empresas_ativas_cont * 299 * 0.20
+        
+        ranking_contabilidades.append({
+            "id": cont_id,
+            "name": cont.get("name") or cont.get("nome_empresa") or "Sem nome",
+            "email": cont.get("email"),
+            "city": cont.get("city") or cont.get("cidade"),
+            "state": cont.get("state") or cont.get("uf"),
+            "total_empresas": total_empresas_cont,
+            "empresas_ativas": empresas_ativas_cont,
+            "receita_estimada": receita_estimada
+        })
+    
+    # Ordenar por empresas ativas
+    ranking_contabilidades.sort(key=lambda x: x["empresas_ativas"], reverse=True)
+    ranking_contabilidades = ranking_contabilidades[:10]
+    
+    # === ÚLTIMOS EVENTOS ===
+    # Buscar últimos eventos de billing_events ou criar lista baseada em atividades recentes
+    ultimos_eventos = await db.billing_events.find({}, {"_id": 0}).sort("created_at", -1).limit(10).to_list(10)
+    
+    # Se não houver billing_events, criar eventos a partir de outras atividades
+    if not ultimos_eventos:
+        # Últimas empresas cadastradas
+        empresas_recentes = await db.empresas.find({}, {"_id": 0, "name": 1, "created_at": 1}).sort("created_at", -1).limit(5).to_list(5)
+        for e in empresas_recentes:
+            ultimos_eventos.append({
+                "type": "empresa_cadastrada",
+                "message": f"Nova empresa cadastrada: {e.get('name', 'Sem nome')}",
+                "created_at": e.get("created_at", now.isoformat())
+            })
     
     return {
-        "empresas": {
-            "total": empresas,
-            "ativas": empresas_ativas,
-            "inativas": empresas - empresas_ativas
+        "overview": {
+            "total_representantes": total_representantes,
+            "total_contabilidades": total_contabilidades,
+            "total_empresas": total_empresas,
+            "empresas_ativas": empresas_ativas,
+            "empresas_pendentes": empresas_pendentes,
+            "empresas_inadimplentes": empresas_inadimplentes,
+            "empresas_bloqueadas": empresas_bloqueadas
         },
-        "parceiros": {
-            "representantes": representantes,
-            "contabilidades": contabilidades
+        "cadastros": {
+            "hoje": cadastros_hoje,
+            "mes_atual": cadastros_mes,
+            "mes_anterior": cadastros_mes_anterior,
+            "variacao_percentual": variacao,
+            "historico_diario": historico_diario
         },
-        "usuarios": usuarios,
+        "notificacoes": {
+            "hoje": notificacoes_hoje,
+            "mes": notificacoes_mes,
+            "total": notificacoes_total,
+            "por_tipo": notificacoes_por_tipo
+        },
+        "financeiro": {
+            "receita_mes": receita_mes
+        },
         "leads": {
-            "empresa": leads_empresa,
-            "contabilidade": leads_contabilidade,
-            "representante": leads_representante,
-            "total": leads_empresa + leads_contabilidade + leads_representante
+            "empresas": leads_empresas,
+            "contabilidades": leads_contabilidades,
+            "representantes": leads_representantes,
+            "total": leads_total
         },
-        "nr1": {
-            "campanhas": campanhas,
-            "respostas": respostas
-        }
+        "ranking_representantes": ranking_representantes,
+        "ranking_contabilidades": ranking_contabilidades,
+        "ultimos_eventos": ultimos_eventos
     }
 
 
