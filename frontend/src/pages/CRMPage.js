@@ -51,6 +51,7 @@ function CRMPage() {
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
+  const [showNewLeadModal, setShowNewLeadModal] = useState(false);
   const [filterType, setFilterType] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   
@@ -74,6 +75,18 @@ function CRMPage() {
     message: '',
     schedule_task: true,
     task_days: 3
+  });
+
+  // New Lead form
+  const [newLeadForm, setNewLeadForm] = useState({
+    tipo: 'empresa',
+    responsavel: '',
+    empresa: '',
+    email: '',
+    whatsapp: '',
+    cidade: '',
+    uf: '',
+    mensagem: ''
   });
 
   useEffect(() => {
