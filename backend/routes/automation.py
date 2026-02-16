@@ -55,7 +55,7 @@ async def run_followup_automation(credentials: HTTPAuthorizationCredentials = De
     """Executa automação de follow-up sequencial (Admin only)"""
     current_user = await get_current_user(credentials)
     
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     now = datetime.now(timezone.utc)
