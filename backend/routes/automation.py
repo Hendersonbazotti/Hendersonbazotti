@@ -196,3 +196,26 @@ async def get_automation_status(credentials: HTTPAuthorizationCredentials = Depe
             "used": used_coupons
         }
     }
+
+
+@router.get("/history")
+async def get_automation_history(
+    limit: int = 20,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Retorna histórico de execuções da automação"""
+    current_user = await get_current_user(credentials)
+    
+    if current_user["role"] not in ["admin", "super_admin"]:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Buscar últimas execuções
+    history = await db.automation_logs.find(
+        {"type": "followup_sequence"},
+        {"_id": 0}
+    ).sort("executed_at", -1).limit(limit).to_list(limit)
+    
+    return {
+        "total": len(history),
+        "executions": history
+    }
