@@ -143,12 +143,17 @@ async def get_inadimplencia_dashboard(credentials: HTTPAuthorizationCredentials 
 
 
 @router.post("/send-reminder/{empresa_id}")
-async def send_reminder(empresa_id: str, request: ReminderRequest):
+async def send_reminder(empresa_id: str, request: ReminderRequest, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Envia email de lembrete/cobrança para a empresa.
     Types: DUE_D10 (lembrete) ou OVERDUE (cobrança)
     Registra em notification_logs.
     """
+    # Verificar autenticação
+    if get_current_user:
+        current_user = await get_current_user(credentials)
+        require_admin(current_user)
+    
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
