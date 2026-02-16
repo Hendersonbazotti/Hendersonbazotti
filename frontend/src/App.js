@@ -186,18 +186,26 @@ function ScrollToTop() {
 }
 
 function PrivateRoute({ children, role }) {
-  const { user, loading } = useAuth();
+  const { user, loading, isAuthenticated, logout } = useAuth();
   
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="flex items-center justify-center min-h-screen bg-slate-900">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto"></div>
+          <p className="text-slate-400 mt-4">Carregando...</p>
+        </div>
       </div>
     );
   }
   
-  if (!user) {
-    return <Navigate to="/login" />;
+  // Verificar se autenticado (inclui verificação de token expirado)
+  if (!isAuthenticated || !user) {
+    // Forçar logout para limpar qualquer estado residual
+    if (!isAuthenticated && user) {
+      logout();
+    }
+    return <Navigate to="/login" replace />;
   }
   
   // Allow admin, superadmin, and super_admin roles for admin routes
