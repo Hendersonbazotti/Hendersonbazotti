@@ -3,18 +3,56 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 16/02/2026 - Correções de Estabilidade
+## Última Atualização: 16/02/2026 - Correções de Estabilidade (Sessão 2)
 
 ---
 
-## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma
+## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma (Sessão 2)
+
+### ✅ BUG FIX CRÍTICO: Treinamentos Corrompidos
+**Problema:** 34 vídeos de treinamento com URLs erradas (clips de música) e títulos inventados
+**Solução:** Reset completo da coleção `treinamentos` no banco de dados
+- Criado endpoint `POST /api/treinamentos/admin/reset` para resetar dados
+- Restaurados **12 vídeos originais** (6 gestores + 6 colaboradores)
+- Todas as URLs são válidas do YouTube sobre NR-1
+
+**Arquivos Modificados:**
+- `/app/backend/routes/treinamentos.py` (endpoint reset adicionado)
+
+### ✅ BUG FIX: Sidebar do Admin Cortada
+**Problema:** Itens no final da sidebar estavam cortados/sobrepostos, impossível clicar
+**Solução:** Reestruturação completa da sidebar
+- Adicionado `overflow-y-auto` na área de navegação
+- Footer separado com `flex-shrink-0` e borda superior
+- Todos os 15+ itens da sidebar agora são acessíveis via scroll
+
+**Arquivo Modificado:**
+- `/app/frontend/src/pages/DashboardAdmin.js`
+
+### ✅ BUG FIX: Botão "Parceiros" na Navbar
+**Problema:** Link para Empresas Parceiras não existia na navbar pública (solicitado 4x)
+**Solução:** Adicionado link "Parceiros" no array `navLinks` da PublicNavbar
+- Link: `/empresas-parceiras`
+- Destacado em teal quando ativo
+
+**Arquivo Modificado:**
+- `/app/frontend/src/components/PublicNavbar.jsx`
+
+### ✅ BUG FIX: Link "Representantes" na Sidebar Admin
+**Problema:** Faltava acesso ao painel de gerenciamento de representantes
+**Solução:** Adicionado link "Representantes" na sidebar do Admin com badge
+
+**Arquivo Modificado:**
+- `/app/frontend/src/pages/DashboardAdmin.js`
+
+---
+
+## ✅ CORREÇÕES 16/02/2026 - Estabilização da Plataforma (Sessão 1)
 
 ### ✅ BUG FIX: Admin Treinamentos - Erro ao Carregar
 **Problema:** Página `/admin/treinamentos` mostrava erro "Erro ao carregar treinamentos"
 **Causa:** Endpoint `/api/treinamentos/admin` não existia
 **Solução:** Criado endpoint completo com suporte a GET, POST, PUT, DELETE
-- GET retorna 34 treinamentos no formato esperado pelo frontend
-- Aceita campos em inglês (title, description, video_url) e português (titulo, descricao, url)
 
 **Arquivos Modificados:**
 - `/app/backend/routes/treinamentos.py` (endpoints /admin adicionados)
@@ -22,28 +60,15 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ### ✅ MELHORIA: OnboardingWizard - Botão "Configurar Depois"
 **Problema:** Modal de onboarding era intrusivo e não permitia dispensar facilmente
 **Solução:** Adicionado botão "Configurar Depois" no footer do wizard
-- Salva estado "skipped" no localStorage
-- Mostra toast informativo
-- Modal não reaparece após ser dispensado
 
 **Arquivo Modificado:**
 - `/app/frontend/src/components/OnboardingWizard.jsx`
 
 ### ✅ FEATURE: Filtro de Estados - Página Empresas Parceiras
 **Novo filtro dropdown com todos os 27 estados brasileiros**
-- Dropdown com AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO
-- Indicador visual "Filtrando por: [Estado]" com botão "Limpar"
-- Auto-expansão do estado selecionado
-- Combinável com busca por texto
 
 **Arquivo Modificado:**
 - `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
-
-### ✅ STATUS DOS TESTES - 100% APROVADO
-- Backend: 100%
-- Frontend: 100%
-- Todos os dashboards funcionando (Admin, Empresa, Parceiro)
-- Todas as credenciais de teste validadas
 
 ---
 
