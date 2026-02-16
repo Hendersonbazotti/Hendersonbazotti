@@ -95,14 +95,14 @@ async def create_payout_request(data: PayoutRequestCreate, credentials: HTTPAuth
     payout = PayoutRequest(
         id=str(uuid.uuid4()),
         user_id=user_id,
-        user_email=current_user.get("email", ""),
-        user_name=current_user.get("name", ""),
-        user_role=current_user["role"],
-        amount=data.amount,
+        requester_email=current_user.get("email", ""),
+        requester_name=current_user.get("name", ""),
+        requester_type=current_user["role"],
+        amount_requested=data.amount,
         pix_key=data.pix_key,
         pix_key_type=data.pix_key_type,
         notes=data.notes,
-        status="pending",
+        status="requested",
         created_at=datetime.now(timezone.utc).isoformat()
     )
     
