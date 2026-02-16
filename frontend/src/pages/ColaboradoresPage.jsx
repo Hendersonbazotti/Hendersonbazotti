@@ -322,14 +322,6 @@ function ColaboradoresPage() {
     });
     setFormErrors({});
   };
-      setor: '',
-      turno: '',
-      horario_entrada: '08:00',
-      horario_saida: '18:00',
-      horario_intervalo: '12:00-13:30',
-      com_telemedicina: true
-    });
-  };
 
   const handleEdit = async () => {
     try {
