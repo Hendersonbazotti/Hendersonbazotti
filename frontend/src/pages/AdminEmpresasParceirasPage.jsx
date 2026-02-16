@@ -144,7 +144,8 @@ function AdminEmpresasParceirasPage() {
       case 'aprovado':
         return <Badge className="bg-green-500/20 text-green-400 border-green-500/50">Aprovado</Badge>;
       case 'rejeitado':
-        return <Badge className="bg-red-500/20 text-red-400 border-red-500/50">Rejeitado</Badge>;
+      case 'arquivado':
+        return <Badge className="bg-slate-500/20 text-slate-400 border-slate-500/50">Arquivado</Badge>;
       default:
         return <Badge className="bg-slate-500/20 text-slate-400">{status}</Badge>;
     }
