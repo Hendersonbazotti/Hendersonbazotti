@@ -831,6 +831,79 @@ async def simple_reset_password(data: SimplePasswordReset):
     return {"success": True, "message": "Senha alterada com sucesso"}
 
 
+# ============ LOGOUT ============
+
+# Lista de tokens invalidados (em produção, usar Redis ou banco de dados)
+invalidated_tokens = set()
+
+
+@router.post("/auth/logout")
+async def logout(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """
+    Logout - invalida o token atual no servidor.
+    O token é adicionado a uma lista negra até expirar.
+    """
+    try:
+        token = credentials.credentials
+        
+        # Verificar se token é válido antes de invalidar
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        
+        # Adicionar token à lista de invalidados
+        invalidated_tokens.add(token)
+        
+        # Log do logout
+        user_id = payload.get("sub")
+        email = payload.get("email")
+        print(f"[LOGOUT] User {email} (ID: {user_id}) logged out successfully")
+        
+        return {
+            "success": True,
+            "message": "Logout realizado com sucesso"
+        }
+    except jwt.ExpiredSignatureError:
+        # Token já expirou, mas ainda assim consideramos logout bem-sucedido
+        return {
+            "success": True,
+            "message": "Sessão já expirada"
+        }
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+
+async def is_token_invalidated(token: str) -> bool:
+    """Verifica se o token foi invalidado via logout"""
+    return token in invalidated_tokens
+
+
+async def get_current_user_with_logout_check(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """
+    Versão aprimorada do get_current_user que verifica se o token foi invalidado.
+    Use esta função para rotas que precisam de verificação mais rigorosa.
+    """
+    try:
+        token = credentials.credentials
+        
+        # Verificar se token foi invalidado via logout
+        if await is_token_invalidated(token):
+            raise HTTPException(status_code=401, detail="Sessão encerrada. Faça login novamente.")
+        
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Token inválido")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="Usuário não encontrado")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+
 # ============ TEST ACCOUNTS ============
 
 @router.post("/auth/create-test-accounts")
