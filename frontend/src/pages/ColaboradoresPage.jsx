@@ -61,12 +61,47 @@ import {
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
+/**
+ * STATUS_CONFIG - Definição técnica dos estados de colaborador (EPIC C6)
+ * 
+ * - nao_enviado: Colaborador cadastrado mas ainda não enviado para integração com telemedicina
+ * - pendente: Colaborador aguardando processamento/validação
+ * - enviado: Colaborador enviado com sucesso para integração externa (telemedicina, campanha NR-1)
+ * - ativo: Colaborador com cadastro completo e ativo na plataforma
+ * - erro_envio: Erro na tentativa de envio para integração externa (log em EmployeeSyncLog)
+ *              O colaborador permanece válido, apenas o envio falhou
+ */
 const STATUS_CONFIG = {
-  nao_enviado: { label: 'Não Enviado', color: 'bg-slate-100 text-slate-700', icon: Clock },
-  pendente: { label: 'Pendente', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
-  enviado: { label: 'Enviado', color: 'bg-blue-100 text-blue-700', icon: Send },
-  ativo: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
-  erro: { label: 'Erro', color: 'bg-red-100 text-red-700', icon: XCircle },
+  nao_enviado: { 
+    label: 'Não Enviado', 
+    color: 'bg-slate-100 text-slate-700', 
+    icon: Clock,
+    tooltip: 'Colaborador cadastrado, aguardando envio para telemedicina/NR-1'
+  },
+  pendente: { 
+    label: 'Pendente', 
+    color: 'bg-yellow-100 text-yellow-700', 
+    icon: Clock,
+    tooltip: 'Colaborador em processamento/validação'
+  },
+  enviado: { 
+    label: 'Enviado', 
+    color: 'bg-blue-100 text-blue-700', 
+    icon: Send,
+    tooltip: 'Colaborador enviado com sucesso para integração externa'
+  },
+  ativo: { 
+    label: 'Ativo', 
+    color: 'bg-green-100 text-green-700', 
+    icon: CheckCircle2,
+    tooltip: 'Colaborador com cadastro completo e ativo'
+  },
+  erro_envio: { 
+    label: 'Erro no Envio', 
+    color: 'bg-red-100 text-red-700', 
+    icon: XCircle,
+    tooltip: 'Falha no envio para integração externa. O cadastro do colaborador está válido.'
+  },
 };
 
 // Default sectors list
