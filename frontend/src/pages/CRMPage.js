@@ -602,9 +602,9 @@ function CRMPage() {
 
       {/* Lead Detail Modal */}
       <Dialog open={showLeadModal} onOpenChange={setShowLeadModal}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-slate-900">
               {selectedLead && getLeadIcon(selectedLead.tipo)}
               Detalhes do Lead
             </DialogTitle>
@@ -615,26 +615,26 @@ function CRMPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-slate-500">Nome</Label>
-                  <p className="font-medium">{selectedLead.responsavel || selectedLead.nome}</p>
+                  <p className="font-medium text-slate-900">{selectedLead.responsavel || selectedLead.nome}</p>
                 </div>
                 {selectedLead.empresa && (
                   <div>
                     <Label className="text-slate-500">Empresa</Label>
-                    <p className="font-medium">{selectedLead.empresa}</p>
+                    <p className="font-medium text-slate-900">{selectedLead.empresa}</p>
                   </div>
                 )}
                 <div>
                   <Label className="text-slate-500">Email</Label>
-                  <p className="font-medium">{selectedLead.email}</p>
+                  <p className="font-medium text-slate-900">{selectedLead.email}</p>
                 </div>
                 <div>
                   <Label className="text-slate-500">WhatsApp</Label>
-                  <p className="font-medium">{selectedLead.whatsapp}</p>
+                  <p className="font-medium text-slate-900">{selectedLead.whatsapp}</p>
                 </div>
                 {selectedLead.cidade && (
                   <div>
                     <Label className="text-slate-500">Localização</Label>
-                    <p className="font-medium">{selectedLead.cidade}/{selectedLead.uf}</p>
+                    <p className="font-medium text-slate-900">{selectedLead.cidade}/{selectedLead.uf}</p>
                   </div>
                 )}
                 <div>
@@ -645,10 +645,10 @@ function CRMPage() {
                       handleStageChange(selectedLead.id, selectedLead.tipo, e.target.value);
                       setSelectedLead({ ...selectedLead, stage: e.target.value });
                     }}
-                    className="border border-slate-300 rounded px-3 py-2 mt-1 bg-white text-slate-900 w-full"
+                    className="block w-full border border-slate-300 rounded-md px-3 py-2 mt-1 bg-white text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     {pipeline.map((s) => (
-                      <option key={s.id} value={s.id} className="bg-white text-slate-900 py-2">
+                      <option key={s.id} value={s.id} className="bg-white text-slate-900">
                         {s.label}
                       </option>
                     ))}
