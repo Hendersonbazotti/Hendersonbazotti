@@ -338,6 +338,10 @@ function CRMPage() {
             <p className="text-slate-600">Gerencie seus leads e oportunidades</p>
           </div>
           <div className="flex items-center gap-4">
+            <Button onClick={() => setShowNewLeadModal(true)} className="bg-teal-600 hover:bg-teal-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Novo Lead
+            </Button>
             <Button onClick={() => openTaskModal()} variant="outline">
               <Plus className="h-4 w-4 mr-2" />
               Nova Tarefa
