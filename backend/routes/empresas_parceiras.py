@@ -427,7 +427,7 @@ async def aprovar_empresa_parceira(
     # Registrar atividade
     await db.activity_logs.insert_one({
         "id": str(uuid.uuid4()),
-        "action": f"partner_status_changed",
+        "action": "partner_status_changed",
         "entity_type": "empresa_parceira",
         "entity_id": parceiro_id,
         "description": f"Status alterado para '{status_final}' - {parceiro.get('nome_empresa')}",
