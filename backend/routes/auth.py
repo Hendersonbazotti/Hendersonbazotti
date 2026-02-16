@@ -34,6 +34,10 @@ def set_dependencies(database, jwt_secret):
 
 # ============ HELPERS ============
 
+# Lista de tokens invalidados (em produção, usar Redis ou banco de dados)
+invalidated_tokens = set()
+
+
 def hash_password(password: str) -> str:
     """Hash password using bcrypt"""
     return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
