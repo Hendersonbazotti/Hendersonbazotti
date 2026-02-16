@@ -91,15 +91,33 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Frontend DashboardInadimplencia.js com UI completa (cards, tabs, modais)
 - ✅ Segurança: todos endpoints requerem token + role admin
 
+### EPIC 0 - HIGIENE & BLOQUEIOS ✅ COMPLETO (16/02/2026)
+- ✅ Sidebar Admin com scroll funcional
+- ✅ Botão "Parceiros" na navbar pública
+- ✅ Link "Notificações Enviadas" no menu admin
+- ✅ Cupons removidos da página de Automação (simplificada para follow-ups apenas)
+- ✅ Verificação de admin corrigida para incluir super_admin
+
+### EPIC 14 - RESGATES ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/payouts/admin/all` - lista todos os saques
+- ✅ Endpoint `/api/payouts/{id}/approve` - aprova saque
+- ✅ Endpoint `/api/payouts/{id}/reject` - rejeita com notas
+- ✅ Endpoint `/api/payouts/{id}/mark-paid` - marca como pago
+- ✅ Campos padronizados: requester_name, requester_email, requester_type, amount_requested
+- ✅ Status: requested → approved → paid (ou rejected)
+- ✅ Frontend DashboardResgates.js funcional com cards e histórico
+
+### EPIC 15 - BUGS DE NAVEGAÇÃO ✅ COMPLETO (16/02/2026)
+- ✅ Todos os 16 links do sidebar funcionando corretamente
+- ✅ Rotas verificadas: /dashboard/admin, /relatorios, /crm, /automation, /inadimplencia, /resgates, etc.
+
 ### EPICs PENDENTES DO SPRINT
 - EPIC 5: Leads (8 segmentos)
 - EPIC 6: Rankings por segmento
 - EPIC 7: Relatórios
 - EPIC 10: CRM/Pipeline
-- EPIC 11: Automação
+- EPIC 11: Automação (histórico e logs)
 - EPIC 12: Ownership
-- EPIC 14: Resgates
-- EPIC 15: Bugs de navegação
 - EPIC 16: Capacidade/Self-service
 - EPIC 17: Representantes
 
@@ -115,10 +133,12 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 ### Arquivos Modificados:
 - `/app/backend/routes/empresas_parceiras.py` - Templates de email atualizados
 - `/app/backend/routes/treinamentos.py` - 8 vídeos de gestores
-- `/app/backend/routes/admin.py` - Endpoints /metrics e /metrics/by-location reescritos com dados reais
+- `/app/backend/routes/admin.py` - Endpoints /metrics e /metrics/by-location reescritos com dados reais + check_admin para super_admin
+- `/app/backend/routes/payouts.py` - Campos padronizados (requester_*, amount_requested, status 'requested')
 - `/app/backend/server.py` - Routers notification_logs e inadimplencia registrados
 - `/app/frontend/src/context/AuthContext.js` - Lógica de expiração de token
 - `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações + seções por UF/cidade
+- `/app/frontend/src/pages/AutomationPage.js` - Simplificado (sem cupons)
 - `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Modal arquivar + contraste
 - `/app/frontend/src/pages/AdminTreinamentos.js` - Apenas gestores + aviso colaboradores
 - `/app/frontend/src/App.js` - Rota /admin/notificacoes
