@@ -114,13 +114,13 @@ function DashboardAdmin() {
   return (
     <div className="min-h-screen bg-slate-100" data-testid="admin-dashboard">
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
-        <div className="p-6">
+      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col">
+        <div className="p-6 flex-1 overflow-y-auto">
           <h1 className="text-xl font-bold mb-8 flex items-center justify-between" data-testid="sidebar-title">
             NR-1 SOCIAL
             <TutorialButton dashboardType="admin" variant="icon" />
           </h1>
-          <nav className="space-y-2">
+          <nav className="space-y-2 pb-4">
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">
               <BarChart3 className="h-4 w-4 inline mr-2" />
               Dashboard
@@ -222,12 +222,23 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
+            <Link to="/admin/representantes" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-amber-400" data-testid="sidebar-representantes">
+              <span>
+                <Users className="h-4 w-4 inline mr-2" />
+                Representantes
+              </span>
+              {badges.representantes_pendentes > 0 && (
+                <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.representantes_pendentes}
+                </span>
+              )}
+            </Link>
             <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
               Home Pública
             </Link>
           </nav>
         </div>
-        <div className="absolute bottom-0 w-full p-6">
+        <div className="p-6 border-t border-slate-700 flex-shrink-0">
           <div className="mb-4">
             <p className="text-sm text-slate-400">Logado como:</p>
             <p className="font-semibold">{user?.name}</p>
