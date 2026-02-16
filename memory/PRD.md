@@ -16,6 +16,14 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ⏳ Remover features não solicitadas (cupons) - PENDENTE
 - ⏳ Corrigir 404 "Ver demonstração completa" - PENDENTE
 
+### EPIC 1 - AUTENTICAÇÃO/SESSÃO ✅ COMPLETO
+- ✅ JWT com expiração de 24h configurada
+- ✅ Verificação de expiração do token (isTokenExpired) no frontend
+- ✅ Verificação periódica do token a cada 1 minuto
+- ✅ Logout completo limpa localStorage, sessionStorage e headers
+- ✅ PrivateRoute redireciona para /login quando token expira
+- ✅ Backend retorna 401 para token expirado/inválido
+
 ### EPIC 2 - EMPRESAS PARCEIRAS
 - ✅ Status "arquivado" em vez de "rejeitado"
 - ✅ Templates de email EXATOS conforme especificação:
@@ -51,8 +59,17 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ⏳ ZENVIA: Bloqueado (aguardando credenciais)
 - ⏳ Google Workspace: contato@nr1.social.br configurado
 
+### EPIC 13 - INADIMPLÊNCIA ✅ COMPLETO
+- ✅ Backend `/api/inadimplencia/*` com endpoints protegidos (requer admin)
+- ✅ Endpoint `/dashboard` retorna due_soon, overdue, blocked
+- ✅ Endpoint `/send-reminder/{id}` para enviar lembretes/cobranças
+- ✅ Endpoint `/block/{id}` para bloqueio manual
+- ✅ Endpoint `/unblock/{id}` para desbloqueio
+- ✅ Endpoint `/mark-paid/{id}` com geração automática de comissão
+- ✅ Frontend DashboardInadimplencia.js com UI completa (cards, tabs, modais)
+- ✅ Segurança: todos endpoints requerem token + role admin
+
 ### EPICs PENDENTES DO SPRINT
-- EPIC 1: Autenticação/Sessão (logout seguro)
 - EPIC 3: Dashboard Admin (Performance REAL por UF/cidade)
 - EPIC 5: Leads (8 segmentos)
 - EPIC 6: Rankings por segmento
@@ -60,7 +77,6 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - EPIC 10: CRM/Pipeline
 - EPIC 11: Automação
 - EPIC 12: Ownership
-- EPIC 13: Inadimplência
 - EPIC 14: Resgates
 - EPIC 15: Bugs de navegação
 - EPIC 16: Capacidade/Self-service
@@ -72,12 +88,14 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ### Novos Arquivos:
 - `/app/backend/routes/notification_logs.py` - Router de logs de notificações
+- `/app/backend/routes/inadimplencia.py` - Router de gestão de inadimplência
 - `/app/frontend/src/pages/AdminNotificacoesPage.jsx` - Página de notificações enviadas
 
 ### Arquivos Modificados:
 - `/app/backend/routes/empresas_parceiras.py` - Templates de email atualizados
 - `/app/backend/routes/treinamentos.py` - 8 vídeos de gestores
-- `/app/backend/server.py` - Router notification_logs registrado
+- `/app/backend/server.py` - Routers notification_logs e inadimplencia registrados
+- `/app/frontend/src/context/AuthContext.js` - Lógica de expiração de token
 - `/app/frontend/src/pages/DashboardAdmin.js` - Sidebar com scroll + link notificações
 - `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx` - Modal arquivar + contraste
 - `/app/frontend/src/pages/AdminTreinamentos.js` - Apenas gestores + aviso colaboradores
