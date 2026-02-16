@@ -1,0 +1,122 @@
+{
+  "summary": "EPICs 0, 14, 15 Sprint de Estabilização - All tests passed. EPIC 0: AutomationPage has NO coupons (only follow-up content). EPIC 14: Payouts API working correctly with fields (requester_name, requester_email, requester_type, amount_requested, status='requested'). EPIC 15: All sidebar navigation links present and functional.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/automation/status",
+        "issue": "Returns 403 'Admin only' for super_admin role. This may need role check update to include super_admin.",
+        "priority": "LOW"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "features_tested": {
+    "epic_0_automation_no_coupons": {
+      "status": "PASSED",
+      "description": "AutomationPage.js simplified - no coupons section",
+      "elements_present": [
+        "Central de Automação title",
+        "Pendentes 3 dias stat card",
+        "Pendentes 7 dias stat card",
+        "Emails Enviados stat card",
+        "Execuções stat card",
+        "Executar tab",
+        "Histórico tab",
+        "Regras tab",
+        "Executar Agora button",
+        "Última Execução section"
+      ],
+      "elements_absent": [
+        "No coupon section",
+        "No cupom/coupon keywords",
+        "No coupon modal",
+        "No coupon cards"
+      ]
+    },
+    "epic_14_payouts_resgates": {
+      "status": "PASSED",
+      "api_tests": {
+        "/api/payouts/admin/all": "✅ Returns 200 with list (empty or with payouts)",
+        "/api/payouts/admin/all?status=requested": "✅ Returns filtered list by status",
+        "/api/payouts/{id}/approve": "✅ Returns 404 for non-existent payout (correct behavior)",
+        "/api/payouts/{id}/reject": "✅ Returns 404 for non-existent payout with notes parameter"
+      },
+      "payout_model_fields": [
+        "id", "user_id", "requester_email", "requester_name",
+        "requester_type", "amount_requested", "status", "created_at",
+        "pix_key", "pix_key_type", "notes"
+      ],
+      "status_values": ["requested", "approved", "rejected", "paid"],
+      "frontend_page": {
+        "url": "/resgates",
+        "data_testid": "resgates-dashboard",
+        "stat_cards": ["Pendentes", "Aprovados", "Pagos", "Rejeitados"],
+        "sections": ["Histórico Completo"]
+      }
+    },
+    "epic_15_sidebar_navigation": {
+      "status": "PASSED",
+      "sidebar_items_verified": [
+        "Dashboard",
+        "Relatórios",
+        "Treinamentos",
+        "CRM / Pipeline",
+        "Automação",
+        "Ownership",
+        "Inadimplência",
+        "Resgates",
+        "Emails",
+        "Notificações Enviadas",
+        "Capacidade",
+        "Self-Service",
+        "Aprovação Advogados",
+        "Empresas Parceiras",
+        "Representantes",
+        "Home Pública"
+      ],
+      "navigation_tested": [
+        "/dashboard/admin",
+        "/automation",
+        "/resgates",
+        "/crm"
+      ]
+    }
+  },
+  "api_tests_summary": {
+    "total_tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "test_file": "/app/backend/tests/test_epic0_14_15_stabilization.py",
+    "junit_xml": "/app/test_reports/pytest/pytest_epic0_14_15.xml"
+  },
+  "credentials_tested": {
+    "admin": {
+      "email": "admin@nr1.social.br",
+      "password": "Morilio2025",
+      "panel": "NR-1 SOCIAL (admin panel)",
+      "status": "✅ Working"
+    }
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_epic0_14_15_stabilization.py",
+    "/app/test_reports/pytest/pytest_epic0_14_15.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/tests/test_epic0_14_15_stabilization.py"
+  ],
+  "success_rate": {
+    "backend": "100% (18/18 tests passed)",
+    "frontend": "100% (all EPICs verified)"
+  },
+  "seed_data_creation": "No seed data created - tested with existing data",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "EPICs 0, 14, 15 all working. AutomationPage has no coupons - only email follow-up automation. Payouts API uses 'requested' status (not 'pending') with fields: requester_name, requester_email, requester_type, amount_requested. All sidebar navigation links functional. Admin login: select NR-1 SOCIAL panel first, then enter credentials."
+}
