@@ -459,6 +459,15 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Admin Notificacoes */}
+            <Route 
+              path="/admin/notificacoes" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminNotificacoesPage />
+                </PrivateRoute>
+              } 
+            />
             {/* Admin Representantes */}
             <Route 
               path="/admin/representantes" 
