@@ -489,17 +489,17 @@ function CRMPage() {
         {/* List View */}
         {view === 'list' && (
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full" style={{ minWidth: '1100px' }}>
+            <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+              <table style={{ minWidth: '1100px', width: '100%' }}>
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[200px]">Lead</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">Tipo</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[200px]">Contato</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">Local</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[130px]">Estágio</th>
-                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[100px]">LGPD</th>
-                    <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap min-w-[120px]">Ações</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '200px' }}>Lead</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '100px' }}>Tipo</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '200px' }}>Contato</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '100px' }}>Local</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '130px' }}>Estágio</th>
+                    <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '100px' }}>LGPD</th>
+                    <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '120px' }}>Ações</th>
                   </tr>
                 </thead>
               <tbody>
