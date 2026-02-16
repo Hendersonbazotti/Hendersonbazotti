@@ -359,50 +359,87 @@ async def aprovar_empresa_parceira(
     data: EmpresaParceiraApproval
 ):
     """
-    Aprova ou rejeita uma empresa parceira.
-    Envia email de notificação ao parceiro.
+    Aprova, arquiva ou mantém pendente uma empresa parceira.
+    
+    Status possíveis:
+    - "aprovado": Envia email de aprovação
+    - "arquivado": Envia email de arquivamento (rejeitada por limite atingido)
+    - "pendente": NÃO envia email, apenas atualiza status
+    
+    Registra em notification_logs para auditoria.
     """
     parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
     if not parceiro:
         raise HTTPException(status_code=404, detail="Empresa parceira não encontrada")
     
-    if data.status not in ["aprovado", "rejeitado"]:
-        raise HTTPException(status_code=400, detail="Status inválido")
+    # Validar status
+    status_validos = ["aprovado", "arquivado", "pendente", "rejeitado"]  # rejeitado = alias para arquivado
+    if data.status not in status_validos:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Status inválido. Use: {', '.join(status_validos)}"
+        )
+    
+    # Normalizar: "rejeitado" -> "arquivado"
+    status_final = "arquivado" if data.status == "rejeitado" else data.status
     
     update_data = {
-        "status": data.status,
+        "status": status_final,
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     
-    if data.status == "aprovado":
+    email_sent = False
+    
+    if status_final == "aprovado":
         update_data["approved_at"] = datetime.now(timezone.utc).isoformat()
+        
         # Criar usuário para acesso ao dashboard
         await create_parceiro_user(db, parceiro)
         
         # Enviar email de aprovação
         try:
             await send_partner_approval_email(parceiro)
+            email_sent = True
         except Exception as e:
             print(f"Erro ao enviar email de aprovação: {e}")
             
-    elif data.status == "rejeitado":
-        update_data["motivo_rejeicao"] = data.motivo_rejeicao
+    elif status_final == "arquivado":
+        update_data["motivo_rejeicao"] = data.motivo_rejeicao or "Limite de parceiros atingido para este segmento/cidade"
+        update_data["archived_at"] = datetime.now(timezone.utc).isoformat()
         
-        # Enviar email de rejeição
+        # Enviar email de arquivamento
         try:
-            await send_partner_rejection_email(parceiro, data.motivo_rejeicao)
+            await send_partner_archived_email(parceiro)
+            email_sent = True
         except Exception as e:
-            print(f"Erro ao enviar email de rejeição: {e}")
+            print(f"Erro ao enviar email de arquivamento: {e}")
+            
+    elif status_final == "pendente":
+        # NÃO enviar email para status pendente
+        # Apenas registrar internamente
+        pass
     
     await db.empresas_parceiras.update_one(
         {"id": parceiro_id},
         {"$set": update_data}
     )
     
+    # Registrar atividade
+    await db.activity_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "action": f"partner_status_changed",
+        "entity_type": "empresa_parceira",
+        "entity_id": parceiro_id,
+        "description": f"Status alterado para '{status_final}' - {parceiro.get('nome_empresa')}",
+        "email_sent": email_sent,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
     return {
         "success": True,
-        "message": f"Empresa parceira {data.status} com sucesso!",
-        "status": data.status
+        "message": f"Empresa parceira {status_final} com sucesso!",
+        "status": status_final,
+        "email_enviado": email_sent
     }
 
 
