@@ -33,6 +33,28 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Contraste corrigido no modal (texto branco em fundo escuro)
 - ✅ Feedback de email enviado na aprovação/arquivamento
 
+### EPIC 3 - DASHBOARD ADMIN ✅ COMPLETO (16/02/2026)
+- ✅ Endpoint `/api/admin/metrics` reescrito com dados REAIS:
+  - `overview`: total_representantes, total_contabilidades, total_empresas, empresas_ativas, empresas_pendentes, empresas_inadimplentes, empresas_bloqueadas
+  - `cadastros`: hoje, mes_atual, mes_anterior, variacao_percentual, historico_diario (15 dias)
+  - `notificacoes`: hoje, mes, total, por_tipo
+  - `financeiro`: receita_mes (soma de pagamentos + assinaturas)
+  - `leads`: empresas, contabilidades, representantes, total
+  - `ranking_representantes`: top 10 por empresas ativas
+  - `ranking_contabilidades`: top 10 por empresas ativas
+  - `ultimos_eventos`: eventos do sistema
+- ✅ Novo endpoint `/api/admin/metrics/by-location`:
+  - `empresas_por_uf`: agregação por UF com total, ativas, inadimplentes
+  - `parceiros_por_uf`: agregação de empresas parceiras por UF
+  - `contabilidades_por_uf`: agregação de contabilidades por UF
+  - `top_cidades`: top 10 cidades com mais empresas
+- ✅ Frontend atualizado com novas seções:
+  - Empresas por Estado (com barra de progresso)
+  - Top 10 Cidades
+  - Parceiros por Estado
+  - Contabilidades por Estado
+- ✅ 100% dos testes passando (20/20)
+
 ### EPIC 4 - NOTIFICAÇÕES ENVIADAS
 - ✅ Nova página `/admin/notificacoes` criada
 - ✅ Tabela `notification_logs` no banco
