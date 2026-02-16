@@ -489,10 +489,13 @@ function CRMPage() {
                       <select
                         value={lead.stage || 'novo'}
                         onChange={(e) => handleStageChange(lead.id, lead.tipo, e.target.value)}
-                        className={`text-xs px-2 py-1 rounded-full border-0 ${STAGE_COLORS[lead.stage || 'novo']} text-white`}
+                        className={`text-xs px-3 py-2 rounded-full border-0 ${STAGE_COLORS[lead.stage || 'novo']} text-white cursor-pointer`}
+                        style={{ minWidth: '120px' }}
                       >
                         {pipeline.map((s) => (
-                          <option key={s.id} value={s.id}>{s.label}</option>
+                          <option key={s.id} value={s.id} className="bg-slate-800 text-white">
+                            {s.label}
+                          </option>
                         ))}
                       </select>
                     </td>
