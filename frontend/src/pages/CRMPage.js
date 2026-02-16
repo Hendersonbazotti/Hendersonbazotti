@@ -498,7 +498,7 @@ function CRMPage() {
                   <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Local</th>
                   <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Estágio</th>
                   <th className="text-left p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">LGPD</th>
-                  <th className="text-center p-4 text-sm font-semibold text-slate-600">Ações</th>
+                  <th className="text-center p-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody>
