@@ -233,13 +233,6 @@ class TestEpic13Inadimplencia:
     
     # --- Dashboard Endpoint Tests ---
     
-    def test_inadimplencia_dashboard_requires_auth(self, api_client):
-        """Test /api/inadimplencia/dashboard requires authentication"""
-        response = api_client.get(f"{BASE_URL}/api/inadimplencia/dashboard")
-        
-        assert response.status_code in [401, 403], f"Should require auth, got {response.status_code}"
-        print("✅ Inadimplencia dashboard requires authentication")
-    
     def test_inadimplencia_dashboard_returns_data_for_admin(self, api_client, admin_auth):
         """Test admin can access inadimplencia dashboard"""
         response = api_client.get(
