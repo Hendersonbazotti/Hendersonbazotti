@@ -3,7 +3,43 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 16/02/2026 - Sprint de Estabilização
+## Última Atualização: 16/02/2026 - Bug Crítico de Sessão CORRIGIDO
+
+---
+
+## 🔴 BUG CRÍTICO P0 - PERSISTÊNCIA DE SESSÃO ✅ CORRIGIDO (16/02/2026)
+
+### Problema Reportado:
+Após logout, recarregar a página (F5/refresh) permitia reentrada sem reautenticação.
+
+### Solução Implementada:
+
+**Backend (`/app/backend/routes/auth.py`):**
+- ✅ Novo endpoint `POST /api/auth/logout` que invalida o token no servidor
+- ✅ Lista de tokens invalidados (`invalidated_tokens`) verificada em `get_current_user()`
+- ✅ Requests com tokens invalidados retornam 401 "Sessão encerrada. Faça login novamente."
+
+**Frontend (`/app/frontend/src/context/AuthContext.js`):**
+- ✅ Função `clearAllAuthData()` limpa TODAS as chaves de autenticação do localStorage e sessionStorage
+- ✅ Flag `nr1_logout_in_progress` em sessionStorage previne reentrada em refresh
+- ✅ Logout chama endpoint `/api/auth/logout` para invalidar token no servidor
+- ✅ Verificação periódica do token a cada 30 segundos (era 60s)
+- ✅ `isAuthenticated` verifica flag de logout antes de retornar true
+- ✅ `revalidateSession()` permite re-validação forçada da sessão
+
+**PrivateRoute (`/app/frontend/src/App.js`):**
+- ✅ useEffect verifica autenticação e força logout se não autenticado
+- ✅ Redirecionamento preserva location state para retorno após login
+
+**Login (`/app/frontend/src/pages/Login.js`):**
+- ✅ Campo de senha com `autocomplete="off"`
+
+### Testes Realizados (5/5 PASS):
+- ✅ T1: Login com credenciais funciona e redireciona corretamente
+- ✅ T2: Logout limpa sessão e redireciona para /login
+- ✅ T3: **CRÍTICO** - Refresh após logout NÃO permite reentrada
+- ✅ T4: Acesso direto a rotas protegidas após logout redireciona para /login
+- ✅ T5: Novo login após logout funciona normalmente
 
 ---
 
