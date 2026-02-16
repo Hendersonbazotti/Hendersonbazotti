@@ -531,10 +531,10 @@ function CRMPage() {
                       </span>
                     </td>
                     <td className="p-3">
-                      <p className="text-sm text-slate-600 truncate max-w-[180px]">{lead.email}</p>
+                      <p className="text-sm text-slate-600 truncate" style={{ maxWidth: '180px' }}>{lead.email}</p>
                       {lead.whatsapp && <p className="text-sm text-slate-500">{lead.whatsapp}</p>}
                     </td>
-                    <td className="p-3 text-sm text-slate-600 hidden lg:table-cell">
+                    <td className="p-3 text-sm text-slate-600">
                       {lead.cidade ? `${lead.cidade}/${lead.uf}` : '-'}
                     </td>
                     <td className="p-3">
@@ -550,7 +550,7 @@ function CRMPage() {
                         ))}
                       </select>
                     </td>
-                    <td className="p-3 hidden md:table-cell">
+                    <td className="p-3">
                       {lead.lgpd_consent ? (
                         <span className="text-green-600 text-sm">✓ Aceito</span>
                       ) : (
