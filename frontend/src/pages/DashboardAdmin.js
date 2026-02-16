@@ -185,6 +185,12 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
+            <Link to="/admin/notificacoes" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+              <span>
+                <Bell className="h-4 w-4 inline mr-2" />
+                Notificações Enviadas
+              </span>
+            </Link>
             <Link to="/admin/capacidade" className="block px-4 py-2 hover:bg-slate-800 rounded text-orange-400">
               <Users className="h-4 w-4 inline mr-2" />
               Capacidade
