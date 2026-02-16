@@ -162,17 +162,18 @@ async def approve_payout(payout_id: str, credentials: HTTPAuthorizationCredentia
 
 
 @router.put("/{payout_id}/reject")
-async def reject_payout(payout_id: str, reason: str = "Não especificado", credentials: HTTPAuthorizationCredentials = Depends(security)):
+async def reject_payout(payout_id: str, notes: str = "Não especificado", credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Rejeita solicitação de saque (Admin only)"""
     current_user = await get_current_user(credentials)
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     result = await db.payouts.update_one(
-        {"id": payout_id, "status": "pending"},
+        {"id": payout_id, "status": "requested"},
         {"$set": {
             "status": "rejected",
-            "rejection_reason": reason,
+            "notes": notes,
+            "rejection_reason": notes,
             "processed_at": datetime.now(timezone.utc).isoformat(),
             "processed_by": current_user["id"]
         }}
