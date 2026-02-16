@@ -134,13 +134,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!token) return;
     
-    // Verificar a cada 1 minuto
+    // Verificar a cada 30 segundos (mais frequente para segurança)
     const checkToken = setInterval(() => {
       if (isTokenExpired(token)) {
-        console.log('Token expirado - fazendo logout automático');
-        logout();
+        console.log('[AUTH] Token expirado - fazendo logout automático');
+        logout(true);
       }
-    }, 60000);
+    }, 30000);
     
     return () => clearInterval(checkToken);
   }, [token, logout]);
@@ -148,6 +148,15 @@ export function AuthProvider({ children }) {
   // Buscar usuário quando token mudar
   useEffect(() => {
     const fetchUser = async () => {
+      // Verificar flag de logout antes de buscar usuário
+      if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
+        clearAllAuthData();
+        setToken(null);
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      
       if (!token) {
         setLoading(false);
         return;
@@ -155,8 +164,8 @@ export function AuthProvider({ children }) {
       
       // Verificar se token expirou antes de fazer request
       if (isTokenExpired(token)) {
-        console.log('Token expirado ao inicializar');
-        logout();
+        console.log('[AUTH] Token expirado ao inicializar');
+        logout(true);
         setLoading(false);
         return;
       }
@@ -166,11 +175,13 @@ export function AuthProvider({ children }) {
       try {
         const response = await axios.get(`${API}/auth/me`);
         setUser(response.data);
+        // Limpar flag de logout se login foi bem-sucedido
+        sessionStorage.removeItem(LOGOUT_FLAG_KEY);
       } catch (error) {
-        console.error('Falha ao buscar usuário:', error);
+        console.error('[AUTH] Falha ao buscar usuário:', error);
         // Token inválido ou expirado no servidor
         if (error.response?.status === 401) {
-          logout();
+          logout(true);
         }
       } finally {
         setLoading(false);
