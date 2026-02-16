@@ -328,7 +328,7 @@ function CRMPage() {
       </div>
 
       {/* Main Content */}
-      <div className="ml-64 p-8" style={{ maxWidth: 'calc(100vw - 256px)', overflow: 'visible' }}>
+      <div className="ml-64 p-4 lg:p-8 min-h-screen" style={{ width: 'calc(100vw - 256px)' }}>
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
