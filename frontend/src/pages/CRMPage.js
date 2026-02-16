@@ -488,18 +488,29 @@ function CRMPage() {
 
         {/* List View */}
         {view === 'list' && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <table className="w-full">
+          <div 
+            className="bg-white rounded-xl border border-slate-200 shadow-sm"
+            style={{ position: 'relative' }}
+          >
+            <div 
+              style={{ 
+                overflowX: 'auto', 
+                overflowY: 'visible',
+                WebkitOverflowScrolling: 'touch',
+                scrollbarWidth: 'thin',
+                msOverflowStyle: 'auto'
+              }}
+            >
+              <table style={{ minWidth: '950px', width: '100%', tableLayout: 'auto' }}>
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Lead</th>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Tipo</th>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Contato</th>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap hidden lg:table-cell">Local</th>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Estágio</th>
-                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap hidden md:table-cell">LGPD</th>
-                    <th className="text-center p-3 text-sm font-semibold text-slate-600 whitespace-nowrap">Ações</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '180px' }}>Lead</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '90px' }}>Tipo</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '180px' }}>Contato</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '80px' }}>Local</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '110px' }}>Estágio</th>
+                    <th className="text-left p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '80px' }}>LGPD</th>
+                    <th className="text-center p-3 text-sm font-semibold text-slate-600 whitespace-nowrap" style={{ minWidth: '100px' }}>Ações</th>
                   </tr>
                 </thead>
               <tbody>
