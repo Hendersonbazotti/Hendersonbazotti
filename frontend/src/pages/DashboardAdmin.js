@@ -7,7 +7,7 @@ import {
   DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
   Trophy, Medal, Award, Target, Activity, FileText,
   CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase, Zap,
-  X, ExternalLink, ChevronRight, Scale, Handshake
+  X, ExternalLink, ChevronRight, Scale, Handshake, MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
