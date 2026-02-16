@@ -92,7 +92,6 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - ✅ Segurança: todos endpoints requerem token + role admin
 
 ### EPICs PENDENTES DO SPRINT
-- EPIC 3: Dashboard Admin (Performance REAL por UF/cidade)
 - EPIC 5: Leads (8 segmentos)
 - EPIC 6: Rankings por segmento
 - EPIC 7: Relatórios
