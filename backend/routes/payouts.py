@@ -128,7 +128,7 @@ async def get_my_payout_requests(credentials: HTTPAuthorizationCredentials = Dep
 async def get_all_payout_requests(status: Optional[str] = None, credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Lista todas as solicitações de saque (Admin only)"""
     current_user = await get_current_user(credentials)
-    if current_user["role"] != "admin":
+    if current_user["role"] not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Admin only")
     
     query = {}
