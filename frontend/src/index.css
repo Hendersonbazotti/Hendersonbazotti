@@ -137,3 +137,29 @@ code {
 .table-scroll-container::-webkit-scrollbar-thumb:hover {
     background: #64748b;
 }
+
+/* Force horizontal scroll on pipeline container */
+.pipeline-scroll-container {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar {
+    height: 10px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 5px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 5px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
