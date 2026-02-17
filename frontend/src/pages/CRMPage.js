@@ -405,7 +405,8 @@ function CRMPage() {
 
         {/* Pipeline View */}
         {view === 'pipeline' && (
-          <div className="flex gap-4 overflow-x-auto pb-4">
+          <div className="overflow-x-auto pb-4" style={{ maxWidth: '100%' }}>
+            <div className="flex gap-4" style={{ minWidth: 'max-content' }}>
             {pipeline.map((stage) => (
               <div key={stage.id} className={`flex-shrink-0 w-72 rounded-xl border ${STAGE_BG[stage.id]} p-4`}>
                 <div className="flex items-center justify-between mb-4">
