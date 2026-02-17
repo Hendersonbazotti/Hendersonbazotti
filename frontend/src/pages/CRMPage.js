@@ -484,6 +484,7 @@ function CRMPage() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         )}
 
