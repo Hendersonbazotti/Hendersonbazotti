@@ -242,6 +242,18 @@ Após logout, recarregar a página (F5/refresh) permitia reentrada sem reautenti
 
 ---
 
+### ✅ BUG FIX: CRM Pipeline - Scroll Horizontal (17/02/2026)
+**Problema:** Barra de scroll horizontal do pipeline CRM não permitia visualizar todas as 7 colunas (Novo, Qualificado, Reunião, Proposta, Negociação, Ganho, Perdido)
+**Causa:** Container flexbox não estava com `min-width: max-content` para forçar a largura total das colunas
+**Solução:** Adicionado wrapper container com `overflow-x-auto` e container interno com `min-width: max-content`
+
+**Arquivo Modificado:**
+- `/app/frontend/src/pages/CRMPage.js` (linhas 407-489)
+
+**Verificação:** Screenshots confirmaram que todas as 7 colunas são acessíveis via scroll horizontal
+
+---
+
 ### ✅ BUG FIX: Admin Treinamentos - Erro ao Carregar
 **Problema:** Página `/admin/treinamentos` mostrava erro "Erro ao carregar treinamentos"
 **Causa:** Endpoint `/api/treinamentos/admin` não existia
