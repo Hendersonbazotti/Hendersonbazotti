@@ -166,7 +166,15 @@ async def get_crm_leads(lead_type: Optional[str] = None, stage: Optional[str] = 
             r["stage"] = r.get("stage", "novo")
         leads.extend(representantes)
     
-    leads.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    # Ordenar por created_at (tratando tipos mistos)
+    def get_sort_key(x):
+        created = x.get("created_at")
+        if created is None:
+            return ""
+        if isinstance(created, str):
+            return created
+        return created.isoformat() if hasattr(created, "isoformat") else str(created)
+    leads.sort(key=get_sort_key, reverse=True)
     return leads
 
 
