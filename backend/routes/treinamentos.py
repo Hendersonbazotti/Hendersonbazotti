@@ -906,3 +906,111 @@ async def cancelar_treinamento_gestor(treinamento_id: str):
     await db.treinamentos_gestores.delete_one({"id": treinamento_id})
     
     return {"success": True, "message": "Treinamento cancelado"}
+
+
+# ============ REUNIÕES DE TREINAMENTO ============
+
+class ReuniaoParticipante(BaseModel):
+    nome: str
+    email: str
+    telefone: Optional[str] = None
+
+
+class ReuniaoTreinamentoCreate(BaseModel):
+    titulo: str
+    tipo: str  # gestores ou colaboradores
+    local: str
+    data: str
+    hora_inicio: str
+    hora_fim: str
+    descricao: Optional[str] = None
+    setores: Optional[List[str]] = []
+    participantes: Optional[List[ReuniaoParticipante]] = []
+    publicar_portal: Optional[bool] = False
+
+
+@router.get("/reunioes")
+async def get_reunioes():
+    """Lista todas as reuniões de treinamento"""
+    if db is None:
+        return []
+    
+    reunioes = await db.reunioes_treinamento.find({}, {"_id": 0}).sort("data", 1).to_list(100)
+    return reunioes
+
+
+@router.post("/reunioes")
+async def create_reuniao(reuniao: ReuniaoTreinamentoCreate):
+    """Cria uma nova reunião de treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    reuniao_doc = {
+        "id": str(uuid.uuid4()),
+        "titulo": reuniao.titulo,
+        "tipo": reuniao.tipo,
+        "local": reuniao.local,
+        "data": reuniao.data,
+        "hora_inicio": reuniao.hora_inicio,
+        "hora_fim": reuniao.hora_fim,
+        "descricao": reuniao.descricao,
+        "setores": reuniao.setores,
+        "participantes": [p.dict() for p in reuniao.participantes] if reuniao.participantes else [],
+        "publicar_portal": reuniao.publicar_portal,
+        "status": "agendada",
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.reunioes_treinamento.insert_one(reuniao_doc)
+    reuniao_doc.pop("_id", None)
+    
+    return {
+        "success": True,
+        "message": "Reunião de treinamento criada",
+        "reuniao": reuniao_doc
+    }
+
+
+@router.put("/reunioes/{reuniao_id}")
+async def update_reuniao(reuniao_id: str, reuniao: ReuniaoTreinamentoCreate):
+    """Atualiza uma reunião de treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    update_data = {
+        "titulo": reuniao.titulo,
+        "tipo": reuniao.tipo,
+        "local": reuniao.local,
+        "data": reuniao.data,
+        "hora_inicio": reuniao.hora_inicio,
+        "hora_fim": reuniao.hora_fim,
+        "descricao": reuniao.descricao,
+        "setores": reuniao.setores,
+        "participantes": [p.dict() for p in reuniao.participantes] if reuniao.participantes else [],
+        "publicar_portal": reuniao.publicar_portal,
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    result = await db.reunioes_treinamento.update_one(
+        {"id": reuniao_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Reunião não encontrada")
+    
+    return {"success": True, "message": "Reunião atualizada"}
+
+
+@router.delete("/reunioes/{reuniao_id}")
+async def delete_reuniao(reuniao_id: str):
+    """Remove uma reunião de treinamento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    result = await db.reunioes_treinamento.delete_one({"id": reuniao_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Reunião não encontrada")
+    
+    return {"success": True, "message": "Reunião removida"}
