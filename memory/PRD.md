@@ -3,7 +3,7 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 16/02/2026 - Teste de Regressão COMPLETO
+## Última Atualização: 17/02/2026 - Correção do Scroll Horizontal do CRM Pipeline
 
 ---
 
