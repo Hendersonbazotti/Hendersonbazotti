@@ -11,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TutorialButton } from '@/components/Tutorial';
-import AdminSidebar from '@/components/AdminSidebar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
