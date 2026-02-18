@@ -159,18 +159,19 @@ async def get_ranking_mensal(mes: Optional[str] = None, role: str = "admin"):
     # Novas empresas do mês
     empresas = await db.empresas.find({
         "created_at": {"$gte": start_date, "$lt": end_date}
-    }, {"_id": 0}).to_list(5000)
+    }).to_list(5000)
     
     # Representantes
-    reps = await db.representantes.find({}, {"_id": 0}).to_list(500)
+    reps = await db.representantes.find({}).to_list(500)
     rep_ranking = []
     for rep in reps:
-        rep_empresas = [e for e in empresas if e.get("rep_id") == rep["id"]]
-        rep_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in rep_empresas)]
+        rep_id = rep.get("id") or str(rep.get("_id"))
+        rep_empresas = [e for e in empresas if e.get("rep_id") == rep_id or e.get("representante_id") == rep_id]
+        rep_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in rep_empresas if e.get("id"))]
         
         rep_ranking.append({
-            "id": rep["id"],
-            "name": rep.get("name", ""),
+            "id": rep_id,
+            "name": rep.get("name") or rep.get("nome") or "",
             "novas_empresas": len(rep_empresas),
             "receita_mes": sum(p.get("amount", 0) for p in rep_payments)
         })
@@ -178,16 +179,19 @@ async def get_ranking_mensal(mes: Optional[str] = None, role: str = "admin"):
     rep_ranking.sort(key=lambda x: x["receita_mes"], reverse=True)
     
     # Contabilidades
-    conts = await db.contabilidades.find({}, {"_id": 0}).to_list(500)
+    conts = await db.contabilidades.find({}).to_list(500)
     cont_ranking = []
     for cont in conts:
-        cont_empresas = [e for e in empresas if e.get("cont_id") == cont["id"]]
-        cont_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in cont_empresas)]
+        cont_id = cont.get("id") or str(cont.get("_id"))
+        cont_empresas = [e for e in empresas if e.get("cont_id") == cont_id or e.get("contabilidade_id") == cont_id]
+        cont_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in cont_empresas if e.get("id"))]
         
         cont_ranking.append({
-            "id": cont["id"],
-            "name": cont.get("name", ""),
+            "id": cont_id,
+            "name": cont.get("name") or cont.get("nome") or "",
             "novas_empresas": len(cont_empresas),
+            "receita_mes": sum(p.get("amount", 0) for p in cont_payments)
+        })
             "receita_mes": sum(p.get("amount", 0) for p in cont_payments)
         })
     
