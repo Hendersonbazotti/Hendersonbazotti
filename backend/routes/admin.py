@@ -65,9 +65,9 @@ async def get_admin_metrics(role: str = "admin"):
     if cadastros_mes_anterior > 0:
         variacao = round(((cadastros_mes - cadastros_mes_anterior) / cadastros_mes_anterior) * 100, 1)
     
-    # Histórico diário (últimos 15 dias)
+    # Histórico diário (últimos 14 dias + hoje = 15 dias)
     historico_diario = []
-    for i in range(15, 0, -1):
+    for i in range(14, -1, -1):  # 14 dias atrás até hoje (i=0)
         day_start = (now - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
         day_end = day_start + timedelta(days=1)
         count = await db.empresas.count_documents({
