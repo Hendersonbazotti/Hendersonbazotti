@@ -224,16 +224,12 @@ function AdminFinanceiroParceiros() {
         <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-lg p-4 mb-6">
           <h3 className="font-semibold text-emerald-800 flex items-center gap-2 mb-2">
             <Percent className="w-5 h-5" />
-            Regras de Comissão
+            Regra de Comissão
           </h3>
-          <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="text-sm">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span><strong>25%</strong> sobre R$ 29,90/funcionário/mês (pagamento padrão)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
-              <span><strong>23%</strong> se empresa indicada pagar até o dia 5 (desconto pontualidade)</span>
+              <span><strong>25%</strong> sobre R$ 29,90/funcionário/mês</span>
             </div>
           </div>
         </div>
