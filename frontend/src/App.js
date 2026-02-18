@@ -494,6 +494,22 @@ function App() {
               } 
             />
             <Route 
+              path="/admin/empresas-clientes" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminEmpresasClientes />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/admin/financeiro-parceiros" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminFinanceiroParceiros />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/representante" 
               element={
                 <PrivateRoute role="representante">
