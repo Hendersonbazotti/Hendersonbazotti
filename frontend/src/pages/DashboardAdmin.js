@@ -834,7 +834,7 @@ function DashboardAdmin() {
           {/* Parceiros por UF */}
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
-              <Handshake className="h-5 w-5 text-teal-600" />
+              <Users className="h-5 w-5 text-teal-600" />
               Parceiros por Estado
             </h3>
             <div className="space-y-2 max-h-48 overflow-y-auto">
