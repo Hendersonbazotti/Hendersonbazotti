@@ -192,8 +192,6 @@ async def get_ranking_mensal(mes: Optional[str] = None, role: str = "admin"):
             "novas_empresas": len(cont_empresas),
             "receita_mes": sum(p.get("amount", 0) for p in cont_payments)
         })
-            "receita_mes": sum(p.get("amount", 0) for p in cont_payments)
-        })
     
     cont_ranking.sort(key=lambda x: x["receita_mes"], reverse=True)
     
