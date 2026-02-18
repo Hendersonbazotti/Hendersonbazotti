@@ -140,6 +140,14 @@ function DashboardAdmin() {
               <FileText className="h-4 w-4 inline mr-2" />
               Relatórios
             </Link>
+            <Link to="/admin/empresas-clientes" className="block px-4 py-2 hover:bg-slate-800 rounded text-emerald-400">
+              <Building2 className="h-4 w-4 inline mr-2" />
+              Empresas Clientes
+            </Link>
+            <Link to="/admin/financeiro-parceiros" className="block px-4 py-2 hover:bg-slate-800 rounded text-green-400">
+              <DollarSign className="h-4 w-4 inline mr-2" />
+              Financeiro / Parceiros
+            </Link>
             <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">
               <Target className="h-4 w-4 inline mr-2" />
               Treinamentos
