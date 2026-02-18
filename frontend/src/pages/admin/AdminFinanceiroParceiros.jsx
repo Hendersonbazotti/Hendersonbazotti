@@ -43,10 +43,8 @@ const API = process.env.REACT_APP_BACKEND_URL;
 
 // Valor por funcionário com telemedicina
 const VALOR_POR_FUNCIONARIO = 29.90;
-// Comissão padrão 25%
-const COMISSAO_PADRAO = 0.25;
-// Comissão com pagamento até dia 5: 23%
-const COMISSAO_PONTUALIDADE = 0.23;
+// Comissão 25%
+const COMISSAO = 0.25;
 
 function AdminFinanceiroParceiros() {
   const { token } = useAuth();
