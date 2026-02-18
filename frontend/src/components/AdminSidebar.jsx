@@ -116,7 +116,7 @@ function AdminSidebar({ badges = {} }) {
             className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/lawyer-approvals') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
           >
             <span>
-              <Briefcase className="h-4 w-4 inline mr-2" />
+              <Scale className="h-4 w-4 inline mr-2" />
               Aprovação Advogados
             </span>
             {badges.lawyer_connections > 0 && (
