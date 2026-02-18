@@ -420,6 +420,31 @@ function AdminRepresentantesPage() {
             </div>
           )}
           <DialogFooter>
+            {selectedRepresentante?.status === 'pendente' && (
+              <>
+                <Button 
+                  onClick={() => {
+                    setShowDetailModal(false);
+                    setShowRejectModal(true);
+                  }} 
+                  variant="outline" 
+                  className="border-red-500 text-red-400 hover:bg-red-500/20"
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Rejeitar
+                </Button>
+                <Button 
+                  onClick={() => {
+                    setShowDetailModal(false);
+                    setShowApproveModal(true);
+                  }} 
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Aprovar
+                </Button>
+              </>
+            )}
             <Button onClick={() => setShowDetailModal(false)} variant="outline" className="border-slate-600">
               Fechar
             </Button>
