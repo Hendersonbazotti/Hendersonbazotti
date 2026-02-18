@@ -194,7 +194,11 @@ async def list_representantes_admin(status: Optional[str] = None):
     """
     query = {}
     if status:
-        query["status"] = status
+        # Handle status filter - 'aprovado' includes both 'aprovado' and 'ativo'
+        if status == 'aprovado':
+            query["status"] = {"$in": ["aprovado", "ativo"]}
+        else:
+            query["status"] = status
     
     representantes = await db.representantes.find(
         query,
@@ -205,7 +209,7 @@ async def list_representantes_admin(status: Optional[str] = None):
     total_pendentes = await db.representantes.count_documents({"status": "pendente"})
     total_aprovados = await db.representantes.count_documents({"status": {"$in": ["aprovado", "ativo"]}})
     total_rejeitados = await db.representantes.count_documents({"status": "rejeitado"})
-    total_geral = await db.representantes.count_documents({})
+    total_geral = total_pendentes + total_aprovados + total_rejeitados
     
     return {
         "representantes": representantes,
