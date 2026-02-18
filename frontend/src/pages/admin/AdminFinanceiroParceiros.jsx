@@ -170,7 +170,7 @@ function AdminFinanceiroParceiros() {
 
       <div className="p-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-5 gap-4 mb-6">
           <div className="bg-white p-4 rounded-lg shadow-sm border">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-100 rounded-lg">
@@ -184,12 +184,34 @@ function AdminFinanceiroParceiros() {
           </div>
           <div className="bg-white p-4 rounded-lg shadow-sm border">
             <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <DollarSign className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-blue-600">{formatCurrency(stats.totalReceita || 0)}</p>
+                <p className="text-sm text-slate-500">Receita Total</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white p-4 rounded-lg shadow-sm border">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-amber-100 rounded-lg">
+                <DollarSign className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-amber-600">{formatCurrency(stats.totalComissoes)}</p>
+                <p className="text-sm text-slate-500">Comissões (25%)</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white p-4 rounded-lg shadow-sm border">
+            <div className="flex items-center gap-3">
               <div className="p-2 bg-emerald-100 rounded-lg">
                 <DollarSign className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-emerald-600">{formatCurrency(stats.totalComissoes)}</p>
-                <p className="text-sm text-slate-500">Total Comissões</p>
+                <p className="text-2xl font-bold text-emerald-600">{formatCurrency(stats.lucroLiquido || 0)}</p>
+                <p className="text-sm text-slate-500">Lucro Líquido (75%)</p>
               </div>
             </div>
           </div>
@@ -201,17 +223,6 @@ function AdminFinanceiroParceiros() {
               <div>
                 <p className="text-2xl font-bold text-slate-900">{stats.totalEmpresasIndicadas}</p>
                 <p className="text-sm text-slate-500">Empresas Indicadas</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white p-4 rounded-lg shadow-sm border">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Users className="w-5 h-5 text-orange-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900">{stats.totalFuncionarios}</p>
-                <p className="text-sm text-slate-500">Funcionários Total</p>
               </div>
             </div>
           </div>
