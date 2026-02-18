@@ -330,10 +330,10 @@ async def list_empresas_parceiras_admin(
         {"_id": 0, "senha_hash": 0}
     ).sort("created_at", -1).to_list(500)
     
-    # Contar por status
+    # Contar por status (incluindo 'ativo' como aprovado)
     total_pendentes = await db.empresas_parceiras.count_documents({"status": "pendente"})
-    total_aprovados = await db.empresas_parceiras.count_documents({"status": "aprovado"})
-    total_rejeitados = await db.empresas_parceiras.count_documents({"status": "rejeitado"})
+    total_aprovados = await db.empresas_parceiras.count_documents({"status": {"$in": ["aprovado", "ativo"]}})
+    total_rejeitados = await db.empresas_parceiras.count_documents({"status": {"$in": ["rejeitado", "arquivado"]}})
     
     return {
         "parceiros": parceiros,
