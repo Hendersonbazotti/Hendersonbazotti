@@ -476,7 +476,7 @@ function DashboardAdmin() {
 
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm" data-testid="stat-empresas">
             <div className="flex items-center justify-between mb-2">
-              <Briefcase className="h-8 w-8 text-purple-600" />
+              <Building2 className="h-8 w-8 text-purple-600" />
               <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Clientes</span>
             </div>
             <p className="text-3xl font-bold text-slate-900">{overview.total_empresas || 0}</p>
