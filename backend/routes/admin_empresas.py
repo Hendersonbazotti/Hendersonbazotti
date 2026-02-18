@@ -224,11 +224,13 @@ async def get_financeiro_parceiros(
                     
                     comissao_total += comissao
                     total_funcionarios += num_funcionarios
+                    total_receita += valor_mensalidade  # Adicionar receita total
                     
                     empresas_com_comissao.append({
                         'nome': empresa.get('razao_social') or empresa.get('nome'),
                         'cnpj': empresa.get('cnpj'),
                         'num_funcionarios': num_funcionarios,
+                        'mensalidade': valor_mensalidade,
                         'comissao': comissao
                     })
                 
