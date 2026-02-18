@@ -131,47 +131,90 @@ function DashboardAdmin() {
             NR-1 SOCIAL
             <TutorialButton dashboardType="admin" variant="icon" />
           </h1>
-          <nav className="space-y-2 pb-4">
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded" data-testid="sidebar-dashboard">
+          <nav className="space-y-1 pb-4">
+            {/* Seção Principal */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Principal</p>
+            <a href="#" className="block px-4 py-2 bg-slate-800 rounded text-white" data-testid="sidebar-dashboard">
               <BarChart3 className="h-4 w-4 inline mr-2" />
               Dashboard
             </a>
-            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">
+            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <FileText className="h-4 w-4 inline mr-2" />
               Relatórios
             </Link>
-            <Link to="/admin/empresas-clientes" className="block px-4 py-2 hover:bg-slate-800 rounded text-emerald-400">
+            
+            {/* Seção Gestão de Clientes */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Gestão de Clientes</p>
+            <Link to="/admin/empresas-clientes" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <Building2 className="h-4 w-4 inline mr-2" />
               Empresas Clientes
             </Link>
-            <Link to="/admin/financeiro-parceiros" className="block px-4 py-2 hover:bg-slate-800 rounded text-green-400">
-              <DollarSign className="h-4 w-4 inline mr-2" />
-              Financeiro / Parceiros
+            <Link to="/admin/self-registrations" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <span>
+                <Building2 className="h-4 w-4 inline mr-2" />
+                Cadastros Self-Service
+              </span>
+              {badges.self_registrations > 0 && (
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.self_registrations}
+                </span>
+              )}
             </Link>
-            <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Target className="h-4 w-4 inline mr-2" />
-              Treinamentos
-            </Link>
-            <Link to="/crm" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+            <Link to="/crm" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <span>
                 <Users className="h-4 w-4 inline mr-2" />
                 CRM / Pipeline
               </span>
               {badges.leads_novos > 0 && (
-                <span className="bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
                   {badges.leads_novos}
                 </span>
               )}
             </Link>
-            <Link to="/automation" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Zap className="h-4 w-4 inline mr-2" />
-              Automação
+            
+            {/* Seção Parceiros */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Parceiros</p>
+            <Link to="/admin/financeiro-parceiros" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <DollarSign className="h-4 w-4 inline mr-2" />
+              Financeiro / Comissões
             </Link>
-            <Link to="/admin/ownership" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Target className="h-4 w-4 inline mr-2" />
-              Ownership
+            <Link to="/admin/empresas-parceiras" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white" data-testid="sidebar-empresas-parceiras">
+              <span>
+                <Handshake className="h-4 w-4 inline mr-2" />
+                Empresas Parceiras
+              </span>
+              {badges.parceiros_pendentes > 0 && (
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.parceiros_pendentes}
+                </span>
+              )}
             </Link>
-            <Link to="/inadimplencia" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+            <Link to="/admin/representantes" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white" data-testid="sidebar-representantes">
+              <span>
+                <Users className="h-4 w-4 inline mr-2" />
+                Representantes
+              </span>
+              {badges.representantes_pendentes > 0 && (
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.representantes_pendentes}
+                </span>
+              )}
+            </Link>
+            <Link to="/admin/lawyer-approvals" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white" data-testid="sidebar-lawyer-approvals">
+              <span>
+                <Briefcase className="h-4 w-4 inline mr-2" />
+                Aprovação Advogados
+              </span>
+              {badges.lawyer_connections > 0 && (
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
+                  {badges.lawyer_connections}
+                </span>
+              )}
+            </Link>
+            
+            {/* Seção Financeiro */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Financeiro</p>
+            <Link to="/inadimplencia" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <span>
                 <AlertTriangle className="h-4 w-4 inline mr-2" />
                 Inadimplência
@@ -182,7 +225,7 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
-            <Link to="/resgates" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+            <Link to="/resgates" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <span>
                 <DollarSign className="h-4 w-4 inline mr-2" />
                 Resgates
@@ -193,74 +236,50 @@ function DashboardAdmin() {
                 </span>
               )}
             </Link>
-            <Link to="/admin/emails" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
+            
+            {/* Seção Operacional */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Operacional</p>
+            <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <Target className="h-4 w-4 inline mr-2" />
+              Treinamentos
+            </Link>
+            <Link to="/automation" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <Zap className="h-4 w-4 inline mr-2" />
+              Automação
+            </Link>
+            <Link to="/admin/ownership" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <Target className="h-4 w-4 inline mr-2" />
+              Ownership
+            </Link>
+            <Link to="/admin/capacidade" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <Users className="h-4 w-4 inline mr-2" />
+              Capacidade
+            </Link>
+            
+            {/* Seção Comunicação */}
+            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Comunicação</p>
+            <Link to="/admin/emails" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <span>
                 <Bell className="h-4 w-4 inline mr-2" />
                 Emails
               </span>
               {badges.notificacoes > 0 && (
-                <span className="bg-purple-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                   {badges.notificacoes}
                 </span>
               )}
             </Link>
-            <Link to="/admin/notificacoes" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded">
-              <span>
-                <Bell className="h-4 w-4 inline mr-2" />
-                Notificações Enviadas
-              </span>
+            <Link to="/admin/notificacoes" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
+              <Bell className="h-4 w-4 inline mr-2" />
+              Notificações Enviadas
             </Link>
-            <Link to="/admin/capacidade" className="block px-4 py-2 hover:bg-slate-800 rounded text-orange-400">
-              <Users className="h-4 w-4 inline mr-2" />
-              Capacidade
-            </Link>
-            <Link to="/admin/self-registrations" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-teal-400">
-              <span>
-                <Building2 className="h-4 w-4 inline mr-2" />
-                Self-Service
-              </span>
-              {badges.self_registrations > 0 && (
-                <span className="bg-teal-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  {badges.self_registrations}
-                </span>
-              )}
-            </Link>
-            <Link to="/admin/lawyer-approvals" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-purple-400" data-testid="sidebar-lawyer-approvals">
-              <span>
-                <Briefcase className="h-4 w-4 inline mr-2" />
-                Aprovação Advogados
-              </span>
-              {badges.lawyer_connections > 0 && (
-                <span className="bg-purple-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  {badges.lawyer_connections}
-                </span>
-              )}
-            </Link>
-            <Link to="/admin/empresas-parceiras" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-teal-400" data-testid="sidebar-empresas-parceiras">
-              <span>
-                <Handshake className="h-4 w-4 inline mr-2" />
-                Empresas Parceiras
-              </span>
-              {badges.parceiros_pendentes > 0 && (
-                <span className="bg-teal-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  {badges.parceiros_pendentes}
-                </span>
-              )}
-            </Link>
-            <Link to="/admin/representantes" className="flex items-center justify-between px-4 py-2 hover:bg-slate-800 rounded text-amber-400" data-testid="sidebar-representantes">
-              <span>
-                <Users className="h-4 w-4 inline mr-2" />
-                Representantes
-              </span>
-              {badges.representantes_pendentes > 0 && (
-                <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  {badges.representantes_pendentes}
-                </span>
-              )}
-            </Link>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded" data-testid="sidebar-home">
-              Home Pública
-            </Link>
+            
+            {/* Link Home */}
+            <div className="border-t border-slate-700 mt-4 pt-4">
+              <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-400 hover:text-white" data-testid="sidebar-home">
+                Home Pública
+              </Link>
+            </div>
           </nav>
         </div>
         <div className="p-6 border-t border-slate-700 flex-shrink-0">
