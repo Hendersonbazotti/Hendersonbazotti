@@ -155,8 +155,7 @@ async def unblock_empresa(empresa_id: str):
 
 # Constants for commission calculation
 VALOR_POR_FUNCIONARIO = 29.90
-COMISSAO_PADRAO = 0.25  # 25%
-COMISSAO_PONTUALIDADE = 0.23  # 23% if paid by day 5
+COMISSAO = 0.25  # 25% flat commission for all partners
 
 
 @router.get("/financeiro-parceiros")
@@ -220,11 +219,7 @@ async def get_financeiro_parceiros(
                 for empresa in empresas_indicadas:
                     num_funcionarios = empresa.get('num_funcionarios', 0)
                     valor_mensalidade = num_funcionarios * VALOR_POR_FUNCIONARIO
-                    
-                    # Check if paid by day 5 (simplified - would need payment data)
-                    pagou_ate_dia_5 = empresa.get('pagou_ate_dia_5', False)
-                    taxa = COMISSAO_PONTUALIDADE if pagou_ate_dia_5 else COMISSAO_PADRAO
-                    comissao = valor_mensalidade * taxa
+                    comissao = valor_mensalidade * COMISSAO
                     
                     comissao_total += comissao
                     total_funcionarios += num_funcionarios
@@ -233,7 +228,6 @@ async def get_financeiro_parceiros(
                         'nome': empresa.get('razao_social') or empresa.get('nome'),
                         'cnpj': empresa.get('cnpj'),
                         'num_funcionarios': num_funcionarios,
-                        'pagou_ate_dia_5': pagou_ate_dia_5,
                         'comissao': comissao
                     })
                 
