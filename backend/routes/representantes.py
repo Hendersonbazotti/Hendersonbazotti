@@ -201,11 +201,11 @@ async def list_representantes_admin(status: Optional[str] = None):
         {"_id": 0, "senha_hash": 0}
     ).sort("created_at", -1).to_list(500)
     
-    # Contar por status (sempre global para os stats)
+    # Contar por status (sempre global para os stats, incluindo 'ativo' como aprovado)
     total_pendentes = await db.representantes.count_documents({"status": "pendente"})
-    total_aprovados = await db.representantes.count_documents({"status": "aprovado"})
+    total_aprovados = await db.representantes.count_documents({"status": {"$in": ["aprovado", "ativo"]}})
     total_rejeitados = await db.representantes.count_documents({"status": "rejeitado"})
-    total_geral = total_pendentes + total_aprovados + total_rejeitados
+    total_geral = await db.representantes.count_documents({})
     
     return {
         "representantes": representantes,
