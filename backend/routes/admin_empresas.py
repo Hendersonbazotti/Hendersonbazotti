@@ -153,6 +153,155 @@ async def unblock_empresa(empresa_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.post("/empresas-clientes/{empresa_id}/change-status")
+async def change_empresa_status(empresa_id: str, data: dict = {}):
+    """Change company status manually (Ativar, Pendente, Bloquear)"""
+    try:
+        new_status = data.get('status')
+        if new_status not in ['ativa', 'pendente', 'inadimplente', 'bloqueada']:
+            raise HTTPException(status_code=400, detail="Status inválido")
+        
+        update_data = {
+            'status': new_status,
+            'status_alterado_em': datetime.utcnow(),
+            'status_alterado_por': 'admin'
+        }
+        
+        if new_status == 'bloqueada':
+            update_data['motivo_bloqueio'] = data.get('reason', 'Bloqueado manualmente pelo administrador')
+            update_data['bloqueado_em'] = datetime.utcnow()
+        
+        result = db.empresas.update_one(
+            {'_id': ObjectId(empresa_id)},
+            {'$set': update_data}
+        )
+        
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="Empresa não encontrada")
+            
+        return {'success': True, 'message': f'Status alterado para {new_status}'}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error changing status: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/empresas-clientes-detalhado")
+async def get_empresas_clientes_detalhado():
+    """Get detailed client companies data with separation between indicated and non-indicated"""
+    try:
+        # Get all companies
+        todas_empresas = list(db.empresas.find({}))
+        
+        # Separate indicated vs non-indicated
+        empresas_sem_indicacao = []
+        empresas_com_indicacao = []
+        
+        # Get all indicadores for reference
+        indicadores = {}
+        for collection in ['contabilidades', 'empresas_parceiras', 'representantes']:
+            for ind in db[collection].find({}):
+                ind_id = str(ind.get('_id'))
+                ind_codigo = ind.get('codigo_indicacao') or ind.get('id')
+                indicadores[ind_id] = {
+                    'nome': ind.get('nome') or ind.get('razao_social') or ind.get('name'),
+                    'tipo': 'representante' if collection == 'representantes' else ('contabilidade' if collection == 'contabilidades' else 'parceiro')
+                }
+                if ind_codigo:
+                    indicadores[ind_codigo] = indicadores[ind_id]
+        
+        for empresa in todas_empresas:
+            indicado_por = empresa.get('indicado_por') or empresa.get('rep_id') or empresa.get('contabilidade_id') or empresa.get('parceiro_id')
+            
+            num_funcionarios = empresa.get('num_funcionarios', 0)
+            mensalidade = num_funcionarios * VALOR_POR_FUNCIONARIO
+            
+            empresa_data = {
+                '_id': str(empresa.get('_id')),
+                'id': empresa.get('id'),
+                'razao_social': empresa.get('razao_social') or empresa.get('nome'),
+                'cnpj': empresa.get('cnpj'),
+                'email': empresa.get('email'),
+                'telefone': empresa.get('telefone'),
+                'num_funcionarios': num_funcionarios,
+                'mensalidade': mensalidade,
+                'status': empresa.get('status', 'ativa'),
+                'dia_vencimento': empresa.get('dia_vencimento', 10),
+                'created_at': empresa.get('created_at'),
+                'cidade': empresa.get('cidade') or empresa.get('city'),
+                'estado': empresa.get('estado') or empresa.get('state') or empresa.get('uf')
+            }
+            
+            if indicado_por and str(indicado_por) in indicadores:
+                ind_info = indicadores[str(indicado_por)]
+                empresa_data['indicado_por'] = str(indicado_por)
+                empresa_data['indicador_nome'] = ind_info['nome']
+                empresa_data['indicador_tipo'] = ind_info['tipo']
+                empresa_data['comissao'] = mensalidade * COMISSAO
+                empresas_com_indicacao.append(empresa_data)
+            else:
+                empresas_sem_indicacao.append(empresa_data)
+        
+        # Calculate totals for non-indicated companies
+        sem_indicacao_stats = {
+            'total': len(empresas_sem_indicacao),
+            'ativas': sum(1 for e in empresas_sem_indicacao if e['status'] == 'ativa'),
+            'pendentes': sum(1 for e in empresas_sem_indicacao if e['status'] == 'pendente'),
+            'inadimplentes': sum(1 for e in empresas_sem_indicacao if e['status'] == 'inadimplente'),
+            'bloqueadas': sum(1 for e in empresas_sem_indicacao if e['status'] == 'bloqueada'),
+            'receita_ativas': sum(e['mensalidade'] for e in empresas_sem_indicacao if e['status'] == 'ativa'),
+            'receita_pendentes': sum(e['mensalidade'] for e in empresas_sem_indicacao if e['status'] == 'pendente'),
+            'receita_inadimplentes': sum(e['mensalidade'] for e in empresas_sem_indicacao if e['status'] == 'inadimplente'),
+            'receita_bloqueadas': sum(e['mensalidade'] for e in empresas_sem_indicacao if e['status'] == 'bloqueada'),
+        }
+        
+        # Calculate totals for indicated companies
+        com_indicacao_stats = {
+            'total': len(empresas_com_indicacao),
+            'por_representante': sum(1 for e in empresas_com_indicacao if e.get('indicador_tipo') == 'representante'),
+            'por_parceiro': sum(1 for e in empresas_com_indicacao if e.get('indicador_tipo') == 'parceiro'),
+            'por_contabilidade': sum(1 for e in empresas_com_indicacao if e.get('indicador_tipo') == 'contabilidade'),
+            'ativas': sum(1 for e in empresas_com_indicacao if e['status'] == 'ativa'),
+            'pendentes': sum(1 for e in empresas_com_indicacao if e['status'] == 'pendente'),
+            'inadimplentes': sum(1 for e in empresas_com_indicacao if e['status'] == 'inadimplente'),
+            'bloqueadas': sum(1 for e in empresas_com_indicacao if e['status'] == 'bloqueada'),
+            'receita_ativas': sum(e['mensalidade'] for e in empresas_com_indicacao if e['status'] == 'ativa'),
+            'receita_pendentes': sum(e['mensalidade'] for e in empresas_com_indicacao if e['status'] == 'pendente'),
+            'receita_inadimplentes': sum(e['mensalidade'] for e in empresas_com_indicacao if e['status'] == 'inadimplente'),
+            'receita_bloqueadas': sum(e['mensalidade'] for e in empresas_com_indicacao if e['status'] == 'bloqueada'),
+            'total_comissoes_ativas': sum(e.get('comissao', 0) for e in empresas_com_indicacao if e['status'] == 'ativa'),
+            'total_comissoes_inadimplentes': sum(e.get('comissao', 0) for e in empresas_com_indicacao if e['status'] == 'inadimplente'),
+            'total_comissoes_bloqueadas': sum(e.get('comissao', 0) for e in empresas_com_indicacao if e['status'] == 'bloqueada'),
+        }
+        
+        # Grand totals
+        totais_gerais = {
+            'total_empresas': len(todas_empresas),
+            'receita_total_ativas': sem_indicacao_stats['receita_ativas'] + com_indicacao_stats['receita_ativas'],
+            'receita_total_inadimplentes': sem_indicacao_stats['receita_inadimplentes'] + com_indicacao_stats['receita_inadimplentes'],
+            'receita_total_bloqueadas': sem_indicacao_stats['receita_bloqueadas'] + com_indicacao_stats['receita_bloqueadas'],
+            'total_comissoes': com_indicacao_stats['total_comissoes_ativas'] + com_indicacao_stats['total_comissoes_inadimplentes'] + com_indicacao_stats['total_comissoes_bloqueadas'],
+            # Receita líquida = receita sem indicação + (receita com indicação - comissões)
+            'receita_liquida_ativas': sem_indicacao_stats['receita_ativas'] + (com_indicacao_stats['receita_ativas'] - com_indicacao_stats['total_comissoes_ativas']),
+            'receita_liquida_inadimplentes': sem_indicacao_stats['receita_inadimplentes'] + (com_indicacao_stats['receita_inadimplentes'] - com_indicacao_stats['total_comissoes_inadimplentes']),
+            'receita_liquida_bloqueadas': sem_indicacao_stats['receita_bloqueadas'] + (com_indicacao_stats['receita_bloqueadas'] - com_indicacao_stats['total_comissoes_bloqueadas']),
+        }
+        
+        return {
+            'empresas_sem_indicacao': serialize_doc(empresas_sem_indicacao),
+            'empresas_com_indicacao': serialize_doc(empresas_com_indicacao),
+            'stats_sem_indicacao': sem_indicacao_stats,
+            'stats_com_indicacao': com_indicacao_stats,
+            'totais_gerais': totais_gerais
+        }
+        
+    except Exception as e:
+        print(f"Error getting empresas detalhado: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Constants for commission calculation
 VALOR_POR_FUNCIONARIO = 29.90
 COMISSAO = 0.25  # 25% flat commission for all partners
