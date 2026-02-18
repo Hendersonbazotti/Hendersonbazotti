@@ -3,7 +3,38 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 18/02/2026 - Botão Descadastrar Parceiros Inativos
+## Última Atualização: 18/02/2026 - Sidebar Admin Padronizado
+
+---
+
+## ✅ ATUALIZAÇÃO 18/02/2026 - Sidebar Admin Padronizado
+
+### Problema:
+Cada página admin tinha seu próprio sidebar diferente, causando inconsistência na navegação.
+
+### Solução:
+- Criado componente reutilizável `AdminSidebar.jsx`
+- Todas as páginas admin agora usam o mesmo sidebar
+- Seções organizadas: Principal, Gestão de Clientes, Parceiros, Financeiro, Operacional, Comunicação
+- Cores padronizadas: seções em verde água (`text-teal-400`)
+
+### Arquivos:
+- `frontend/src/components/AdminSidebar.jsx` - Componente compartilhado
+- `frontend/src/pages/DashboardAdmin.js` - Atualizado para usar AdminSidebar
+- `frontend/src/pages/DashboardRelatorios.js` - Atualizado para usar AdminSidebar
+
+---
+
+## ✅ ATUALIZAÇÃO 18/02/2026 - Correções de Dados Críticas
+
+### 1. Contagem de Aprovações:
+- Status `ativo` agora contabilizado como `aprovado`
+- Resumo financeiro mostra: Receita Total, Comissões (25%), Lucro Líquido (75%)
+
+### 2. Lógica Financeira:
+- Receita = 100% da mensalidade
+- Comissão = 25% da receita
+- Lucro = 75% da receita
 
 ---
 
