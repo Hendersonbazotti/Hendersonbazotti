@@ -108,8 +108,7 @@ function AdminFinanceiroParceiros() {
 
   const calcularComissao = (empresa) => {
     const valorMensalidade = (empresa.num_funcionarios || 0) * VALOR_POR_FUNCIONARIO;
-    const taxa = empresa.pagou_ate_dia_5 ? COMISSAO_PONTUALIDADE : COMISSAO_PADRAO;
-    return valorMensalidade * taxa;
+    return valorMensalidade * COMISSAO;
   };
 
   const getTipoBadge = (tipo) => {
