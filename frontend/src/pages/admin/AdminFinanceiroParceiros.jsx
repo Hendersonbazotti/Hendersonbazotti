@@ -372,15 +372,12 @@ function AdminFinanceiroParceiros() {
                                   <th className="text-left p-3 font-medium text-slate-600">Empresa</th>
                                   <th className="text-center p-3 font-medium text-slate-600">Funcionários</th>
                                   <th className="text-center p-3 font-medium text-slate-600">Mensalidade</th>
-                                  <th className="text-center p-3 font-medium text-slate-600">Pagou até dia 5?</th>
-                                  <th className="text-center p-3 font-medium text-slate-600">Taxa</th>
-                                  <th className="text-right p-3 font-medium text-slate-600">Comissão</th>
+                                  <th className="text-right p-3 font-medium text-slate-600">Comissão (25%)</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {parceiro.empresas_indicadas.map((empresa, idx) => {
                                   const comissao = calcularComissao(empresa);
-                                  const taxa = empresa.pagou_ate_dia_5 ? '23%' : '25%';
                                   return (
                                     <tr key={idx} className="border-t">
                                       <td className="p-3">
@@ -391,14 +388,6 @@ function AdminFinanceiroParceiros() {
                                       <td className="p-3 text-center">
                                         {formatCurrency((empresa.num_funcionarios || 0) * VALOR_POR_FUNCIONARIO)}
                                       </td>
-                                      <td className="p-3 text-center">
-                                        {empresa.pagou_ate_dia_5 ? (
-                                          <Badge className="bg-green-100 text-green-800">Sim</Badge>
-                                        ) : (
-                                          <Badge className="bg-slate-100 text-slate-600">Não</Badge>
-                                        )}
-                                      </td>
-                                      <td className="p-3 text-center font-medium">{taxa}</td>
                                       <td className="p-3 text-right font-semibold text-emerald-600">
                                         {formatCurrency(comissao)}
                                       </td>
