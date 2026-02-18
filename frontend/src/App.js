@@ -171,6 +171,8 @@ import DashboardParceiro from './pages/DashboardParceiro';
 import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
 import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
 import AdminRepresentantesPage from './pages/AdminRepresentantesPage';
+import AdminEmpresasClientes from './pages/admin/AdminEmpresasClientes';
+import AdminFinanceiroParceiros from './pages/admin/AdminFinanceiroParceiros';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
