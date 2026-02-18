@@ -47,7 +47,7 @@ async def get_admin_metrics(role: str = "admin"):
     empresas_ativas = await db.empresas.count_documents({"status": {"$in": ["active", "ativa", True]}, "is_active": {"$ne": False}})
     empresas_pendentes = await db.empresas.count_documents({"status": {"$in": ["pending", "pendente", "trial"]}})
     empresas_inadimplentes = await db.empresas.count_documents({"status": {"$in": ["past_due", "inadimplente"]}})
-    empresas_bloqueadas = await db.empresas.count_documents({"status": "blocked"})
+    empresas_bloqueadas = await db.empresas.count_documents({"status": {"$in": ["blocked", "bloqueada"]}})
     
     # === CADASTROS DE EMPRESAS ===
     cadastros_hoje = await db.empresas.count_documents({
