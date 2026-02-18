@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { 
-  Building2, Users, TrendingUp, BarChart3, LogOut, Bell, 
+  Building2, Users, TrendingUp, BarChart3, Bell, 
   DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
-  Trophy, Medal, Award, Target, Activity, FileText,
-  CheckCircle2, Clock, AlertTriangle, XCircle, Briefcase, Zap,
-  X, ExternalLink, ChevronRight, Scale, Handshake, MapPin
+  Trophy, Medal, Award, Target, Activity,
+  CheckCircle2, Clock, AlertTriangle, XCircle,
+  X, ExternalLink, ChevronRight, MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TutorialButton } from '@/components/Tutorial';
+import AdminSidebar from '@/components/AdminSidebar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
