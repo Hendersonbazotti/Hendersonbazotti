@@ -418,6 +418,39 @@ function DashboardParceiro() {
           </Card>
         </div>
 
+        {/* Card destacado - Valor a Depositar */}
+        <Card className="bg-gradient-to-r from-emerald-900/50 to-teal-900/50 border-emerald-500/30 mb-8">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-emerald-300 flex items-center gap-2">
+                  <Wallet className="h-4 w-4" />
+                  Valor a Receber Este Mês
+                </p>
+                <p className="text-4xl font-bold text-emerald-400 mt-2">
+                  R$ {(stats?.valor_a_depositar || stats?.comissao_mensal_projetada || 0).toFixed(2)}
+                </p>
+                <p className="text-xs text-emerald-300/70 mt-2">
+                  * Valor calculado com base nas empresas indicadas que efetuaram pagamento
+                </p>
+              </div>
+              <div className="bg-emerald-500/20 p-4 rounded-xl">
+                <TrendingUp className="h-10 w-10 text-emerald-400" />
+              </div>
+            </div>
+            <div className="mt-4 pt-4 border-t border-emerald-500/20 grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-emerald-300/70">Comissão padrão</p>
+                <p className="text-emerald-300 font-medium">25% sobre R$ 29,90/funcionário</p>
+              </div>
+              <div>
+                <p className="text-emerald-300/70">Pagamento até dia 5</p>
+                <p className="text-emerald-300 font-medium">23% (desconto pontualidade)</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Link de Referência */}
         <Card className="bg-gradient-to-r from-teal-900/50 to-teal-800/30 border-teal-500/30 mb-8">
           <CardContent className="pt-6">
