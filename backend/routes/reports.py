@@ -32,18 +32,18 @@ async def get_representantes_por_estado(role: str = "admin"):
     check_admin(role)
     
     empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
-    representantes = await db.representantes.find({}, {"_id": 0}).to_list(1000)
+    representantes = await db.representantes.find({}).to_list(1000)
     payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
     commissions = await db.commission_ledger.find({"role": "representante"}, {"_id": 0}).to_list(10000)
     
-    # Agrupar por estado
+    # Agrupar empresas por estado
     por_estado = {}
     for emp in empresas:
-        estado = emp.get("state", "N/A")
+        estado = emp.get("state") or emp.get("uf") or "N/A"
         if estado not in por_estado:
             por_estado[estado] = {"ativas": 0, "inativas": 0}
         
-        if emp.get("is_active"):
+        if emp.get("is_active") or emp.get("status") == "ativa":
             por_estado[estado]["ativas"] += 1
         else:
             por_estado[estado]["inativas"] += 1
@@ -51,15 +51,17 @@ async def get_representantes_por_estado(role: str = "admin"):
     # Stats por representante
     rep_stats = {}
     for rep in representantes:
-        rep_empresas = [e for e in empresas if e.get("rep_id") == rep["id"]]
-        rep_payments = [p for p in payments if any(e["id"] == p["company_id"] for e in rep_empresas)]
-        rep_commissions = [c for c in commissions if c.get("rep_id") == rep["id"]]
+        rep_id = rep.get("id") or str(rep.get("_id"))
+        rep_empresas = [e for e in empresas if e.get("rep_id") == rep_id or e.get("representante_id") == rep_id]
+        rep_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in rep_empresas if e.get("id"))]
+        rep_commissions = [c for c in commissions if c.get("rep_id") == rep_id]
         
-        rep_stats[rep["id"]] = {
-            "name": rep.get("name", ""),
+        rep_stats[rep_id] = {
+            "name": rep.get("name") or rep.get("nome") or "",
             "email": rep.get("email", ""),
+            "estado": rep.get("estado") or rep.get("state") or "N/A",
             "total_empresas": len(rep_empresas),
-            "empresas_ativas": len([e for e in rep_empresas if e.get("is_active")]),
+            "empresas_ativas": len([e for e in rep_empresas if e.get("is_active") or e.get("status") == "ativa"]),
             "receita_confirmada": sum(p.get("amount", 0) for p in rep_payments),
             "comissoes_geradas": sum(c.get("amount", 0) for c in rep_commissions)
         }
