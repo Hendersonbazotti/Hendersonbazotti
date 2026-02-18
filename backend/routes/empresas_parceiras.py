@@ -323,7 +323,13 @@ async def list_empresas_parceiras_admin(
     """
     query = {}
     if status:
-        query["status"] = status
+        # Handle status filter - 'aprovado' includes both 'aprovado' and 'ativo'
+        if status == 'aprovado':
+            query["status"] = {"$in": ["aprovado", "ativo"]}
+        elif status == 'rejeitado':
+            query["status"] = {"$in": ["rejeitado", "arquivado"]}
+        else:
+            query["status"] = status
     
     parceiros = await db.empresas_parceiras.find(
         query,
@@ -338,7 +344,7 @@ async def list_empresas_parceiras_admin(
     return {
         "parceiros": parceiros,
         "stats": {
-            "total": len(parceiros),
+            "total": total_pendentes + total_aprovados + total_rejeitados,
             "pendentes": total_pendentes,
             "aprovados": total_aprovados,
             "rejeitados": total_rejeitados
