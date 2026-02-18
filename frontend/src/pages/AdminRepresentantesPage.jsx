@@ -210,16 +210,16 @@ function AdminRepresentantesPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="bg-slate-800 border border-slate-700">
-              <TabsTrigger value="pendentes" className="data-[state=active]:bg-yellow-500">
+              <TabsTrigger value="pendentes" className="data-[state=active]:bg-yellow-500 data-[state=active]:text-white">
                 Pendentes ({stats.pendentes || 0})
               </TabsTrigger>
-              <TabsTrigger value="aprovado" className="data-[state=active]:bg-green-500">
+              <TabsTrigger value="aprovado" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
                 Aprovados
               </TabsTrigger>
-              <TabsTrigger value="rejeitado" className="data-[state=active]:bg-red-500">
+              <TabsTrigger value="rejeitado" className="data-[state=active]:bg-red-500 data-[state=active]:text-white">
                 Rejeitados
               </TabsTrigger>
-              <TabsTrigger value="todos" className="data-[state=active]:bg-indigo-500">
+              <TabsTrigger value="todos" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">
                 Todos
               </TabsTrigger>
             </TabsList>
