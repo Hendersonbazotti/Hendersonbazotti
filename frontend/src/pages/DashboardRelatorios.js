@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { 
-  Download, BarChart3, TrendingUp, AlertTriangle, Map, LogOut,
+  Download, TrendingUp, AlertTriangle, Map,
   Users, Building2, Filter, Trophy, Target, ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AdminSidebar from '@/components/AdminSidebar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
