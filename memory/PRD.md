@@ -3,7 +3,36 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 17/02/2026 - Correção do Scroll Horizontal do CRM Pipeline
+## Última Atualização: 18/02/2026 - Simplificação da Regra de Comissão (25% fixo)
+
+---
+
+## ✅ ATUALIZAÇÃO 18/02/2026 - Comissão Simplificada para 25% Fixo
+
+### Solicitação do Usuário:
+A regra de comissão era 23% para pagamentos até o dia 5 e 25% para os demais. O usuário solicitou simplificar para **apenas 25% fixo** para todos os parceiros.
+
+### Alterações Realizadas:
+
+**Backend (`/app/backend/routes/admin_empresas.py`):**
+- ✅ Removida constante `COMISSAO_PONTUALIDADE = 0.23`
+- ✅ Renomeada `COMISSAO_PADRAO` para `COMISSAO = 0.25`
+- ✅ Removida lógica condicional de `pagou_ate_dia_5`
+- ✅ Removido campo `pagou_ate_dia_5` do response da API
+
+**Frontend (`/app/frontend/src/pages/admin/AdminFinanceiroParceiros.jsx`):**
+- ✅ UI já estava correta com apenas "25% sobre R$ 29,90/funcionário/mês"
+- ✅ Tabela de detalhes mostra apenas: Empresa, Funcionários, Mensalidade, Comissão (25%)
+- ✅ Corrigido `colSpan` de 5 para 3 no tfoot da tabela
+
+**Lógica de Cálculo:**
+```
+Comissão = num_funcionarios × R$ 29,90 × 25%
+```
+
+**Exemplo verificado:**
+- 47 funcionários × R$ 29,90 = R$ 1.405,30 (mensalidade)
+- R$ 1.405,30 × 25% = R$ 351,32 (comissão) ✅
 
 ---
 
