@@ -397,7 +397,7 @@ function AdminFinanceiroParceiros() {
                               </tbody>
                               <tfoot className="bg-emerald-50">
                                 <tr>
-                                  <td colSpan={5} className="p-3 text-right font-semibold text-slate-700">
+                                  <td colSpan={3} className="p-3 text-right font-semibold text-slate-700">
                                     Total a Depositar:
                                   </td>
                                   <td className="p-3 text-right font-bold text-lg text-emerald-600">
