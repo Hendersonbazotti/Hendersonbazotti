@@ -880,9 +880,9 @@ function DashboardAdmin() {
         <div className="mt-8 bg-gradient-to-r from-blue-500 to-indigo-600 p-8 rounded-xl text-white">
           <h2 className="text-2xl font-bold mb-4">📊 Módulo NR-1 - Avaliações Psicossociais</h2>
           <p className="text-blue-100 mb-4">Acompanhe todas as avaliações e relatórios de riscos psicossociais das empresas.</p>
-          <Link to="/avaliacoes-nr1-admin">
+          <Link to="/relatorios">
             <Button className="bg-white text-blue-600 hover:bg-blue-50">
-              Ver Dashboard Completo NR-1
+              Ver Relatórios e Métricas
             </Button>
           </Link>
         </div>
