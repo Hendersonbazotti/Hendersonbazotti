@@ -363,7 +363,7 @@ async def get_leads_por_segmento(role: str = "admin"):
     check_admin(role)
     
     # Buscar todos os leads de empresas parceiras
-    parceiros = await db.empresas_parceiras.find({}, {"_id": 0}).to_list(10000)
+    parceiros = await db.empresas_parceiras.find({}).to_list(10000)
     
     # Agrupar por segmento
     por_segmento = {}
@@ -371,12 +371,17 @@ async def get_leads_por_segmento(role: str = "admin"):
         seg_id = seg["id"]
         seg_parceiros = [p for p in parceiros if p.get("segmento") == seg_id]
         
+        # Status "ativo" e "aprovado" contam como aprovados
+        aprovados = [p for p in seg_parceiros if p.get("status") in ["aprovado", "ativo"]]
+        pendentes = [p for p in seg_parceiros if p.get("status") == "pendente"]
+        arquivados = [p for p in seg_parceiros if p.get("status") in ["arquivado", "rejeitado", "descadastrado"]]
+        
         por_segmento[seg_id] = {
             "nome": seg["nome"],
             "total": len(seg_parceiros),
-            "aprovados": len([p for p in seg_parceiros if p.get("status") == "aprovado"]),
-            "pendentes": len([p for p in seg_parceiros if p.get("status") == "pendente"]),
-            "arquivados": len([p for p in seg_parceiros if p.get("status") == "arquivado"]),
+            "aprovados": len(aprovados),
+            "pendentes": len(pendentes),
+            "arquivados": len(arquivados),
             "por_estado": {}
         }
         
