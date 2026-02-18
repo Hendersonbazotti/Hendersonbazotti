@@ -3,7 +3,45 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 18/02/2026 - Correções Admin e Dados de Teste
+## Última Atualização: 18/02/2026 - Botão Descadastrar Parceiros Inativos
+
+---
+
+## ✅ ATUALIZAÇÃO 18/02/2026 - Botão Descadastrar Parceiros Inativos
+
+### Funcionalidade Implementada:
+Botão "Descadastrar" para remover parceiros inativos do sistema.
+
+### Endpoint:
+`POST /api/admin/parceiros/{parceiro_id}/descadastrar`
+
+**Request Body:**
+```json
+{"tipo": "empresa_parceira|contabilidade|representante"}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Parceiro descadastrado",
+  "email_sent": true/false
+}
+```
+
+### Critérios de Inatividade:
+- `links_gerados_mes === 0`
+- `empresas_ativas === 0`
+
+### Ações ao Descadastrar:
+1. Status atualizado para `descadastrado`
+2. Campo `descadastrado_em` com timestamp
+3. Campo `motivo_descadastro` com "Inatividade prolongada"
+4. Email de notificação enviado (se SMTP configurado)
+5. Log registrado em `admin_logs`
+
+### Localização UI:
+Página `/admin/financeiro-parceiros` → Expandir parceiro inativo → Botão vermelho "Descadastrar"
 
 ---
 
