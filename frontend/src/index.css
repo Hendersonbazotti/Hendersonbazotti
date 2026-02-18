@@ -140,10 +140,11 @@ code {
 
 /* Force horizontal scroll on pipeline container */
 .pipeline-scroll-container {
-    overflow-x: auto !important;
+    overflow-x: scroll !important;
     overflow-y: visible !important;
     -webkit-overflow-scrolling: touch;
-    max-width: 100%;
+    width: 100%;
+    max-width: calc(100vw - 256px - 32px); /* viewport - sidebar - padding */
 }
 
 .pipeline-scroll-container::-webkit-scrollbar {
