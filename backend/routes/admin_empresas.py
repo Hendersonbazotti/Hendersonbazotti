@@ -273,8 +273,10 @@ async def get_financeiro_parceiros(
         stats = {
             'totalParceiros': len(parceiros),
             'totalComissoes': total_comissoes,
+            'totalReceita': total_receita,  # Receita total = 4x comissões
             'totalEmpresasIndicadas': total_empresas_indicadas,
-            'totalFuncionarios': total_funcionarios
+            'totalFuncionarios': total_funcionarios,
+            'lucroLiquido': total_receita - total_comissoes  # 75% da receita
         }
         
         return {
