@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Briefcase
+  AlertTriangle, LogOut, Handshake, Scale
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
