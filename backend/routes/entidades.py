@@ -147,12 +147,24 @@ async def create_contabilidade(cont: Contabilidade, credentials: HTTPAuthorizati
     return cont
 
 
-@router.get("/contabilidades", response_model=List[Contabilidade])
+@router.get("/contabilidades")
 async def list_contabilidades(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Listar contabilidades"""
     await get_current_user(credentials)
     conts = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
-    return conts
+    # Normalize field names - backend uses 'name' but some data has 'nome'
+    normalized = []
+    for c in conts:
+        if 'nome' in c and 'name' not in c:
+            c['name'] = c.pop('nome')
+        if 'telefone' in c and 'phone' not in c:
+            c['phone'] = c.get('telefone')
+        if 'cidade' in c and 'city' not in c:
+            c['city'] = c.get('cidade')
+        if 'uf' in c and 'state' not in c:
+            c['state'] = c.get('uf')
+        normalized.append(c)
+    return normalized
 
 
 @router.put("/contabilidades/{cont_id}", response_model=Contabilidade)
