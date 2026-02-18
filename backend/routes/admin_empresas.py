@@ -182,6 +182,7 @@ async def get_financeiro_parceiros(
         total_comissoes = 0
         total_empresas_indicadas = 0
         total_funcionarios = 0
+        total_receita = 0  # Receita total (100% da mensalidade)
         
         for tipo_parceiro, collection_name in collections.items():
             # Build query
