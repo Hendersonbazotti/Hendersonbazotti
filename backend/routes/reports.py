@@ -270,12 +270,16 @@ async def get_alertas_performance(role: str = "admin"):
     
     # Representantes sem vendas no mês
     mes_atual = now.strftime("%Y-%m")
-    reps = await db.representantes.find({"is_active": True}, {"_id": 0}).to_list(1000)
+    reps = await db.representantes.find({}).to_list(1000)
     
     for rep in reps:
-        rep_id = rep.get("id")
+        rep_id = rep.get("id") or str(rep.get("_id"))
+        rep_name = rep.get("name") or rep.get("nome") or "N/A"
         empresas_mes = await db.empresas.count_documents({
-            "rep_id": rep_id,
+            "$or": [
+                {"rep_id": rep_id},
+                {"representante_id": rep_id}
+            ],
             "created_at": {"$gte": f"{mes_atual}-01"}
         })
         if empresas_mes == 0:
@@ -283,7 +287,7 @@ async def get_alertas_performance(role: str = "admin"):
                 "tipo": "sem_vendas",
                 "entidade": "representante",
                 "id": rep_id,
-                "nome": rep.get("name", "N/A"),
+                "nome": rep_name,
                 "mensagem": f"Sem vendas no mês de {mes_atual}"
             })
     
@@ -294,13 +298,13 @@ async def get_alertas_performance(role: str = "admin"):
     ).to_list(100)
     
     for aval in avaliacoes_alto:
-        empresa = await db.empresas.find_one({"id": aval["empresa_id"]}, {"_id": 0, "name": 1})
+        empresa = await db.empresas.find_one({"id": aval.get("empresa_id")})
         if empresa:
             alertas.append({
                 "tipo": "risco_alto",
                 "entidade": "empresa",
-                "id": aval["empresa_id"],
-                "nome": empresa.get("name", "N/A"),
+                "id": aval.get("empresa_id"),
+                "nome": empresa.get("name") or empresa.get("razao_social") or "N/A",
                 "mensagem": "Avaliação NR-1 com risco ALTO"
             })
     
