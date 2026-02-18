@@ -2272,6 +2272,9 @@ api_router.include_router(notification_logs_router.router)
 inadimplencia_router.set_dependencies(db, get_current_user)
 api_router.include_router(inadimplencia_router.router)
 
+# Admin Empresas Router (gestão de empresas e parceiros)
+app.include_router(admin_empresas_router.router)
+
 # Rota para download de PDFs
 @api_router.get("/pdfs/{pdf_name}")
 async def download_pdf(pdf_name: str):
