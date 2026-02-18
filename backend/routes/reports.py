@@ -83,23 +83,38 @@ async def get_contabilidades_por_estado(role: str = "admin"):
     """Relatório de contabilidades por estado"""
     check_admin(role)
     
-    empresas = await db.empresas.find({}, {"_id": 0}).to_list(10000)
-    contabilidades = await db.contabilidades.find({}, {"_id": 0}).to_list(1000)
+    empresas = await db.empresas.find({}).to_list(10000)
+    contabilidades = await db.contabilidades.find({}).to_list(1000)
     payments = await db.payment_records.find({"status": "paid"}, {"_id": 0}).to_list(10000)
     commissions = await db.commission_ledger.find({"role": "contabilidade"}, {"_id": 0}).to_list(10000)
+    
+    # Agrupar empresas por estado
+    por_estado = {}
+    for emp in empresas:
+        estado = emp.get("state") or emp.get("uf") or "N/A"
+        if estado not in por_estado:
+            por_estado[estado] = {"ativas": 0, "inativas": 0, "total": 0}
+        
+        por_estado[estado]["total"] += 1
+        if emp.get("is_active") or emp.get("status") == "ativa":
+            por_estado[estado]["ativas"] += 1
+        else:
+            por_estado[estado]["inativas"] += 1
     
     # Stats por contabilidade
     cont_stats = {}
     for cont in contabilidades:
-        cont_empresas = [e for e in empresas if e.get("cont_id") == cont["id"]]
-        cont_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in cont_empresas)]
-        cont_commissions = [c for c in commissions if c.get("cont_id") == cont["id"]]
+        cont_id = cont.get("id") or str(cont.get("_id"))
+        cont_empresas = [e for e in empresas if e.get("cont_id") == cont_id or e.get("contabilidade_id") == cont_id]
+        cont_payments = [p for p in payments if any(e.get("id") == p.get("company_id") for e in cont_empresas if e.get("id"))]
+        cont_commissions = [c for c in commissions if c.get("cont_id") == cont_id]
         
-        cont_stats[cont["id"]] = {
-            "name": cont.get("name", ""),
+        cont_stats[cont_id] = {
+            "name": cont.get("name") or cont.get("nome") or "",
             "email": cont.get("email", ""),
+            "estado": cont.get("state") or cont.get("uf") or "N/A",
             "total_empresas": len(cont_empresas),
-            "empresas_ativas": len([e for e in cont_empresas if e.get("is_active")]),
+            "empresas_ativas": len([e for e in cont_empresas if e.get("is_active") or e.get("status") == "ativa"]),
             "receita_confirmada": sum(p.get("amount", 0) for p in cont_payments),
             "comissoes_geradas": sum(c.get("amount", 0) for c in cont_commissions)
         }
@@ -109,6 +124,7 @@ async def get_contabilidades_por_estado(role: str = "admin"):
     ranking_por_receita = sorted(cont_stats.items(), key=lambda x: x[1]["receita_confirmada"], reverse=True)[:10]
     
     return {
+        "por_estado": por_estado,
         "contabilidades": cont_stats,
         "ranking_por_empresas": [{"cont_id": c[0], **c[1]} for c in ranking_por_empresas],
         "ranking_por_receita": [{"cont_id": c[0], **c[1]} for c in ranking_por_receita]
