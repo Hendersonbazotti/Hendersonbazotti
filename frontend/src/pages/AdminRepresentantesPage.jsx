@@ -160,18 +160,18 @@ function AdminRepresentantesPage() {
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <Card className="bg-slate-800 border-slate-700">
+          <Card className="bg-slate-800 border-slate-700 text-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-slate-400">Total</p>
-                  <p className="text-2xl font-bold">{stats.total || 0}</p>
+                  <p className="text-2xl font-bold text-white">{stats.total || 0}</p>
                 </div>
                 <Users className="h-8 w-8 text-slate-400" />
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-slate-800 border-slate-700">
+          <Card className="bg-slate-800 border-slate-700 text-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -182,7 +182,7 @@ function AdminRepresentantesPage() {
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-slate-800 border-slate-700">
+          <Card className="bg-slate-800 border-slate-700 text-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -193,7 +193,7 @@ function AdminRepresentantesPage() {
               </div>
             </CardContent>
           </Card>
-          <Card className="bg-slate-800 border-slate-700">
+          <Card className="bg-slate-800 border-slate-700 text-white">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
