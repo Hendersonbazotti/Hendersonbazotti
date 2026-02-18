@@ -238,7 +238,7 @@ function DashboardAdmin() {
             </Link>
             
             {/* Seção Operacional */}
-            <p className="text-xs text-slate-500 uppercase tracking-wider px-4 pt-4 pb-2">Operacional</p>
+            <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2">Operacional</p>
             <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded text-slate-300 hover:text-white">
               <Target className="h-4 w-4 inline mr-2" />
               Treinamentos
