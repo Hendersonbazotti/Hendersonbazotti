@@ -3,7 +3,39 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 18/02/2026 - Simplificação da Regra de Comissão (25% fixo)
+## Última Atualização: 18/02/2026 - Correções Admin e Dados de Teste
+
+---
+
+## ✅ ATUALIZAÇÃO 18/02/2026 - Correções Múltiplas no Admin
+
+### Problemas Reportados:
+1. Página Ownership com erro ao carregar
+2. Texto preto em cards de stats (deveria ser branco)
+3. Stats zerados em Representantes e Empresas Parceiras
+4. Filtros de status não funcionavam corretamente
+5. Botões aprovar/rejeitar ausentes no modal de detalhes
+6. Gráfico do dashboard zerado
+7. 8 vídeos de treinamentos excluídos por engano
+8. Dados de localização ausentes
+
+### Correções Realizadas:
+
+**Backend:**
+- ✅ Endpoint `/api/contabilidades` - Normalização de campos `nome`→`name`
+- ✅ Stats de Representantes/Parceiros - Status `ativo` contabilizado como `aprovado`
+- ✅ Filtros de status - `aprovado` agora inclui `ativo`; `rejeitado` inclui `arquivado`
+- ✅ Dashboard metrics - Histórico diário inclui o dia atual
+
+**Frontend:**
+- ✅ `AdminRepresentantesPage.jsx` - Cards com `text-white`
+- ✅ Tabs com `data-[state=active]:text-white`
+- ✅ Modal de detalhes com botões Aprovar/Rejeitar para status pendente
+
+**Dados:**
+- ✅ 8 vídeos de treinamentos gestores restaurados
+- ✅ Localização adicionada a todas as entidades de teste
+- ✅ 1 representante pendente e 1 empresa parceira pendente para teste de aprovação
 
 ---
 
