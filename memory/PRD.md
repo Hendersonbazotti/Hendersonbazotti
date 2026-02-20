@@ -3,7 +3,30 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 20/02/2026 - Página Admin Campanhas NR-1
+## Última Atualização: 20/02/2026 - Alterações Admin + Página Criar Conta
+
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Alterações Admin + Página Criar Conta
+
+### Implementado:
+1. **Removido "Cadastros Self-Service"** do menu AdminSidebar
+2. **Novo endpoint `/api/admin/notification-details`** para dropdown de notificações
+3. **Página "Criar Conta" reorganizada** com núcleos:
+   - **Núcleo de Usuários**: Cadastro Empresa
+   - **Núcleo Colaborativo**: Cadastro Parceiros, Representantes, Contabilidade, Portal Colaborador
+   - **Núcleo Interno**: Ouvidoria, Advocacia
+4. **Atualizado dropdown de notificações** - Removeu referências a Self-Service
+
+### Arquivos Modificados:
+- `frontend/src/components/AdminSidebar.jsx` - Removido link Self-Service
+- `frontend/src/pages/DashboardAdmin.js` - Atualizado dropdown notificações
+- `frontend/src/pages/CriarContaPage.jsx` - Completamente reescrito com núcleos
+- `backend/routes/admin.py` - Adicionado endpoint notification-details
+
+### Observações:
+- Endpoints de aprovação/alteração de status funcionam via API
+- Possível problema de sessão/token no frontend que causa logout inesperado
 
 ---
 
