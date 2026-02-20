@@ -208,51 +208,7 @@ function MaterialsAdmin() {
 
   return (
     <div className="min-h-screen bg-slate-100" data-testid="materials-admin-page">
-      {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
-        <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">NR-1 SOCIAL</h1>
-          <nav className="space-y-2">
-            <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <BarChart3 className="h-4 w-4 inline mr-2" />
-              Dashboard
-            </Link>
-            <Link to="/crm" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Users className="h-4 w-4 inline mr-2" />
-              CRM / Pipeline
-            </Link>
-            <Link to="/automation" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Zap className="h-4 w-4 inline mr-2" />
-              Automação
-            </Link>
-            <Link to="/admin/ownership" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <Target className="h-4 w-4 inline mr-2" />
-              Ownership
-            </Link>
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded">
-              <FolderOpen className="h-4 w-4 inline mr-2" />
-              Materiais / Kits
-            </a>
-            <Link to="/admin/contracts" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <FileText className="h-4 w-4 inline mr-2" />
-              Contratos
-            </Link>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Home Pública
-            </Link>
-          </nav>
-        </div>
-        <div className="absolute bottom-0 w-full p-6">
-          <div className="mb-4">
-            <p className="text-sm text-slate-400">Logado como:</p>
-            <p className="font-semibold">{user?.name}</p>
-          </div>
-          <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
-            <LogOut className="h-4 w-4 mr-2" />
-            Sair
-          </Button>
-        </div>
-      </div>
+      <AdminSidebar />
 
       {/* Main Content */}
       <div className="ml-64 p-8">
