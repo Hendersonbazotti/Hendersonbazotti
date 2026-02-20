@@ -67,6 +67,7 @@ import EmpresaDetalhes from './pages/EmpresaDetalhes';
 import AvaliacaoPublica from './pages/AvaliacaoPublica';
 import EmpresaNR1 from './pages/EmpresaNR1';
 import EmpresaAvaliacaoNR1 from './pages/EmpresaAvaliacaoNR1';
+import BibliotecaAcoes from './pages/BibliotecaAcoes';
 import EmpresaFinanceiro from './pages/EmpresaFinanceiro';
 import DashboardInadimplencia from './pages/DashboardInadimplencia';
 import Comissoes from './pages/Comissoes';
