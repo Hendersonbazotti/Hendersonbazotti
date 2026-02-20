@@ -2273,6 +2273,7 @@ inadimplencia_router.set_dependencies(db, get_current_user)
 api_router.include_router(inadimplencia_router.router)
 
 # Admin Empresas Router (gestão de empresas e parceiros)
+admin_empresas_router.init_db(db)
 app.include_router(admin_empresas_router.router)
 
 # Rota para download de PDFs
