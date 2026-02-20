@@ -3,9 +3,33 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 20/02/2026 - Alterações Admin + Página Criar Conta
+## Última Atualização: 20/02/2026 - Fluxo Aprovação Parceiro Corrigido
 
-## Última Atualização: 20/02/2026 - Correções Dashboard Parceiro + Validação Unicidade
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Fluxo Aprovação Parceiro + Login
+
+### Problema Identificado:
+- Parceiros aprovados não conseguiam fazer login porque:
+  1. O usuário era criado com campo `password` mas o login verificava `password_hash` primeiro
+  2. Alguns usuários tinham role diferente (ex: `contabilidade` em vez de `empresa_parceira`)
+
+### Solução Implementada:
+1. **Correção de campos de senha**: Agora salva em AMBOS os campos (`password` e `password_hash`) para compatibilidade
+2. **Normalização de email**: Sempre salva em lowercase
+3. **Correção de role**: Atualiza role para `empresa_parceira` quando sincroniza usuário
+4. **Novos endpoints admin**:
+   - `POST /api/empresas-parceiras/admin/{id}/sync-user` - Sincroniza/cria usuário
+   - `POST /api/empresas-parceiras/admin/{id}/reset-password` - Reset de senha (força nova ou sincroniza original)
+   - `POST /api/empresas-parceiras/admin/sync-all-users` - Sincroniza todos os parceiros aprovados
+
+### Teste E2E Validado:
+1. Cadastro de novo parceiro ✅
+2. Login admin + Aprovação ✅
+3. Login do parceiro recém-aprovado ✅
+
+### Arquivos Modificados:
+- `backend/routes/empresas_parceiras.py` - Novos endpoints e correções
 
 ---
 
