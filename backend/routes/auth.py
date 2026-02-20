@@ -282,7 +282,7 @@ async def login(credentials: UserLogin):
         allowed_panel = user_doc.get("allowed_panel", "")
         
         panel_role_mapping = {
-            "empresa": ["empresa", "rh", "admin_empresa", "colaborador"],
+            "empresa": ["empresa", "rh", "admin_empresa", "colaborador", "empresa_empresa"],
             "empresa_parceira": ["empresa_parceira"],
             "parceiro": ["contabilidade", "parceiro"],
             "representante": ["representante"],
