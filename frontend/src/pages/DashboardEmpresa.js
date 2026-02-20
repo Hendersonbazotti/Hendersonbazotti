@@ -231,27 +231,25 @@ function DashboardEmpresa() {
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="dashboard-empresa">
-      {/* Sidebar */}
-      <div className="fixed top-0 inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col">
-        <div className="p-6 flex-shrink-0">
-          <div className="flex items-center justify-between mb-8">
-            <NR1Logo />
-            <div className="flex items-center gap-1">
-              <NotificationBell />
-              <TutorialButton dashboardType="empresa" variant="icon" />
-            </div>
-          </div>
-          
-          {/* Trial Badge in Sidebar */}
-          {isTrial && (
-            <div className="mb-4 px-3 py-2 bg-blue-500/20 border border-blue-500/30 rounded-lg">
-              <div className="flex items-center gap-2 text-blue-400">
-                <Eye className="w-4 h-4" />
-                <span className="text-sm font-medium">Modo Visualização</span>
-              </div>
-            </div>
-          )}
-        </div>
+      {/* Sidebar Component */}
+      <EmpresaSidebar />
+
+      {/* Guia do Colaborador Modal */}
+      <GuiaColaborador open={showGuideModal} onOpenChange={setShowGuideModal} />
+
+      {/* Onboarding Wizard */}
+      {showOnboarding && (
+        <OnboardingWizard 
+          onComplete={() => {
+            setShowOnboarding(false);
+            localStorage.setItem(`onboarding_complete_${user?.empresa_id || user?.tenant_id}`, 'true');
+          }}
+          onSkip={() => {
+            setShowOnboarding(false);
+            localStorage.setItem(`onboarding_complete_${user?.empresa_id || user?.tenant_id}`, 'true');
+          }}
+        />
+      )}
         
         <div className="flex-1 overflow-y-auto px-6">
           <nav className="space-y-2">
