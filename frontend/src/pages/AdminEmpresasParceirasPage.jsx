@@ -463,6 +463,7 @@ function AdminEmpresasParceirasPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
