@@ -306,41 +306,31 @@ function DashboardInadimplencia() {
 
   return (
     <div className="min-h-screen bg-slate-100" data-testid="inadimplencia-dashboard">
-      {/* Header */}
-      <div className="bg-slate-900 text-white p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard/admin" className="text-slate-400 hover:text-white">
-              <ChevronLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-amber-500" />
-                Gestão de Inadimplência
-              </h1>
-              <p className="text-sm text-slate-400">Vencimentos, cobranças e bloqueios</p>
-            </div>
+      <AdminSidebar />
+
+      {/* Main Content */}
+      <div className="ml-64 p-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
+              <AlertTriangle className="h-6 w-6 text-amber-500" />
+              Gestão de Inadimplência
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">Vencimentos, cobranças e bloqueios</p>
           </div>
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm" onClick={fetchData} className="border-slate-600 text-white">
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={fetchData}>
               <RefreshCw className="h-4 w-4 mr-2" />
               Atualizar
             </Button>
-            <Button variant="outline" size="sm" onClick={handleExportCSV} className="border-slate-600 text-white">
+            <Button variant="outline" size="sm" onClick={handleExportCSV}>
               <Download className="h-4 w-4 mr-2" />
               Exportar
             </Button>
-            <div className="text-sm text-slate-400">
-              {user?.name}
-            </div>
-            <Button variant="ghost" size="sm" onClick={logout} className="text-white">
-              <LogOut className="h-4 w-4" />
-            </Button>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto p-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           <div className="bg-white rounded-lg p-5 border border-slate-200 shadow-sm">
