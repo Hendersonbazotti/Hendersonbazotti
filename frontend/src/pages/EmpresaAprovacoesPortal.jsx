@@ -306,9 +306,25 @@ export default function EmpresaAprovacoesPortal() {
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-slate-800 border border-slate-700">
-            <TabsTrigger value="colaboradores" className="data-[state=active]:bg-teal-600">
+            <TabsTrigger value="pendentes" className="data-[state=active]:bg-teal-600">
+              <Clock className="h-4 w-4 mr-2" />
+              Pendentes ({colaboradores.length + familiares.length})
+            </TabsTrigger>
+            <TabsTrigger value="ativos" className="data-[state=active]:bg-teal-600">
               <Users className="h-4 w-4 mr-2" />
-              Colaboradores ({colaboradores.length})
+              Ativos ({colaboradoresAtivos.length})
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Pendentes Tab */}
+          <TabsContent value="pendentes" className="space-y-6">
+            {/* Sub-section: Colaboradores Pendentes */}
+            {colaboradores.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Users className="h-5 w-5 text-blue-400" />
+                  Colaboradores Pendentes ({colaboradores.length})
+                </h3>
             </TabsTrigger>
             <TabsTrigger value="familiares" className="data-[state=active]:bg-teal-600">
               <Heart className="h-4 w-4 mr-2" />
