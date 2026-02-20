@@ -273,60 +273,7 @@ function CRMPage() {
 
   return (
     <div className="min-h-screen bg-slate-100" data-testid="crm-page">
-      {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-8">
-            <h1 className="text-xl font-bold">CRM</h1>
-            <NotificationBell />
-          </div>
-          <nav className="space-y-2">
-            <button
-              onClick={() => setView('pipeline')}
-              className={`w-full text-left px-4 py-2 rounded ${view === 'pipeline' ? 'bg-slate-800' : 'hover:bg-slate-800'}`}
-            >
-              <Target className="h-4 w-4 inline mr-2" />
-              Pipeline
-            </button>
-            <button
-              onClick={() => setView('list')}
-              className={`w-full text-left px-4 py-2 rounded ${view === 'list' ? 'bg-slate-800' : 'hover:bg-slate-800'}`}
-            >
-              <Users className="h-4 w-4 inline mr-2" />
-              Lista de Leads
-            </button>
-            <button
-              onClick={() => setView('tasks')}
-              className={`w-full text-left px-4 py-2 rounded ${view === 'tasks' ? 'bg-slate-800' : 'hover:bg-slate-800'}`}
-            >
-              <CheckCircle2 className="h-4 w-4 inline mr-2" />
-              Tarefas
-              {stats?.tasks?.pendentes > 0 && (
-                <span className="ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {stats.tasks.pendentes}
-                </span>
-              )}
-            </button>
-            <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              <BarChart3 className="h-4 w-4 inline mr-2" />
-              Dashboard Admin
-            </Link>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Home Pública
-            </Link>
-          </nav>
-        </div>
-        <div className="absolute bottom-0 w-full p-6">
-          <div className="mb-4">
-            <p className="text-sm text-slate-400">Logado como:</p>
-            <p className="font-semibold">{user?.name}</p>
-          </div>
-          <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
-            <LogOut className="h-4 w-4 mr-2" />
-            Sair
-          </Button>
-        </div>
-      </div>
+      <AdminSidebar />
 
       {/* Main Content */}
       <div className="ml-64 p-4 lg:p-8 min-h-screen" style={{ width: 'calc(100vw - 256px)', overflowX: 'visible' }}>
