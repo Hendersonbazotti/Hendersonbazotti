@@ -83,15 +83,6 @@ function AdminEmails() {
   return (
     <div className="min-h-screen bg-slate-50" data-testid="admin-emails">
       <AdminSidebar />
-      
-      <div className="ml-64">
-          </div>
-          <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
-            <LogOut className="h-4 w-4 mr-2" />
-            Sair
-          </Button>
-        </div>
-      </div>
 
       {/* Main Content */}
       <div className="ml-64 p-8">
