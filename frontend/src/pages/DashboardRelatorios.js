@@ -285,7 +285,10 @@ function DashboardRelatorios() {
                     <div className="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-lg">
                       <span className="font-bold">{leadsPorSegmento.resumo.total_pendentes}</span> Pendentes
                     </div>
-                    <div className="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg">
+                    <div className="bg-slate-200 text-slate-600 px-4 py-2 rounded-lg">
+                      <span className="font-bold">{leadsPorSegmento.resumo.total_arquivados || 0}</span> Arquivados
+                    </div>
+                    <div className="bg-slate-800 text-white px-4 py-2 rounded-lg">
                       <span className="font-bold">{leadsPorSegmento.total_geral}</span> Total
                     </div>
                   </div>
@@ -302,6 +305,7 @@ function DashboardRelatorios() {
                           <div className="text-right">
                             <p className="text-xs text-green-600">{dados.aprovados || 0} aprovados</p>
                             <p className="text-xs text-yellow-600">{dados.pendentes || 0} pendentes</p>
+                            <p className="text-xs text-slate-400">{dados.arquivados || 0} arquivados</p>
                           </div>
                         </div>
                         {Object.keys(dados.por_estado || {}).length > 0 && (
