@@ -521,6 +521,7 @@ function AdminRepresentantesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
