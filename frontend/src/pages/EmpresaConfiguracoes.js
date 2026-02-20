@@ -453,7 +453,7 @@ function EmpresaConfiguracoes() {
                 <p className="font-medium text-green-800">Configuração completa!</p>
                 <p className="text-sm text-green-600">Você pode criar campanhas de avaliação NR-1.</p>
               </div>
-              <Link to="/empresa/nr1/campanhas" className="ml-auto">
+              <Link to="/empresa/nr1/avaliacao" className="ml-auto">
                 <Button className="bg-green-600 hover:bg-green-700" data-testid="go-to-campaigns-btn">
                   Ir para Campanhas
                   <ChevronRight className="w-4 h-4 ml-1" />
