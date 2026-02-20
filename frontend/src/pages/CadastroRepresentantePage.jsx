@@ -486,7 +486,7 @@ function CadastroRepresentantePage() {
                   </li>
                   <li className="flex items-start gap-3">
                     <CheckCircle className="h-5 w-5 text-green-400 mt-0.5" />
-                    <span>Produto com alta demanda (NR-1 obrigatória até maio/2025)</span>
+                    <span>Produto com alta demanda (NR-1 obrigatória até maio/2026)</span>
                   </li>
                 </ul>
               </CardContent>
