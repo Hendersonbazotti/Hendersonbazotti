@@ -166,10 +166,10 @@ function DashboardAdmin() {
                 </div>
                 
                 <div className="max-h-96 overflow-y-auto">
-                  {/* Self-Service Pendentes */}
-                  {badges.self_registrations > 0 && (
+                  {/* Parceiros Pendentes */}
+                  {badges.parceiros_pendentes > 0 && (
                     <Link 
-                      to="/admin/self-registrations"
+                      to="/admin/empresas-parceiras"
                       onClick={() => setShowNotifications(false)}
                       className="flex items-center gap-3 p-4 hover:bg-teal-50 border-b border-slate-100 transition-colors"
                     >
@@ -177,8 +177,8 @@ function DashboardAdmin() {
                         <Building2 className="h-5 w-5 text-teal-600" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-medium text-slate-900">Cadastros Pendentes</p>
-                        <p className="text-sm text-slate-500">{badges.self_registrations} empresa(s) aguardando aprovação</p>
+                        <p className="font-medium text-slate-900">Parceiros Pendentes</p>
+                        <p className="text-sm text-slate-500">{badges.parceiros_pendentes} parceiro(s) aguardando aprovação</p>
                       </div>
                       <ChevronRight className="h-5 w-5 text-slate-400" />
                     </Link>
