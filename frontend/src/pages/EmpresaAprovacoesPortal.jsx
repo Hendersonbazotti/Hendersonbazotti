@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, Users, Heart, CheckCircle2, XCircle, Clock, 
   User, Phone, Mail, Calendar, Building2, Loader2, 
-  RefreshCw, AlertTriangle, UserCheck, UserX, Search
+  RefreshCw, AlertTriangle, UserCheck, UserX, Search, UserMinus, Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
