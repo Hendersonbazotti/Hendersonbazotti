@@ -23,12 +23,15 @@ export default function EmpresaAprovacoesPortal() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [colaboradores, setColaboradores] = useState([]);
+  const [colaboradoresAtivos, setColaboradoresAtivos] = useState([]);
   const [familiares, setFamiliares] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState('colaboradores');
+  const [activeTab, setActiveTab] = useState('pendentes');
   const [processingId, setProcessingId] = useState(null);
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [showDescadastrarModal, setShowDescadastrarModal] = useState(false);
   const [rejectTarget, setRejectTarget] = useState(null);
+  const [descadastrarTarget, setDescadastrarTarget] = useState(null);
 
   const tenantId = user?.tenant_id || user?.empresa_id;
 
