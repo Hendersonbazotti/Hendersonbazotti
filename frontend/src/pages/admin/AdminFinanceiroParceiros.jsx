@@ -149,27 +149,30 @@ function AdminFinanceiroParceiros() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <div className="bg-white border-b px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Financeiro - Parceiros e Comissões</h1>
-            <p className="text-slate-500">Gerencie comissões de Contabilidades, Empresas Parceiras e Representantes</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-500">Mês de referência:</span>
-            <Input
-              type="month"
-              value={mesReferencia}
-              onChange={(e) => setMesReferencia(e.target.value)}
-              className="w-40"
-            />
+    <div className="min-h-screen bg-slate-100" data-testid="admin-financeiro-parceiros">
+      <AdminSidebar />
+      
+      <div className="ml-64">
+        {/* Header */}
+        <div className="bg-white border-b px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">Financeiro - Parceiros e Comissões</h1>
+              <p className="text-slate-500">Gerencie comissões de Contabilidades, Empresas Parceiras e Representantes</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-slate-500">Mês de referência:</span>
+              <Input
+                type="month"
+                value={mesReferencia}
+                onChange={(e) => setMesReferencia(e.target.value)}
+                className="w-40"
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="p-6">
+        <div className="p-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-5 gap-4 mb-6">
           <div className="bg-white p-4 rounded-lg shadow-sm border">
