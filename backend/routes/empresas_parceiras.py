@@ -644,13 +644,16 @@ async def create_parceiro_user(db, parceiro: dict):
     from shared.helpers import hash_password
     import secrets
     
+    # Normalizar email para lowercase
+    email = parceiro["email"].lower()
+    
     # Verificar se já existe usuário
-    existing = await db.users.find_one({"email": parceiro["email"]})
+    existing = await db.users.find_one({"email": email})
     if existing:
         # Se já existe, apenas atualizar o empresa_parceira_id se necessário
         if not existing.get("empresa_parceira_id"):
             await db.users.update_one(
-                {"email": parceiro["email"]},
+                {"email": email},
                 {"$set": {"empresa_parceira_id": parceiro["id"]}}
             )
         return
@@ -669,7 +672,7 @@ async def create_parceiro_user(db, parceiro: dict):
     
     user = {
         "id": str(uuid.uuid4()),
-        "email": parceiro["email"],
+        "email": email,
         "name": nome,
         "password": password_hash,
         "role": "empresa_parceira",
