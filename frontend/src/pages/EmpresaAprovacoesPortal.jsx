@@ -551,73 +551,8 @@ export default function EmpresaAprovacoesPortal() {
             )}
           </TabsContent>
         </Tabs>
-                          className="border-red-600 text-red-400 hover:bg-red-600/20"
-                          data-testid={`rejeitar-colab-${colab.id}`}
-                        >
-                          <XCircle className="h-4 w-4 mr-2" />
-                          Rejeitar
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </TabsContent>
 
-          {/* Familiares Tab */}
-          <TabsContent value="familiares" className="space-y-4">
-            {filteredFamiliares.length === 0 ? (
-              <Card className="bg-slate-800 border-slate-700">
-                <CardContent className="py-12 text-center">
-                  <Heart className="h-12 w-12 text-slate-600 mx-auto mb-3" />
-                  <p className="text-slate-400">Nenhum familiar pendente de aprovação</p>
-                </CardContent>
-              </Card>
-            ) : (
-              filteredFamiliares.map((fam) => (
-                <Card key={fam.id} className="bg-slate-800 border-slate-700">
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-12 h-12 bg-rose-500/20 rounded-full flex items-center justify-center">
-                            <Heart className="h-6 w-6 text-rose-400" />
-                          </div>
-                          <div>
-                            <h3 className="text-lg font-semibold text-white">{fam.nome_completo}</h3>
-                            <p className="text-slate-400 text-sm">{fam.parentesco}</p>
-                          </div>
-                          <Badge className="bg-amber-600 ml-2">Telemedicina</Badge>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                          <div className="flex items-center gap-2 text-slate-400 text-sm">
-                            <User className="h-4 w-4" />
-                            CPF: {fam.cpf || '-'}
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-400 text-sm">
-                            <Mail className="h-4 w-4" />
-                            {fam.email || '-'}
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-400 text-sm">
-                            <Phone className="h-4 w-4" />
-                            {fam.telefone || '-'}
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-400 text-sm">
-                            <Calendar className="h-4 w-4" />
-                            Nasc: {fam.data_nascimento || '-'}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 ml-4">
-                        <Button
-                          onClick={() => handleAprovar('familiar', fam.id, fam.nome_completo)}
-                          disabled={processingId === fam.id}
-                          className="bg-green-600 hover:bg-green-700"
-                          data-testid={`aprovar-fam-${fam.id}`}
-                        >
+        {/* Reject Modal */}
                           {processingId === fam.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
