@@ -168,21 +168,24 @@ function AdminEmpresasParceirasPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-8" data-testid="admin-empresas-parceiras-page">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
-            <Building2 className="h-8 w-8 text-teal-400" />
-            Empresas Parceiras
-          </h1>
-          <p className="text-slate-400 mt-1">Gerencie os cadastros de empresas parceiras</p>
+    <div className="min-h-screen bg-slate-900 text-white" data-testid="admin-empresas-parceiras-page">
+      <AdminSidebar />
+      
+      <div className="ml-64 p-8">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-3">
+              <Building2 className="h-8 w-8 text-teal-400" />
+              Empresas Parceiras
+            </h1>
+            <p className="text-slate-400 mt-1">Gerencie os cadastros de empresas parceiras</p>
+          </div>
+          <Button onClick={fetchParceiros} variant="outline" className="border-slate-600">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Atualizar
+          </Button>
         </div>
-        <Button onClick={fetchParceiros} variant="outline" className="border-slate-600">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Atualizar
-        </Button>
-      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-4 gap-4 mb-8">
