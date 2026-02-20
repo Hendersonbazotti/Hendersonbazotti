@@ -4,11 +4,10 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import AdminSidebar from '@/components/AdminSidebar';
 import { 
-  Building2, Users, TrendingUp, BarChart3, Bell, 
-  DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
+  Building2, Users, Bell, DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
   Trophy, Medal, Award, Target, Activity,
   CheckCircle2, Clock, AlertTriangle, XCircle,
-  X, ExternalLink, ChevronRight, MapPin
+  X, ChevronRight, MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
