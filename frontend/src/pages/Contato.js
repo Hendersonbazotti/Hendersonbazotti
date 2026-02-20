@@ -145,7 +145,7 @@ function Contato() {
       {/* Footer */}
       <footer className="bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
-          <p className="text-sm text-slate-600">© 2025 NR-1 SOCIAL. Todos os direitos reservados.</p>
+          <p className="text-sm text-slate-600">© 2026 NR-1 SOCIAL. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>
