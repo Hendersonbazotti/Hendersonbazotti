@@ -691,12 +691,17 @@ async def create_parceiro_user(db, parceiro: dict):
     # Verificar se já existe usuário
     existing = await db.users.find_one({"email": email})
     if existing:
-        # Se já existe, apenas atualizar o empresa_parceira_id se necessário
-        if not existing.get("empresa_parceira_id"):
-            await db.users.update_one(
-                {"email": email},
-                {"$set": {"empresa_parceira_id": parceiro["id"]}}
-            )
+        # Se já existe, atualizar empresa_parceira_id e role
+        update_fields = {"empresa_parceira_id": parceiro["id"]}
+        
+        # Se o usuário não era empresa_parceira, atualizar role
+        if existing.get("role") != "empresa_parceira":
+            update_fields["role"] = "empresa_parceira"
+        
+        await db.users.update_one(
+            {"email": email},
+            {"$set": update_fields}
+        )
         return
     
     # Se não tem senha_hash, gerar senha temporária
@@ -716,6 +721,7 @@ async def create_parceiro_user(db, parceiro: dict):
         "email": email,
         "name": nome,
         "password": password_hash,
+        "password_hash": password_hash,  # Salvar em ambos os campos para compatibilidade
         "role": "empresa_parceira",
         "empresa_parceira_id": parceiro["id"],
         "is_active": True,
