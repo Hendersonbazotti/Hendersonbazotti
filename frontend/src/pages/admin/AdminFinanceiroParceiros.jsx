@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { toast } from 'sonner';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Building2, Users, DollarSign, TrendingUp, Link as LinkIcon,
   Search, Filter, Eye, Ban, Mail, ChevronDown, ChevronUp,
