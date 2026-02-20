@@ -133,11 +133,14 @@ function AdminRepresentantesPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white" data-testid="admin-representantes-page">
-      {/* Header */}
-      <header className="bg-slate-800 border-b border-slate-700 px-6 py-4">
-        <div className="flex justify-between items-center max-w-7xl mx-auto">
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard/admin">
+      <AdminSidebar />
+      
+      <div className="ml-64">
+        {/* Header */}
+        <header className="bg-slate-800 border-b border-slate-700 px-6 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <Link to="/dashboard/admin">
               <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
