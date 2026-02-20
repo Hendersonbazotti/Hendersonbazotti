@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Building2, Users, TrendingUp, BarChart3, Bell, 
   DollarSign, ArrowUpRight, ArrowDownRight, Calendar, 
