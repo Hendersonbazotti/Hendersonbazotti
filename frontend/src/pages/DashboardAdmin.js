@@ -553,7 +553,7 @@ function DashboardAdmin() {
                 </thead>
                 <tbody>
                   {metrics?.ranking_contabilidades?.map((cont, idx) => (
-                    <tr key={cont.id} className="border-t border-slate-100 hover:bg-slate-50">
+                    <tr key={cont.id || `cont-${idx}`} className="border-t border-slate-100 hover:bg-slate-50">
                       <td className="p-3">
                         {idx === 0 ? <Trophy className="h-5 w-5 text-yellow-500" /> :
                          idx === 1 ? <Medal className="h-5 w-5 text-slate-400" /> :
