@@ -9,32 +9,40 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## 🟡 EM PROGRESSO 20/02/2026 - Correções Dashboard Empresas
 
-### P0 - Bugs Críticos (Corrigidos parcialmente):
+### P0 - Bugs Críticos (Corrigidos):
 1. ✅ **Checkbox de concordância** - Fundo alterado para branco, estilo corrigido
 2. ✅ **Erro ao clicar "Aceitar e cadastrar"** - Campos do payload corrigidos para corresponder ao backend
-3. 🔲 **Modal do Portal Colaborador** - Pendente verificação
 
 ### P1 - Navegação Reorganizada:
 - ✅ Nova estrutura do sidebar:
   - **Configurações**: Configurar Empresa, Gestão de Funcionários
   - **Treinamentos**: Gestores, Colaboradores, Ver Planos (Telemedicina)
-  - **Avaliação**: Módulo NR-1 com "Gerar Link de Avaliação Anônima"
+  - **Avaliação**: Módulo NR-1, Biblioteca de Ações
   - **Telemedicina**: Colaboradores, Guia, Aprovações Portal
   - **Administração**: Financeiro, Gestão de Usuários, Auditoria
 
-### Arquivos Modificados:
-- `frontend/src/pages/RegistrarEmpresaSelfService.js` - Checkbox e payload corrigidos
-- `frontend/src/pages/DashboardEmpresa.js` - Sidebar reorganizado
-- `frontend/src/pages/EmpresaAvaliacaoNR1.jsx` - Nova página criada
-- `frontend/src/App.js` - Novas rotas adicionadas
+### P2 - Exclusões e Ajustes de UI:
+- ✅ **Banner flutuante azul removido** do Dashboard
+- ✅ **Módulo Financeiro** - Mostra mensagem informativa mesmo sem assinatura
 
-### Pendentes (P2/P3):
-- Excluir banner flutuante azul
-- Módulo Financeiro mostrar itens mesmo sem assinatura
-- Aprovação Colaboradores Portal com fluxo completo
+### P3 - Funcionalidades Novas:
+- ✅ **EmpresaAvaliacaoNR1.jsx** - Nova página com "Gerar Link de Avaliação Anônima"
+- ✅ **BibliotecaAcoes.jsx** - Página MOCADA com ações de exemplo
+- ✅ **EmpresaAprovacoesPortal.jsx** - Melhorado com tabs Pendentes/Ativos e botão Descadastrar
+
+### Arquivos Modificados:
+- `frontend/src/pages/RegistrarEmpresaSelfService.js` - Checkbox e payload
+- `frontend/src/pages/DashboardEmpresa.js` - Sidebar reorganizado, banner removido
+- `frontend/src/pages/EmpresaFinanceiro.js` - Mostra itens sem assinatura
+- `frontend/src/pages/EmpresaAvaliacaoNR1.jsx` - **NOVA PÁGINA**
+- `frontend/src/pages/BibliotecaAcoes.jsx` - **NOVA PÁGINA (MOCADA)**
+- `frontend/src/pages/EmpresaAprovacoesPortal.jsx` - Melhorado com descadastramento
+- `frontend/src/App.js` - Novas rotas
+
+### Pendentes (P4):
 - Políticas e Comunicados com link WhatsApp
-- Biblioteca de Ações (MOCADO)
 - Reuniões e Atas com assinatura digital
+- Modal do Portal Colaborador (verificar se está funcionando)
 
 ---
 
