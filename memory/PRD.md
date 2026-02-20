@@ -3,7 +3,38 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 20/02/2026 - Fluxo Aprovação Parceiro Corrigido
+## Última Atualização: 20/02/2026 - Correções Dashboard Empresas NR-1
+
+---
+
+## 🟡 EM PROGRESSO 20/02/2026 - Correções Dashboard Empresas
+
+### P0 - Bugs Críticos (Corrigidos parcialmente):
+1. ✅ **Checkbox de concordância** - Fundo alterado para branco, estilo corrigido
+2. ✅ **Erro ao clicar "Aceitar e cadastrar"** - Campos do payload corrigidos para corresponder ao backend
+3. 🔲 **Modal do Portal Colaborador** - Pendente verificação
+
+### P1 - Navegação Reorganizada:
+- ✅ Nova estrutura do sidebar:
+  - **Configurações**: Configurar Empresa, Gestão de Funcionários
+  - **Treinamentos**: Gestores, Colaboradores, Ver Planos (Telemedicina)
+  - **Avaliação**: Módulo NR-1 com "Gerar Link de Avaliação Anônima"
+  - **Telemedicina**: Colaboradores, Guia, Aprovações Portal
+  - **Administração**: Financeiro, Gestão de Usuários, Auditoria
+
+### Arquivos Modificados:
+- `frontend/src/pages/RegistrarEmpresaSelfService.js` - Checkbox e payload corrigidos
+- `frontend/src/pages/DashboardEmpresa.js` - Sidebar reorganizado
+- `frontend/src/pages/EmpresaAvaliacaoNR1.jsx` - Nova página criada
+- `frontend/src/App.js` - Novas rotas adicionadas
+
+### Pendentes (P2/P3):
+- Excluir banner flutuante azul
+- Módulo Financeiro mostrar itens mesmo sem assinatura
+- Aprovação Colaboradores Portal com fluxo completo
+- Políticas e Comunicados com link WhatsApp
+- Biblioteca de Ações (MOCADO)
+- Reuniões e Atas com assinatura digital
 
 ---
 
