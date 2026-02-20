@@ -863,7 +863,7 @@ function DashboardParceiro() {
 
       {/* Modal: Nova Indicação */}
       <Dialog open={showNovaIndicacao} onOpenChange={setShowNovaIndicacao}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg text-white">
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               <Plus className="h-5 w-5 text-teal-400" />
@@ -875,65 +875,65 @@ function DashboardParceiro() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label className="text-white">Nome da Empresa *</Label>
+              <Label className="text-slate-200">Nome da Empresa *</Label>
               <Input
                 value={novaIndicacao.empresa_nome}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, empresa_nome: e.target.value }))}
                 placeholder="Razão social ou nome fantasia"
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
             <div>
-              <Label className="text-white">CNPJ (opcional)</Label>
+              <Label className="text-slate-200">CNPJ (opcional)</Label>
               <Input
                 value={novaIndicacao.empresa_cnpj}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, empresa_cnpj: e.target.value }))}
                 placeholder="00.000.000/0000-00"
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white">Nome do Contato *</Label>
+                <Label className="text-slate-200">Nome do Contato *</Label>
                 <Input
                   value={novaIndicacao.contato_nome}
                   onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_nome: e.target.value }))}
                   placeholder="Nome completo"
-                  className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                 />
               </div>
               <div>
-                <Label className="text-white">Telefone</Label>
+                <Label className="text-slate-200">Telefone</Label>
                 <Input
                   value={novaIndicacao.contato_telefone}
                   onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_telefone: formatPhone(e.target.value) }))}
                   placeholder="(00) 00000-0000"
-                  className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                 />
               </div>
             </div>
             <div>
-              <Label className="text-white">Email do Contato *</Label>
+              <Label className="text-slate-200">Email do Contato *</Label>
               <Input
                 type="email"
                 value={novaIndicacao.contato_email}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_email: e.target.value }))}
                 placeholder="email@empresa.com"
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
             <div>
-              <Label className="text-white">Mensagem Personalizada (opcional)</Label>
+              <Label className="text-slate-200">Mensagem Personalizada (opcional)</Label>
               <Textarea
                 value={novaIndicacao.mensagem_personalizada}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, mensagem_personalizada: e.target.value }))}
                 placeholder="Adicione uma mensagem pessoal para o cliente..."
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowNovaIndicacao(false)} className="border-slate-600 text-white hover:text-white">
+            <Button variant="outline" onClick={() => setShowNovaIndicacao(false)} className="border-slate-600 text-slate-200 hover:bg-slate-700 hover:text-white">
               Cancelar
             </Button>
             <Button onClick={handleCriarIndicacao} disabled={actionLoading} className="bg-teal-600 hover:bg-teal-700 text-white">
@@ -946,7 +946,7 @@ function DashboardParceiro() {
 
       {/* Modal: Dados Bancários */}
       <Dialog open={showDadosBancarios} onOpenChange={setShowDadosBancarios}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg text-white">
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               <CreditCard className="h-5 w-5 text-teal-400" />
@@ -959,66 +959,66 @@ function DashboardParceiro() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white">Banco *</Label>
+                <Label className="text-slate-200">Banco *</Label>
                 <Input
                   value={dadosBancarios.banco}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, banco: e.target.value }))}
                   placeholder="Nome do banco"
-                  className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                 />
               </div>
               <div>
-                <Label className="text-white">Tipo de Conta *</Label>
+                <Label className="text-slate-200">Tipo de Conta *</Label>
                 <Select 
                   value={dadosBancarios.tipo_conta} 
                   onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, tipo_conta: v }))}
                 >
-                  <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
+                  <SelectTrigger className="bg-slate-900 border-slate-600 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="corrente" className="text-white hover:bg-slate-700">Corrente</SelectItem>
-                    <SelectItem value="poupanca" className="text-white hover:bg-slate-700">Poupança</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="corrente" className="text-white focus:bg-slate-700 focus:text-white">Corrente</SelectItem>
+                    <SelectItem value="poupanca" className="text-white focus:bg-slate-700 focus:text-white">Poupança</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white">Agência *</Label>
+                <Label className="text-slate-200">Agência *</Label>
                 <Input
                   value={dadosBancarios.agencia}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, agencia: e.target.value }))}
                   placeholder="0000"
-                  className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                 />
               </div>
               <div>
-                <Label className="text-white">Conta *</Label>
+                <Label className="text-slate-200">Conta *</Label>
                 <Input
                   value={dadosBancarios.conta}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, conta: e.target.value }))}
                   placeholder="00000-0"
-                  className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                 />
               </div>
             </div>
             <div>
-              <Label className="text-white">Nome do Titular *</Label>
+              <Label className="text-slate-200">Nome do Titular *</Label>
               <Input
                 value={dadosBancarios.titular}
                 onChange={(e) => setDadosBancarios(prev => ({ ...prev, titular: e.target.value }))}
                 placeholder="Nome completo"
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
             <div>
-              <Label className="text-white">CPF/CNPJ do Titular *</Label>
+              <Label className="text-slate-200">CPF/CNPJ do Titular *</Label>
               <Input
                 value={dadosBancarios.cpf_cnpj}
                 onChange={(e) => setDadosBancarios(prev => ({ ...prev, cpf_cnpj: e.target.value }))}
                 placeholder="000.000.000-00"
-                className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
               />
             </div>
             <div className="border-t border-slate-700 pt-4">
@@ -1030,15 +1030,15 @@ function DashboardParceiro() {
                     value={dadosBancarios.pix_tipo} 
                     onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, pix_tipo: v }))}
                   >
-                    <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
+                    <SelectTrigger className="bg-slate-900 border-slate-600 text-white">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="cpf" className="text-white hover:bg-slate-700">CPF</SelectItem>
-                      <SelectItem value="cnpj" className="text-white hover:bg-slate-700">CNPJ</SelectItem>
-                      <SelectItem value="email" className="text-white hover:bg-slate-700">E-mail</SelectItem>
-                      <SelectItem value="telefone" className="text-white hover:bg-slate-700">Telefone</SelectItem>
-                      <SelectItem value="aleatoria" className="text-white hover:bg-slate-700">Chave Aleatória</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-600">
+                      <SelectItem value="cpf" className="text-white focus:bg-slate-700 focus:text-white">CPF</SelectItem>
+                      <SelectItem value="cnpj" className="text-white focus:bg-slate-700 focus:text-white">CNPJ</SelectItem>
+                      <SelectItem value="email" className="text-white focus:bg-slate-700 focus:text-white">E-mail</SelectItem>
+                      <SelectItem value="telefone" className="text-white focus:bg-slate-700 focus:text-white">Telefone</SelectItem>
+                      <SelectItem value="aleatoria" className="text-white focus:bg-slate-700 focus:text-white">Chave Aleatória</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1048,14 +1048,14 @@ function DashboardParceiro() {
                     value={dadosBancarios.pix_chave}
                     onChange={(e) => setDadosBancarios(prev => ({ ...prev, pix_chave: e.target.value }))}
                     placeholder="Sua chave PIX"
-                    className="bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+                    className="bg-slate-900 border-slate-600 text-white placeholder:text-slate-500"
                   />
                 </div>
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDadosBancarios(false)} className="border-slate-600 text-white hover:text-white">
+            <Button variant="outline" onClick={() => setShowDadosBancarios(false)} className="border-slate-600 text-slate-200 hover:bg-slate-700 hover:text-white">
               Cancelar
             </Button>
             <Button onClick={handleSalvarDadosBancarios} disabled={actionLoading} className="bg-teal-600 hover:bg-teal-700 text-white">
