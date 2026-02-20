@@ -604,6 +604,14 @@ function DashboardEmpresa() {
             <div className="pt-4 mt-4 border-t border-slate-700">
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Administração</p>
               <Link 
+                to={`/empresa/${user.empresa_id || user.tenant_id}/financeiro`} 
+                className="flex items-center px-4 py-2 rounded hover:bg-slate-800"
+                data-testid="sidebar-financeiro"
+              >
+                <CreditCard className="h-4 w-4 mr-2 text-green-400" />
+                Financeiro
+              </Link>
+              <Link 
                 to="/empresa/usuarios" 
                 className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
                 onClick={(e) => {
