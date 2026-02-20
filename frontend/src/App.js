@@ -422,6 +422,14 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/telemedicina" 
+              element={
+                <PrivateRoute role="empresa">
+                  <TelemedicinaPaginaB2B />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/nr1/resultados/:campaignId" 
               element={
                 <PrivateRoute role="empresa">
