@@ -115,16 +115,12 @@ function LawyerApprovalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-slate-950 text-white">
+      <AdminSidebar />
+      
+      <div className="ml-64 p-8">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
-            <Link to="/dashboard/admin" className="hover:text-white">Dashboard Admin</Link>
-            <ChevronRight className="h-4 w-4" />
-            <span className="text-white">Aprovação de Conexões</span>
-          </div>
-          
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-3xl font-bold mb-2 flex items-center gap-3" data-testid="lawyer-approval-title">
@@ -139,7 +135,7 @@ function LawyerApprovalPage() {
             <Button
               onClick={fetchData}
               variant="outline"
-              className="border-slate-700"
+              className="border-slate-700 text-white hover:bg-slate-800"
               data-testid="refresh-btn"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
