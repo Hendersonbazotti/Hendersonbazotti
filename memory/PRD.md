@@ -14,6 +14,7 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 2. Import `Link` faltando causava ReferenceError no dropdown de notificações
 3. Warnings de `key` duplicado em listas do React
 4. Dashboard Parceiro ainda mostrava regra antiga de 23% (pontualidade)
+5. Dados de teste do parceiro estavam corrompidos (empresa_parceira_id inválido)
 
 ### Solução:
 - `DashboardAdmin.js` agora usa `AdminSidebar` compartilhado
@@ -21,12 +22,19 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 - Corrigido import de `Link` do react-router-dom
 - Adicionado fallback `key` props para evitar warnings (ex: `key={item.id || `fallback-${idx}`}`)
 - Removida referência à regra de 23% no `DashboardParceiro.jsx` - agora mostra apenas 25% fixo
+- Recriados dados de teste do parceiro com empresa_parceira válida
 
 ### Arquivos Modificados:
 - `frontend/src/components/AdminSidebar.jsx` - Busca automática de badges
 - `frontend/src/pages/DashboardAdmin.js` - Usa AdminSidebar, import Link corrigido
 - `frontend/src/pages/DashboardRelatorios.js` - Key props corrigidos
 - `frontend/src/pages/DashboardParceiro.jsx` - Texto atualizado para 25% fixo
+
+### Dados de Teste Atualizados:
+| Perfil | Email | Senha | Painel |
+|--------|-------|-------|--------|
+| Admin | admin@nr1.social.br | Morilio2025 | NR-1 SOCIAL |
+| Parceiro | parceiro@nr1.social.br | Morilio2025 | Painel Empresa Parceira |
 
 ---
 
