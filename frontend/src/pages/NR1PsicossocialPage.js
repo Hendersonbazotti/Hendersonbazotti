@@ -45,7 +45,7 @@ function NR1PsicossocialPage() {
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500/10 border border-yellow-500/20 rounded-full text-yellow-400 text-sm font-medium mb-6">
             <AlertTriangle className="w-4 h-4" />
-            Obrigatorio a partir de Mai/2025
+            Obrigatorio a partir de Mai/2026
           </div>
           
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6 leading-tight">
