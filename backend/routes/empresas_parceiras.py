@@ -581,8 +581,11 @@ async def reset_parceiro_password(
     if not parceiro:
         raise HTTPException(status_code=404, detail="Empresa parceira não encontrada")
     
+    # Normalizar email
+    email = parceiro["email"].lower()
+    
     # Buscar usuário
-    user = await db.users.find_one({"email": parceiro["email"]})
+    user = await db.users.find_one({"email": email})
     if not user:
         # Criar usuário se não existir
         await create_parceiro_user(db, parceiro)
@@ -596,7 +599,7 @@ async def reset_parceiro_password(
     if parceiro.get("senha_hash") and not force_new:
         # Usar a senha original do cadastro
         await db.users.update_one(
-            {"email": parceiro["email"]},
+            {"email": email},
             {"$set": {"password": parceiro["senha_hash"]}}
         )
         return {
@@ -610,7 +613,7 @@ async def reset_parceiro_password(
         password_hash = hash_password(temp_password)
         
         await db.users.update_one(
-            {"email": parceiro["email"]},
+            {"email": email},
             {"$set": {"password": password_hash}}
         )
         
