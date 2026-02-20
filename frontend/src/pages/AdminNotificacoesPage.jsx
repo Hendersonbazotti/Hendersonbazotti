@@ -89,37 +89,24 @@ function AdminNotificacoesPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white" data-testid="admin-notificacoes">
-      {/* Header */}
-      <div className="bg-slate-800 border-b border-slate-700 p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard/admin" className="text-slate-400 hover:text-white">
-              <ChevronLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <Bell className="h-5 w-5 text-teal-500" />
-                Notificações Enviadas
-              </h1>
-              <p className="text-sm text-slate-400">Log de todos os emails e notificações do sistema</p>
-            </div>
+      <AdminSidebar />
+      
+      <div className="ml-64 p-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <Bell className="h-6 w-6 text-teal-500" />
+              Notificações Enviadas
+            </h1>
+            <p className="text-sm text-slate-400 mt-1">Log de todos os emails e notificações do sistema</p>
           </div>
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm" onClick={fetchLogs} className="border-slate-600">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Atualizar
-            </Button>
-            <div className="text-sm text-slate-400">
-              Logado como: <span className="text-white">{user?.name}</span>
-            </div>
-            <Button variant="ghost" size="sm" onClick={logout}>
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={fetchLogs} className="border-slate-600 text-white hover:bg-slate-700">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Atualizar
+          </Button>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto p-6">
         {/* Stats */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           <div className="bg-slate-800 rounded-lg p-4 border border-slate-700">
