@@ -549,3 +549,89 @@ async def get_detalhes_segmento(segmento_id: str, role: str = "admin"):
             "receita_total": sum(p["receita_gerada"] for p in parceiros_detalhados)
         }
     }
+
+
+# ============ ADMIN: CAMPANHAS NR-1 ============
+
+@router.get("/admin/campanhas-nr1")
+async def get_admin_campanhas_nr1(role: str = "admin"):
+    """
+    Visão consolidada de todas as campanhas NR-1 para o admin.
+    Mostra campanhas de todas as empresas com métricas e status.
+    """
+    check_admin(role)
+    
+    # Buscar todas as campanhas
+    campanhas = await db.nr1_campaigns.find({}, {"_id": 0}).to_list(10000)
+    
+    # Buscar empresas para enriquecer os dados
+    empresas = await db.empresas.find({}, {"_id": 0, "id": 1, "name": 1, "cnpj": 1, "city": 1, "state": 1}).to_list(10000)
+    empresas_dict = {e.get("id"): e for e in empresas}
+    
+    # Buscar contagem de respostas por campanha
+    respostas_por_campanha = {}
+    async for r in db.nr1_responses.aggregate([
+        {"$group": {"_id": "$campaign_id", "total": {"$sum": 1}}}
+    ]):
+        respostas_por_campanha[r["_id"]] = r["total"]
+    
+    # Processar campanhas
+    campanhas_processadas = []
+    for camp in campanhas:
+        empresa = empresas_dict.get(camp.get("company_id"), {})
+        
+        campanhas_processadas.append({
+            "id": camp.get("id"),
+            "nome": camp.get("name", "Campanha sem nome"),
+            "empresa_id": camp.get("company_id"),
+            "empresa_nome": empresa.get("name", "Empresa não encontrada"),
+            "empresa_cnpj": empresa.get("cnpj", ""),
+            "empresa_cidade": empresa.get("city", ""),
+            "empresa_estado": empresa.get("state", ""),
+            "status": camp.get("status", "rascunho"),
+            "data_inicio": camp.get("start_date") or camp.get("created_at"),
+            "data_fim": camp.get("end_date"),
+            "total_colaboradores": camp.get("total_employees", 0),
+            "respostas": respostas_por_campanha.get(camp.get("id"), 0),
+            "taxa_participacao": round(
+                (respostas_por_campanha.get(camp.get("id"), 0) / camp.get("total_employees", 1)) * 100, 1
+            ) if camp.get("total_employees", 0) > 0 else 0,
+            "classificacao_risco": camp.get("risk_classification", "não avaliado"),
+            "created_at": camp.get("created_at"),
+            "updated_at": camp.get("updated_at")
+        })
+    
+    # Ordenar por data de criação (mais recentes primeiro)
+    campanhas_processadas.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    
+    # Calcular métricas
+    total = len(campanhas_processadas)
+    por_status = {}
+    por_risco = {}
+    por_estado = {}
+    
+    for camp in campanhas_processadas:
+        # Por status
+        status = camp.get("status", "rascunho")
+        por_status[status] = por_status.get(status, 0) + 1
+        
+        # Por classificação de risco
+        risco = camp.get("classificacao_risco", "não avaliado")
+        por_risco[risco] = por_risco.get(risco, 0) + 1
+        
+        # Por estado
+        estado = camp.get("empresa_estado", "N/A") or "N/A"
+        por_estado[estado] = por_estado.get(estado, 0) + 1
+    
+    return {
+        "campanhas": campanhas_processadas,
+        "metricas": {
+            "total": total,
+            "por_status": por_status,
+            "por_risco": por_risco,
+            "por_estado": por_estado,
+            "taxa_participacao_media": round(
+                sum(c.get("taxa_participacao", 0) for c in campanhas_processadas) / total, 1
+            ) if total > 0 else 0
+        }
+    }
