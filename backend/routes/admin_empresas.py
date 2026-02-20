@@ -1,17 +1,17 @@
 from fastapi import APIRouter, HTTPException, Depends, Query
 from typing import Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from bson import ObjectId
 import os
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Empresas"])
 
-# MongoDB connection
-from pymongo import MongoClient
-mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
-db_name = os.environ.get('DB_NAME', 'contabilidade_nr1')
-client = MongoClient(mongo_url)
-db = client[db_name]
+# MongoDB connection (usando Motor async como os outros routers)
+db = None
+
+def init_db(database):
+    global db
+    db = database
 
 def serialize_doc(doc):
     """Convert MongoDB document to JSON serializable format"""
