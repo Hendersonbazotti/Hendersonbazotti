@@ -668,7 +668,7 @@ async def criar_indicacao(
         "empresa_cnpj": data.empresa_cnpj,
         "contato_nome": data.contato_nome,
         "contato_email": data.contato_email,
-        "contato_telefone": data.contato_telefone,
+        "contato_telefone": data.contato_telefone or "",
         "mensagem_personalizada": data.mensagem_personalizada,
         "status": "enviado",  # enviado, cadastrado, ativo, expirado
         "link_referencia": f"/cadastro-empresa?ref={indicacao_code}",
@@ -676,6 +676,8 @@ async def criar_indicacao(
         "empresa_cadastrada_id": None,
         "cadastrado_em": None,
         "ativado_em": None,
+        "email_enviado": False,
+        "email_enviado_em": None,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
