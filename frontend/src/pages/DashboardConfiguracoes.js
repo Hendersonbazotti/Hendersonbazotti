@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { toast } from 'sonner';
+import AdminSidebar from '@/components/AdminSidebar';
 import { Settings, CreditCard, Shield, Trash2, Check, AlertTriangle, LogOut, Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Upload, FileText, Trash2, Edit2, Download, Search, Filter,
   FolderOpen, Tag, BarChart3, Users, Building2, LogOut, Zap,

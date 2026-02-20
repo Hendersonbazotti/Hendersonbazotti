@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Users, Building2, Target, Clock, AlertTriangle, CheckCircle2,
   RefreshCw, ArrowRight, Search, Filter, LogOut, BarChart3,
