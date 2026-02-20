@@ -5,6 +5,39 @@ Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os 
 
 ## Última Atualização: 20/02/2026 - Alterações Admin + Página Criar Conta
 
+## Última Atualização: 20/02/2026 - Correções Dashboard Parceiro + Validação Unicidade
+
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Correções Dashboard Parceiro + Validação Unicidade
+
+### Bugs Corrigidos:
+1. **Texto preto ilegível nos modais** - Corrigido com classes `text-slate-200` para labels e ajuste no componente Dialog
+2. **Erro ao submeter formulário "Criar Indicação"** - Campo `contato_telefone` agora é opcional, adicionado `email_enviado` 
+3. **Validação de unicidade Email/CNPJ/CPF** - Implementada função `validate_unique_registration` que verifica em todas as coleções
+
+### Implementado:
+- **Componente Dialog melhorado**: Não aplica `bg-background` quando classes `bg-*` são fornecidas
+- **Labels com contraste adequado**: Todos os labels nos modais usam `text-slate-200`
+- **Inputs com placeholder visível**: Usando `placeholder:text-slate-500`
+- **Validação cross-collection**: Retorna HTTP 409 com mensagem descritiva quando email/CNPJ/CPF já existe
+- **Selects com tema escuro**: `SelectContent` e `SelectItem` com fundo escuro e texto branco
+
+### Arquivos Modificados:
+- `frontend/src/pages/DashboardParceiro.jsx` - Modals com cores corrigidas
+- `frontend/src/components/ui/dialog.jsx` - Suporte a classes bg-* customizadas
+- `backend/routes/empresas_parceiras.py` - Validação unicidade e contato_telefone opcional
+- `backend/routes/representantes.py` - Validação unicidade
+- `backend/routes/cadastro_publico.py` - Validação unicidade
+- `backend/shared/helpers.py` - Novas funções de validação de unicidade
+
+### Testes:
+- `backend/tests/test_parceiro_dashboard.py` - 29 testes passando
+- `backend/tests/test_uniqueness_validation.py` - 4 testes passando
+
+---
+
+
 ---
 
 ## ✅ ATUALIZAÇÃO 20/02/2026 - Alterações Admin + Página Criar Conta
