@@ -193,7 +193,7 @@ async def get_empresas_clientes_detalhado():
     """Get detailed client companies data with separation between indicated and non-indicated"""
     try:
         # Get all companies
-        todas_empresas = list(db.empresas.find({}))
+        todas_empresas = await db.empresas.find({}).to_list(10000)
         
         # Separate indicated vs non-indicated
         empresas_sem_indicacao = []
@@ -202,7 +202,7 @@ async def get_empresas_clientes_detalhado():
         # Get all indicadores for reference
         indicadores = {}
         for collection in ['contabilidades', 'empresas_parceiras', 'representantes']:
-            for ind in db[collection].find({}):
+            async for ind in db[collection].find({}):
                 ind_id = str(ind.get('_id'))
                 ind_codigo = ind.get('codigo_indicacao') or ind.get('id')
                 indicadores[ind_id] = {
