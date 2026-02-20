@@ -260,36 +260,7 @@ function AdminTreinamentos() {
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="admin-treinamentos">
-      {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
-        <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">NR-1 SOCIAL</h1>
-          <nav className="space-y-2">
-            <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Dashboard
-            </Link>
-            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Relatórios
-            </Link>
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded">
-              Treinamentos
-            </a>
-            <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Configurações
-            </Link>
-          </nav>
-        </div>
-        <div className="absolute bottom-0 w-full p-6">
-          <div className="mb-4">
-            <p className="text-sm text-slate-400">Logado como:</p>
-            <p className="font-semibold">{user?.name}</p>
-          </div>
-          <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
-            <LogOut className="h-4 w-4 mr-2" />
-            Sair
-          </Button>
-        </div>
-      </div>
+      <AdminSidebar />
 
       {/* Main Content */}
       <div className="ml-64 p-8">
