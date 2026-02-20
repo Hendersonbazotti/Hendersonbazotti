@@ -362,6 +362,14 @@ function DashboardEmpresa() {
                 {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
                 Módulo NR-1
               </Link>
+              <Link 
+                to="/empresa/biblioteca-acoes" 
+                className="flex items-center px-4 py-2 rounded hover:bg-slate-800"
+                data-testid="sidebar-biblioteca-acoes"
+              >
+                <Lightbulb className="h-4 w-4 mr-2 text-yellow-400" />
+                Biblioteca de Ações
+              </Link>
             </div>
 
             {/* TELEMEDICINA */}
