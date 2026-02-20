@@ -414,6 +414,14 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/nr1/avaliacao" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaAvaliacaoNR1 />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/empresa/nr1/resultados/:campaignId" 
               element={
                 <PrivateRoute role="empresa">
