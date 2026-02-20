@@ -201,18 +201,20 @@ function RegistrarEmpresaSelfService() {
         razao_social: formData.razao_social,
         nome_fantasia: formData.nome_fantasia,
         email: formData.email.toLowerCase(),
-        whatsapp: formData.whatsapp,
+        telefone: formData.whatsapp,
         cidade: formData.cidade,
-        uf: formData.uf,
+        estado: formData.uf,
         responsavel_nome: formData.responsavel_nome,
+        responsavel_email: formData.email.toLowerCase(),
+        responsavel_telefone: formData.whatsapp,
         responsavel_cargo: formData.responsavel_cargo,
-        responsavel_cpf: formData.responsavel_cpf.replace(/\D/g, ''),
-        num_colaboradores: numColaboradores,
-        senha: formData.senha,
-        monthly_value: monthlyValue,
-        setup_fee: ACTIVATION_FEE,
-        contract_accepted: true,
-        contract_accepted_at: new Date().toISOString()
+        employees_count: String(numColaboradores),
+        plano: numColaboradores <= 30 ? 'Start' : numColaboradores <= 150 ? 'Pro' : numColaboradores <= 500 ? 'Premium' : 'Enterprise',
+        valor_mensal: monthlyValue,
+        valor_setup: ACTIVATION_FEE,
+        aceite_contrato: true,
+        aceite_lgpd: true,
+        senha: formData.senha
       });
 
       setRegistrationData(response.data);
