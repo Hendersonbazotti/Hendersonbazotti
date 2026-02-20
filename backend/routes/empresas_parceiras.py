@@ -483,6 +483,7 @@ async def sync_parceiro_user(
     """
     Sincroniza/recria o usuário para um parceiro aprovado.
     Útil para parceiros que foram aprovados mas não tiveram o usuário criado.
+    Também corrige o role se o usuário existir com role diferente.
     """
     parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
     if not parceiro:
@@ -494,20 +495,35 @@ async def sync_parceiro_user(
             detail="Apenas parceiros aprovados podem ter usuário sincronizado"
         )
     
+    # Normalizar email
+    email = parceiro["email"].lower()
+    
     # Verificar se já existe usuário
-    existing_user = await db.users.find_one({"email": parceiro["email"]})
+    existing_user = await db.users.find_one({"email": email})
     
     if existing_user:
-        # Atualizar empresa_parceira_id se necessário
+        # Atualizar empresa_parceira_id e role se necessário
+        update_fields = {"empresa_parceira_id": parceiro["id"]}
+        changes = []
+        
+        if existing_user.get("role") != "empresa_parceira":
+            update_fields["role"] = "empresa_parceira"
+            changes.append(f"role alterado de '{existing_user.get('role')}' para 'empresa_parceira'")
+        
         if not existing_user.get("empresa_parceira_id"):
+            changes.append("empresa_parceira_id vinculado")
+        
+        if update_fields:
             await db.users.update_one(
-                {"email": parceiro["email"]},
-                {"$set": {"empresa_parceira_id": parceiro["id"]}}
+                {"email": email},
+                {"$set": update_fields}
             )
+        
         return {
             "success": True,
-            "message": "Usuário já existia. Atualizado vínculo com parceiro.",
-            "user_exists": True
+            "message": "Usuário atualizado. " + (", ".join(changes) if changes else "Sem alterações necessárias."),
+            "user_exists": True,
+            "changes": changes
         }
     
     # Criar usuário
