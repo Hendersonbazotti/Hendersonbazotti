@@ -133,7 +133,7 @@ function Login() {
         targetPath = '/dashboard/colaborador';
       } else if (userRole === 'empresa_parceira') {
         targetPath = '/dashboard/parceiro';
-      } else if (['rh', 'empresa', 'admin_empresa'].includes(userRole)) {
+      } else if (['rh', 'empresa', 'admin_empresa', 'empresa_empresa'].includes(userRole)) {
         targetPath = '/dashboard/empresa';
       }
       
