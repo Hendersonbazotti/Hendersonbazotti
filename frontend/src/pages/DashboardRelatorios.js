@@ -363,7 +363,7 @@ function DashboardRelatorios() {
                         {/* Top 5 Ranking */}
                         <div className="space-y-2">
                           {(dados.ranking || []).slice(0, 5).map((parceiro, idx) => (
-                            <div key={parceiro.id} className="flex items-center justify-between p-2 bg-slate-50 rounded">
+                            <div key={parceiro.id || `ranking-${idx}`} className="flex items-center justify-between p-2 bg-slate-50 rounded">
                               <div className="flex items-center gap-2">
                                 <span className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold ${
                                   idx === 0 ? 'bg-yellow-400 text-yellow-900' :
