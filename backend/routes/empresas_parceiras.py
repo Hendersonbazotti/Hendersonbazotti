@@ -559,15 +559,23 @@ async def sync_all_parceiros_users():
     }
 
 
+class PasswordResetRequest(BaseModel):
+    force_new: bool = False  # Se True, gera nova senha mesmo que tenha senha_hash
+
+
 @router.post("/admin/{parceiro_id}/reset-password")
 async def reset_parceiro_password(
-    parceiro_id: str
+    parceiro_id: str,
+    data: Optional[PasswordResetRequest] = None
 ):
     """
     Reseta a senha do parceiro, sincronizando a senha do cadastro original ou gerando nova.
+    Use force_new=True para gerar uma nova senha temporária.
     """
     from shared.helpers import hash_password
     import secrets
+    
+    force_new = data.force_new if data else False
     
     parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
     if not parceiro:
@@ -584,8 +592,8 @@ async def reset_parceiro_password(
             "user_created": True
         }
     
-    # Verificar se parceiro tem senha_hash original
-    if parceiro.get("senha_hash"):
+    # Verificar se parceiro tem senha_hash original e não foi solicitada nova senha
+    if parceiro.get("senha_hash") and not force_new:
         # Usar a senha original do cadastro
         await db.users.update_one(
             {"email": parceiro["email"]},
