@@ -649,7 +649,7 @@ function RegistrarEmpresaSelfService() {
             id="accept-contract"
             checked={contractAccepted}
             onCheckedChange={setContractAccepted}
-            className="mt-1"
+            className="mt-1 bg-white data-[state=checked]:bg-teal-500 data-[state=checked]:border-teal-500 border-2 border-slate-400"
           />
           <label htmlFor="accept-contract" className="text-slate-300 text-sm cursor-pointer">
             Li e aceito os termos do contrato de prestação de serviços. Declaro que as informações 
