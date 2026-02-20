@@ -262,68 +262,117 @@ function DashboardEmpresa() {
         
         <div className="flex-1 overflow-y-auto px-6">
           <nav className="space-y-2">
+            {/* Dashboard */}
             <a href="#" className="block px-4 py-2 bg-slate-800 rounded">
               Dashboard
             </a>
-            <Link 
-              to="/empresa/nr1/campanhas" 
-              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => {
-                if (isBlocked || isReadOnly) {
-                  e.preventDefault();
-                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
-                }
-              }}
-            >
-              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
-              Avaliações NR-1
-            </Link>
-            <Link 
-              to="/empresa/configuracoes" 
-              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => {
-                if (isBlocked || isReadOnly) {
-                  e.preventDefault();
-                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
-                }
-              }}
-            >
-              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
-              Configurações
-            </Link>
-            <Link 
-              to={`/empresa/${user.empresa_id || user.tenant_id}/treinamentos`} 
-              className={`block px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => {
-                if (isBlocked || isReadOnly) {
-                  e.preventDefault();
-                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
-                }
-              }}
-            >
-              {(isBlocked || isReadOnly) && <Lock className="inline h-4 w-4 mr-2" />}
-              Treinamentos
-            </Link>
-            <Link 
-              to="/dashboard/empresa/treinamento-gestores" 
-              className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
-              onClick={(e) => {
-                if (isBlocked || isReadOnly) {
-                  e.preventDefault();
-                  if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
-                }
-              }}
-              data-testid="sidebar-treinamento-gestores"
-            >
-              <GraduationCap className="h-4 w-4 mr-2 text-purple-400" />
-              {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
-              Treinar Gestores
-            </Link>
-            <Link to={`/empresa/${user.empresa_id || user.tenant_id}/financeiro`} className="block px-4 py-2 hover:bg-slate-800 rounded">
-              Financeiro
-            </Link>
-            
-            {/* Telemedicina */}
+
+            {/* CONFIGURAÇÕES */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Configurações</p>
+              <Link 
+                to="/empresa/configuracoes" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-configurar-empresa"
+              >
+                <Building2 className="h-4 w-4 mr-2 text-blue-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Configurar Empresa
+              </Link>
+              <Link 
+                to="/empresa/colaboradores" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-gestao-funcionarios"
+              >
+                <Users className="h-4 w-4 mr-2 text-green-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Gestão de Funcionários
+              </Link>
+            </div>
+
+            {/* TREINAMENTOS */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Treinamentos</p>
+              <Link 
+                to="/dashboard/empresa/treinamento-gestores" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-treinamento-gestores"
+              >
+                <GraduationCap className="h-4 w-4 mr-2 text-purple-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Treinamento de Gestores
+              </Link>
+              <Link 
+                to={`/empresa/${user.empresa_id || user.tenant_id}/treinamentos`} 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-treinamento-colaboradores"
+              >
+                <GraduationCap className="h-4 w-4 mr-2 text-teal-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Treinamento de Colaboradores
+              </Link>
+              <Link 
+                to="/empresa/telemedicina" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-ver-planos"
+              >
+                <Heart className="h-4 w-4 mr-2 text-rose-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Ver Planos (Telemedicina)
+              </Link>
+            </div>
+
+            {/* AVALIAÇÃO / MÓDULO NR-1 */}
+            <div className="pt-4 mt-4 border-t border-slate-700">
+              <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Avaliação</p>
+              <Link 
+                to="/empresa/nr1/avaliacao" 
+                className={`flex items-center px-4 py-2 rounded ${(isBlocked || isReadOnly) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-slate-800'}`}
+                onClick={(e) => {
+                  if (isBlocked || isReadOnly) {
+                    e.preventDefault();
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
+                  }
+                }}
+                data-testid="sidebar-modulo-nr1"
+              >
+                <Brain className="h-4 w-4 mr-2 text-amber-400" />
+                {(isBlocked || isReadOnly) && <Lock className="inline h-3 w-3 mr-1" />}
+                Módulo NR-1
+              </Link>
+            </div>
+
+            {/* TELEMEDICINA */}
             <div className="pt-4 mt-4 border-t border-slate-700">
               <p className="px-4 text-xs text-slate-500 uppercase tracking-wider mb-2">Telemedicina</p>
               <Link 
@@ -332,7 +381,7 @@ function DashboardEmpresa() {
                 onClick={(e) => {
                   if (isBlocked || isReadOnly) {
                     e.preventDefault();
-                    if (isReadOnly) toast.info('Cadastro de colaboradores disponível após pagamento do setup');
+                    if (isReadOnly) toast.info('Funcionalidade disponível após pagamento do setup');
                   }
                 }}
                 data-testid="sidebar-colaboradores"
