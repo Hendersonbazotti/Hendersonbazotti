@@ -476,6 +476,89 @@ async def toggle_ativo_parceiro(
     }
 
 
+@router.post("/admin/{parceiro_id}/sync-user")
+async def sync_parceiro_user(
+    parceiro_id: str
+):
+    """
+    Sincroniza/recria o usuário para um parceiro aprovado.
+    Útil para parceiros que foram aprovados mas não tiveram o usuário criado.
+    """
+    parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
+    if not parceiro:
+        raise HTTPException(status_code=404, detail="Empresa parceira não encontrada")
+    
+    if parceiro.get("status") != "aprovado":
+        raise HTTPException(
+            status_code=400, 
+            detail="Apenas parceiros aprovados podem ter usuário sincronizado"
+        )
+    
+    # Verificar se já existe usuário
+    existing_user = await db.users.find_one({"email": parceiro["email"]})
+    
+    if existing_user:
+        # Atualizar empresa_parceira_id se necessário
+        if not existing_user.get("empresa_parceira_id"):
+            await db.users.update_one(
+                {"email": parceiro["email"]},
+                {"$set": {"empresa_parceira_id": parceiro["id"]}}
+            )
+        return {
+            "success": True,
+            "message": "Usuário já existia. Atualizado vínculo com parceiro.",
+            "user_exists": True
+        }
+    
+    # Criar usuário
+    await create_parceiro_user(db, parceiro)
+    
+    return {
+        "success": True,
+        "message": "Usuário criado com sucesso para o parceiro!",
+        "user_exists": False
+    }
+
+
+@router.post("/admin/sync-all-users")
+async def sync_all_parceiros_users():
+    """
+    Sincroniza usuários para todos os parceiros aprovados que ainda não têm usuário.
+    """
+    parceiros_aprovados = await db.empresas_parceiras.find(
+        {"status": "aprovado"},
+        {"_id": 0}
+    ).to_list(500)
+    
+    created = 0
+    skipped = 0
+    errors = []
+    
+    for parceiro in parceiros_aprovados:
+        try:
+            existing = await db.users.find_one({"email": parceiro["email"]})
+            if existing:
+                skipped += 1
+                continue
+            
+            await create_parceiro_user(db, parceiro)
+            created += 1
+        except Exception as e:
+            errors.append({
+                "parceiro_id": parceiro.get("id"),
+                "email": parceiro.get("email"),
+                "error": str(e)
+            })
+    
+    return {
+        "success": True,
+        "created": created,
+        "skipped": skipped,
+        "errors": errors,
+        "total_aprovados": len(parceiros_aprovados)
+    }
+
+
 @router.get("/admin/{parceiro_id}")
 async def get_empresa_parceira_detail(
     parceiro_id: str
