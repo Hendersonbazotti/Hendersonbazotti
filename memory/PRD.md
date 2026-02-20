@@ -3,7 +3,30 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 20/02/2026 - Fluxo Aprovação/Rejeição Parceiros
+## Última Atualização: 20/02/2026 - Página Admin Campanhas NR-1
+
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Página Admin Campanhas NR-1
+
+### Implementado:
+- **Nova página**: `/admin/campanhas-nr1` - Visão consolidada de todas as avaliações psicossociais
+- **Backend**: Endpoint `GET /api/reports/admin/campanhas-nr1` com métricas e dados das campanhas
+- **Frontend**: Página com cards de métricas, distribuição de risco, filtros e tabela de campanhas
+- **Link no menu**: Adicionado na seção "Operacional" do AdminSidebar
+
+### Funcionalidades:
+- Cards de métricas: Total, Em Andamento, Concluídas, Participação Média
+- Distribuição por classificação de risco (Baixo, Moderado, Alto, Crítico, Não Avaliado)
+- Filtros: Busca por empresa/CNPJ/campanha, status, risco
+- Tabela ordenável com detalhes de cada campanha
+- Badges coloridos para status e classificação de risco
+
+### Arquivos:
+- `backend/routes/reports.py` - Endpoint adicionado
+- `frontend/src/pages/admin/AdminCampanhasNR1.jsx` - Nova página
+- `frontend/src/components/AdminSidebar.jsx` - Link adicionado
+- `frontend/src/App.js` - Rota adicionada
 
 ---
 
