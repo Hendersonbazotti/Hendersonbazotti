@@ -438,14 +438,10 @@ function DashboardParceiro() {
                 <TrendingUp className="h-10 w-10 text-emerald-400" />
               </div>
             </div>
-            <div className="mt-4 pt-4 border-t border-emerald-500/20 grid grid-cols-2 gap-4 text-sm">
+            <div className="mt-4 pt-4 border-t border-emerald-500/20">
               <div>
-                <p className="text-emerald-300/70">Comissão padrão</p>
-                <p className="text-emerald-300 font-medium">25% sobre R$ 29,90/funcionário</p>
-              </div>
-              <div>
-                <p className="text-emerald-300/70">Pagamento até dia 5</p>
-                <p className="text-emerald-300 font-medium">23% (desconto pontualidade)</p>
+                <p className="text-emerald-300/70">Modelo de Comissão</p>
+                <p className="text-emerald-300 font-medium">25% fixo sobre R$ 29,90/funcionário/mês</p>
               </div>
             </div>
           </CardContent>
