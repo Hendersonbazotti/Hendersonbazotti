@@ -75,20 +75,6 @@ function AdminSidebar({ badges: propBadges }) {
             Empresas Clientes
           </Link>
           <Link 
-            to="/admin/self-registrations" 
-            className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/self-registrations') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
-          >
-            <span>
-              <Building2 className="h-4 w-4 inline mr-2" />
-              Cadastros Self-Service
-            </span>
-            {badges.self_registrations > 0 && (
-              <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse">
-                {badges.self_registrations}
-              </span>
-            )}
-          </Link>
-          <Link 
             to="/crm" 
             className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActiveGroup(['/crm']) ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
           >
