@@ -559,6 +559,7 @@ function AdminFinanceiroParceiros() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
