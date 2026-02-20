@@ -230,16 +230,8 @@ function DashboardEmpresa() {
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="dashboard-empresa">
-      {/* Trial Banner */}
-      {isTrial && trialDaysLeft !== null && (
-        <TrialBanner 
-          daysLeft={trialDaysLeft} 
-          onPayClick={() => setShowPayModal(true)} 
-        />
-      )}
-
       {/* Sidebar */}
-      <div className={`fixed ${isTrial ? 'top-[76px]' : 'top-0'} inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col`}>
+      <div className="fixed top-0 inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col">
         <div className="p-6 flex-shrink-0">
           <div className="flex items-center justify-between mb-8">
             <NR1Logo />
