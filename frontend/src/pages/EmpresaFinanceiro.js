@@ -206,37 +206,57 @@ function EmpresaFinanceiro() {
         )}
 
         {/* Status Assinatura */}
-        <div className={`p-6 rounded-lg border-2 mb-8 ${
-          subscription.status === 'active' ? 'bg-green-50 border-green-200' :
-          subscription.status === 'overdue' ? 'bg-yellow-50 border-yellow-200' :
-          'bg-red-50 border-red-200'
-        }`} data-testid="status-card">
-          <div className="flex justify-between items-start">
-            <div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-2">Status da Assinatura</h3>
-              <div className="mb-4">
-                {getStatusBadge(subscription.status)}
-              </div>
-              {subscription.status === 'blocked' && (
-                <div className="bg-red-100 border border-red-300 rounded p-4 mb-4">
-                  <p className="text-red-800 font-semibold">
-                    ⚠️ Acesso bloqueado a partir de {new Date(subscription.block_date).toLocaleDateString('pt-BR')} por falta de pagamento.
-                  </p>
-                  <p className="text-red-700 text-sm mt-2">
-                    Entre em contato com o suporte ou regularize o pagamento para reativar o acesso.
-                  </p>
+        {hasSubscription ? (
+          <div className={`p-6 rounded-lg border-2 mb-8 ${
+            subscription.status === 'active' ? 'bg-green-50 border-green-200' :
+            subscription.status === 'overdue' ? 'bg-yellow-50 border-yellow-200' :
+            'bg-red-50 border-red-200'
+          }`} data-testid="status-card">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="text-xl font-semibold text-slate-900 mb-2">Status da Assinatura</h3>
+                <div className="mb-4">
+                  {getStatusBadge(subscription.status)}
                 </div>
-              )}
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-slate-600">Plano</p>
-              <p className="text-xl font-bold text-slate-900">{subscription.plan_name}</p>
-              <p className="text-2xl font-bold text-green-600 mt-2">R$ {subscription.amount.toFixed(2)}/mês</p>
+                {subscription.status === 'blocked' && (
+                  <div className="bg-red-100 border border-red-300 rounded p-4 mb-4">
+                    <p className="text-red-800 font-semibold">
+                      Acesso bloqueado a partir de {new Date(subscription.block_date).toLocaleDateString('pt-BR')} por falta de pagamento.
+                    </p>
+                    <p className="text-red-700 text-sm mt-2">
+                      Entre em contato com o suporte ou regularize o pagamento para reativar o acesso.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-slate-600">Plano</p>
+                <p className="text-xl font-bold text-slate-900">{subscription.plan_name}</p>
+                <p className="text-2xl font-bold text-green-600 mt-2">R$ {subscription.amount.toFixed(2)}/mês</p>
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-amber-50 border-2 border-amber-200 p-6 rounded-lg mb-8" data-testid="no-subscription-card">
+            <div className="flex items-start gap-4">
+              <AlertTriangle className="h-8 w-8 text-amber-600 mt-1" />
+              <div className="flex-1">
+                <h3 className="text-xl font-semibold text-slate-900 mb-2">Sem Assinatura Ativa</h3>
+                <p className="text-slate-600 mb-4">
+                  Esta empresa ainda não possui uma assinatura configurada. 
+                  Complete o pagamento da taxa de ativação para começar a usar todos os recursos da plataforma.
+                </p>
+                <Button className="bg-teal-600 hover:bg-teal-700 text-white">
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Ativar Assinatura
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
-        {/* Próximo Vencimento */}
+        {/* Próximo Vencimento - só mostra se tiver assinatura */}
+        {hasSubscription && (
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm">
             <div className="flex items-center gap-4">
