@@ -298,16 +298,35 @@ async def get_representante_detail(representante_id: str):
 
 async def create_representante_user(db, representante: dict):
     """Cria um usuário para o representante acessar o dashboard."""
+    from shared.helpers import hash_password
+    import secrets
+    
     # Verificar se já existe usuário
     existing = await db.users.find_one({"email": representante["email"]})
     if existing:
+        # Se já existe, apenas atualizar o representante_id se necessário
+        if not existing.get("representante_id"):
+            await db.users.update_one(
+                {"email": representante["email"]},
+                {"$set": {"representante_id": representante["id"]}}
+            )
         return
+    
+    # Se não tem senha_hash, gerar senha temporária
+    if "senha_hash" not in representante or not representante.get("senha_hash"):
+        # Gerar senha temporária: primeiras 4 letras do nome + 4 dígitos
+        nome = representante.get("nome", "Representante")
+        temp_password = nome[:4].capitalize() + secrets.token_hex(2)
+        password_hash = hash_password(temp_password)
+        # Nota: Em produção, enviar esta senha por email
+    else:
+        password_hash = representante["senha_hash"]
     
     user = {
         "id": str(uuid.uuid4()),
         "email": representante["email"],
-        "name": representante["nome"],
-        "password": representante["senha_hash"],  # Já está hasheado
+        "name": representante.get("nome", "Representante"),
+        "password": password_hash,
         "role": "representante",
         "representante_id": representante["id"],
         "is_active": True,
