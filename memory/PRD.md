@@ -23,11 +23,10 @@ Plataforma completa de gestão de conformidade NR-1 e telemedicina para empresas
 │   └── server.py        # Servidor principal
 ├── frontend/
 │   ├── src/
-│   │   ├── components/  # Componentes reutilizáveis
-│   │   │   └── AdminSidebar.jsx  # Sidebar compartilhado
-│   │   ├── pages/       # Páginas da aplicação
-│   │   └── context/     # Contextos React
-│   └── .env
+│   │   ├── components/
+│   │   │   ├── AdminSidebar.jsx    # Sidebar compartilhado ADMIN
+│   │   │   └── EmpresaSidebar.jsx  # Sidebar compartilhado EMPRESA
+│   │   └── pages/
 └── memory/
     └── PRD.md
 ```
@@ -41,68 +40,30 @@ Plataforma completa de gestão de conformidade NR-1 e telemedicina para empresas
 - JWT com refresh token
 - Validação de unicidade (Email, CNPJ, CPF)
 
-### ✅ Painel Administrativo (Admin)
-- Dashboard com métricas
-- Gestão de Empresas Clientes
-- CRM / Pipeline de Vendas
-- Gestão de Parceiros e Representantes
-- Controle de Inadimplência
-- Sistema de Notificações
-- Configurações do Sistema
-
 ### ✅ Sidebar Admin Unificado (CORRIGIDO - 20/02/2026)
-- **Problema**: Sidebar estava colapsando/desaparecendo em várias páginas
-- **Solução**: Aplicado componente `AdminSidebar.jsx` compartilhado em TODAS as páginas admin
-- **Páginas corrigidas**:
-  - AdminSelfRegistrations.jsx
-  - AdminNotificacoesPage.jsx
-  - AdminTreinamentos.js
-  - AdminEmails.js
-  - DashboardInadimplencia.js
-  - DashboardResgates.js
-  - CRMPage.js
-  - OwnershipAdmin.js
-  - MaterialsAdmin.js
-  - AutomationPage.js
-  - DashboardConfiguracoes.js
-  - LawyerApprovalPage.jsx
+- Aplicado componente `AdminSidebar.jsx` compartilhado em TODAS as 12 páginas admin
+- Sidebar fixo e consistente em toda navegação
 
-### ✅ Painel Empresa Parceira
-- Dashboard com métricas
-- Gestão de Indicações
-- Modais com tema escuro corrigido
+### ✅ Sidebar Empresa Criado (20/02/2026)
+- Novo componente `EmpresaSidebar.jsx` com mesmo estilo visual do admin
+- Ícones na cor teal-400 (verde água)
+- Separadores de categoria com texto teal-400
+- Estrutura organizada:
+  - Principal: Dashboard
+  - Configurações: Configurar Empresa, Gestão de Funcionários
+  - Treinamentos: Gestores, Colaboradores, Ver Planos
+  - Avaliação NR-1: Módulo NR-1, Biblioteca de Ações
+  - Telemedicina: Colaboradores, Aprovações Portal
+  - Evidências RH: Políticas, Plano de Ação, Reuniões, Biblioteca
+  - Financeiro
 
-### ✅ Cadastro Self-Service
-- Registro de empresas direto pelo site
-- Validação de dados únicos
-- Checkbox de termos corrigido
+### ✅ Correção de Cálculos (20/02/2026)
+- Corrigido exibição de "Leads por Segmento" para mostrar também os Arquivados
+- Agora: 7 Aprovados + 2 Pendentes + 1 Arquivados = 10 Total (matemática correta)
 
----
-
-## Tarefas Pendentes
-
-### 🔴 P1 - Alta Prioridade
-1. **Verificar navegação "Empresas Clientes"**
-   - Testar todos os links do sidebar do dashboard empresa
-   - Corrigir rotas incorretas
-
-2. **Portal do Colaborador**
-   - Investigar modal que "não acontece nada" ao finalizar cadastro
-
-### 🟠 P2 - Média Prioridade
-1. **Assinatura Digital para Reuniões e Atas**
-   - Propor solução técnica
-   - Avaliar bibliotecas de terceiros
-
-2. **Políticas e Comunicados**
-   - Criar conteúdo que aparece no portal do colaborador
-   - Gerar link compartilhável
-
-### ⚪ P3 - Backlog
-1. **Módulo de Documentos + Assinatura Eletrônica** (adiado pelo usuário)
-2. **Integração Asaas** (aguardando credenciais)
-3. **Popular Biblioteca de Ações** (aguardando conteúdo)
-4. **EPIC D - Telemedicina Admin UI** (bloqueado)
+### ✅ Remoção de Páginas (20/02/2026)
+- Removida rota `/empresa/nr1/campanhas`
+- Links atualizados para apontar para `/empresa/nr1/avaliacao`
 
 ---
 
@@ -115,25 +76,35 @@ Plataforma completa de gestão de conformidade NR-1 e telemedicina para empresas
 
 ---
 
-## Integrações
+## Tarefas Pendentes
 
-- **Google Workspace (SMTP)**: ✅ Operacional
-- **Zenvia (SMS)**: ⏳ Planejado
-- **Asaas (Pagamentos)**: ⏳ Aguardando credenciais
-- **ReportLab**: ✅ PDF generation
-- **Lucide-React**: ✅ Ícones
+### 🔴 P0 - Crítico
+1. **Testar dashboard empresa** - Criar/usar credenciais de empresa para validar novo sidebar
+2. **Modal Portal do Colaborador** - Não acontece nada ao clicar no final do cadastro
+
+### 🟠 P1 - Alta Prioridade
+1. **Verificar todas as navegações** - Testar cada link do sidebar empresa
+2. **Corrigir fluxo de configuração** - Configurar Empresa → Setup → Setores/Turnos/Cargos
+
+### ⚪ P2 - Backlog
+- Assinatura digital para Reuniões e Atas
+- Políticas e Comunicados com link compartilhável
+- Módulo de Documentos (adiado)
+- Integração Asaas (aguardando credenciais)
+- Popular Biblioteca de Ações
 
 ---
 
-## Changelog Recente
+## Changelog
 
-### 20/02/2026
-- ✅ Corrigido sidebar admin - aplicado componente compartilhado em 12 páginas
-- ✅ Sidebar agora é consistente e fixo em todas as páginas administrativas
+### 20/02/2026 - Sessão 2
+- ✅ Criado componente `EmpresaSidebar.jsx` no estilo do admin
+- ✅ Integrado EmpresaSidebar no DashboardEmpresa.js
+- ✅ Corrigido cálculo de Leads por Segmento (adicionado Arquivados)
+- ✅ Removida rota `/empresa/nr1/campanhas`
+- ✅ Atualizados links de campanhas → avaliacao
 
-### Sessão Anterior
+### 20/02/2026 - Sessão 1
+- ✅ Corrigido sidebar admin em 12 páginas
 - ✅ Corrigido login de parceiros aprovados
-- ✅ Corrigido UI dark mode nos modais do parceiro
-- ✅ Implementada validação de unicidade (Email/CNPJ/CPF)
-- ✅ Corrigido cadastro self-service (checkbox e erro JS)
-- ✅ Iniciada reorganização do dashboard "Empresas Clientes"
+- ✅ Implementada validação de unicidade
