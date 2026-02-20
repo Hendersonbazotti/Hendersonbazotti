@@ -559,6 +559,62 @@ async def sync_all_parceiros_users():
     }
 
 
+@router.post("/admin/{parceiro_id}/reset-password")
+async def reset_parceiro_password(
+    parceiro_id: str
+):
+    """
+    Reseta a senha do parceiro, sincronizando a senha do cadastro original ou gerando nova.
+    """
+    from shared.helpers import hash_password
+    import secrets
+    
+    parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id})
+    if not parceiro:
+        raise HTTPException(status_code=404, detail="Empresa parceira não encontrada")
+    
+    # Buscar usuário
+    user = await db.users.find_one({"email": parceiro["email"]})
+    if not user:
+        # Criar usuário se não existir
+        await create_parceiro_user(db, parceiro)
+        return {
+            "success": True,
+            "message": "Usuário criado com a senha do cadastro original.",
+            "user_created": True
+        }
+    
+    # Verificar se parceiro tem senha_hash original
+    if parceiro.get("senha_hash"):
+        # Usar a senha original do cadastro
+        await db.users.update_one(
+            {"email": parceiro["email"]},
+            {"$set": {"password": parceiro["senha_hash"]}}
+        )
+        return {
+            "success": True,
+            "message": "Senha sincronizada com o cadastro original. O parceiro pode usar a mesma senha que definiu no cadastro.",
+            "password_synced": True
+        }
+    else:
+        # Gerar nova senha temporária
+        temp_password = parceiro.get("responsavel_nome", "Parceiro")[:4].capitalize() + secrets.token_hex(2)
+        password_hash = hash_password(temp_password)
+        
+        await db.users.update_one(
+            {"email": parceiro["email"]},
+            {"$set": {"password": password_hash}}
+        )
+        
+        # Em produção, enviar por email
+        return {
+            "success": True,
+            "message": f"Nova senha temporária gerada: {temp_password}",
+            "temp_password": temp_password,
+            "password_generated": True
+        }
+
+
 @router.get("/admin/{parceiro_id}")
 async def get_empresa_parceira_detail(
     parceiro_id: str
