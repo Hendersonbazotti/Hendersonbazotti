@@ -71,33 +71,20 @@ function AdminEmails() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50">
-        <RefreshCw className="w-8 h-8 animate-spin text-teal-500" />
+      <div className="min-h-screen bg-slate-50">
+        <AdminSidebar />
+        <div className="ml-64 flex items-center justify-center min-h-screen">
+          <RefreshCw className="w-8 h-8 animate-spin text-teal-500" />
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="admin-emails">
-      {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white">
-        <div className="p-6">
-          <h1 className="text-xl font-bold mb-8">NR-1 SOCIAL</h1>
-          <nav className="space-y-2">
-            <Link to="/dashboard/admin" className="block px-4 py-2 hover:bg-slate-800 rounded">Dashboard</Link>
-            <Link to="/relatorios" className="block px-4 py-2 hover:bg-slate-800 rounded">Relatorios</Link>
-            <Link to="/admin/treinamentos" className="block px-4 py-2 hover:bg-slate-800 rounded">Treinamentos</Link>
-            <Link to="/inadimplencia" className="block px-4 py-2 hover:bg-slate-800 rounded">Inadimplencia</Link>
-            <Link to="/resgates" className="block px-4 py-2 hover:bg-slate-800 rounded">Resgates</Link>
-            <a href="#" className="block px-4 py-2 bg-slate-800 rounded">Emails</a>
-            <Link to="/configuracoes" className="block px-4 py-2 hover:bg-slate-800 rounded">Configuracoes</Link>
-            <Link to="/" className="block px-4 py-2 hover:bg-slate-800 rounded">Home Publica</Link>
-          </nav>
-        </div>
-        <div className="absolute bottom-0 w-full p-6">
-          <div className="mb-4">
-            <p className="text-sm text-slate-400">Logado como:</p>
-            <p className="font-semibold">{user?.name}</p>
+      <AdminSidebar />
+      
+      <div className="ml-64">
           </div>
           <Button onClick={logout} variant="outline" className="w-full text-white border-slate-700 hover:bg-slate-800">
             <LogOut className="h-4 w-4 mr-2" />
