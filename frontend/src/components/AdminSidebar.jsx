@@ -1,15 +1,44 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
   AlertTriangle, LogOut, Handshake, Scale
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-function AdminSidebar({ badges = {} }) {
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+function AdminSidebar({ badges: propBadges }) {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const [badges, setBadges] = useState(propBadges || {});
+  
+  // Buscar badges se não foram passados como prop
+  useEffect(() => {
+    if (!propBadges) {
+      fetchBadges();
+      const interval = setInterval(fetchBadges, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [propBadges]);
+  
+  // Atualizar badges quando prop mudar
+  useEffect(() => {
+    if (propBadges) {
+      setBadges(propBadges);
+    }
+  }, [propBadges]);
+  
+  const fetchBadges = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/sidebar-badges`);
+      setBadges(response.data);
+    } catch (error) {
+      console.error('Error fetching badges:', error);
+    }
+  };
   
   const isActive = (path) => location.pathname === path;
   const isActiveGroup = (paths) => paths.some(p => location.pathname.startsWith(p));
