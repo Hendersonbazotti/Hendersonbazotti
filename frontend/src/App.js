@@ -406,14 +406,7 @@ function App() {
                 </PrivateRoute>
               } 
             />
-            <Route 
-              path="/empresa/nr1/campanhas" 
-              element={
-                <PrivateRoute role="empresa">
-                  <EmpresaCampanhas />
-                </PrivateRoute>
-              } 
-            />
+            {/* Rota removida conforme solicitação: /empresa/nr1/campanhas */}
             <Route 
               path="/empresa/nr1/avaliacao" 
               element={
