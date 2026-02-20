@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { toast } from 'sonner';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Building2, Check, X, Eye, Clock, CheckCircle, XCircle, 
   Search, Filter, RefreshCw, MapPin, Mail, Phone, Globe
