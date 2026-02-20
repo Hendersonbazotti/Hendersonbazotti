@@ -210,7 +210,10 @@ async def cadastrar_empresa_parceira(
     Validações:
     - Segmento obrigatório (um dos 8 segmentos)
     - Limite de 3 parceiros por cidade/segmento
+    - Email e CNPJ únicos em todo o sistema
     """
+    from shared.helpers import validate_unique_registration
+    
     # Validar segmento
     segmentos_validos = [s["id"] for s in SEGMENTOS_PARCEIROS]
     if data.segmento not in segmentos_validos:
@@ -219,18 +222,17 @@ async def cadastrar_empresa_parceira(
             detail=f"Segmento inválido. Escolha um dos seguintes: {', '.join(segmentos_validos)}"
         )
     
-    # Verificar se já existe cadastro com este CNPJ ou email
-    existing = await db.empresas_parceiras.find_one({
-        "$or": [
-            {"cnpj": data.cnpj},
-            {"email": data.email}
-        ]
-    })
+    # Verificar unicidade de email e CNPJ em todo o sistema
+    validation = await validate_unique_registration(
+        db,
+        email=data.email,
+        cnpj=data.cnpj
+    )
     
-    if existing:
+    if not validation["valid"]:
         raise HTTPException(
-            status_code=400, 
-            detail="Já existe um cadastro com este CNPJ ou email"
+            status_code=409,
+            detail=validation["error_message"]
         )
     
     # Verificar limite de parceiros na cidade/segmento
