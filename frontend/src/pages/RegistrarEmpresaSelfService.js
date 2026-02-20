@@ -210,7 +210,7 @@ function RegistrarEmpresaSelfService() {
         num_colaboradores: numColaboradores,
         senha: formData.senha,
         monthly_value: monthlyValue,
-        setup_fee: SETUP_FEE,
+        setup_fee: ACTIVATION_FEE,
         contract_accepted: true,
         contract_accepted_at: new Date().toISOString()
       });
