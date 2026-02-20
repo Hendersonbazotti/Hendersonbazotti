@@ -319,53 +319,207 @@ export default function EmpresaAprovacoesPortal() {
           {/* Pendentes Tab */}
           <TabsContent value="pendentes" className="space-y-6">
             {/* Sub-section: Colaboradores Pendentes */}
-            {colaboradores.length > 0 && (
+            {filteredColaboradores.length > 0 && (
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                   <Users className="h-5 w-5 text-blue-400" />
-                  Colaboradores Pendentes ({colaboradores.length})
+                  Colaboradores Pendentes ({filteredColaboradores.length})
                 </h3>
-            </TabsTrigger>
-            <TabsTrigger value="familiares" className="data-[state=active]:bg-teal-600">
-              <Heart className="h-4 w-4 mr-2" />
-              Familiares ({familiares.length})
-            </TabsTrigger>
-          </TabsList>
+                {filteredColaboradores.map((colab) => (
+                  <Card key={colab.id} className="bg-slate-800 border-slate-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
+                              <User className="h-6 w-6 text-blue-400" />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-semibold text-white">{colab.nome_completo}</h3>
+                              <p className="text-slate-400 text-sm">{colab.email}</p>
+                            </div>
+                            <Badge className="bg-amber-600 ml-2">Pendente</Badge>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Phone className="h-4 w-4" />
+                              {colab.celular || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Building2 className="h-4 w-4" />
+                              {colab.empresa || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Clock className="h-4 w-4" />
+                              {colab.turno || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Calendar className="h-4 w-4" />
+                              {formatDate(colab.created_at)}
+                            </div>
+                          </div>
+                        </div>
 
-          {/* Colaboradores Tab */}
-          <TabsContent value="colaboradores" className="space-y-4">
-            {filteredColaboradores.length === 0 ? (
+                        <div className="flex items-center gap-2 ml-4">
+                          <Button
+                            onClick={() => handleAprovar('colaborador', colab.id, colab.nome_completo)}
+                            disabled={processingId === colab.id}
+                            className="bg-green-600 hover:bg-green-700"
+                            data-testid={`aprovar-colab-${colab.id}`}
+                          >
+                            {processingId === colab.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <>
+                                <CheckCircle2 className="h-4 w-4 mr-2" />
+                                Aprovar
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            onClick={() => openRejectModal('colaborador', colab.id, colab.nome_completo)}
+                            disabled={processingId === colab.id}
+                            variant="outline"
+                            className="border-red-600 text-red-400 hover:bg-red-600/20"
+                            data-testid={`rejeitar-colab-${colab.id}`}
+                          >
+                            <XCircle className="h-4 w-4 mr-2" />
+                            Rejeitar
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Sub-section: Familiares Pendentes */}
+            {filteredFamiliares.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Heart className="h-5 w-5 text-rose-400" />
+                  Familiares Pendentes ({filteredFamiliares.length})
+                </h3>
+                {filteredFamiliares.map((fam) => (
+                  <Card key={fam.id} className="bg-slate-800 border-slate-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-12 h-12 bg-rose-500/20 rounded-full flex items-center justify-center">
+                              <Heart className="h-6 w-6 text-rose-400" />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-semibold text-white">{fam.nome_completo}</h3>
+                              <p className="text-slate-400 text-sm">{fam.parentesco}</p>
+                            </div>
+                            <Badge className="bg-amber-600 ml-2">Telemedicina</Badge>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <User className="h-4 w-4" />
+                              CPF: {fam.cpf || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Mail className="h-4 w-4" />
+                              {fam.email || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Phone className="h-4 w-4" />
+                              {fam.telefone || '-'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                              <Calendar className="h-4 w-4" />
+                              Nasc: {fam.data_nascimento || '-'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 ml-4">
+                          <Button
+                            onClick={() => handleAprovar('familiar', fam.id, fam.nome_completo)}
+                            disabled={processingId === fam.id}
+                            className="bg-green-600 hover:bg-green-700"
+                            data-testid={`aprovar-fam-${fam.id}`}
+                          >
+                            {processingId === fam.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <>
+                                <CheckCircle2 className="h-4 w-4 mr-2" />
+                                Aprovar
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            onClick={() => openRejectModal('familiar', fam.id, fam.nome_completo)}
+                            disabled={processingId === fam.id}
+                            variant="outline"
+                            className="border-red-600 text-red-400 hover:bg-red-600/20"
+                            data-testid={`rejeitar-fam-${fam.id}`}
+                          >
+                            <XCircle className="h-4 w-4 mr-2" />
+                            Rejeitar
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Empty state */}
+            {filteredColaboradores.length === 0 && filteredFamiliares.length === 0 && (
+              <Card className="bg-slate-800 border-slate-700">
+                <CardContent className="py-12 text-center">
+                  <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-3" />
+                  <p className="text-slate-400">Nenhuma aprovação pendente!</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Colaboradores Ativos Tab */}
+          <TabsContent value="ativos" className="space-y-4">
+            {colaboradoresAtivos.length === 0 ? (
               <Card className="bg-slate-800 border-slate-700">
                 <CardContent className="py-12 text-center">
                   <Users className="h-12 w-12 text-slate-600 mx-auto mb-3" />
-                  <p className="text-slate-400">Nenhum colaborador pendente de aprovação</p>
+                  <p className="text-slate-400">Nenhum colaborador ativo</p>
                 </CardContent>
               </Card>
             ) : (
-              filteredColaboradores.map((colab) => (
+              colaboradoresAtivos.filter(c => 
+                c.nome_completo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                c.email?.toLowerCase().includes(searchTerm.toLowerCase())
+              ).map((colab) => (
                 <Card key={colab.id} className="bg-slate-800 border-slate-700">
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
-                            <User className="h-6 w-6 text-blue-400" />
+                          <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
+                            <User className="h-6 w-6 text-green-400" />
                           </div>
                           <div>
-                            <h3 className="text-lg font-semibold text-white">{colab.nome_completo}</h3>
+                            <h3 className="text-lg font-semibold text-white">{colab.nome_completo || colab.nome}</h3>
                             <p className="text-slate-400 text-sm">{colab.email}</p>
                           </div>
-                          <Badge className="bg-amber-600 ml-2">Pendente</Badge>
+                          <Badge className="bg-green-600 ml-2">Ativo</Badge>
                         </div>
                         
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                           <div className="flex items-center gap-2 text-slate-400 text-sm">
                             <Phone className="h-4 w-4" />
-                            {colab.celular || '-'}
+                            {colab.celular || colab.telefone || '-'}
                           </div>
                           <div className="flex items-center gap-2 text-slate-400 text-sm">
                             <Building2 className="h-4 w-4" />
-                            {colab.empresa || '-'}
+                            {colab.setor || colab.cargo || '-'}
                           </div>
                           <div className="flex items-center gap-2 text-slate-400 text-sm">
                             <Clock className="h-4 w-4" />
@@ -380,24 +534,23 @@ export default function EmpresaAprovacoesPortal() {
 
                       <div className="flex items-center gap-2 ml-4">
                         <Button
-                          onClick={() => handleAprovar('colaborador', colab.id, colab.nome_completo)}
-                          disabled={processingId === colab.id}
-                          className="bg-green-600 hover:bg-green-700"
-                          data-testid={`aprovar-colab-${colab.id}`}
-                        >
-                          {processingId === colab.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <>
-                              <CheckCircle2 className="h-4 w-4 mr-2" />
-                              Aprovar
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          onClick={() => openRejectModal('colaborador', colab.id, colab.nome_completo)}
+                          onClick={() => openDescadastrarModal(colab)}
                           disabled={processingId === colab.id}
                           variant="outline"
+                          className="border-amber-600 text-amber-400 hover:bg-amber-600/20"
+                          data-testid={`descadastrar-${colab.id}`}
+                        >
+                          <UserMinus className="h-4 w-4 mr-2" />
+                          Descadastrar
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </TabsContent>
+        </Tabs>
                           className="border-red-600 text-red-400 hover:bg-red-600/20"
                           data-testid={`rejeitar-colab-${colab.id}`}
                         >
