@@ -564,9 +564,19 @@ async def get_admin_campanhas_nr1(role: str = "admin"):
     # Buscar todas as campanhas
     campanhas = await db.nr1_campaigns.find({}, {"_id": 0}).to_list(10000)
     
-    # Buscar empresas para enriquecer os dados
-    empresas = await db.empresas.find({}, {"_id": 0, "id": 1, "name": 1, "cnpj": 1, "city": 1, "state": 1}).to_list(10000)
-    empresas_dict = {e.get("id"): e for e in empresas}
+    # Buscar empresas para enriquecer os dados (usando _id como string)
+    empresas_dict = {}
+    async for e in db.empresas.find({}):
+        empresa_id = str(e.get("_id"))
+        empresas_dict[empresa_id] = {
+            "name": e.get("nome") or e.get("name", ""),
+            "cnpj": e.get("cnpj", ""),
+            "city": e.get("cidade") or e.get("city", ""),
+            "state": e.get("uf") or e.get("state", "")
+        }
+        # Também mapear pelo campo id se existir
+        if e.get("id"):
+            empresas_dict[e.get("id")] = empresas_dict[empresa_id]
     
     # Buscar contagem de respostas por campanha
     respostas_por_campanha = {}
