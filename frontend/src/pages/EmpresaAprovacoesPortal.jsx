@@ -131,6 +131,36 @@ export default function EmpresaAprovacoesPortal() {
     setShowRejectModal(true);
   };
 
+  const openDescadastrarModal = (colab) => {
+    setDescadastrarTarget(colab);
+    setShowDescadastrarModal(true);
+  };
+
+  const handleDescadastrar = async () => {
+    if (!descadastrarTarget) return;
+    
+    const { id, nome_completo } = descadastrarTarget;
+    setProcessingId(id);
+    setShowDescadastrarModal(false);
+    
+    try {
+      await axios.delete(
+        `${API}/api/colaboradores/${id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success(`Colaborador "${nome_completo}" descadastrado com sucesso. Um email foi enviado informando o desligamento.`);
+      
+      // Remover da lista
+      setColaboradoresAtivos(prev => prev.filter(c => c.id !== id));
+    } catch (error) {
+      toast.error(`Erro ao descadastrar: ${error.response?.data?.detail || 'Tente novamente'}`);
+    } finally {
+      setProcessingId(null);
+      setDescadastrarTarget(null);
+    }
+  };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return '-';
     try {
