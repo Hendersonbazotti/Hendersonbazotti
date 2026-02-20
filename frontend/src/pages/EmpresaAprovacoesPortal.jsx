@@ -46,13 +46,20 @@ export default function EmpresaAprovacoesPortal() {
     else setLoading(true);
     
     try {
-      const response = await axios.get(
-        `${API}/api/portal-colaborador/pendentes/${tenantId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const [pendentesRes, ativosRes] = await Promise.all([
+        axios.get(
+          `${API}/api/portal-colaborador/pendentes/${tenantId}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        ),
+        axios.get(
+          `${API}/api/colaboradores?empresa_id=${tenantId}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        ).catch(() => ({ data: { colaboradores: [] } }))
+      ]);
       
-      setColaboradores(response.data.colaboradores || []);
-      setFamiliares(response.data.familiares || []);
+      setColaboradores(pendentesRes.data.colaboradores || []);
+      setFamiliares(pendentesRes.data.familiares || []);
+      setColaboradoresAtivos(ativosRes.data.colaboradores || ativosRes.data || []);
     } catch (error) {
       console.error('Erro ao carregar pendentes:', error);
       toast.error('Erro ao carregar aprovações pendentes');
