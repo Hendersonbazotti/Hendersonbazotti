@@ -113,19 +113,21 @@ async def cadastrar_representante(data: RepresentanteCreate):
     """
     Cadastro público de novo representante autônomo.
     O cadastro fica pendente até aprovação do admin.
+    Validação: Email e CPF únicos em todo o sistema.
     """
-    # Verificar se já existe cadastro com este CPF ou email
-    existing = await db.representantes.find_one({
-        "$or": [
-            {"cpf": data.cpf},
-            {"email": data.email}
-        ]
-    })
+    from shared.helpers import validate_unique_registration
     
-    if existing:
+    # Verificar unicidade de email e CPF em todo o sistema
+    validation = await validate_unique_registration(
+        db,
+        email=data.email,
+        cpf=data.cpf
+    )
+    
+    if not validation["valid"]:
         raise HTTPException(
-            status_code=400, 
-            detail="Já existe um cadastro com este CPF ou email"
+            status_code=409,
+            detail=validation["error_message"]
         )
     
     # Hash da senha
