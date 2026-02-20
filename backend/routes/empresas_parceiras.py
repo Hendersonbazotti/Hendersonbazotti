@@ -492,16 +492,37 @@ async def get_empresa_parceira_detail(
 
 async def create_parceiro_user(db, parceiro: dict):
     """Cria um usuário para a empresa parceira acessar o dashboard."""
+    from shared.helpers import hash_password
+    import secrets
+    
     # Verificar se já existe usuário
     existing = await db.users.find_one({"email": parceiro["email"]})
     if existing:
+        # Se já existe, apenas atualizar o empresa_parceira_id se necessário
+        if not existing.get("empresa_parceira_id"):
+            await db.users.update_one(
+                {"email": parceiro["email"]},
+                {"$set": {"empresa_parceira_id": parceiro["id"]}}
+            )
         return
+    
+    # Se não tem senha_hash, gerar senha temporária
+    if "senha_hash" not in parceiro or not parceiro.get("senha_hash"):
+        # Gerar senha temporária: primeiras 4 letras do nome + 4 dígitos
+        temp_password = parceiro.get("responsavel_nome", "Parceiro")[:4].capitalize() + secrets.token_hex(2)
+        password_hash = hash_password(temp_password)
+        # Nota: Em produção, enviar esta senha por email
+    else:
+        password_hash = parceiro["senha_hash"]
+    
+    # Nome do responsável (fallback para nome da empresa)
+    nome = parceiro.get("responsavel_nome") or parceiro.get("responsavel") or parceiro.get("nome_empresa", "Parceiro")
     
     user = {
         "id": str(uuid.uuid4()),
         "email": parceiro["email"],
-        "name": parceiro["responsavel_nome"],
-        "password": parceiro["senha_hash"],  # Já está hasheado
+        "name": nome,
+        "password": password_hash,
         "role": "empresa_parceira",
         "empresa_parceira_id": parceiro["id"],
         "is_active": True,
