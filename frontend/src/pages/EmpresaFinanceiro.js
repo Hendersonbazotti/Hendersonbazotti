@@ -122,21 +122,8 @@ function EmpresaFinanceiro() {
     return <div className="flex items-center justify-center min-h-screen">Carregando...</div>;
   }
 
-  if (!subscription) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8">
-        <div className="bg-white p-8 rounded-lg border border-slate-200 shadow-sm text-center max-w-md">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Sem Assinatura Ativa</h2>
-          <p className="text-slate-600 mb-6">Esta empresa ainda não possui assinatura configurada.</p>
-          <Link to={`/empresa/${empresaId}`}>
-            <Button>Voltar</Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  const daysUntilDue = subscription.next_due_date 
+  const hasSubscription = !!subscription;
+  const daysUntilDue = subscription?.next_due_date 
     ? Math.ceil((new Date(subscription.next_due_date) - new Date()) / (1000 * 60 * 60 * 24))
     : 0;
 
