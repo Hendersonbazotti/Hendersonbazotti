@@ -305,6 +305,51 @@ async def list_notifications(role: str = "admin"):
     return notifications
 
 
+@router.get("/notification-details")
+async def get_notification_details(role: str = "admin"):
+    """Retorna detalhes das notificações agrupadas por tipo para o dropdown"""
+    check_admin(role)
+    
+    # Buscar notificações recentes não lidas
+    notifications = await db.admin_notifications.find(
+        {"read": False}, 
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(20)
+    
+    # Buscar parceiros pendentes
+    parceiros_pendentes = await db.empresas_parceiras.find(
+        {"status": "pendente"},
+        {"_id": 0, "id": 1, "nome_empresa": 1, "email": 1, "created_at": 1}
+    ).sort("created_at", -1).to_list(10)
+    
+    # Buscar representantes pendentes
+    representantes_pendentes = await db.representantes.find(
+        {"status": "pendente"},
+        {"_id": 0, "id": 1, "name": 1, "nome": 1, "email": 1, "created_at": 1}
+    ).sort("created_at", -1).to_list(10)
+    
+    # Buscar advogados pendentes
+    advogados_pendentes = await db.advogado_empresas.find(
+        {"status": "pendente"},
+        {"_id": 0, "id": 1, "advogado_nome": 1, "empresa_nome": 1, "created_at": 1}
+    ).sort("created_at", -1).to_list(10)
+    
+    # Resgates pendentes
+    resgates_pendentes = await db.resgates.find(
+        {"status": "pendente"},
+        {"_id": 0, "id": 1, "parceiro_nome": 1, "valor": 1, "created_at": 1}
+    ).sort("created_at", -1).to_list(10)
+    
+    return {
+        "notifications": notifications,
+        "parceiros_pendentes": parceiros_pendentes,
+        "representantes_pendentes": representantes_pendentes,
+        "advogados_pendentes": advogados_pendentes,
+        "resgates_pendentes": resgates_pendentes,
+        "total_pendentes": len(parceiros_pendentes) + len(representantes_pendentes) + len(advogados_pendentes) + len(resgates_pendentes)
+    }
+
+
 @router.get("/sidebar-badges")
 async def get_sidebar_badges(role: str = "admin"):
     """Retorna contadores para os badges do sidebar do admin"""
