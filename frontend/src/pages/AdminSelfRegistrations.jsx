@@ -606,7 +606,8 @@ function AdminSelfRegistrations() {
             </Card>
           </TabsContent>
         </Tabs>
-      </main>
+        </div>
+      </div>
 
       {/* Details Modal */}
       <Dialog open={!!selectedReg} onOpenChange={() => setSelectedReg(null)}>
