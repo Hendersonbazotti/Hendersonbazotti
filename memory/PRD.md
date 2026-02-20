@@ -3,7 +3,27 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 20/02/2026 - Sidebar Admin Unificado + Correções
+## Última Atualização: 20/02/2026 - Fluxo Aprovação/Rejeição Parceiros
+
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Fluxo Aprovação/Rejeição Parceiros CORRIGIDO
+
+### Problema:
+- Erro 520 ao aprovar parceiro: `KeyError: 'senha_hash'`
+- Parceiros criados manualmente (sem cadastro público) não tinham `senha_hash`
+- Função `create_parceiro_user` falhava ao tentar criar usuário
+
+### Solução:
+- Corrigida função `create_parceiro_user` em `empresas_parceiras.py`:
+  - Gera senha temporária se `senha_hash` não existir
+  - Fallback para nome do responsável ou empresa
+  - Atualiza `empresa_parceira_id` se user já existe
+
+### Testado:
+- ✅ Aprovação de parceiro pendente: Status atualizado, user criado, email enviado
+- ✅ Rejeição de parceiro: Status "arquivado", email enviado
+- ✅ UI funcionando corretamente com botões de ação
 
 ---
 
