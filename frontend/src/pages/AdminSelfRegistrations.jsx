@@ -262,32 +262,30 @@ function AdminSelfRegistrations() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Link to="/admin" className="text-slate-400 hover:text-slate-600">
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-              <div className="flex items-center gap-2">
-                <Building2 className="h-6 w-6 text-teal-600" />
-                <h1 className="text-xl font-bold text-slate-900">Cadastros Self-Service</h1>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={fetchData} data-testid="refresh-btn">
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-              {unreadNotifications.length > 0 && (
-                <Badge className="bg-red-500">{unreadNotifications.length} novas</Badge>
-              )}
+      <AdminSidebar />
+      
+      <div className="ml-64 p-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <Building2 className="h-8 w-8 text-teal-600" />
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">Cadastros Self-Service</h1>
+              <p className="text-slate-500">Gerencie os cadastros de empresas que se inscreveram diretamente</p>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={fetchData} data-testid="refresh-btn">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Atualizar
+            </Button>
+            {unreadNotifications.length > 0 && (
+              <Badge className="bg-red-500">{unreadNotifications.length} novas</Badge>
+            )}
+          </div>
         </div>
-      </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6">
+        <div>
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card>
