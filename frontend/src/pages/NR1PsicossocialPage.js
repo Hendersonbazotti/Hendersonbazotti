@@ -243,7 +243,7 @@ function NR1PsicossocialPage() {
             {[
               {
                 q: "Quais empresas precisam fazer a avaliacao NR-1?",
-                a: "Todas as empresas com funcionarios CLT estao obrigadas a avaliar riscos psicossociais a partir de maio de 2025."
+                a: "Todas as empresas com funcionarios CLT estao obrigadas a avaliar riscos psicossociais a partir de maio de 2026."
               },
               {
                 q: "O questionario precisa identificar o colaborador?",
