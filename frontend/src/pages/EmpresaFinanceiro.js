@@ -295,6 +295,7 @@ function EmpresaFinanceiro() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Histórico de Cobranças */}
         <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm mb-8">
