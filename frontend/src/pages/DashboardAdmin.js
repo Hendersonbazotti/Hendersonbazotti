@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TutorialButton } from '@/components/Tutorial';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
