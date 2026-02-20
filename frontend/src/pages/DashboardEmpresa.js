@@ -453,7 +453,7 @@ function DashboardEmpresa() {
                   <span>Bloqueado</span>
                 </div>
               ) : (
-                <Link to="/empresa/nr1/campanhas">
+                <Link to="/empresa/nr1/avaliacao">
                   <Button className="w-full">
                     Acessar
                     <ArrowRight className="h-4 w-4 ml-2" />
