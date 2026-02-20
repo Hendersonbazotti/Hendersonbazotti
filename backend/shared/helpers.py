@@ -255,3 +255,145 @@ def format_cnpj(cnpj: str) -> str:
     if len(cnpj) == 14:
         return f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}"
     return cnpj
+
+
+# ============ UNIQUENESS VALIDATION HELPERS ============
+
+def normalize_cpf_cnpj(value: str) -> str:
+    """Remove caracteres especiais do CPF/CNPJ"""
+    return ''.join(filter(str.isdigit, value))
+
+
+async def check_unique_email(db, email: str, exclude_collections: list = None) -> dict:
+    """
+    Verifica se email já existe em qualquer coleção de usuários/entidades.
+    Retorna: {"exists": bool, "collection": str ou None, "entity_type": str ou None}
+    """
+    email_lower = email.lower()
+    exclude = exclude_collections or []
+    
+    # Coleções para verificar (pares: collection_name, entity_type)
+    collections_to_check = [
+        ("users", "Usuário", "email"),
+        ("empresas_parceiras", "Empresa Parceira", "email"),
+        ("representantes", "Representante", "email"),
+        ("contabilidades", "Contabilidade", "email"),
+    ]
+    
+    for collection, entity_type, field in collections_to_check:
+        if collection in exclude:
+            continue
+        
+        existing = await db[collection].find_one({field: {"$regex": f"^{email_lower}$", "$options": "i"}})
+        if existing:
+            return {"exists": True, "collection": collection, "entity_type": entity_type}
+    
+    return {"exists": False, "collection": None, "entity_type": None}
+
+
+async def check_unique_cpf(db, cpf: str, exclude_collections: list = None) -> dict:
+    """
+    Verifica se CPF já existe em qualquer coleção.
+    """
+    cpf_normalized = normalize_cpf_cnpj(cpf)
+    exclude = exclude_collections or []
+    
+    collections_to_check = [
+        ("users", "Usuário", "cpf"),
+        ("representantes", "Representante", "cpf"),
+    ]
+    
+    for collection, entity_type, field in collections_to_check:
+        if collection in exclude:
+            continue
+        
+        # Verifica com e sem formatação
+        existing = await db[collection].find_one({
+            "$or": [
+                {field: cpf},
+                {field: cpf_normalized},
+                {field: {"$regex": f"^{cpf_normalized}$"}}
+            ]
+        })
+        if existing:
+            return {"exists": True, "collection": collection, "entity_type": entity_type}
+    
+    return {"exists": False, "collection": None, "entity_type": None}
+
+
+async def check_unique_cnpj(db, cnpj: str, exclude_collections: list = None) -> dict:
+    """
+    Verifica se CNPJ já existe em qualquer coleção.
+    """
+    cnpj_normalized = normalize_cpf_cnpj(cnpj)
+    exclude = exclude_collections or []
+    
+    collections_to_check = [
+        ("empresas", "Empresa", "cnpj"),
+        ("empresas_parceiras", "Empresa Parceira", "cnpj"),
+        ("contabilidades", "Contabilidade", "cnpj"),
+    ]
+    
+    for collection, entity_type, field in collections_to_check:
+        if collection in exclude:
+            continue
+        
+        # Verifica com e sem formatação
+        existing = await db[collection].find_one({
+            "$or": [
+                {field: cnpj},
+                {field: cnpj_normalized},
+                {field: {"$regex": f"^{cnpj_normalized}$"}}
+            ]
+        })
+        if existing:
+            return {"exists": True, "collection": collection, "entity_type": entity_type}
+    
+    return {"exists": False, "collection": None, "entity_type": None}
+
+
+async def validate_unique_registration(
+    db, 
+    email: str = None, 
+    cpf: str = None, 
+    cnpj: str = None,
+    exclude_collections: list = None
+) -> dict:
+    """
+    Valida unicidade de Email, CPF e CNPJ em todas as coleções.
+    Retorna: {"valid": bool, "error": str ou None, "field": str ou None}
+    """
+    errors = []
+    
+    if email:
+        email_check = await check_unique_email(db, email, exclude_collections)
+        if email_check["exists"]:
+            errors.append({
+                "field": "email",
+                "message": f"Este email já está cadastrado como {email_check['entity_type']}."
+            })
+    
+    if cpf:
+        cpf_check = await check_unique_cpf(db, cpf, exclude_collections)
+        if cpf_check["exists"]:
+            errors.append({
+                "field": "cpf",
+                "message": f"Este CPF já está cadastrado como {cpf_check['entity_type']}."
+            })
+    
+    if cnpj:
+        cnpj_check = await check_unique_cnpj(db, cnpj, exclude_collections)
+        if cnpj_check["exists"]:
+            errors.append({
+                "field": "cnpj",
+                "message": f"Este CNPJ já está cadastrado como {cnpj_check['entity_type']}."
+            })
+    
+    if errors:
+        return {
+            "valid": False,
+            "errors": errors,
+            "error_message": " | ".join([e["message"] for e in errors])
+        }
+    
+    return {"valid": True, "errors": [], "error_message": None}
