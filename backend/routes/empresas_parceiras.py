@@ -75,7 +75,7 @@ class IndicacaoCreate(BaseModel):
     empresa_cnpj: Optional[str] = None
     contato_nome: str
     contato_email: EmailStr
-    contato_telefone: str
+    contato_telefone: Optional[str] = None
     mensagem_personalizada: Optional[str] = None
 
 class DadosBancariosUpdate(BaseModel):
