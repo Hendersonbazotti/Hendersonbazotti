@@ -598,9 +598,13 @@ async def reset_parceiro_password(
     # Verificar se parceiro tem senha_hash original e não foi solicitada nova senha
     if parceiro.get("senha_hash") and not force_new:
         # Usar a senha original do cadastro
+        # Atualiza AMBOS os campos para garantir compatibilidade
         await db.users.update_one(
             {"email": email},
-            {"$set": {"password": parceiro["senha_hash"]}}
+            {"$set": {
+                "password": parceiro["senha_hash"],
+                "password_hash": parceiro["senha_hash"]
+            }}
         )
         return {
             "success": True,
@@ -612,9 +616,13 @@ async def reset_parceiro_password(
         temp_password = parceiro.get("responsavel_nome", "Parceiro")[:4].capitalize() + secrets.token_hex(2)
         password_hash = hash_password(temp_password)
         
+        # Atualiza AMBOS os campos para garantir compatibilidade
         await db.users.update_one(
             {"email": email},
-            {"$set": {"password": password_hash}}
+            {"$set": {
+                "password": password_hash,
+                "password_hash": password_hash
+            }}
         )
         
         # Em produção, enviar por email
