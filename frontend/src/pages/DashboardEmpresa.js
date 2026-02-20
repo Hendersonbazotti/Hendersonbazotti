@@ -17,6 +17,7 @@ import { TutorialButton } from '@/components/Tutorial';
 import NotificationBell from '@/components/NotificationBell';
 import OnboardingWizard from '@/components/OnboardingWizard';
 import { NR1Logo } from '@/components/NR1Logo';
+import EmpresaSidebar from '@/components/EmpresaSidebar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
