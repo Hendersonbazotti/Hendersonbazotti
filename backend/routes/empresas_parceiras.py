@@ -626,6 +626,36 @@ async def reset_parceiro_password(
         }
 
 
+@router.get("/admin/{parceiro_id}/debug-user")
+async def debug_parceiro_user(
+    parceiro_id: str
+):
+    """Debug: Verifica o estado do usuário do parceiro."""
+    parceiro = await db.empresas_parceiras.find_one({"id": parceiro_id}, {"_id": 0})
+    if not parceiro:
+        raise HTTPException(status_code=404, detail="Empresa parceira não encontrada")
+    
+    # Buscar usuário com email exato
+    email = parceiro["email"]
+    email_lower = email.lower()
+    
+    user_exact = await db.users.find_one({"email": email}, {"_id": 0, "password": 0})
+    user_lower = await db.users.find_one({"email": email_lower}, {"_id": 0, "password": 0})
+    user_regex = await db.users.find_one(
+        {"email": {"$regex": f"^{email}$", "$options": "i"}}, 
+        {"_id": 0, "password": 0}
+    )
+    
+    return {
+        "parceiro_email": email,
+        "parceiro_email_lower": email_lower,
+        "parceiro_has_senha_hash": bool(parceiro.get("senha_hash")),
+        "user_exact_match": user_exact,
+        "user_lowercase_match": user_lower,
+        "user_regex_match": user_regex
+    }
+
+
 @router.get("/admin/{parceiro_id}")
 async def get_empresa_parceira_detail(
     parceiro_id: str
