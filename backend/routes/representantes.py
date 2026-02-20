@@ -1038,7 +1038,7 @@ async def send_partner_recruitment_email(
         link_completo = f"{app_url}{link_referencia}"
         
         # Mensagem personalizada ou padrão
-        msg_personalizada = mensagem_personalizada or f"Gostaria de apresentar a você uma oportunidade única de parceria com a NR-1 SOCIAL."
+        msg_personalizada = mensagem_personalizada or "Gostaria de apresentar a você uma oportunidade única de parceria com a NR-1 SOCIAL."
         
         # Criar email
         msg = MIMEMultipart('mixed')
