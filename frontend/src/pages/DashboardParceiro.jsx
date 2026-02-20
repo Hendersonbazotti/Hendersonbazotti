@@ -267,7 +267,7 @@ function DashboardParceiro() {
   const linkReferencia = `${window.location.origin}/cadastro-empresa?parceiro=${parceiro?.referral_code}`;
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white" data-testid="dashboard-parceiro">
+    <div className="min-h-screen bg-slate-900 text-white dark" data-testid="dashboard-parceiro">
       {/* Header */}
       <header className="bg-slate-800 border-b border-slate-700 px-6 py-4">
         <div className="flex justify-between items-center max-w-7xl mx-auto">
