@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Mail, LogOut, CheckCircle2, XCircle, Clock, Send, 
   Globe, Server, Settings, RefreshCw, FileText, Shield,
