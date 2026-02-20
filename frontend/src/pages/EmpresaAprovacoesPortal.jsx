@@ -553,35 +553,6 @@ export default function EmpresaAprovacoesPortal() {
         </Tabs>
 
         {/* Reject Modal */}
-                          {processingId === fam.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <>
-                              <CheckCircle2 className="h-4 w-4 mr-2" />
-                              Aprovar
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          onClick={() => openRejectModal('familiar', fam.id, fam.nome_completo)}
-                          disabled={processingId === fam.id}
-                          variant="outline"
-                          className="border-red-600 text-red-400 hover:bg-red-600/20"
-                          data-testid={`rejeitar-fam-${fam.id}`}
-                        >
-                          <XCircle className="h-4 w-4 mr-2" />
-                          Rejeitar
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </TabsContent>
-        </Tabs>
-
-        {/* Reject Confirmation Modal */}
         <Dialog open={showRejectModal} onOpenChange={setShowRejectModal}>
           <DialogContent className="bg-slate-800 border-slate-700">
             <DialogHeader>
@@ -591,7 +562,7 @@ export default function EmpresaAprovacoesPortal() {
               </DialogTitle>
               <DialogDescription className="text-slate-400">
                 Tem certeza que deseja rejeitar o cadastro de <strong className="text-white">{rejectTarget?.nome}</strong>?
-                Esta ação não pode ser desfeita.
+                O colaborador receberá um email informando que não faz parte do quadro da empresa.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2">
@@ -601,6 +572,32 @@ export default function EmpresaAprovacoesPortal() {
               <Button onClick={handleRejeitar} className="bg-red-600 hover:bg-red-700">
                 <UserX className="h-4 w-4 mr-2" />
                 Confirmar Rejeição
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Descadastrar Modal */}
+        <Dialog open={showDescadastrarModal} onOpenChange={setShowDescadastrarModal}>
+          <DialogContent className="bg-slate-800 border-slate-700">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <UserMinus className="h-5 w-5 text-amber-500" />
+                Descadastrar Colaborador
+              </DialogTitle>
+              <DialogDescription className="text-slate-400">
+                Tem certeza que deseja descadastrar <strong className="text-white">{descadastrarTarget?.nome_completo}</strong>?
+                <br /><br />
+                Esta ação é usada para funcionários que saíram da empresa. O colaborador receberá um email informando o descadastramento.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="gap-2">
+              <Button variant="outline" onClick={() => setShowDescadastrarModal(false)} className="border-slate-600 text-white">
+                Cancelar
+              </Button>
+              <Button onClick={handleDescadastrar} className="bg-amber-600 hover:bg-amber-700">
+                <UserMinus className="h-4 w-4 mr-2" />
+                Confirmar Descadastramento
               </Button>
             </DialogFooter>
           </DialogContent>
