@@ -163,15 +163,15 @@ async def change_empresa_status(empresa_id: str, data: dict = {}):
         
         update_data = {
             'status': new_status,
-            'status_alterado_em': datetime.utcnow(),
+            'status_alterado_em': datetime.now(timezone.utc),
             'status_alterado_por': 'admin'
         }
         
         if new_status == 'bloqueada':
             update_data['motivo_bloqueio'] = data.get('reason', 'Bloqueado manualmente pelo administrador')
-            update_data['bloqueado_em'] = datetime.utcnow()
+            update_data['bloqueado_em'] = datetime.now(timezone.utc)
         
-        result = db.empresas.update_one(
+        result = await db.empresas.update_one(
             {'_id': ObjectId(empresa_id)},
             {'$set': update_data}
         )
