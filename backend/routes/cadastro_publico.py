@@ -126,16 +126,20 @@ async def get_origem_info(
 @router.post("/empresas/cadastro-publico")
 async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
     """Endpoint público para cadastro de empresas com rastreio de origem"""
+    from shared.helpers import validate_unique_registration
     
-    # Verificar se email já existe
-    existing_user = await deps.db.users.find_one({"email": dados.responsible_email})
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Este email já está cadastrado")
+    # Verificar unicidade de email e CNPJ em todo o sistema
+    validation = await validate_unique_registration(
+        deps.db,
+        email=dados.responsible_email,
+        cnpj=dados.cnpj
+    )
     
-    # Verificar se CNPJ já existe
-    existing_empresa = await deps.db.empresas.find_one({"cnpj": dados.cnpj})
-    if existing_empresa:
-        raise HTTPException(status_code=400, detail="Este CNPJ já está cadastrado")
+    if not validation["valid"]:
+        raise HTTPException(
+            status_code=409,
+            detail=validation["error_message"]
+        )
     
     # Validar origem (rep_id e cont_id)
     valid_rep_id = None
