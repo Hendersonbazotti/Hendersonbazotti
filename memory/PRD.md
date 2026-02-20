@@ -3,7 +3,30 @@
 ## Visão Geral
 Plataforma SaaS de **Conformidade NR-1 Psicossocial** para empresas de todos os portes. Marca: **NR-1 SOCIAL**.
 
-## Última Atualização: 18/02/2026 - Sidebar Admin Padronizado
+## Última Atualização: 20/02/2026 - Sidebar Admin Unificado + Correções
+
+---
+
+## ✅ ATUALIZAÇÃO 20/02/2026 - Sidebar Admin Unificado
+
+### Problema:
+1. `DashboardAdmin.js` tinha sidebar inline duplicado (não usava o componente compartilhado)
+2. Import `Link` faltando causava ReferenceError no dropdown de notificações
+3. Warnings de `key` duplicado em listas do React
+4. Dashboard Parceiro ainda mostrava regra antiga de 23% (pontualidade)
+
+### Solução:
+- `DashboardAdmin.js` agora usa `AdminSidebar` compartilhado
+- `AdminSidebar` busca badges automaticamente se não passados como prop (funciona em todas as páginas)
+- Corrigido import de `Link` do react-router-dom
+- Adicionado fallback `key` props para evitar warnings (ex: `key={item.id || `fallback-${idx}`}`)
+- Removida referência à regra de 23% no `DashboardParceiro.jsx` - agora mostra apenas 25% fixo
+
+### Arquivos Modificados:
+- `frontend/src/components/AdminSidebar.jsx` - Busca automática de badges
+- `frontend/src/pages/DashboardAdmin.js` - Usa AdminSidebar, import Link corrigido
+- `frontend/src/pages/DashboardRelatorios.js` - Key props corrigidos
+- `frontend/src/pages/DashboardParceiro.jsx` - Texto atualizado para 25% fixo
 
 ---
 
