@@ -241,9 +241,66 @@ async def register(user_data: UserRegister, background_tasks: BackgroundTasks):
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
 
+def get_client_ip(request: Request) -> str:
+    """Extrai o IP real do cliente, considerando proxies"""
+    # Verificar headers de proxy reverso
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip:
+        return real_ip
+    
+    # Fallback para IP direto
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/auth/login", response_model=TokenResponse)
-async def login(credentials: UserLogin):
-    """Login de usuário"""
+async def login(credentials: UserLogin, request: Request):
+    """Login de usuário com rate limiting"""
+    
+    # ========== RATE LIMITING ==========
+    rate_limiter = get_rate_limiter()
+    client_ip = get_client_ip(request)
+    email_key = f"email:{credentials.email.lower()}"
+    ip_key = f"ip:{client_ip}"
+    
+    # Verificar limite por IP (5 falhas/minuto)
+    ip_allowed, ip_retry = rate_limiter.check_rate_limit(
+        key=ip_key,
+        max_attempts=RATE_LIMIT_IP_MAX,
+        window_seconds=RATE_LIMIT_IP_WINDOW
+    )
+    
+    if not ip_allowed:
+        return JSONResponse(
+            status_code=429,
+            content={
+                "detail": f"Muitas tentativas deste IP. Aguarde {ip_retry // 60} minuto(s) e tente novamente.",
+                "retry_after": ip_retry
+            },
+            headers={"Retry-After": str(ip_retry)}
+        )
+    
+    # Verificar limite por email (10 falhas/10 minutos)
+    email_allowed, email_retry = rate_limiter.check_rate_limit(
+        key=email_key,
+        max_attempts=RATE_LIMIT_EMAIL_MAX,
+        window_seconds=RATE_LIMIT_EMAIL_WINDOW
+    )
+    
+    if not email_allowed:
+        return JSONResponse(
+            status_code=429,
+            content={
+                "detail": f"Muitas tentativas para este email. Aguarde {email_retry // 60} minuto(s) e tente novamente.",
+                "retry_after": email_retry
+            },
+            headers={"Retry-After": str(email_retry)}
+        )
+    # ========== FIM RATE LIMITING ==========
+    
     user_doc = await db.users.find_one({"email": credentials.email.lower()}, {"_id": 0})
     
     # Se não encontrar em users, verificar se é um viewer_user
