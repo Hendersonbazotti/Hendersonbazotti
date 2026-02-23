@@ -333,14 +333,20 @@ async def login(credentials: UserLogin, request: Request):
                     "viewer_role": viewer_user.get("role", "viewer")
                 }
             else:
-                print(f"DEBUG: viewer_user not found for {credentials.email}")
-                raise HTTPException(status_code=401, detail="Invalid credentials")
+                # Registrar tentativa falha
+                rate_limiter.record_attempt(ip_key, success=False)
+                rate_limiter.record_attempt(email_key, success=False)
+                raise HTTPException(status_code=401, detail="Credenciais inválidas")
         else:
-            print(f"DEBUG: user_doc not found for {credentials.email}")
-            raise HTTPException(status_code=401, detail="Invalid credentials")
+            # Registrar tentativa falha
+            rate_limiter.record_attempt(ip_key, success=False)
+            rate_limiter.record_attempt(email_key, success=False)
+            raise HTTPException(status_code=401, detail="Credenciais inválidas")
     elif not verify_password(credentials.password, user_doc.get("password_hash") or user_doc.get("password")):
-        print(f"DEBUG: password verification failed for {credentials.email}")
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        # Registrar tentativa falha
+        rate_limiter.record_attempt(ip_key, success=False)
+        rate_limiter.record_attempt(email_key, success=False)
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
     
     # Check if user is active
     if user_doc.get("is_active") == False:
