@@ -191,18 +191,12 @@ function ScrollToTop() {
 }
 
 function PrivateRoute({ children, role }) {
-  const { user, loading, isAuthenticated, logout, revalidateSession } = useAuth();
+  const { user, loading, authReady, isAuthenticated } = useAuth();
   const location = useLocation();
   
-  // Verificar revalidação na montagem do componente
-  useEffect(() => {
-    if (!loading && !isAuthenticated) {
-      // Se não autenticado, forçar logout para limpar qualquer estado residual
-      logout(false);
-    }
-  }, [loading, isAuthenticated, logout]);
-  
-  if (loading) {
+  // CRÍTICO: Aguardar authReady antes de tomar qualquer decisão
+  // Isso evita flash de redirecionamento durante o boot
+  if (!authReady || loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-900">
         <div className="text-center">
@@ -213,9 +207,9 @@ function PrivateRoute({ children, role }) {
     );
   }
   
-  // Verificar se autenticado (inclui verificação de token expirado)
+  // Após authReady=true, verificar autenticação
   if (!isAuthenticated || !user) {
-    console.log('[PrivateRoute] Usuário não autenticado, redirecionando para login');
+    console.log('[PrivateRoute] Não autenticado, redirecionando para login');
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
   
