@@ -2291,12 +2291,22 @@ async def download_pdf(pdf_name: str):
 
 app.include_router(api_router)
 
+# CORS configurado para produção - NÃO usar "*" em produção
+cors_origins_raw = os.environ.get('CORS_ORIGINS', '')
+if cors_origins_raw == '*':
+    # Fallback para desenvolvimento - NÃO usar em produção
+    cors_origins = ["*"]
+    logging.warning("⚠️ CORS está configurado como '*' - INSEGURO para produção!")
+else:
+    cors_origins = [origin.strip() for origin in cors_origins_raw.split(',') if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+    expose_headers=["Content-Disposition"],
 )
 
 logging.basicConfig(
