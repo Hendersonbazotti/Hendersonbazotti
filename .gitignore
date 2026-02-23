@@ -31,9 +31,25 @@ dist/
 dist
 
 # Environment files (comprehensive coverage)
+.env
+.env.*
+.env.local
+.env.*.local
+*.env
+backend/.env
+frontend/.env
+**/.env
+**/.env.*
 
+# Secrets and credentials
 *token.json*
 *credentials.json*
+*.pem
+*.key
+*.crt
+*secret*
+*password*
+*.secrets
 
 # Logs and debug files
 npm-debug.log*
