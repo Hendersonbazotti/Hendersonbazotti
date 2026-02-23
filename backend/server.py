@@ -184,7 +184,10 @@ from routes import notification_logs as notification_logs_router
 from routes import inadimplencia as inadimplencia_router
 from routes import admin_empresas as admin_empresas_router
 
-JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+# JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
+JWT_SECRET = os.environ.get('JWT_SECRET')
+if not JWT_SECRET or len(JWT_SECRET) < 32:
+    raise ValueError("JWT_SECRET não configurado ou muito curto. Configure no .env com pelo menos 32 caracteres.")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 1440
 
