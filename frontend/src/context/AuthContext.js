@@ -5,16 +5,18 @@ const AuthContext = createContext();
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-// Chave para marcar logout ativo (previne reentrada)
-const LOGOUT_FLAG_KEY = 'nr1_logout_in_progress';
+// ============================================================
+// HELPERS
+// ============================================================
 
 // Helper para decodificar JWT e verificar expiração
 const isTokenExpired = (token) => {
   if (!token) return true;
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
-    const exp = payload.exp * 1000; // Converter para milliseconds
-    return Date.now() >= exp;
+    const exp = payload.exp * 1000;
+    // Margem de 30 segundos para evitar requests com token prestes a expirar
+    return Date.now() >= (exp - 30000);
   } catch (e) {
     return true;
   }
@@ -33,168 +35,125 @@ const getTokenExpiresIn = (token) => {
   }
 };
 
-// Limpar TODOS os dados de autenticação do navegador
-const clearAllAuthData = () => {
-  // Lista completa de chaves relacionadas à autenticação
-  const authKeys = [
-    'token',
-    'user',
-    'panel',
-    'nr1_user',
-    'nr1_token',
-    'auth_token',
-    'access_token',
-    'refresh_token',
-    'session',
-    'nr1_session',
-    LOGOUT_FLAG_KEY
-  ];
-  
-  // Limpar localStorage
-  authKeys.forEach(key => localStorage.removeItem(key));
-  
-  // Limpar sessionStorage completamente
-  sessionStorage.clear();
-  
-  // Remover header de autorização do axios
+// Limpar dados de autenticação
+const clearAuthData = () => {
+  localStorage.removeItem('token');
   delete axios.defaults.headers.common['Authorization'];
-  
-  console.log('[AUTH] Todos os dados de autenticação foram limpos');
 };
 
+// Configurar axios com token
+const setupAxiosAuth = (token) => {
+  if (token) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete axios.defaults.headers.common['Authorization'];
+  }
+};
+
+// ============================================================
+// AUTH PROVIDER
+// ============================================================
+
 export function AuthProvider({ children }) {
+  // Estados principais
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(() => {
-    // Verificar se logout foi solicitado antes de carregar a página
-    if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
-      clearAllAuthData();
-      return null;
-    }
-    
-    const savedToken = localStorage.getItem('token');
-    // Verificar se token existe e não expirou
-    if (savedToken && !isTokenExpired(savedToken)) {
-      return savedToken;
-    }
-    // Limpar token expirado
-    clearAllAuthData();
-    return null;
-  });
+  const [token, setToken] = useState(null);
   
-  // Ref para prevenir múltiplos logouts simultâneos
-  const logoutInProgress = useRef(false);
+  // Estado de carregamento - CRÍTICO para evitar flash de login
+  // authReady = true significa que a verificação inicial foi concluída
+  const [authReady, setAuthReady] = useState(false);
+  
+  // Ref para prevenir operações duplicadas
+  const initRef = useRef(false);
+  const logoutRef = useRef(false);
 
-  // Função de logout completo - chama backend e limpa tudo
-  const logout = useCallback(async (redirectToLogin = true) => {
-    // Prevenir múltiplos logouts simultâneos
-    if (logoutInProgress.current) {
-      console.log('[AUTH] Logout já em progresso, ignorando chamada duplicada');
-      return;
-    }
-    
-    logoutInProgress.current = true;
-    
-    // Marcar que logout está em progresso (persiste em refresh)
-    sessionStorage.setItem(LOGOUT_FLAG_KEY, 'true');
-    
-    const currentToken = token || localStorage.getItem('token');
-    
-    // Chamar endpoint de logout no backend (invalidar token no servidor)
-    if (currentToken) {
-      try {
-        await axios.post(`${API}/auth/logout`, {}, {
-          headers: { 'Authorization': `Bearer ${currentToken}` }
-        });
-        console.log('[AUTH] Token invalidado no servidor');
-      } catch (error) {
-        // Mesmo se falhar, continuar com logout local
-        console.warn('[AUTH] Falha ao invalidar token no servidor:', error.message);
-      }
-    }
-    
-    // Limpar TODOS os dados de autenticação
-    clearAllAuthData();
-    
-    // Limpar estado React
-    setToken(null);
-    setUser(null);
-    
-    logoutInProgress.current = false;
-    
-    console.log('[AUTH] Logout completo - sessão totalmente limpa');
-    
-    // Redirecionar para login se solicitado
-    if (redirectToLogin && window.location.pathname !== '/login') {
-      window.location.href = '/login';
-    }
-  }, [token]);
-
-  // Verificar token periodicamente
+  // ============================================================
+  // INICIALIZAÇÃO - Roda UMA vez no mount
+  // ============================================================
   useEffect(() => {
-    if (!token) return;
-    
-    // Verificar a cada 30 segundos (mais frequente para segurança)
-    const checkToken = setInterval(() => {
-      if (isTokenExpired(token)) {
-        console.log('[AUTH] Token expirado - fazendo logout automático');
-        logout(true);
-      }
-    }, 30000);
-    
-    return () => clearInterval(checkToken);
-  }, [token, logout]);
+    // Prevenir execução dupla (StrictMode)
+    if (initRef.current) return;
+    initRef.current = true;
 
-  // Buscar usuário quando token mudar
-  useEffect(() => {
-    const fetchUser = async () => {
-      // Verificar flag de logout antes de buscar usuário
-      if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
-        clearAllAuthData();
-        setToken(null);
-        setUser(null);
-        setLoading(false);
+    const initAuth = async () => {
+      console.log('[AUTH] Iniciando verificação de sessão...');
+      
+      const savedToken = localStorage.getItem('token');
+      
+      // Caso 1: Sem token salvo
+      if (!savedToken) {
+        console.log('[AUTH] Nenhum token encontrado');
+        setAuthReady(true);
         return;
       }
       
-      if (!token) {
-        setLoading(false);
+      // Caso 2: Token expirado
+      if (isTokenExpired(savedToken)) {
+        console.log('[AUTH] Token expirado, limpando...');
+        clearAuthData();
+        setAuthReady(true);
         return;
       }
       
-      // Verificar se token expirou antes de fazer request
-      if (isTokenExpired(token)) {
-        console.log('[AUTH] Token expirado ao inicializar');
-        logout(true);
-        setLoading(false);
-        return;
-      }
-      
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      // Caso 3: Token válido - buscar usuário
+      console.log('[AUTH] Token válido, buscando usuário...');
+      setupAxiosAuth(savedToken);
       
       try {
         const response = await axios.get(`${API}/auth/me`);
+        setToken(savedToken);
         setUser(response.data);
-        // Limpar flag de logout se login foi bem-sucedido
-        sessionStorage.removeItem(LOGOUT_FLAG_KEY);
+        console.log('[AUTH] Sessão restaurada com sucesso');
       } catch (error) {
-        console.error('[AUTH] Falha ao buscar usuário:', error);
-        // Token inválido ou expirado no servidor
-        if (error.response?.status === 401) {
-          logout(true);
-        }
+        console.error('[AUTH] Falha ao restaurar sessão:', error.message);
+        clearAuthData();
+        // Não redirecionar aqui - deixar o PrivateRoute decidir
       } finally {
-        setLoading(false);
+        setAuthReady(true);
       }
     };
-    
-    fetchUser();
-  }, [token, logout]);
 
-  const login = async (email, password, panel = null) => {
-    // Limpar qualquer flag de logout anterior
-    sessionStorage.removeItem(LOGOUT_FLAG_KEY);
+    initAuth();
+  }, []);
+
+  // ============================================================
+  // VERIFICAÇÃO PERIÓDICA DE TOKEN
+  // ============================================================
+  useEffect(() => {
+    if (!token) return;
     
+    const checkInterval = setInterval(() => {
+      if (isTokenExpired(token)) {
+        console.log('[AUTH] Token expirou durante a sessão');
+        handleLogout(true);
+      }
+    }, 60000); // Verificar a cada 1 minuto
+    
+    return () => clearInterval(checkInterval);
+  }, [token]);
+
+  // ============================================================
+  // INTERCEPTOR DE RESPOSTAS 401
+  // ============================================================
+  useEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401 && token) {
+          console.log('[AUTH] Recebido 401 - sessão inválida');
+          handleLogout(true);
+        }
+        return Promise.reject(error);
+      }
+    );
+    
+    return () => axios.interceptors.response.eject(interceptor);
+  }, [token]);
+
+  // ============================================================
+  // LOGIN
+  // ============================================================
+  const login = async (email, password, panel = null) => {
     const payload = { email, password };
     if (panel) {
       payload.panel = panel;
@@ -203,73 +162,86 @@ export function AuthProvider({ children }) {
     const response = await axios.post(`${API}/auth/login`, payload);
     const { access_token, user: userData } = response.data;
     
-    // Salvar token
+    // Salvar e configurar
     localStorage.setItem('token', access_token);
+    setupAxiosAuth(access_token);
     setToken(access_token);
     setUser(userData);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
     
-    console.log(`[AUTH] Login bem-sucedido. Token expira em ${getTokenExpiresIn(access_token)} minutos`);
+    console.log(`[AUTH] Login OK. Expira em ${getTokenExpiresIn(access_token)} min`);
     
     return userData;
   };
 
-  const register = async (userData) => {
-    // Limpar qualquer flag de logout anterior
-    sessionStorage.removeItem(LOGOUT_FLAG_KEY);
+  // ============================================================
+  // LOGOUT
+  // ============================================================
+  const handleLogout = useCallback(async (redirect = true) => {
+    // Prevenir múltiplos logouts
+    if (logoutRef.current) return;
+    logoutRef.current = true;
     
+    const currentToken = token || localStorage.getItem('token');
+    
+    // Tentar invalidar no servidor (best effort)
+    if (currentToken) {
+      try {
+        await axios.post(`${API}/auth/logout`, {}, {
+          headers: { 'Authorization': `Bearer ${currentToken}` }
+        });
+      } catch (e) {
+        // Ignorar erros - logout local continua
+      }
+    }
+    
+    // Limpar estado
+    clearAuthData();
+    setToken(null);
+    setUser(null);
+    
+    logoutRef.current = false;
+    
+    console.log('[AUTH] Logout completo');
+    
+    if (redirect && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
+  }, [token]);
+
+  // ============================================================
+  // REGISTER
+  // ============================================================
+  const register = async (userData) => {
     const response = await axios.post(`${API}/auth/register`, userData);
     const { access_token, user: newUser } = response.data;
     
     localStorage.setItem('token', access_token);
+    setupAxiosAuth(access_token);
     setToken(access_token);
     setUser(newUser);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
     
     return newUser;
   };
 
-  // Verificar se usuário está autenticado (verificação rigorosa)
-  const isAuthenticated = (() => {
-    // Se logout em progresso, não autenticado
-    if (sessionStorage.getItem(LOGOUT_FLAG_KEY) === 'true') {
-      return false;
-    }
-    // Deve ter token válido e usuário carregado
-    return !!token && !!user && !isTokenExpired(token);
-  })();
+  // ============================================================
+  // COMPUTED: isAuthenticated
+  // Simples: tem token válido E tem user carregado
+  // ============================================================
+  const isAuthenticated = !!token && !!user && !isTokenExpired(token);
 
-  // Função para forçar revalidação da sessão
-  const revalidateSession = useCallback(async () => {
-    const currentToken = token || localStorage.getItem('token');
-    
-    if (!currentToken || isTokenExpired(currentToken)) {
-      logout(true);
-      return false;
-    }
-    
-    try {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${currentToken}`;
-      const response = await axios.get(`${API}/auth/me`);
-      setUser(response.data);
-      return true;
-    } catch (error) {
-      console.error('[AUTH] Revalidação falhou:', error);
-      logout(true);
-      return false;
-    }
-  }, [token, logout]);
-
+  // ============================================================
+  // PROVIDER VALUE
+  // ============================================================
   return (
     <AuthContext.Provider value={{ 
       user, 
       token, 
-      loading, 
+      loading: !authReady,  // loading = authReady invertido
+      authReady,            // Novo: indica se init terminou
       login, 
       register, 
-      logout,
+      logout: handleLogout,
       isAuthenticated,
-      revalidateSession,
       tokenExpiresIn: getTokenExpiresIn(token)
     }}>
       {children}
