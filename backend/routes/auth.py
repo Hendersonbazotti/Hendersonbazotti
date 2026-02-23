@@ -3,8 +3,9 @@ Router de Autenticação Completo - Login, Registro, Recuperação de Senha, Con
 Migrado do server.py para modularização
 """
 
-from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
@@ -14,6 +15,15 @@ import jwt
 import random
 import string
 import os
+
+# Rate Limiting
+from utils.rate_limiter import get_rate_limiter
+
+# Configuração de Rate Limiting
+RATE_LIMIT_IP_MAX = 5        # Máximo de falhas por IP
+RATE_LIMIT_IP_WINDOW = 60    # Janela de 1 minuto para IP
+RATE_LIMIT_EMAIL_MAX = 10    # Máximo de falhas por email
+RATE_LIMIT_EMAIL_WINDOW = 600  # Janela de 10 minutos para email
 
 router = APIRouter(tags=["Autenticação"])
 security = HTTPBearer()
