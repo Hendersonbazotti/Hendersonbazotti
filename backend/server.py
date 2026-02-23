@@ -1910,6 +1910,24 @@ async def root_health_check():
     """Health check endpoint na raiz para Kubernetes"""
     return {"status": "healthy", "service": "nr1-platform"}
 
+# Endpoint /api/health para monitoramento
+@api_router.get("/health")
+async def api_health_check():
+    """Health check endpoint para monitoramento de API"""
+    try:
+        # Verificar conexão com MongoDB
+        await db.command('ping')
+        db_status = "connected"
+    except Exception:
+        db_status = "disconnected"
+    
+    return {
+        "status": "healthy" if db_status == "connected" else "degraded",
+        "service": "nr1-platform-api",
+        "database": db_status,
+        "version": "1.0.0"
+    }
+
 # NOTE: Planner NR-1 Download migrated to routes/planner.py
 
 # Import Lead Magnet router (TAREFA 12 & 13) - migrado para routes/
