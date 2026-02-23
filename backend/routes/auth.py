@@ -419,6 +419,10 @@ async def login(credentials: UserLogin, request: Request):
     user = User(**user_data)
     token = create_access_token({"sub": user.id, "email": user.email, "role": user.role})
     
+    # Login bem-sucedido - resetar contadores de rate limiting
+    rate_limiter.reset(ip_key)
+    rate_limiter.reset(email_key)
+    
     return TokenResponse(access_token=token, token_type="bearer", user=user)
 
 
