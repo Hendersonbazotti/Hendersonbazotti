@@ -1280,7 +1280,7 @@ function ColaboradoresPage() {
                       </SelectTrigger>
                       <SelectContent>
                         {sectors.map((s, idx) => (
-                          <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                          <SelectItem key={s.id || idx} value={s.id || s.name}>{s.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
