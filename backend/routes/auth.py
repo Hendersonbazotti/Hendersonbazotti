@@ -141,6 +141,7 @@ class User(BaseModel):
     created_at: Optional[str] = None
     phone: Optional[str] = None
     created_by: Optional[str] = None
+    must_change_password: Optional[bool] = False
 
     def __init__(self, **data):
         if 'id' not in data or data['id'] is None:
