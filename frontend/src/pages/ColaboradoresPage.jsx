@@ -978,15 +978,29 @@ function ColaboradoresPage() {
                               onClick={() => openEditModal(colab)}
                               className="text-slate-500"
                               data-testid={`edit-${colab.id}`}
+                              title="Editar"
                             >
                               <Edit2 className="h-4 w-4" />
                             </Button>
+                            {colab.email && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleGerarConvite(colab)}
+                                className="text-teal-500 hover:text-teal-700"
+                                data-testid={`invite-${colab.id}`}
+                                title="Copiar convite com senha"
+                              >
+                                <Copy className="h-4 w-4" />
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(colab.id)}
                               className="text-red-500 hover:text-red-700"
                               data-testid={`delete-${colab.id}`}
+                              title="Remover"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -1000,6 +1014,19 @@ function ColaboradoresPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Export CSV Button */}
+        <div className="mt-4 flex justify-end gap-3">
+          <Button 
+            onClick={handleExportCSV}
+            variant="outline"
+            disabled={exporting || colaboradores.length === 0}
+            data-testid="export-csv-btn"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            {exporting ? 'Exportando...' : 'Exportar CSV (Telemedicina)'}
+          </Button>
+        </div>
 
         {/* Finalize Button */}
         {stats.total >= 5 && (
