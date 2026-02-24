@@ -66,7 +66,7 @@ DEFAULT_SHIFTS = [
 
 # ============ ESTRUTURA COMPLETA ============
 
-@router.get("/company/{company_id}")
+@router.get("/company/{company_id}/structure")
 async def get_company_structure(company_id: str):
     """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
     if db is None:
@@ -98,6 +98,12 @@ async def get_company_structure(company_id: str):
         "roles": roles,
         "units": units
     }
+
+
+@router.get("/company/{company_id}")
+async def get_company_structure_legacy(company_id: str):
+    """Rota legacy - redireciona para /structure"""
+    return await get_company_structure(company_id)
 
 
 # ============ DEPARTAMENTOS/SETORES ============
