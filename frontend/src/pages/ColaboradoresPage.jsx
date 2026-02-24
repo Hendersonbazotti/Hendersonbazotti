@@ -306,13 +306,19 @@ function ColaboradoresPage() {
     
     setSubmitting(true);
     try {
-      // Limpar CPF para envio
+      // Mapear campos do frontend para o formato esperado pelo backend
       const dataToSend = {
-        ...formData,
-        cpf: formData.cpf ? formData.cpf.replace(/\D/g, '') : null
+        nome: formData.nome_completo,
+        cpf: formData.cpf ? formData.cpf.replace(/\D/g, '') : null,
+        email: formData.email || null,
+        telefone: formData.telefone || null,
+        setor_id: formData.setor || null,
+        turno_id: formData.turno || null,
+        cargo_id: formData.cargo || null,
+        data_admissao: formData.data_admissao || null
       };
       
-      await axios.post(`${API}/api/empresa/${companyId}/colaboradores`, dataToSend, {
+      const res = await axios.post(`${API}/api/empresa/${companyId}/colaboradores`, dataToSend, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Colaborador cadastrado com sucesso!');
@@ -320,18 +326,18 @@ function ColaboradoresPage() {
       resetForm();
       fetchData(companyId);
     } catch (error) {
-      // Tratamento de erros padronizado - EPIC B
-      const errorInfo = showApiError(error, {
-        onValidationError: (fields) => {
-          const newErrors = {};
-          fields.forEach(f => { newErrors[f.field] = f.message; });
-          setFormErrors(newErrors);
+      console.error('Erro ao cadastrar:', error);
+      // Tratamento de erros melhorado
+      if (error.response?.data?.detail) {
+        toast.error(error.response.data.detail);
+        // Se for erro de campo específico
+        if (error.response.data.detail.toLowerCase().includes('cpf')) {
+          setFormErrors(prev => ({ ...prev, cpf: error.response.data.detail }));
+        } else if (error.response.data.detail.toLowerCase().includes('email')) {
+          setFormErrors(prev => ({ ...prev, email: error.response.data.detail }));
         }
-      });
-      
-      // Se for erro de CPF duplicado (409), mostrar no campo
-      if (error.response?.status === 400 && error.response?.data?.detail?.includes('CPF')) {
-        setFormErrors(prev => ({ ...prev, cpf: error.response.data.detail }));
+      } else {
+        toast.error('Erro ao cadastrar colaborador. Tente novamente.');
       }
     } finally {
       setSubmitting(false);
