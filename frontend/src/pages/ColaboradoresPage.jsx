@@ -1310,7 +1310,7 @@ function ColaboradoresPage() {
                       </SelectTrigger>
                       <SelectContent>
                         {shifts.map((s, idx) => (
-                          <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                          <SelectItem key={s.id || idx} value={s.id || s.name}>{s.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -1325,6 +1325,35 @@ function ColaboradoresPage() {
                       <PlusCircle className="h-4 w-4" />
                     </Button>
                   </div>
+                </div>
+                
+                {/* Cargo Dropdown */}
+                <div>
+                  <Label>Cargo</Label>
+                  <Select 
+                    value={formData.cargo} 
+                    onValueChange={(v) => setFormData({ ...formData, cargo: v })}
+                  >
+                    <SelectTrigger data-testid="input-cargo">
+                      <SelectValue placeholder="Selecione o cargo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cargos.map((c, idx) => (
+                        <SelectItem key={c.id || idx} value={c.id || c.name}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {/* Data de Admissão */}
+                <div>
+                  <Label>Data de Admissão</Label>
+                  <Input
+                    type="date"
+                    value={formData.data_admissao}
+                    onChange={(e) => setFormData({ ...formData, data_admissao: e.target.value })}
+                    data-testid="input-data-admissao"
+                  />
                 </div>
                 
                 {/* Horário Personalizado */}
