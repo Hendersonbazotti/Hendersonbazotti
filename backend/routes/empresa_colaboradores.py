@@ -85,6 +85,151 @@ class FamiliarCreate(BaseModel):
     data_nascimento: Optional[str] = None
 
 
+# ============ HELPERS PARA SENHA PROVISÓRIA ============
+
+import random
+import string
+
+def generate_temp_password(length: int = 10) -> str:
+    """Gera senha temporária segura"""
+    chars = string.ascii_letters + string.digits + "!@#$%"
+    return ''.join(random.choice(chars) for _ in range(length))
+
+def hash_password(password: str) -> str:
+    """Hash da senha usando bcrypt"""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+
+# ============ EXPORTAR CSV TELEMEDICINA ============
+
+@router.get("/empresa/{empresa_id}/colaboradores/export-csv")
+async def export_colaboradores_csv(empresa_id: str, current_user: dict = Depends(get_current_user)):
+    """Exporta colaboradores em CSV para telemedicina"""
+    colaboradores = await db.colaboradores.find(
+        {"empresa_id": empresa_id, "status": {"$ne": "removido"}},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    # Buscar dados da empresa
+    empresa = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    empresa_nome = empresa.get("name", "") if empresa else ""
+    empresa_cnpj = empresa.get("cnpj", "") if empresa else ""
+    
+    # Buscar setores, turnos, cargos para lookup
+    setores = {s["id"]: s["name"] for s in await db.nr1_departments.find({"company_id": empresa_id}, {"_id": 0}).to_list(100)}
+    turnos = {t["id"]: t["name"] for t in await db.nr1_shifts.find({"company_id": empresa_id}, {"_id": 0}).to_list(100)}
+    cargos = {c["id"]: c["name"] for c in await db.nr1_roles.find({"company_id": empresa_id}, {"_id": 0}).to_list(100)}
+    
+    # Gerar CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Header
+    writer.writerow([
+        "nome_completo", "email", "cpf", "data_nascimento", "telefone",
+        "setor", "cargo", "turno", "empresa_nome", "empresa_cnpj", "status_cadastro"
+    ])
+    
+    # Dados
+    for c in colaboradores:
+        # Determinar status
+        campos_obrigatorios = ["nome", "cpf", "email", "telefone"]
+        campos_faltando = [f for f in campos_obrigatorios if not c.get(f)]
+        status = "Pendente" if campos_faltando else "Completo"
+        
+        writer.writerow([
+            c.get("nome", ""),
+            c.get("email", ""),
+            c.get("cpf", ""),
+            c.get("data_nascimento", ""),
+            c.get("telefone", ""),
+            setores.get(c.get("setor_id"), c.get("setor_id", "")),
+            cargos.get(c.get("cargo_id"), c.get("cargo_id", "")),
+            turnos.get(c.get("turno_id"), c.get("turno_id", "")),
+            empresa_nome,
+            empresa_cnpj,
+            status
+        ])
+    
+    output.seek(0)
+    
+    return StreamingResponse(
+        io.BytesIO(output.getvalue().encode('utf-8')),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=colaboradores_{empresa_id}.csv"}
+    )
+
+
+# ============ GERAR CONVITE COM SENHA PROVISÓRIA ============
+
+@router.post("/empresa/{empresa_id}/colaboradores/{colaborador_id}/gerar-convite")
+async def gerar_convite_colaborador(
+    empresa_id: str, 
+    colaborador_id: str, 
+    current_user: dict = Depends(get_current_user)
+):
+    """Gera convite com senha provisória para o colaborador acessar o portal"""
+    
+    colaborador = await db.colaboradores.find_one(
+        {"id": colaborador_id, "empresa_id": empresa_id},
+        {"_id": 0}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    if not colaborador.get("email"):
+        raise HTTPException(status_code=400, detail="Colaborador não possui email cadastrado")
+    
+    # Gerar senha provisória
+    temp_password = generate_temp_password()
+    password_hash = hash_password(temp_password)
+    
+    # Atualizar colaborador com credenciais de acesso
+    await db.colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {
+            "password_hash": password_hash,
+            "must_change_password": True,
+            "convite_gerado_em": datetime.now(timezone.utc).isoformat(),
+            "convite_gerado_por": current_user.get("id")
+        }}
+    )
+    
+    # Buscar empresa para o nome
+    empresa = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    empresa_nome = empresa.get("name", "NR-1 SOCIAL") if empresa else "NR-1 SOCIAL"
+    
+    # Montar texto do convite
+    portal_url = "https://auth-context-fix-3.preview.emergentagent.com/portal/colaborador"
+    
+    convite_texto = f"""🏢 {empresa_nome} - Portal do Colaborador
+
+Olá, {colaborador.get('nome', 'Colaborador')}!
+
+Você foi convidado para acessar o Portal do Colaborador NR-1 SOCIAL.
+
+🔗 Link de acesso: {portal_url}
+
+📧 Usuário: {colaborador.get('email')}
+🔑 Senha provisória: {temp_password}
+
+⚠️ IMPORTANTE: No primeiro acesso, você será obrigado a trocar sua senha.
+
+📋 Complete seu cadastro para finalizar seu registro na empresa.
+
+Atenciosamente,
+Equipe {empresa_nome}"""
+    
+    return {
+        "success": True,
+        "convite_texto": convite_texto,
+        "email": colaborador.get("email"),
+        "portal_url": portal_url,
+        "deve_trocar_senha": True
+    }
+
+
 # ============ GESTÃO DE USUÁRIOS ============
 
 @router.get("/empresa/{empresa_id}/users")
