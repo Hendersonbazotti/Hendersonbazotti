@@ -296,6 +296,8 @@ async def create_colaborador(
     }
     
     await db.colaboradores.insert_one(colaborador)
+    # Remover _id do MongoDB antes de retornar
+    colaborador.pop('_id', None)
     return colaborador
 
 
