@@ -154,7 +154,10 @@ function TreinamentoGestoresPage() {
             </Link>
             <div className="flex items-center gap-2">
               <GraduationCap className="w-6 h-6 text-teal-600" />
-              <h1 className="text-xl font-bold text-slate-800">Treinamento de Gestores</h1>
+              <div>
+                <h1 className="text-xl font-bold text-slate-800">Treinamento de Gestores</h1>
+                <p className="text-xs text-slate-500">Capacite seus líderes em saúde mental e segurança no trabalho</p>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3">
