@@ -409,27 +409,116 @@ function DashboardEmpresa() {
           </div>
         </div>
 
-        {/* Onboarding Card - Show if not completed */}
-        {!isTrial && !localStorage.getItem(`onboarding_complete_${user?.empresa_id || user?.tenant_id}`) && (
-          <div className="mb-8 bg-gradient-to-r from-teal-500 to-emerald-600 rounded-xl p-6 text-white shadow-lg" data-testid="onboarding-card">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="bg-white/20 p-3 rounded-xl">
-                  <Rocket className="h-8 w-8" />
+        {/* Guia Rápido de Configuração - Card com checklist */}
+        {!localStorage.getItem(`setup_complete_${user?.empresa_id || user?.tenant_id}`) && (
+          <div className="mb-8 bg-white rounded-xl border-2 border-teal-200 shadow-lg" data-testid="quick-setup-guide">
+            <div className="bg-gradient-to-r from-teal-500 to-emerald-600 p-4 rounded-t-xl">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 p-2 rounded-lg">
+                  <Rocket className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold">Configure sua Empresa</h3>
-                  <p className="text-white/80">Complete o setup inicial em poucos passos</p>
+                  <h3 className="text-lg font-bold text-white">Guia Rápido de Configuração</h3>
+                  <p className="text-white/80 text-sm">Siga estes passos para configurar sua empresa</p>
                 </div>
               </div>
-              <Button 
-                onClick={() => setShowOnboarding(true)}
-                className="bg-white text-teal-600 hover:bg-teal-50"
-                data-testid="start-onboarding-btn"
-              >
-                <Rocket className="h-4 w-4 mr-2" />
-                Iniciar Setup
-              </Button>
+            </div>
+            <div className="p-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-teal-100 text-teal-700 font-bold text-sm">1</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Configurar dados da empresa</p>
+                    <p className="text-xs text-slate-500">Nome, CNPJ e informações básicas</p>
+                  </div>
+                  <Link to="/empresa/configuracoes">
+                    <Button size="sm" variant="outline" className="text-teal-600 border-teal-300 hover:bg-teal-50">
+                      Configurar
+                    </Button>
+                  </Link>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-teal-100 text-teal-700 font-bold text-sm">2</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Criar setores</p>
+                    <p className="text-xs text-slate-500">Departamentos da empresa para análise por setor</p>
+                  </div>
+                  <Link to="/empresa/configuracoes">
+                    <Button size="sm" variant="outline" className="text-teal-600 border-teal-300 hover:bg-teal-50">
+                      Criar
+                    </Button>
+                  </Link>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-teal-100 text-teal-700 font-bold text-sm">3</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Cadastrar colaboradores</p>
+                    <p className="text-xs text-slate-500">Adicione ou importe sua equipe</p>
+                  </div>
+                  <Link to="/empresa/colaboradores">
+                    <Button size="sm" variant="outline" className="text-teal-600 border-teal-300 hover:bg-teal-50">
+                      Cadastrar
+                    </Button>
+                  </Link>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-sm">4</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Iniciar campanha de avaliação NR-1</p>
+                    <p className="text-xs text-slate-500">Envie avaliações psicossociais aos colaboradores</p>
+                  </div>
+                  <Link to="/empresa/nr1/avaliacao">
+                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50">
+                      Iniciar
+                    </Button>
+                  </Link>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold text-sm">5</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Ver resultados por setor</p>
+                    <p className="text-xs text-slate-500">Analise riscos psicossociais por departamento</p>
+                  </div>
+                  <Link to={`/empresa/${user?.empresa_id || user?.tenant_id}/risco-setor`}>
+                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-300 hover:bg-purple-50">
+                      Ver
+                    </Button>
+                  </Link>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-bold text-sm">6</div>
+                  <div className="flex-1">
+                    <p className="font-medium text-slate-900">Gerar plano de ação</p>
+                    <p className="text-xs text-slate-500">Crie ações corretivas baseadas nos resultados</p>
+                  </div>
+                  <Link to={`/empresa/${user?.empresa_id || user?.tenant_id}/plano-acao`}>
+                    <Button size="sm" variant="outline" className="text-amber-600 border-amber-300 hover:bg-amber-50">
+                      Gerar
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+              
+              <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center">
+                <p className="text-xs text-slate-500">Você pode fechar este guia quando concluir a configuração</p>
+                <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  onClick={() => {
+                    localStorage.setItem(`setup_complete_${user?.empresa_id || user?.tenant_id}`, 'true');
+                    window.location.reload();
+                  }}
+                  className="text-slate-500 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  Fechar guia
+                </Button>
+              </div>
             </div>
           </div>
         )}
