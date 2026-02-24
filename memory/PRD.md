@@ -1,110 +1,117 @@
 # NR-1 SOCIAL - Product Requirements Document
 
 ## Visão Geral
-Plataforma completa de gestão de conformidade NR-1 e telemedicina para empresas, parceiros e colaboradores.
+Sistema de gestão de saúde mental e segurança no trabalho baseado na NR-1.
 
-## Status do Projeto: Em Desenvolvimento
-
----
-
-## Arquitetura Técnica
-
-### Stack
-- **Frontend**: React 18 + Vite + TailwindCSS + Shadcn/UI
-- **Backend**: FastAPI (Python) + MongoDB
-- **Autenticação**: JWT com múltiplos papéis (admin, empresa, parceiro, representante, etc.)
-
-### Estrutura de Pastas
-```
-/app/
-├── backend/
-│   ├── routes/          # Endpoints da API
-│   ├── models/          # Modelos de dados
-│   └── server.py        # Servidor principal
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── AdminSidebar.jsx    # Sidebar compartilhado ADMIN
-│   │   │   └── EmpresaSidebar.jsx  # Sidebar compartilhado EMPRESA
-│   │   └── pages/
-└── memory/
-    └── PRD.md
-```
+## Stack Tecnológica
+- **Frontend**: React 18 + TailwindCSS + Shadcn/UI
+- **Backend**: FastAPI (Python 3.11)
+- **Database**: MongoDB
+- **Auth**: JWT com rate limiting
 
 ---
 
-## Funcionalidades Implementadas
+## CHANGELOG - Hardening Release (24/02/2026)
 
-### ✅ Sistema de Autenticação
-- Login multi-painel (Admin, Empresa, Parceiro, Representante, etc.)
-- JWT com refresh token
-- Validação de unicidade (Email, CNPJ, CPF)
+### P0 - Correções Críticas Implementadas
 
-### ✅ Sidebar Admin Unificado (CORRIGIDO - 20/02/2026)
-- Aplicado componente `AdminSidebar.jsx` compartilhado em TODAS as 12 páginas admin
-- Sidebar fixo e consistente em toda navegação
+#### 1. ✅ Endpoint de Setores Corrigido
+- **Problema**: `/api/nr1/company/{id}/departments` retornava 404
+- **Causa**: Prefixo do router era `/nr1-structure` mas frontend chamava `/nr1`
+- **Arquivo**: `/app/backend/routes/nr1_structure.py` (linha 12)
+- **Correção**: Alterado prefixo para `/nr1`
 
-### ✅ Sidebar Empresa Criado (20/02/2026)
-- Novo componente `EmpresaSidebar.jsx` com mesmo estilo visual do admin
-- Ícones na cor teal-400 (verde água)
-- Separadores de categoria com texto teal-400
-- Estrutura organizada:
-  - Principal: Dashboard
-  - Configurações: Configurar Empresa, Gestão de Funcionários
-  - Treinamentos: Gestores, Colaboradores, Ver Planos
-  - Avaliação NR-1: Módulo NR-1, Biblioteca de Ações
-  - Telemedicina: Colaboradores, Aprovações Portal
-  - Evidências RH: Políticas, Plano de Ação, Reuniões, Biblioteca
-  - Financeiro
+#### 2. ✅ Botão "Ativar Assinatura" no Financeiro
+- **Problema**: Botão não fazia nada e texto era confuso
+- **Correção**: Substituído por "Falar com Especialista (WhatsApp)" e "Solicitar Ativação por Email"
+- **Arquivo**: `/app/frontend/src/pages/EmpresaFinanceiro.js` (linhas 240-270)
 
-### ✅ Correção de Cálculos (20/02/2026)
-- Corrigido exibição de "Leads por Segmento" para mostrar também os Arquivados
-- Agora: 7 Aprovados + 2 Pendentes + 1 Arquivados = 10 Total (matemática correta)
+#### 3. ✅ Guia Rápido de Configuração
+- **Adicionado**: Card com checklist de 6 passos no Dashboard Empresa
+  1. Configurar empresa
+  2. Criar setores
+  3. Cadastrar colaboradores
+  4. Iniciar campanha NR-1
+  5. Ver resultados por setor
+  6. Gerar plano de ação
+- **Arquivo**: `/app/frontend/src/pages/DashboardEmpresa.js` (linhas 412-500)
 
-### ✅ Remoção de Páginas (20/02/2026)
-- Removida rota `/empresa/nr1/campanhas`
-- Links atualizados para apontar para `/empresa/nr1/avaliacao`
+#### 4. ✅ Validação Email/CNPJ Duplicados
+- **Status**: Já existia no backend (`/app/backend/routes/auth.py`)
+- **Mensagens**: "Email já cadastrado", "CNPJ já cadastrado"
+
+### P1 - Melhorias de Clareza
+
+#### 5. ✅ Título da Página Treinamento Gestores
+- **Adicionado**: Subtítulo explicativo
+- **Arquivo**: `/app/frontend/src/pages/TreinamentoGestoresPage.jsx`
+
+### Validações de Segurança Anteriores (Mantidas)
+
+| Item | Status |
+|------|--------|
+| JWT_SECRET rotacionado (86 chars) | ✅ |
+| CORS restritivo | ✅ |
+| Rate Limiting no Login (5/min IP, 10/10min email) | ✅ |
+| Contas antigas desativadas | ✅ |
+| .gitignore protege .env | ✅ |
+| Healthcheck `/api/health` | ✅ |
 
 ---
 
 ## Credenciais de Teste
 
-| Perfil | Email | Senha | Painel |
-|--------|-------|-------|--------|
-| Admin | admin@nr1.social.br | Morilio2025 | NR-1 SOCIAL |
-| Parceiro | parceiro@nr1.social.br | Morilio2025 | Empresas Parceiras |
+| Perfil | Email | Painel |
+|--------|-------|--------|
+| Admin | hendersonbazotti@gmail.com | NR-1 SOCIAL |
+| Empresa | hendersonbazotti+nr1@gmail.com | Painel Empresa |
+| Parceiro | parceiro@nr1.social.br | Painel Empresa Parceira |
 
 ---
 
-## Tarefas Pendentes
+## Itens Pendentes (Backlog)
 
-### 🔴 P0 - Crítico
-1. **Testar dashboard empresa** - Criar/usar credenciais de empresa para validar novo sidebar
-2. **Modal Portal do Colaborador** - Não acontece nada ao clicar no final do cadastro
+### P1 - Importante
+- [ ] Modal cadastro colaborador - verificar wizard de passos (não encontrado bug específico)
+- [ ] Tooltips explicativos em páginas principais
+- [ ] Clarificar "link por setor" em campanhas (necessita definição do produto)
 
-### 🟠 P1 - Alta Prioridade
-1. **Verificar todas as navegações** - Testar cada link do sidebar empresa
-2. **Corrigir fluxo de configuração** - Configurar Empresa → Setup → Setores/Turnos/Cargos
+### P2 - Melhorias
+- [ ] Backup automático MongoDB
+- [ ] Logs estruturados (JSON)
+- [ ] Compressão de respostas (gzip)
+- [ ] Refresh token
 
-### ⚪ P2 - Backlog
-- Assinatura digital para Reuniões e Atas
-- Políticas e Comunicados com link compartilhável
-- Módulo de Documentos (adiado)
-- Integração Asaas (aguardando credenciais)
-- Popular Biblioteca de Ações
+### P3 - Integrações Bloqueadas
+- [ ] Asaas (aguardando credenciais)
+- [ ] Zenvia SMS (aguardando configuração)
 
 ---
 
-## Changelog
+## Arquitetura de Arquivos Alterados
 
-### 20/02/2026 - Sessão 2
-- ✅ Criado componente `EmpresaSidebar.jsx` no estilo do admin
-- ✅ Integrado EmpresaSidebar no DashboardEmpresa.js
-- ✅ Corrigido cálculo de Leads por Segmento (adicionado Arquivados)
-- ✅ Removida rota `/empresa/nr1/campanhas`
-- ✅ Atualizados links de campanhas → avaliacao
+```
+/app/backend/
+├── routes/
+│   ├── nr1_structure.py     # Prefixo corrigido /nr1
+│   └── empresas_parceiras.py # OK
+├── utils/
+│   └── rate_limiter.py      # Rate limiting in-memory
 
-### 20/02/2026 - Sessão 1
-- ✅ Corrigido sidebar admin em 12 páginas
-- ✅ Corrigido login de parceiros aprovados
-- ✅ Implementada validação de unicidade
+/app/frontend/src/
+├── pages/
+│   ├── DashboardEmpresa.js       # Guia Rápido adicionado
+│   ├── EmpresaFinanceiro.js      # Botão assinatura corrigido
+│   └── TreinamentoGestoresPage.jsx # Título melhorado
+└── context/
+    └── AuthContext.js            # Sessão estável (anterior)
+```
+
+---
+
+## Próximos Passos Recomendados
+
+1. **Usuário**: Testar fluxo completo de cadastro de empresa + setores + colaboradores
+2. **Usuário**: Validar se "link por setor" é necessário ou pode ser removido
+3. **Dev**: Implementar tooltips nas páginas principais
+4. **Dev**: Adicionar backup automático do MongoDB
