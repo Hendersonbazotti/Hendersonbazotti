@@ -9,7 +9,7 @@ from typing import Optional
 from datetime import datetime, timezone
 import uuid
 
-router = APIRouter(prefix="/nr1-structure", tags=["NR-1 Structure"])
+router = APIRouter(prefix="/nr1", tags=["NR-1 Structure"])
 
 # Database injetado
 db = None
