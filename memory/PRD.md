@@ -1,117 +1,93 @@
-# NR-1 SOCIAL - Product Requirements Document
+# NR-1 SOCIAL - PRD Atualizado (24/02/2026)
 
-## Visão Geral
-Sistema de gestão de saúde mental e segurança no trabalho baseado na NR-1.
+## ETAPA 1 - CONFIGURAÇÕES E COLABORADORES
 
-## Stack Tecnológica
-- **Frontend**: React 18 + TailwindCSS + Shadcn/UI
-- **Backend**: FastAPI (Python 3.11)
-- **Database**: MongoDB
-- **Auth**: JWT com rate limiting
+### Correções Realizadas
+
+| Item | Problema | Solução | Arquivo |
+|------|----------|---------|---------|
+| Endpoint setores | Prefixo errado `/nr1-structure` | Alterado para `/nr1` | `/app/backend/routes/nr1_structure.py` |
+| Rota /structure | Não existia | Adicionada rota `/company/{id}/structure` | `/app/backend/routes/nr1_structure.py` |
+| Cadastro colaborador | Campos errados (nome_completo vs nome) | Mapeamento correto frontend→backend | `/app/frontend/src/pages/ColaboradoresPage.jsx` |
+| Resposta MongoDB | ObjectId não serializável | Removido `_id` antes de retornar | `/app/backend/routes/empresa_colaboradores.py` |
+| Campo cargo | Não existia no form | Adicionado dropdown de cargo | `/app/frontend/src/pages/ColaboradoresPage.jsx` |
+
+### Status: ✅ ETAPA 1 OK
 
 ---
 
-## CHANGELOG - Hardening Release (24/02/2026)
+## ETAPA 2 - CONVITE, SENHA E CSV
 
-### P0 - Correções Críticas Implementadas
+### Funcionalidades Implementadas
 
-#### 1. ✅ Endpoint de Setores Corrigido
-- **Problema**: `/api/nr1/company/{id}/departments` retornava 404
-- **Causa**: Prefixo do router era `/nr1-structure` mas frontend chamava `/nr1`
-- **Arquivo**: `/app/backend/routes/nr1_structure.py` (linha 12)
-- **Correção**: Alterado prefixo para `/nr1`
+| Funcionalidade | Descrição | Arquivos |
+|----------------|-----------|----------|
+| Gerar convite | POST `/empresa/{id}/colaboradores/{id}/gerar-convite` | Backend: `empresa_colaboradores.py` |
+| Senha provisória | Gerada automaticamente com hash bcrypt | Backend: `empresa_colaboradores.py` |
+| must_change_password | Flag para forçar troca no primeiro login | Backend: `auth.py`, Frontend: `AuthContext.js` |
+| Copiar convite | Botão na lista de colaboradores | Frontend: `ColaboradoresPage.jsx` |
+| Exportar CSV | GET `/empresa/{id}/colaboradores/export-csv` | Backend: `empresa_colaboradores.py` |
+| Trocar senha | POST `/auth/change-password` | Backend: `auth.py` |
 
-#### 2. ✅ Botão "Ativar Assinatura" no Financeiro
-- **Problema**: Botão não fazia nada e texto era confuso
-- **Correção**: Substituído por "Falar com Especialista (WhatsApp)" e "Solicitar Ativação por Email"
-- **Arquivo**: `/app/frontend/src/pages/EmpresaFinanceiro.js` (linhas 240-270)
+### Status: ✅ ETAPA 2 OK
 
-#### 3. ✅ Guia Rápido de Configuração
-- **Adicionado**: Card com checklist de 6 passos no Dashboard Empresa
-  1. Configurar empresa
-  2. Criar setores
-  3. Cadastrar colaboradores
-  4. Iniciar campanha NR-1
-  5. Ver resultados por setor
-  6. Gerar plano de ação
-- **Arquivo**: `/app/frontend/src/pages/DashboardEmpresa.js` (linhas 412-500)
+---
 
-#### 4. ✅ Validação Email/CNPJ Duplicados
-- **Status**: Já existia no backend (`/app/backend/routes/auth.py`)
-- **Mensagens**: "Email já cadastrado", "CNPJ já cadastrado"
+## Arquivos Alterados
 
-### P1 - Melhorias de Clareza
+### Backend
+- `/app/backend/routes/nr1_structure.py` - Prefixo e rota /structure
+- `/app/backend/routes/empresa_colaboradores.py` - Convite, CSV, _id fix
+- `/app/backend/routes/auth.py` - Change password, must_change_password
 
-#### 5. ✅ Título da Página Treinamento Gestores
-- **Adicionado**: Subtítulo explicativo
-- **Arquivo**: `/app/frontend/src/pages/TreinamentoGestoresPage.jsx`
+### Frontend
+- `/app/frontend/src/pages/ColaboradoresPage.jsx` - Cargo, convite, CSV
+- `/app/frontend/src/context/AuthContext.js` - changePassword, mustChangePassword
 
-### Validações de Segurança Anteriores (Mantidas)
+---
 
-| Item | Status |
-|------|--------|
-| JWT_SECRET rotacionado (86 chars) | ✅ |
-| CORS restritivo | ✅ |
-| Rate Limiting no Login (5/min IP, 10/10min email) | ✅ |
-| Contas antigas desativadas | ✅ |
-| .gitignore protege .env | ✅ |
-| Healthcheck `/api/health` | ✅ |
+## Checklist de Validação (12 Passos)
+
+### Configurações (/empresa/configuracoes)
+1. [ ] Login como empresa: hendersonbazotti+nr1@gmail.com
+2. [ ] Ir para /empresa/configuracoes
+3. [ ] Criar setor "Teste Manual" → clicar Salvar
+4. [ ] Criar cargo "Teste Cargo" → clicar Salvar
+5. [ ] Apertar F5 → dados devem permanecer
+
+### Colaboradores (/empresa/colaboradores)
+6. [ ] Ir para /empresa/colaboradores
+7. [ ] Clicar "Adicionar Colaborador"
+8. [ ] Preencher: nome, CPF válido, email, telefone, setor, turno, cargo
+9. [ ] Clicar "Cadastrar" → colaborador aparece na lista
+10. [ ] Clicar ícone de copiar (📋) → convite copiado com senha
+11. [ ] Clicar "Exportar CSV" → arquivo baixa
+
+### Portal do Colaborador
+12. [ ] Colaborador faz login → forçado a trocar senha (se must_change_password=true)
 
 ---
 
 ## Credenciais de Teste
 
-| Perfil | Email | Painel |
-|--------|-------|--------|
-| Admin | hendersonbazotti@gmail.com | NR-1 SOCIAL |
-| Empresa | hendersonbazotti+nr1@gmail.com | Painel Empresa |
-| Parceiro | parceiro@nr1.social.br | Painel Empresa Parceira |
+| Perfil | Email | Senha | Painel |
+|--------|-------|-------|--------|
+| Admin | hendersonbazotti@gmail.com | *** | NR-1 SOCIAL |
+| Empresa | hendersonbazotti+nr1@gmail.com | *** | Painel Empresa |
 
 ---
 
-## Itens Pendentes (Backlog)
+## Status Final
 
-### P1 - Importante
-- [ ] Modal cadastro colaborador - verificar wizard de passos (não encontrado bug específico)
-- [ ] Tooltips explicativos em páginas principais
-- [ ] Clarificar "link por setor" em campanhas (necessita definição do produto)
-
-### P2 - Melhorias
-- [ ] Backup automático MongoDB
-- [ ] Logs estruturados (JSON)
-- [ ] Compressão de respostas (gzip)
-- [ ] Refresh token
-
-### P3 - Integrações Bloqueadas
-- [ ] Asaas (aguardando credenciais)
-- [ ] Zenvia SMS (aguardando configuração)
+| Etapa | Status |
+|-------|--------|
+| ETAPA 1 (Configurações) | ✅ OK |
+| ETAPA 2 (Convite/CSV) | ✅ OK |
 
 ---
 
-## Arquitetura de Arquivos Alterados
+## Pendências Futuras
 
-```
-/app/backend/
-├── routes/
-│   ├── nr1_structure.py     # Prefixo corrigido /nr1
-│   └── empresas_parceiras.py # OK
-├── utils/
-│   └── rate_limiter.py      # Rate limiting in-memory
-
-/app/frontend/src/
-├── pages/
-│   ├── DashboardEmpresa.js       # Guia Rápido adicionado
-│   ├── EmpresaFinanceiro.js      # Botão assinatura corrigido
-│   └── TreinamentoGestoresPage.jsx # Título melhorado
-└── context/
-    └── AuthContext.js            # Sessão estável (anterior)
-```
-
----
-
-## Próximos Passos Recomendados
-
-1. **Usuário**: Testar fluxo completo de cadastro de empresa + setores + colaboradores
-2. **Usuário**: Validar se "link por setor" é necessário ou pode ser removido
-3. **Dev**: Implementar tooltips nas páginas principais
-4. **Dev**: Adicionar backup automático do MongoDB
+- [ ] Tela de troca de senha obrigatória no Portal do Colaborador
+- [ ] Status "Completo/Pendente" visual na lista de colaboradores
+- [ ] Envio automático do convite por email
