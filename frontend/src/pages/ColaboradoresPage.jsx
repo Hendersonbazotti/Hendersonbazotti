@@ -226,21 +226,22 @@ function ColaboradoresPage() {
 
   const fetchSectorsAndShifts = async (cId) => {
     try {
-      const [sectorsRes, shiftsRes] = await Promise.all([
-        axios.get(`${API}/api/nr1/company/${cId}/sectors-list`, {
+      const [structureRes] = await Promise.all([
+        axios.get(`${API}/api/nr1/company/${cId}/structure`, {
           headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: { sectors: DEFAULT_SECTORS.map(s => ({ name: s })) } })),
-        axios.get(`${API}/api/nr1/company/${cId}/shifts-list`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => ({ data: { shifts: DEFAULT_SHIFTS.map(s => ({ name: s })) } }))
+        }).catch(() => ({ data: { departments: [], shifts: [], roles: [] } }))
       ]);
       
-      setSectors(sectorsRes.data?.sectors || DEFAULT_SECTORS.map(s => ({ name: s })));
-      setShifts(shiftsRes.data?.shifts || DEFAULT_SHIFTS.map(s => ({ name: s })));
+      // Usar departments como setores, shifts como turnos, roles como cargos
+      const data = structureRes.data || {};
+      setSectors(data.departments || []);
+      setShifts(data.shifts || []);
+      setCargos(data.roles || []);
     } catch (error) {
-      console.error('Error fetching sectors/shifts:', error);
-      setSectors(DEFAULT_SECTORS.map(s => ({ name: s })));
-      setShifts(DEFAULT_SHIFTS.map(s => ({ name: s })));
+      console.error('Error fetching structure:', error);
+      setSectors([]);
+      setShifts([]);
+      setCargos([]);
     }
   };
 
