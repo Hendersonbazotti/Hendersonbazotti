@@ -172,11 +172,16 @@ function ColaboradoresPage() {
     sexo: 'M',
     setor: '',
     turno: '',
+    cargo: '',
+    data_admissao: '',
     horario_entrada: '08:00',
     horario_saida: '18:00',
     horario_intervalo: '12:00-13:30',
     com_telemedicina: true
   });
+  
+  // Cargos from API
+  const [cargos, setCargos] = useState([]);
 
   useEffect(() => {
     fetchCompanyId();
