@@ -170,7 +170,28 @@ export function AuthProvider({ children }) {
     
     console.log(`[AUTH] Login OK. Expira em ${getTokenExpiresIn(access_token)} min`);
     
-    return userData;
+    // Retornar dados do usuário incluindo must_change_password
+    return {
+      ...userData,
+      must_change_password: userData.must_change_password || false
+    };
+  };
+
+  // ============================================================
+  // CHANGE PASSWORD
+  // ============================================================
+  const changePassword = async (currentPassword, newPassword) => {
+    const response = await axios.post(`${API}/auth/change-password`, {
+      current_password: currentPassword,
+      new_password: newPassword
+    });
+    
+    // Atualizar user para refletir must_change_password = false
+    if (user) {
+      setUser({ ...user, must_change_password: false });
+    }
+    
+    return response.data;
   };
 
   // ============================================================
