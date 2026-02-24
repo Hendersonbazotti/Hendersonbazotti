@@ -9,7 +9,7 @@ import {
   CheckCircle2, Clock, AlertTriangle, XCircle, Filter, RefreshCw,
   UserPlus, FileSpreadsheet, ChevronRight, Phone, Mail, MapPin,
   Heart, ArrowLeft, Stethoscope, Building, Sun, Info, ExternalLink,
-  PlusCircle, Timer
+  PlusCircle, Timer, Copy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
