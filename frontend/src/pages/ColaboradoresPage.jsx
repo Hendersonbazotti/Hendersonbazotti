@@ -444,11 +444,12 @@ function ColaboradoresPage() {
     }
   };
 
-  const handleExportTelemedicina = async () => {
+  // Exportar CSV para Telemedicina
+  const handleExportCSV = async () => {
     setExporting(true);
     try {
       const response = await axios.get(
-        `${API}/api/empresa/${companyId}/colaboradores/export-telemedicina`,
+        `${API}/api/empresa/${companyId}/colaboradores/export-csv`,
         { 
           headers: { Authorization: `Bearer ${token}` },
           responseType: 'blob'
@@ -458,16 +459,40 @@ function ColaboradoresPage() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `colaboradores_telemedicina_${companyId}.csv`);
+      link.setAttribute('download', `colaboradores_${companyId}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
       
-      toast.success('Arquivo CSV exportado com sucesso!');
+      toast.success('CSV exportado com sucesso!');
     } catch (error) {
-      toast.error('Erro ao exportar');
+      toast.error('Erro ao exportar CSV');
     } finally {
       setExporting(false);
+    }
+  };
+
+  // Gerar Convite para Colaborador
+  const handleGerarConvite = async (colaborador) => {
+    try {
+      const res = await axios.post(
+        `${API}/api/empresa/${companyId}/colaboradores/${colaborador.id}/gerar-convite`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      // Copiar para clipboard
+      await navigator.clipboard.writeText(res.data.convite_texto);
+      toast.success('Convite copiado! Cole no WhatsApp ou Email.');
+      
+      // Atualizar lista
+      fetchData(companyId);
+    } catch (error) {
+      if (error.response?.data?.detail) {
+        toast.error(error.response.data.detail);
+      } else {
+        toast.error('Erro ao gerar convite');
+      }
     }
   };
 
