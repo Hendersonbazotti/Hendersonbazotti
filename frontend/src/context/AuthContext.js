@@ -262,7 +262,9 @@ export function AuthProvider({ children }) {
       login, 
       register, 
       logout: handleLogout,
+      changePassword,
       isAuthenticated,
+      mustChangePassword: user?.must_change_password || false,
       tokenExpiresIn: getTokenExpiresIn(token)
     }}>
       {children}
