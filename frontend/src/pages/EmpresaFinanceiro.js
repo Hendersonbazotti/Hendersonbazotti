@@ -244,12 +244,26 @@ function EmpresaFinanceiro() {
                 <h3 className="text-xl font-semibold text-slate-900 mb-2">Sem Assinatura Ativa</h3>
                 <p className="text-slate-600 mb-4">
                   Esta empresa ainda não possui uma assinatura configurada. 
-                  Complete o pagamento da taxa de ativação para começar a usar todos os recursos da plataforma.
+                  Para ativar sua assinatura, entre em contato com nossa equipe comercial.
                 </p>
-                <Button className="bg-teal-600 hover:bg-teal-700 text-white">
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  Ativar Assinatura
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                  <a 
+                    href="https://wa.me/5511999999999?text=Olá! Gostaria de ativar minha assinatura NR-1 SOCIAL"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Button className="bg-green-600 hover:bg-green-700 text-white">
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Falar com Especialista (WhatsApp)
+                    </Button>
+                  </a>
+                  <a href="mailto:comercial@nr1.social.br?subject=Ativação de Assinatura">
+                    <Button variant="outline" className="border-teal-600 text-teal-700 hover:bg-teal-50">
+                      <CreditCard className="h-4 w-4 mr-2" />
+                      Solicitar Ativação por Email
+                    </Button>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
