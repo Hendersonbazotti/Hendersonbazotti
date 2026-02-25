@@ -227,17 +227,28 @@ function EmpresaPlanoAcao() {
     }
   };
 
-  const marcarComoConcluida = (setorId, acaoId) => {
-    setPlanosPorSetor(prev => {
-      const updated = { ...prev };
-      const acaoIndex = updated[setorId].acoes.findIndex(a => a.id === acaoId);
-      if (acaoIndex >= 0) {
-        updated[setorId].acoes[acaoIndex].status = 'concluida';
-        updated[setorId].acoes[acaoIndex].data_conclusao = new Date().toISOString();
-      }
-      return updated;
-    });
-    toast.success('Ação marcada como concluída!');
+  const marcarComoConcluida = async (setorId, acaoId, planoId) => {
+    try {
+      await axios.put(
+        `${API}/api/nr1/plano-acao/${planoId}/acao/${acaoId}/concluir`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      setPlanosPorSetor(prev => {
+        const updated = { ...prev };
+        const acaoIndex = updated[setorId].acoes.findIndex(a => a.id === acaoId);
+        if (acaoIndex >= 0) {
+          updated[setorId].acoes[acaoIndex].status = 'concluida';
+          updated[setorId].acoes[acaoIndex].data_conclusao = new Date().toISOString();
+        }
+        return updated;
+      });
+      toast.success('Ação marcada como concluída!');
+    } catch (error) {
+      console.error('Erro ao marcar como concluída:', error);
+      toast.error('Erro ao marcar ação como concluída');
+    }
   };
 
   const getRiscoBadge = (nivel) => {
