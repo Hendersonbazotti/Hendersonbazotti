@@ -1055,6 +1055,7 @@ function ColaboradoresPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
+                            {/* Botão Enviar Telemedicina */}
                             {comTelemedicina && !isAtivo && (
                               <Button
                                 variant="ghost"
@@ -1063,39 +1064,72 @@ function ColaboradoresPage() {
                                 disabled={sending}
                                 className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
                                 data-testid={`enviar-${colab.id}`}
+                                title="Enviar ativação telemedicina"
                               >
                                 <Send className="h-4 w-4" />
                               </Button>
                             )}
+                            
+                            {/* Botão WhatsApp - Enviar convite via WhatsApp */}
+                            {colab.telefone && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEnviarWhatsApp(colab)}
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                data-testid={`whatsapp-${colab.id}`}
+                                title="Enviar convite via WhatsApp"
+                              >
+                                <MessageCircle className="h-4 w-4" />
+                              </Button>
+                            )}
+                            
+                            {/* Botão Email - Enviar convite via Email */}
+                            {colab.email && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEnviarEmail(colab)}
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                data-testid={`email-${colab.id}`}
+                                title="Enviar convite via Email"
+                              >
+                                <Mail className="h-4 w-4" />
+                              </Button>
+                            )}
+                            
+                            {/* Botão Copiar - Copiar convite para clipboard */}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleGerarConvite(colab)}
+                              className="text-teal-500 hover:text-teal-700"
+                              data-testid={`invite-${colab.id}`}
+                              title="Copiar convite (texto + senha)"
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                            
+                            {/* Botão Editar */}
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => openEditModal(colab)}
                               className="text-slate-500"
                               data-testid={`edit-${colab.id}`}
-                              title="Editar"
+                              title="Editar colaborador"
                             >
                               <Edit2 className="h-4 w-4" />
                             </Button>
-                            {colab.email && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleGerarConvite(colab)}
-                                className="text-teal-500 hover:text-teal-700"
-                                data-testid={`invite-${colab.id}`}
-                                title="Copiar convite com senha"
-                              >
-                                <Copy className="h-4 w-4" />
-                              </Button>
-                            )}
+                            
+                            {/* Botão Remover */}
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(colab.id)}
                               className="text-red-500 hover:text-red-700"
                               data-testid={`delete-${colab.id}`}
-                              title="Remover"
+                              title="Remover colaborador"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
