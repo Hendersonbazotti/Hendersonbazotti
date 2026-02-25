@@ -7,7 +7,7 @@ import { useReactToPrint } from 'react-to-print';
 import { 
   ArrowLeft, FileText, Printer, Download, CheckCircle, Clock, AlertTriangle,
   Building, Users, Calendar, ChevronDown, ChevronUp, Upload, Eye, Trash2,
-  ClipboardList, Shield, BookOpen, AlertCircle, FileCheck, PenTool
+  ClipboardList, Shield, BookOpen, AlertCircle, FileCheck, PenTool, Paperclip, X, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
