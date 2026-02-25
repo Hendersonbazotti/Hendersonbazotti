@@ -5,10 +5,22 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { 
   ArrowLeft, Plus, LinkIcon, Copy, Brain, Users, BarChart3, 
-  ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle
+  ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
+  Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { NR1Logo } from '@/components/NR1Logo';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -17,9 +29,27 @@ function EmpresaAvaliacaoNR1() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [empresa, setEmpresa] = useState(null);
-  const [linkAvaliacao, setLinkAvaliacao] = useState('');
-  const [linkCopiado, setLinkCopiado] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [campaigns, setCampaigns] = useState([]);
+  const [structure, setStructure] = useState({ departments: [], shifts: [] });
+  
+  // Modal de nova campanha
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [newCampaign, setNewCampaign] = useState({
+    name: '',
+    start_date: '',
+    end_date: '',
+    target_sectors: [],
+    target_shifts: [],
+    is_anonymous: true,
+    campaign_type: 'nr1_psicossocial'
+  });
+  
+  // Modal de links
+  const [showLinksModal, setShowLinksModal] = useState(false);
+  const [selectedCampaign, setSelectedCampaign] = useState(null);
+  
+  // Stats agregados
   const [stats, setStats] = useState({
     totalAvaliacoes: 0,
     emAndamento: 0,
@@ -39,17 +69,25 @@ function EmpresaAvaliacaoNR1() {
 
   const fetchData = async () => {
     try {
-      const [empresaRes] = await Promise.all([
-        axios.get(`${API}/empresas/${empresaId}`).catch(() => ({ data: null }))
+      const [empresaRes, campaignsRes, structureRes] = await Promise.all([
+        axios.get(`${API}/empresas/${empresaId}`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: null })),
+        axios.get(`${API}/nr1/company/${empresaId}/campaigns`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
+        axios.get(`${API}/nr1/company/${empresaId}/structure`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { departments: [], shifts: [] } }))
       ]);
 
       setEmpresa(empresaRes.data);
+      setCampaigns(campaignsRes.data || []);
+      setStructure(structureRes.data || { departments: [], shifts: [] });
       
-      // Mock stats for now
+      // Calcular stats das campanhas
+      const activeCampaigns = campaignsRes.data?.filter(c => c.status === 'ativa' || c.status === 'open') || [];
+      const completedCampaigns = campaignsRes.data?.filter(c => c.status === 'encerrada' || c.status === 'closed') || [];
+      const totalResponses = campaignsRes.data?.reduce((sum, c) => sum + (c.responses_count || c.response_count || 0), 0) || 0;
+      
       setStats({
-        totalAvaliacoes: 0,
-        emAndamento: 0,
-        concluidas: 0,
+        totalAvaliacoes: totalResponses,
+        emAndamento: activeCampaigns.length,
+        concluidas: completedCampaigns.length,
         riscoBaixo: 0,
         riscoModerado: 0,
         riscoAlto: 0
@@ -61,24 +99,113 @@ function EmpresaAvaliacaoNR1() {
     }
   };
 
-  const handleGerarLink = async () => {
+  const handleCreateCampaign = async () => {
+    if (!newCampaign.name.trim()) {
+      toast.error('Digite o nome da campanha');
+      return;
+    }
+    
     try {
-      const baseUrl = window.location.origin;
-      const link = `${baseUrl}/avaliacao/${empresaId}`;
-      setLinkAvaliacao(link);
-      toast.success('Link de avaliação anônima gerado!');
+      const response = await axios.post(
+        `${API}/nr1/company/${empresaId}/campaigns`,
+        newCampaign,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success('Campanha criada com sucesso!');
+      setShowNewModal(false);
+      setNewCampaign({
+        name: '',
+        start_date: '',
+        end_date: '',
+        target_sectors: [],
+        target_shifts: [],
+        is_anonymous: true,
+        campaign_type: 'nr1_psicossocial'
+      });
+      fetchData();
     } catch (error) {
-      console.error('Error generating link:', error);
-      toast.error('Erro ao gerar link');
+      console.error('Error creating campaign:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao criar campanha');
     }
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(linkAvaliacao);
-    setLinkCopiado(true);
-    toast.success('Link copiado para a área de transferência!');
-    setTimeout(() => setLinkCopiado(false), 3000);
+  const handleUpdateStatus = async (campaignId, newStatus) => {
+    try {
+      await axios.put(
+        `${API}/nr1/campaigns/${campaignId}/status?status=${newStatus}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      const statusMessages = {
+        'ativa': 'Campanha ativada!',
+        'open': 'Campanha aberta!',
+        'encerrada': 'Campanha encerrada!',
+        'closed': 'Campanha fechada!'
+      };
+      toast.success(statusMessages[newStatus] || 'Status atualizado!');
+      fetchData();
+    } catch (error) {
+      toast.error('Erro ao atualizar status');
+    }
   };
+
+  const openLinksModal = (campaign) => {
+    setSelectedCampaign(campaign);
+    setShowLinksModal(true);
+  };
+
+  const copyLink = (link) => {
+    navigator.clipboard.writeText(link);
+    toast.success('Link copiado!');
+  };
+
+  const getPublicSurveyUrl = () => {
+    if (!selectedCampaign?.token) return '';
+    return `${window.location.origin}/responder/${selectedCampaign.token}`;
+  };
+
+  const toggleSector = (sectorId) => {
+    const current = newCampaign.target_sectors || [];
+    if (current.includes(sectorId)) {
+      setNewCampaign({ ...newCampaign, target_sectors: current.filter(id => id !== sectorId) });
+    } else {
+      setNewCampaign({ ...newCampaign, target_sectors: [...current, sectorId] });
+    }
+  };
+
+  const toggleShift = (shiftId) => {
+    const current = newCampaign.target_shifts || [];
+    if (current.includes(shiftId)) {
+      setNewCampaign({ ...newCampaign, target_shifts: current.filter(id => id !== shiftId) });
+    } else {
+      setNewCampaign({ ...newCampaign, target_shifts: [...current, shiftId] });
+    }
+  };
+
+  const selectAllSectors = () => {
+    const allIds = structure.departments.map(d => d.id);
+    setNewCampaign({ ...newCampaign, target_sectors: allIds });
+  };
+
+  const selectAllShifts = () => {
+    const allIds = structure.shifts.map(s => s.id);
+    setNewCampaign({ ...newCampaign, target_shifts: allIds });
+  };
+
+  const statusConfig = {
+    rascunho: { label: 'Rascunho', color: 'bg-slate-500/20 text-slate-300', icon: Clock },
+    draft: { label: 'Rascunho', color: 'bg-slate-500/20 text-slate-300', icon: Clock },
+    ativa: { label: 'Ativa', color: 'bg-green-500/20 text-green-400', icon: Play },
+    open: { label: 'Aberta', color: 'bg-green-500/20 text-green-400', icon: Play },
+    encerrada: { label: 'Encerrada', color: 'bg-blue-500/20 text-blue-400', icon: CheckCircle },
+    closed: { label: 'Fechada', color: 'bg-blue-500/20 text-blue-400', icon: CheckCircle },
+    cancelada: { label: 'Cancelada', color: 'bg-red-500/20 text-red-400', icon: AlertTriangle }
+  };
+
+  // Verificar se a estrutura está configurada
+  const isConfigured = structure.departments?.length > 0;
 
   if (loading) {
     return (
@@ -98,8 +225,8 @@ function EmpresaAvaliacaoNR1() {
               <ArrowLeft className="h-5 w-5" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-white">Módulo NR-1</h1>
-              <p className="text-slate-400 text-sm">Gestão completa de avaliações psicossociais</p>
+              <h1 className="text-2xl font-bold text-white">Avaliação NR-1 Psicossocial</h1>
+              <p className="text-slate-400 text-sm">Crie e gerencie campanhas de avaliação</p>
             </div>
           </div>
           <NR1Logo size="sm" />
@@ -108,53 +235,57 @@ function EmpresaAvaliacaoNR1() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto p-6 space-y-6">
-        {/* Gerar Link Card - Featured */}
-        <Card className="bg-gradient-to-r from-teal-600 to-teal-500 border-0 shadow-xl">
-          <CardContent className="p-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-white/20 p-4 rounded-xl">
-                  <LinkIcon className="h-8 w-8 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-white">Gerar Link de Avaliação Anônima</h2>
-                  <p className="text-teal-100">
-                    Compartilhe este link com seus colaboradores para que respondam a avaliação de forma anônima e segura.
+        {/* Alerta de Configuração */}
+        {!isConfigured && (
+          <Card className="bg-amber-500/10 border-amber-500/30">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <AlertTriangle className="h-6 w-6 text-amber-400 mt-0.5" />
+                <div className="flex-1">
+                  <h4 className="font-semibold text-amber-400">Configuração Necessária</h4>
+                  <p className="text-slate-300 text-sm mt-1">
+                    Configure os setores da empresa antes de criar campanhas de avaliação.
                   </p>
+                  <Link to="/empresa/configuracoes">
+                    <Button className="mt-3 bg-amber-500 hover:bg-amber-600 text-slate-900">
+                      <Settings className="h-4 w-4 mr-2" />
+                      Configurar Setores
+                    </Button>
+                  </Link>
                 </div>
               </div>
-              <Button 
-                onClick={handleGerarLink}
-                className="bg-white text-teal-600 hover:bg-teal-50 font-semibold px-6 py-3 text-lg"
-                data-testid="btn-gerar-link"
-              >
-                <Plus className="h-5 w-5 mr-2" />
-                Gerar Link
-              </Button>
-            </div>
+            </CardContent>
+          </Card>
+        )}
 
-            {/* Link Display */}
-            {linkAvaliacao && (
-              <div className="mt-6 bg-white/10 rounded-xl p-4 flex items-center gap-4">
-                <input 
-                  type="text" 
-                  value={linkAvaliacao} 
-                  readOnly 
-                  className="flex-1 bg-white/20 rounded-lg px-4 py-3 text-white border-0 focus:outline-none"
-                />
+        {/* Botão Nova Campanha */}
+        {isConfigured && (
+          <Card className="bg-gradient-to-r from-teal-600 to-teal-500 border-0 shadow-xl">
+            <CardContent className="p-8">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="bg-white/20 p-4 rounded-xl">
+                    <Plus className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-white">Gerar Nova Avaliação</h2>
+                    <p className="text-teal-100">
+                      Crie uma campanha de avaliação psicossocial selecionando os setores e turnos desejados.
+                    </p>
+                  </div>
+                </div>
                 <Button 
-                  onClick={handleCopyLink}
-                  variant="outline"
-                  className={`${linkCopiado ? 'bg-green-500 border-green-500' : 'bg-white/20 border-white/30'} text-white hover:bg-white/30`}
-                  data-testid="btn-copiar-link"
+                  onClick={() => setShowNewModal(true)}
+                  className="bg-white text-teal-600 hover:bg-teal-50 font-semibold px-6 py-3 text-lg"
+                  data-testid="btn-nova-campanha"
                 >
-                  {linkCopiado ? <CheckCircle className="h-5 w-5 mr-2" /> : <Copy className="h-5 w-5 mr-2" />}
-                  {linkCopiado ? 'Copiado!' : 'Copiar'}
+                  <Plus className="h-5 w-5 mr-2" />
+                  Nova Campanha
                 </Button>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -162,7 +293,7 @@ function EmpresaAvaliacaoNR1() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm">Total de Avaliações</p>
+                  <p className="text-slate-400 text-sm">Total de Respostas</p>
                   <p className="text-3xl font-bold text-white">{stats.totalAvaliacoes}</p>
                 </div>
                 <div className="bg-teal-500/20 p-3 rounded-xl">
@@ -176,7 +307,7 @@ function EmpresaAvaliacaoNR1() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm">Em Andamento</p>
+                  <p className="text-slate-400 text-sm">Campanhas Ativas</p>
                   <p className="text-3xl font-bold text-amber-400">{stats.emAndamento}</p>
                 </div>
                 <div className="bg-amber-500/20 p-3 rounded-xl">
@@ -190,7 +321,7 @@ function EmpresaAvaliacaoNR1() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm">Concluídas</p>
+                  <p className="text-slate-400 text-sm">Campanhas Encerradas</p>
                   <p className="text-3xl font-bold text-green-400">{stats.concluidas}</p>
                 </div>
                 <div className="bg-green-500/20 p-3 rounded-xl">
@@ -201,37 +332,112 @@ function EmpresaAvaliacaoNR1() {
           </Card>
         </div>
 
-        {/* Risk Distribution */}
-        <Card className="bg-slate-800 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-teal-400" />
-              Distribuição de Risco
-            </CardTitle>
-            <CardDescription className="text-slate-400">
-              Visão geral dos níveis de risco identificados nas avaliações
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 text-center">
-                <p className="text-green-400 text-sm font-medium">Risco Baixo</p>
-                <p className="text-4xl font-bold text-green-400">{stats.riscoBaixo}</p>
-                <p className="text-green-400/70 text-xs mt-1">colaboradores</p>
+        {/* Lista de Campanhas */}
+        {campaigns.length > 0 && (
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-teal-400" />
+                Campanhas de Avaliação
+              </CardTitle>
+              <CardDescription className="text-slate-400">
+                Gerencie suas campanhas ativas e encerradas
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-700">
+                {campaigns.map((campaign) => {
+                  const status = statusConfig[campaign.status] || statusConfig.draft;
+                  const StatusIcon = status.icon;
+                  const responsesCount = campaign.responses_count || campaign.response_count || 0;
+                  
+                  return (
+                    <div key={campaign.id} className="p-4 hover:bg-slate-700/50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className={`p-2 rounded-lg ${status.color}`}>
+                            <StatusIcon className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-white">{campaign.name}</h4>
+                            <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                              <span className="flex items-center gap-1">
+                                <Users className="h-4 w-4" />
+                                {responsesCount} respostas
+                              </span>
+                              {campaign.start_date && (
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="h-4 w-4" />
+                                  {new Date(campaign.start_date).toLocaleDateString('pt-BR')}
+                                </span>
+                              )}
+                              {campaign.target_sectors?.length > 0 && (
+                                <span className="flex items-center gap-1">
+                                  <Building className="h-4 w-4" />
+                                  {campaign.target_sectors.length} setor(es)
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          {(campaign.status === 'rascunho' || campaign.status === 'draft') && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleUpdateStatus(campaign.id, 'ativa')}
+                              className="bg-green-600 hover:bg-green-700"
+                              data-testid={`ativar-${campaign.id}`}
+                            >
+                              <Play className="h-4 w-4 mr-1" />
+                              Ativar
+                            </Button>
+                          )}
+                          {(campaign.status === 'ativa' || campaign.status === 'open') && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => openLinksModal(campaign)}
+                                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                data-testid={`links-${campaign.id}`}
+                              >
+                                <QrCode className="h-4 w-4 mr-1" />
+                                Links
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleUpdateStatus(campaign.id, 'encerrada')}
+                                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                data-testid={`encerrar-${campaign.id}`}
+                              >
+                                <Pause className="h-4 w-4 mr-1" />
+                                Encerrar
+                              </Button>
+                            </>
+                          )}
+                          {responsesCount > 0 && (
+                            <Link to={`/empresa/nr1/resultados/${campaign.id}`}>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                className="border-teal-500 text-teal-400 hover:bg-teal-500/20"
+                              >
+                                <BarChart3 className="h-4 w-4 mr-1" />
+                                Resultados
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-center">
-                <p className="text-amber-400 text-sm font-medium">Risco Moderado</p>
-                <p className="text-4xl font-bold text-amber-400">{stats.riscoModerado}</p>
-                <p className="text-amber-400/70 text-xs mt-1">colaboradores</p>
-              </div>
-              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-center">
-                <p className="text-red-400 text-sm font-medium">Risco Alto</p>
-                <p className="text-4xl font-bold text-red-400">{stats.riscoAlto}</p>
-                <p className="text-red-400/70 text-xs mt-1">colaboradores</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -275,16 +481,243 @@ function EmpresaAvaliacaoNR1() {
           <div className="flex items-start gap-4">
             <AlertTriangle className="h-6 w-6 text-blue-400 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-blue-400">Como funciona a avaliação anônima?</h4>
+              <h4 className="font-semibold text-blue-400">Como funciona a avaliação?</h4>
               <p className="text-slate-300 text-sm mt-1">
-                O link de avaliação pode ser compartilhado com seus colaboradores via email, WhatsApp ou qualquer outro meio. 
-                As respostas são completamente anônimas - não coletamos dados que identifiquem o colaborador.
-                Os resultados agregados são exibidos neste painel após a conclusão das avaliações.
+                1. <strong>Crie uma campanha</strong> selecionando os setores e turnos a serem avaliados.<br/>
+                2. <strong>Ative a campanha</strong> para gerar o link de coleta.<br/>
+                3. <strong>Distribua o link</strong> aos colaboradores via email, WhatsApp ou QR Code.<br/>
+                4. <strong>Acompanhe os resultados</strong> em tempo real no painel.
               </p>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Modal Nova Campanha */}
+      <Dialog open={showNewModal} onOpenChange={setShowNewModal}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-slate-800 border-slate-700 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-white">Nova Campanha de Avaliação</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Configure os parâmetros da avaliação NR-1 Psicossocial
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            {/* Nome */}
+            <div>
+              <Label htmlFor="name" className="text-slate-300">Nome da Campanha *</Label>
+              <Input
+                id="name"
+                placeholder="Ex: Avaliação Fevereiro 2026"
+                value={newCampaign.name}
+                onChange={(e) => setNewCampaign({...newCampaign, name: e.target.value})}
+                className="bg-slate-700 border-slate-600 text-white"
+                data-testid="input-campaign-name"
+              />
+            </div>
+            
+            {/* Datas */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="start_date" className="text-slate-300">Data Início</Label>
+                <Input
+                  id="start_date"
+                  type="date"
+                  value={newCampaign.start_date}
+                  onChange={(e) => setNewCampaign({...newCampaign, start_date: e.target.value})}
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div>
+                <Label htmlFor="end_date" className="text-slate-300">Data Fim</Label>
+                <Input
+                  id="end_date"
+                  type="date"
+                  value={newCampaign.end_date}
+                  onChange={(e) => setNewCampaign({...newCampaign, end_date: e.target.value})}
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+            </div>
+            
+            {/* Seleção de Setores */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label className="text-slate-300 flex items-center gap-2">
+                  <Building className="h-4 w-4" />
+                  Setores a Avaliar
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={selectAllSectors}
+                  className="text-teal-400 hover:text-teal-300"
+                >
+                  Selecionar Todos
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 p-3 bg-slate-700/50 rounded-lg border border-slate-600 max-h-40 overflow-y-auto">
+                {structure.departments?.length > 0 ? (
+                  structure.departments.map((dept) => (
+                    <div key={dept.id} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`dept-${dept.id}`}
+                        checked={newCampaign.target_sectors?.includes(dept.id)}
+                        onCheckedChange={() => toggleSector(dept.id)}
+                        className="border-slate-500"
+                      />
+                      <label htmlFor={`dept-${dept.id}`} className="text-sm text-slate-300 cursor-pointer">
+                        {dept.name}
+                      </label>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-400 text-sm col-span-2">Nenhum setor configurado</p>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                {newCampaign.target_sectors?.length || 0} setor(es) selecionado(s). 
+                Deixe vazio para incluir todos.
+              </p>
+            </div>
+            
+            {/* Seleção de Turnos */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label className="text-slate-300 flex items-center gap-2">
+                  <Sun className="h-4 w-4" />
+                  Turnos a Avaliar
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={selectAllShifts}
+                  className="text-teal-400 hover:text-teal-300"
+                >
+                  Selecionar Todos
+                </Button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
+                {structure.shifts?.length > 0 ? (
+                  structure.shifts.map((shift) => (
+                    <div key={shift.id} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`shift-${shift.id}`}
+                        checked={newCampaign.target_shifts?.includes(shift.id)}
+                        onCheckedChange={() => toggleShift(shift.id)}
+                        className="border-slate-500"
+                      />
+                      <label htmlFor={`shift-${shift.id}`} className="text-sm text-slate-300 cursor-pointer">
+                        {shift.name}
+                      </label>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-400 text-sm col-span-3">Nenhum turno configurado</p>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                {newCampaign.target_shifts?.length || 0} turno(s) selecionado(s).
+                Deixe vazio para incluir todos.
+              </p>
+            </div>
+            
+            {/* Opção de Anonimato */}
+            <div className="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg border border-slate-600">
+              <Checkbox
+                id="anonymous"
+                checked={newCampaign.is_anonymous}
+                onCheckedChange={(checked) => setNewCampaign({...newCampaign, is_anonymous: checked})}
+                className="border-slate-500"
+              />
+              <div>
+                <label htmlFor="anonymous" className="text-sm text-slate-300 cursor-pointer font-medium">
+                  Avaliação Anônima
+                </label>
+                <p className="text-xs text-slate-500">
+                  Os colaboradores não serão identificados nas respostas (recomendado)
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowNewModal(false)}
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              onClick={handleCreateCampaign}
+              className="bg-teal-600 hover:bg-teal-700"
+              data-testid="btn-criar-campanha"
+            >
+              Criar Campanha
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Links */}
+      <Dialog open={showLinksModal} onOpenChange={setShowLinksModal}>
+        <DialogContent className="max-w-lg bg-slate-800 border-slate-700 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-white">Links da Campanha</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Distribua estes links para coletar respostas
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {/* Link Principal */}
+            <div className="bg-slate-700/50 p-4 rounded-lg border border-slate-600">
+              <div className="flex items-center gap-2 mb-2">
+                <ExternalLink className="h-4 w-4 text-teal-400" />
+                <span className="font-medium text-teal-400">Link Geral</span>
+              </div>
+              <p className="text-sm text-slate-400 mb-3">
+                Colaboradores escolhem setor e turno ao acessar
+              </p>
+              <div className="flex gap-2">
+                <Input 
+                  value={getPublicSurveyUrl()}
+                  readOnly
+                  className="bg-slate-600 border-slate-500 text-white text-sm"
+                />
+                <Button
+                  size="sm"
+                  onClick={() => copyLink(getPublicSurveyUrl())}
+                  className="bg-teal-600 hover:bg-teal-700"
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            
+            {/* Informação de WhatsApp */}
+            <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/30">
+              <p className="text-sm text-green-400">
+                <strong>Dica:</strong> Copie o link e cole diretamente no WhatsApp para enviar aos colaboradores.
+              </p>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setShowLinksModal(false)}
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
