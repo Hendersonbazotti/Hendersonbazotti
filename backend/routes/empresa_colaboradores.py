@@ -191,6 +191,7 @@ async def gerar_convite_colaborador(
         {"$set": {
             "password_hash": password_hash,
             "must_change_password": True,
+            "convite_gerado": True,
             "convite_gerado_em": datetime.now(timezone.utc).isoformat(),
             "convite_gerado_por": current_user.get("id")
         }}
