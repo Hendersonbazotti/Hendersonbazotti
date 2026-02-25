@@ -205,7 +205,17 @@ function EmpresaSidebar() {
           </Link>
 
           {/* Evidências RH */}
-          <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2 font-semibold">Evidências RH</p>
+          <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2 font-semibold">Evidências NR-1</p>
+          <Link 
+            to="/dashboard/empresa/evidencias" 
+            className={linkClass('/dashboard/empresa/evidencias', true)}
+            onClick={handleBlockedClick}
+            data-testid="sidebar-central-evidencias"
+          >
+            <FolderOpen className="h-4 w-4 mr-2 text-teal-400" />
+            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
+            Central de Evidências
+          </Link>
           <Link 
             to="/dashboard/empresa/politicas" 
             className={linkClass('/dashboard/empresa/politicas', true)}
