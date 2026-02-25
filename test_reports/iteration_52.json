@@ -1,0 +1,130 @@
+{
+  "summary": "NR-1 SOCIAL - Hardening Release testing for 'Gerar Avaliação' unified flow and sector selection. FIXED critical MongoDB ObjectId serialization issue in campaign creation. All features verified working: login, navigation, stats cards, campaign modal with sectors/shifts checkboxes, anonymous evaluation option, and campaign creation.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/nr1/company/{id}/campaigns",
+        "issue": "MongoDB _id ObjectId not JSON serializable - returned 500 error",
+        "priority": "CRITICAL",
+        "status": "FIXED",
+        "fix_applied": "Added campaign.pop('_id', None) before returning response in nr1_campaigns.py lines 191 and 499"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_nr1_campaigns.py",
+    "/app/test_reports/pytest/pytest_nr1_campaigns.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "BUG FIXED: nr1_campaigns.py create_campaign() was returning MongoDB _id ObjectId which is not JSON serializable. Fixed by removing _id before return.",
+    "Similar fix applied to create_pulse_campaign() endpoint for consistency.",
+    "All data-testid attributes are correctly implemented: btn-nova-campanha, input-campaign-name, btn-criar-campanha",
+    "Avaliação Anônima checkbox correctly defaults to checked (is_anonymous: true)"
+  ],
+  "updated_files": [
+    "/app/backend/routes/nr1_campaigns.py"
+  ],
+  "success_rate": {
+    "backend": "100% (10/10 tests passed)",
+    "frontend": "100% - All UI features working correctly"
+  },
+  "test_credentials": {
+    "empresa": {
+      "email": "hendersonbazotti+nr1@gmail.com",
+      "password": "Palavra10-Palavra20-2026*Palavra30*Palavra40",
+      "panel": "Painel Empresa"
+    }
+  },
+  "seed_data_creation": "Created and cleaned up TEST_ prefixed campaigns for testing",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "NR-1 Campaign creation flow is fully working. Page /empresa/nr1/avaliacao shows stats cards, campaign list, and 'Nova Campanha' button opens modal with sectors/shifts selection. Campaign creation API fixed (was returning MongoDB ObjectId). All data-testids are in place for automated testing.",
+  "verified_features": [
+    {
+      "feature": "Login Painel Empresa",
+      "status": "PASS"
+    },
+    {
+      "feature": "Navigation to /empresa/nr1/avaliacao",
+      "status": "PASS"
+    },
+    {
+      "feature": "Stats cards (Total de Respostas, Campanhas Ativas, Campanhas Encerradas)",
+      "status": "PASS"
+    },
+    {
+      "feature": "Nova Campanha button opens modal",
+      "status": "PASS",
+      "details": "data-testid='btn-nova-campanha' works"
+    },
+    {
+      "feature": "Modal: Nome da Campanha field",
+      "status": "PASS",
+      "details": "data-testid='input-campaign-name'"
+    },
+    {
+      "feature": "Modal: Data Início e Data Fim fields",
+      "status": "PASS"
+    },
+    {
+      "feature": "Modal: Setores checkboxes",
+      "status": "PASS",
+      "details": "8 sectors shown with checkboxes"
+    },
+    {
+      "feature": "Modal: Turnos checkboxes",
+      "status": "PASS",
+      "details": "3 shifts shown with checkboxes"
+    },
+    {
+      "feature": "Modal: Selecionar Todos buttons for sectors and shifts",
+      "status": "PASS"
+    },
+    {
+      "feature": "Modal: Avaliação Anônima default checked",
+      "status": "PASS"
+    },
+    {
+      "feature": "Campaign creation and list update",
+      "status": "PASS",
+      "details": "Campaign appears in list after creation with 'Ativar' button"
+    }
+  ],
+  "tests_executed": {
+    "backend_pytest": [
+      "test_get_company_structure - PASS",
+      "test_list_campaigns - PASS",
+      "test_create_campaign_basic - PASS",
+      "test_create_campaign_with_sectors - PASS",
+      "test_create_campaign_with_shifts - PASS",
+      "test_create_campaign_with_both_sectors_and_shifts - PASS",
+      "test_update_campaign_status - PASS",
+      "test_get_questions - PASS",
+      "test_create_campaign_without_name - PASS",
+      "test_invalid_status_update - PASS"
+    ],
+    "frontend_playwright": [
+      "Login via Painel Empresa - PASS",
+      "Navigate to /empresa/nr1/avaliacao - PASS",
+      "Verify stats cards - PASS",
+      "Click Nova Campanha button - PASS",
+      "Verify modal fields (name, dates, sectors, shifts, anonymous) - PASS",
+      "Create campaign - PASS",
+      "Verify campaign appears in list - PASS"
+    ]
+  },
+  "bug_rca": {
+    "issue": "Campaign creation returned 500 Internal Server Error",
+    "root_cause": "MongoDB insert_one() adds _id field (ObjectId type) to the inserted document. The endpoint was returning the document directly, which caused JSON serialization to fail since ObjectId is not natively JSON serializable.",
+    "fix": "Added campaign.pop('_id', None) after insert_one() to remove the MongoDB _id before returning the response.",
+    "affected_files": ["/app/backend/routes/nr1_campaigns.py"],
+    "lines_changed": "Lines 191-193 (create_campaign) and 499-501 (create_pulse_campaign)"
+  }
+}
