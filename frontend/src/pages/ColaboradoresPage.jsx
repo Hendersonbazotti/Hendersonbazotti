@@ -206,22 +206,56 @@ function ColaboradoresPage() {
   const fetchData = async (cId) => {
     setLoading(true);
     try {
-      const [colabRes, statsRes] = await Promise.all([
-        axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
-          headers: { Authorization: `Bearer ${token}` },
-          params: { status: statusFilter || undefined }
-        }),
-        axios.get(`${API}/api/empresa/${cId}/colaboradores/stats`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-      ]);
-      setColaboradores(colabRes.data || []);
-      setStats(statsRes.data || { total: 0, por_status: {}, por_tipo: {} });
+      // Buscar apenas colaboradores - stats calculados localmente para consistência
+      const colabRes = await axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params: { status: statusFilter || undefined }
+      });
+      
+      const colaboradoresList = colabRes.data || [];
+      setColaboradores(colaboradoresList);
+      
+      // Calcular stats localmente a partir dos colaboradores (fonte única de verdade)
+      const calculatedStats = calculateStatsFromColaboradores(colaboradoresList);
+      setStats(calculatedStats);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }
+  };
+  
+  // Calcula stats diretamente dos colaboradores para garantir consistência
+  const calculateStatsFromColaboradores = (colaboradoresList) => {
+    const total = colaboradoresList.length;
+    
+    // Por tipo (com/sem telemedicina)
+    const comTelemedicina = colaboradoresList.filter(c => c.com_telemedicina !== false).length;
+    const semTelemedicina = colaboradoresList.filter(c => c.com_telemedicina === false).length;
+    
+    // Por status de telemedicina
+    const naoEnviado = colaboradoresList.filter(c => 
+      c.com_telemedicina !== false && !c.telemedicina_enviado && c.telemedicina_status !== 'ativo'
+    ).length;
+    const enviado = colaboradoresList.filter(c => 
+      c.telemedicina_enviado && c.telemedicina_status !== 'ativo' && c.telemedicina_status !== 'erro'
+    ).length;
+    const ativo = colaboradoresList.filter(c => c.telemedicina_status === 'ativo').length;
+    const erro = colaboradoresList.filter(c => c.telemedicina_status === 'erro' || c.telemedicina_status === 'erro_envio').length;
+    
+    return {
+      total,
+      por_status: {
+        nao_enviado: naoEnviado,
+        enviado: enviado,
+        ativo: ativo,
+        erro: erro
+      },
+      por_tipo: {
+        com_telemedicina: comTelemedicina,
+        sem_telemedicina: semTelemedicina
+      }
+    };
   };
 
   const fetchSectorsAndShifts = async (cId) => {
