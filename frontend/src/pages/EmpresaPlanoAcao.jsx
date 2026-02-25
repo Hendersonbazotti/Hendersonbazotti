@@ -158,24 +158,72 @@ function EmpresaPlanoAcao() {
       return;
     }
     
-    // Atualizar o estado local
-    const { setor, acao } = selectedAcao;
-    setPlanosPorSetor(prev => {
-      const updated = { ...prev };
-      const acaoIndex = updated[setor.id].acoes.findIndex(a => a.id === acao.id);
-      if (acaoIndex >= 0) {
-        updated[setor.id].acoes[acaoIndex].evidencias.push({
-          id: Date.now(),
-          ...evidenciaForm,
-          data_registro: new Date().toISOString()
-        });
-        updated[setor.id].acoes[acaoIndex].status = 'em_andamento';
-      }
-      return updated;
-    });
+    setUploading(true);
     
-    toast.success('Evidência registrada! Imprima o plano para colher assinaturas.');
-    setShowEvidenciaModal(false);
+    try {
+      const { setor, acao, planoId } = selectedAcao;
+      
+      // Se há arquivo, usar o endpoint de upload
+      if (evidenciaForm.arquivo) {
+        const formData = new FormData();
+        formData.append('descricao_realizado', evidenciaForm.descricao_realizado);
+        formData.append('data_execucao', evidenciaForm.data_execucao);
+        formData.append('responsavel', evidenciaForm.responsavel);
+        formData.append('arquivo', evidenciaForm.arquivo);
+        
+        await axios.post(
+          `${API}/api/nr1/plano-acao/${planoId}/acao/${acao.id}/evidencia-arquivo`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+      } else {
+        // Sem arquivo, usar endpoint simples
+        await axios.post(
+          `${API}/api/nr1/plano-acao/${planoId}/acao/${acao.id}/evidencia`,
+          {
+            descricao_realizado: evidenciaForm.descricao_realizado,
+            data_execucao: evidenciaForm.data_execucao,
+            responsavel: evidenciaForm.responsavel
+          },
+          {
+            headers: { Authorization: `Bearer ${token}` }
+          }
+        );
+      }
+      
+      // Atualizar o estado local
+      setPlanosPorSetor(prev => {
+        const updated = { ...prev };
+        const acaoIndex = updated[setor.id].acoes.findIndex(a => a.id === acao.id);
+        if (acaoIndex >= 0) {
+          updated[setor.id].acoes[acaoIndex].evidencias.push({
+            id: Date.now(),
+            ...evidenciaForm,
+            arquivo_nome: evidenciaForm.arquivo?.name || null,
+            data_registro: new Date().toISOString()
+          });
+          updated[setor.id].acoes[acaoIndex].status = 'em_andamento';
+        }
+        return updated;
+      });
+      
+      toast.success(
+        evidenciaForm.arquivo 
+          ? 'Evidência com arquivo salva! Imprima o plano para colher assinaturas.'
+          : 'Evidência registrada! Imprima o plano para colher assinaturas.'
+      );
+      setShowEvidenciaModal(false);
+    } catch (error) {
+      console.error('Erro ao salvar evidência:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao salvar evidência');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const marcarComoConcluida = (setorId, acaoId) => {
