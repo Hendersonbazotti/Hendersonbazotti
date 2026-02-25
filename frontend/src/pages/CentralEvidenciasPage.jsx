@@ -456,23 +456,23 @@ function CentralEvidenciasPage() {
                     />
                   </div>
                 </div>
-                <Select value={filtros.type} onValueChange={(v) => setFiltros({...filtros, type: v})}>
+                <Select value={filtros.type || "all"} onValueChange={(v) => setFiltros({...filtros, type: v === "all" ? "" : v})}>
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Tipo de documento" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos os tipos</SelectItem>
+                    <SelectItem value="all">Todos os tipos</SelectItem>
                     {DOCUMENT_TYPES.map(t => (
                       <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={filtros.status} onValueChange={(v) => setFiltros({...filtros, status: v})}>
+                <Select value={filtros.status || "all"} onValueChange={(v) => setFiltros({...filtros, status: v === "all" ? "" : v})}>
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos os status</SelectItem>
+                    <SelectItem value="all">Todos os status</SelectItem>
                     <SelectItem value="draft">Rascunho</SelectItem>
                     <SelectItem value="sent_for_signature">Aguardando</SelectItem>
                     <SelectItem value="signed">Assinado</SelectItem>
