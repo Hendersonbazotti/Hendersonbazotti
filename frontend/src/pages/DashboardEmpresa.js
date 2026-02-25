@@ -742,6 +742,8 @@ function DashboardEmpresa() {
           fetchData();
         }}
       />
+        </div>
+      </div>
     </div>
   );
 }
