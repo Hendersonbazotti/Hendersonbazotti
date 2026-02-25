@@ -102,6 +102,7 @@ function ReunioesPage() {
   });
   
   const companyId = user?.empresa_id || user?.tenant_id;
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (companyId) {
@@ -115,19 +116,26 @@ function ReunioesPage() {
       const headers = { Authorization: `Bearer ${token}` };
       
       const [meetingsRes, statsRes, sectorsRes, typesRes] = await Promise.all([
-        axios.get(`${API}/api/meetings/company/${companyId}`, { headers }),
-        axios.get(`${API}/api/meetings/company/${companyId}/stats`, { headers }),
+        axios.get(`${API}/api/meetings/company/${companyId}`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/meetings/company/${companyId}/stats`, { headers }).catch(() => ({ data: { total: 0, by_status: {}, by_type: {} } })),
         axios.get(`${API}/api/nr1/company/${companyId}/sectors-list`, { headers }).catch(() => ({ data: { sectors: [] } })),
         axios.get(`${API}/api/meetings/types`).catch(() => ({ data: [] }))
       ]);
       
       setMeetings(meetingsRes.data || []);
-      setStats(statsRes.data);
+      setStats(statsRes.data || { total: 0, by_status: {}, by_type: {} });
       setSectors(sectorsRes.data?.sectors || []);
       setMeetingTypes(typesRes.data || []);
+      setRetryCount(0);
     } catch (error) {
       console.error('Error fetching data:', error);
-      toast.error('Erro ao carregar reuniões');
+      // Retry automático até 3 vezes
+      if (retryCount < 3) {
+        setRetryCount(prev => prev + 1);
+        setTimeout(() => fetchData(), 2000);
+      } else {
+        toast.error('Erro ao carregar reuniões. Clique em atualizar para tentar novamente.');
+      }
     } finally {
       setLoading(false);
     }
