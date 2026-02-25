@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { 
   ArrowLeft, Plus, LinkIcon, Copy, Brain, Users, BarChart3, 
   ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
-  Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode
+  Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
+  FileText, Shield, PenTool
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
