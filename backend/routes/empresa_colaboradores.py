@@ -542,30 +542,77 @@ async def get_import_template(empresa_id: str, current_user: dict = Depends(get_
 @router.get("/empresa/{empresa_id}/colaboradores/stats")
 async def get_colaboradores_stats(empresa_id: str, current_user: dict = Depends(get_current_user)):
     """Estatísticas de colaboradores"""
-    total = await db.colaboradores.count_documents({"empresa_id": empresa_id})
-    ativos = await db.colaboradores.count_documents({"empresa_id": empresa_id, "status": "ativo"})
+    total = await db.colaboradores.count_documents({"empresa_id": empresa_id, "status": {"$ne": "removido"}})
     
-    # Por setor
-    pipeline = [
-        {"$match": {"empresa_id": empresa_id}},
-        {"$group": {"_id": "$setor_id", "count": {"$sum": 1}}}
-    ]
-    by_setor = await db.colaboradores.aggregate(pipeline).to_list(100)
-    
-    # Telemedicina
-    telemedicina_enviados = await db.colaboradores.count_documents({
+    # Por status de telemedicina
+    enviados = await db.colaboradores.count_documents({
         "empresa_id": empresa_id,
-        "telemedicina_enviado": True
+        "telemedicina_enviado": True,
+        "status": {"$ne": "removido"}
+    })
+    
+    ativos = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "telemedicina_status": "ativo",
+        "status": {"$ne": "removido"}
+    })
+    
+    erros = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "telemedicina_status": "erro",
+        "status": {"$ne": "removido"}
+    })
+    
+    # Por tipo (com/sem telemedicina)
+    com_telemedicina = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "com_telemedicina": {"$ne": False},
+        "status": {"$ne": "removido"}
+    })
+    
+    sem_telemedicina = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "com_telemedicina": False,
+        "status": {"$ne": "removido"}
+    })
+    
+    # Se não há distinção clara, considerar todos como com_telemedicina por padrão
+    if com_telemedicina == 0 and sem_telemedicina == 0:
+        com_telemedicina = total
+    
+    # Cadastros incompletos (falta email ou telefone)
+    incompletos = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "status": {"$ne": "removido"},
+        "$or": [
+            {"email": {"$in": [None, ""]}},
+            {"telefone": {"$in": [None, ""]}}
+        ]
+    })
+    
+    # Convites do portal enviados
+    convites_enviados = await db.colaboradores.count_documents({
+        "empresa_id": empresa_id,
+        "status": {"$ne": "removido"},
+        "convite_gerado_em": {"$exists": True, "$ne": None}
     })
     
     return {
         "total": total,
-        "ativos": ativos,
-        "inativos": total - ativos,
-        "by_setor": {s["_id"]: s["count"] for s in by_setor if s["_id"]},
-        "telemedicina": {
-            "enviados": telemedicina_enviados,
-            "pendentes": total - telemedicina_enviados
+        "por_status": {
+            "nao_enviado": total - enviados,
+            "enviado": enviados,
+            "ativo": ativos,
+            "erro": erros
+        },
+        "por_tipo": {
+            "com_telemedicina": com_telemedicina,
+            "sem_telemedicina": sem_telemedicina
+        },
+        "cadastros_incompletos": incompletos,
+        "convites_portal": {
+            "enviados": convites_enviados,
+            "pendentes": total - convites_enviados
         }
     }
 
