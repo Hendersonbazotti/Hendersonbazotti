@@ -121,7 +121,11 @@ function EmpresaPlanoAcao() {
         acoesRecomendadas = acoesList.filter(a => a.prioridade === 'baixa' || a.prioridade === 'media').slice(0, 2);
       }
       
+      // Gerar ID do plano
+      const planoId = `plano_${campaign.id}_${setor.id}`;
+      
       planos[setor.id] = {
+        planoId: planoId,
         setor: setor,
         nivel_risco: nivelRisco,
         acoes: acoesRecomendadas.map(acao => ({
