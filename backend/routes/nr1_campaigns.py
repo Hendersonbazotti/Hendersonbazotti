@@ -190,6 +190,9 @@ async def create_campaign(
     
     await db.nr1_campaigns.insert_one(campaign)
     
+    # Remove MongoDB _id before returning (not JSON serializable)
+    campaign.pop("_id", None)
+    
     # Gerar URL
     app_url = os.environ.get("APP_URL", "https://nr1psicossocial.com.br")
     campaign["survey_url"] = f"{app_url}/responder/{token}"
