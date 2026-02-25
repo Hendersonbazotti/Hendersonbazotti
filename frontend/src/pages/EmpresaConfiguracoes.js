@@ -322,7 +322,30 @@ function EmpresaConfiguracoes() {
   };
 
   const renderItemList = (type, items, label, Icon, required = false, showEmployeeCount = false, allowImport = false) => {
-    const totalEmployees = showEmployeeCount ? items.reduce((sum, item) => sum + (item.employee_count || 0), 0) : 0;
+    // Mapeia tipo para campo do colaborador
+    const fieldMapping = {
+      department: 'setor',
+      shift: 'turno',
+      role: 'cargo'
+    };
+    const fieldName = fieldMapping[type];
+    
+    // Calcula total dinamicamente se temos colaboradores
+    const getDynamicCount = (item) => {
+      if (!colaboradores.length || !fieldName) return item.employee_count || 0;
+      // Conta colaboradores que têm este setor/turno/cargo (pelo ID ou nome)
+      return colaboradores.filter(c => 
+        c[fieldName] === item.name || 
+        c[fieldName] === item.id ||
+        c[`${fieldName}_id`] === item.id ||
+        c[`${fieldName}_id`] === item.name
+      ).length;
+    };
+    
+    // Total real de colaboradores em cada categoria
+    const totalEmployees = showEmployeeCount && colaboradores.length > 0
+      ? items.reduce((sum, item) => sum + getDynamicCount(item), 0)
+      : items.reduce((sum, item) => sum + (item.employee_count || 0), 0);
     
     return (
       <Card>
@@ -340,9 +363,9 @@ function EmpresaConfiguracoes() {
                 {type === 'role' && 'Categorias macro de cargos (Operacional, Administrativo, Liderança)'}
                 {type === 'unit' && 'Unidades ou filiais (opcional)'}
                 {type === 'team' && 'Equipes dentro dos setores (opcional)'}
-                {showEmployeeCount && totalEmployees > 0 && (
+                {showEmployeeCount && (
                   <span className="ml-2 text-teal-600 font-medium">
-                    • Total: {totalEmployees} colaboradores
+                    • Total: {colaboradores.length > 0 ? colaboradores.length : totalEmployees} colaboradores cadastrados
                   </span>
                 )}
               </CardDescription>
@@ -375,20 +398,6 @@ function EmpresaConfiguracoes() {
                 className="flex-1"
                 data-testid={`input-${type}-name`}
               />
-              {showEmployeeCount && (
-                <Input
-                  type="number"
-                  placeholder="Qtd. colab."
-                  value={newItems[type].employee_count}
-                  onChange={(e) => setNewItems({ 
-                    ...newItems, 
-                    [type]: { ...newItems[type], employee_count: e.target.value }
-                  })}
-                  className="w-28"
-                  min="0"
-                  data-testid={`input-${type}-count`}
-                />
-              )}
               <Button onClick={() => addItem(type)} size="icon" data-testid={`add-${type}-btn`}>
                 <Plus className="w-4 h-4" />
               </Button>
@@ -401,33 +410,35 @@ function EmpresaConfiguracoes() {
               </p>
             ) : (
               <div className="space-y-2">
-                {items.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <span className="font-medium">{item.name}</span>
-                      {showEmployeeCount && (
-                        <span className="text-sm text-slate-500 bg-slate-200 px-2 py-0.5 rounded">
-                          {item.employee_count || 0} colaboradores
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEditModal(type, item)}
-                        className="text-slate-500 hover:text-slate-700"
-                        data-testid={`edit-${type}-${item.id}`}
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeItem(type, item.id)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                        data-testid={`delete-${type}-${item.id}`}
-                      >
+                {items.map((item) => {
+                  const dynamicCount = getDynamicCount(item);
+                  return (
+                    <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <span className="font-medium">{item.name}</span>
+                        {showEmployeeCount && (
+                          <span className="text-sm text-teal-600 bg-teal-100 px-2 py-0.5 rounded font-medium">
+                            {dynamicCount} colaborador{dynamicCount !== 1 ? 'es' : ''}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEditModal(type, item)}
+                          className="text-slate-500 hover:text-slate-700"
+                          data-testid={`edit-${type}-${item.id}`}
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeItem(type, item.id)}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                          data-testid={`delete-${type}-${item.id}`}
+                        >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
