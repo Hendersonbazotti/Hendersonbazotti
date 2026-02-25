@@ -59,18 +59,11 @@ function DashboardEmpresa() {
     fetchPendingApprovals();
   }, [user, token]);
 
-  // Check if onboarding should be shown
+  // Onboarding modal desabilitado conforme solicitação do usuário
+  // O modal de configuração inicial foi removido para não aparecer em cada visita
   useEffect(() => {
-    const empresaId = user?.empresa_id || user?.tenant_id;
-    if (empresaId && !isTrial && !loading) {
-      const onboardingComplete = localStorage.getItem(`onboarding_complete_${empresaId}`);
-      if (!onboardingComplete) {
-        // Show onboarding after a short delay
-        const timer = setTimeout(() => setShowOnboarding(true), 1000);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [user, isTrial, loading]);
+    // Modal de onboarding removido - não mais necessário
+  }, [user, loading]);
 
   useEffect(() => {
     if (user?.empresa_id || user?.tenant_id) {
