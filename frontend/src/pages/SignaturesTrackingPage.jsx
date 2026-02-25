@@ -30,7 +30,7 @@ function SignaturesTrackingPage() {
 
   const fetchSignatures = async () => {
     try {
-      const response = await axios.get(`${API}/api/campaign-results/${tenantId}/signatures/tracking`);
+      const response = await axios.get(`${API}/api/campaign-results/tenant/${tenantId}/signatures/tracking`);
       setSignatures(response.data);
     } catch (error) {
       console.error('Error fetching signatures:', error);
