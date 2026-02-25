@@ -405,3 +405,314 @@ async def get_categorias_risco():
     return {
         "categorias": categorias
     }
+
+
+# ============ PLANO DE AÇÃO - CRUD E EVIDÊNCIAS ============
+
+class PlanoAcaoCreate(BaseModel):
+    """Modelo para criar um plano de ação para uma campanha"""
+    campaign_id: str
+    setor_id: str
+    setor_name: str
+    nivel_risco: str
+    acoes: List[str]  # Lista de IDs de ações da biblioteca
+
+
+class EvidenciaRegistro(BaseModel):
+    """Modelo para registrar uma evidência (sem arquivo)"""
+    descricao_realizado: str
+    data_execucao: str
+    responsavel: str
+
+
+@router.get("/plano-acao/{empresa_id}")
+async def get_planos_acao(empresa_id: str):
+    """Retorna todos os planos de ação de uma empresa"""
+    if db is None:
+        return {"planos": [], "message": "Database não inicializado"}
+    
+    planos = await db.planos_acao.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return {"planos": planos}
+
+
+@router.get("/plano-acao/{empresa_id}/campanha/{campaign_id}")
+async def get_plano_campanha(empresa_id: str, campaign_id: str):
+    """Retorna o plano de ação de uma campanha específica"""
+    if db is None:
+        return {"planos_por_setor": {}}
+    
+    planos = await db.planos_acao.find(
+        {"empresa_id": empresa_id, "campaign_id": campaign_id},
+        {"_id": 0}
+    ).to_list(100)
+    
+    # Organizar por setor
+    planos_por_setor = {}
+    for plano in planos:
+        setor_id = plano.get("setor_id")
+        if setor_id:
+            planos_por_setor[setor_id] = plano
+    
+    return {"planos_por_setor": planos_por_setor}
+
+
+@router.post("/plano-acao/{empresa_id}")
+async def criar_plano_acao(empresa_id: str, plano: PlanoAcaoCreate):
+    """Cria um novo plano de ação para um setor"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    # Buscar ações da biblioteca
+    acoes_completas = []
+    for acao_id in plano.acoes:
+        acao = next((a for a in BIBLIOTECA_ACOES if a["id"] == acao_id), None)
+        if acao:
+            acoes_completas.append({
+                **acao,
+                "status": "pendente",
+                "evidencias": [],
+                "data_conclusao": None
+            })
+    
+    plano_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    plano_doc = {
+        "id": plano_id,
+        "empresa_id": empresa_id,
+        "campaign_id": plano.campaign_id,
+        "setor_id": plano.setor_id,
+        "setor_name": plano.setor_name,
+        "nivel_risco": plano.nivel_risco,
+        "acoes": acoes_completas,
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.planos_acao.insert_one(plano_doc)
+    
+    return {
+        "success": True,
+        "plano_id": plano_id,
+        "message": f"Plano de ação criado com {len(acoes_completas)} ações"
+    }
+
+
+@router.post("/plano-acao/{plano_id}/acao/{acao_id}/evidencia")
+async def registrar_evidencia(plano_id: str, acao_id: str, evidencia: EvidenciaRegistro):
+    """Registra uma evidência de execução para uma ação"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    evidencia_id = str(uuid.uuid4())
+    
+    evidencia_doc = {
+        "id": evidencia_id,
+        "descricao_realizado": evidencia.descricao_realizado,
+        "data_execucao": evidencia.data_execucao,
+        "responsavel": evidencia.responsavel,
+        "data_registro": now,
+        "arquivo_url": None,
+        "arquivo_nome": None
+    }
+    
+    # Atualizar plano adicionando evidência à ação
+    result = await db.planos_acao.update_one(
+        {"id": plano_id, "acoes.id": acao_id},
+        {
+            "$push": {"acoes.$.evidencias": evidencia_doc},
+            "$set": {
+                "acoes.$.status": "em_andamento",
+                "updated_at": now
+            }
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Plano ou ação não encontrado")
+    
+    return {
+        "success": True,
+        "evidencia_id": evidencia_id,
+        "message": "Evidência registrada com sucesso"
+    }
+
+
+@router.post("/plano-acao/{plano_id}/acao/{acao_id}/evidencia-arquivo")
+async def upload_evidencia_arquivo(
+    plano_id: str,
+    acao_id: str,
+    descricao_realizado: str = Form(...),
+    data_execucao: str = Form(...),
+    responsavel: str = Form(...),
+    arquivo: UploadFile = File(None)
+):
+    """Upload de arquivo de evidência (PDF, imagem) para uma ação"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    evidencia_id = str(uuid.uuid4())
+    
+    arquivo_url = None
+    arquivo_nome = None
+    
+    if arquivo and arquivo.filename:
+        # Validar tipo de arquivo
+        allowed_types = ['.pdf', '.png', '.jpg', '.jpeg', '.doc', '.docx']
+        ext = os.path.splitext(arquivo.filename)[1].lower()
+        if ext not in allowed_types:
+            raise HTTPException(status_code=400, detail=f"Tipo de arquivo não permitido. Use: {', '.join(allowed_types)}")
+        
+        # Limitar tamanho (10MB)
+        content = await arquivo.read()
+        if len(content) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Arquivo muito grande. Máximo: 10MB")
+        
+        # Salvar arquivo
+        safe_filename = f"{evidencia_id}{ext}"
+        file_path = EVIDENCE_UPLOAD_DIR / safe_filename
+        
+        with open(file_path, "wb") as f:
+            f.write(content)
+        
+        arquivo_url = f"/static/evidencias/{safe_filename}"
+        arquivo_nome = arquivo.filename
+    
+    evidencia_doc = {
+        "id": evidencia_id,
+        "descricao_realizado": descricao_realizado,
+        "data_execucao": data_execucao,
+        "responsavel": responsavel,
+        "data_registro": now,
+        "arquivo_url": arquivo_url,
+        "arquivo_nome": arquivo_nome
+    }
+    
+    # Atualizar plano
+    result = await db.planos_acao.update_one(
+        {"id": plano_id, "acoes.id": acao_id},
+        {
+            "$push": {"acoes.$.evidencias": evidencia_doc},
+            "$set": {
+                "acoes.$.status": "em_andamento",
+                "updated_at": now
+            }
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Plano ou ação não encontrado")
+    
+    return {
+        "success": True,
+        "evidencia_id": evidencia_id,
+        "arquivo_url": arquivo_url,
+        "message": "Evidência com arquivo registrada com sucesso"
+    }
+
+
+@router.put("/plano-acao/{plano_id}/acao/{acao_id}/concluir")
+async def marcar_acao_concluida(plano_id: str, acao_id: str):
+    """Marca uma ação como concluída"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.planos_acao.update_one(
+        {"id": plano_id, "acoes.id": acao_id},
+        {
+            "$set": {
+                "acoes.$.status": "concluida",
+                "acoes.$.data_conclusao": now,
+                "updated_at": now
+            }
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Plano ou ação não encontrado")
+    
+    return {
+        "success": True,
+        "message": "Ação marcada como concluída"
+    }
+
+
+@router.delete("/plano-acao/{plano_id}/acao/{acao_id}/evidencia/{evidencia_id}")
+async def remover_evidencia(plano_id: str, acao_id: str, evidencia_id: str):
+    """Remove uma evidência de uma ação"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    # Primeiro buscar para pegar o arquivo
+    plano = await db.planos_acao.find_one({"id": plano_id}, {"_id": 0})
+    if plano:
+        for acao in plano.get("acoes", []):
+            if acao.get("id") == acao_id:
+                for ev in acao.get("evidencias", []):
+                    if ev.get("id") == evidencia_id:
+                        # Remover arquivo se existir
+                        if ev.get("arquivo_url"):
+                            try:
+                                file_path = Path("/app/backend") / ev["arquivo_url"].lstrip("/")
+                                if file_path.exists():
+                                    file_path.unlink()
+                            except Exception:
+                                pass
+                        break
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.planos_acao.update_one(
+        {"id": plano_id, "acoes.id": acao_id},
+        {
+            "$pull": {"acoes.$.evidencias": {"id": evidencia_id}},
+            "$set": {"updated_at": now}
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Evidência não encontrada")
+    
+    return {
+        "success": True,
+        "message": "Evidência removida com sucesso"
+    }
+
+
+@router.get("/plano-acao/{plano_id}/estatisticas")
+async def get_estatisticas_plano(plano_id: str):
+    """Retorna estatísticas de um plano de ação"""
+    if db is None:
+        return {"erro": "Database não inicializado"}
+    
+    plano = await db.planos_acao.find_one({"id": plano_id}, {"_id": 0})
+    if not plano:
+        raise HTTPException(status_code=404, detail="Plano não encontrado")
+    
+    acoes = plano.get("acoes", [])
+    total = len(acoes)
+    pendentes = len([a for a in acoes if a.get("status") == "pendente"])
+    em_andamento = len([a for a in acoes if a.get("status") == "em_andamento"])
+    concluidas = len([a for a in acoes if a.get("status") == "concluida"])
+    
+    total_evidencias = sum(len(a.get("evidencias", [])) for a in acoes)
+    
+    return {
+        "plano_id": plano_id,
+        "setor_name": plano.get("setor_name"),
+        "nivel_risco": plano.get("nivel_risco"),
+        "total_acoes": total,
+        "pendentes": pendentes,
+        "em_andamento": em_andamento,
+        "concluidas": concluidas,
+        "percentual_conclusao": round((concluidas / total * 100) if total > 0 else 0, 1),
+        "total_evidencias": total_evidencias
+    }
