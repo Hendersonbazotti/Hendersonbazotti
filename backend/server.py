@@ -173,6 +173,7 @@ from routes import planner as planner_router
 from routes import public_pages as public_pages_router
 from routes import evidencias_rh as evidencias_rh_router
 from routes import demo_mode as demo_mode_router
+from routes import biblioteca_acoes as biblioteca_acoes_router
 from routes import v2_features as v2_features_router
 from routes import cadastro_publico as cadastro_publico_router
 from routes import rh_features as rh_features_router
