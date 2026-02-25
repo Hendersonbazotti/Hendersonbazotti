@@ -868,6 +868,144 @@ function EmpresaPlanoAcao() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Modal de Assinatura Digital */}
+      <Dialog open={showAssinaturaModal} onOpenChange={setShowAssinaturaModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Smartphone className="h-5 w-5 text-teal-600" />
+              Coletar Assinaturas via WhatsApp
+            </DialogTitle>
+            <DialogDescription>
+              Gere links de assinatura digital e envie para os funcionários do setor.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {selectedPlanoParaAssinatura && (
+              <div className="bg-slate-50 rounded-lg p-3">
+                <p className="text-sm text-slate-500">Documento:</p>
+                <p className="font-medium">Plano de Ação - {selectedPlanoParaAssinatura.setor.name}</p>
+              </div>
+            )}
+
+            {/* Lista de Funcionários */}
+            {!solicitacoesEnviadas.length ? (
+              <>
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">
+                    Selecione os funcionários para enviar:
+                  </Label>
+                  <div className="border rounded-lg max-h-60 overflow-y-auto">
+                    {funcionariosParaAssinar.length === 0 ? (
+                      <p className="p-4 text-sm text-slate-500 text-center">
+                        Nenhum funcionário encontrado neste setor
+                      </p>
+                    ) : (
+                      funcionariosParaAssinar.map((func) => (
+                        <div 
+                          key={func.id} 
+                          className="flex items-center gap-3 p-3 border-b last:border-b-0 hover:bg-slate-50"
+                        >
+                          <Checkbox
+                            checked={func.selecionado}
+                            onCheckedChange={(checked) => {
+                              setFuncionariosParaAssinar(prev => 
+                                prev.map(f => f.id === func.id ? {...f, selecionado: checked} : f)
+                              );
+                            }}
+                          />
+                          <div className="flex-1">
+                            <p className="font-medium text-sm">{func.name}</p>
+                            <p className="text-xs text-slate-500">
+                              {func.celular || func.telefone || 'Sem telefone cadastrado'}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <Button 
+                  className="w-full bg-teal-600 hover:bg-teal-700"
+                  onClick={enviarSolicitacoesAssinatura}
+                  disabled={uploading || funcionariosParaAssinar.filter(f => f.selecionado).length === 0}
+                >
+                  {uploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Gerando links...
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="h-4 w-4 mr-2" />
+                      Gerar Links de Assinatura ({funcionariosParaAssinar.filter(f => f.selecionado).length})
+                    </>
+                  )}
+                </Button>
+              </>
+            ) : (
+              <>
+                {/* Links Gerados */}
+                <Alert className="bg-green-50 border-green-200">
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <AlertDescription className="text-green-800">
+                    {solicitacoesEnviadas.length} link(s) de assinatura gerados! 
+                    Envie via WhatsApp para cada funcionário.
+                  </AlertDescription>
+                </Alert>
+
+                <div className="space-y-3">
+                  {solicitacoesEnviadas.map((resultado, idx) => (
+                    <div key={idx} className="border rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <div>
+                          <p className="font-medium text-sm">{resultado.funcionario}</p>
+                          <p className="text-xs text-slate-500">{resultado.telefone || 'Sem telefone'}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => copiarLinkWhatsApp(resultado)}
+                          >
+                            <Copy className="h-4 w-4 mr-1" />
+                            Copiar
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                            onClick={() => abrirWhatsApp(resultado)}
+                          >
+                            <MessageCircle className="h-4 w-4 mr-1" />
+                            WhatsApp
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="bg-slate-100 rounded p-2 text-xs">
+                        <p className="text-slate-600 truncate">Link: {resultado.link}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => {
+                    setSolicitacoesEnviadas([]);
+                    setShowAssinaturaModal(false);
+                  }}
+                >
+                  Concluir
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
