@@ -559,7 +559,7 @@ function EmpresaPlanoAcao() {
               Registrar Evidência de Execução
             </DialogTitle>
             <DialogDescription>
-              Descreva o que foi realizado para esta ação. Após registrar, imprima o plano para colher assinaturas.
+              Descreva o que foi realizado e anexe documentos comprobatórios (PDF assinado, fotos, etc).
             </DialogDescription>
           </DialogHeader>
           
@@ -603,20 +603,74 @@ function EmpresaPlanoAcao() {
               </div>
             </div>
 
+            {/* Upload de Arquivo */}
+            <div>
+              <Label htmlFor="arquivo" className="flex items-center gap-2">
+                <Paperclip className="h-4 w-4" />
+                Anexar Documento (PDF, imagem)
+              </Label>
+              <div className="mt-2">
+                <Input
+                  ref={fileInputRef}
+                  id="arquivo"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                  onChange={(e) => setEvidenciaForm({...evidenciaForm, arquivo: e.target.files?.[0] || null})}
+                  className="cursor-pointer"
+                />
+                {evidenciaForm.arquivo && (
+                  <div className="mt-2 flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-2 rounded-lg">
+                    <FileText className="h-4 w-4 text-teal-600" />
+                    <span className="truncate flex-1">{evidenciaForm.arquivo.name}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 hover:bg-red-100"
+                      onClick={() => {
+                        setEvidenciaForm({...evidenciaForm, arquivo: null});
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                    >
+                      <X className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Formatos aceitos: PDF, PNG, JPG, DOC. Máximo: 10MB
+              </p>
+            </div>
+
             <Alert className="bg-amber-50 border-amber-200">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-amber-800 text-sm">
-                <strong>Próximo passo:</strong> Após registrar, clique em "Imprimir para Assinaturas" no topo da página para gerar o documento com campos para assinatura dos funcionários.
+                <strong>Fluxo recomendado:</strong> Após registrar a evidência digital, clique em "Imprimir para Assinaturas" para gerar o documento físico. Colete as assinaturas em papel, digitalize o documento assinado e anexe aqui como prova final.
               </AlertDescription>
             </Alert>
           </div>
           
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEvidenciaModal(false)}>
+            <Button variant="outline" onClick={() => setShowEvidenciaModal(false)} disabled={uploading}>
               Cancelar
             </Button>
-            <Button onClick={salvarEvidencia} className="bg-teal-600 hover:bg-teal-700">
-              Registrar Evidência
+            <Button 
+              onClick={salvarEvidencia} 
+              className="bg-teal-600 hover:bg-teal-700"
+              disabled={uploading}
+              data-testid="btn-salvar-evidencia"
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Registrar Evidência
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
