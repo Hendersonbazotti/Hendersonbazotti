@@ -65,6 +65,9 @@ function EmpresaConfiguracoes() {
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef(null);
   
+  // Colaboradores para cálculo dinâmico de contagens
+  const [colaboradores, setColaboradores] = useState([]);
+  
   // Privacy settings
   const [privacySettings, setPrivacySettings] = useState({
     n_min: 5,
