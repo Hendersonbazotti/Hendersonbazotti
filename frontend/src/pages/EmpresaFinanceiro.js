@@ -269,17 +269,68 @@ function EmpresaFinanceiro() {
                       Falar com Especialista (WhatsApp)
                     </Button>
                   </a>
-                  <a href="mailto:comercial@nr1.social.br?subject=Ativação de Assinatura">
-                    <Button variant="outline" className="border-teal-600 text-teal-700 hover:bg-teal-50">
-                      <CreditCard className="h-4 w-4 mr-2" />
-                      Solicitar Ativação por Email
-                    </Button>
-                  </a>
+                  <Button 
+                    variant="outline" 
+                    className="border-teal-600 text-teal-700 hover:bg-teal-50"
+                    onClick={() => setShowEmailModal(true)}
+                  >
+                    <Mail className="h-4 w-4 mr-2" />
+                    Solicitar por Email
+                  </Button>
                 </div>
               </div>
             </div>
           </div>
         )}
+
+        {/* Modal de Contato por Email */}
+        <Dialog open={showEmailModal} onOpenChange={setShowEmailModal}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Solicitar Ativação por Email</DialogTitle>
+              <DialogDescription>
+                Copie as informações abaixo e envie para nosso comercial
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm text-slate-500">Email para contato:</Label>
+                <div className="flex items-center gap-2 mt-1">
+                  <Input value={CONTATO_EMAIL} readOnly className="bg-slate-50" />
+                  <Button 
+                    variant="outline" 
+                    size="icon"
+                    onClick={() => {
+                      navigator.clipboard.writeText(CONTATO_EMAIL);
+                      toast.success('Email copiado!');
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <Label className="text-sm text-slate-500">Mensagem sugerida:</Label>
+                <Textarea 
+                  value={CONTATO_MENSAGEM.replace('[NOME_DA_EMPRESA]', empresa?.name || '').replace('[CNPJ]', empresa?.cnpj || '')} 
+                  readOnly 
+                  className="mt-1 bg-slate-50 h-40"
+                />
+                <Button 
+                  variant="outline" 
+                  className="w-full mt-2"
+                  onClick={() => {
+                    navigator.clipboard.writeText(CONTATO_MENSAGEM.replace('[NOME_DA_EMPRESA]', empresa?.name || '').replace('[CNPJ]', empresa?.cnpj || ''));
+                    toast.success('Mensagem copiada! Cole no seu email.');
+                  }}
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Mensagem
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Próximo Vencimento - só mostra se tiver assinatura */}
         {hasSubscription && (
