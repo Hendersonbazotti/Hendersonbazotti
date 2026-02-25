@@ -141,6 +141,7 @@ import CriarContaPage from './pages/CriarContaPage';
 import GerenciarUsuariosPage from './pages/GerenciarUsuariosPage';
 import EmpresaAprovacoesPortal from './pages/EmpresaAprovacoesPortal';
 import AceitarConvitePage from './pages/AceitarConvitePage';
+import AssinaturaPublicaPage from './pages/AssinaturaPublicaPage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
