@@ -2524,6 +2524,10 @@ app.include_router(biblioteca_acoes_router.router)
 assinatura_digital_router.set_dependencies(db, get_current_user)
 app.include_router(assinatura_digital_router.router)
 
+# Central de Evidências NR-1
+central_evidencias_router.set_dependencies(db, get_current_user)
+app.include_router(central_evidencias_router.router)
+
 # Include Evidências RH router (migrado para routes/evidencias_rh.py)
 evidencias_rh_router.set_dependencies(db, get_current_user, require_company_access)
 app.include_router(evidencias_rh_router.router)
