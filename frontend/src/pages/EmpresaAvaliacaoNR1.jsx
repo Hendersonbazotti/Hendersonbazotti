@@ -440,6 +440,82 @@ function EmpresaAvaliacaoNR1() {
           </Card>
         )}
 
+        {/* Fluxo Pós-Campanha */}
+        <Card className="bg-slate-800 border-slate-700">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-teal-400" />
+              Fluxo Pós-Campanha
+            </CardTitle>
+            <CardDescription className="text-slate-400">
+              Após encerrar uma campanha, siga estes passos para compliance total
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {/* 1. Resultados */}
+              <div 
+                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-teal-500/50"
+                onClick={() => navigate('/dashboard/empresa/historico-campanhas')}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400 font-bold">
+                    1
+                  </div>
+                  <BarChart3 className="h-5 w-5 text-blue-400" />
+                </div>
+                <h4 className="font-semibold text-white mb-1">Ver Resultados</h4>
+                <p className="text-slate-400 text-xs">Análise de risco por setor e turno</p>
+              </div>
+              
+              {/* 2. Setores de Risco */}
+              <div 
+                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-red-500/50"
+                onClick={() => navigate('/dashboard/empresa/setores-risco')}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center text-red-400 font-bold">
+                    2
+                  </div>
+                  <AlertTriangle className="h-5 w-5 text-red-400" />
+                </div>
+                <h4 className="font-semibold text-white mb-1">Setores de Risco</h4>
+                <p className="text-slate-400 text-xs">Identificar e tratar setores críticos</p>
+              </div>
+              
+              {/* 3. Plano de Ação */}
+              <div 
+                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-purple-500/50"
+                onClick={() => navigate('/dashboard/empresa/plano-acao')}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center text-purple-400 font-bold">
+                    3
+                  </div>
+                  <Brain className="h-5 w-5 text-purple-400" />
+                </div>
+                <h4 className="font-semibold text-white mb-1">Plano de Ação</h4>
+                <p className="text-slate-400 text-xs">Criar ações de melhoria</p>
+              </div>
+              
+              {/* 4. Documentos e Assinaturas */}
+              <div 
+                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-green-500/50"
+                onClick={() => navigate('/dashboard/empresa/assinaturas')}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center text-green-400 font-bold">
+                    4
+                  </div>
+                  <PenTool className="h-5 w-5 text-green-400" />
+                </div>
+                <h4 className="font-semibold text-white mb-1">Documentos</h4>
+                <p className="text-slate-400 text-xs">Relatórios e assinaturas</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate('/dashboard/empresa/plano-acao')}>
