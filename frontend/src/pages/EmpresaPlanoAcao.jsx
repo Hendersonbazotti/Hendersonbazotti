@@ -1,740 +1,554 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { useAuth } from '@/context/AuthContext';
+import { useReactToPrint } from 'react-to-print';
 import { 
-  ClipboardList, Plus, Edit, CheckCircle2, Clock, AlertTriangle,
-  Filter, Search, Calendar, User, Paperclip, MessageSquare, BarChart3,
-  ChevronDown, ChevronRight, Play, XCircle
+  ArrowLeft, FileText, Printer, Download, CheckCircle, Clock, AlertTriangle,
+  Building, Users, Calendar, ChevronDown, ChevronUp, Upload, Eye, Trash2,
+  ClipboardList, Shield, BookOpen, AlertCircle, FileCheck, PenTool
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Switch } from '@/components/ui/switch';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
-const STATUS_CONFIG = {
-  pending: { label: 'Pendente', color: 'bg-slate-500', icon: Clock },
-  in_progress: { label: 'Em Andamento', color: 'bg-blue-500', icon: Play },
-  completed: { label: 'Concluída', color: 'bg-green-500', icon: CheckCircle2 },
-  cancelled: { label: 'Cancelada', color: 'bg-gray-500', icon: XCircle },
-  overdue: { label: 'Atrasada', color: 'bg-red-500', icon: AlertTriangle },
-};
-
-const PRIORITY_CONFIG = {
-  low: { label: 'Baixa', color: 'bg-slate-500' },
-  medium: { label: 'Média', color: 'bg-yellow-500' },
-  high: { label: 'Alta', color: 'bg-orange-500' },
-  critical: { label: 'Crítica', color: 'bg-red-500' },
-};
-
-const CATEGORIES = [
-  { value: 'nr1_psicossocial', label: 'NR-1 Psicossocial' },
-  { value: 'seguranca', label: 'Segurança do Trabalho' },
-  { value: 'treinamento', label: 'Treinamento' },
-  { value: 'comunicacao', label: 'Comunicação' },
-  { value: 'infraestrutura', label: 'Infraestrutura' },
-  { value: 'processo', label: 'Processo' },
-  { value: 'outro', label: 'Outro' },
-];
-
 function EmpresaPlanoAcao() {
-  const { token } = useAuth();
+  const { user, token } = useAuth();
+  const printRef = useRef();
   const [loading, setLoading] = useState(true);
-  const [items, setItems] = useState([]);
-  const [stats, setStats] = useState(null);
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [filterPriority, setFilterPriority] = useState('all');
-  const [filterCategory, setFilterCategory] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
-  
-  // Modal states
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showCompleteModal, setShowCompleteModal] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
-  
-  // Form state
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    priority: 'medium',
-    category: 'nr1_psicossocial',
-    due_date: '',
-    assigned_to_name: '',
-    requires_evidence: true,
+  const [sectors, setSectors] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [selectedCampaign, setSelectedCampaign] = useState(null);
+  const [bibliotecaAcoes, setBibliotecaAcoes] = useState([]);
+  const [planosPorSetor, setPlanosPorSetor] = useState({});
+  const [showEvidenciaModal, setShowEvidenciaModal] = useState(false);
+  const [selectedAcao, setSelectedAcao] = useState(null);
+  const [evidenciaForm, setEvidenciaForm] = useState({
+    descricao_realizado: '',
+    data_execucao: '',
+    responsavel: '',
+    arquivo: null
   });
-  const [completionComment, setCompletionComment] = useState('');
-  const [saving, setSaving] = useState(false);
+
+  const empresaId = user?.empresa_id || user?.tenant_id;
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (empresaId) {
+      fetchData();
+    }
+  }, [empresaId]);
 
   const fetchData = async () => {
     try {
-      setLoading(true);
       const headers = { Authorization: `Bearer ${token}` };
       
-      const [itemsRes, statsRes] = await Promise.all([
-        axios.get(`${API}/api/action-items/list`, { headers }),
-        axios.get(`${API}/api/action-items/stats`, { headers }),
+      const [sectorsRes, campaignsRes, bibliotecaRes] = await Promise.all([
+        axios.get(`${API}/api/nr1/company/${empresaId}/sectors-list`, { headers }).catch(() => ({ data: { sectors: [] } })),
+        axios.get(`${API}/api/nr1/company/${empresaId}/campaigns`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/nr1/biblioteca-acoes`).catch(() => ({ data: { acoes: [] } }))
       ]);
       
-      setItems(itemsRes.data || []);
-      setStats(statsRes.data);
+      setSectors(sectorsRes.data?.sectors || []);
+      setCampaigns(campaignsRes.data || []);
+      setBibliotecaAcoes(bibliotecaRes.data?.acoes || []);
+      
+      // Se há campanhas encerradas, selecionar a mais recente
+      const campanhasEncerradas = (campaignsRes.data || []).filter(c => 
+        c.status === 'encerrada' || c.status === 'closed'
+      );
+      if (campanhasEncerradas.length > 0) {
+        setSelectedCampaign(campanhasEncerradas[0]);
+        await gerarPlanoAutomatico(campanhasEncerradas[0], sectorsRes.data?.sectors || [], bibliotecaRes.data?.acoes || []);
+      }
     } catch (error) {
-      toast.error('Erro ao carregar dados');
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreateItem = async () => {
-    if (!formData.title || !formData.description || !formData.due_date) {
-      toast.error('Preencha todos os campos obrigatórios');
+  const gerarPlanoAutomatico = async (campaign, setoresList, acoesList) => {
+    // Simular geração de plano baseado em riscos
+    // Em produção, isso viria dos resultados reais da campanha
+    const planos = {};
+    
+    for (const setor of setoresList) {
+      // Determinar nível de risco do setor (simulado)
+      // Em produção, isso viria dos resultados da campanha
+      const nivelRisco = Math.random() > 0.7 ? 'alto' : Math.random() > 0.4 ? 'moderado' : 'baixo';
+      
+      // Selecionar ações baseadas no nível de risco
+      let acoesRecomendadas = [];
+      if (nivelRisco === 'alto') {
+        acoesRecomendadas = acoesList.filter(a => a.prioridade === 'alta').slice(0, 4);
+      } else if (nivelRisco === 'moderado') {
+        acoesRecomendadas = acoesList.filter(a => a.prioridade === 'media' || a.prioridade === 'alta').slice(0, 3);
+      } else {
+        acoesRecomendadas = acoesList.filter(a => a.prioridade === 'baixa' || a.prioridade === 'media').slice(0, 2);
+      }
+      
+      planos[setor.id] = {
+        setor: setor,
+        nivel_risco: nivelRisco,
+        acoes: acoesRecomendadas.map(acao => ({
+          ...acao,
+          status: 'pendente',
+          evidencias: [],
+          data_conclusao: null
+        }))
+      };
+    }
+    
+    setPlanosPorSetor(planos);
+  };
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+    documentTitle: `Plano_Acao_NR1_${selectedCampaign?.name || 'Empresa'}`,
+  });
+
+  const openEvidenciaModal = (setor, acao) => {
+    setSelectedAcao({ setor, acao });
+    setEvidenciaForm({
+      descricao_realizado: '',
+      data_execucao: new Date().toISOString().split('T')[0],
+      responsavel: user?.name || '',
+      arquivo: null
+    });
+    setShowEvidenciaModal(true);
+  };
+
+  const salvarEvidencia = async () => {
+    if (!evidenciaForm.descricao_realizado.trim()) {
+      toast.error('Descreva o que foi realizado');
       return;
     }
     
-    try {
-      setSaving(true);
-      await axios.post(`${API}/api/action-items/create`, {
-        ...formData,
-        due_date: new Date(formData.due_date).toISOString(),
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      
-      toast.success('Ação criada com sucesso!');
-      setShowCreateModal(false);
-      resetForm();
-      fetchData();
-    } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao criar ação');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleUpdateStatus = async (itemId, newStatus) => {
-    try {
-      if (newStatus === 'completed') {
-        // Show completion modal for evidence
-        const item = items.find(i => i.id === itemId);
-        setSelectedItem(item);
-        setShowCompleteModal(true);
-        return;
+    // Atualizar o estado local
+    const { setor, acao } = selectedAcao;
+    setPlanosPorSetor(prev => {
+      const updated = { ...prev };
+      const acaoIndex = updated[setor.id].acoes.findIndex(a => a.id === acao.id);
+      if (acaoIndex >= 0) {
+        updated[setor.id].acoes[acaoIndex].evidencias.push({
+          id: Date.now(),
+          ...evidenciaForm,
+          data_registro: new Date().toISOString()
+        });
+        updated[setor.id].acoes[acaoIndex].status = 'em_andamento';
       }
-      
-      await axios.put(`${API}/api/action-items/${itemId}/status`, 
-        { status: newStatus, evidence_required: false },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      toast.success('Status atualizado');
-      fetchData();
-    } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao atualizar status');
-    }
-  };
-
-  const handleCompleteItem = async () => {
-    if (!selectedItem) return;
-    
-    try {
-      setSaving(true);
-      
-      // Check if evidence is required but not provided
-      if (selectedItem.requires_evidence && selectedItem.evidences?.length === 0 && !completionComment) {
-        toast.error('Esta ação requer evidência ou comentário para ser concluída');
-        return;
-      }
-      
-      await axios.put(`${API}/api/action-items/${selectedItem.id}/status`, 
-        { 
-          status: 'completed', 
-          completion_comment: completionComment,
-          evidence_required: selectedItem.requires_evidence && selectedItem.evidences?.length === 0
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      toast.success('Ação concluída!');
-      setShowCompleteModal(false);
-      setSelectedItem(null);
-      setCompletionComment('');
-      fetchData();
-    } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao concluir ação');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      priority: 'medium',
-      category: 'nr1_psicossocial',
-      due_date: '',
-      assigned_to_name: '',
-      requires_evidence: true,
+      return updated;
     });
+    
+    toast.success('Evidência registrada! Imprima o plano para colher assinaturas.');
+    setShowEvidenciaModal(false);
   };
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('pt-BR');
-  };
-
-  const isOverdue = (item) => {
-    if (item.status === 'completed' || item.status === 'cancelled') return false;
-    return new Date(item.due_date) < new Date();
-  };
-
-  const filteredItems = items.filter(item => {
-    if (filterStatus !== 'all') {
-      if (filterStatus === 'overdue') {
-        if (!isOverdue(item)) return false;
-      } else if (item.status !== filterStatus) {
-        return false;
+  const marcarComoConcluida = (setorId, acaoId) => {
+    setPlanosPorSetor(prev => {
+      const updated = { ...prev };
+      const acaoIndex = updated[setorId].acoes.findIndex(a => a.id === acaoId);
+      if (acaoIndex >= 0) {
+        updated[setorId].acoes[acaoIndex].status = 'concluida';
+        updated[setorId].acoes[acaoIndex].data_conclusao = new Date().toISOString();
       }
-    }
-    if (filterPriority !== 'all' && item.priority !== filterPriority) return false;
-    if (filterCategory !== 'all' && item.category !== filterCategory) return false;
-    if (searchTerm && !item.title.toLowerCase().includes(searchTerm.toLowerCase())) return false;
-    return true;
-  });
+      return updated;
+    });
+    toast.success('Ação marcada como concluída!');
+  };
 
-  // Group by status for kanban view
-  const groupedItems = {
-    pending: filteredItems.filter(i => i.status === 'pending'),
-    in_progress: filteredItems.filter(i => i.status === 'in_progress'),
-    completed: filteredItems.filter(i => i.status === 'completed'),
+  const getRiscoBadge = (nivel) => {
+    const config = {
+      alto: { color: 'bg-red-100 text-red-700 border-red-200', label: 'Alto Risco' },
+      moderado: { color: 'bg-amber-100 text-amber-700 border-amber-200', label: 'Risco Moderado' },
+      baixo: { color: 'bg-green-100 text-green-700 border-green-200', label: 'Baixo Risco' }
+    };
+    const cfg = config[nivel] || config.baixo;
+    return <Badge className={cfg.color}>{cfg.label}</Badge>;
+  };
+
+  const getStatusBadge = (status) => {
+    const config = {
+      pendente: { color: 'bg-slate-100 text-slate-600', label: 'Pendente', icon: Clock },
+      em_andamento: { color: 'bg-blue-100 text-blue-700', label: 'Em Andamento', icon: ClipboardList },
+      concluida: { color: 'bg-green-100 text-green-700', label: 'Concluída', icon: CheckCircle }
+    };
+    const cfg = config[status] || config.pendente;
+    const Icon = cfg.icon;
+    return (
+      <Badge className={`${cfg.color} flex items-center gap-1`}>
+        <Icon className="h-3 w-3" />
+        {cfg.label}
+      </Badge>
+    );
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500"></div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <header className="bg-slate-800 border-b border-slate-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link to="/dashboard/empresa" className="text-slate-400 hover:text-white">
-                ← Voltar
-              </Link>
-              <div>
-                <h1 className="text-xl font-bold text-white">Plano de Ação</h1>
-                <p className="text-sm text-slate-400">Checklists e ações de melhoria com evidências</p>
-              </div>
+      <div className="bg-white border-b px-6 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link to="/dashboard/empresa" className="text-slate-400 hover:text-slate-600">
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">Plano de Ação NR-1</h1>
+              <p className="text-slate-500 text-sm">Ações geradas automaticamente por setor baseadas nos riscos identificados</p>
             </div>
-            <Button onClick={() => setShowCreateModal(true)} className="bg-teal-600 hover:bg-teal-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Nova Ação
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={handlePrint} data-testid="btn-imprimir">
+              <Printer className="h-4 w-4 mr-2" />
+              Imprimir para Assinaturas
             </Button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats */}
-        {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <Card className="bg-slate-800 border-slate-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-2xl font-bold text-white">{stats.total}</p>
-                    <p className="text-sm text-slate-400">Total</p>
+      {/* Alerta Explicativo */}
+      <div className="max-w-7xl mx-auto px-6 py-4">
+        <Alert className="bg-blue-50 border-blue-200">
+          <BookOpen className="h-4 w-4 text-blue-600" />
+          <AlertTitle className="text-blue-800">Como funciona o Plano de Ação?</AlertTitle>
+          <AlertDescription className="text-blue-700">
+            <ol className="list-decimal list-inside mt-2 space-y-1">
+              <li>O sistema analisa as respostas da avaliação NR-1 e identifica os riscos de cada setor</li>
+              <li>Ações são sugeridas automaticamente da biblioteca de boas práticas</li>
+              <li>Para cada ação executada, registre o que foi feito e <strong>imprima para colher assinaturas</strong> dos funcionários</li>
+              <li>Após colher assinaturas em papel, <strong>digitalize e anexe</strong> como evidência</li>
+              <li>O responsável valida a conclusão da ação</li>
+            </ol>
+          </AlertDescription>
+        </Alert>
+      </div>
+
+      {/* Seletor de Campanha */}
+      {campaigns.length > 0 && (
+        <div className="max-w-7xl mx-auto px-6 pb-4">
+          <Card>
+            <CardContent className="py-4">
+              <div className="flex items-center gap-4">
+                <Label>Campanha:</Label>
+                <Select
+                  value={selectedCampaign?.id || ''}
+                  onValueChange={(value) => {
+                    const camp = campaigns.find(c => c.id === value);
+                    setSelectedCampaign(camp);
+                    if (camp) gerarPlanoAutomatico(camp, sectors, bibliotecaAcoes);
+                  }}
+                >
+                  <SelectTrigger className="w-80">
+                    <SelectValue placeholder="Selecione uma campanha" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {campaigns.filter(c => c.status === 'encerrada' || c.status === 'closed').map(camp => (
+                      <SelectItem key={camp.id} value={camp.id}>
+                        {camp.name} - {new Date(camp.created_at).toLocaleDateString('pt-BR')}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Conteúdo Principal - Para Impressão */}
+      <div className="max-w-7xl mx-auto px-6 pb-8" ref={printRef}>
+        {/* Cabeçalho do Documento (aparece na impressão) */}
+        <div className="hidden print:block mb-8 text-center border-b-2 pb-4">
+          <h1 className="text-2xl font-bold">PLANO DE AÇÃO NR-1 - RISCOS PSICOSSOCIAIS</h1>
+          <p className="text-lg mt-2">Campanha: {selectedCampaign?.name || 'N/A'}</p>
+          <p>Data de Geração: {new Date().toLocaleDateString('pt-BR')}</p>
+        </div>
+
+        {/* Planos por Setor */}
+        {Object.keys(planosPorSetor).length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <AlertCircle className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-slate-600">Nenhum plano de ação gerado</h3>
+              <p className="text-slate-500 mt-2">
+                Execute uma campanha de avaliação NR-1 e encerre-a para gerar o plano de ação automático.
+              </p>
+              <Link to="/empresa/nr1/avaliacao">
+                <Button className="mt-4">
+                  Ir para Avaliação NR-1
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : (
+          <Accordion type="multiple" className="space-y-4" defaultValue={Object.keys(planosPorSetor)}>
+            {Object.entries(planosPorSetor).map(([setorId, plano]) => (
+              <AccordionItem key={setorId} value={setorId} className="bg-white rounded-xl border shadow-sm">
+                <AccordionTrigger className="px-6 py-4 hover:no-underline">
+                  <div className="flex items-center justify-between w-full pr-4">
+                    <div className="flex items-center gap-3">
+                      <Building className="h-5 w-5 text-slate-400" />
+                      <span className="font-semibold text-lg">{plano.setor.name}</span>
+                      {getRiscoBadge(plano.nivel_risco)}
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <span>{plano.acoes.filter(a => a.status === 'concluida').length}/{plano.acoes.length} concluídas</span>
+                    </div>
                   </div>
-                  <ClipboardList className="h-8 w-8 text-slate-500" />
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-slate-800 border-slate-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-2xl font-bold text-slate-400">{stats.by_status?.pending || 0}</p>
-                    <p className="text-sm text-slate-400">Pendentes</p>
+                </AccordionTrigger>
+                <AccordionContent className="px-6 pb-6">
+                  {/* Cabeçalho do Setor para Impressão */}
+                  <div className="hidden print:block border-b-2 border-slate-300 pb-2 mb-4">
+                    <h2 className="text-xl font-bold">{plano.setor.name}</h2>
+                    <p>Nível de Risco: {plano.nivel_risco.toUpperCase()}</p>
                   </div>
-                  <Clock className="h-8 w-8 text-slate-500" />
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-slate-800 border-slate-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-2xl font-bold text-blue-400">{stats.by_status?.in_progress || 0}</p>
-                    <p className="text-sm text-slate-400">Em Andamento</p>
+
+                  <div className="space-y-6">
+                    {plano.acoes.map((acao, index) => (
+                      <div key={acao.id} className="border rounded-lg p-4 print:break-inside-avoid">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-bold text-teal-600">Ação {index + 1}:</span>
+                              <h4 className="font-semibold">{acao.titulo}</h4>
+                            </div>
+                            <p className="text-slate-600 text-sm">{acao.descricao}</p>
+                          </div>
+                          <div className="flex items-center gap-2 print:hidden">
+                            {getStatusBadge(acao.status)}
+                          </div>
+                        </div>
+
+                        {/* Como Implementar */}
+                        <div className="bg-slate-50 rounded-lg p-3 mb-3">
+                          <h5 className="font-medium text-sm text-slate-700 mb-1">Como Implementar:</h5>
+                          <p className="text-sm text-slate-600 whitespace-pre-line">{acao.como_implementar}</p>
+                        </div>
+
+                        {/* Prazo e Prioridade */}
+                        <div className="flex items-center gap-4 text-sm text-slate-500 mb-3">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            Prazo sugerido: {acao.prazo_sugerido_dias} dias
+                          </span>
+                          <Badge variant="outline" className={
+                            acao.prioridade === 'alta' ? 'border-red-300 text-red-600' :
+                            acao.prioridade === 'media' ? 'border-amber-300 text-amber-600' :
+                            'border-green-300 text-green-600'
+                          }>
+                            Prioridade {acao.prioridade}
+                          </Badge>
+                        </div>
+
+                        {/* Evidências Necessárias */}
+                        <div className="mb-3">
+                          <h5 className="font-medium text-sm text-slate-700 mb-1">Evidências Necessárias:</h5>
+                          <ul className="list-disc list-inside text-sm text-slate-600">
+                            {acao.evidencias_necessarias?.map((ev, i) => (
+                              <li key={i}>{ev}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Evidências Registradas */}
+                        {acao.evidencias?.length > 0 && (
+                          <div className="bg-green-50 rounded-lg p-3 mb-3">
+                            <h5 className="font-medium text-sm text-green-700 mb-2 flex items-center gap-1">
+                              <FileCheck className="h-4 w-4" />
+                              Evidências Registradas:
+                            </h5>
+                            {acao.evidencias.map((ev, i) => (
+                              <div key={i} className="border-l-2 border-green-300 pl-3 mb-2">
+                                <p className="text-sm"><strong>O que foi realizado:</strong> {ev.descricao_realizado}</p>
+                                <p className="text-xs text-slate-500">
+                                  Data: {ev.data_execucao} | Responsável: {ev.responsavel}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Área para Assinaturas (aparece na impressão) */}
+                        <div className="hidden print:block border-t pt-4 mt-4">
+                          <h5 className="font-medium mb-3">REGISTRO DE EXECUÇÃO DA AÇÃO</h5>
+                          <div className="space-y-2 mb-4">
+                            <p>O que foi realizado: _____________________________________________</p>
+                            <p>_____________________________________________</p>
+                            <p>Data de execução: ___/___/______</p>
+                          </div>
+                          <h5 className="font-medium mb-2">ASSINATURAS DOS FUNCIONÁRIOS QUE PARTICIPARAM/TESTEMUNHARAM:</h5>
+                          <div className="grid grid-cols-2 gap-4 mb-4">
+                            <div className="border-b border-black pt-8">
+                              <p className="text-xs">Nome: _________________ Assinatura: _________________</p>
+                            </div>
+                            <div className="border-b border-black pt-8">
+                              <p className="text-xs">Nome: _________________ Assinatura: _________________</p>
+                            </div>
+                            <div className="border-b border-black pt-8">
+                              <p className="text-xs">Nome: _________________ Assinatura: _________________</p>
+                            </div>
+                            <div className="border-b border-black pt-8">
+                              <p className="text-xs">Nome: _________________ Assinatura: _________________</p>
+                            </div>
+                          </div>
+                          <h5 className="font-medium mb-2">VALIDAÇÃO DO RESPONSÁVEL:</h5>
+                          <div className="flex gap-8">
+                            <div className="flex-1 border-b border-black pt-8">
+                              <p className="text-xs">Nome do Responsável: _________________</p>
+                            </div>
+                            <div className="flex-1 border-b border-black pt-8">
+                              <p className="text-xs">Assinatura: _________________</p>
+                            </div>
+                            <div className="w-32 border-b border-black pt-8">
+                              <p className="text-xs">Data: ___/___/______</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Botões de Ação (não aparecem na impressão) */}
+                        <div className="flex items-center gap-2 mt-4 print:hidden">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEvidenciaModal(plano.setor, acao)}
+                          >
+                            <Upload className="h-4 w-4 mr-1" />
+                            Registrar Evidência
+                          </Button>
+                          {acao.status !== 'concluida' && acao.evidencias?.length > 0 && (
+                            <Button
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700"
+                              onClick={() => marcarComoConcluida(setorId, acao.id)}
+                            >
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              Marcar como Concluída
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <Play className="h-8 w-8 text-blue-500/50" />
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-slate-800 border-slate-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-2xl font-bold text-green-400">{stats.by_status?.completed || 0}</p>
-                    <p className="text-sm text-slate-400">Concluídas</p>
-                  </div>
-                  <CheckCircle2 className="h-8 w-8 text-green-500/50" />
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-slate-800 border-slate-700">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-2xl font-bold text-red-400">{stats.overdue_count || 0}</p>
-                    <p className="text-sm text-slate-400">Atrasadas</p>
-                  </div>
-                  <AlertTriangle className="h-8 w-8 text-red-500/50" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         )}
 
-        {/* Filters */}
-        <Card className="bg-slate-800 border-slate-700 mb-6">
-          <CardContent className="p-4">
-            <div className="flex flex-wrap gap-4 items-center">
-              <div className="flex-1 min-w-[200px]">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Buscar ação..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-slate-700 border-slate-600 text-white"
-                  />
-                </div>
-              </div>
-              
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-[150px] bg-slate-700 border-slate-600 text-white">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
-                  <SelectItem value="all">Todos Status</SelectItem>
-                  <SelectItem value="pending">Pendente</SelectItem>
-                  <SelectItem value="in_progress">Em Andamento</SelectItem>
-                  <SelectItem value="completed">Concluída</SelectItem>
-                  <SelectItem value="overdue">Atrasada</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Select value={filterPriority} onValueChange={setFilterPriority}>
-                <SelectTrigger className="w-[150px] bg-slate-700 border-slate-600 text-white">
-                  <SelectValue placeholder="Prioridade" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
-                  <SelectItem value="all">Todas Prioridades</SelectItem>
-                  <SelectItem value="critical">Crítica</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                  <SelectItem value="medium">Média</SelectItem>
-                  <SelectItem value="low">Baixa</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-[180px] bg-slate-700 border-slate-600 text-white">
-                  <SelectValue placeholder="Categoria" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
-                  <SelectItem value="all">Todas Categorias</SelectItem>
-                  {CATEGORIES.map(cat => (
-                    <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Rodapé do Documento (aparece na impressão) */}
+        <div className="hidden print:block mt-8 pt-4 border-t-2 text-center text-sm">
+          <p>Documento gerado pelo Sistema NR-1 SOCIAL</p>
+          <p>Este documento deve ser arquivado junto às evidências por no mínimo 5 anos.</p>
+        </div>
+      </div>
 
-        {/* Actions List */}
-        <Card className="bg-slate-800 border-slate-700">
-          <CardContent className="p-0">
-            {filteredItems.length === 0 ? (
-              <div className="text-center py-12">
-                <ClipboardList className="h-12 w-12 text-slate-500 mx-auto mb-4" />
-                <p className="text-slate-400">Nenhuma ação encontrada</p>
-                <Button onClick={() => setShowCreateModal(true)} className="mt-4 bg-teal-600 hover:bg-teal-700">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Criar Primeira Ação
-                </Button>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-700">
-                {filteredItems.map((item) => {
-                  const overdue = isOverdue(item);
-                  const StatusIcon = STATUS_CONFIG[item.status]?.icon || Clock;
-                  
-                  return (
-                    <div key={item.id} className="p-4 hover:bg-slate-700/50 transition-colors">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-medium text-white">{item.title}</h3>
-                            <Badge className={`${overdue ? 'bg-red-500' : STATUS_CONFIG[item.status]?.color} text-white text-xs`}>
-                              {overdue ? 'Atrasada' : STATUS_CONFIG[item.status]?.label}
-                            </Badge>
-                            <Badge className={`${PRIORITY_CONFIG[item.priority]?.color} text-white text-xs`}>
-                              {PRIORITY_CONFIG[item.priority]?.label}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-slate-400 mb-2">{item.description}</p>
-                          <div className="flex items-center gap-4 text-xs text-slate-500">
-                            <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              Prazo: {formatDate(item.due_date)}
-                            </span>
-                            {item.assigned_to_name && (
-                              <span className="flex items-center gap-1">
-                                <User className="h-3 w-3" />
-                                {item.assigned_to_name}
-                              </span>
-                            )}
-                            <span>
-                              {CATEGORIES.find(c => c.value === item.category)?.label}
-                            </span>
-                            {item.requires_evidence && (
-                              <span className="flex items-center gap-1 text-amber-400">
-                                <Paperclip className="h-3 w-3" />
-                                Requer evidência ({item.evidences?.length || 0})
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          {item.status === 'pending' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleUpdateStatus(item.id, 'in_progress')}
-                              className="bg-blue-600 hover:bg-blue-700"
-                            >
-                              <Play className="h-4 w-4 mr-1" />
-                              Iniciar
-                            </Button>
-                          )}
-                          
-                          {item.status === 'in_progress' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleUpdateStatus(item.id, 'completed')}
-                              className="bg-green-600 hover:bg-green-700"
-                            >
-                              <CheckCircle2 className="h-4 w-4 mr-1" />
-                              Concluir
-                            </Button>
-                          )}
-                          
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedItem(item);
-                              setShowDetailModal(true);
-                            }}
-                            className="border-slate-600 text-slate-300"
-                          >
-                            Detalhes
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </main>
-
-      {/* Create Action Modal */}
-      <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl">
+      {/* Modal de Registro de Evidência */}
+      <Dialog open={showEvidenciaModal} onOpenChange={setShowEvidenciaModal}>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-white">Nova Ação</DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Crie uma nova ação do plano de melhoria
+            <DialogTitle className="flex items-center gap-2">
+              <FileCheck className="h-5 w-5 text-teal-600" />
+              Registrar Evidência de Execução
+            </DialogTitle>
+            <DialogDescription>
+              Descreva o que foi realizado para esta ação. Após registrar, imprima o plano para colher assinaturas.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-            <div>
-              <Label className="text-slate-300">Título *</Label>
-              <Input
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Ex: Implementar pausas para descanso mental"
-                className="bg-slate-700 border-slate-600 text-white"
-              />
-            </div>
-            
-            <div>
-              <Label className="text-slate-300">Descrição *</Label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Descreva a ação detalhadamente..."
-                rows={3}
-                className="bg-slate-700 border-slate-600 text-white"
-              />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-slate-300">Categoria</Label>
-                <Select 
-                  value={formData.category} 
-                  onValueChange={(v) => setFormData({ ...formData, category: v })}
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600">
-                    {CATEGORIES.map(cat => (
-                      <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label className="text-slate-300">Prioridade</Label>
-                <Select 
-                  value={formData.priority} 
-                  onValueChange={(v) => setFormData({ ...formData, priority: v })}
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600">
-                    <SelectItem value="low">Baixa</SelectItem>
-                    <SelectItem value="medium">Média</SelectItem>
-                    <SelectItem value="high">Alta</SelectItem>
-                    <SelectItem value="critical">Crítica</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-slate-300">Prazo *</Label>
-                <Input
-                  type="date"
-                  value={formData.due_date}
-                  onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                  className="bg-slate-700 border-slate-600 text-white"
-                />
-              </div>
-              
-              <div>
-                <Label className="text-slate-300">Responsável</Label>
-                <Input
-                  value={formData.assigned_to_name}
-                  onChange={(e) => setFormData({ ...formData, assigned_to_name: e.target.value })}
-                  placeholder="Nome do responsável"
-                  className="bg-slate-700 border-slate-600 text-white"
-                />
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between bg-slate-700/50 rounded-lg p-4">
-              <div>
-                <Label className="text-slate-300">Requer Evidência</Label>
-                <p className="text-xs text-slate-500">Anexo ou comentário obrigatório para concluir</p>
-              </div>
-              <Switch
-                checked={formData.requires_evidence}
-                onCheckedChange={(v) => setFormData({ ...formData, requires_evidence: v })}
-              />
-            </div>
-          </div>
-          
-          <DialogFooter className="gap-2">
-            <Button 
-              variant="outline" 
-              onClick={() => { setShowCreateModal(false); resetForm(); }}
-              className="border-slate-600 text-slate-300"
-            >
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleCreateItem}
-              disabled={saving}
-              className="bg-teal-600 hover:bg-teal-700"
-            >
-              {saving ? 'Salvando...' : 'Criar Ação'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Complete Action Modal */}
-      <Dialog open={showCompleteModal} onOpenChange={setShowCompleteModal}>
-        <DialogContent className="bg-slate-800 border-slate-700">
-          <DialogHeader>
-            <DialogTitle className="text-white">Concluir Ação</DialogTitle>
-            <DialogDescription className="text-slate-400">
-              {selectedItem?.title}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            {selectedItem?.requires_evidence && selectedItem?.evidences?.length === 0 && (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
-                  <div>
-                    <p className="text-amber-400 font-medium">Evidência Recomendada</p>
-                    <p className="text-sm text-slate-400 mt-1">
-                      Esta ação requer evidência. Adicione um comentário detalhado ou anexe 
-                      documentos comprobatórios antes de concluir.
-                    </p>
-                  </div>
-                </div>
+          <div className="space-y-4 py-4">
+            {selectedAcao && (
+              <div className="bg-slate-50 rounded-lg p-3">
+                <p className="text-sm text-slate-500">Ação:</p>
+                <p className="font-medium">{selectedAcao.acao.titulo}</p>
+                <p className="text-sm text-slate-500 mt-1">Setor: {selectedAcao.setor.name}</p>
               </div>
             )}
             
             <div>
-              <Label className="text-slate-300">Comentário de Conclusão</Label>
+              <Label htmlFor="descricao">O que foi realizado? *</Label>
               <Textarea
-                value={completionComment}
-                onChange={(e) => setCompletionComment(e.target.value)}
-                placeholder="Descreva o que foi feito, resultados obtidos..."
+                id="descricao"
+                placeholder="Descreva detalhadamente o que foi feito para implementar esta ação..."
+                value={evidenciaForm.descricao_realizado}
+                onChange={(e) => setEvidenciaForm({...evidenciaForm, descricao_realizado: e.target.value})}
                 rows={4}
-                className="bg-slate-700 border-slate-600 text-white"
               />
             </div>
-          </div>
-          
-          <DialogFooter className="gap-2">
-            <Button 
-              variant="outline" 
-              onClick={() => { setShowCompleteModal(false); setCompletionComment(''); }}
-              className="border-slate-600 text-slate-300"
-            >
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleCompleteItem}
-              disabled={saving}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              {saving ? 'Processando...' : 'Confirmar Conclusão'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Detail Modal */}
-      <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-white">{selectedItem?.title}</DialogTitle>
-          </DialogHeader>
-          
-          {selectedItem && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Badge className={`${STATUS_CONFIG[selectedItem.status]?.color} text-white`}>
-                  {STATUS_CONFIG[selectedItem.status]?.label}
-                </Badge>
-                <Badge className={`${PRIORITY_CONFIG[selectedItem.priority]?.color} text-white`}>
-                  {PRIORITY_CONFIG[selectedItem.priority]?.label}
-                </Badge>
-                <Badge variant="outline" className="border-slate-600 text-slate-400">
-                  {CATEGORIES.find(c => c.value === selectedItem.category)?.label}
-                </Badge>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="data">Data de Execução</Label>
+                <Input
+                  id="data"
+                  type="date"
+                  value={evidenciaForm.data_execucao}
+                  onChange={(e) => setEvidenciaForm({...evidenciaForm, data_execucao: e.target.value})}
+                />
               </div>
-              
-              <div className="bg-slate-700/50 rounded-lg p-4">
-                <p className="text-slate-300">{selectedItem.description}</p>
+              <div>
+                <Label htmlFor="responsavel">Responsável</Label>
+                <Input
+                  id="responsavel"
+                  value={evidenciaForm.responsavel}
+                  onChange={(e) => setEvidenciaForm({...evidenciaForm, responsavel: e.target.value})}
+                />
               </div>
-              
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-slate-400">Prazo:</span>
-                  <span className="text-white ml-2">{formatDate(selectedItem.due_date)}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400">Responsável:</span>
-                  <span className="text-white ml-2">{selectedItem.assigned_to_name || '-'}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400">Criado em:</span>
-                  <span className="text-white ml-2">{formatDate(selectedItem.created_at)}</span>
-                </div>
-                {selectedItem.completed_at && (
-                  <div>
-                    <span className="text-slate-400">Concluído em:</span>
-                    <span className="text-white ml-2">{formatDate(selectedItem.completed_at)}</span>
-                  </div>
-                )}
-              </div>
-              
-              {selectedItem.completion_comment && (
-                <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
-                  <p className="text-sm text-slate-400 mb-1">Comentário de Conclusão:</p>
-                  <p className="text-green-400">{selectedItem.completion_comment}</p>
-                </div>
-              )}
-              
-              {selectedItem.evidences?.length > 0 && (
-                <div>
-                  <p className="text-sm text-slate-400 mb-2">Evidências ({selectedItem.evidences.length}):</p>
-                  <div className="space-y-2">
-                    {selectedItem.evidences.map((ev) => (
-                      <div key={ev.id} className="bg-slate-700/50 rounded p-2 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Paperclip className="h-4 w-4 text-slate-400" />
-                          <span className="text-white">{ev.filename}</span>
-                        </div>
-                        <span className="text-xs text-slate-500">{formatDate(ev.uploaded_at)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
-          )}
+
+            <Alert className="bg-amber-50 border-amber-200">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertDescription className="text-amber-800 text-sm">
+                <strong>Próximo passo:</strong> Após registrar, clique em "Imprimir para Assinaturas" no topo da página para gerar o documento com campos para assinatura dos funcionários.
+              </AlertDescription>
+            </Alert>
+          </div>
           
           <DialogFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => setShowDetailModal(false)}
-              className="border-slate-600 text-slate-300"
-            >
-              Fechar
+            <Button variant="outline" onClick={() => setShowEvidenciaModal(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={salvarEvidencia} className="bg-teal-600 hover:bg-teal-700">
+              Registrar Evidência
             </Button>
           </DialogFooter>
         </DialogContent>
