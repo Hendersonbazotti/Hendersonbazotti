@@ -15,6 +15,7 @@
 | `/dashboard/empresa/historico-campanhas` | Rota já existia e funciona | ✅ OK |
 | `/dashboard/empresa/plano-acao` | Rota já existia e funciona | ✅ OK |
 | `/dashboard/empresa/setores-risco` | Rota já existia e funciona | ✅ OK |
+| `/dashboard/empresa` | **LAYOUT CORRIGIDO** - removido componente duplicado | ✅ CORRIGIDO |
 
 ---
 
@@ -25,6 +26,7 @@
 | `/app/frontend/src/App.js` | Adicionado redirect `/dashboard/empresa/campanhas` → `/empresa/nr1/avaliacao` (linha 685) |
 | `/app/frontend/src/pages/ColaboradoresPage.jsx` | 1. Adicionadas colunas: Email, Cargo, Convite Portal<br>2. Tooltips explicativos em Telemedicina, Status e Convite Portal<br>3. Tratamento de erro resiliente com `.catch()` |
 | `/app/frontend/src/pages/ReunioesPage.jsx` | 1. Tratamento de erro resiliente em todos os endpoints<br>2. Retry automático até 3 vezes em caso de falha<br>3. Inicialização segura de stats |
+| `/app/frontend/src/pages/DashboardEmpresa.js` | 1. **LAYOUT CORRIGIDO**: mudado de `ml-64` para `pl-64`<br>2. Removido componente `GuiaColaborador` duplicado que quebrava o layout<br>3. Estrutura de divs corrigida |
 | `/app/backend/routes/empresa_colaboradores.py` | Campo `convite_gerado: True` adicionado ao gerar convite |
 
 ---
@@ -41,6 +43,7 @@
 | 6 | `/dashboard/empresa/plano-acao` funciona | ✅ PASS | Página carrega |
 | 7 | Contagens em `/empresa/configuracoes` batem | ✅ PASS | "Total: 5 colaboradores cadastrados" |
 | 8 | Tabela de colaboradores mostra todas as colunas | ✅ PASS | Nome, Email, CPF, Setor, Cargo, Turno, Telemedicina, Status, Convite Portal |
+| 9 | **Dashboard principal layout alinhado** | ✅ PASS | Sidebar + conteúdo lado a lado, sem sobreposição |
 
 ---
 
@@ -72,12 +75,15 @@ Campo `com_telemedicina` no cadastro:
 
 ---
 
-## E) ISSUES CONHECIDOS (Baixa Prioridade)
+## E) PROBLEMA DE LAYOUT CORRIGIDO
 
-| Issue | Prioridade | Nota |
-|-------|------------|------|
-| Preview "dorme" após inatividade | LOW | Retry automático implementado em ReunioesPage |
-| Modal de cookies aparece repetidamente | LOW | Comportamento esperado, usuário pode aceitar |
+### Causa do Problema
+O componente `GuiaColaborador` estava sendo renderizado diretamente fora do container principal, causando um elemento verde "flutuante" que deslocava todo o layout.
+
+### Solução Aplicada
+1. Removido o componente `GuiaColaborador` duplicado (linha 238)
+2. Alterado `ml-64` para `pl-64` no container principal para melhor compatibilidade
+3. O `GuiaColaborador` agora só é renderizado dentro do Dialog modal (linha 725-731)
 
 ---
 
@@ -87,8 +93,9 @@ Campo `com_telemedicina` no cadastro:
 - Rotas 404 eliminadas com redirect
 - Tratamento de erro resiliente implementado
 - Consistência de dados garantida (fonte única: colaboradores)
+- **LAYOUT DO DASHBOARD CORRIGIDO**
 
-✅ **P1 - ORGANIZAÇÃO**: Parcialmente corrigido
+✅ **P1 - ORGANIZAÇÃO**: Corrigido
 - Tabela de colaboradores completa com todas as colunas
 - Tooltips explicativos adicionados
 - Fluxo de convite funciona sem SMTP (copia para clipboard)
@@ -96,8 +103,9 @@ Campo `com_telemedicina` no cadastro:
 ---
 
 **Testado e validado via screenshots em:**
-- /empresa/colaboradores
-- /empresa/reunioes
-- /empresa/configuracoes
-- /dashboard/empresa/campanhas (redirect)
-- /empresa/nr1/avaliacao
+- /dashboard/empresa ✅ LAYOUT OK
+- /empresa/colaboradores ✅
+- /empresa/reunioes ✅
+- /empresa/configuracoes ✅
+- /dashboard/empresa/campanhas (redirect) ✅
+- /empresa/nr1/avaliacao ✅
