@@ -210,6 +210,9 @@ function ColaboradoresPage() {
       const colabRes = await axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
         headers: { Authorization: `Bearer ${token}` },
         params: { status: statusFilter || undefined }
+      }).catch((err) => {
+        console.error('Erro ao buscar colaboradores:', err);
+        return { data: [] };
       });
       
       const colaboradoresList = colabRes.data || [];
@@ -220,6 +223,7 @@ function ColaboradoresPage() {
       setStats(calculatedStats);
     } catch (error) {
       console.error('Error fetching data:', error);
+      toast.error('Erro ao carregar dados. Tente novamente.');
     } finally {
       setLoading(false);
     }
