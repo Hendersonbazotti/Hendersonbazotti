@@ -465,7 +465,7 @@ function EmpresaPlanoAcao() {
           <div className="flex items-center gap-3">
             <Button variant="outline" onClick={handlePrint} data-testid="btn-imprimir">
               <Printer className="h-4 w-4 mr-2" />
-              Imprimir para Assinaturas
+              Imprimir
             </Button>
           </div>
         </div>
@@ -480,9 +480,9 @@ function EmpresaPlanoAcao() {
             <ol className="list-decimal list-inside mt-2 space-y-1">
               <li>O sistema analisa as respostas da avaliação NR-1 e identifica os riscos de cada setor</li>
               <li>Ações são sugeridas automaticamente da biblioteca de boas práticas</li>
-              <li>Para cada ação executada, registre o que foi feito e <strong>imprima para colher assinaturas</strong> dos funcionários</li>
-              <li>Após colher assinaturas em papel, <strong>digitalize e anexe</strong> como evidência</li>
-              <li>O responsável valida a conclusão da ação</li>
+              <li>Para cada ação executada, registre o que foi feito</li>
+              <li><strong>Envie links de assinatura digital</strong> para os funcionários via WhatsApp</li>
+              <li>Funcionários assinam no próprio celular - evidência digital completa!</li>
             </ol>
           </AlertDescription>
         </Alert>
