@@ -1,26 +1,36 @@
 # NR-1 SOCIAL - PRD Atualizado (25/02/2026)
 
-## ✅ HOTFIX DASHBOARD EMPRESA - COMPLETO
+## ✅ HARDENING RELEASE - CONSOLIDADO
 
-### Correções Aplicadas
+### Correções P0 (Zero 404)
 
 | Problema | Solução | Status |
 |----------|---------|--------|
 | `/dashboard/empresa/campanhas` dava 404 | Redirect para `/empresa/nr1/avaliacao` | ✅ |
 | `/empresa/colaboradores` podia dar erro | Tratamento resiliente com `.catch()` | ✅ |
 | `/empresa/reunioes` dava erro ao carregar | Retry automático (3x) + fallback | ✅ |
-| Tabela de colaboradores incompleta | Adicionado: Email, Cargo, Convite Portal | ✅ |
-| Sem explicação dos status | Tooltips explicativos adicionados | ✅ |
-| Convite não marcava como gerado | Campo `convite_gerado: true` no backend | ✅ |
+| `/dashboard/empresa/assinaturas` dava 404 | Corrigido endpoint `/api/campaign-results/tenant/{id}/signatures/tracking` | ✅ |
+| Modal de onboarding persistente | Desabilitado conforme solicitação do usuário | ✅ |
 
-### Arquivos Modificados
+### Feature: Upload de Evidências para Plano de Ação (25/02/2026)
+
+| Funcionalidade | Arquivo | Status |
+|----------------|---------|--------|
+| Endpoint upload evidência com arquivo | `backend/routes/biblioteca_acoes.py` | ✅ |
+| Endpoint marcar ação concluída | `backend/routes/biblioteca_acoes.py` | ✅ |
+| UI para anexar PDF/imagem | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
+| Visualização de arquivos anexados | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
+| Botão "Marcar como Concluída" | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
+
+### Arquivos Modificados Nesta Sessão
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `frontend/src/App.js` | Redirect para campanhas |
-| `frontend/src/pages/ColaboradoresPage.jsx` | Novas colunas + tooltips |
-| `frontend/src/pages/ReunioesPage.jsx` | Retry automático |
-| `backend/routes/empresa_colaboradores.py` | Campo convite_gerado |
+| `frontend/src/pages/SignaturesTrackingPage.jsx` | Corrigido endpoint da API |
+| `frontend/src/pages/EmpresaPlanoAcao.jsx` | Upload de evidências + status |
+| `frontend/src/pages/DashboardEmpresa.js` | Modal de onboarding removido |
+| `backend/routes/biblioteca_acoes.py` | CRUD de planos de ação + upload |
+| `backend/server.py` | Dependências do router biblioteca_acoes |
 
 ---
 
@@ -29,26 +39,24 @@
 | # | Teste | Status |
 |---|-------|--------|
 | 1 | Nenhum botão dá 404 | ✅ PASS |
-| 2 | "Criar campanha" funciona | ✅ PASS |
-| 3 | /empresa/colaboradores mostra todas colunas | ✅ PASS |
-| 4 | Contagens batem entre páginas | ✅ PASS |
-| 5 | NR-1 gerar link funciona | ✅ PASS |
-| 6 | /empresa/reunioes abre sem erro | ✅ PASS |
-| 7 | UI não quebra com preview "dormindo" | ✅ PASS |
+| 2 | Página de assinaturas carrega | ✅ PASS |
+| 3 | Upload de evidência funciona | ✅ PASS |
+| 4 | Modal onboarding não aparece | ✅ PASS |
+| 5 | Dashboard carrega corretamente | ✅ PASS |
+| 6 | Plano de ação funciona | ✅ PASS |
 
 ---
 
-## Explicações
+## Backlog
 
-### Enviados/Não Enviados (Telemedicina)
-- **Não Enviado**: Aguardando envio para operadora
-- **Enviado**: Em processamento na operadora
-- **Ativo**: Pode usar telemedicina
-- **Erro**: Falha no envio
+### P1 - Próximas Tarefas
+- [ ] Módulo completo de assinatura digital
+- [ ] Carregar planos de ação do banco de dados (atualmente gera localmente)
 
-### Convite Portal
-- **Pendente**: RH não gerou convite ainda
-- **Gerado**: Senha temporária criada, texto copiado pelo RH
+### P2 - Futuro
+- [ ] UI Admin de Telemedicina (EPIC D)
+- [ ] Integração Asaas (aguardando credenciais)
+- [ ] Onboarding Portal do Funcionário (troca de senha obrigatória)
 
 ---
 
@@ -57,6 +65,7 @@
 | Perfil | Email | Painel |
 |--------|-------|--------|
 | Empresa | hendersonbazotti+nr1@gmail.com | Painel Empresa |
+| Admin | hendersonbazotti@gmail.com | NR-1 SOCIAL |
 
 Senha em `/app/backend/.env`
 
@@ -65,4 +74,4 @@ Senha em `/app/backend/.env`
 ## Última Atualização
 
 **Data:** 25/02/2026
-**Status:** HOTFIX COMPLETO
+**Status:** HARDENING RELEASE + UPLOAD EVIDÊNCIAS COMPLETO
