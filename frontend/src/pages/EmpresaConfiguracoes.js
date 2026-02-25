@@ -503,18 +503,32 @@ function EmpresaConfiguracoes() {
                 )}
               </CardDescription>
             </div>
-            {allowImport && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setImportModal({ open: true, type })}
-                className="flex items-center gap-2"
-                data-testid={`import-${type}-btn`}
-              >
-                <Upload className="w-4 h-4" />
-                Importar CSV
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {type === 'department' && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={openSectorModal}
+                  className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700"
+                  data-testid="select-sectors-btn"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Selecionar da Lista
+                </Button>
+              )}
+              {allowImport && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setImportModal({ open: true, type })}
+                  className="flex items-center gap-2"
+                  data-testid={`import-${type}-btn`}
+                >
+                  <Upload className="w-4 h-4" />
+                  Importar CSV
+                </Button>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>
