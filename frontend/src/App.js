@@ -680,6 +680,11 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Rota para campanhas - redireciona para página unificada de avaliação */}
+            <Route 
+              path="/dashboard/empresa/campanhas" 
+              element={<Navigate to="/empresa/nr1/avaliacao" replace />} 
+            />
             <Route 
               path="/dashboard/empresa/historico-campanhas" 
               element={
