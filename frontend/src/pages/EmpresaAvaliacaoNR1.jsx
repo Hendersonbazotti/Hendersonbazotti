@@ -235,7 +235,7 @@ function EmpresaAvaliacaoNR1() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate(`/empresa/${empresaId}/plano-acao`)}>
+          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate('/dashboard/empresa/plano-acao')}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -244,7 +244,7 @@ function EmpresaAvaliacaoNR1() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-white">Plano de Ação</h3>
-                    <p className="text-slate-400 text-sm">Gerenciar ações de melhoria</p>
+                    <p className="text-slate-400 text-sm">Gerenciar ações de melhoria por setor</p>
                   </div>
                 </div>
                 <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -252,7 +252,7 @@ function EmpresaAvaliacaoNR1() {
             </CardContent>
           </Card>
 
-          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate(`/empresa/${empresaId}/historico-campanhas`)}>
+          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate('/dashboard/empresa/historico-campanhas')}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -261,7 +261,7 @@ function EmpresaAvaliacaoNR1() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-white">Histórico de Campanhas</h3>
-                    <p className="text-slate-400 text-sm">Ver campanhas anteriores</p>
+                    <p className="text-slate-400 text-sm">Ver campanhas e resultados anteriores</p>
                   </div>
                 </div>
                 <ChevronRight className="h-5 w-5 text-slate-400" />
