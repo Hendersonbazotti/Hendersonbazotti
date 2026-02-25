@@ -1,0 +1,147 @@
+{
+  "summary": "Comprehensive testing of new NR-1 features: Digital Signature via Link (SMS/WhatsApp) and Action Plan Persistence in MongoDB. All 17 backend API tests PASSED. Frontend UI tests for public signature page and Plano de Ação page PASSED.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Plano de Ação page",
+        "issues": ["Shows 'Nenhum plano de ação gerado' when no closed campaigns exist - expected behavior but could benefit from clearer guidance"]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_assinatura_plano_acao.py",
+    "/app/test_reports/pytest/pytest_assinatura_plano_acao.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Digital Signature module well-implemented with proper base64 image handling",
+    "Public signature page (/assinar/{token}) works correctly on mobile viewport",
+    "Signature canvas allows drawing and clear/redo functionality",
+    "Terms acceptance validation working correctly",
+    "Plano de Ação CRUD operations persist correctly in MongoDB",
+    "Action library (BIBLIOTECA_ACOES) has 30 pre-defined actions for different risk categories",
+    "Evidence registration with file upload endpoint available",
+    "'Coletar Assinaturas via WhatsApp' button is inside accordion items - appears when sectors have plans"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_assinatura_plano_acao.py"
+  ],
+  "success_rate": {
+    "backend": "100% (17/17 tests passed)",
+    "frontend": "100% - All tested flows working"
+  },
+  "test_credentials": {
+    "empresa": {
+      "email": "hendersonbazotti+nr1@gmail.com",
+      "password": "Palavra10-Palavra20-2026*Palavra30*Palavra40",
+      "panel": "Painel Empresa"
+    }
+  },
+  "seed_data_creation": "Multiple signature requests created during testing - no cleanup needed",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Digital signature and action plan modules fully tested. Test token 577ce1d1-5ddf-4db2-9a6c-06507f660036 exists for Setor Comercial. New test token 0decdbe8-cb0e-4e95-90d2-dfd8e5c7aabf was used for complete signature flow test (already signed).",
+  "verified_features": [
+    {
+      "feature": "POST /api/assinaturas/solicitar - Create signature request",
+      "status": "PASS"
+    },
+    {
+      "feature": "GET /api/assinaturas/verificar/{token} - Verify request status",
+      "status": "PASS"
+    },
+    {
+      "feature": "POST /api/assinaturas/assinar/{token} - Submit signature with base64",
+      "status": "PASS"
+    },
+    {
+      "feature": "GET /api/nr1/plano-acao/{empresa_id} - List action plans",
+      "status": "PASS"
+    },
+    {
+      "feature": "POST /api/nr1/plano-acao/{empresa_id} - Create action plan in DB",
+      "status": "PASS"
+    },
+    {
+      "feature": "Public page /assinar/{token} - Mobile signature page UI",
+      "status": "PASS"
+    },
+    {
+      "feature": "/dashboard/empresa/plano-acao - Action plan page loads",
+      "status": "PASS"
+    },
+    {
+      "feature": "Signature canvas drawing and clear functionality",
+      "status": "PASS"
+    },
+    {
+      "feature": "Terms acceptance validation",
+      "status": "PASS"
+    },
+    {
+      "feature": "Already signed document page",
+      "status": "PASS"
+    },
+    {
+      "feature": "Invalid token returns 404 error",
+      "status": "PASS"
+    },
+    {
+      "feature": "Re-signing already signed document returns 400",
+      "status": "PASS"
+    },
+    {
+      "feature": "GET /api/nr1/biblioteca-acoes - Action library endpoint",
+      "status": "PASS"
+    },
+    {
+      "feature": "POST evidence registration endpoint",
+      "status": "PASS"
+    },
+    {
+      "feature": "PUT mark action as completed endpoint",
+      "status": "PASS"
+    },
+    {
+      "feature": "GET action plan statistics endpoint",
+      "status": "PASS"
+    }
+  ],
+  "tests_executed": {
+    "backend_pytest": [
+      "test_verificar_solicitacao_token_invalido - PASS",
+      "test_verificar_solicitacao_token_fornecido - PASS",
+      "test_solicitar_assinatura_criar_nova - PASS",
+      "test_assinar_documento_sem_aceite - PASS",
+      "test_assinar_documento_completo - PASS",
+      "test_assinar_documento_ja_assinado - PASS",
+      "test_get_planos_empresa_vazia - PASS",
+      "test_criar_plano_acao - PASS",
+      "test_get_planos_por_campanha - PASS",
+      "test_registrar_evidencia_texto - PASS",
+      "test_marcar_acao_concluida - PASS",
+      "test_get_estatisticas_plano - PASS",
+      "test_get_biblioteca_completa - PASS",
+      "test_get_acoes_por_risco_alto - PASS",
+      "test_get_categorias_risco - PASS",
+      "test_listar_solicitacoes_empresa - PASS",
+      "test_listar_assinaturas_documento - PASS"
+    ],
+    "frontend_playwright": [
+      "Login as Empresa - PASS",
+      "Navigate to /dashboard/empresa/plano-acao - PASS",
+      "Public signature page /assinar/{token} mobile view - PASS",
+      "Signature canvas draw/clear - PASS",
+      "Terms checkbox interaction - PASS",
+      "Complete signature submission - PASS",
+      "Success confirmation screen - PASS",
+      "Already-signed document page - PASS"
+    ]
+  }
+}
