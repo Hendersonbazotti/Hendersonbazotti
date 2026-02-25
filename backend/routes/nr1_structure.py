@@ -68,7 +68,7 @@ DEFAULT_SHIFTS = [
 
 @router.get("/company/{company_id}/structure")
 async def get_company_structure(company_id: str):
-    """Retorna a estrutura da empresa (setores, turnos, cargos, unidades)"""
+    """Retorna a estrutura da empresa (setores, turnos, cargos, unidades) com contagem real de colaboradores"""
     if db is None:
         return {"departments": [], "shifts": [], "roles": [], "units": []}
     
@@ -85,18 +85,59 @@ async def get_company_structure(company_id: str):
         {"company_id": company_id, "is_active": True}, {"_id": 0}
     ).to_list(100)
     
+    # Calcular contagem real de colaboradores por setor/turno/cargo
+    # Agregação por setor
+    setor_counts = {}
+    setor_pipeline = [
+        {"$match": {"empresa_id": company_id, "status": {"$ne": "removido"}}},
+        {"$group": {"_id": "$setor_id", "count": {"$sum": 1}}}
+    ]
+    async for item in db.colaboradores.aggregate(setor_pipeline):
+        if item["_id"]:
+            setor_counts[item["_id"]] = item["count"]
+    
+    # Agregação por turno
+    turno_counts = {}
+    turno_pipeline = [
+        {"$match": {"empresa_id": company_id, "status": {"$ne": "removido"}}},
+        {"$group": {"_id": "$turno_id", "count": {"$sum": 1}}}
+    ]
+    async for item in db.colaboradores.aggregate(turno_pipeline):
+        if item["_id"]:
+            turno_counts[item["_id"]] = item["count"]
+    
+    # Agregação por cargo
+    cargo_counts = {}
+    cargo_pipeline = [
+        {"$match": {"empresa_id": company_id, "status": {"$ne": "removido"}}},
+        {"$group": {"_id": "$cargo_id", "count": {"$sum": 1}}}
+    ]
+    async for item in db.colaboradores.aggregate(cargo_pipeline):
+        if item["_id"]:
+            cargo_counts[item["_id"]] = item["count"]
+    
+    # Atualizar contadores com valores reais
     for dept in departments:
-        if "employee_count" not in dept:
-            dept["employee_count"] = 0
+        dept["employee_count"] = setor_counts.get(dept.get("id"), 0)
+    
     for shift in shifts:
-        if "employee_count" not in shift:
-            shift["employee_count"] = 0
+        shift["employee_count"] = turno_counts.get(shift.get("id"), 0)
+    
+    for role in roles:
+        role["employee_count"] = cargo_counts.get(role.get("id"), 0)
+    
+    # Total de colaboradores
+    total_colaboradores = await db.colaboradores.count_documents({
+        "empresa_id": company_id,
+        "status": {"$ne": "removido"}
+    })
     
     return {
         "departments": departments,
         "shifts": shifts,
         "roles": roles,
-        "units": units
+        "units": units,
+        "total_colaboradores": total_colaboradores
     }
 
 
