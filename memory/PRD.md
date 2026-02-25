@@ -4,28 +4,42 @@
 
 ### P0 - Bugs Críticos Corrigidos ✅
 
-| Issue | Descrição | Solução | Status |
-|-------|-----------|---------|--------|
-| Inconsistência de Stats | Cards em /empresa/colaboradores mostravam dados diferentes da tabela | Stats calculados localmente via `calculateStatsFromColaboradores()` | ✅ VERIFIED |
-| Contadores Divergentes | Contagens por setor/turno/cargo em /empresa/configuracoes eram estáticas | Contagens dinâmicas via `getDynamicCount()` usando lista de colaboradores | ✅ VERIFIED |
-| Links 404 em Avaliação NR-1 | Botões "Plano de Ação" e "Histórico" geravam 404 | Rotas existem e funcionam | ✅ VERIFIED |
-| Página de Reuniões | Possível erro ao carregar | Endpoint funciona, página OK | ✅ VERIFIED |
-| Privacy Settings API | Endpoint retornava 404 | Implementado `GET/PUT /api/nr1/company/{id}/privacy-settings` | ✅ IMPLEMENTED |
+| Issue | Descrição | Status |
+|-------|-----------|--------|
+| Inconsistência de Stats | Cards em /empresa/colaboradores mostravam dados diferentes da tabela | ✅ VERIFIED |
+| Contadores Divergentes | Contagens por setor/turno/cargo em /empresa/configuracoes eram estáticas | ✅ VERIFIED |
+| Links 404 em Avaliação NR-1 | Botões "Plano de Ação" e "Histórico" geravam 404 | ✅ VERIFIED |
+| Página de Reuniões | Possível erro ao carregar | ✅ VERIFIED |
+| Privacy Settings API | Endpoint retornava 404 | ✅ IMPLEMENTED |
 
-### P1 - Tarefas em Progresso
+### P1 - Tarefas Concluídas ✅
 
-| Issue | Descrição | Solução | Status |
-|-------|-----------|---------|--------|
-| Layout Dashboard Principal | Verificar desalinhamento | Dashboard verificado, layout OK | ✅ OK |
-| Textos Explicativos | Adicionar em páginas confusas | Páginas já têm descrições claras | ✅ OK |
+| Issue | Descrição | Status |
+|-------|-----------|--------|
+| Layout Dashboard Principal | Verificar desalinhamento | ✅ OK |
+| Textos Explicativos | Adicionar em páginas confusas | ✅ OK |
+| **Botões WhatsApp/Email** | Corrigir lógica dos botões de ativação | ✅ VERIFIED (iteration_51.json) |
 
 ### Arquivos Modificados nesta Sessão
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `/app/frontend/src/pages/ColaboradoresPage.jsx` | `calculateStatsFromColaboradores()` para calcular stats localmente |
-| `/app/frontend/src/pages/EmpresaConfiguracoes.js` | `getDynamicCount()` + `fetchColaboradores()` para contagens dinâmicas |
+| `/app/frontend/src/pages/ColaboradoresPage.jsx` | `calculateStatsFromColaboradores()`, `handleEnviarWhatsApp()`, `handleEnviarEmail()` |
+| `/app/frontend/src/pages/EmpresaConfiguracoes.js` | `getDynamicCount()` + `fetchColaboradores()` |
 | `/app/backend/routes/nr1_structure.py` | Endpoint `/company/{id}/privacy-settings` GET/PUT |
+
+---
+
+## Novos Botões na Página de Colaboradores
+
+| Botão | Cor | Função | Condição |
+|-------|-----|--------|----------|
+| 💬 WhatsApp | Verde | Abre api.whatsapp.com com convite | Colaborador tem telefone |
+| ✉️ Email | Azul | Abre mailto: com convite | Colaborador tem email |
+| 📋 Copiar | Teal | Copia texto do convite | Sempre disponível |
+| ✈️ Telemedicina | Rosa | Envia ativação telemedicina | Colaborador tem telemedicina e não está ativo |
+| ✏️ Editar | Cinza | Edita dados do colaborador | Sempre disponível |
+| 🗑️ Remover | Vermelho | Remove colaborador | Sempre disponível |
 
 ---
 
@@ -35,28 +49,18 @@
 - Endpoint setores corrigido (`/nr1`)
 - Rota `/company/{id}/structure` adicionada
 - Cadastro de colaborador com mapeamento correto de campos
-- Dropdown de cargo no formulário
 
 ### ETAPA 2 - Convite, Senha e CSV ✅
 - Gerar convite: `POST /empresa/{id}/colaboradores/{id}/gerar-convite`
 - Senha provisória com hash bcrypt
 - Flag `must_change_password` para troca obrigatória
-- Copiar convite e Exportar CSV funcionando
+- **NOVO**: Envio via WhatsApp e Email funcionando
 
 ### Segurança ✅
 - JWT secret rotacionado
 - CORS restrito
 - Rate limiting implementado
 - Script de seeding idempotente
-
-### Páginas do Painel Empresa ✅
-- `/empresa/colaboradores` - Funcionando com stats consistentes
-- `/empresa/configuracoes` - Funcionando com contadores dinâmicos
-- `/empresa/nr1/avaliacao` - Funcionando
-- `/dashboard/empresa/plano-acao` - Funcionando
-- `/dashboard/empresa/historico-campanhas` - Funcionando
-- `/empresa/reunioes` - Funcionando
-- `/dashboard/empresa` - Layout OK
 
 ---
 
@@ -75,7 +79,6 @@ Senhas em `/app/backend/.env`
 
 | Tarefa | Descrição | Prioridade |
 |--------|-----------|------------|
-| WhatsApp/Email Activation | Corrigir lógica dos botões de ativação | P1 |
 | Fluxo "Gerar Avaliação" | Unificar e corrigir seleção de setores | P1 |
 | Páginas Pós-Campanha | Construir fluxo de Riscos, Relatórios, Assinaturas | P1 |
 
@@ -92,8 +95,8 @@ Senhas em `/app/backend/.env`
 
 ## Testes Realizados
 
-- **iteration_50.json**: 100% de sucesso nos testes frontend
-- Screenshots verificados: Dashboard, Colaboradores, Configurações, Avaliação NR-1, Plano de Ação, Histórico, Reuniões
+- **iteration_50.json**: 100% sucesso - P0 fixes verificados
+- **iteration_51.json**: 100% sucesso - Botões WhatsApp/Email verificados
 
 ---
 
