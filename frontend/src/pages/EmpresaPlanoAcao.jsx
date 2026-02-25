@@ -562,6 +562,23 @@ function EmpresaPlanoAcao() {
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-6">
+                  {/* Botão Coletar Assinaturas */}
+                  <div className="flex justify-end mb-4 print:hidden">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        abrirModalAssinatura(plano);
+                      }}
+                      data-testid={`btn-coletar-assinaturas-${setorId}`}
+                    >
+                      <Smartphone className="h-4 w-4 mr-2" />
+                      Coletar Assinaturas via WhatsApp
+                    </Button>
+                  </div>
+
                   {/* Cabeçalho do Setor para Impressão */}
                   <div className="hidden print:block border-b-2 border-slate-300 pb-2 mb-4">
                     <h2 className="text-xl font-bold">{plano.setor.name}</h2>
