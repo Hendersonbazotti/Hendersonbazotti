@@ -19,48 +19,44 @@
 | Layout Dashboard Principal | Verificar desalinhamento | ✅ OK |
 | Textos Explicativos | Adicionar em páginas confusas | ✅ OK |
 | **Botões WhatsApp/Email** | Corrigir lógica dos botões de ativação | ✅ VERIFIED (iteration_51.json) |
+| **Fluxo "Gerar Avaliação"** | Unificar e corrigir seleção de setores | ✅ VERIFIED (iteration_52.json) |
 
-### Arquivos Modificados nesta Sessão
+---
+
+## Fluxo "Gerar Avaliação" - Nova Implementação
+
+### Funcionalidades Implementadas
+
+1. **Página Unificada** (`/empresa/nr1/avaliacao`)
+   - Cards de estatísticas: Total de Respostas, Campanhas Ativas, Campanhas Encerradas
+   - Lista de campanhas existentes com status e ações
+   - Links rápidos para Plano de Ação e Histórico de Campanhas
+
+2. **Modal "Nova Campanha"**
+   - Nome da Campanha (obrigatório)
+   - Data Início e Data Fim
+   - **Seleção de Setores** com checkboxes
+   - **Seleção de Turnos** com checkboxes
+   - Botões "Selecionar Todos" para setores e turnos
+   - Opção "Avaliação Anônima" (marcada por padrão)
+
+3. **Gerenciamento de Campanhas**
+   - Botão "Ativar" para campanhas em rascunho
+   - Botão "Links" para campanhas ativas (gera link de coleta)
+   - Botão "Encerrar" para finalizar campanhas
+   - Botão "Resultados" para visualizar dados
+
+---
+
+## Arquivos Modificados nesta Sessão
 
 | Arquivo | Alteração |
 |---------|-----------|
 | `/app/frontend/src/pages/ColaboradoresPage.jsx` | `calculateStatsFromColaboradores()`, `handleEnviarWhatsApp()`, `handleEnviarEmail()` |
 | `/app/frontend/src/pages/EmpresaConfiguracoes.js` | `getDynamicCount()` + `fetchColaboradores()` |
+| `/app/frontend/src/pages/EmpresaAvaliacaoNR1.jsx` | **Reescrita completa** - modal com seleção de setores/turnos |
 | `/app/backend/routes/nr1_structure.py` | Endpoint `/company/{id}/privacy-settings` GET/PUT |
-
----
-
-## Novos Botões na Página de Colaboradores
-
-| Botão | Cor | Função | Condição |
-|-------|-----|--------|----------|
-| 💬 WhatsApp | Verde | Abre api.whatsapp.com com convite | Colaborador tem telefone |
-| ✉️ Email | Azul | Abre mailto: com convite | Colaborador tem email |
-| 📋 Copiar | Teal | Copia texto do convite | Sempre disponível |
-| ✈️ Telemedicina | Rosa | Envia ativação telemedicina | Colaborador tem telemedicina e não está ativo |
-| ✏️ Editar | Cinza | Edita dados do colaborador | Sempre disponível |
-| 🗑️ Remover | Vermelho | Remove colaborador | Sempre disponível |
-
----
-
-## Funcionalidades Verificadas OK
-
-### ETAPA 1 - Configurações e Colaboradores ✅
-- Endpoint setores corrigido (`/nr1`)
-- Rota `/company/{id}/structure` adicionada
-- Cadastro de colaborador com mapeamento correto de campos
-
-### ETAPA 2 - Convite, Senha e CSV ✅
-- Gerar convite: `POST /empresa/{id}/colaboradores/{id}/gerar-convite`
-- Senha provisória com hash bcrypt
-- Flag `must_change_password` para troca obrigatória
-- **NOVO**: Envio via WhatsApp e Email funcionando
-
-### Segurança ✅
-- JWT secret rotacionado
-- CORS restrito
-- Rate limiting implementado
-- Script de seeding idempotente
+| `/app/backend/routes/nr1_campaigns.py` | Fix: `campaign.pop('_id', None)` para evitar erro de serialização |
 
 ---
 
@@ -79,7 +75,6 @@ Senhas em `/app/backend/.env`
 
 | Tarefa | Descrição | Prioridade |
 |--------|-----------|------------|
-| Fluxo "Gerar Avaliação" | Unificar e corrigir seleção de setores | P1 |
 | Páginas Pós-Campanha | Construir fluxo de Riscos, Relatórios, Assinaturas | P1 |
 
 ---
@@ -97,6 +92,7 @@ Senhas em `/app/backend/.env`
 
 - **iteration_50.json**: 100% sucesso - P0 fixes verificados
 - **iteration_51.json**: 100% sucesso - Botões WhatsApp/Email verificados
+- **iteration_52.json**: 100% sucesso - Fluxo "Gerar Avaliação" verificado (+ bug fix MongoDB)
 
 ---
 
