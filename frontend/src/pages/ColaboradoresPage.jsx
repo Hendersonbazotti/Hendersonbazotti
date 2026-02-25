@@ -530,6 +530,67 @@ function ColaboradoresPage() {
     }
   };
 
+  // Enviar convite por WhatsApp
+  const handleEnviarWhatsApp = async (colaborador) => {
+    if (!colaborador.telefone) {
+      toast.error('Colaborador não possui telefone cadastrado');
+      return;
+    }
+    
+    try {
+      const res = await axios.post(
+        `${API}/api/empresa/${companyId}/colaboradores/${colaborador.id}/gerar-convite`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      // Formatar telefone (remover caracteres especiais)
+      const telefone = colaborador.telefone.replace(/\D/g, '');
+      const telefoneFormatado = telefone.startsWith('55') ? telefone : `55${telefone}`;
+      
+      // Criar mensagem para WhatsApp
+      const mensagem = encodeURIComponent(res.data.convite_texto);
+      const whatsappUrl = `https://api.whatsapp.com/send/?phone=${telefoneFormatado}&text=${mensagem}`;
+      
+      // Abrir WhatsApp em nova aba
+      window.open(whatsappUrl, '_blank');
+      toast.success('WhatsApp aberto! Envie o convite.');
+      
+      fetchData(companyId);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao gerar convite');
+    }
+  };
+
+  // Enviar convite por Email
+  const handleEnviarEmail = async (colaborador) => {
+    if (!colaborador.email) {
+      toast.error('Colaborador não possui email cadastrado');
+      return;
+    }
+    
+    try {
+      const res = await axios.post(
+        `${API}/api/empresa/${companyId}/colaboradores/${colaborador.id}/gerar-convite`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      // Criar mailto link
+      const assunto = encodeURIComponent('Convite para Portal do Colaborador - NR-1 SOCIAL');
+      const corpo = encodeURIComponent(res.data.convite_texto);
+      const mailtoUrl = `mailto:${colaborador.email}?subject=${assunto}&body=${corpo}`;
+      
+      // Abrir cliente de email
+      window.location.href = mailtoUrl;
+      toast.success('Email aberto! Envie o convite.');
+      
+      fetchData(companyId);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao gerar convite');
+    }
+  };
+
   const handleFinalizeEmployees = async () => {
     if (stats.total < 5) {
       toast.error('Mínimo de 5 colaboradores necessários para finalizar');
