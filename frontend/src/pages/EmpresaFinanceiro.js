@@ -248,7 +248,7 @@ function EmpresaFinanceiro() {
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a 
-                    href="https://wa.me/5511999999999?text=Olá! Gostaria de ativar minha assinatura NR-1 SOCIAL"
+                    href="https://api.whatsapp.com/send/?phone=554999142474&text=Ol%C3%A1%21+Gostaria+de+ativar+minha+assinatura+NR-1+SOCIAL"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
