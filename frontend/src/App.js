@@ -597,6 +597,14 @@ function App() {
             />
             {/* Evidências RH Routes */}
             <Route 
+              path="/dashboard/empresa/evidencias" 
+              element={
+                <PrivateRoute role="empresa">
+                  <CentralEvidenciasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/politicas" 
               element={
                 <PrivateRoute role="empresa">
