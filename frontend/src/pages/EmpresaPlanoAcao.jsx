@@ -56,7 +56,11 @@ function EmpresaPlanoAcao() {
   const [bibliotecaAcoes, setBibliotecaAcoes] = useState([]);
   const [planosPorSetor, setPlanosPorSetor] = useState({});
   const [showEvidenciaModal, setShowEvidenciaModal] = useState(false);
+  const [showAssinaturaModal, setShowAssinaturaModal] = useState(false);
   const [selectedAcao, setSelectedAcao] = useState(null);
+  const [selectedPlanoParaAssinatura, setSelectedPlanoParaAssinatura] = useState(null);
+  const [funcionariosParaAssinar, setFuncionariosParaAssinar] = useState([]);
+  const [solicitacoesEnviadas, setSolicitacoesEnviadas] = useState([]);
   const [evidenciaForm, setEvidenciaForm] = useState({
     descricao_realizado: '',
     data_execucao: '',
