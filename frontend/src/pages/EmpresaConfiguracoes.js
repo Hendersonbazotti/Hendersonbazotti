@@ -239,6 +239,75 @@ function EmpresaConfiguracoes() {
     }
   };
 
+  // Funções para modal de setores pré-definidos
+  const openSectorModal = () => {
+    // Marcar setores que já existem
+    const existingNames = structure.departments.map(d => d.name.toLowerCase());
+    const alreadySelected = SETORES_PREDEFINIDOS.filter(s => 
+      existingNames.some(name => 
+        name.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(name)
+      )
+    ).map(s => s.id);
+    setSelectedPredefinedSectors(alreadySelected);
+    setShowSectorModal(true);
+  };
+
+  const togglePredefinedSector = (sectorId) => {
+    setSelectedPredefinedSectors(prev => 
+      prev.includes(sectorId) 
+        ? prev.filter(id => id !== sectorId)
+        : [...prev, sectorId]
+    );
+  };
+
+  const selectAllInCategory = (category) => {
+    const categoryIds = SETORES_POR_CATEGORIA[category].map(s => s.id);
+    const allSelected = categoryIds.every(id => selectedPredefinedSectors.includes(id));
+    
+    if (allSelected) {
+      setSelectedPredefinedSectors(prev => prev.filter(id => !categoryIds.includes(id)));
+    } else {
+      setSelectedPredefinedSectors(prev => [...new Set([...prev, ...categoryIds])]);
+    }
+  };
+
+  const addPredefinedSectors = async () => {
+    if (selectedPredefinedSectors.length === 0) {
+      toast.error('Selecione pelo menos um setor');
+      return;
+    }
+
+    const existingNames = structure.departments.map(d => d.name.toLowerCase());
+    const sectorsToAdd = SETORES_PREDEFINIDOS.filter(s => 
+      selectedPredefinedSectors.includes(s.id) && 
+      !existingNames.some(name => name === s.name.toLowerCase())
+    );
+
+    if (sectorsToAdd.length === 0) {
+      toast.info('Todos os setores selecionados já existem');
+      setShowSectorModal(false);
+      return;
+    }
+
+    try {
+      // Adicionar setores um por um
+      for (const sector of sectorsToAdd) {
+        await axios.post(
+          `${API}/api/nr1/company/${companyId}/departments`,
+          { name: sector.name, employee_count: 0 },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      }
+      
+      toast.success(`${sectorsToAdd.length} setor(es) adicionado(s)!`);
+      setShowSectorModal(false);
+      fetchStructure(companyId);
+    } catch (error) {
+      console.error('Error adding sectors:', error);
+      toast.error('Erro ao adicionar setores');
+    }
+  };
+
   const addItem = async (type) => {
     const data = newItems[type];
     if (!data.name.trim()) {
