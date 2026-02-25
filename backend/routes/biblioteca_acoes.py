@@ -2,13 +2,30 @@
 Biblioteca de Ações NR-1 - Ações pré-definidas vinculadas a riscos psicossociais
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
 import uuid
+import os
+import shutil
+from pathlib import Path
 
 router = APIRouter(prefix="/api/nr1", tags=["biblioteca-acoes"])
+
+# Diretório para salvar evidências
+EVIDENCE_UPLOAD_DIR = Path("/app/backend/static/evidencias")
+EVIDENCE_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# Variável global para injeção de dependência
+db = None
+get_current_user = None
+
+def set_dependencies(database, current_user_dep):
+    global db, get_current_user
+    db = database
+    get_current_user = current_user_dep
 
 # Biblioteca de Ações Pré-definidas
 # Cada ação está vinculada a categorias de risco NR-1
