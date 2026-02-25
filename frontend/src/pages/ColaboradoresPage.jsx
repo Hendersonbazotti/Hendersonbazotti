@@ -1021,6 +1021,7 @@ function ColaboradoresPage() {
                     const StatusIcon = statusCfg.icon;
                     const isAtivo = colab.telemedicina_status === 'ativo';
                     const comTelemedicina = colab.com_telemedicina !== false;
+                    const conviteGerado = colab.convite_gerado || colab.senha_temporaria;
                     
                     return (
                       <TableRow key={colab.id}>
@@ -1032,7 +1033,8 @@ function ColaboradoresPage() {
                           />
                         </TableCell>
                         <TableCell className="font-medium">{colab.nome_completo}</TableCell>
-                        <TableCell>{colab.cpf}</TableCell>
+                        <TableCell className="text-sm text-slate-600">{colab.email || <span className="text-slate-400">-</span>}</TableCell>
+                        <TableCell className="text-sm">{colab.cpf}</TableCell>
                         <TableCell>
                           {colab.setor ? (
                             <Badge variant="outline" className="bg-slate-50">
@@ -1040,6 +1042,9 @@ function ColaboradoresPage() {
                               {colab.setor}
                             </Badge>
                           ) : <span className="text-slate-400">-</span>}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {colab.cargo || <span className="text-slate-400">-</span>}
                         </TableCell>
                         <TableCell>
                           {colab.turno ? (
@@ -1069,6 +1074,18 @@ function ColaboradoresPage() {
                             </Badge>
                           ) : (
                             <span className="text-slate-400 text-sm">N/A</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {conviteGerado ? (
+                            <Badge className="bg-green-100 text-green-700">
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              Gerado
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-slate-500">
+                              Pendente
+                            </Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
