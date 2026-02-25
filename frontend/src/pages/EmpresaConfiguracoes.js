@@ -439,11 +439,12 @@ function EmpresaConfiguracoes() {
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
                           data-testid={`delete-${type}-${item.id}`}
                         >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
