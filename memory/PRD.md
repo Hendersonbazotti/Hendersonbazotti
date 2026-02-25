@@ -1,50 +1,39 @@
 # NR-1 SOCIAL - PRD Atualizado (25/02/2026)
 
-## Status do Hardening Release
+## ✅ Hardening Release COMPLETO
 
-### P0 - Bugs Críticos Corrigidos ✅
+### P0 - Bugs Críticos Corrigidos
 
-| Issue | Descrição | Status |
-|-------|-----------|--------|
-| Inconsistência de Stats | Cards em /empresa/colaboradores mostravam dados diferentes da tabela | ✅ VERIFIED |
-| Contadores Divergentes | Contagens por setor/turno/cargo em /empresa/configuracoes eram estáticas | ✅ VERIFIED |
-| Links 404 em Avaliação NR-1 | Botões "Plano de Ação" e "Histórico" geravam 404 | ✅ VERIFIED |
-| Página de Reuniões | Possível erro ao carregar | ✅ VERIFIED |
-| Privacy Settings API | Endpoint retornava 404 | ✅ IMPLEMENTED |
+| Issue | Status |
+|-------|--------|
+| Inconsistência de Stats (Colaboradores) | ✅ VERIFIED |
+| Contadores Divergentes (Configurações) | ✅ VERIFIED |
+| Links 404 em Avaliação NR-1 | ✅ VERIFIED |
+| Página de Reuniões | ✅ VERIFIED |
+| Privacy Settings API | ✅ IMPLEMENTED |
 
-### P1 - Tarefas Concluídas ✅
+### P1 - Tarefas Concluídas
 
-| Issue | Descrição | Status |
-|-------|-----------|--------|
-| Layout Dashboard Principal | Verificar desalinhamento | ✅ OK |
-| Textos Explicativos | Adicionar em páginas confusas | ✅ OK |
-| **Botões WhatsApp/Email** | Corrigir lógica dos botões de ativação | ✅ VERIFIED (iteration_51.json) |
-| **Fluxo "Gerar Avaliação"** | Unificar e corrigir seleção de setores | ✅ VERIFIED (iteration_52.json) |
+| Issue | Status |
+|-------|--------|
+| Layout Dashboard Principal | ✅ OK |
+| Textos Explicativos | ✅ OK |
+| Botões WhatsApp/Email | ✅ VERIFIED (iteration_51.json) |
+| Fluxo "Gerar Avaliação" | ✅ VERIFIED (iteration_52.json) |
+| **Fluxo Pós-Campanha** | ✅ VERIFIED (iteration_53.json) |
 
 ---
 
-## Fluxo "Gerar Avaliação" - Nova Implementação
+## Fluxo Pós-Campanha
 
-### Funcionalidades Implementadas
+A página de Avaliação NR-1 (`/empresa/nr1/avaliacao`) agora inclui uma seção "Fluxo Pós-Campanha" com 4 cards numerados:
 
-1. **Página Unificada** (`/empresa/nr1/avaliacao`)
-   - Cards de estatísticas: Total de Respostas, Campanhas Ativas, Campanhas Encerradas
-   - Lista de campanhas existentes com status e ações
-   - Links rápidos para Plano de Ação e Histórico de Campanhas
-
-2. **Modal "Nova Campanha"**
-   - Nome da Campanha (obrigatório)
-   - Data Início e Data Fim
-   - **Seleção de Setores** com checkboxes
-   - **Seleção de Turnos** com checkboxes
-   - Botões "Selecionar Todos" para setores e turnos
-   - Opção "Avaliação Anônima" (marcada por padrão)
-
-3. **Gerenciamento de Campanhas**
-   - Botão "Ativar" para campanhas em rascunho
-   - Botão "Links" para campanhas ativas (gera link de coleta)
-   - Botão "Encerrar" para finalizar campanhas
-   - Botão "Resultados" para visualizar dados
+| # | Card | Rota | Descrição |
+|---|------|------|-----------|
+| 1 | Ver Resultados | /dashboard/empresa/historico-campanhas | Análise de risco por setor e turno |
+| 2 | Setores de Risco | /dashboard/empresa/setores-risco | Identificar e tratar setores críticos |
+| 3 | Plano de Ação | /dashboard/empresa/plano-acao | Criar ações de melhoria |
+| 4 | Documentos | /dashboard/empresa/assinaturas | Relatórios e assinaturas |
 
 ---
 
@@ -52,11 +41,11 @@
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `/app/frontend/src/pages/ColaboradoresPage.jsx` | `calculateStatsFromColaboradores()`, `handleEnviarWhatsApp()`, `handleEnviarEmail()` |
-| `/app/frontend/src/pages/EmpresaConfiguracoes.js` | `getDynamicCount()` + `fetchColaboradores()` |
-| `/app/frontend/src/pages/EmpresaAvaliacaoNR1.jsx` | **Reescrita completa** - modal com seleção de setores/turnos |
-| `/app/backend/routes/nr1_structure.py` | Endpoint `/company/{id}/privacy-settings` GET/PUT |
-| `/app/backend/routes/nr1_campaigns.py` | Fix: `campaign.pop('_id', None)` para evitar erro de serialização |
+| `/app/frontend/src/pages/ColaboradoresPage.jsx` | Stats locais, botões WhatsApp/Email |
+| `/app/frontend/src/pages/EmpresaConfiguracoes.js` | Contadores dinâmicos |
+| `/app/frontend/src/pages/EmpresaAvaliacaoNR1.jsx` | Modal seleção setores + Fluxo Pós-Campanha |
+| `/app/backend/routes/nr1_structure.py` | Endpoint privacy-settings |
+| `/app/backend/routes/nr1_campaigns.py` | Fix: MongoDB ObjectId serialization |
 
 ---
 
@@ -71,11 +60,21 @@ Senhas em `/app/backend/.env`
 
 ---
 
-## P1 - Tarefas Pendentes
+## Testes Realizados
 
-| Tarefa | Descrição | Prioridade |
-|--------|-----------|------------|
-| Páginas Pós-Campanha | Construir fluxo de Riscos, Relatórios, Assinaturas | P1 |
+- **iteration_50.json**: P0 fixes verificados
+- **iteration_51.json**: Botões WhatsApp/Email verificados
+- **iteration_52.json**: Fluxo "Gerar Avaliação" verificado
+- **iteration_53.json**: Fluxo Pós-Campanha verificado
+
+---
+
+## Issues Conhecidos (Baixa Prioridade)
+
+| Issue | Prioridade | Nota |
+|-------|------------|------|
+| Endpoint de Signatures 404 | LOW | Página carrega, mostra estado vazio |
+| Modal "Configure os Setores" | LOW | Aparece no primeiro login |
 
 ---
 
@@ -88,15 +87,8 @@ Senhas em `/app/backend/.env`
 
 ---
 
-## Testes Realizados
-
-- **iteration_50.json**: 100% sucesso - P0 fixes verificados
-- **iteration_51.json**: 100% sucesso - Botões WhatsApp/Email verificados
-- **iteration_52.json**: 100% sucesso - Fluxo "Gerar Avaliação" verificado (+ bug fix MongoDB)
-
----
-
 ## Última Atualização
 
 **Data:** 25/02/2026
 **Agente:** E1 - Emergent Labs
+**Status:** Hardening Release P0+P1 Completo
