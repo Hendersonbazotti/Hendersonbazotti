@@ -3,14 +3,25 @@ import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { ArrowLeft, DollarSign, AlertTriangle, CheckCircle2, XCircle, LogOut, Calendar, CreditCard, QrCode, FileText, Zap, ExternalLink } from 'lucide-react';
+import { ArrowLeft, DollarSign, AlertTriangle, CheckCircle2, XCircle, LogOut, Calendar, CreditCard, QrCode, FileText, Zap, ExternalLink, Copy, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+// Email e mensagem padrão para contato
+const CONTATO_EMAIL = "comercial@nr1.social.br";
+const CONTATO_MENSAGEM = `Olá! Gostaria de ativar minha assinatura NR-1 SOCIAL.
+
+Dados da empresa:
+Nome: [NOME_DA_EMPRESA]
+CNPJ: [CNPJ]
+Contato: [SEU_TELEFONE]
+
+Aguardo retorno.`;
 
 function EmpresaFinanceiro() {
   const { empresaId } = useParams();
@@ -23,6 +34,7 @@ function EmpresaFinanceiro() {
   const [loading, setLoading] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showAsaasModal, setShowAsaasModal] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [generatingCharge, setGeneratingCharge] = useState(false);
   const [paymentData, setPaymentData] = useState({
