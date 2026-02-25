@@ -516,7 +516,8 @@ function EmpresaPlanoAcao() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => openEvidenciaModal(plano.setor, acao)}
+                            onClick={() => openEvidenciaModal(plano.setor, acao, plano.planoId)}
+                            data-testid={`btn-registrar-evidencia-${acao.id}`}
                           >
                             <Upload className="h-4 w-4 mr-1" />
                             Registrar Evidência
@@ -525,7 +526,8 @@ function EmpresaPlanoAcao() {
                             <Button
                               size="sm"
                               className="bg-green-600 hover:bg-green-700"
-                              onClick={() => marcarComoConcluida(setorId, acao.id)}
+                              onClick={() => marcarComoConcluida(setorId, acao.id, plano.planoId)}
+                              data-testid={`btn-concluir-${acao.id}`}
                             >
                               <CheckCircle className="h-4 w-4 mr-1" />
                               Marcar como Concluída
