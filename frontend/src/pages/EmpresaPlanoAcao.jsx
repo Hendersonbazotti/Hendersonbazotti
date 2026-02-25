@@ -321,6 +321,98 @@ function EmpresaPlanoAcao() {
     }
   };
 
+  // ============ FUNÇÕES DE ASSINATURA DIGITAL ============
+  
+  const abrirModalAssinatura = async (plano) => {
+    setSelectedPlanoParaAssinatura(plano);
+    
+    // Buscar funcionários do setor
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await axios.get(
+        `${API}/api/nr1/company/${empresaId}/employees`,
+        { headers }
+      ).catch(() => ({ data: [] }));
+      
+      // Filtrar funcionários do setor se possível
+      const funcionarios = response.data || [];
+      const funcionariosDoSetor = funcionarios.filter(f => 
+        f.setor_id === plano.setor.id || !plano.setor.id
+      ).slice(0, 20); // Limitar para não sobrecarregar
+      
+      setFuncionariosParaAssinar(funcionariosDoSetor.map(f => ({
+        ...f,
+        selecionado: true
+      })));
+      
+      setShowAssinaturaModal(true);
+    } catch (err) {
+      console.error('Erro ao buscar funcionários:', err);
+      toast.error('Erro ao carregar lista de funcionários');
+    }
+  };
+
+  const enviarSolicitacoesAssinatura = async () => {
+    const selecionados = funcionariosParaAssinar.filter(f => f.selecionado);
+    
+    if (selecionados.length === 0) {
+      toast.error('Selecione pelo menos um funcionário');
+      return;
+    }
+    
+    setUploading(true);
+    const headers = { Authorization: `Bearer ${token}` };
+    const resultados = [];
+    
+    for (const func of selecionados) {
+      try {
+        const response = await axios.post(
+          `${API}/api/assinaturas/solicitar`,
+          {
+            funcionario_id: func.id,
+            funcionario_nome: func.name,
+            funcionario_telefone: func.celular || func.telefone || '',
+            documento_tipo: 'plano_acao',
+            documento_id: selectedPlanoParaAssinatura.planoId,
+            documento_titulo: `Plano de Ação - ${selectedPlanoParaAssinatura.setor.name}`,
+            empresa_id: empresaId,
+            setor_id: selectedPlanoParaAssinatura.setor.id
+          },
+          { headers }
+        );
+        
+        resultados.push({
+          funcionario: func.name,
+          telefone: func.celular || func.telefone,
+          link: `${window.location.origin}${response.data.link_assinatura}`,
+          mensagem: response.data.mensagem_whatsapp?.replace('{BASE_URL}', window.location.origin)
+        });
+      } catch (err) {
+        console.error('Erro ao enviar para:', func.name, err);
+      }
+    }
+    
+    setSolicitacoesEnviadas(resultados);
+    setUploading(false);
+    toast.success(`${resultados.length} link(s) de assinatura gerados!`);
+  };
+
+  const copiarLinkWhatsApp = (resultado) => {
+    const texto = resultado.mensagem;
+    navigator.clipboard.writeText(texto);
+    toast.success('Mensagem copiada! Cole no WhatsApp.');
+  };
+
+  const abrirWhatsApp = (resultado) => {
+    const telefone = resultado.telefone?.replace(/\D/g, '');
+    if (!telefone) {
+      toast.error('Telefone não cadastrado');
+      return;
+    }
+    const texto = encodeURIComponent(resultado.mensagem);
+    window.open(`https://wa.me/55${telefone}?text=${texto}`, '_blank');
+  };
+
   const getRiscoBadge = (nivel) => {
     const config = {
       alto: { color: 'bg-red-100 text-red-700 border-red-200', label: 'Alto Risco' },
