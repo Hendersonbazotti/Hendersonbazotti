@@ -6,12 +6,13 @@ import { useAuth } from '@/context/AuthContext';
 import { 
   Building2, Users, Clock, Briefcase, MapPin, Plus, Trash2, 
   Settings, ChevronRight, CheckCircle2, AlertCircle, Save, Edit2,
-  Upload, Download, FileSpreadsheet, Shield, AlertTriangle, Info
+  Upload, Download, FileSpreadsheet, Shield, AlertTriangle, Info, Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Card,
   CardContent,
@@ -41,9 +42,72 @@ import {
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
+// Lista de setores pré-definidos para seleção rápida
+const SETORES_PREDEFINIDOS = [
+  // Administrativo
+  { id: 'administrativo', name: 'Administrativo', category: 'Administrativo' },
+  { id: 'recursos_humanos', name: 'Recursos Humanos (RH)', category: 'Administrativo' },
+  { id: 'departamento_pessoal', name: 'Departamento Pessoal', category: 'Administrativo' },
+  { id: 'financeiro', name: 'Financeiro', category: 'Administrativo' },
+  { id: 'contabilidade', name: 'Contabilidade', category: 'Administrativo' },
+  { id: 'juridico', name: 'Jurídico', category: 'Administrativo' },
+  { id: 'compras', name: 'Compras', category: 'Administrativo' },
+  { id: 'recepcao', name: 'Recepção', category: 'Administrativo' },
+  
+  // Comercial
+  { id: 'comercial', name: 'Comercial/Vendas', category: 'Comercial' },
+  { id: 'marketing', name: 'Marketing', category: 'Comercial' },
+  { id: 'atendimento_cliente', name: 'Atendimento ao Cliente', category: 'Comercial' },
+  { id: 'pos_venda', name: 'Pós-Venda', category: 'Comercial' },
+  
+  // Operacional/Produção
+  { id: 'producao', name: 'Produção', category: 'Operacional' },
+  { id: 'operacional', name: 'Operacional', category: 'Operacional' },
+  { id: 'manutencao', name: 'Manutenção', category: 'Operacional' },
+  { id: 'qualidade', name: 'Qualidade', category: 'Operacional' },
+  { id: 'logistica', name: 'Logística', category: 'Operacional' },
+  { id: 'almoxarifado', name: 'Almoxarifado/Estoque', category: 'Operacional' },
+  { id: 'expedicao', name: 'Expedição', category: 'Operacional' },
+  { id: 'pcp', name: 'PCP (Planejamento e Controle)', category: 'Operacional' },
+  
+  // Técnico
+  { id: 'ti', name: 'Tecnologia da Informação (TI)', category: 'Técnico' },
+  { id: 'engenharia', name: 'Engenharia', category: 'Técnico' },
+  { id: 'projetos', name: 'Projetos', category: 'Técnico' },
+  { id: 'pesquisa_desenvolvimento', name: 'Pesquisa e Desenvolvimento (P&D)', category: 'Técnico' },
+  
+  // Segurança e Saúde
+  { id: 'seguranca_trabalho', name: 'Segurança do Trabalho', category: 'Segurança e Saúde' },
+  { id: 'medicina_trabalho', name: 'Medicina do Trabalho', category: 'Segurança e Saúde' },
+  { id: 'meio_ambiente', name: 'Meio Ambiente', category: 'Segurança e Saúde' },
+  
+  // Serviços
+  { id: 'limpeza', name: 'Limpeza/Higienização', category: 'Serviços' },
+  { id: 'portaria', name: 'Portaria/Vigilância', category: 'Serviços' },
+  { id: 'copa_cozinha', name: 'Copa/Cozinha', category: 'Serviços' },
+  { id: 'transporte', name: 'Transporte', category: 'Serviços' },
+  
+  // Liderança
+  { id: 'diretoria', name: 'Diretoria', category: 'Liderança' },
+  { id: 'gerencia', name: 'Gerência', category: 'Liderança' },
+  { id: 'supervisao', name: 'Supervisão', category: 'Liderança' },
+  { id: 'coordenacao', name: 'Coordenação', category: 'Liderança' },
+];
+
+// Agrupar setores por categoria
+const SETORES_POR_CATEGORIA = SETORES_PREDEFINIDOS.reduce((acc, setor) => {
+  if (!acc[setor.category]) {
+    acc[setor.category] = [];
+  }
+  acc[setor.category].push(setor);
+  return acc;
+}, {});
+
 function EmpresaConfiguracoes() {
   const { user, token } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [showSectorModal, setShowSectorModal] = useState(false);
+  const [selectedPredefinedSectors, setSelectedPredefinedSectors] = useState([]);
   const [structure, setStructure] = useState({
     departments: [],
     shifts: [],
