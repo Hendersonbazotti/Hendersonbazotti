@@ -723,7 +723,7 @@ function ColaboradoresPage() {
               {(stats.por_tipo?.com_telemedicina || 0) > 0 && (
                 <Button 
                   variant="outline" 
-                  onClick={handleExportTelemedicina}
+                  onClick={handleExportCSV}
                   disabled={exporting}
                   className="border-rose-300 text-rose-600 hover:bg-rose-50"
                   data-testid="export-telemedicina-btn"
