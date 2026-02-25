@@ -91,8 +91,41 @@ function EmpresaPlanoAcao() {
         c.status === 'encerrada' || c.status === 'closed'
       );
       if (campanhasEncerradas.length > 0) {
-        setSelectedCampaign(campanhasEncerradas[0]);
-        await gerarPlanoAutomatico(campanhasEncerradas[0], sectorsRes.data?.sectors || [], bibliotecaRes.data?.acoes || []);
+        const campanha = campanhasEncerradas[0];
+        setSelectedCampaign(campanha);
+        
+        // Tentar carregar planos existentes do banco
+        try {
+          const planosRes = await axios.get(
+            `${API}/api/nr1/plano-acao/${empresaId}/campanha/${campanha.id}`,
+            { headers }
+          );
+          
+          if (planosRes.data?.planos_por_setor && Object.keys(planosRes.data.planos_por_setor).length > 0) {
+            // Planos existem no banco - usar eles
+            const planosDoDb = planosRes.data.planos_por_setor;
+            const planosFormatados = {};
+            
+            for (const [setorId, plano] of Object.entries(planosDoDb)) {
+              const setor = (sectorsRes.data?.sectors || []).find(s => s.id === setorId);
+              planosFormatados[setorId] = {
+                planoId: plano.id,
+                setor: setor || { id: setorId, name: plano.setor_name },
+                nivel_risco: plano.nivel_risco,
+                acoes: plano.acoes || []
+              };
+            }
+            
+            setPlanosPorSetor(planosFormatados);
+          } else {
+            // Planos não existem - gerar automaticamente e salvar
+            await gerarPlanoAutomatico(campanha, sectorsRes.data?.sectors || [], bibliotecaRes.data?.acoes || []);
+          }
+        } catch (err) {
+          // Se falhar ao buscar, gerar novos
+          console.log('Gerando novos planos...');
+          await gerarPlanoAutomatico(campanha, sectorsRes.data?.sectors || [], bibliotecaRes.data?.acoes || []);
+        }
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -102,13 +135,13 @@ function EmpresaPlanoAcao() {
   };
 
   const gerarPlanoAutomatico = async (campaign, setoresList, acoesList) => {
-    // Simular geração de plano baseado em riscos
-    // Em produção, isso viria dos resultados reais da campanha
+    // Gerar plano baseado em riscos e SALVAR NO BANCO
     const planos = {};
+    const headers = { Authorization: `Bearer ${token}` };
     
     for (const setor of setoresList) {
       // Determinar nível de risco do setor (simulado)
-      // Em produção, isso viria dos resultados da campanha
+      // Em produção, isso viria dos resultados reais da campanha
       const nivelRisco = Math.random() > 0.7 ? 'alto' : Math.random() > 0.4 ? 'moderado' : 'baixo';
       
       // Selecionar ações baseadas no nível de risco
@@ -121,23 +154,52 @@ function EmpresaPlanoAcao() {
         acoesRecomendadas = acoesList.filter(a => a.prioridade === 'baixa' || a.prioridade === 'media').slice(0, 2);
       }
       
-      // Gerar ID do plano
-      const planoId = `plano_${campaign.id}_${setor.id}`;
-      
-      planos[setor.id] = {
-        planoId: planoId,
-        setor: setor,
-        nivel_risco: nivelRisco,
-        acoes: acoesRecomendadas.map(acao => ({
-          ...acao,
-          status: 'pendente',
-          evidencias: [],
-          data_conclusao: null
-        }))
-      };
+      // Salvar plano no banco
+      try {
+        const response = await axios.post(
+          `${API}/api/nr1/plano-acao/${empresaId}`,
+          {
+            campaign_id: campaign.id,
+            setor_id: setor.id,
+            setor_name: setor.name,
+            nivel_risco: nivelRisco,
+            acoes: acoesRecomendadas.map(a => a.id)
+          },
+          { headers }
+        );
+        
+        const planoId = response.data.plano_id;
+        
+        planos[setor.id] = {
+          planoId: planoId,
+          setor: setor,
+          nivel_risco: nivelRisco,
+          acoes: acoesRecomendadas.map(acao => ({
+            ...acao,
+            status: 'pendente',
+            evidencias: [],
+            data_conclusao: null
+          }))
+        };
+      } catch (err) {
+        console.error('Erro ao salvar plano:', err);
+        // Fallback - usar plano local
+        planos[setor.id] = {
+          planoId: `local_${campaign.id}_${setor.id}`,
+          setor: setor,
+          nivel_risco: nivelRisco,
+          acoes: acoesRecomendadas.map(acao => ({
+            ...acao,
+            status: 'pendente',
+            evidencias: [],
+            data_conclusao: null
+          }))
+        };
+      }
     }
     
     setPlanosPorSetor(planos);
+    toast.success(`Plano de ação gerado para ${Object.keys(planos).length} setores`);
   };
 
   const handlePrint = useReactToPrint({
