@@ -1,0 +1,390 @@
+"""
+Biblioteca de Ações NR-1 - Ações pré-definidas vinculadas a riscos psicossociais
+"""
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid
+
+router = APIRouter(prefix="/api/nr1", tags=["biblioteca-acoes"])
+
+# Biblioteca de Ações Pré-definidas
+# Cada ação está vinculada a categorias de risco NR-1
+BIBLIOTECA_ACOES = [
+    # ============ SOBRECARGA DE TRABALHO ============
+    {
+        "id": "acao_001",
+        "categoria_risco": "sobrecarga_trabalho",
+        "titulo": "Revisão da Distribuição de Tarefas",
+        "descricao": "Realizar levantamento das tarefas de cada colaborador e redistribuir de forma equilibrada, considerando competências e capacidade.",
+        "como_implementar": "1. Listar todas as tarefas do setor\n2. Mapear quem executa cada tarefa\n3. Identificar sobrecarga\n4. Redistribuir considerando habilidades\n5. Comunicar mudanças à equipe",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Planilha de redistribuição", "Ata de reunião com equipe", "Assinaturas dos colaboradores"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_002",
+        "categoria_risco": "sobrecarga_trabalho",
+        "titulo": "Contratação de Reforço Temporário",
+        "descricao": "Avaliar necessidade de contratação temporária ou redistribuição de pessoal de outros setores para períodos de pico.",
+        "como_implementar": "1. Identificar períodos de pico\n2. Calcular necessidade de pessoal\n3. Solicitar autorização ao RH\n4. Realizar contratação/remanejamento",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Justificativa de contratação", "Aprovação do RH", "Contrato ou termo de remanejamento"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_003",
+        "categoria_risco": "sobrecarga_trabalho",
+        "titulo": "Implementação de Pausas Programadas",
+        "descricao": "Estabelecer intervalos regulares durante a jornada para descanso físico e mental.",
+        "como_implementar": "1. Definir intervalos (ex: 10min a cada 2h)\n2. Comunicar política à equipe\n3. Criar espaço de descanso\n4. Monitorar adesão",
+        "prazo_sugerido_dias": 15,
+        "evidencias_necessarias": ["Comunicado da política", "Registro de pausas", "Assinaturas de ciência"],
+        "prioridade": "alta"
+    },
+    
+    # ============ ASSÉDIO MORAL ============
+    {
+        "id": "acao_004",
+        "categoria_risco": "assedio_moral",
+        "titulo": "Treinamento sobre Assédio Moral",
+        "descricao": "Realizar treinamento obrigatório para todos os colaboradores sobre o que caracteriza assédio moral e como denunciar.",
+        "como_implementar": "1. Contratar palestrante ou preparar material\n2. Agendar treinamento\n3. Garantir participação de todos\n4. Aplicar avaliação de compreensão",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Lista de presença assinada", "Material do treinamento", "Avaliação aplicada", "Certificados"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_005",
+        "categoria_risco": "assedio_moral",
+        "titulo": "Criação de Canal de Denúncias",
+        "descricao": "Implementar canal confidencial para recebimento de denúncias de assédio moral.",
+        "como_implementar": "1. Definir formato (email, formulário, caixa física)\n2. Garantir confidencialidade\n3. Definir fluxo de apuração\n4. Comunicar a todos",
+        "prazo_sugerido_dias": 20,
+        "evidencias_necessarias": ["Procedimento documentado", "Comunicado aos colaboradores", "Termo de confidencialidade"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_006",
+        "categoria_risco": "assedio_moral",
+        "titulo": "Reuniões de Feedback Individual",
+        "descricao": "Implementar reuniões periódicas entre gestor e colaborador para feedback construtivo.",
+        "como_implementar": "1. Definir periodicidade (quinzenal/mensal)\n2. Criar roteiro de feedback\n3. Treinar gestores\n4. Registrar reuniões",
+        "prazo_sugerido_dias": 15,
+        "evidencias_necessarias": ["Cronograma de reuniões", "Roteiro utilizado", "Registros das reuniões"],
+        "prioridade": "media"
+    },
+    
+    # ============ FALTA DE RECONHECIMENTO ============
+    {
+        "id": "acao_007",
+        "categoria_risco": "falta_reconhecimento",
+        "titulo": "Programa de Reconhecimento",
+        "descricao": "Criar programa formal de reconhecimento de bom desempenho e contribuições.",
+        "como_implementar": "1. Definir critérios de reconhecimento\n2. Estabelecer formas de premiação\n3. Criar comitê avaliador\n4. Comunicar programa",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Regulamento do programa", "Comunicado aos colaboradores", "Registro de premiações"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_008",
+        "categoria_risco": "falta_reconhecimento",
+        "titulo": "Plano de Carreira Transparente",
+        "descricao": "Divulgar critérios claros para promoção e crescimento na empresa.",
+        "como_implementar": "1. Documentar critérios de promoção\n2. Criar trilhas de carreira\n3. Apresentar em reunião geral\n4. Disponibilizar material",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Documento de plano de carreira", "Ata de apresentação", "Assinaturas de ciência"],
+        "prioridade": "media"
+    },
+    
+    # ============ CONFLITOS INTERPESSOAIS ============
+    {
+        "id": "acao_009",
+        "categoria_risco": "conflitos_interpessoais",
+        "titulo": "Dinâmicas de Integração",
+        "descricao": "Realizar atividades de integração para melhorar relacionamento entre colegas.",
+        "como_implementar": "1. Planejar atividades (coffee break, confraternização)\n2. Agendar datas\n3. Garantir participação\n4. Avaliar feedback",
+        "prazo_sugerido_dias": 15,
+        "evidencias_necessarias": ["Cronograma de atividades", "Fotos/registros", "Pesquisa de satisfação"],
+        "prioridade": "baixa"
+    },
+    {
+        "id": "acao_010",
+        "categoria_risco": "conflitos_interpessoais",
+        "titulo": "Mediação de Conflitos",
+        "descricao": "Realizar mediação profissional para resolver conflitos existentes.",
+        "como_implementar": "1. Identificar conflitos\n2. Contratar mediador ou treinar RH\n3. Realizar sessões de mediação\n4. Acompanhar evolução",
+        "prazo_sugerido_dias": 20,
+        "evidencias_necessarias": ["Registro de mediações realizadas", "Termo de compromisso das partes"],
+        "prioridade": "alta"
+    },
+    
+    # ============ FALTA DE AUTONOMIA ============
+    {
+        "id": "acao_011",
+        "categoria_risco": "falta_autonomia",
+        "titulo": "Delegação de Responsabilidades",
+        "descricao": "Revisar processos para dar mais autonomia aos colaboradores em suas funções.",
+        "como_implementar": "1. Mapear decisões centralizadas\n2. Identificar o que pode ser delegado\n3. Treinar colaboradores\n4. Implementar gradualmente",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Matriz de delegação", "Treinamentos realizados", "Assinaturas"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_012",
+        "categoria_risco": "falta_autonomia",
+        "titulo": "Comitê Participativo",
+        "descricao": "Criar comitê com representantes de cada área para participar de decisões.",
+        "como_implementar": "1. Definir composição do comitê\n2. Estabelecer periodicidade\n3. Definir escopo de atuação\n4. Registrar decisões",
+        "prazo_sugerido_dias": 20,
+        "evidencias_necessarias": ["Ata de criação do comitê", "Atas de reuniões", "Lista de membros"],
+        "prioridade": "media"
+    },
+    
+    # ============ COMUNICAÇÃO DEFICIENTE ============
+    {
+        "id": "acao_013",
+        "categoria_risco": "comunicacao_deficiente",
+        "titulo": "Reuniões de Alinhamento Semanal",
+        "descricao": "Implementar reuniões semanais de alinhamento entre equipe e gestão.",
+        "como_implementar": "1. Definir dia/horário fixo\n2. Criar pauta padrão\n3. Garantir participação de todos\n4. Registrar decisões",
+        "prazo_sugerido_dias": 7,
+        "evidencias_necessarias": ["Cronograma de reuniões", "Atas semanais", "Lista de presença"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_014",
+        "categoria_risco": "comunicacao_deficiente",
+        "titulo": "Mural de Comunicação",
+        "descricao": "Criar mural físico ou digital para comunicados importantes.",
+        "como_implementar": "1. Definir local/plataforma\n2. Estabelecer responsável\n3. Definir frequência de atualização\n4. Comunicar existência",
+        "prazo_sugerido_dias": 10,
+        "evidencias_necessarias": ["Foto do mural", "Registro de atualizações"],
+        "prioridade": "baixa"
+    },
+    
+    # ============ INSEGURANÇA NO EMPREGO ============
+    {
+        "id": "acao_015",
+        "categoria_risco": "inseguranca_emprego",
+        "titulo": "Comunicação Transparente sobre Situação da Empresa",
+        "descricao": "Realizar reunião para esclarecer situação financeira e planos da empresa.",
+        "como_implementar": "1. Preparar apresentação\n2. Agendar reunião geral\n3. Abrir espaço para perguntas\n4. Documentar compromissos",
+        "prazo_sugerido_dias": 15,
+        "evidencias_necessarias": ["Apresentação realizada", "Ata da reunião", "Lista de presença"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_016",
+        "categoria_risco": "inseguranca_emprego",
+        "titulo": "Programa de Capacitação",
+        "descricao": "Oferecer treinamentos para desenvolvimento profissional dos colaboradores.",
+        "como_implementar": "1. Identificar necessidades de capacitação\n2. Planejar treinamentos\n3. Executar programa\n4. Avaliar resultados",
+        "prazo_sugerido_dias": 60,
+        "evidencias_necessarias": ["Plano de capacitação", "Certificados", "Avaliações"],
+        "prioridade": "media"
+    },
+    
+    # ============ CONDIÇÕES FÍSICAS INADEQUADAS ============
+    {
+        "id": "acao_017",
+        "categoria_risco": "condicoes_fisicas",
+        "titulo": "Avaliação Ergonômica",
+        "descricao": "Realizar avaliação ergonômica dos postos de trabalho e implementar melhorias.",
+        "como_implementar": "1. Contratar profissional de ergonomia\n2. Avaliar todos os postos\n3. Elaborar relatório\n4. Implementar ajustes",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Laudo ergonômico", "Fotos antes/depois", "Notas fiscais de equipamentos"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_018",
+        "categoria_risco": "condicoes_fisicas",
+        "titulo": "Melhoria do Ambiente de Trabalho",
+        "descricao": "Realizar melhorias no ambiente físico (iluminação, ventilação, ruído).",
+        "como_implementar": "1. Identificar problemas\n2. Orçar melhorias\n3. Executar obras/ajustes\n4. Validar com colaboradores",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Relatório de melhorias", "Fotos", "Notas fiscais"],
+        "prioridade": "media"
+    },
+    
+    # ============ JORNADA EXCESSIVA ============
+    {
+        "id": "acao_019",
+        "categoria_risco": "jornada_excessiva",
+        "titulo": "Controle de Horas Extras",
+        "descricao": "Implementar política de controle e limitação de horas extras.",
+        "como_implementar": "1. Definir limite de horas extras\n2. Criar processo de aprovação\n3. Comunicar política\n4. Monitorar cumprimento",
+        "prazo_sugerido_dias": 15,
+        "evidencias_necessarias": ["Política documentada", "Comunicado", "Relatório de horas extras"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_020",
+        "categoria_risco": "jornada_excessiva",
+        "titulo": "Banco de Horas",
+        "descricao": "Implementar sistema de banco de horas para compensação.",
+        "como_implementar": "1. Negociar com sindicato se necessário\n2. Criar regulamento\n3. Implementar sistema de controle\n4. Treinar gestores",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Acordo de banco de horas", "Comunicado", "Registros do sistema"],
+        "prioridade": "media"
+    },
+    
+    # ============ PRESSÃO POR METAS ============
+    {
+        "id": "acao_021",
+        "categoria_risco": "pressao_metas",
+        "titulo": "Revisão de Metas",
+        "descricao": "Revisar metas estabelecidas para garantir que sejam alcançáveis.",
+        "como_implementar": "1. Analisar metas atuais\n2. Comparar com capacidade real\n3. Ajustar metas\n4. Comunicar mudanças",
+        "prazo_sugerido_dias": 20,
+        "evidencias_necessarias": ["Análise de metas", "Novas metas definidas", "Comunicado"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_022",
+        "categoria_risco": "pressao_metas",
+        "titulo": "Treinamento de Gestão de Tempo",
+        "descricao": "Oferecer treinamento sobre técnicas de gestão de tempo e produtividade.",
+        "como_implementar": "1. Contratar instrutor ou curso\n2. Agendar treinamento\n3. Garantir participação\n4. Avaliar aplicação",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Lista de presença", "Material do treinamento", "Certificados"],
+        "prioridade": "media"
+    },
+    
+    # ============ APOIO PSICOLÓGICO ============
+    {
+        "id": "acao_023",
+        "categoria_risco": "saude_mental",
+        "titulo": "Parceria com Psicólogo",
+        "descricao": "Estabelecer parceria com profissional de psicologia para atendimento aos colaboradores.",
+        "como_implementar": "1. Identificar profissional/clínica\n2. Negociar condições\n3. Comunicar disponibilidade\n4. Facilitar acesso",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Contrato de parceria", "Comunicado aos colaboradores"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_024",
+        "categoria_risco": "saude_mental",
+        "titulo": "Programa de Qualidade de Vida",
+        "descricao": "Implementar programa de qualidade de vida com atividades de bem-estar.",
+        "como_implementar": "1. Definir atividades (ginástica laboral, meditação)\n2. Estabelecer cronograma\n3. Comunicar programa\n4. Avaliar adesão",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Programa documentado", "Cronograma", "Fotos das atividades"],
+        "prioridade": "media"
+    },
+    
+    # ============ LIDERANÇA ============
+    {
+        "id": "acao_025",
+        "categoria_risco": "lideranca_inadequada",
+        "titulo": "Treinamento de Liderança",
+        "descricao": "Capacitar gestores em técnicas de liderança humanizada.",
+        "como_implementar": "1. Identificar necessidades\n2. Selecionar treinamento\n3. Garantir participação\n4. Avaliar aplicação",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Lista de presença", "Certificados", "Avaliação 360"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_026",
+        "categoria_risco": "lideranca_inadequada",
+        "titulo": "Avaliação de Clima por Gestor",
+        "descricao": "Realizar avaliação de clima específica para cada gestor.",
+        "como_implementar": "1. Criar questionário anônimo\n2. Aplicar por equipe\n3. Analisar resultados\n4. Dar feedback aos gestores",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Questionário aplicado", "Relatório de resultados", "Plano de ação individual"],
+        "prioridade": "media"
+    },
+    
+    # ============ MAIS AÇÕES GENÉRICAS ============
+    {
+        "id": "acao_027",
+        "categoria_risco": "geral",
+        "titulo": "Pesquisa de Clima Organizacional",
+        "descricao": "Realizar pesquisa de clima para identificar outros pontos de melhoria.",
+        "como_implementar": "1. Elaborar questionário\n2. Garantir anonimato\n3. Aplicar pesquisa\n4. Analisar e divulgar resultados",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Questionário", "Relatório de resultados", "Plano de ação"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_028",
+        "categoria_risco": "geral",
+        "titulo": "Criação da CIPA ou Comissão de Saúde Mental",
+        "descricao": "Criar ou ativar comissão para acompanhar questões de saúde mental.",
+        "como_implementar": "1. Definir membros\n2. Estabelecer atribuições\n3. Criar cronograma de reuniões\n4. Documentar atuação",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Ata de criação", "Lista de membros", "Atas de reuniões"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_029",
+        "categoria_risco": "geral",
+        "titulo": "Revisão de Processos de Trabalho",
+        "descricao": "Mapear e otimizar processos para reduzir retrabalho e estresse.",
+        "como_implementar": "1. Mapear processos atuais\n2. Identificar gargalos\n3. Propor melhorias\n4. Implementar mudanças",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Mapeamento de processos", "Proposta de melhorias", "Processos revisados"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_030",
+        "categoria_risco": "geral",
+        "titulo": "Política de Trabalho Flexível",
+        "descricao": "Avaliar possibilidade de implementar horário flexível ou home office.",
+        "como_implementar": "1. Analisar viabilidade\n2. Definir regras\n3. Criar política\n4. Implementar piloto",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Política documentada", "Comunicado", "Termo de adesão"],
+        "prioridade": "baixa"
+    },
+]
+
+# Mapeamento de riscos NR-1 para categorias de ação
+MAPEAMENTO_RISCOS = {
+    "sobrecarga_trabalho": ["acao_001", "acao_002", "acao_003", "acao_019", "acao_020"],
+    "assedio_moral": ["acao_004", "acao_005", "acao_006", "acao_010"],
+    "falta_reconhecimento": ["acao_007", "acao_008"],
+    "conflitos_interpessoais": ["acao_009", "acao_010", "acao_006"],
+    "falta_autonomia": ["acao_011", "acao_012"],
+    "comunicacao_deficiente": ["acao_013", "acao_014"],
+    "inseguranca_emprego": ["acao_015", "acao_016"],
+    "condicoes_fisicas": ["acao_017", "acao_018"],
+    "jornada_excessiva": ["acao_019", "acao_020", "acao_001"],
+    "pressao_metas": ["acao_021", "acao_022"],
+    "saude_mental": ["acao_023", "acao_024"],
+    "lideranca_inadequada": ["acao_025", "acao_026"],
+    "risco_alto": ["acao_004", "acao_005", "acao_023", "acao_025", "acao_001"],
+    "risco_moderado": ["acao_013", "acao_007", "acao_027"],
+    "risco_baixo": ["acao_009", "acao_014", "acao_030"],
+}
+
+
+@router.get("/biblioteca-acoes")
+async def get_biblioteca_acoes():
+    """Retorna todas as ações da biblioteca"""
+    return {
+        "total": len(BIBLIOTECA_ACOES),
+        "acoes": BIBLIOTECA_ACOES
+    }
+
+
+@router.get("/biblioteca-acoes/por-risco/{categoria_risco}")
+async def get_acoes_por_risco(categoria_risco: str):
+    """Retorna ações recomendadas para uma categoria de risco"""
+    acoes_ids = MAPEAMENTO_RISCOS.get(categoria_risco, [])
+    acoes = [a for a in BIBLIOTECA_ACOES if a["id"] in acoes_ids]
+    return {
+        "categoria_risco": categoria_risco,
+        "total": len(acoes),
+        "acoes": acoes
+    }
+
+
+@router.get("/biblioteca-acoes/categorias")
+async def get_categorias_risco():
+    """Retorna todas as categorias de risco disponíveis"""
+    categorias = list(set([a["categoria_risco"] for a in BIBLIOTECA_ACOES]))
+    return {
+        "categorias": categorias
+    }
