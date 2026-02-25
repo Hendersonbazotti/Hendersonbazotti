@@ -141,14 +141,15 @@ function EmpresaPlanoAcao() {
     documentTitle: `Plano_Acao_NR1_${selectedCampaign?.name || 'Empresa'}`,
   });
 
-  const openEvidenciaModal = (setor, acao) => {
-    setSelectedAcao({ setor, acao });
+  const openEvidenciaModal = (setor, acao, planoId) => {
+    setSelectedAcao({ setor, acao, planoId });
     setEvidenciaForm({
       descricao_realizado: '',
       data_execucao: new Date().toISOString().split('T')[0],
       responsavel: user?.name || '',
       arquivo: null
     });
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setShowEvidenciaModal(true);
   };
 
