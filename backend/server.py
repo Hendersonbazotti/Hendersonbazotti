@@ -2515,6 +2515,7 @@ async def startup_event():
 # Add demo router to app
 demo_mode_router.set_dependencies(db, get_current_user, require_company_access)
 app.include_router(demo_mode_router.router)
+app.include_router(biblioteca_acoes_router.router)
 
 # Include Evidências RH router (migrado para routes/evidencias_rh.py)
 evidencias_rh_router.set_dependencies(db, get_current_user, require_company_access)
