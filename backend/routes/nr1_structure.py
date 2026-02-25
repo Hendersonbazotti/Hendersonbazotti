@@ -405,3 +405,82 @@ async def init_company_defaults(company_id: str):
         "sectors_added": sectors_added,
         "shifts_added": shifts_added
     }
+
+
+# ============ PRIVACY SETTINGS ============
+
+class PrivacySettingsUpdate(BaseModel):
+    n_min: int = 5
+    microenterprise_mode: bool = False
+    microenterprise_threshold: int = 10
+
+@router.get("/company/{company_id}/privacy-settings")
+async def get_privacy_settings(company_id: str):
+    """Retorna configurações de privacidade da empresa para avaliação NR-1"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar configurações existentes ou usar padrões
+    settings = await db.nr1_privacy_settings.find_one(
+        {"company_id": company_id},
+        {"_id": 0}
+    )
+    
+    # Contar total de colaboradores
+    total_employees = await db.colaboradores.count_documents({
+        "empresa_id": company_id,
+        "status": {"$ne": "removido"}
+    })
+    
+    # Valores padrão
+    default_settings = {
+        "company_id": company_id,
+        "n_min": 5,
+        "microenterprise_mode": False,
+        "microenterprise_threshold": 10,
+        "total_employees": total_employees,
+        "is_microenterprise": total_employees <= 10,
+        "microenterprise_suggested": total_employees <= 10
+    }
+    
+    if settings:
+        settings["total_employees"] = total_employees
+        settings["is_microenterprise"] = settings.get("microenterprise_mode", False) or total_employees <= settings.get("microenterprise_threshold", 10)
+        settings["microenterprise_suggested"] = total_employees <= settings.get("microenterprise_threshold", 10)
+        return settings
+    
+    return default_settings
+
+
+@router.put("/company/{company_id}/privacy-settings")
+async def update_privacy_settings(company_id: str, data: PrivacySettingsUpdate):
+    """Atualiza configurações de privacidade da empresa"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Contar total de colaboradores
+    total_employees = await db.colaboradores.count_documents({
+        "empresa_id": company_id,
+        "status": {"$ne": "removido"}
+    })
+    
+    settings = {
+        "company_id": company_id,
+        "n_min": data.n_min,
+        "microenterprise_mode": data.microenterprise_mode,
+        "microenterprise_threshold": data.microenterprise_threshold,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.nr1_privacy_settings.update_one(
+        {"company_id": company_id},
+        {"$set": settings},
+        upsert=True
+    )
+    
+    settings["total_employees"] = total_employees
+    settings["is_microenterprise"] = data.microenterprise_mode or total_employees <= data.microenterprise_threshold
+    settings["microenterprise_suggested"] = total_employees <= data.microenterprise_threshold
+    
+    return settings
+
