@@ -92,13 +92,37 @@ function EmpresaConfiguracoes() {
         setCompanyId(res.data.empresa_id);
         await Promise.all([
           fetchStructure(res.data.empresa_id),
-          fetchPrivacySettings(res.data.empresa_id)
+          fetchPrivacySettings(res.data.empresa_id),
+          fetchColaboradores(res.data.empresa_id)
         ]);
       }
     } catch (error) {
       console.error('Error fetching company ID:', error);
       toast.error('Erro ao carregar dados');
     }
+  };
+  
+  // Buscar colaboradores para cálculo dinâmico de contagens
+  const fetchColaboradores = async (cId) => {
+    try {
+      const res = await axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setColaboradores(res.data || []);
+    } catch (error) {
+      console.error('Error fetching colaboradores:', error);
+      setColaboradores([]);
+    }
+  };
+  
+  // Calcula contagem de colaboradores por setor/turno/cargo dinamicamente
+  const getEmployeeCountByField = (fieldName, fieldValue) => {
+    if (!colaboradores.length) return 0;
+    return colaboradores.filter(c => {
+      // Verificar pelo ID ou pelo nome
+      const match = c[fieldName] === fieldValue || c[`${fieldName}_id`] === fieldValue;
+      return match;
+    }).length;
   };
 
   const fetchStructure = async (cId) => {
