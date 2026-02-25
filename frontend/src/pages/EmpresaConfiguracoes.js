@@ -982,6 +982,129 @@ function EmpresaConfiguracoes() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Modal de Seleção de Setores Pré-definidos */}
+      <Dialog open={showSectorModal} onOpenChange={setShowSectorModal}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-teal-600" />
+              Selecionar Setores da Empresa
+            </DialogTitle>
+            <DialogDescription>
+              Marque os setores que existem na sua empresa. Você pode selecionar por categoria ou individualmente.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-6">
+            {/* Info */}
+            <Alert className="bg-blue-50 border-blue-200">
+              <Info className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800">
+                Setores já cadastrados serão ignorados. Você pode adicionar setores personalizados depois usando o campo "Nome do setor".
+              </AlertDescription>
+            </Alert>
+            
+            {/* Setores por categoria */}
+            {Object.entries(SETORES_POR_CATEGORIA).map(([category, sectors]) => {
+              const allSelected = sectors.every(s => selectedPredefinedSectors.includes(s.id));
+              const someSelected = sectors.some(s => selectedPredefinedSectors.includes(s.id));
+              
+              return (
+                <div key={category} className="space-y-3">
+                  <div className="flex items-center justify-between border-b pb-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`category-${category}`}
+                        checked={allSelected}
+                        onCheckedChange={() => selectAllInCategory(category)}
+                        className={someSelected && !allSelected ? 'opacity-50' : ''}
+                      />
+                      <label 
+                        htmlFor={`category-${category}`}
+                        className="font-semibold text-slate-700 cursor-pointer"
+                      >
+                        {category}
+                      </label>
+                      <span className="text-xs text-slate-500">
+                        ({sectors.filter(s => selectedPredefinedSectors.includes(s.id)).length}/{sectors.length})
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => selectAllInCategory(category)}
+                      className="text-teal-600 hover:text-teal-700 text-xs"
+                    >
+                      {allSelected ? 'Desmarcar todos' : 'Selecionar todos'}
+                    </Button>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 pl-6">
+                    {sectors.map(sector => {
+                      const isSelected = selectedPredefinedSectors.includes(sector.id);
+                      const alreadyExists = structure.departments.some(d => 
+                        d.name.toLowerCase() === sector.name.toLowerCase()
+                      );
+                      
+                      return (
+                        <div 
+                          key={sector.id} 
+                          className={`flex items-center gap-2 p-2 rounded-lg transition-colors ${
+                            alreadyExists 
+                              ? 'bg-slate-100 opacity-50' 
+                              : isSelected 
+                                ? 'bg-teal-50 border border-teal-200' 
+                                : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <Checkbox
+                            id={sector.id}
+                            checked={isSelected}
+                            onCheckedChange={() => togglePredefinedSector(sector.id)}
+                            disabled={alreadyExists}
+                          />
+                          <label 
+                            htmlFor={sector.id}
+                            className={`text-sm cursor-pointer flex-1 ${
+                              alreadyExists ? 'line-through text-slate-400' : ''
+                            }`}
+                          >
+                            {sector.name}
+                            {alreadyExists && (
+                              <span className="ml-2 text-xs text-green-600">(já existe)</span>
+                            )}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <DialogFooter className="flex items-center justify-between border-t pt-4">
+            <div className="text-sm text-slate-600">
+              <span className="font-medium text-teal-600">{selectedPredefinedSectors.length}</span> setor(es) selecionado(s)
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setShowSectorModal(false)}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={addPredefinedSectors}
+                className="bg-teal-600 hover:bg-teal-700"
+                disabled={selectedPredefinedSectors.length === 0}
+                data-testid="add-selected-sectors-btn"
+              >
+                <Check className="w-4 h-4 mr-2" />
+                Adicionar Selecionados
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
