@@ -469,6 +469,23 @@ function EmpresaPlanoAcao() {
                                 <p className="text-xs text-slate-500">
                                   Data: {ev.data_execucao} | Responsável: {ev.responsavel}
                                 </p>
+                                {(ev.arquivo_url || ev.arquivo_nome) && (
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <Paperclip className="h-3 w-3 text-teal-600" />
+                                    {ev.arquivo_url ? (
+                                      <a 
+                                        href={`${API}${ev.arquivo_url}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="text-xs text-teal-600 hover:underline"
+                                      >
+                                        {ev.arquivo_nome || 'Ver arquivo anexado'}
+                                      </a>
+                                    ) : (
+                                      <span className="text-xs text-slate-500">{ev.arquivo_nome}</span>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>
