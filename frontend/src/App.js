@@ -283,6 +283,7 @@ function App() {
             <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
             <Route path="/criar-conta" element={<CriarContaPage />} />
             <Route path="/aceitar-convite" element={<AceitarConvitePage />} />
+            <Route path="/assinar/:token" element={<AssinaturaPublicaPage />} />
             <Route path="/registrar" element={<RegistrarEmpresaSelfService />} />
             <Route path="/empresa/cadastro" element={<RegistrarEmpresaSelfService />} />
             <Route path="/parceiro/cadastro" element={<CriarContaPage />} />
