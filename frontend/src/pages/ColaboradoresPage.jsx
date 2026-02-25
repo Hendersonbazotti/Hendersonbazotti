@@ -982,11 +982,29 @@ function ColaboradoresPage() {
                     />
                   </TableHead>
                   <TableHead>Nome</TableHead>
+                  <TableHead>Email</TableHead>
                   <TableHead>CPF</TableHead>
                   <TableHead>Setor</TableHead>
+                  <TableHead>Cargo</TableHead>
                   <TableHead>Turno</TableHead>
-                  <TableHead>Telemedicina</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>
+                    <div className="flex items-center gap-1">
+                      Telemedicina
+                      <span className="text-xs text-slate-400" title="Indica se o colaborador tem direito a consultas de telemedicina">ⓘ</span>
+                    </div>
+                  </TableHead>
+                  <TableHead>
+                    <div className="flex items-center gap-1">
+                      Status
+                      <span className="text-xs text-slate-400" title="Status do envio para a operadora de telemedicina: Não Enviado (aguardando), Enviado (em processamento), Ativo (pode usar), Erro (falha no envio)">ⓘ</span>
+                    </div>
+                  </TableHead>
+                  <TableHead>
+                    <div className="flex items-center gap-1">
+                      Convite Portal
+                      <span className="text-xs text-slate-400" title="Status do convite para o Portal do Colaborador: se a senha temporária foi gerada e copiada pelo RH">ⓘ</span>
+                    </div>
+                  </TableHead>
                   <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
