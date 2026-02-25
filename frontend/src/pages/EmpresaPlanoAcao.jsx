@@ -47,7 +47,9 @@ const API = process.env.REACT_APP_BACKEND_URL;
 function EmpresaPlanoAcao() {
   const { user, token } = useAuth();
   const printRef = useRef();
+  const fileInputRef = useRef();
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
   const [sectors, setSectors] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaign, setSelectedCampaign] = useState(null);
