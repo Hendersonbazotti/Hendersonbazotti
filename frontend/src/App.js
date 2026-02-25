@@ -142,6 +142,8 @@ import GerenciarUsuariosPage from './pages/GerenciarUsuariosPage';
 import EmpresaAprovacoesPortal from './pages/EmpresaAprovacoesPortal';
 import AceitarConvitePage from './pages/AceitarConvitePage';
 import AssinaturaPublicaPage from './pages/AssinaturaPublicaPage';
+import AssinaturaEvidenciaPage from './pages/AssinaturaEvidenciaPage';
+import CentralEvidenciasPage from './pages/CentralEvidenciasPage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
