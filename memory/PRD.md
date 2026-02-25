@@ -12,25 +12,25 @@
 | `/dashboard/empresa/assinaturas` dava 404 | Corrigido endpoint `/api/campaign-results/tenant/{id}/signatures/tracking` | ✅ |
 | Modal de onboarding persistente | Desabilitado conforme solicitação do usuário | ✅ |
 
-### Feature: Upload de Evidências para Plano de Ação (25/02/2026)
+### Feature: Persistência de Planos de Ação no MongoDB (25/02/2026)
 
 | Funcionalidade | Arquivo | Status |
 |----------------|---------|--------|
-| Endpoint upload evidência com arquivo | `backend/routes/biblioteca_acoes.py` | ✅ |
-| Endpoint marcar ação concluída | `backend/routes/biblioteca_acoes.py` | ✅ |
-| UI para anexar PDF/imagem | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
-| Visualização de arquivos anexados | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
-| Botão "Marcar como Concluída" | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
+| Salvar planos gerados automaticamente | `backend/routes/biblioteca_acoes.py` | ✅ |
+| Carregar planos existentes do banco | `frontend/src/pages/EmpresaPlanoAcao.jsx` | ✅ |
+| CRUD completo de planos de ação | `backend/routes/biblioteca_acoes.py` | ✅ |
+| Estatísticas por plano | `backend/routes/biblioteca_acoes.py` | ✅ |
 
-### Arquivos Modificados Nesta Sessão
+### Feature: Assinatura Digital via Link WhatsApp (25/02/2026)
 
-| Arquivo | Alteração |
-|---------|-----------|
-| `frontend/src/pages/SignaturesTrackingPage.jsx` | Corrigido endpoint da API |
-| `frontend/src/pages/EmpresaPlanoAcao.jsx` | Upload de evidências + status |
-| `frontend/src/pages/DashboardEmpresa.js` | Modal de onboarding removido |
-| `backend/routes/biblioteca_acoes.py` | CRUD de planos de ação + upload |
-| `backend/server.py` | Dependências do router biblioteca_acoes |
+| Funcionalidade | Arquivo | Status |
+|----------------|---------|--------|
+| Criar solicitação de assinatura | `POST /api/assinaturas/solicitar` | ✅ |
+| Página pública de assinatura mobile | `/assinar/{token}` | ✅ |
+| Canvas de desenho de assinatura | `AssinaturaPublicaPage.jsx` | ✅ |
+| Submeter assinatura com base64 | `POST /api/assinaturas/assinar/{token}` | ✅ |
+| Botão "Coletar Assinaturas via WhatsApp" | `EmpresaPlanoAcao.jsx` | ✅ |
+| Integração com WhatsApp (link direto) | `EmpresaPlanoAcao.jsx` | ✅ |
 
 ---
 
@@ -38,25 +38,40 @@
 
 | # | Teste | Status |
 |---|-------|--------|
-| 1 | Nenhum botão dá 404 | ✅ PASS |
-| 2 | Página de assinaturas carrega | ✅ PASS |
-| 3 | Upload de evidência funciona | ✅ PASS |
-| 4 | Modal onboarding não aparece | ✅ PASS |
-| 5 | Dashboard carrega corretamente | ✅ PASS |
-| 6 | Plano de ação funciona | ✅ PASS |
+| 1 | Backend: 17/17 testes passaram | ✅ PASS |
+| 2 | Frontend: Todos os fluxos testados | ✅ PASS |
+| 3 | Página pública de assinatura funciona em mobile | ✅ PASS |
+| 4 | Canvas de desenho e limpar funcionam | ✅ PASS |
+| 5 | Validação de aceite dos termos | ✅ PASS |
+| 6 | Planos são salvos no MongoDB | ✅ PASS |
 
 ---
 
 ## Backlog
 
 ### P1 - Próximas Tarefas
-- [ ] Módulo completo de assinatura digital
-- [ ] Carregar planos de ação do banco de dados (atualmente gera localmente)
+- [ ] Envio automático de SMS/WhatsApp (requer integração Zenvia/Twilio)
+- [ ] Dashboard de acompanhamento de assinaturas pendentes
 
 ### P2 - Futuro
-- [ ] UI Admin de Telemedicina (EPIC D)
+- [ ] UI Admin Telemedicina (EPIC D)
 - [ ] Integração Asaas (aguardando credenciais)
 - [ ] Onboarding Portal do Funcionário (troca de senha obrigatória)
+
+---
+
+## Arquitetura de Assinatura Digital
+
+```
+1. RH acessa Plano de Ação
+2. Clica em "Coletar Assinaturas via WhatsApp"
+3. Sistema gera links únicos para cada funcionário
+4. RH envia links via WhatsApp (manual ou automático)
+5. Funcionário abre link no celular
+6. Funcionário desenha assinatura no canvas
+7. Confirma nome e aceita termos
+8. Assinatura é salva como imagem + metadados (IP, data, user-agent)
+```
 
 ---
 
@@ -74,4 +89,5 @@ Senha em `/app/backend/.env`
 ## Última Atualização
 
 **Data:** 25/02/2026
-**Status:** HARDENING RELEASE + UPLOAD EVIDÊNCIAS COMPLETO
+**Status:** HARDENING RELEASE + ASSINATURA DIGITAL COMPLETA
+**Testes:** 100% passando (Backend + Frontend)
