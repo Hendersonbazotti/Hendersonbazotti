@@ -234,9 +234,6 @@ function DashboardEmpresa() {
       {/* Sidebar Component */}
       <EmpresaSidebar />
 
-      {/* Guia do Colaborador Modal */}
-      <GuiaColaborador open={showGuideModal} onOpenChange={setShowGuideModal} />
-
       {/* Onboarding Wizard */}
       {showOnboarding && (
         <OnboardingWizard 
