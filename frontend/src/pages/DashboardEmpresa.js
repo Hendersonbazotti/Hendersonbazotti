@@ -251,12 +251,13 @@ function DashboardEmpresa() {
         />
       )}
 
-      {/* Main Content */}
-      <div className={`ml-64 p-8 ${isTrial ? 'pt-4' : ''}`}>
-        {/* Trial Read-Only Notice */}
-        {isTrial && !isTrialExpired && (
-          <TrialReadOnlyNotice />
-        )}
+      {/* Main Content - Fixed layout with proper margin for sidebar */}
+      <div className="pl-64">
+        <div className={`p-8 ${isTrial ? 'pt-4' : ''}`}>
+          {/* Trial Read-Only Notice */}
+          {isTrial && !isTrialExpired && (
+            <TrialReadOnlyNotice />
+          )}
 
         {/* Alerta de Trial Expirado */}
         {isTrialExpired && (
