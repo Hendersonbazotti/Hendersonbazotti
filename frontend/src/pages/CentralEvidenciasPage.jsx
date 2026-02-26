@@ -1083,35 +1083,55 @@ function CentralEvidenciasPage() {
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
                   <p className="text-green-700 font-medium flex items-center gap-2">
                     <CheckCircle className="h-4 w-4" />
-                    {linksGerados.length} link(s) gerados! Envie via WhatsApp.
+                    {linksGerados.length} link(s) gerados!
                   </p>
                 </div>
 
-                <div className="space-y-3">
+                {/* Opções de Envio/Simulação */}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <Button 
+                    variant="outline"
+                    className="flex-col h-auto py-4 border-2 border-teal-200 hover:bg-teal-50"
+                    onClick={() => iniciarSimulador('celular')}
+                  >
+                    <Smartphone className="h-6 w-6 mb-2 text-teal-600" />
+                    <span className="font-medium">Simular Celular</span>
+                    <span className="text-xs text-slate-500">Testar assinatura</span>
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    className="flex-col h-auto py-4 border-2 border-blue-200 hover:bg-blue-50"
+                    onClick={() => iniciarSimulador('email')}
+                  >
+                    <Mail className="h-6 w-6 mb-2 text-blue-600" />
+                    <span className="font-medium">Simular Email</span>
+                    <span className="text-xs text-slate-500">Testar assinatura</span>
+                  </Button>
+                </div>
+
+                <div className="space-y-3 max-h-60 overflow-y-auto">
                   {linksGerados.map((link, i) => (
                     <div key={i} className="border rounded-lg p-3">
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <p className="font-medium">{link.signer_name}</p>
-                          <p className="text-xs text-slate-500">{link.signer_phone || 'Sem telefone'}</p>
+                          <p className="text-xs text-slate-500">
+                            <Phone className="h-3 w-3 inline mr-1" />
+                            {link.signer_phone || 'Sem telefone'}
+                          </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <Button size="sm" variant="outline" onClick={() => copiarLink(link)}>
-                            <Copy className="h-4 w-4 mr-1" />
-                            Copiar
+                            <Copy className="h-4 w-4" />
                           </Button>
                           <Button 
                             size="sm" 
                             className="bg-green-600 hover:bg-green-700"
                             onClick={() => abrirWhatsApp(link)}
                           >
-                            <Smartphone className="h-4 w-4 mr-1" />
-                            WhatsApp
+                            <Smartphone className="h-4 w-4" />
                           </Button>
                         </div>
-                      </div>
-                      <div className="bg-slate-100 rounded p-2 text-xs font-mono truncate">
-                        {window.location.origin}{link.link}
                       </div>
                     </div>
                   ))}
@@ -1119,7 +1139,7 @@ function CentralEvidenciasPage() {
 
                 <Button 
                   variant="outline" 
-                  className="w-full"
+                  className="w-full mt-4"
                   onClick={() => {
                     setLinksGerados([]);
                     setShowAssinaturaModal(false);
@@ -1130,6 +1150,245 @@ function CentralEvidenciasPage() {
               </>
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Simulador de Celular/Email */}
+      <Dialog open={showSimuladorModal} onOpenChange={setShowSimuladorModal}>
+        <DialogContent className="max-w-md p-0 overflow-hidden">
+          {/* Header do "Celular" */}
+          <div className={`p-4 text-white ${simuladorTipo === 'celular' ? 'bg-gradient-to-r from-teal-600 to-teal-700' : 'bg-gradient-to-r from-blue-600 to-blue-700'}`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {simuladorTipo === 'celular' ? <Smartphone className="h-5 w-5" /> : <Mail className="h-5 w-5" />}
+                <span className="font-medium">
+                  {simuladorTipo === 'celular' ? 'Simulador de Celular' : 'Simulador de Email'}
+                </span>
+              </div>
+              <Badge className="bg-white/20 text-white">
+                {simuladorAtual + 1}/{simuladorFila.length}
+              </Badge>
+            </div>
+          </div>
+
+          {/* Conteúdo do Simulador */}
+          {simuladorFila[simuladorAtual] && (
+            <div className="p-4 space-y-4">
+              {/* Info do Funcionário */}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-slate-100 rounded-full mx-auto mb-3 flex items-center justify-center">
+                  <Users className="h-8 w-8 text-slate-400" />
+                </div>
+                <h3 className="font-bold text-lg">{simuladorFila[simuladorAtual].signer_name}</h3>
+                <p className="text-sm text-slate-500">
+                  {simuladorTipo === 'celular' 
+                    ? simuladorFila[simuladorAtual].signer_phone 
+                    : simuladorFila[simuladorAtual].signer_email}
+                </p>
+              </div>
+
+              {/* Documento */}
+              <Card className="bg-slate-50">
+                <CardContent className="p-3">
+                  <p className="text-xs text-slate-500">Documento:</p>
+                  <p className="font-medium text-sm">{selectedDoc?.title}</p>
+                </CardContent>
+              </Card>
+
+              {/* Canvas de Assinatura (apenas para celular) */}
+              {simuladorTipo === 'celular' && (
+                <div>
+                  <Label className="text-sm mb-2 block">Desenhe sua assinatura:</Label>
+                  <div className="border-2 border-dashed border-slate-300 rounded-lg bg-white">
+                    <canvas
+                      ref={canvasRef}
+                      className="w-full rounded cursor-crosshair touch-none"
+                      onMouseDown={startDrawing}
+                      onMouseMove={draw}
+                      onMouseUp={stopDrawing}
+                      onMouseLeave={stopDrawing}
+                      onTouchStart={startDrawing}
+                      onTouchMove={draw}
+                      onTouchEnd={stopDrawing}
+                    />
+                  </div>
+                  <Button variant="ghost" size="sm" className="mt-1" onClick={limparAssinatura}>
+                    <RotateCcw className="h-3 w-3 mr-1" />
+                    Limpar
+                  </Button>
+                </div>
+              )}
+
+              {/* Aceite de Termos */}
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="aceite-simulador"
+                  checked={simuladorAceite}
+                  onCheckedChange={setSimuladorAceite}
+                />
+                <label htmlFor="aceite-simulador" className="text-xs text-slate-600 leading-tight cursor-pointer">
+                  Li e concordo com o documento. Autorizo o uso dos meus dados conforme LGPD.
+                </label>
+              </div>
+
+              {/* Botão Assinar */}
+              <Button 
+                className="w-full bg-teal-600 hover:bg-teal-700"
+                onClick={assinarSimulador}
+                disabled={simuladorAssinando || !simuladorAceite || (simuladorTipo === 'celular' && !hasSignature)}
+              >
+                {simuladorAssinando ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Assinando...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Assinar e {simuladorAtual < simuladorFila.length - 1 ? 'Próximo' : 'Concluir'}
+                  </>
+                )}
+              </Button>
+
+              {/* Progresso */}
+              <div className="pt-2">
+                <div className="flex justify-between text-xs text-slate-500 mb-1">
+                  <span>Progresso</span>
+                  <span>{simuladorFila.filter(f => f.assinado).length} de {simuladorFila.length} assinados</span>
+                </div>
+                <Progress value={(simuladorFila.filter(f => f.assinado).length / simuladorFila.length) * 100} />
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Acompanhamento de Assinaturas */}
+      <Dialog open={showAcompanhamentoModal} onOpenChange={setShowAcompanhamentoModal}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserCheck className="h-5 w-5 text-teal-600" />
+              Acompanhamento de Assinaturas
+            </DialogTitle>
+            <DialogDescription>
+              {selectedDoc?.title}
+            </DialogDescription>
+          </DialogHeader>
+
+          {docDetalhes && (
+            <div className="space-y-4 py-4">
+              {/* Estatísticas */}
+              <div className="grid grid-cols-3 gap-4">
+                <Card className="bg-green-50">
+                  <CardContent className="p-4 text-center">
+                    <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-green-700">{docDetalhes.stats?.assinaturas_concluidas || 0}</p>
+                    <p className="text-xs text-green-600">Assinados</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-amber-50">
+                  <CardContent className="p-4 text-center">
+                    <Clock className="h-8 w-8 text-amber-600 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-amber-700">{docDetalhes.stats?.assinaturas_pendentes || 0}</p>
+                    <p className="text-xs text-amber-600">Pendentes</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-slate-50">
+                  <CardContent className="p-4 text-center">
+                    <Percent className="h-8 w-8 text-slate-600 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-slate-700">
+                      {docDetalhes.stats?.total_assinaturas > 0 
+                        ? Math.round((docDetalhes.stats.assinaturas_concluidas / docDetalhes.stats.total_assinaturas) * 100)
+                        : 0}%
+                    </p>
+                    <p className="text-xs text-slate-600">Conclusão</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Tabela de Assinaturas */}
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm">Detalhamento por Signatário</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Nome</TableHead>
+                        <TableHead>Contato</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Ações</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {docDetalhes.assinaturas?.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center text-slate-500 py-8">
+                            Nenhuma assinatura solicitada
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        docDetalhes.assinaturas?.map((ass, i) => (
+                          <TableRow key={i}>
+                            <TableCell className="font-medium">{ass.signer_name}</TableCell>
+                            <TableCell>
+                              <div className="text-xs">
+                                {ass.signer_phone && <p><Phone className="h-3 w-3 inline mr-1" />{ass.signer_phone}</p>}
+                                {ass.signer_email && <p><Mail className="h-3 w-3 inline mr-1" />{ass.signer_email}</p>}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {ass.status === 'signed' ? (
+                                <Badge className="bg-green-100 text-green-700">
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Assinado
+                                </Badge>
+                              ) : (
+                                <Badge className="bg-amber-100 text-amber-700">
+                                  <Clock className="h-3 w-3 mr-1" />
+                                  Pendente
+                                </Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-xs text-slate-500">
+                              {ass.signed_at 
+                                ? new Date(ass.signed_at).toLocaleString('pt-BR')
+                                : '-'}
+                            </TableCell>
+                            <TableCell>
+                              {ass.status !== 'signed' && (
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => reenviarNotificacao(ass)}
+                                >
+                                  <Send className="h-3 w-3 mr-1" />
+                                  Reenviar
+                                </Button>
+                              )}
+                              {ass.status === 'signed' && ass.signature_image_path && (
+                                <Button 
+                                  size="sm" 
+                                  variant="ghost"
+                                  onClick={() => window.open(`${API}${ass.signature_image_path}`, '_blank')}
+                                >
+                                  <Eye className="h-3 w-3 mr-1" />
+                                  Ver
+                                </Button>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
