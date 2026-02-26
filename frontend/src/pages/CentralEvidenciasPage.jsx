@@ -343,7 +343,14 @@ function CentralEvidenciasPage() {
         `${API}/api/empresa/${empresaId}/colaboradores`,
         { headers }
       );
-      const todos = response.data || [];
+      const todos = (response.data || []).map(f => ({
+        id: f.id,
+        name: f.nome || f.name,
+        email: f.email,
+        telefone: f.telefone,
+        celular: f.celular || f.telefone,
+        setor_id: f.setor_id
+      }));
       const doSetor = setorId === 'todos' 
         ? todos 
         : todos.filter(f => f.setor_id === setorId);
