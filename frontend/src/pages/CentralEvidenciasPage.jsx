@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -7,7 +7,9 @@ import {
   FileText, FolderOpen, Upload, Download, Search, Filter, Plus, Eye, 
   Send, Archive, CheckCircle, Clock, AlertTriangle, Calendar, Users,
   FileCheck, Printer, MoreVertical, Smartphone, Copy, ExternalLink,
-  X, Loader2, ChevronDown, Hash, Shield, BarChart3, RefreshCw
+  X, Loader2, ChevronDown, Hash, Shield, BarChart3, RefreshCw, Mail,
+  Phone, RotateCcw, PenTool, ChevronRight, Building, Shuffle, UserCheck,
+  AlertCircle, Percent
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
 import {
   Dialog,
   DialogContent,
