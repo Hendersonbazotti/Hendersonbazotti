@@ -137,6 +137,7 @@ function CentralEvidenciasPage() {
     if (empresaId) {
       carregarDocumentos();
       carregarEstatisticas();
+      carregarSetores();
     }
   }, [empresaId, filtros]);
 
