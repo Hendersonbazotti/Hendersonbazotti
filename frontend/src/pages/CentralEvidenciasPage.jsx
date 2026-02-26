@@ -805,6 +805,10 @@ function CentralEvidenciasPage() {
                                 <Send className="h-4 w-4 mr-2" />
                                 Enviar para Assinatura
                               </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => abrirAcompanhamento(doc)}>
+                                <UserCheck className="h-4 w-4 mr-2" />
+                                Ver Assinaturas
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => arquivarDocumento(doc.id)}>
                                 <Archive className="h-4 w-4 mr-2" />
                                 Arquivar
