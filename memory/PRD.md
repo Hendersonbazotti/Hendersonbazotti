@@ -1,123 +1,97 @@
-# NR-1 SOCIAL - PRD Atualizado (25/02/2026)
+# NR-1 SOCIAL - PRD Atualizado (26/02/2026)
 
-## ✅ CENTRAL DE EVIDÊNCIAS NR-1 - IMPLEMENTADO
+## ✅ CENTRAL DE EVIDÊNCIAS NR-1 + SIMULADOR DE ASSINATURA
 
-### Módulo Completo de Gestão de Evidências
+### Colaboradores de Teste Cadastrados
 
-| Funcionalidade | Endpoint/Arquivo | Status |
-|----------------|------------------|--------|
-| Central de Evidências (página) | `/dashboard/empresa/evidencias` | ✅ |
-| CRUD de documentos | `/api/evidencias-nr1/documentos/*` | ✅ |
-| 10 tipos de documento | ata, plano_acao, relatorio, dossie, etc. | ✅ |
-| Fluxo de assinatura via link | `/api/evidencias-nr1/assinaturas/*` | ✅ |
-| Página pública de assinatura | `/assinar-evidencia/{token}` | ✅ |
-| Hash SHA-256 por documento | Integridade garantida | ✅ |
-| Trilha de auditoria | audit_logs_evidencias | ✅ |
-| Versionamento de documentos | evidencias_versoes | ✅ |
-| Estatísticas em tempo real | por status, tipo, período | ✅ |
-| Exportação ZIP | `/api/evidencias-nr1/exportar/{company_id}` | ✅ |
-| Integração WhatsApp | Link direto com mensagem | ✅ |
-| **SMS via Zenvia** | **MOCKED** - logs apenas | ⏳ |
+| Nome | Telefone | Email | Setor |
+|------|----------|-------|-------|
+| Colaborador Empresa Teste 01 | 11999990001 | colab01.teste@empresa.com | Administrativo |
+| Colaborador Empresa Teste 02 | 11999990002 | colab02.teste@empresa.com | Almoxarifado |
+| Colaborador Empresa Teste 03 | 11999990003 | colab03.teste@empresa.com | Atendimento ao Cliente |
+| Colaborador Empresa Teste 04 | 11999990004 | colab04.teste@empresa.com | Comercial |
+| Colaborador Empresa Teste 05 | 11999990005 | colab05.teste@empresa.com | Compras |
+| Colaborador Empresa Teste 06 | 11999990006 | colab06.teste@empresa.com | Contabilidade |
+| Colaborador Empresa Teste 07 | 11999990007 | colab07.teste@empresa.com | Controle de Qualidade |
+| Colaborador Empresa Teste 08 | 11999990008 | colab08.teste@empresa.com | Controladoria |
+| Colaborador Empresa Teste 09 | 11999990009 | colab09.teste@empresa.com | Engenharia |
+| Colaborador Empresa Teste 10 | 11999990010 | colab10.teste@empresa.com | Expedição |
 
 ---
 
-## Checklist de Testes
+### Feature: Simulador de Assinatura (IMPLEMENTADO)
 
-| # | Teste | Status |
-|---|-------|--------|
-| 1 | Backend: 14/14 testes passaram | ✅ PASS |
-| 2 | Frontend: Todos os fluxos testados | ✅ PASS |
-| 3 | Criar documento → Hash gerado | ✅ PASS |
-| 4 | Enviar para assinatura → Links gerados | ✅ PASS |
-| 5 | Assinar documento → Status atualiza | ✅ PASS |
-| 6 | Link usado → Retorna "já assinado" | ✅ PASS |
-| 7 | Validação LGPD obrigatória | ✅ PASS |
-| 8 | Sidebar atualizado | ✅ PASS |
+| Funcionalidade | Status |
+|----------------|--------|
+| Modal Simulador de Celular | ✅ |
+| Modal Simulador de Email | ✅ |
+| Canvas de desenho de assinatura | ✅ |
+| Aceite LGPD obrigatório | ✅ |
+| Fila de assinaturas (1/2, 2/2...) | ✅ |
+| Botão "Assinar e Próximo" | ✅ |
+| Barra de progresso | ✅ |
+| Assinatura real via API | ✅ |
+| Toast de confirmação | ✅ |
 
----
+### Feature: Painel de Acompanhamento de Assinaturas
 
-## Arquitetura da Central de Evidências
-
-```
-COLLECTIONS MONGODB:
-├── evidencias_documentos    # Documentos (atas, planos, políticas)
-├── evidencias_assinaturas   # Registro de assinaturas
-├── evidencias_versoes       # Histórico de versões
-├── evidencias_signature_links # Tokens de assinatura
-└── audit_logs_evidencias    # Trilha de auditoria
-
-STORAGE (DISCO):
-/app/backend/storage/companies/{company_id}/evidencias/{YYYY}/{MM}/
-├── documentos/   # PDFs gerados
-├── assinaturas/  # Imagens de assinatura
-└── exports/      # ZIPs exportados
-```
+| Funcionalidade | Status |
+|----------------|--------|
+| Menu "Ver Assinaturas" nos documentos | ✅ |
+| Estatísticas: Assinados / Pendentes / % | ✅ |
+| Tabela detalhada por signatário | ✅ |
+| Botão "Reenviar" para pendentes | ✅ |
+| Ver imagem da assinatura | ✅ |
 
 ---
 
-## Fluxo de Assinatura
+## Fluxo Completo de Teste
 
 ```
-1. RH cria documento na Central
-2. Clica "Enviar para Assinatura"
-3. Seleciona funcionários da lista
-4. Sistema gera links únicos com token
-5. RH envia links via WhatsApp (manual) ou SMS (Zenvia - mock)
-6. Funcionário abre link no celular
-7. Visualiza documento + desenha assinatura
-8. Aceita termos LGPD + confirma
-9. Assinatura salva com: base64, IP, user-agent, hash
-10. Status do documento atualiza automaticamente
+1. Acessar Central de Evidências (/dashboard/empresa/evidencias)
+2. Clicar no menu (⋮) de um documento
+3. Selecionar "Enviar para Assinatura"
+4. Adicionar signatários da lista (clique para adicionar)
+5. Clicar "Gerar Links de Assinatura"
+6. Escolher: "Simular Celular" ou "Simular Email"
+7. No simulador:
+   - Ver nome e telefone do funcionário
+   - Desenhar assinatura no canvas
+   - Marcar aceite LGPD
+   - Clicar "Assinar e Próximo"
+   - Repetir para cada funcionário da fila
+8. Ao finalizar: documento mostra "2/2" assinaturas
+9. Clicar "Ver Assinaturas" para detalhamento
 ```
 
 ---
 
 ## Backlog
 
-### P0 - Pronto para Produção
-- [x] Central de Evidências funcionando
-- [x] Assinatura via link WhatsApp
-- [x] Trilha de auditoria
-- [x] Exportação ZIP
-
-### P1 - Próximas Tarefas
-- [ ] Integração real com Zenvia SMS (aguardando credenciais)
-- [ ] Geração automática de PDF com certificado de assinatura
-- [ ] Dashboard de assinaturas pendentes (notificações)
+### P1 - Implementar
+- [ ] Seleção por Setor (filtrar funcionários)
+- [ ] Amostragem de 10% automática
+- [ ] Botão "Selecionar Aleatório" (priorizar com telefone)
+- [ ] Separar: Colaboradores vs Gestores
+- [ ] Integração real SMS Zenvia
 
 ### P2 - Futuro
-- [ ] UI Admin Telemedicina (EPIC D)
-- [ ] Integração Asaas (aguardando credenciais)
+- [ ] Dashboard de assinaturas pendentes (notificações)
+- [ ] Exportação de relatório de assinaturas
+- [ ] UI Admin Telemedicina
 
 ---
 
-## Credenciais de Teste
-
-| Perfil | Email | Painel |
-|--------|-------|--------|
-| Empresa | hendersonbazotti+nr1@gmail.com | Painel Empresa |
-| Admin | hendersonbazotti@gmail.com | NR-1 SOCIAL |
-
-Senha em `/app/backend/.env`
-
----
-
-## Arquivos Criados/Modificados
+## Arquivos Modificados
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `backend/routes/central_evidencias.py` | **CRIADO** - Endpoints completos |
-| `frontend/src/pages/CentralEvidenciasPage.jsx` | **CRIADO** - Página principal |
-| `frontend/src/pages/AssinaturaEvidenciaPage.jsx` | **CRIADO** - Assinatura pública |
-| `frontend/src/components/EmpresaSidebar.jsx` | Adicionado menu "Central de Evidências" |
-| `frontend/src/App.js` | Adicionadas rotas |
-| `backend/server.py` | Registrado router |
+| `frontend/src/pages/CentralEvidenciasPage.jsx` | Adicionado Simulador de Celular/Email + Acompanhamento |
 
 ---
 
 ## Última Atualização
 
-**Data:** 25/02/2026
-**Status:** CENTRAL DE EVIDÊNCIAS NR-1 COMPLETA
-**Testes:** 100% passando (Backend + Frontend)
-**SMS Zenvia:** MOCKED (aguardando credenciais para integração real)
+**Data:** 26/02/2026
+**Status:** SIMULADOR DE ASSINATURA COMPLETO
+**Colaboradores:** 10 cadastrados para teste
