@@ -225,11 +225,21 @@ function CentralEvidenciasPage() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const response = await axios.get(
-        `${API}/api/nr1/company/${empresaId}/employees`,
+        `${API}/api/empresa/${empresaId}/colaboradores`,
         { headers }
       ).catch(() => ({ data: [] }));
       
-      setFuncionarios((response.data || []).slice(0, 50));
+      // Mapear campos para formato esperado
+      const funcs = (response.data || []).map(f => ({
+        id: f.id,
+        name: f.nome || f.name,
+        email: f.email,
+        telefone: f.telefone,
+        celular: f.celular || f.telefone,
+        setor_id: f.setor_id
+      }));
+      
+      setFuncionarios(funcs.slice(0, 50));
     } catch (error) {
       console.error('Erro ao carregar funcionários:', error);
     }
