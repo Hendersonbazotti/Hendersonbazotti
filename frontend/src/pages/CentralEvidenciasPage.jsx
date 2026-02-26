@@ -94,8 +94,27 @@ function CentralEvidenciasPage() {
   const [showNovoDocModal, setShowNovoDocModal] = useState(false);
   const [showDetalheModal, setShowDetalheModal] = useState(false);
   const [showAssinaturaModal, setShowAssinaturaModal] = useState(false);
+  const [showSimuladorModal, setShowSimuladorModal] = useState(false);
+  const [showAcompanhamentoModal, setShowAcompanhamentoModal] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [docDetalhes, setDocDetalhes] = useState(null);
+  
+  // Simulador de Assinatura (Celular/Email)
+  const [simuladorTipo, setSimuladorTipo] = useState('celular'); // celular ou email
+  const [simuladorFila, setSimuladorFila] = useState([]); // Fila de assinaturas pendentes
+  const [simuladorAtual, setSimuladorAtual] = useState(0); // Índice atual na fila
+  const [simuladorAssinando, setSimuladorAssinando] = useState(false);
+  const [simuladorAceite, setSimuladorAceite] = useState(false);
+  const canvasRef = useRef(null);
+  const [hasSignature, setHasSignature] = useState(false);
+  const [isDrawing, setIsDrawing] = useState(false);
+  
+  // Seleção por Setor
+  const [setores, setSetores] = useState([]);
+  const [setorSelecionado, setSetorSelecionado] = useState(null);
+  const [funcionariosPorSetor, setFuncionariosPorSetor] = useState([]);
+  const [modoSelecao, setModoSelecao] = useState('manual'); // manual ou aleatorio
+  const [percentualAmostra, setPercentualAmostra] = useState(10);
   
   // Formulário novo documento
   const [novoDoc, setNovoDoc] = useState({
