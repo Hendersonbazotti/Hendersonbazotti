@@ -309,6 +309,221 @@ function CentralEvidenciasPage() {
     window.open(`https://wa.me/55${phone}?text=${msg}`, '_blank');
   };
 
+  // ============ SIMULADOR DE ASSINATURA ============
+  
+  const carregarSetores = async () => {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await axios.get(
+        `${API}/api/nr1/company/${empresaId}/departments`,
+        { headers }
+      );
+      setSetores(response.data || []);
+    } catch (error) {
+      console.error('Erro ao carregar setores:', error);
+    }
+  };
+
+  const carregarFuncionariosPorSetor = async (setorId) => {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      // Buscar todos os funcionários e filtrar por setor
+      const response = await axios.get(
+        `${API}/api/empresa/${empresaId}/colaboradores`,
+        { headers }
+      );
+      const todos = response.data || [];
+      const doSetor = setorId === 'todos' 
+        ? todos 
+        : todos.filter(f => f.setor_id === setorId);
+      setFuncionariosPorSetor(doSetor);
+      return doSetor;
+    } catch (error) {
+      console.error('Erro ao carregar funcionários:', error);
+      return [];
+    }
+  };
+
+  const selecionarAleatorio = (funcionarios, percentual) => {
+    const quantidade = Math.max(1, Math.ceil(funcionarios.length * (percentual / 100)));
+    // Priorizar quem tem telefone com WhatsApp (telefone cadastrado)
+    const comTelefone = funcionarios.filter(f => f.telefone);
+    const semTelefone = funcionarios.filter(f => !f.telefone);
+    
+    // Embaralhar
+    const shuffled = [...comTelefone].sort(() => Math.random() - 0.5);
+    const selecionados = shuffled.slice(0, quantidade);
+    
+    // Se não tem suficiente com telefone, completar com sem telefone
+    if (selecionados.length < quantidade) {
+      const faltam = quantidade - selecionados.length;
+      const shuffledSem = [...semTelefone].sort(() => Math.random() - 0.5);
+      selecionados.push(...shuffledSem.slice(0, faltam));
+    }
+    
+    return selecionados;
+  };
+
+  const iniciarSimulador = (tipo) => {
+    if (linksGerados.length === 0) {
+      toast.error('Gere os links primeiro');
+      return;
+    }
+    
+    setSimuladorTipo(tipo);
+    setSimuladorFila(linksGerados.map(l => ({ ...l, assinado: false })));
+    setSimuladorAtual(0);
+    setSimuladorAceite(false);
+    setHasSignature(false);
+    setShowSimuladorModal(true);
+    
+    // Configurar canvas após o modal abrir
+    setTimeout(() => {
+      if (tipo === 'celular') setupCanvas();
+    }, 300);
+  };
+
+  const setupCanvas = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = 280;
+    canvas.height = 150;
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(10, canvas.height - 20);
+    ctx.lineTo(canvas.width - 10, canvas.height - 20);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+  };
+
+  const getCoordinates = (e) => {
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+    
+    if (e.touches) {
+      return {
+        x: e.touches[0].clientX - rect.left,
+        y: e.touches[0].clientY - rect.top
+      };
+    }
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  };
+
+  const startDrawing = (e) => {
+    e.preventDefault();
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const { x, y } = getCoordinates(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    setIsDrawing(true);
+    setHasSignature(true);
+  };
+
+  const draw = (e) => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const { x, y } = getCoordinates(e);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  };
+
+  const stopDrawing = () => {
+    setIsDrawing(false);
+  };
+
+  const limparAssinatura = () => {
+    setHasSignature(false);
+    setupCanvas();
+  };
+
+  const assinarSimulador = async () => {
+    if (!simuladorAceite) {
+      toast.error('Aceite os termos');
+      return;
+    }
+    if (simuladorTipo === 'celular' && !hasSignature) {
+      toast.error('Desenhe sua assinatura');
+      return;
+    }
+    
+    setSimuladorAssinando(true);
+    
+    try {
+      const atual = simuladorFila[simuladorAtual];
+      
+      // Fazer a assinatura real via API
+      const canvas = canvasRef.current;
+      const signatureBase64 = simuladorTipo === 'celular' && canvas 
+        ? canvas.toDataURL('image/png') 
+        : null;
+      
+      await axios.post(
+        `${API}/api/evidencias-nr1/assinaturas/assinar/${atual.token}`,
+        {
+          signature_base64: signatureBase64,
+          typed_name: atual.signer_name,
+          method: simuladorTipo === 'celular' ? 'draw' : 'typed',
+          consent_lgpd: true
+        }
+      );
+      
+      // Marcar como assinado na fila
+      const novaFila = [...simuladorFila];
+      novaFila[simuladorAtual].assinado = true;
+      setSimuladorFila(novaFila);
+      
+      toast.success(`${atual.signer_name} assinou!`);
+      
+      // Ir para o próximo
+      if (simuladorAtual < simuladorFila.length - 1) {
+        setSimuladorAtual(simuladorAtual + 1);
+        setSimuladorAceite(false);
+        setHasSignature(false);
+        setTimeout(() => {
+          if (simuladorTipo === 'celular') setupCanvas();
+        }, 100);
+      } else {
+        toast.success('Todas as assinaturas foram coletadas!');
+        setShowSimuladorModal(false);
+        carregarDocumentos();
+        if (showDetalheModal && selectedDoc) {
+          abrirDetalhes(selectedDoc);
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao assinar:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao assinar');
+    } finally {
+      setSimuladorAssinando(false);
+    }
+  };
+
+  const abrirAcompanhamento = async (doc) => {
+    await abrirDetalhes(doc);
+    setShowAcompanhamentoModal(true);
+  };
+
+  const reenviarNotificacao = (assinatura) => {
+    toast.info(`Reenviar para ${assinatura.signer_name} - Funcionalidade em desenvolvimento`);
+    // TODO: Implementar reenvio via API quando Zenvia estiver configurado
+  };
+
   const exportarZip = async () => {
     const period = filtros.period || new Date().toISOString().slice(0, 7);
     
