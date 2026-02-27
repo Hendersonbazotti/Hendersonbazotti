@@ -146,6 +146,7 @@ import AssinaturaPublicaPage from './pages/AssinaturaPublicaPage';
 import AssinaturaEvidenciaPage from './pages/AssinaturaEvidenciaPage';
 import CentralEvidenciasPage from './pages/CentralEvidenciasPage';
 import ArquivoCampanhasPage from './pages/ArquivoCampanhasPage';
+import GestaoUsuariosPage from './pages/GestaoUsuariosPage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
