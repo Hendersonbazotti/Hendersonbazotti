@@ -413,7 +413,6 @@ function ArquivoCampanhasPage() {
                           )}
                         </div>
                       </div>
-                    </CollapsibleTrigger>
                     
                     <CollapsibleContent>
                       <div className="border-t border-slate-100 p-4 bg-slate-50">
