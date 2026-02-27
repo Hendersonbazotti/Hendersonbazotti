@@ -1,17 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
+import SignatureCanvas from 'react-signature-canvas';
 import {
   Route, ArrowLeft, Play, CheckCircle2, Clock, AlertCircle, 
   ChevronRight, FileText, Users, Target, Flag, Pause, 
   RefreshCw, Eye, Loader2, Calendar, FolderOpen, Sparkles,
-  ArrowRight, MoreVertical, XCircle, Info
+  ArrowRight, MoreVertical, XCircle, Info, Send, Smartphone,
+  Mail, PenTool, UserCheck, Check, Phone, FileSignature
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Card,
   CardContent,
@@ -83,6 +86,26 @@ function TrilhasGerenciamentoPage() {
   const [creating, setCreating] = useState(false);
   const [advancing, setAdvancing] = useState(false);
 
+  // Signature modal states
+  const [showSignatureModal, setShowSignatureModal] = useState(false);
+  const [employees, setEmployees] = useState([]);
+  const [selectedSigners, setSelectedSigners] = useState([]);
+  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [sendingSignatures, setSendingSignatures] = useState(false);
+  const [currentDocument, setCurrentDocument] = useState(null);
+  const [linksGerados, setLinksGerados] = useState([]);
+
+  // Simulator modal states  
+  const [showSimulatorModal, setShowSimulatorModal] = useState(false);
+  const [simulatorType, setSimulatorType] = useState('celular');
+  const [simulatorQueue, setSimulatorQueue] = useState([]);
+  const [simulatorIndex, setSimulatorIndex] = useState(0);
+  const [simulatorSigning, setSimulatorSigning] = useState(false);
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
+  const [hasSignature, setHasSignature] = useState(false);
+  
+  const signatureCanvasRef = useRef(null);
+
   const companyId = user?.empresa_id || user?.tenant_id;
 
   useEffect(() => {
@@ -99,7 +122,7 @@ function TrilhasGerenciamentoPage() {
       const [trilhasRes, templatesRes, campaignsRes] = await Promise.all([
         axios.get(`${API}/api/trilhas-evidencias/${companyId}`, { headers }).catch(() => ({ data: { trilhas: [], stats: {} } })),
         axios.get(`${API}/api/trilhas-evidencias/templates`, { headers }).catch(() => ({ data: { templates: [] } })),
-        axios.get(`${API}/api/nr1/campaigns/company/${companyId}`, { headers }).catch(() => ({ data: [] }))
+        axios.get(`${API}/api/nr1/company/${companyId}/campaigns`, { headers }).catch(() => ({ data: [] }))
       ]);
 
       setTrilhas(trilhasRes.data?.trilhas || []);
@@ -111,6 +134,22 @@ function TrilhasGerenciamentoPage() {
       toast.error('Erro ao carregar dados');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadEmployees = async () => {
+    setLoadingEmployees(true);
+    try {
+      const response = await axios.get(
+        `${API}/api/employees/empresa/${companyId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setEmployees(response.data || []);
+    } catch (error) {
+      console.error('Error loading employees:', error);
+      toast.error('Erro ao carregar colaboradores');
+    } finally {
+      setLoadingEmployees(false);
     }
   };
 
@@ -168,7 +207,7 @@ function TrilhasGerenciamentoPage() {
 
       toast.success(response.data.message);
       
-      // Recarregar detalhes
+      // Reload details
       const updated = await axios.get(
         `${API}/api/trilhas-evidencias/${companyId}/${selectedTrilha.trilha.id}`,
         { headers: { Authorization: `Bearer ${token}` } }
@@ -198,6 +237,150 @@ function TrilhasGerenciamentoPage() {
     }
   };
 
+  // Open signature modal for current document
+  const handleOpenSignatureModal = (doc) => {
+    setCurrentDocument(doc);
+    setSelectedSigners([]);
+    setLinksGerados([]);
+    loadEmployees();
+    setShowSignatureModal(true);
+  };
+
+  // Toggle signer selection
+  const toggleSigner = (employee) => {
+    const isSelected = selectedSigners.some(s => s.id === employee.id);
+    if (isSelected) {
+      setSelectedSigners(selectedSigners.filter(s => s.id !== employee.id));
+    } else {
+      setSelectedSigners([...selectedSigners, employee]);
+    }
+  };
+
+  // Send signature requests
+  const handleSendSignatures = async () => {
+    if (selectedSigners.length === 0) {
+      toast.error('Selecione pelo menos um signatário');
+      return;
+    }
+
+    setSendingSignatures(true);
+    try {
+      const signers = selectedSigners.map(emp => ({
+        name: emp.name || emp.nome,
+        email: emp.email,
+        phone: emp.phone || emp.telefone,
+        role: 'colaborador',
+        user_id: emp.id
+      }));
+
+      const response = await axios.post(
+        `${API}/api/evidencias-nr1/assinaturas/solicitar`,
+        {
+          document_id: currentDocument.id,
+          signers,
+          send_sms: false,
+          expires_days: 7
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setLinksGerados(response.data.links || []);
+      toast.success(`${response.data.total_enviados} link(s) de assinatura criado(s)`);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao criar links');
+    } finally {
+      setSendingSignatures(false);
+    }
+  };
+
+  // Start simulator
+  const startSimulator = (type) => {
+    if (linksGerados.length === 0) {
+      toast.error('Nenhum link de assinatura disponível');
+      return;
+    }
+    setSimulatorType(type);
+    setSimulatorQueue(linksGerados.map(l => ({ ...l, signed: false })));
+    setSimulatorIndex(0);
+    setLgpdAccepted(false);
+    setHasSignature(false);
+    setShowSignatureModal(false);
+    setShowSimulatorModal(true);
+  };
+
+  // Sign in simulator
+  const handleSimulatorSign = async () => {
+    if (!lgpdAccepted) {
+      toast.error('Aceite os termos LGPD para continuar');
+      return;
+    }
+
+    if (simulatorType === 'celular' && !hasSignature) {
+      toast.error('Desenhe sua assinatura');
+      return;
+    }
+
+    setSimulatorSigning(true);
+    try {
+      const current = simulatorQueue[simulatorIndex];
+      
+      let signatureBase64 = null;
+      if (simulatorType === 'celular' && signatureCanvasRef.current) {
+        signatureBase64 = signatureCanvasRef.current.getTrimmedCanvas().toDataURL('image/png');
+      }
+
+      await axios.post(
+        `${API}/api/evidencias-nr1/assinaturas/assinar/${current.token}`,
+        {
+          consent_lgpd: true,
+          signature_base64: signatureBase64,
+          method: simulatorType === 'celular' ? 'draw' : 'typed'
+        }
+      );
+
+      // Update queue
+      const newQueue = [...simulatorQueue];
+      newQueue[simulatorIndex].signed = true;
+      setSimulatorQueue(newQueue);
+
+      // Clear canvas
+      if (signatureCanvasRef.current) {
+        signatureCanvasRef.current.clear();
+      }
+
+      // Next or finish
+      if (simulatorIndex < simulatorQueue.length - 1) {
+        setSimulatorIndex(simulatorIndex + 1);
+        setLgpdAccepted(false);
+        setHasSignature(false);
+      } else {
+        toast.success('Todas as assinaturas concluídas!');
+        setShowSimulatorModal(false);
+        
+        // Refresh trilha details
+        if (selectedTrilha?.trilha?.id) {
+          const updated = await axios.get(
+            `${API}/api/trilhas-evidencias/${companyId}/${selectedTrilha.trilha.id}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          setSelectedTrilha(updated.data);
+        }
+        loadData();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao assinar');
+    } finally {
+      setSimulatorSigning(false);
+    }
+  };
+
+  const clearCanvas = () => {
+    if (signatureCanvasRef.current) {
+      signatureCanvasRef.current.clear();
+      setHasSignature(false);
+    }
+  };
+
   const getEtapaIcon = (status) => {
     switch (status) {
       case 'completed': return <CheckCircle2 className="h-5 w-5 text-green-500" />;
@@ -205,6 +388,15 @@ function TrilhasGerenciamentoPage() {
       case 'awaiting_signature': return <Clock className="h-5 w-5 text-amber-500" />;
       default: return <Clock className="h-5 w-5 text-slate-400" />;
     }
+  };
+
+  const getCurrentEtapaDocument = () => {
+    if (!selectedTrilha?.trilha?.etapas) return null;
+    const currentEtapa = selectedTrilha.trilha.etapas.find(
+      e => e.ordem === selectedTrilha.trilha.etapa_atual
+    );
+    if (!currentEtapa?.documento_id) return null;
+    return selectedTrilha.documentos?.find(d => d.id === currentEtapa.documento_id);
   };
 
   if (loading) {
@@ -482,6 +674,33 @@ function TrilhasGerenciamentoPage() {
                   </p>
                 </div>
 
+                {/* Current Document Action */}
+                {selectedTrilha.trilha.status === 'active' && (
+                  <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-purple-300 font-medium flex items-center gap-2">
+                          <FileSignature className="h-4 w-4" />
+                          Documento da Etapa Atual
+                        </h4>
+                        <p className="text-sm text-purple-200/70 mt-1">
+                          {getCurrentEtapaDocument()?.title || 'Documento pendente'}
+                        </p>
+                      </div>
+                      {getCurrentEtapaDocument() && (
+                        <Button
+                          onClick={() => handleOpenSignatureModal(getCurrentEtapaDocument())}
+                          className="bg-purple-600 hover:bg-purple-700"
+                          data-testid="send-signature-btn"
+                        >
+                          <Send className="h-4 w-4 mr-2" />
+                          Enviar para Assinatura
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Etapas */}
                 <div>
                   <h4 className="text-sm font-medium text-slate-300 mb-3">Etapas da Trilha</h4>
@@ -557,6 +776,11 @@ function TrilhasGerenciamentoPage() {
                             <p className="text-sm text-white">{doc.title}</p>
                             <p className="text-xs text-slate-400">
                               {new Date(doc.created_at).toLocaleDateString('pt-BR')}
+                              {doc.required_signatures > 0 && (
+                                <span className="ml-2">
+                                  • Assinaturas: {doc.completed_signatures || 0}/{doc.required_signatures}
+                                </span>
+                              )}
                             </p>
                           </div>
                           <Badge variant="outline" className="border-slate-600 text-slate-300 text-xs">
@@ -607,6 +831,215 @@ function TrilhasGerenciamentoPage() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Signature Selection Modal */}
+      <Dialog open={showSignatureModal} onOpenChange={setShowSignatureModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSignature className="h-5 w-5 text-teal-400" />
+              Enviar para Assinatura
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Selecione os colaboradores que devem assinar este documento
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4 space-y-4">
+            {/* Document Info */}
+            {currentDocument && (
+              <div className="bg-slate-900/50 rounded-lg p-3">
+                <p className="text-sm text-white font-medium">{currentDocument.title}</p>
+                <p className="text-xs text-slate-400">{currentDocument.type}</p>
+              </div>
+            )}
+
+            {/* Employee List */}
+            {loadingEmployees ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-teal-400" />
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-60 overflow-y-auto">
+                {employees.length > 0 ? employees.map((emp) => {
+                  const isSelected = selectedSigners.some(s => s.id === emp.id);
+                  return (
+                    <div
+                      key={emp.id}
+                      onClick={() => toggleSigner(emp)}
+                      className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all ${
+                        isSelected ? 'bg-teal-500/20 border border-teal-500/50' : 'bg-slate-900/50 hover:bg-slate-700'
+                      }`}
+                    >
+                      <Checkbox checked={isSelected} />
+                      <div className="flex-1">
+                        <p className="text-sm text-white">{emp.name || emp.nome}</p>
+                        <p className="text-xs text-slate-400">
+                          {emp.email} • {emp.phone || emp.telefone || 'Sem telefone'}
+                        </p>
+                      </div>
+                      {isSelected && <Check className="h-4 w-4 text-teal-400" />}
+                    </div>
+                  );
+                }) : (
+                  <p className="text-center text-slate-400 py-4">Nenhum colaborador cadastrado</p>
+                )}
+              </div>
+            )}
+
+            {/* Selected Count */}
+            {selectedSigners.length > 0 && (
+              <p className="text-sm text-teal-400">
+                {selectedSigners.length} signatário(s) selecionado(s)
+              </p>
+            )}
+
+            {/* Links Generated */}
+            {linksGerados.length > 0 && (
+              <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+                <p className="text-green-300 font-medium mb-3">Links de assinatura criados!</p>
+                <div className="flex gap-2">
+                  <Button onClick={() => startSimulator('celular')} className="flex-1 bg-blue-600 hover:bg-blue-700">
+                    <Smartphone className="h-4 w-4 mr-2" />
+                    Simular Celular
+                  </Button>
+                  <Button onClick={() => startSimulator('email')} variant="outline" className="flex-1 border-slate-600">
+                    <Mail className="h-4 w-4 mr-2" />
+                    Simular Email
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowSignatureModal(false)} className="border-slate-600 text-slate-300">
+              Cancelar
+            </Button>
+            {linksGerados.length === 0 && (
+              <Button
+                onClick={handleSendSignatures}
+                disabled={sendingSignatures || selectedSigners.length === 0}
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                {sendingSignatures ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4 mr-2" />
+                )}
+                Gerar Links ({selectedSigners.length})
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Simulator Modal */}
+      <Dialog open={showSimulatorModal} onOpenChange={setShowSimulatorModal}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md p-0 overflow-hidden">
+          {/* Phone Frame */}
+          <div className="bg-slate-800 p-3 flex items-center justify-between border-b border-slate-700">
+            <div className="flex items-center gap-2">
+              {simulatorType === 'celular' ? (
+                <Smartphone className="h-4 w-4 text-teal-400" />
+              ) : (
+                <Mail className="h-4 w-4 text-teal-400" />
+              )}
+              <span className="text-sm text-white">
+                Simulador de {simulatorType === 'celular' ? 'Celular' : 'Email'}
+              </span>
+            </div>
+            <span className="text-xs text-slate-400">
+              {simulatorIndex + 1}/{simulatorQueue.length}
+            </span>
+          </div>
+
+          <div className="p-6 space-y-4">
+            {simulatorQueue[simulatorIndex] && (
+              <>
+                {/* Signer Info */}
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <UserCheck className="h-8 w-8 text-teal-400" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">
+                    {simulatorQueue[simulatorIndex].signer_name}
+                  </h3>
+                  <p className="text-sm text-slate-400">
+                    {simulatorQueue[simulatorIndex].signer_phone || simulatorQueue[simulatorIndex].signer_email}
+                  </p>
+                </div>
+
+                {/* Document Title */}
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-xs text-slate-400">Documento</p>
+                  <p className="text-sm text-white font-medium">{currentDocument?.title}</p>
+                </div>
+
+                {/* Signature Area */}
+                {simulatorType === 'celular' && (
+                  <div>
+                    <label className="text-sm text-slate-300 mb-2 block">Desenhe sua assinatura:</label>
+                    <div className="border-2 border-dashed border-slate-600 rounded-lg bg-white relative">
+                      <SignatureCanvas
+                        ref={signatureCanvasRef}
+                        canvasProps={{
+                          width: 350,
+                          height: 150,
+                          className: 'signature-canvas rounded-lg'
+                        }}
+                        onEnd={() => setHasSignature(true)}
+                      />
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearCanvas}
+                      className="mt-2 text-slate-400 hover:text-white"
+                    >
+                      <RefreshCw className="h-3 w-3 mr-1" />
+                      Limpar
+                    </Button>
+                  </div>
+                )}
+
+                {/* LGPD Consent */}
+                <div 
+                  className="flex items-start gap-3 p-3 bg-slate-800 rounded-lg cursor-pointer"
+                  onClick={() => setLgpdAccepted(!lgpdAccepted)}
+                >
+                  <Checkbox checked={lgpdAccepted} />
+                  <p className="text-xs text-slate-300">
+                    Declaro que li e concordo com os termos da LGPD para assinatura digital deste documento.
+                  </p>
+                </div>
+
+                {/* Progress Bar */}
+                <Progress 
+                  value={((simulatorIndex + 1) / simulatorQueue.length) * 100} 
+                  className="h-2"
+                />
+              </>
+            )}
+          </div>
+
+          <DialogFooter className="p-4 bg-slate-800 border-t border-slate-700">
+            <Button
+              onClick={handleSimulatorSign}
+              disabled={simulatorSigning || !lgpdAccepted || (simulatorType === 'celular' && !hasSignature)}
+              className="w-full bg-teal-600 hover:bg-teal-700"
+              data-testid="sign-simulator-btn"
+            >
+              {simulatorSigning ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <PenTool className="h-4 w-4 mr-2" />
+              )}
+              {simulatorIndex < simulatorQueue.length - 1 ? 'Assinar e Próximo' : 'Assinar e Finalizar'}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
