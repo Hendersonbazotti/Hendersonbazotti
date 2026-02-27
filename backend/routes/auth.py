@@ -510,7 +510,7 @@ async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_
     if current_user["role"] not in ["admin", "empresa", "admin_empresa"]:
         raise HTTPException(status_code=403, detail="Apenas administradores podem convidar usuários")
     
-    allowed_roles = ["rh", "ouvidoria", "admin_empresa"]
+    allowed_roles = ["rh", "ouvidoria", "admin_empresa", "gestor", "diretor"]
     if data.role not in allowed_roles:
         raise HTTPException(status_code=400, detail=f"Role inválido. Apenas: {', '.join(allowed_roles)}")
     
