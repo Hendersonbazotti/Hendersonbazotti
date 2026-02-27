@@ -1,0 +1,104 @@
+{
+  "summary": "Bug fixes validated for Colaboradores page: 1) PUT shifts/roles endpoints working, 2) 15 colaboradores displayed with complete data (Nome, Setor, Cargo, Turno), 3) Edit modal now shows pre-filled Setor/Turno/Cargo dropdowns, 4) Copy invite button working with clipboard fallback, 5) Route /dashboard/empresa/colaboradores accessible.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_colaboradores_bugfix.py",
+    "/app/test_reports/pytest/pytest_colaboradores_bugfix.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Fixed: Edit modal dropdowns now use s.id instead of s.name as SelectItem value, enabling proper pre-selection",
+    "Fixed: Added Cargo dropdown to Edit modal 'Dados de Trabalho' tab",
+    "Fixed: fetchData now transforms colaboradores to include resolved setor/turno/cargo names from IDs",
+    "Fixed: handleGerarConvite now has clipboard API fallback for browsers without navigator.clipboard support",
+    "All 15 colaboradores display correctly with Nome, Setor, Cargo, Turno columns"
+  ],
+  "updated_files": [
+    "/app/frontend/src/pages/ColaboradoresPage.jsx"
+  ],
+  "success_rate": {
+    "backend": "100% (9 passed, 1 skipped)",
+    "frontend": "100% - All features working"
+  },
+  "test_credentials": {
+    "empresa_email": "hendersonbazotti+nr1@gmail.com",
+    "empresa_password": "Palavra10-Palavra20-2026*Palavra30*Palavra40",
+    "company_id": "empresa-prod-teste"
+  },
+  "seed_data_creation": "Used existing 15 colaboradores with names like Ana Paula Silva, Bruno Costa Santos, etc.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Colaboradores page fully functional. 15 colaboradores exist with complete data. Edit modal pre-fills Setor/Turno/Cargo. Copy invite button works. Route is /dashboard/empresa/colaboradores.",
+  "verified_features": [
+    {
+      "feature": "PUT /api/nr1/company/{company_id}/shifts/{shift_id}",
+      "status": "PASS",
+      "notes": "Turno update working, tested with name change and revert"
+    },
+    {
+      "feature": "PUT /api/nr1/company/{company_id}/roles/{role_id}",
+      "status": "PASS",
+      "notes": "Cargo update working, tested with name change and revert"
+    },
+    {
+      "feature": "PUT /api/empresa/{empresa_id}/colaboradores/{colaborador_id}",
+      "status": "PASS",
+      "notes": "Colaborador update working"
+    },
+    {
+      "feature": "POST /api/empresa/{empresa_id}/colaboradores/{colaborador_id}/gerar-convite",
+      "status": "PASS",
+      "notes": "Returns convite_texto with portal_url pointing to /portal-colaborador"
+    },
+    {
+      "feature": "Table shows 15 colaboradores with Nome, Setor, Cargo, Turno",
+      "status": "PASS",
+      "notes": "IDs are resolved to names using structure lookup"
+    },
+    {
+      "feature": "Edit button opens modal with pre-filled data",
+      "status": "PASS",
+      "notes": "Fixed - Setor/Turno/Cargo dropdowns now show selected values"
+    },
+    {
+      "feature": "Copy invite button generates link to /portal-colaborador",
+      "status": "PASS",
+      "notes": "Fixed - Added clipboard fallback, toast shows 'Convite copiado!'"
+    }
+  ],
+  "mocked_apis": {
+    "SMTP_email": "MOCKED via mailto: link",
+    "Zenvia_SMS": "MOCKED - not configured",
+    "Telemedicina": "MOCKED - endpoint mockado"
+  },
+  "fixes_applied": [
+    {
+      "issue": "Edit modal Setor/Turno/Cargo dropdowns showing empty",
+      "fix": "Changed SelectItem value from s.name to s.id to match formData values",
+      "file": "/app/frontend/src/pages/ColaboradoresPage.jsx"
+    },
+    {
+      "issue": "Missing Cargo dropdown in Edit modal",
+      "fix": "Added Cargo Select component with cargos.map",
+      "file": "/app/frontend/src/pages/ColaboradoresPage.jsx"
+    },
+    {
+      "issue": "Table showing empty setor/turno/cargo columns",
+      "fix": "fetchData now fetches structure and creates lookup maps to resolve IDs to names",
+      "file": "/app/frontend/src/pages/ColaboradoresPage.jsx"
+    },
+    {
+      "issue": "Copy invite showing 'Erro ao gerar convite'",
+      "fix": "Added clipboard API fallback using document.execCommand('copy')",
+      "file": "/app/frontend/src/pages/ColaboradoresPage.jsx"
+    }
+  ]
+}
