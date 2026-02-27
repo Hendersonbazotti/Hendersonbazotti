@@ -256,6 +256,16 @@ function EmpresaSidebar() {
             {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
             Biblioteca de Evidências
           </Link>
+          <Link 
+            to="/dashboard/empresa/trilhas-evidencias" 
+            className={linkClass('/dashboard/empresa/trilhas-evidencias', true)}
+            onClick={handleBlockedClick}
+            data-testid="sidebar-trilhas-evidencias"
+          >
+            <Route className="h-4 w-4 mr-2 text-purple-400" />
+            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
+            Trilhas Automatizadas
+          </Link>
 
           {/* Financeiro */}
           <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2 font-semibold">Financeiro</p>
