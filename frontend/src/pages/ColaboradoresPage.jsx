@@ -674,16 +674,17 @@ function ColaboradoresPage() {
 
   const openEditModal = (colab) => {
     setFormData({
-      nome_completo: colab.nome_completo,
-      cpf: colab.cpf,
-      telefone: colab.telefone || '',
+      nome_completo: colab.nome || colab.nome_completo || colab.name || '',
+      cpf: colab.cpf || '',
+      telefone: colab.telefone || colab.phone || '',
       cidade: colab.cidade || '',
       cep: colab.cep || '',
       endereco: colab.endereco || '',
       email: colab.email || '',
       sexo: colab.sexo || 'M',
-      setor: colab.setor || '',
-      turno: colab.turno || '',
+      setor: colab.setor_id || colab.setor || '',
+      turno: colab.turno_id || colab.turno || '',
+      cargo: colab.cargo_id || colab.cargo || '',
       horario_entrada: colab.horario_entrada || '08:00',
       horario_saida: colab.horario_saida || '18:00',
       horario_intervalo: colab.horario_intervalo || '12:00-13:30',
