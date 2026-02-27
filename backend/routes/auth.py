@@ -523,7 +523,9 @@ async def invite_company_user(empresa_id: str, data: CompanyUserInvite, current_
     role_panel_map = {
         "rh": "empresa",
         "admin_empresa": "empresa",
-        "ouvidoria": "ouvidoria"
+        "ouvidoria": "ouvidoria",
+        "gestor": "empresa",
+        "diretor": "empresa"
     }
     
     invite_data = {
