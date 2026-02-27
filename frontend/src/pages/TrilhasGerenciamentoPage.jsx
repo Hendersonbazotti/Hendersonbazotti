@@ -795,7 +795,7 @@ function TrilhasGerenciamentoPage() {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="py-4 space-y-6">
+              <div className="py-4 space-y-4">
                 {/* Progress */}
                 <div className="bg-slate-900/50 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
@@ -835,122 +835,205 @@ function TrilhasGerenciamentoPage() {
                   </div>
                 )}
 
-                {/* Etapas */}
-                <div>
-                  <h4 className="text-sm font-medium text-slate-300 mb-3">Etapas da Trilha</h4>
-                  <div className="space-y-2">
-                    {selectedTrilha.trilha.etapas?.map((etapa, index) => {
-                      const isCurrentEtapa = etapa.ordem === selectedTrilha.trilha.etapa_atual;
-                      const etapaConfig = ETAPA_STATUS_CONFIG[etapa.status] || ETAPA_STATUS_CONFIG.pending;
-                      
-                      return (
-                        <div 
-                          key={etapa.id}
-                          className={`flex items-center gap-4 p-3 rounded-lg transition-all ${
-                            isCurrentEtapa ? 'bg-purple-500/20 border border-purple-500/50' : 'bg-slate-900/50'
-                          }`}
-                        >
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                            etapa.status === 'completed' ? 'bg-green-500/20' :
-                            etapa.status === 'in_progress' ? 'bg-blue-500/20' :
-                            'bg-slate-700'
-                          }`}>
-                            {getEtapaIcon(etapa.status)}
-                          </div>
-                          
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-white">{etapa.nome}</span>
-                              {isCurrentEtapa && (
-                                <Badge variant="outline" className="border-purple-500 text-purple-400 text-xs">
-                                  Atual
-                                </Badge>
+                {/* Tabs */}
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                  <TabsList className="grid w-full grid-cols-3 bg-slate-900">
+                    <TabsTrigger value="etapas" className="data-[state=active]:bg-purple-600">
+                      <Target className="h-4 w-4 mr-2" />
+                      Etapas
+                    </TabsTrigger>
+                    <TabsTrigger value="timeline" className="data-[state=active]:bg-purple-600" data-testid="timeline-tab">
+                      <History className="h-4 w-4 mr-2" />
+                      Timeline
+                    </TabsTrigger>
+                    <TabsTrigger value="documentos" className="data-[state=active]:bg-purple-600">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Documentos
+                    </TabsTrigger>
+                  </TabsList>
+
+                  {/* Etapas Tab */}
+                  <TabsContent value="etapas" className="mt-4">
+                    <div className="space-y-2">
+                      {selectedTrilha.trilha.etapas?.map((etapa, index) => {
+                        const isCurrentEtapa = etapa.ordem === selectedTrilha.trilha.etapa_atual;
+                        const etapaConfig = ETAPA_STATUS_CONFIG[etapa.status] || ETAPA_STATUS_CONFIG.pending;
+                        
+                        return (
+                          <div 
+                            key={etapa.id}
+                            className={`flex items-center gap-4 p-3 rounded-lg transition-all ${
+                              isCurrentEtapa ? 'bg-purple-500/20 border border-purple-500/50' : 'bg-slate-900/50'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                              etapa.status === 'completed' ? 'bg-green-500/20' :
+                              etapa.status === 'in_progress' ? 'bg-blue-500/20' :
+                              'bg-slate-700'
+                            }`}>
+                              {getEtapaIcon(etapa.status)}
+                            </div>
+                            
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-white">{etapa.nome}</span>
+                                {isCurrentEtapa && (
+                                  <Badge variant="outline" className="border-purple-500 text-purple-400 text-xs">
+                                    Atual
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-400">{etapa.descricao}</p>
+                              {etapa.requer_assinatura && etapa.assinaturas_obrigatorias.length > 0 && (
+                                <p className="text-xs text-amber-400 mt-1">
+                                  Requer assinatura: {etapa.assinaturas_obrigatorias.join(', ').toUpperCase()}
+                                </p>
                               )}
                             </div>
-                            <p className="text-xs text-slate-400">{etapa.descricao}</p>
-                            {etapa.requer_assinatura && etapa.assinaturas_obrigatorias.length > 0 && (
-                              <p className="text-xs text-amber-400 mt-1">
-                                Requer assinatura: {etapa.assinaturas_obrigatorias.join(', ').toUpperCase()}
-                              </p>
+
+                            <Badge className={`${etapaConfig.color} text-white text-xs`}>
+                              {etapaConfig.label}
+                            </Badge>
+
+                            {etapa.documento_id && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigate(`/dashboard/empresa/biblioteca-evidencias`);
+                                }}
+                                className="text-slate-400 hover:text-white"
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
                             )}
                           </div>
+                        );
+                      })}
+                    </div>
+                  </TabsContent>
 
-                          <Badge className={`${etapaConfig.color} text-white text-xs`}>
-                            {etapaConfig.label}
-                          </Badge>
+                  {/* Timeline Tab */}
+                  <TabsContent value="timeline" className="mt-4">
+                    {loadingTimeline ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
+                      </div>
+                    ) : timeline.length > 0 ? (
+                      <div className="relative">
+                        {/* Timeline vertical line */}
+                        <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-purple-500 via-blue-500 to-green-500" />
+                        
+                        <div className="space-y-4">
+                          {timeline.map((item, index) => {
+                            const color = getTimelineColor(item.tipo, item.status);
+                            const isLast = index === timeline.length - 1;
+                            
+                            return (
+                              <div key={index} className="relative flex items-start gap-4 pl-2">
+                                {/* Icon circle */}
+                                <div className={`relative z-10 w-8 h-8 rounded-full ${color} flex items-center justify-center text-white shadow-lg ${
+                                  item.tipo === 'inicio' ? 'ring-2 ring-purple-400 ring-offset-2 ring-offset-slate-800' :
+                                  item.tipo === 'conclusao' ? 'ring-2 ring-green-400 ring-offset-2 ring-offset-slate-800' : ''
+                                }`}>
+                                  {getTimelineIcon(item.icone, item.tipo)}
+                                </div>
+                                
+                                {/* Content */}
+                                <div className={`flex-1 pb-4 ${!isLast ? 'border-b border-slate-700/50' : ''}`}>
+                                  <div className="flex items-center justify-between">
+                                    <h4 className="text-sm font-medium text-white">{item.titulo}</h4>
+                                    <span className="text-xs text-slate-500">
+                                      {formatTimelineDate(item.data)}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-slate-400 mt-1">{item.descricao}</p>
+                                  {item.status && (
+                                    <Badge 
+                                      className={`mt-2 text-xs ${
+                                        item.status === 'completed' ? 'bg-green-500/20 text-green-400' :
+                                        item.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
+                                        'bg-slate-500/20 text-slate-400'
+                                      }`}
+                                    >
+                                      {ETAPA_STATUS_CONFIG[item.status]?.label || item.status}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <History className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+                        <p className="text-slate-400">Nenhum evento registrado ainda</p>
+                      </div>
+                    )}
+                  </TabsContent>
 
-                          {etapa.documento_id && (
+                  {/* Documentos Tab */}
+                  <TabsContent value="documentos" className="mt-4">
+                    {selectedTrilha.documentos?.length > 0 ? (
+                      <div>
+                        {selectedTrilha.documentos.length >= 2 && (
+                          <div className="flex justify-end mb-3">
                             <Button
                               size="sm"
-                              variant="ghost"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/dashboard/empresa/biblioteca-evidencias`);
-                              }}
-                              className="text-slate-400 hover:text-white"
+                              variant="outline"
+                              onClick={() => handleDownloadDossie()}
+                              className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10"
+                              data-testid="download-dossie-btn"
                             >
-                              <Eye className="h-4 w-4" />
+                              <Book className="h-4 w-4 mr-2" />
+                              Baixar Dossiê Completo
                             </Button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Documentos Gerados */}
-                {selectedTrilha.documentos?.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-sm font-medium text-slate-300">Documentos Gerados</h4>
-                      {selectedTrilha.documentos.length >= 2 && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleDownloadDossie()}
-                          className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10"
-                          data-testid="download-dossie-btn"
-                        >
-                          <Book className="h-4 w-4 mr-2" />
-                          Baixar Dossiê Completo
-                        </Button>
-                      )}
-                    </div>
-                    <div className="grid gap-2">
-                      {selectedTrilha.documentos.map((doc) => (
-                        <div key={doc.id} className="flex items-center gap-3 p-3 bg-slate-900/50 rounded-lg group">
-                          <FileText className="h-5 w-5 text-teal-400" />
-                          <div className="flex-1">
-                            <p className="text-sm text-white">{doc.title}</p>
-                            <p className="text-xs text-slate-400">
-                              {new Date(doc.created_at).toLocaleDateString('pt-BR')}
-                              {doc.required_signatures > 0 && (
-                                <span className="ml-2">
-                                  • Assinaturas: {doc.completed_signatures || 0}/{doc.required_signatures}
-                                </span>
-                              )}
-                            </p>
                           </div>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDownloadPdf(doc.id);
-                            }}
-                            className="opacity-0 group-hover:opacity-100 text-teal-400 hover:text-teal-300 transition-opacity"
-                            data-testid={`download-pdf-${doc.id}`}
-                          >
-                            <Download className="h-4 w-4" />
-                          </Button>
-                          <Badge variant="outline" className="border-slate-600 text-slate-300 text-xs">
-                            {doc.status}
-                          </Badge>
+                        )}
+                        <div className="grid gap-2">
+                          {selectedTrilha.documentos.map((doc) => (
+                            <div key={doc.id} className="flex items-center gap-3 p-3 bg-slate-900/50 rounded-lg group hover:bg-slate-900/70 transition-colors">
+                              <FileText className="h-5 w-5 text-teal-400" />
+                              <div className="flex-1">
+                                <p className="text-sm text-white">{doc.title}</p>
+                                <p className="text-xs text-slate-400">
+                                  {new Date(doc.created_at).toLocaleDateString('pt-BR')}
+                                  {doc.required_signatures > 0 && (
+                                    <span className="ml-2">
+                                      • Assinaturas: {doc.completed_signatures || 0}/{doc.required_signatures}
+                                    </span>
+                                  )}
+                                </p>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDownloadPdf(doc.id);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 text-teal-400 hover:text-teal-300 transition-opacity"
+                                data-testid={`download-pdf-${doc.id}`}
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                              <Badge variant="outline" className="border-slate-600 text-slate-300 text-xs">
+                                {doc.status}
+                              </Badge>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <FileText className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+                        <p className="text-slate-400">Nenhum documento gerado ainda</p>
+                      </div>
+                    )}
+                  </TabsContent>
+                </Tabs>
               </div>
 
               <DialogFooter className="flex gap-2">
