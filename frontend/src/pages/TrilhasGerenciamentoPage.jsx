@@ -238,6 +238,67 @@ function TrilhasGerenciamentoPage() {
     }
   };
 
+  // Download PDF of a single document
+  const handleDownloadPdf = async (documentoId) => {
+    if (!selectedTrilha?.trilha?.id) return;
+    
+    try {
+      toast.info('Gerando PDF...');
+      const response = await axios.get(
+        `${API}/api/trilhas-evidencias/${companyId}/${selectedTrilha.trilha.id}/documento/${documentoId}/pdf`,
+        { 
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob'
+        }
+      );
+      
+      // Create download link
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `documento_${documentoId.slice(0, 8)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('PDF baixado com sucesso!');
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      toast.error('Erro ao gerar PDF');
+    }
+  };
+
+  // Download complete dossie PDF
+  const handleDownloadDossie = async () => {
+    if (!selectedTrilha?.trilha?.id) return;
+    
+    try {
+      toast.info('Gerando dossiê completo... Isso pode levar alguns segundos.');
+      const response = await axios.get(
+        `${API}/api/trilhas-evidencias/${companyId}/${selectedTrilha.trilha.id}/dossie/pdf`,
+        { 
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob'
+        }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dossie_nr1_${selectedTrilha.trilha.id.slice(0, 8)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('Dossiê baixado com sucesso!');
+    } catch (error) {
+      console.error('Error downloading dossie:', error);
+      toast.error('Erro ao gerar dossiê');
+    }
+  };
+
   // Open signature modal for current document
   const handleOpenSignatureModal = (doc) => {
     setCurrentDocument(doc);
