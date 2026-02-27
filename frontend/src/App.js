@@ -672,6 +672,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/gestao-usuarios" 
+              element={
+                <PrivateRoute role="empresa">
+                  <GestaoUsuariosPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
