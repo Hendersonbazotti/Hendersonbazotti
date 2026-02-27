@@ -5,7 +5,7 @@ import axios from 'axios';
 import { 
   BarChart3, Building2, Users, Settings, GraduationCap, Heart, Brain, 
   Lightbulb, BookOpen, UserCheck, FileText, ClipboardList, Calendar, 
-  CreditCard, LogOut, Eye, Lock, FolderOpen
+  CreditCard, LogOut, Eye, Lock, FolderOpen, Route
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
