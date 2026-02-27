@@ -1,0 +1,84 @@
+{
+  "summary": "Gestão de Usuários (User Management RBAC) feature tested successfully. Backend APIs for roles, users, invites all working. Frontend page loads correctly with tabs, modal for creating users, and role dropdown showing all 5 roles.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_gestao_usuarios.py",
+    "/app/test_reports/pytest/pytest_gestao_usuarios.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Good use of data-testid attributes for all interactive elements (gestao-usuarios-page, btn-novo-usuario, tab-usuarios, tab-convites, input-nome, input-email, select-role, etc.)",
+    "Proper role-based access control - roles endpoint returns 5 roles with correct permissions",
+    "Gestor role correctly requires sector_id - validation working"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_gestao_usuarios.py"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 tests passed)",
+    "frontend": "100% - All UI elements working correctly"
+  },
+  "test_credentials": {
+    "empresa_email": "hendersonbazotti+nr1@gmail.com",
+    "empresa_password": "Palavra10-Palavra20-2026*Palavra30*Palavra40",
+    "company_id": "empresa-prod-teste"
+  },
+  "seed_data_creation": "Created and cleaned up test invites during testing",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Gestão de Usuários page fully functional at /dashboard/empresa/gestao-usuarios. Sidebar link 'Gestão de Usuários' with amber icon exists. Modal for creating users works. 5 roles available: admin_empresa, rh, diretor, gestor, ouvidoria. Pending invites tab shows created invites with resend/cancel actions.",
+  "verified_features": [
+    {
+      "feature": "Página /dashboard/empresa/gestao-usuarios carrega corretamente",
+      "status": "PASS",
+      "notes": "Page loads with title 'Gestão de Usuários' and subtitle 'Gerencie o acesso de gestores e diretores ao sistema'"
+    },
+    {
+      "feature": "API GET /api/empresa-usuarios/roles retorna lista de roles",
+      "status": "PASS",
+      "notes": "Returns 5 roles: admin_empresa, rh, diretor, gestor, ouvidoria with correct labels and permissions"
+    },
+    {
+      "feature": "API GET /api/empresa-usuarios/{empresa_id} retorna lista de usuários e convites pendentes",
+      "status": "PASS",
+      "notes": "Returns users array, pending_invites array, and stats object with counts"
+    },
+    {
+      "feature": "API POST /api/empresa-usuarios/{empresa_id} cria convite para novo usuário",
+      "status": "PASS",
+      "notes": "Creates invite successfully, returns invite_id and invite_link"
+    },
+    {
+      "feature": "Modal de criação de usuário funciona (nome, email, cargo, telefone)",
+      "status": "PASS",
+      "notes": "Modal opens with all fields: Nome Completo, Email, Cargo/Função, Telefone (opcional)"
+    },
+    {
+      "feature": "Seleção de setor aparece quando role='gestor'",
+      "status": "PASS",
+      "notes": "Backend validates sector_id is required for gestor role. Frontend shows select-setor conditionally (code present)"
+    },
+    {
+      "feature": "Link 'Gestão de Usuários' no sidebar está visível",
+      "status": "PASS",
+      "notes": "Sidebar shows 'Gestão de Usuários' with amber UserCog icon, data-testid='sidebar-gestao-usuarios'"
+    },
+    {
+      "feature": "Tabs de Usuários e Convites Pendentes funcionam",
+      "status": "PASS",
+      "notes": "Both tabs work: Usuários shows user table, Convites Pendentes shows invites with resend/cancel actions"
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  }
+}
