@@ -735,7 +735,7 @@ async def iniciar_trilha(
     user_id = user.get("id") or user.get("_id")
     
     # Buscar campanha
-    campaign = await db.campaigns.find_one({"id": trilha.campaign_id}, {"_id": 0})
+    campaign = await db.nr1_campaigns.find_one({"id": trilha.campaign_id}, {"_id": 0})
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
