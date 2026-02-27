@@ -266,6 +266,16 @@ function EmpresaSidebar() {
             {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
             Trilhas Automatizadas
           </Link>
+          <Link 
+            to="/dashboard/empresa/arquivo-campanhas" 
+            className={`${linkClass('/dashboard/empresa/arquivo-campanhas', true)} bg-teal-600/20 border border-teal-500/30`}
+            onClick={handleBlockedClick}
+            data-testid="sidebar-arquivo-campanhas"
+          >
+            <Archive className="h-4 w-4 mr-2 text-teal-400" />
+            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
+            Arquivo de Campanhas
+          </Link>
 
           {/* Financeiro */}
           <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2 font-semibold">Financeiro</p>
