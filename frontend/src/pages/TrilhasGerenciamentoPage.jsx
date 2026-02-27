@@ -200,11 +200,38 @@ function TrilhasGerenciamentoPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSelectedTrilha(response.data);
+      setActiveTab('etapas');
+      setTimeline([]);
       setShowDetailModal(true);
     } catch (error) {
       toast.error('Erro ao carregar detalhes');
     }
   };
+
+  const loadTimeline = async () => {
+    if (!selectedTrilha?.trilha?.id) return;
+    
+    setLoadingTimeline(true);
+    try {
+      const response = await axios.get(
+        `${API}/api/trilhas-evidencias/${companyId}/${selectedTrilha.trilha.id}/timeline`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setTimeline(response.data?.timeline || []);
+    } catch (error) {
+      console.error('Error loading timeline:', error);
+      toast.error('Erro ao carregar timeline');
+    } finally {
+      setLoadingTimeline(false);
+    }
+  };
+
+  // Load timeline when tab changes
+  useEffect(() => {
+    if (activeTab === 'timeline' && timeline.length === 0 && selectedTrilha?.trilha?.id) {
+      loadTimeline();
+    }
+  }, [activeTab, selectedTrilha]);
 
   const handleAdvanceEtapa = async () => {
     if (!selectedTrilha?.trilha?.id) return;
