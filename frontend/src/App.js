@@ -654,6 +654,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/trilhas-evidencias" 
+              element={
+                <PrivateRoute role="empresa">
+                  <TrilhasGerenciamentoPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
