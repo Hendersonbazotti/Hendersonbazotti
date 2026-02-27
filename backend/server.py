@@ -2539,6 +2539,10 @@ app.include_router(trilhas_evidencias_router.router)
 arquivo_campanhas_router.set_dependencies(db, get_current_user)
 app.include_router(arquivo_campanhas_router.router)
 
+# Gestão de Usuários da Empresa (RBAC)
+empresa_usuarios_router.set_dependencies(db, get_current_user)
+app.include_router(empresa_usuarios_router.router)
+
 # Include Evidências RH router (migrado para routes/evidencias_rh.py)
 evidencias_rh_router.set_dependencies(db, get_current_user, require_company_access)
 app.include_router(evidencias_rh_router.router)
