@@ -206,20 +206,53 @@ function ColaboradoresPage() {
   const fetchData = async (cId) => {
     setLoading(true);
     try {
-      // Buscar apenas colaboradores - stats calculados localmente para consistência
-      const colabRes = await axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
-        headers: { Authorization: `Bearer ${token}` },
-        params: { status: statusFilter || undefined }
-      }).catch((err) => {
-        console.error('Erro ao buscar colaboradores:', err);
-        return { data: [] };
-      });
+      // Buscar colaboradores e estrutura em paralelo
+      const [colabRes, structureRes] = await Promise.all([
+        axios.get(`${API}/api/empresa/${cId}/colaboradores`, {
+          headers: { Authorization: `Bearer ${token}` },
+          params: { status: statusFilter || undefined }
+        }).catch((err) => {
+          console.error('Erro ao buscar colaboradores:', err);
+          return { data: [] };
+        }),
+        axios.get(`${API}/api/nr1/company/${cId}/structure`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).catch(() => ({ data: { departments: [], shifts: [], roles: [] } }))
+      ]);
       
       const colaboradoresList = colabRes.data || [];
-      setColaboradores(colaboradoresList);
+      const structureData = structureRes.data || {};
+      
+      // Criar mapas de lookup para resolver IDs para nomes
+      const setoresMap = {};
+      const turnosMap = {};
+      const cargosMap = {};
+      
+      (structureData.departments || []).forEach(d => {
+        setoresMap[d.id] = d.name;
+      });
+      (structureData.shifts || []).forEach(s => {
+        turnosMap[s.id] = s.name;
+      });
+      (structureData.roles || []).forEach(r => {
+        cargosMap[r.id] = r.name;
+      });
+      
+      // Transformar colaboradores para incluir nomes resolvidos
+      const transformedColaboradores = colaboradoresList.map(c => ({
+        ...c,
+        // Resolver nome
+        nome_completo: c.nome || c.nome_completo || c.name || '',
+        // Resolver setor, turno, cargo de IDs para nomes
+        setor: setoresMap[c.setor_id] || c.setor || '',
+        turno: turnosMap[c.turno_id] || c.turno || '',
+        cargo: cargosMap[c.cargo_id] || c.cargo || ''
+      }));
+      
+      setColaboradores(transformedColaboradores);
       
       // Calcular stats localmente a partir dos colaboradores (fonte única de verdade)
-      const calculatedStats = calculateStatsFromColaboradores(colaboradoresList);
+      const calculatedStats = calculateStatsFromColaboradores(transformedColaboradores);
       setStats(calculatedStats);
     } catch (error) {
       console.error('Error fetching data:', error);
