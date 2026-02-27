@@ -1781,6 +1781,23 @@ function ColaboradoresPage() {
                   </Select>
                 </div>
                 
+                <div>
+                  <Label>Cargo</Label>
+                  <Select 
+                    value={formData.cargo} 
+                    onValueChange={(v) => setFormData({ ...formData, cargo: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione o cargo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cargos.map((c, idx) => (
+                        <SelectItem key={c.id || idx} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
                 <div className="col-span-2">
                   <Label className="flex items-center gap-2">
                     <Timer className="h-4 w-4" />
