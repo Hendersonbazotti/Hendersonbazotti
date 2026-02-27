@@ -1266,3 +1266,459 @@ async def obter_timeline(
         "progresso": trilha.get("progresso_percentual", 0),
         "timeline": timeline
     }
+
+
+# ============ PDF GENERATION ============
+
+from fastapi.responses import StreamingResponse
+import io
+
+# CSS profissional para os documentos PDF
+PDF_CSS = """
+@page {
+    size: A4;
+    margin: 2cm;
+}
+
+body {
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #333;
+}
+
+.documento-nr1 {
+    max-width: 100%;
+}
+
+.doc-header {
+    text-align: center;
+    border-bottom: 2px solid #0d9488;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.doc-header h1 {
+    color: #0d9488;
+    font-size: 20pt;
+    margin: 0;
+    font-weight: bold;
+}
+
+.doc-header h2 {
+    color: #666;
+    font-size: 14pt;
+    margin: 8px 0;
+    font-weight: normal;
+}
+
+.doc-header .empresa {
+    font-size: 12pt;
+    color: #999;
+    margin-top: 10px;
+}
+
+.doc-body {
+    margin-bottom: 30px;
+}
+
+.doc-body h3 {
+    color: #0d9488;
+    font-size: 13pt;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 5px;
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+.doc-body p {
+    text-align: justify;
+    margin: 10px 0;
+}
+
+.doc-body ul, .doc-body ol {
+    margin: 10px 0;
+    padding-left: 30px;
+}
+
+.doc-body li {
+    margin: 5px 0;
+}
+
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.info-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.info-table td:first-child {
+    width: 40%;
+    color: #666;
+}
+
+.action-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.action-table th, .action-table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.action-table th {
+    background: #f5f5f5;
+    font-weight: bold;
+    color: #333;
+}
+
+.doc-footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.doc-footer .timestamp {
+    font-size: 9pt;
+    color: #999;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.assinatura-area {
+    margin-top: 50px;
+}
+
+.assinatura-area p {
+    margin: 30px 0;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+    max-width: 300px;
+}
+
+.dossie .doc-body ol {
+    background: #f9f9f9;
+    padding: 20px 40px;
+    border-radius: 5px;
+}
+
+/* Signatures section */
+.signatures-section {
+    margin-top: 30px;
+    page-break-inside: avoid;
+}
+
+.signature-item {
+    display: inline-block;
+    width: 45%;
+    margin: 10px 2%;
+    text-align: center;
+    vertical-align: top;
+}
+
+.signature-item img {
+    max-width: 150px;
+    max-height: 60px;
+    margin-bottom: 5px;
+}
+
+.signature-item .signer-name {
+    font-weight: bold;
+    font-size: 10pt;
+}
+
+.signature-item .signed-at {
+    font-size: 8pt;
+    color: #666;
+}
+
+/* Header logo placeholder */
+.header-logo {
+    text-align: right;
+    margin-bottom: 20px;
+}
+
+.header-logo img {
+    max-height: 50px;
+}
+
+/* Status badge */
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.status-badge.signed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+"""
+
+
+@router.get("/{company_id}/{trilha_id}/documento/{documento_id}/pdf")
+async def gerar_pdf_documento(
+    company_id: str,
+    trilha_id: str,
+    documento_id: str,
+    include_signatures: bool = True,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Gera PDF de um documento da trilha"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    # Buscar documento
+    doc = await db.evidencias_documentos.find_one(
+        {"id": documento_id, "trilha_id": trilha_id},
+        {"_id": 0}
+    )
+    
+    if not doc:
+        raise HTTPException(status_code=404, detail="Documento não encontrado")
+    
+    # Buscar assinaturas se solicitado
+    signatures_html = ""
+    if include_signatures:
+        signatures = await db.assinaturas_digitais.find(
+            {"document_id": documento_id, "status": "signed"},
+            {"_id": 0}
+        ).to_list(50)
+        
+        if signatures:
+            signatures_html = """
+            <div class="signatures-section">
+                <h3>Assinaturas Digitais</h3>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-around;">
+            """
+            for sig in signatures:
+                sig_img = ""
+                if sig.get("signature_image_path"):
+                    # Se for base64
+                    if sig["signature_image_path"].startswith("data:image"):
+                        sig_img = f'<img src="{sig["signature_image_path"]}" alt="Assinatura" />'
+                
+                signed_at = sig.get("signed_at", "")
+                if signed_at:
+                    try:
+                        dt = datetime.fromisoformat(signed_at.replace("Z", "+00:00"))
+                        signed_at = dt.strftime("%d/%m/%Y às %H:%M")
+                    except:
+                        pass
+                
+                signatures_html += f"""
+                <div class="signature-item">
+                    {sig_img}
+                    <div class="signer-name">{sig.get('signer_name', 'Assinante')}</div>
+                    <div class="signed-at">Assinado em: {signed_at}</div>
+                    <div class="status-badge signed">ASSINADO</div>
+                </div>
+                """
+            
+            signatures_html += "</div></div>"
+    
+    # Construir HTML completo
+    content = doc.get("content", "<p>Conteúdo não disponível</p>")
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <title>{doc.get('title', 'Documento NR-1')}</title>
+        <style>{PDF_CSS}</style>
+    </head>
+    <body>
+        {content}
+        {signatures_html}
+    </body>
+    </html>
+    """
+    
+    try:
+        from weasyprint import HTML, CSS
+        
+        # Gerar PDF
+        pdf_buffer = io.BytesIO()
+        HTML(string=html_content).write_pdf(pdf_buffer)
+        pdf_buffer.seek(0)
+        
+        # Nome do arquivo
+        safe_title = doc.get('title', 'documento').replace(' ', '_').replace('/', '-')[:50]
+        filename = f"{safe_title}_{documento_id[:8]}.pdf"
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
+
+@router.get("/{company_id}/{trilha_id}/dossie/pdf")
+async def gerar_dossie_pdf(
+    company_id: str,
+    trilha_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Gera PDF do dossiê completo com todos os documentos da trilha"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    # Buscar trilha
+    trilha = await db.trilhas_evidencias.find_one(
+        {"id": trilha_id, "company_id": company_id},
+        {"_id": 0}
+    )
+    
+    if not trilha:
+        raise HTTPException(status_code=404, detail="Trilha não encontrada")
+    
+    # Buscar empresa
+    empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0})
+    empresa_nome = empresa.get("name", "Empresa") if empresa else "Empresa"
+    
+    # Buscar todos os documentos da trilha
+    documentos = await db.evidencias_documentos.find(
+        {"trilha_id": trilha_id},
+        {"_id": 0}
+    ).sort("created_at", 1).to_list(100)
+    
+    now = datetime.now(timezone.utc)
+    data_formatada = now.strftime("%d/%m/%Y")
+    
+    # Construir capa do dossiê
+    capa_html = f"""
+    <div class="documento-nr1 dossie">
+        <header class="doc-header" style="margin-top: 100px; margin-bottom: 100px;">
+            <h1 style="font-size: 28pt;">DOSSIÊ DE EVIDÊNCIAS</h1>
+            <h2 style="font-size: 18pt;">Gestão de Riscos Psicossociais - NR-1</h2>
+            <p class="empresa" style="font-size: 16pt; margin-top: 30px;">{empresa_nome}</p>
+            <p style="margin-top: 50px; font-size: 12pt; color: #666;">
+                Trilha: {trilha.get('nome')}<br/>
+                Gerado em: {data_formatada}
+            </p>
+        </header>
+    </div>
+    <div style="page-break-after: always;"></div>
+    """
+    
+    # Sumário
+    sumario_html = """
+    <div class="documento-nr1">
+        <h2 style="text-align: center; color: #0d9488;">SUMÁRIO</h2>
+        <ol style="font-size: 12pt; line-height: 2;">
+    """
+    
+    for i, doc in enumerate(documentos, 1):
+        sumario_html += f"<li>{doc.get('title', 'Documento')}</li>"
+    
+    sumario_html += """
+        </ol>
+    </div>
+    <div style="page-break-after: always;"></div>
+    """
+    
+    # Conteúdo de cada documento
+    docs_html = ""
+    for i, doc in enumerate(documentos, 1):
+        # Buscar assinaturas
+        signatures = await db.assinaturas_digitais.find(
+            {"document_id": doc.get("id"), "status": "signed"},
+            {"_id": 0}
+        ).to_list(50)
+        
+        signatures_html = ""
+        if signatures:
+            signatures_html = """
+            <div class="signatures-section">
+                <h3>Assinaturas</h3>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-around;">
+            """
+            for sig in signatures:
+                sig_img = ""
+                if sig.get("signature_image_path") and sig["signature_image_path"].startswith("data:image"):
+                    sig_img = f'<img src="{sig["signature_image_path"]}" alt="Assinatura" />'
+                
+                signed_at = sig.get("signed_at", "")
+                if signed_at:
+                    try:
+                        dt = datetime.fromisoformat(signed_at.replace("Z", "+00:00"))
+                        signed_at = dt.strftime("%d/%m/%Y às %H:%M")
+                    except:
+                        pass
+                
+                signatures_html += f"""
+                <div class="signature-item">
+                    {sig_img}
+                    <div class="signer-name">{sig.get('signer_name', 'Assinante')}</div>
+                    <div class="signed-at">{signed_at}</div>
+                </div>
+                """
+            signatures_html += "</div></div>"
+        
+        content = doc.get("content", "<p>Conteúdo não disponível</p>")
+        
+        docs_html += f"""
+        <div style="margin-bottom: 20px;">
+            <p style="font-size: 10pt; color: #999;">Documento {i} de {len(documentos)}</p>
+        </div>
+        {content}
+        {signatures_html}
+        <div style="page-break-after: always;"></div>
+        """
+    
+    # HTML completo
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <title>Dossiê NR-1 - {empresa_nome}</title>
+        <style>{PDF_CSS}</style>
+    </head>
+    <body>
+        {capa_html}
+        {sumario_html}
+        {docs_html}
+    </body>
+    </html>
+    """
+    
+    try:
+        from weasyprint import HTML
+        
+        pdf_buffer = io.BytesIO()
+        HTML(string=html_content).write_pdf(pdf_buffer)
+        pdf_buffer.seek(0)
+        
+        safe_name = empresa_nome.replace(' ', '_')[:30]
+        filename = f"Dossie_NR1_{safe_name}_{trilha_id[:8]}.pdf"
+        
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
+
