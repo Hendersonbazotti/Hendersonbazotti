@@ -141,7 +141,7 @@ function TrilhasGerenciamentoPage() {
     setLoadingEmployees(true);
     try {
       const response = await axios.get(
-        `${API}/api/employees/empresa/${companyId}`,
+        `${API}/api/empresa/${companyId}/colaboradores`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setEmployees(response.data || []);
