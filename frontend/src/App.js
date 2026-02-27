@@ -391,7 +391,7 @@ function App() {
               } 
             />
             <Route 
-              path="/empresa/colaboradores" 
+              path="/dashboard/empresa/colaboradores" 
               element={
                 <PrivateRoute role="empresa">
                   <ColaboradoresPage />
