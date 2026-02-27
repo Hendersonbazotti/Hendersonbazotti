@@ -490,6 +490,40 @@ function TrilhasGerenciamentoPage() {
     }
   };
 
+  const getTimelineIcon = (icone, tipo) => {
+    switch (icone) {
+      case 'play': return <Play className="h-4 w-4" />;
+      case 'check': return <CheckCircle2 className="h-4 w-4" />;
+      case 'flag': return <Flag className="h-4 w-4" />;
+      case 'file': return <FileText className="h-4 w-4" />;
+      default: return <Circle className="h-4 w-4" />;
+    }
+  };
+
+  const getTimelineColor = (tipo, status) => {
+    if (tipo === 'inicio') return 'bg-purple-500';
+    if (tipo === 'conclusao') return 'bg-green-500';
+    if (tipo === 'etapa_concluida' || status === 'completed') return 'bg-green-500';
+    if (tipo === 'etapa_iniciada' || status === 'in_progress') return 'bg-blue-500';
+    return 'bg-slate-500';
+  };
+
+  const formatTimelineDate = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
   const getCurrentEtapaDocument = () => {
     if (!selectedTrilha?.trilha?.etapas) return null;
     const currentEtapa = selectedTrilha.trilha.etapas.find(
