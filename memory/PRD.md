@@ -1,81 +1,53 @@
 # NR-1 SOCIAL - PRD Atualizado (27/02/2026)
 
-## ✅ FASE 1, 2, 3 e 4 COMPLETAS
+## ✅ BUGFIXES COMPLETOS
 
-### Sistema de Trilhas de Evidências NR-1
+### Bugs Corrigidos nesta Sessão
 
-| Funcionalidade | Status | Testado |
-|----------------|--------|---------|
-| **FASE 1 - Backend** | ✅ | iteration_56 |
-| API de Templates de Trilha | ✅ | ✅ |
-| Trilha NR-1 Padrão (8 etapas) | ✅ | ✅ |
-| Trilha NR-1 Pulso (3 etapas) | ✅ | ✅ |
-| Geração automática de documentos HTML | ✅ | ✅ |
-| Bloqueio de avanço sem assinatura | ✅ | ✅ |
-| **FASE 2 - Integração Assinaturas** | ✅ | iteration_57 |
-| Botão "Enviar para Assinatura" | ✅ | ✅ |
-| Simulador de Celular com canvas | ✅ | ✅ |
-| Simulador de Email | ✅ | ✅ |
-| API de assinatura com hash | ✅ | ✅ |
-| **FASE 3 - Geração de PDF** | ✅ | iteration_58 |
-| GET /documento/{id}/pdf - PDF individual | ✅ | ✅ |
-| GET /dossie/pdf - Dossiê completo | ✅ | ✅ |
-| WeasyPrint integrado | ✅ | ✅ |
-| CSS profissional para PDF | ✅ | ✅ |
-| **FASE 4 - Timeline Visual** | ✅ | iteration_59 |
-| Interface com 3 Tabs (Etapas/Timeline/Documentos) | ✅ | ✅ |
-| Timeline com linha vertical gradiente | ✅ | ✅ |
-| Ícones coloridos por tipo de evento | ✅ | ✅ |
-| Datas formatadas em pt-BR | ✅ | ✅ |
-| Badges de status (Em Andamento/Concluída) | ✅ | ✅ |
+| Bug | Status | Testado |
+|-----|--------|---------|
+| Edição de Turnos | ✅ CORRIGIDO | iteration_60 |
+| Edição de Cargos | ✅ CORRIGIDO | iteration_60 |
+| Colaboradores sem nome/setor/cargo/turno | ✅ CORRIGIDO | iteration_60 |
+| Botão Editar (lápis) erro ao atualizar | ✅ CORRIGIDO | iteration_60 |
+| Botão Copiar Convite erro | ✅ CORRIGIDO | iteration_60 |
+| Link WhatsApp 404 | ✅ CORRIGIDO (rota /portal-colaborador) | iteration_60 |
+| Rota /empresa/colaboradores incorreta | ✅ CORRIGIDO (/dashboard/empresa/colaboradores) | ✅ |
+| Modal Trilha não avança | ✅ FUNCIONA (erro = trilha já existe para campanha) | - |
+
+### Itens MOCKED (não são bugs)
+| Item | Status |
+|------|--------|
+| Email | MOCKED via mailto: (SMTP não configurado) |
+| SMS Zenvia | MOCKED (não configurado) |
+| Telemedicina envio | MOCKED (endpoint mockado) |
 
 ---
 
-## Timeline Visual - Detalhes
+## ✅ TRILHAS DE EVIDÊNCIAS - FASE 1-4 COMPLETAS
 
-### Cores dos Eventos
-| Tipo | Cor | Ícone |
-|------|-----|-------|
-| Início da Trilha | Roxo (#a855f7) + anel | Play |
-| Etapa Iniciada | Azul (#3b82f6) | FileText |
-| Etapa Concluída | Verde (#22c55e) | CheckCircle |
-| Conclusão da Trilha | Verde (#22c55e) + anel | Flag |
-
-### Linha do Tempo
-- Gradiente vertical: `from-purple-500 via-blue-500 to-green-500`
-- Conecta todos os eventos cronologicamente
-- Cada evento mostra: título, descrição, data/hora, status badge
+| FASE | Status | Testado |
+|------|--------|---------|
+| FASE 1 - Backend | ✅ | iteration_56 |
+| FASE 2 - Integração Assinaturas | ✅ | iteration_57 |
+| FASE 3 - Geração de PDF | ✅ | iteration_58 |
+| FASE 4 - Timeline Visual | ✅ | iteration_59 |
 
 ---
 
-## Backlog
+## Dados de Teste
 
-### P0 - FASE 5 (Próximo)
-- [ ] Auto-avanço quando todas assinaturas completas
-- [ ] Notificações de etapa pendente
+### 15 Colaboradores
+| Nome | Setor | Cargo | Turno |
+|------|-------|-------|-------|
+| Ana Paula Silva | Administrativo | Analista | Manhã - Tarde - Noite |
+| Bruno Costa Santos | Setor Teste | Operacional | Manhã (06:00-14:00) |
+| Carla Mendes Oliveira | admin | Analista | Tarde (14:00-22:00) |
+| Daniel Rodrigues Lima | Operacional | Gerente | Noite (22:00-06:00) |
+| Elena Ferreira Souza | TI | Coordenador | Administrativo (08:00-12:00) |
+| ... | ... | ... | ... |
 
-### P1 - Próximo
-- [ ] Integração real SMS Zenvia
-- [ ] Integração real SMTP Email
-- [ ] Seleção de funcionários por Setor
-
-### P2 - Futuro
-- [ ] Dashboard de assinaturas pendentes
-- [ ] Exportação de relatórios
-- [ ] UI Admin Telemedicina
-
----
-
-## Testes Acumulados
-
-| Iteração | Status | Escopo | Testes |
-|----------|--------|--------|--------|
-| iteration_56.json | ✅ | FASE 1 | 11/11 backend |
-| iteration_57.json | ✅ | FASE 2 | 14/14 backend + frontend |
-| iteration_58.json | ✅ | FASE 3 | 20/20 backend |
-| iteration_59.json | ✅ | FASE 4 | 100% frontend |
-
-**Total: 55+ testes PASSED**
+### 36 Setores + 36 Cargos + 5 Turnos
 
 ---
 
@@ -88,5 +60,19 @@
 
 ---
 
+## Testes Acumulados
+
+| Iteração | Status | Escopo |
+|----------|--------|--------|
+| iteration_56 | ✅ | FASE 1 Trilhas |
+| iteration_57 | ✅ | FASE 2 Assinaturas |
+| iteration_58 | ✅ | FASE 3 PDF |
+| iteration_59 | ✅ | FASE 4 Timeline |
+| iteration_60 | ✅ | Bugfixes Colaboradores |
+
+**Total: 60+ testes PASSED**
+
+---
+
 **Última Atualização:** 27/02/2026
-**Status:** FASE 1, 2, 3 e 4 COMPLETAS
+**Status:** BUGFIXES COMPLETOS + FASE 1-4 TRILHAS COMPLETAS
