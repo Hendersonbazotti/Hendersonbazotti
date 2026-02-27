@@ -10,7 +10,7 @@ import {
   RefreshCw, Eye, Loader2, Calendar, FolderOpen, Sparkles,
   ArrowRight, MoreVertical, XCircle, Info, Send, Smartphone,
   Mail, PenTool, UserCheck, Check, Phone, FileSignature,
-  Download, FileDown, Book
+  Download, FileDown, Book, History, Circle, Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
