@@ -568,14 +568,33 @@ function ColaboradoresPage() {
       );
       
       // Copiar para clipboard
-      await navigator.clipboard.writeText(res.data.convite_texto);
-      toast.success('Convite copiado! Cole no WhatsApp ou Email.');
+      try {
+        await navigator.clipboard.writeText(res.data.convite_texto);
+        toast.success('Convite copiado! Cole no WhatsApp ou Email.');
+      } catch (clipboardError) {
+        // Fallback para navegadores que não suportam clipboard API
+        console.log('Clipboard API não disponível, tentando fallback');
+        const textArea = document.createElement('textarea');
+        textArea.value = res.data.convite_texto;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          toast.success('Convite copiado! Cole no WhatsApp ou Email.');
+        } catch (e) {
+          toast.info('Convite gerado! Use Ctrl+C para copiar.');
+        }
+        document.body.removeChild(textArea);
+      }
       
       // Atualizar lista
       fetchData(companyId);
     } catch (error) {
+      console.error('Erro ao gerar convite:', error);
       if (error.response?.data?.detail) {
         toast.error(error.response.data.detail);
+      } else if (error.response?.status === 400) {
+        toast.error('Colaborador não possui email cadastrado');
       } else {
         toast.error('Erro ao gerar convite');
       }
