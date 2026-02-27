@@ -202,7 +202,7 @@ async def gerar_convite_colaborador(
     empresa_nome = empresa.get("name", "NR-1 SOCIAL") if empresa else "NR-1 SOCIAL"
     
     # Montar texto do convite
-    portal_url = "https://audit-hub-23.preview.emergentagent.com/portal-colaborador"
+    portal_url = "https://compliance-archive-1.preview.emergentagent.com/portal-colaborador"
     
     convite_texto = f"""🏢 {empresa_nome} - Portal do Colaborador
 

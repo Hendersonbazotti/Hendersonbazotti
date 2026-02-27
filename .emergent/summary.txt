@@ -1,119 +1,117 @@
 <analysis>**original_problem_statement:**
-The initial goal was a Hardening Release to stabilize the Painel Empresa (Company Dashboard) by fixing all critical bugs (404s, data inconsistency, broken layouts) and completing the action plan workflow.
+The primary goal is to build a comprehensive, automated compliance engine for Brazil's NR-1 regulation. The core of this is the **Central de Evidências NR-1** (NR-1 Evidence Hub), which must serve as a single, centralized, and accessible archive for all compliance documents generated throughout a campaign lifecycle.
 
-This scope has significantly expanded based on user directives. The current, overarching goal is to build a comprehensive, automated compliance engine for Brazil's NR-1 regulation. The core of this is the **Central de Evidências NR-1** (NR-1 Evidence Hub), a single source of truth for all documentation, signatures, and audit trails.
+The user's most recent and critical request (message #516) reiterates this, expressing frustration that the current implementation, while functional in parts, does not provide a unified and auditable location to view all generated evidence (reports, action plans, signed documents, etc.) organized by campaign and period.
 
-**PRODUCT REQUIREMENTS (latest, from user messages #191, #259, #359):**
-1.  **(P0) Create the Central de Evidências NR-1:** A unified dashboard module for all document management.
-    *   It must store and organize all documentation (reports, action plans, meeting minutes, policies, etc.).
-    *   It must have filtering (by period, type, status) and summary statistics.
-    *   It must serve as the single source of truth, replacing any other disparate document lists.
-2.  **(P0) Implement a Full Digital Signature Flow:**
-    *   Enable sending signature requests for any document in the Evidence Hub.
-    *   The flow must be via a public link (for SMS/WhatsApp) that opens a signing page on the user's own device (mobile or desktop).
-    *   The signature page must capture a drawn signature, name confirmation, and LGPD consent.
-    *   The system must track the status of each signature (e.g., 2 of 3 signed).
-3.  **(P0) Create a Signature Simulator for Testing:**
-    *   To allow testing without actual SMS/email integration, create a mocked flow.
-    *   When sending a document for signature, provide an option to Simulate.
-    *   This should open a modal that mimics a mobile phone screen, allowing the RH user to click through the signing process for each selected employee sequentially.
-4.  **(P0) Implement Automated Trilhas de Evidências (Evidence Trails):**
-    *   This is the current main task. The platform must automatically generate all necessary documents throughout an entire NR-1 campaign lifecycle.
-    *   When one step is completed (e.g., risk analysis), the system should auto-generate the next document (e.g., action plan) and place it in the Evidence Hub.
-    *   The system needs a predefined NR-1 Standard trail logic to orchestrate this.
-5.  **(P1) Seed Database for Testing:** Create test data (sectors, employees) to facilitate development and validation of these complex flows.
-6.  **(P2) Integrate Real Notification Services:** After the core logic is complete and validated, integrate Zenvia (SMS) and SMTP (email) to replace the simulator.
+**PRODUCT REQUIREMENTS (latest, from user message #516):**
+1.  **(P0) Create/Overhaul the Arquivo Central de Evidências:** This must be a specific page that serves as the definitive archive for all campaigns.
+    *   It must list all completed campaigns and actions, filterable by period.
+    *   For each campaign, it must provide access to ALL generated documents: risk analysis, action plans per sector, meeting minutes, signed reports, training records, etc.
+    *   The documents must be clearly named and easy to visualize/download.
+2.  **(P0) Implement Role-Based Access:** The HR department (RH) must be able to create accounts for managers and directors and grant them permission to access this evidence archive.
+3.  **(P0) Fix All Reported Bugs:** The user reported a critical list of bugs (message #357) across multiple modules, including Employee Management, Shifts, Roles, and the Evidence Trails, which were blocking usability.
 
 **User's preferred language**: Portuguese (pt-BR). The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-The agent has successfully implemented a significant portion of the user's vision.
-- **Bug Fixes:** The original Hardening Release items are complete. The 404 error on the signatures page is fixed, and the annoying onboarding modal has been permanently removed.
-- **Central de Evidências (Phase 1):** A new page, , has been created. It includes statistics cards, filters, and a document list table. Users can create new documents (like meeting minutes) via a modal.
-- **Digital Signature Module:** A full-featured digital signature flow is in place. This includes a public-facing page () using  for drawing signatures and backend endpoints to manage signature tokens and submissions.
-- **Signature Simulator:** As requested, a sophisticated Signature Simulator has been built into the Central de Evidências. It allows the user to test the entire signature workflow by mocking a mobile phone interface within a modal, cycling through each selected signatory.
-- **Test Data:** The database has been populated with 36 standard business sectors and 10 test employees with fake contact information to support testing.
-- **Testing:** The  has been used successfully to validate the completed features, with all tests passing.
+- **Automated Evidence Trails (Phases 1-4 COMPLETED):** A new module has been created () that allows a user to initiate a standard NR-1 campaign. The system automatically generates the necessary documents for each step.
+    -   **Backend:** A new router () manages the state machine of the trail, creating documents in the  collection.
+    -   **Frontend:** A new page () allows users to create, view, and manage trails. It features a details modal with tabs for , a visual , and generated .
+    -   **Signature Integration:** The existing signature simulator has been integrated directly into the trail workflow, allowing users to sign documents generated by the trail.
+    -   **PDF Generation:** The system can generate PDFs of HTML documents on demand using .
+- **Extensive Bug Fixes (COMPLETED):** All critical bugs reported by the user in message #357 have been addressed and validated by the testing agent. This includes fixes to the employee management page (data display, broken edit modals, non-functional action buttons), and adding missing endpoints for editing roles and shifts.
+- **Data Seeding:** Test data for 15 employees has been corrected and fully populated with names, sectors, roles, and shifts.
 
 **Last working item**:
--   **Last item agent was working**: The agent had just started implementing the user's latest and largest request: creating **Automated Trilhas de Evidências (Evidence Trails)**. The user provided a detailed PRD (message #359) for this, and the agent acknowledged it, outlined a high-level 5-step plan, and was about to begin the backend implementation.
--   **Status**: IN PROGRESS
+-   **Last item agent was working**: The agent had just received a long, critical message from the user (#516). The user is demanding to know where all the evidence generated by the Evidence Trails is archived. They are frustrated that there isn't a single, clear, and accessible page to review all documents from a campaign. The agent acknowledged the request and was about to start investigating. This is effectively a new P0 task to realize the user's vision for the Central de Evidências.
+-   **Status**: NOT STARTED
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: testing_agent_v3_fork. This is a massive, multi-stage feature. After implementation, it will require a comprehensive end-to-end test, as explicitly requested by the user, simulating a full NR-1 campaign from start to finish.
+-   **Which testing method agent to use?**: testing_agent_v3_fork. This is a major feature overhaul involving both frontend UI construction and backend data aggregation.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-There are no outstanding bugs or issues. The focus is entirely on the new feature development.
+-   **Issue 1: (P0) The Central de Evidências does not meet user's core requirement.**
+    -   **Description:** The user is frustrated because the platform generates many documents but does not provide a unified, accessible, and auditable archive to view them. The current pages are fragmented. The user wants one single place to see all evidence from any campaign, filterable by period, with role-based access.
+    -   **Attempted fixes:** None. The agent just received this feedback.
+    -   **Next debug checklist**:
+        1.  Propose a new plan to the user that explicitly addresses their request from message #516, focusing on creating a true Arquivo de Campanhas.
+        2.  Design a new backend endpoint (or modify an existing one in  or ) to query the  collection and group all documents by  or a similar identifier.
+        3.  Design and build a new frontend page/component that presents this grouped data clearly, as an archive, with filters for date/period.
+        4.  Implement the logic for HR to grant access permissions to other users.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is the user's primary goal for the entire project. Fulfilling this request will deliver the core value proposition: a centralized, auditable compliance archive.
+    -   **Status**: NOT STARTED
+    -   **Is recurring issue?**: Y (The concept of a single source of truth has been a recurring theme).
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on other issue**: None. This is the main blocker.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement Automated Trilhas de Evidências (Evidence Trails)**
-    -   **Where to resume**: The agent has a 5-step plan from message #363. The next action is to start **FASE 1: Backend - Estrutura de Trilhas no Backend**. This involves designing and implementing the database models and API endpoints to manage the state and progression of an entire evidence trail for a campaign.
-    -   **What will be achieved with this?**: This will create the core logic for the platform to automatically generate and link all compliance documents (risk reports, action plans, meeting minutes, etc.) for an NR-1 campaign, moving from a manual system to a fully automated one.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both
-    -   **Blocked on something**: No.
+-   **Task 1: (P0) Build the Arquivo Central de Evidências**
+    -   **Where to resume**: Start by formulating a new plan based on the user's detailed requirements in message #516. Get the user's approval on this plan before implementation.
+    -   **What will be achieved with this?**: A dedicated, user-approved archive page that consolidates all compliance documents from all campaigns, making the system's output valuable and auditable.
+    -   **Status**: NOT STARTED
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on something**: User approval of the new plan.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **(P0) Generate Professional HTML Documents:** As part of the Evidence Trails task, create backend logic to render professional-looking HTML documents for each step of the trail (reports, plans, etc.) with a button to generate a PDF on demand.
-    -   **(P0) Enhance Biblioteca de Evidências UI:** The frontend of the Evidence Hub needs to be updated to visualize the new Trails, showing the sequence of documents and their status.
-    -   **(P0) Full End-to-End Test Campaign:** Once the automated trail logic is built, execute a complete test campaign from start to finish to validate that every document is generated, signed (using the simulator), and stored correctly.
+    -   **(P1) Implement Auto-Advance for Trails (Phase 5):** Implement the logic for the evidence trail to automatically advance to the next step once all required signatures for the current step are collected.
 -   **Future Tasks:**
-    -   **(P1) Integrate Zenvia (SMS) and SMTP (Email):** Replace the Signature Simulator with real notification dispatch.
+    -   **(P2) Integrate Zenvia (SMS) and SMTP (Email):** Replace the Signature Simulator with real notification dispatch.
     -   **(P2) Cross-Dashboard Data Validation:** Verify data consistency across all dashboards (Admin, Representative, Partner, etc.).
     -   **(P2) EPIC D - Telemedicine Admin UI:** Build the administrative interface for the telemedicine feature.
     -   **(P2) Asaas Integration:** Integrate the Asaas payment gateway.
 
 **Completed work in this session**
--   **Bugfix: 404 on Signatures Page:** Corrected the frontend API call in  to use the correct endpoint. (DONE)
--   **Fix: Annoying Onboarding Modal:** Permanently disabled the persistent onboarding modal in . (DONE)
--   **Feature: Central de Evidências Hub:** Created the core frontend page () and backend routes () for a unified document management system. (DONE)
--   **Feature: Digital Signature Module:** Implemented a full signature workflow with a public signing page () using . (DONE)
--   **Feature: Signature Simulator:** Built a modal-based simulator to test the end-to-end signature flow without real notifications, as requested. (DONE)
--   **Feature: Evidence Upload for Action Plans:** Implemented file upload for action plan evidence. (This was superseded by the larger Central de Evidências feature but was completed first). (DONE)
--   **Infra: Database Seeding:** Created 10 test employees and 36 standard business sectors via backend scripts. (DONE)
+-   **Feature: Automated Trilhas de Evidências (Phases 1-4)**: Implemented the backend logic (), frontend management page (), signature integration, PDF generation, and a visual timeline view.
+-   **Critical Bug Fixes (User Request #357)**:
+    -   **Gestão de Funcionários**: Resolved all reported issues on , including fixing the edit modal, correcting data display, and making all action buttons (copy invite, telemedicina link) functional.
+    -   **Turnos & Cargos**: Added missing  endpoints to allow editing.
+    -   **Portal do Colaborador**: Fixed a 404 error on the invitation link.
+    -   **Data Integrity**: Updated 15 test employees with complete and correct data (name, sector, role, shift), which now displays correctly in the UI.
 
 **Earlier issues found/mentioned but not fixed**
-None. All identified issues have been resolved.
+None. All bugs reported by the user in this session were addressed.
 
 **Known issue recurrence from previous fork**
 -   **Issue recurrence in previous fork**: Data inconsistency.
 -   **Recurrence count**: 2+
--   **Status**: RESOLVED. The creation of the Central de Evidências as a single source of truth for documents and their statuses is the definitive architectural fix for this problem.
+-   **Status**: RESOLVED (Architecturally). The bugs were symptoms. The user's new P0 request to build a proper central archive is the final step to fully resolve the root cause.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Centralized State Management:** Building a single Evidence Hub to act as the source of truth for all documents and compliance artifacts, preventing data inconsistency.
--   **Digital Signatures:** Using  to capture user signatures in the browser and save them as images on the backend.
--   **Mocked UI Flows for Testing:** The Signature Simulator is a key innovation, creating a high-fidelity test environment within a modal, allowing complex user interaction flows to be validated without external dependencies.
--   **Automated Document Generation:** The current task involves creating backend logic to automatically generate sequences of documents based on a predefined workflow (Evidence Trails).
+-   **State Machine for Compliance:** The Evidence Trails feature acts as a state machine, progressing through predefined steps and generating documents.
+-   **On-demand PDF Generation:** Converting styled HTML content to PDF server-side using the  library.
+-   **Integrated Mocked Flows:** The Signature Simulator was successfully integrated into a new, complex feature (Trails) to enable end-to-end testing without external dependencies.
+-   **Declarative UI with Tabs:** The trail details modal was enhanced using a tabbed interface to organize a large amount of information (Steps, Timeline, Documents).
+-   **Data Seeding/Correction:** Using Python scripts () to directly manipulate the database to fix inconsistent test data.
 
 **key DB schema**
-As defined by the user in message #191:
--   **documents**: 
--   **signatures**: 
--   **signature_links**: 
--   **audit_logs**: To track events like , , .
+-   **evidence_trails**: 
+-   **trail_timeline_events**: 
+-   **evidencias_documentos**:  (Existing collection, now populated by the trails)
+-   **company_employees**:  (Updated with complete data)
+-   **company_departments**: 
+-   **company_roles**: 
+-   **company_shifts**: 
 
 **changes in tech stack**
--   : Added to the frontend for capturing drawn signatures.
+-   **weasyprint**: Added to the backend for HTML to PDF conversion.
 
 **All files of reference**
--   : The heart of the new feature. Contains the UI for the Evidence Hub and the logic for the Signature Simulator.
--   : The main backend router for the Evidence Hub.
--   : The backend for the public signing page.
--   : The public page where users sign documents.
--   User Message #359: The detailed PRD for the current main task: Automated Evidence Trails. This is the primary guide for the next agent.
--   User Message #259: The PRD for the Signature Simulator and test data creation.
--   User Message #191: The PRD for the initial Central de Evidências.
+-   **User Message #516**: The new primary directive. This is the most important document for the next agent.
+-   : The main new UI for the Trails feature.
+-   : The new backend logic for the Trails feature.
+-   : The employee management page that was extensively debugged.
+-   : The page the user considers insufficient and wants to be replaced/overhauled into a real archive.
+-   User Message #357: The detailed bug report that has now been fully addressed.
 
 **Critical Info for New Agent**
--   **Follow the User's PRD:** The user is the product owner and provides extremely detailed, non-negotiable requirements in the chat. Your primary job is to execute these PRDs precisely. The current task is defined in message #359.
--   **The Simulator is Key:** The Signature Simulator is a critical piece of the development and testing workflow. Use it to validate all signature-related functionality before considering real notification integration.
--   **Current Task is a Marathon, Not a Sprint:** The implementation of Automated Evidence Trails is a large, foundational task. Follow the user-approved plan from message #363, starting with the backend structure for Trails.
--   **The Goal is Automation:** The user's ultimate goal is a hands-off system where all NR-1 compliance documentation is generated, signed, and archived automatically. Keep this in mind for all architectural decisions.
+-   **The User is Frustrated:** The user feels the main point of the project has been missed. Your first priority is to regain their trust by directly and comprehensively addressing their feedback in message #516.
+-   **New P0 Task:** The immediate and only priority is to design and build the Arquivo Central de Evidências as the user described it. Do not work on any other features until this is done.
+-   **Plan First, Code Second:** You MUST present a clear plan of how you will build this central archive and get explicit user approval before you write any code. Acknowledge their frustration and show that you understand their core need.
+-   **The Goal is a Central Archive:** Everything the platform does (campaigns, signatures, document generation) is a means to an end. The end goal for the user is having a single, organized, auditable archive of all this activity. Frame your work around delivering that end goal.
 
 **documents and test reports created in this job**
 -   
@@ -121,38 +119,34 @@ As defined by the user in message #191:
 -   
 -   
 -   
--   
--   
--    (heavily updated)
+-    (updated multiple times)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **#362:** User confirms the agent's plan for the Evidence Trails feature, specifying that documents should be HTML with on-demand PDF generation and that the agent must create a full end-to-end test campaign. (ACKNOWLEDGED)
-2.  **#359:** User provides a massive, detailed PRD for the next major feature: **Automated Trilhas de Evidências (Evidence Trails)**, which should automate the entire compliance documentation lifecycle for a campaign. (IN PROGRESS)
-3.  **#262:** User confirms parameters for test data generation (different sectors, max 20 employees). (COMPLETED)
-4.  **#259:** User provides a detailed request to create 10 test employees and, most importantly, to build a **Signature Simulator** (a mocked phone/email modal) to test the signature flow without real notifications. (COMPLETED)
-5.  **#257:** User asks how to add signatories to a document. (ANSWERED)
-6.  **#194:** User confirms they don't have Zenvia available and want to proceed with the agent's plan for the Evidence Hub. (COMPLETED)
-7.  **#191:** User provides a huge, detailed PRD for a **Central de Evidências NR-1** (NR-1 Evidence Hub), defining the entire feature from database schemas to frontend UI and the signature-via-link flow. (COMPLETED)
-8.  **#94:** User chooses option B for the digital signature flow: send a link for the employee to sign on their own device. (COMPLETED)
-9.  **#91:** User asks for a full digital signature module, kicking off a major feature expansion. (COMPLETED)
-10. **#5:** User gives initial approval to the agent's plan to fix bugs. (COMPLETED)
+1.  **#516**: User expresses major frustration, demanding a proper, centralized, and accessible archive for all documents generated by campaigns. This is the new P0 task. (PENDING)
+2.  **#357**: User provides a long, detailed list of critical bugs across Employee Management, Roles, Shifts, and Evidence Trails. (COMPLETED)
+3.  **#356**: User confirms manual advance for the trail feature. (COMPLETED)
+4.  **#304**: User approves moving forward with Phase 4 (Timeline UI). (COMPLETED)
+5.  **#245**: User approves moving forward with Phase 3 (PDF Generation). (COMPLETED)
+6.  **#178**: User approves moving forward with Phase 2 (Signature Integration). (COMPLETED)
+7.  **#5**: User approves the initial plan. (COMPLETED)
 
 **Project Health Check:**
--   **Broken**: Nothing is broken.
--   **Mocked**: The signature notification system is intentionally mocked via the Signature Simulator per the user's explicit request for testing. The integration of real SMS/email services (Zenvia/SMTP) is a planned future task.
+-   **Broken**: From the user's perspective, the core value proposition is broken. While pieces work, the lack of a unified evidence archive makes the system unusable for its intended audit/compliance purpose.
+-   **Mocked**: The signature notification system (SMS/Email) remains mocked via the Signature Simulator, as per the original plan.
 
 **3rd Party Integrations**
 -   **Lucide-React**: Icon library.
--   **react-to-print**: Used for the Print for Signature feature.
--   **react-signature-canvas**: Newly added for the digital signature module.
+-   **react-to-print**: Used for printing.
+-   **react-signature-canvas**: For digital signature capture.
+-   **weasyprint**: (New) For backend HTML-to-PDF generation.
 -   **Google Workspace (SMTP)**: Planned, placeholder.
 -   **Zenvia (SMS)**: Planned, placeholder.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The testing agent was used multiple times to validate the Central de Evidências and Digital Signature features, with all tests passing.
--   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: None. All testing was done via agent-driven E2E tests.
--   **Known regressions**: None.
+-   **Testing agent used after significant changes**: YES. The testing agent was used five times to validate the new Evidence Trails feature (Phases 1-4) and all the critical bug fixes from user message #357. The testing agent also applied several of its own fixes to resolve issues.
+-   **Troubleshoot agent used after agent stuck in loop**: NO.
+-   **Test files created**: None.
+-   **Known regressions**: None. The bug fixes were extensive and validated.
 
 **Credentials to test flow:**
 | Role | Email | Password Source | Panel |
@@ -161,4 +155,4 @@ As defined by the user in message #191:
 | Company |  |  | Painel Empresa |
 
 **What agent forgot to execute**
-The agent has been extremely thorough in executing the user's detailed and evolving requests. Nothing has been forgotten; the scope has simply been expanded significantly by the user, and the agent is currently working on the latest, largest requirement.</analysis>
+The agent successfully built the requested features in phases but failed to deliver the final, holistic user experience. They built the document *generators* without building the document *archive*. The user's core requirement was not just to *create* evidence but to *have* and *easily access* a consolidated record of it. The agent overlooked the importance of the final presentation and accessibility of the generated data, leading to the user's frustration.</analysis>
