@@ -1,5 +1,33 @@
 # NR-1 SOCIAL - PRD Atualizado (27/02/2026)
 
+## ✅ GESTÃO DE USUÁRIOS (RBAC) - COMPLETO
+
+### Funcionalidade Implementada (27/02/2026)
+
+| Feature | Status | Testado |
+|---------|--------|---------|
+| Página /dashboard/empresa/gestao-usuarios | ✅ IMPLEMENTADA | iteration_62 |
+| API GET /api/empresa-usuarios/roles | ✅ FUNCIONANDO | iteration_62 |
+| API CRUD de usuários e convites | ✅ FUNCIONANDO | iteration_62 |
+| Modal criação de usuário | ✅ FUNCIONANDO | iteration_62 |
+| Tabs Usuários/Convites | ✅ FUNCIONANDO | iteration_62 |
+| Validação setor para Gestor | ✅ FUNCIONANDO | iteration_62 |
+
+### Roles Implementados
+| Role | Label | Permissões |
+|------|-------|------------|
+| admin_empresa | Administrador | Acesso total |
+| rh | RH | Gestão de usuários + ver todos documentos |
+| diretor | Diretor | Ver todos documentos (sem criar usuários) |
+| gestor | Gestor de Setor | Ver apenas documentos do seu setor |
+| ouvidoria | Ouvidoria | Acesso ao painel de ouvidoria |
+
+### Arquivos Criados
+- `/app/backend/routes/empresa_usuarios.py` - Backend RBAC
+- `/app/frontend/src/pages/GestaoUsuariosPage.jsx` - Frontend
+
+---
+
 ## ✅ ARQUIVO CENTRAL DE CAMPANHAS - COMPLETO
 
 ### Nova Funcionalidade Implementada (27/02/2026)
@@ -55,22 +83,6 @@
 
 ---
 
-## Dados de Teste
-
-### 15 Colaboradores
-| Nome | Setor | Cargo | Turno |
-|------|-------|-------|-------|
-| Ana Paula Silva | Administrativo | Analista | Manhã - Tarde - Noite |
-| Bruno Costa Santos | Setor Teste | Operacional | Manhã (06:00-14:00) |
-| Carla Mendes Oliveira | admin | Analista | Tarde (14:00-22:00) |
-| Daniel Rodrigues Lima | Operacional | Gerente | Noite (22:00-06:00) |
-| Elena Ferreira Souza | TI | Coordenador | Administrativo (08:00-12:00) |
-| ... | ... | ... | ... |
-
-### 36 Setores + 36 Cargos + 5 Turnos
-
----
-
 ## Credenciais de Teste
 
 | Role | Email | Panel |
@@ -90,15 +102,15 @@
 | iteration_59 | ✅ | FASE 4 Timeline |
 | iteration_60 | ✅ | Bugfixes Colaboradores |
 | iteration_61 | ✅ | Arquivo Central de Campanhas |
+| iteration_62 | ✅ | Gestão de Usuários RBAC |
 
-**Total: 61+ testes PASSED**
+**Total: 62+ testes PASSED**
 
 ---
 
 ## Próximos Passos (P1)
 
 1. **Auto-avanço das Trilhas (Fase 5)** - Implementar lógica para trilha avançar automaticamente quando todas as assinaturas forem coletadas
-2. **Controle de Acesso RH** - RH criar contas para gestores/diretores com permissão de acesso ao arquivo
 
 ## Backlog (P2)
 
@@ -106,8 +118,9 @@
 - Integração SMTP (Email real)
 - EPIC D - Admin Telemedicina
 - Integração Asaas (pagamentos)
+- Filtro de documentos por setor para Gestores
 
 ---
 
 **Última Atualização:** 27/02/2026
-**Status:** ARQUIVO CENTRAL COMPLETO + BUGFIXES + FASE 1-4 TRILHAS
+**Status:** GESTÃO USUÁRIOS COMPLETO + ARQUIVO CENTRAL + BUGFIXES + TRILHAS
