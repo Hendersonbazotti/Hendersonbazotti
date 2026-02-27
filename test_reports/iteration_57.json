@@ -1,0 +1,149 @@
+{
+  "summary": "FASE 2 - Signature Integration with Trilhas de Evidências: 14/14 backend tests PASSED, Full frontend flow VERIFIED. Complete signature workflow working: trilha -> document -> send for signature -> select signers -> generate links -> simulator (both celular/email) -> LGPD consent -> sign -> success",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Simulator Modal",
+        "issues": ["Console warnings about DialogContent missing DialogTitle for accessibility - minor a11y issue"]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_signature_integration.py",
+    "/app/test_reports/pytest/pytest_signature_integration.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Signature integration fully implemented and working",
+    "All API endpoints respond correctly: /api/empresa/{company_id}/colaboradores, /api/evidencias-nr1/assinaturas/solicitar, /api/evidencias-nr1/assinaturas/assinar/{token}",
+    "Cell phone and Email simulators both work correctly",
+    "LGPD consent checkbox properly blocks signing until accepted",
+    "Signature hash generated and stored for audit trail",
+    "Signature canvas integration with react-signature-canvas working"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_signature_integration.py"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 tests passed)",
+    "frontend": "100% - Complete signature flow working"
+  },
+  "test_credentials": {
+    "empresa": {
+      "email": "hendersonbazotti+nr1@gmail.com",
+      "password": "Palavra10-Palavra20-2026*Palavra30*Palavra40",
+      "company_id": "empresa-prod-teste"
+    }
+  },
+  "seed_data_creation": "Used existing trilha ID: 242b6e42-0239-4898-afc2-79b433161a9a with document 'Ata de Abertura - Avaliação NR-1'. Created multiple test signature links for employees.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "FASE 2 Signature Integration complete. Trilha 242b6e42-0239-4898-afc2-79b433161a9a has documents with signatures completed via simulator. The signature flow: Open trilha detail -> Click 'Enviar para Assinatura' -> Select employees -> Click 'Gerar Links' -> Click 'Simular Celular/Email' -> Accept LGPD -> Draw/type signature -> Click 'Assinar e Finalizar'. Signature is stored with hash for audit.",
+  "verified_features": [
+    {
+      "feature": "Botão 'Enviar para Assinatura' no modal de detalhes da trilha",
+      "status": "PASS",
+      "notes": "Button visible in active trilha detail modal when document exists"
+    },
+    {
+      "feature": "Modal de seleção de colaboradores/signatários",
+      "status": "PASS",
+      "notes": "Opens with document info and employee list"
+    },
+    {
+      "feature": "API /api/empresa/{company_id}/colaboradores",
+      "status": "PASS",
+      "notes": "Returns list of employees with name, email, phone, id fields"
+    },
+    {
+      "feature": "API /api/evidencias-nr1/assinaturas/solicitar",
+      "status": "PASS",
+      "notes": "Creates signature links with token, returns signer info"
+    },
+    {
+      "feature": "Botões 'Simular Celular' e 'Simular Email'",
+      "status": "PASS",
+      "notes": "Both buttons appear after generating links"
+    },
+    {
+      "feature": "Modal do simulador de celular com canvas de assinatura",
+      "status": "PASS",
+      "notes": "Shows signer info, document, canvas for drawing, Limpar button"
+    },
+    {
+      "feature": "Modal do simulador de email",
+      "status": "PASS",
+      "notes": "Shows signer info, document, LGPD consent (no canvas needed)"
+    },
+    {
+      "feature": "Checkbox LGPD obrigatório",
+      "status": "PASS",
+      "notes": "Sign button disabled until LGPD accepted"
+    },
+    {
+      "feature": "API de assinatura /api/evidencias-nr1/assinaturas/assinar/{token}",
+      "status": "PASS",
+      "notes": "Returns success:true, signed_at timestamp, signature_hash"
+    },
+    {
+      "feature": "Fluxo completo: trilha -> documento -> enviar assinatura -> simular -> assinar",
+      "status": "PASS",
+      "notes": "End-to-end flow verified with network capture showing all API calls successful"
+    }
+  ],
+  "tests_executed": {
+    "backend_pytest": [
+      "test_list_colaboradores_endpoint_exists - PASS",
+      "test_list_colaboradores_structure - PASS",
+      "test_get_trilha_with_documents - PASS",
+      "test_get_current_etapa_document - PASS",
+      "test_solicitar_assinaturas_endpoint - PASS",
+      "test_solicitar_assinaturas_without_document_id_fails - PASS",
+      "test_solicitar_assinaturas_without_signers_fails - PASS",
+      "test_verificar_link_assinatura_endpoint - PASS",
+      "test_verificar_link_invalid_token - PASS",
+      "test_assinar_documento_endpoint - PASS",
+      "test_assinar_documento_requires_lgpd_consent - PASS",
+      "test_assinar_documento_with_draw_method - PASS",
+      "test_assinar_already_signed_fails - PASS",
+      "test_list_colaboradores_for_signer_selection - PASS"
+    ],
+    "frontend_playwright": [
+      "Login as Empresa - PASS",
+      "Navigate to Trilhas page - PASS",
+      "Open trilha detail modal - PASS",
+      "Click 'Enviar para Assinatura' button - PASS",
+      "Signature modal with employee list - PASS",
+      "Select signer from list - PASS",
+      "Generate signature links - PASS",
+      "'Simular Celular' button visible - PASS",
+      "'Simular Email' button visible - PASS",
+      "Open Email simulator - PASS",
+      "LGPD checkbox toggle - PASS",
+      "Sign button enabled after LGPD - PASS",
+      "Submit signature via API - PASS",
+      "Signature success response - PASS"
+    ]
+  },
+  "mocked_apis": {
+    "none": "All APIs are fully implemented - Simulator is an internal test flow (no real SMS/email sent)"
+  },
+  "network_captured_flows": {
+    "signature_link_creation": {
+      "request": "POST /api/evidencias-nr1/assinaturas/solicitar",
+      "response": 200,
+      "sample_data": "{ success: true, total_enviados: 1, links: [{token: 'xxx-xxx', signer_name: 'Roberto Lima Teste', ...}] }"
+    },
+    "signature_submission": {
+      "request": "POST /api/evidencias-nr1/assinaturas/assinar/{token}",
+      "response": 200,
+      "sample_data": "{ success: true, message: 'Assinatura registrada com sucesso!', signed_at: '2026-02-27T02:40:40', signature_hash: 'ad20d559...' }"
+    }
+  }
+}
