@@ -1,4 +1,39 @@
-# NR-1 SOCIAL - PRD Atualizado (26/02/2026)
+# NR-1 SOCIAL - PRD Atualizado (27/02/2026)
+
+## ✅ TRILHAS DE EVIDÊNCIAS AUTOMATIZADAS (FASE 1 - Backend Completo)
+
+### Feature: Sistema de Trilhas de Evidências NR-1
+
+Uma trilha é uma sequência automatizada de documentos gerados ao longo do ciclo de uma campanha NR-1.
+
+| Funcionalidade | Status |
+|----------------|--------|
+| API de Templates de Trilha | ✅ |
+| Trilha NR-1 Padrão (8 etapas) | ✅ |
+| Trilha NR-1 Pulso (3 etapas) | ✅ |
+| Criação de trilha vinculada à campanha | ✅ |
+| Geração automática de documentos HTML | ✅ |
+| Bloqueio de avanço sem assinatura | ✅ |
+| Timeline/Auditoria da trilha | ✅ |
+| Frontend: Página de Gestão | ✅ |
+| Frontend: Modal de Nova Trilha | ✅ |
+| Frontend: Modal de Detalhes | ✅ |
+| Frontend: Visualização de Etapas | ✅ |
+
+### Etapas da Trilha NR-1 Padrão
+
+| # | Etapa | Documento | Assinaturas |
+|---|-------|-----------|-------------|
+| 1 | Abertura da Campanha | Ata de Abertura | RH |
+| 2 | Configuração | Config. da Campanha | - |
+| 3 | Resultados | Relatório de Resultados | RH, Gestor |
+| 4 | Análise de Riscos | Análise de Riscos | RH |
+| 5 | Plano de Ação | Plano de Ação | RH, Gestor |
+| 6 | Acompanhamento | Ata de Acompanhamento | RH (mensal) |
+| 7 | Encerramento | Ata de Encerramento | RH, Gestor |
+| 8 | Dossiê Final | Dossiê de Evidências | RH, Gestor, Diretoria |
+
+---
 
 ## ✅ CENTRAL DE EVIDÊNCIAS NR-1 + SIMULADOR DE ASSINATURA
 
@@ -17,8 +52,6 @@
 | Colaborador Empresa Teste 09 | 11999990009 | colab09.teste@empresa.com | Engenharia |
 | Colaborador Empresa Teste 10 | 11999990010 | colab10.teste@empresa.com | Expedição |
 
----
-
 ### Feature: Simulador de Assinatura (IMPLEMENTADO)
 
 | Funcionalidade | Status |
@@ -33,65 +66,71 @@
 | Assinatura real via API | ✅ |
 | Toast de confirmação | ✅ |
 
-### Feature: Painel de Acompanhamento de Assinaturas
-
-| Funcionalidade | Status |
-|----------------|--------|
-| Menu "Ver Assinaturas" nos documentos | ✅ |
-| Estatísticas: Assinados / Pendentes / % | ✅ |
-| Tabela detalhada por signatário | ✅ |
-| Botão "Reenviar" para pendentes | ✅ |
-| Ver imagem da assinatura | ✅ |
-
 ---
 
-## Fluxo Completo de Teste
+## Fluxo Completo de Trilhas de Evidências
 
 ```
-1. Acessar Central de Evidências (/dashboard/empresa/evidencias)
-2. Clicar no menu (⋮) de um documento
-3. Selecionar "Enviar para Assinatura"
-4. Adicionar signatários da lista (clique para adicionar)
-5. Clicar "Gerar Links de Assinatura"
-6. Escolher: "Simular Celular" ou "Simular Email"
-7. No simulador:
-   - Ver nome e telefone do funcionário
-   - Desenhar assinatura no canvas
-   - Marcar aceite LGPD
-   - Clicar "Assinar e Próximo"
-   - Repetir para cada funcionário da fila
-8. Ao finalizar: documento mostra "2/2" assinaturas
-9. Clicar "Ver Assinaturas" para detalhamento
+1. Acessar Trilhas de Evidências (/dashboard/empresa/trilhas-evidencias)
+2. Clicar "Nova Trilha"
+3. Selecionar uma campanha existente
+4. Escolher template (NR-1 Padrão ou NR-1 Pulso)
+5. Clicar "Iniciar Trilha"
+   → Sistema gera automaticamente o 1º documento
+6. Clicar na trilha para ver detalhes
+7. Assinar documento atual (via Central de Evidências)
+8. Clicar "Avançar Etapa"
+   → Sistema gera próximo documento
+9. Repetir até conclusão
 ```
 
 ---
 
 ## Backlog
 
-### P1 - Implementar
+### P0 - Em Andamento (FASE 2-5)
+- [ ] Integrar assinatura da trilha com Central de Evidências
+- [ ] Gerar PDF dos documentos HTML
+- [ ] Teste E2E de campanha completa
+- [ ] UI de visualização de timeline
+
+### P1 - Próximo
 - [ ] Seleção por Setor (filtrar funcionários)
 - [ ] Amostragem de 10% automática
-- [ ] Botão "Selecionar Aleatório" (priorizar com telefone)
-- [ ] Separar: Colaboradores vs Gestores
 - [ ] Integração real SMS Zenvia
+- [ ] Integração real SMTP Email
 
 ### P2 - Futuro
-- [ ] Dashboard de assinaturas pendentes (notificações)
+- [ ] Dashboard de assinaturas pendentes
 - [ ] Exportação de relatório de assinaturas
 - [ ] UI Admin Telemedicina
+- [ ] Integração Asaas (pagamentos)
 
 ---
 
-## Arquivos Modificados
+## Arquivos Criados/Modificados
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `frontend/src/pages/CentralEvidenciasPage.jsx` | Adicionado Simulador de Celular/Email + Acompanhamento |
+| `backend/routes/trilhas_evidencias.py` | ✅ NOVO - API completa de trilhas |
+| `frontend/src/pages/TrilhasGerenciamentoPage.jsx` | ✅ NOVO - UI de gestão de trilhas |
+| `frontend/src/components/EmpresaSidebar.jsx` | ✅ MOD - Link para trilhas |
+| `frontend/src/App.js` | ✅ MOD - Rota /trilhas-evidencias |
+| `backend/server.py` | ✅ MOD - Router de trilhas registrado |
+
+---
+
+## Credenciais de Teste
+
+| Role | Email | Panel |
+|------|-------|-------|
+| Admin | hendersonbazotti@gmail.com | NR-1 SOCIAL |
+| Empresa | hendersonbazotti+nr1@gmail.com | Painel Empresa |
 
 ---
 
 ## Última Atualização
 
-**Data:** 26/02/2026
-**Status:** SIMULADOR DE ASSINATURA COMPLETO
-**Colaboradores:** 10 cadastrados para teste
+**Data:** 27/02/2026
+**Status:** FASE 1 TRILHAS DE EVIDÊNCIAS COMPLETA (Backend + Frontend)
+**Testado:** 11 testes backend + todos UI passaram
