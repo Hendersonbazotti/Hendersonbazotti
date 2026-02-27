@@ -768,10 +768,24 @@ function TrilhasGerenciamentoPage() {
                 {/* Documentos Gerados */}
                 {selectedTrilha.documentos?.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-medium text-slate-300 mb-3">Documentos Gerados</h4>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-medium text-slate-300">Documentos Gerados</h4>
+                      {selectedTrilha.documentos.length >= 2 && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDownloadDossie()}
+                          className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10"
+                          data-testid="download-dossie-btn"
+                        >
+                          <Book className="h-4 w-4 mr-2" />
+                          Baixar Dossiê Completo
+                        </Button>
+                      )}
+                    </div>
                     <div className="grid gap-2">
                       {selectedTrilha.documentos.map((doc) => (
-                        <div key={doc.id} className="flex items-center gap-3 p-3 bg-slate-900/50 rounded-lg">
+                        <div key={doc.id} className="flex items-center gap-3 p-3 bg-slate-900/50 rounded-lg group">
                           <FileText className="h-5 w-5 text-teal-400" />
                           <div className="flex-1">
                             <p className="text-sm text-white">{doc.title}</p>
@@ -784,6 +798,18 @@ function TrilhasGerenciamentoPage() {
                               )}
                             </p>
                           </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDownloadPdf(doc.id);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 text-teal-400 hover:text-teal-300 transition-opacity"
+                            data-testid={`download-pdf-${doc.id}`}
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
                           <Badge variant="outline" className="border-slate-600 text-slate-300 text-xs">
                             {doc.status}
                           </Badge>
