@@ -111,6 +111,11 @@ function TrilhasGerenciamentoPage() {
   const [lgpdAccepted, setLgpdAccepted] = useState(false);
   const [hasSignature, setHasSignature] = useState(false);
   
+  // Timeline state
+  const [timeline, setTimeline] = useState([]);
+  const [loadingTimeline, setLoadingTimeline] = useState(false);
+  const [activeTab, setActiveTab] = useState('etapas');
+  
   const signatureCanvasRef = useRef(null);
 
   const companyId = user?.empresa_id || user?.tenant_id;
