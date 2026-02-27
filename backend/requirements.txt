@@ -124,3 +124,8 @@ websockets==15.0.1
 yarl==1.22.0
 zipp==3.23.0
 httpx==0.28.1
+fonttools==4.61.1
+pydyf==0.12.1
+pyphen==0.17.2
+tinycss2==1.5.1
+weasyprint==68.1
