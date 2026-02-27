@@ -119,7 +119,7 @@ async def enviar_para_telemedicina(empresa_id: str, colaborador_id: str, credent
     if require_company_access:
         await require_company_access(empresa_id, current_user)
     
-    colaborador = await db.colaboradores.find_one({"id": colaborador_id, "company_id": empresa_id}, {"_id": 0})
+    colaborador = await db.colaboradores.find_one({"id": colaborador_id, "empresa_id": empresa_id}, {"_id": 0})
     if not colaborador:
         raise HTTPException(status_code=404, detail="Colaborador não encontrado")
     
