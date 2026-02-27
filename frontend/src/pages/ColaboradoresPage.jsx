@@ -412,16 +412,31 @@ function ColaboradoresPage() {
 
   const handleEdit = async () => {
     try {
+      const updateData = {
+        nome: formData.nome_completo,
+        cpf: formData.cpf ? formData.cpf.replace(/\D/g, '') : null,
+        email: formData.email || null,
+        telefone: formData.telefone || null,
+        setor_id: formData.setor || null,
+        turno_id: formData.turno || null,
+        cargo_id: formData.cargo || null,
+        cidade: formData.cidade || null,
+        cep: formData.cep ? formData.cep.replace(/\D/g, '') : null,
+        endereco: formData.endereco || null,
+        sexo: formData.sexo || null,
+        com_telemedicina: formData.com_telemedicina
+      };
+      
       await axios.put(
         `${API}/api/empresa/${companyId}/colaboradores/${editModal.colaborador.id}`,
-        formData,
+        updateData,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success('Colaborador atualizado!');
       setEditModal({ open: false, colaborador: null });
       fetchData(companyId);
     } catch (error) {
-      toast.error('Erro ao atualizar');
+      toast.error(error.response?.data?.detail || 'Erro ao atualizar');
     }
   };
 
