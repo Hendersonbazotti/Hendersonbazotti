@@ -975,7 +975,7 @@ async def avancar_etapa(
     
     if proxima_etapa:
         # Buscar campanha para gerar documento
-        campaign = await db.campaigns.find_one({"id": trilha.get("campaign_id")}, {"_id": 0})
+        campaign = await db.nr1_campaigns.find_one({"id": trilha.get("campaign_id")}, {"_id": 0})
         
         # Obter template da etapa
         template = TEMPLATES_TRILHA.get(trilha.get("tipo"), TRILHA_NR1_PADRAO)
