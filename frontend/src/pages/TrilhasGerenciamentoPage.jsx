@@ -9,7 +9,8 @@ import {
   ChevronRight, FileText, Users, Target, Flag, Pause, 
   RefreshCw, Eye, Loader2, Calendar, FolderOpen, Sparkles,
   ArrowRight, MoreVertical, XCircle, Info, Send, Smartphone,
-  Mail, PenTool, UserCheck, Check, Phone, FileSignature
+  Mail, PenTool, UserCheck, Check, Phone, FileSignature,
+  Download, FileDown, Book
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
