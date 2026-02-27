@@ -663,6 +663,14 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/arquivo-campanhas" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ArquivoCampanhasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
