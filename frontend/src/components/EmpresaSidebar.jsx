@@ -121,6 +121,16 @@ function EmpresaSidebar() {
             {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
             Gestão de Funcionários
           </Link>
+          <Link 
+            to="/dashboard/empresa/gestao-usuarios" 
+            className={linkClass('/dashboard/empresa/gestao-usuarios', true)}
+            onClick={handleBlockedClick}
+            data-testid="sidebar-gestao-usuarios"
+          >
+            <UserCog className="h-4 w-4 mr-2 text-amber-400" />
+            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
+            Gestão de Usuários
+          </Link>
 
           {/* Treinamentos */}
           <p className="text-xs text-teal-400 uppercase tracking-wider px-4 pt-4 pb-2 font-semibold">Treinamentos</p>
