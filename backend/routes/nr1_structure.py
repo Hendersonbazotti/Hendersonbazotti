@@ -331,6 +331,28 @@ async def delete_role(company_id: str, role_id: str):
     return {"success": True, "message": "Cargo desativado"}
 
 
+@router.put("/company/{company_id}/roles/{role_id}")
+async def update_role(company_id: str, role_id: str, data: RoleCreate):
+    """Atualizar cargo"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    update_data = {
+        "name": data.name,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    result = await db.nr1_roles.update_one(
+        {"id": role_id, "company_id": company_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Cargo não encontrado")
+    
+    return {"success": True, "message": "Cargo atualizado"}
+
+
 # ============ UNIDADES ============
 
 @router.get("/company/{company_id}/units")
