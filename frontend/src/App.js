@@ -121,6 +121,7 @@ import EmpresaRelatorioTelepsico from './pages/EmpresaRelatorioTelepsico';
 import EmpresaHistoricoCampanhas from './pages/EmpresaHistoricoCampanhas';
 import EmpresaAtasReuniao from './pages/EmpresaAtasReuniao';
 import CentroEvidenciasPage from './pages/CentroEvidenciasPage';
+import TrilhasGerenciamentoPage from './pages/TrilhasGerenciamentoPage';
 import TrilhaTreinamentosPage from './pages/TrilhaTreinamentosPage';
 import PainelRiscoSetorPage from './pages/PainelRiscoSetorPage';
 import AcoesAutomaticasPage from './pages/AcoesAutomaticasPage';
