@@ -187,6 +187,7 @@ from routes import admin_empresas as admin_empresas_router
 from routes import assinatura_digital as assinatura_digital_router
 from routes import central_evidencias as central_evidencias_router
 from routes import trilhas_evidencias as trilhas_evidencias_router
+from routes import arquivo_campanhas as arquivo_campanhas_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
