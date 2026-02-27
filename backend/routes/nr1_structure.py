@@ -260,6 +260,32 @@ async def delete_shift(company_id: str, shift_id: str):
     return {"success": True, "message": "Turno desativado"}
 
 
+@router.put("/company/{company_id}/shifts/{shift_id}")
+async def update_shift(company_id: str, shift_id: str, data: ShiftCreate):
+    """Atualizar turno"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    update_data = {
+        "name": data.name,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    if data.start_time:
+        update_data["start_time"] = data.start_time
+    if data.end_time:
+        update_data["end_time"] = data.end_time
+    
+    result = await db.nr1_shifts.update_one(
+        {"id": shift_id, "company_id": company_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Turno não encontrado")
+    
+    return {"success": True, "message": "Turno atualizado"}
+
+
 # ============ CARGOS ============
 
 @router.get("/company/{company_id}/roles")
