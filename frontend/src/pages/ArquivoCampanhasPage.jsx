@@ -348,66 +348,65 @@ function ArquivoCampanhasPage() {
                     open={expandedId === campanha.id}
                     onOpenChange={() => setExpandedId(expandedId === campanha.id ? null : campanha.id)}
                   >
-                    <CollapsibleTrigger className="w-full">
-                      <div className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
-                        <div className="flex items-center gap-4">
-                          <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                            campanha.status === 'completed' ? 'bg-green-100' :
-                            campanha.status === 'active' ? 'bg-blue-100' : 'bg-slate-100'
-                          }`}>
-                            {expandedId === campanha.id ? (
-                              <ChevronDown className={`h-6 w-6 ${
-                                campanha.status === 'completed' ? 'text-green-600' :
-                                campanha.status === 'active' ? 'text-blue-600' : 'text-slate-600'
-                              }`} />
-                            ) : (
-                              <ChevronRight className={`h-6 w-6 ${
-                                campanha.status === 'completed' ? 'text-green-600' :
-                                campanha.status === 'active' ? 'text-blue-600' : 'text-slate-600'
-                              }`} />
+                    <div className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                      <CollapsibleTrigger className="flex items-center gap-4 flex-1 cursor-pointer">
+                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                          campanha.status === 'completed' ? 'bg-green-100' :
+                          campanha.status === 'active' ? 'bg-blue-100' : 'bg-slate-100'
+                        }`}>
+                          {expandedId === campanha.id ? (
+                            <ChevronDown className={`h-6 w-6 ${
+                              campanha.status === 'completed' ? 'text-green-600' :
+                              campanha.status === 'active' ? 'text-blue-600' : 'text-slate-600'
+                            }`} />
+                          ) : (
+                            <ChevronRight className={`h-6 w-6 ${
+                              campanha.status === 'completed' ? 'text-green-600' :
+                              campanha.status === 'active' ? 'text-blue-600' : 'text-slate-600'
+                            }`} />
+                          )}
+                        </div>
+                        <div className="text-left">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-semibold text-slate-900">{campanha.nome}</h3>
+                            {getStatusBadge(campanha.status)}
+                          </div>
+                          <div className="flex items-center gap-4 text-sm text-slate-500">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {formatDate(campanha.created_at)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <FileText className="h-3 w-3" />
+                              {campanha.total_documentos} documento(s)
+                            </span>
+                            {campanha.progresso !== undefined && (
+                              <span className="flex items-center gap-1">
+                                <span className="font-medium">{campanha.progresso}%</span> progresso
+                              </span>
                             )}
                           </div>
-                          <div className="text-left">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-semibold text-slate-900">{campanha.nome}</h3>
-                              {getStatusBadge(campanha.status)}
-                            </div>
-                            <div className="flex items-center gap-4 text-sm text-slate-500">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                {formatDate(campanha.created_at)}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <FileText className="h-3 w-3" />
-                                {campanha.total_documentos} documento(s)
-                              </span>
-                              {campanha.progresso !== undefined && (
-                                <span className="flex items-center gap-1">
-                                  <span className="font-medium">{campanha.progresso}%</span> progresso
-                                </span>
-                              )}
-                            </div>
-                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          {campanha.total_documentos > 0 && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-teal-200 text-teal-600 hover:bg-teal-50"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                downloadDossie(campanha.id, campanha.nome);
-                              }}
-                              disabled={downloadingDossie === campanha.id}
-                              data-testid={`download-dossie-${campanha.id}`}
-                            >
-                              {downloadingDossie === campanha.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <>
-                                  <FileDown className="h-4 w-4 mr-1" />
-                                  Dossiê PDF
+                      </CollapsibleTrigger>
+                      <div className="flex items-center gap-2">
+                        {campanha.total_documentos > 0 && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-teal-200 text-teal-600 hover:bg-teal-50"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              downloadDossie(campanha.id, campanha.nome);
+                            }}
+                            disabled={downloadingDossie === campanha.id}
+                            data-testid={`download-dossie-${campanha.id}`}
+                          >
+                            {downloadingDossie === campanha.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <>
+                                <FileDown className="h-4 w-4 mr-1" />
+                                Dossiê PDF
                                 </>
                               )}
                             </Button>
