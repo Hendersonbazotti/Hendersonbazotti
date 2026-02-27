@@ -1,13 +1,12 @@
 # NR-1 SOCIAL - PRD Atualizado (27/02/2026)
 
-## ✅ TRILHAS DE EVIDÊNCIAS AUTOMATIZADAS (FASE 1 - Backend Completo)
+## ✅ FASE 1 + FASE 2 COMPLETAS
 
-### Feature: Sistema de Trilhas de Evidências NR-1
-
-Uma trilha é uma sequência automatizada de documentos gerados ao longo do ciclo de uma campanha NR-1.
+### Feature: Sistema de Trilhas de Evidências NR-1 + Integração de Assinaturas
 
 | Funcionalidade | Status |
 |----------------|--------|
+| **FASE 1 - Backend** | ✅ |
 | API de Templates de Trilha | ✅ |
 | Trilha NR-1 Padrão (8 etapas) | ✅ |
 | Trilha NR-1 Pulso (3 etapas) | ✅ |
@@ -18,9 +17,44 @@ Uma trilha é uma sequência automatizada de documentos gerados ao longo do cicl
 | Frontend: Página de Gestão | ✅ |
 | Frontend: Modal de Nova Trilha | ✅ |
 | Frontend: Modal de Detalhes | ✅ |
-| Frontend: Visualização de Etapas | ✅ |
+| **FASE 2 - Integração Assinaturas** | ✅ |
+| Botão "Enviar para Assinatura" | ✅ |
+| Modal de seleção de signatários | ✅ |
+| API de colaboradores integrada | ✅ |
+| API de criação de links de assinatura | ✅ |
+| Simulador de Celular com canvas | ✅ |
+| Simulador de Email | ✅ |
+| Checkbox LGPD obrigatório | ✅ |
+| API de assinatura com hash | ✅ |
+| Fluxo E2E completo | ✅ |
 
-### Etapas da Trilha NR-1 Padrão
+---
+
+## Fluxo Completo de Trilhas de Evidências com Assinatura
+
+```
+1. Acessar Trilhas de Evidências (/dashboard/empresa/trilhas-evidencias)
+2. Clicar "Nova Trilha"
+3. Selecionar uma campanha existente
+4. Escolher template (NR-1 Padrão ou NR-1 Pulso)
+5. Clicar "Iniciar Trilha"
+   → Sistema gera automaticamente o 1º documento (Ata de Abertura)
+6. Clicar na trilha para ver detalhes
+7. Clicar "Enviar para Assinatura" no documento atual
+8. Selecionar colaboradores/signatários da lista
+9. Clicar "Gerar Links"
+10. Escolher "Simular Celular" ou "Simular Email"
+11. Desenhar assinatura (celular) ou confirmar (email)
+12. Marcar checkbox LGPD
+13. Clicar "Assinar e Finalizar"
+14. Após assinatura completa, clicar "Avançar Etapa"
+    → Sistema gera próximo documento automaticamente
+15. Repetir até conclusão (8 etapas no padrão)
+```
+
+---
+
+## Etapas da Trilha NR-1 Padrão
 
 | # | Etapa | Documento | Assinaturas |
 |---|-------|-----------|-------------|
@@ -35,64 +69,12 @@ Uma trilha é uma sequência automatizada de documentos gerados ao longo do cicl
 
 ---
 
-## ✅ CENTRAL DE EVIDÊNCIAS NR-1 + SIMULADOR DE ASSINATURA
-
-### Colaboradores de Teste Cadastrados
-
-| Nome | Telefone | Email | Setor |
-|------|----------|-------|-------|
-| Colaborador Empresa Teste 01 | 11999990001 | colab01.teste@empresa.com | Administrativo |
-| Colaborador Empresa Teste 02 | 11999990002 | colab02.teste@empresa.com | Almoxarifado |
-| Colaborador Empresa Teste 03 | 11999990003 | colab03.teste@empresa.com | Atendimento ao Cliente |
-| Colaborador Empresa Teste 04 | 11999990004 | colab04.teste@empresa.com | Comercial |
-| Colaborador Empresa Teste 05 | 11999990005 | colab05.teste@empresa.com | Compras |
-| Colaborador Empresa Teste 06 | 11999990006 | colab06.teste@empresa.com | Contabilidade |
-| Colaborador Empresa Teste 07 | 11999990007 | colab07.teste@empresa.com | Controle de Qualidade |
-| Colaborador Empresa Teste 08 | 11999990008 | colab08.teste@empresa.com | Controladoria |
-| Colaborador Empresa Teste 09 | 11999990009 | colab09.teste@empresa.com | Engenharia |
-| Colaborador Empresa Teste 10 | 11999990010 | colab10.teste@empresa.com | Expedição |
-
-### Feature: Simulador de Assinatura (IMPLEMENTADO)
-
-| Funcionalidade | Status |
-|----------------|--------|
-| Modal Simulador de Celular | ✅ |
-| Modal Simulador de Email | ✅ |
-| Canvas de desenho de assinatura | ✅ |
-| Aceite LGPD obrigatório | ✅ |
-| Fila de assinaturas (1/2, 2/2...) | ✅ |
-| Botão "Assinar e Próximo" | ✅ |
-| Barra de progresso | ✅ |
-| Assinatura real via API | ✅ |
-| Toast de confirmação | ✅ |
-
----
-
-## Fluxo Completo de Trilhas de Evidências
-
-```
-1. Acessar Trilhas de Evidências (/dashboard/empresa/trilhas-evidencias)
-2. Clicar "Nova Trilha"
-3. Selecionar uma campanha existente
-4. Escolher template (NR-1 Padrão ou NR-1 Pulso)
-5. Clicar "Iniciar Trilha"
-   → Sistema gera automaticamente o 1º documento
-6. Clicar na trilha para ver detalhes
-7. Assinar documento atual (via Central de Evidências)
-8. Clicar "Avançar Etapa"
-   → Sistema gera próximo documento
-9. Repetir até conclusão
-```
-
----
-
 ## Backlog
 
-### P0 - Em Andamento (FASE 2-5)
-- [ ] Integrar assinatura da trilha com Central de Evidências
-- [ ] Gerar PDF dos documentos HTML
-- [ ] Teste E2E de campanha completa
-- [ ] UI de visualização de timeline
+### P0 - FASE 3 (Próximo)
+- [ ] Gerar PDF dos documentos HTML sob demanda
+- [ ] Timeline visual de progresso da trilha
+- [ ] Auto-avanço de etapa quando assinaturas completas
 
 ### P1 - Próximo
 - [ ] Seleção por Setor (filtrar funcionários)
@@ -113,10 +95,20 @@ Uma trilha é uma sequência automatizada de documentos gerados ao longo do cicl
 | Arquivo | Alteração |
 |---------|-----------|
 | `backend/routes/trilhas_evidencias.py` | ✅ NOVO - API completa de trilhas |
-| `frontend/src/pages/TrilhasGerenciamentoPage.jsx` | ✅ NOVO - UI de gestão de trilhas |
+| `frontend/src/pages/TrilhasGerenciamentoPage.jsx` | ✅ NOVO/MOD - UI + integração assinaturas |
 | `frontend/src/components/EmpresaSidebar.jsx` | ✅ MOD - Link para trilhas |
 | `frontend/src/App.js` | ✅ MOD - Rota /trilhas-evidencias |
 | `backend/server.py` | ✅ MOD - Router de trilhas registrado |
+| `frontend/package.json` | ✅ MOD - react-signature-canvas adicionado |
+
+---
+
+## Testes Executados
+
+| Iteração | Status | Escopo |
+|----------|--------|--------|
+| iteration_56.json | ✅ PASS | FASE 1 - Backend + Frontend trilhas |
+| iteration_57.json | ✅ PASS | FASE 2 - Integração assinaturas (14/14 backend + 100% frontend) |
 
 ---
 
@@ -132,5 +124,5 @@ Uma trilha é uma sequência automatizada de documentos gerados ao longo do cicl
 ## Última Atualização
 
 **Data:** 27/02/2026
-**Status:** FASE 1 TRILHAS DE EVIDÊNCIAS COMPLETA (Backend + Frontend)
-**Testado:** 11 testes backend + todos UI passaram
+**Status:** FASE 1 + FASE 2 COMPLETAS
+**Testado:** ✅ 14/14 backend + 100% frontend (iteration_57.json)
