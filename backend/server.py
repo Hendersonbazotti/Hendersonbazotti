@@ -186,6 +186,7 @@ from routes import inadimplencia as inadimplencia_router
 from routes import admin_empresas as admin_empresas_router
 from routes import assinatura_digital as assinatura_digital_router
 from routes import central_evidencias as central_evidencias_router
+from routes import trilhas_evidencias as trilhas_evidencias_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
@@ -2527,6 +2528,10 @@ app.include_router(assinatura_digital_router.router)
 # Central de Evidências NR-1
 central_evidencias_router.set_dependencies(db, get_current_user)
 app.include_router(central_evidencias_router.router)
+
+# Trilhas de Evidências NR-1 (Automação)
+trilhas_evidencias_router.set_dependencies(db, get_current_user)
+app.include_router(trilhas_evidencias_router.router)
 
 # Include Evidências RH router (migrado para routes/evidencias_rh.py)
 evidencias_rh_router.set_dependencies(db, get_current_user, require_company_access)
