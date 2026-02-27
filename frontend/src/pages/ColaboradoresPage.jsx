@@ -1758,7 +1758,7 @@ function ColaboradoresPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {sectors.map((s, idx) => (
-                        <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                        <SelectItem key={s.id || idx} value={s.id}>{s.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -1775,7 +1775,7 @@ function ColaboradoresPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {shifts.map((s, idx) => (
-                        <SelectItem key={idx} value={s.name}>{s.name}</SelectItem>
+                        <SelectItem key={s.id || idx} value={s.id}>{s.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
