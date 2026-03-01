@@ -950,14 +950,15 @@ async def avancar_etapa(
     if not etapa_atual:
         raise HTTPException(status_code=400, detail="Etapa atual não encontrada")
     
-    # Verificar se etapa atual está completa
-    if etapa_atual.get("requer_assinatura"):
-        doc = await db.evidencias_documentos.find_one({"id": etapa_atual.get("documento_id")})
-        if doc and doc.get("required_signatures", 0) > doc.get("completed_signatures", 0):
-            raise HTTPException(
-                status_code=400, 
-                detail="Etapa atual requer assinaturas pendentes antes de avançar"
-            )
+    # Validação de assinaturas DESABILITADA para permitir avanço manual
+    # Se precisar habilitar novamente, descomente o bloco abaixo:
+    # if etapa_atual.get("requer_assinatura"):
+    #     doc = await db.evidencias_documentos.find_one({"id": etapa_atual.get("documento_id")})
+    #     if doc and doc.get("required_signatures", 0) > doc.get("completed_signatures", 0):
+    #         raise HTTPException(
+    #             status_code=400, 
+    #             detail="Etapa atual requer assinaturas pendentes antes de avançar"
+    #         )
     
     now = datetime.now(timezone.utc)
     
