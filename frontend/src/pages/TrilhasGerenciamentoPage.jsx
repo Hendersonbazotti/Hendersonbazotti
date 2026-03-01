@@ -624,6 +624,79 @@ function TrilhasGerenciamentoPage() {
           </Card>
         </div>
 
+        {/* Etapas Estáticas - Trilha Campanha NR-1 (8 etapas) */}
+        <Card className="bg-slate-800 border-slate-700 mb-6">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg text-purple-400 flex items-center gap-2">
+              <Route className="h-5 w-5" />
+              Trilha Campanha NR-1 Padrão
+            </CardTitle>
+            <CardDescription className="text-slate-400 text-sm">
+              8 etapas do ciclo completo de avaliação psicossocial
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between gap-1 overflow-x-auto pb-2">
+              {[
+                { num: 1, nome: 'Abertura', icon: '📋' },
+                { num: 2, nome: 'Configuração', icon: '⚙️' },
+                { num: 3, nome: 'Resultados', icon: '📊' },
+                { num: 4, nome: 'Análise Riscos', icon: '🔍' },
+                { num: 5, nome: 'Plano de Ação', icon: '📝' },
+                { num: 6, nome: 'Acompanhamento', icon: '👁️' },
+                { num: 7, nome: 'Encerramento', icon: '🏁' },
+                { num: 8, nome: 'Dossiê Final', icon: '📁' },
+              ].map((etapa, index, arr) => (
+                <div key={etapa.num} className="flex items-center">
+                  <div className="flex flex-col items-center min-w-[80px]">
+                    <div className="w-10 h-10 rounded-full bg-purple-500/20 border-2 border-purple-500/50 flex items-center justify-center text-lg">
+                      {etapa.icon}
+                    </div>
+                    <span className="text-xs text-white font-medium mt-1 text-center">{etapa.num}. {etapa.nome}</span>
+                  </div>
+                  {index < arr.length - 1 && (
+                    <ChevronRight className="h-4 w-4 text-purple-400 mx-1 flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Etapas Estáticas - Trilha Pulso (3 etapas) */}
+        <Card className="bg-slate-800 border-slate-700 mb-6">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg text-teal-400 flex items-center gap-2">
+              <Zap className="h-5 w-5" />
+              Trilha Pulso NR-1
+            </CardTitle>
+            <CardDescription className="text-slate-400 text-sm">
+              3 etapas para reavaliação periódica entre campanhas completas
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-start gap-1">
+              {[
+                { num: 1, nome: 'Abertura Pulso', icon: '🚀' },
+                { num: 2, nome: 'Relatório Pulso', icon: '📈' },
+                { num: 3, nome: 'Atualização Plano', icon: '🔄' },
+              ].map((etapa, index, arr) => (
+                <div key={etapa.num} className="flex items-center">
+                  <div className="flex flex-col items-center min-w-[100px]">
+                    <div className="w-10 h-10 rounded-full bg-teal-500/20 border-2 border-teal-500/50 flex items-center justify-center text-lg">
+                      {etapa.icon}
+                    </div>
+                    <span className="text-xs text-white font-medium mt-1 text-center">{etapa.num}. {etapa.nome}</span>
+                  </div>
+                  {index < arr.length - 1 && (
+                    <ChevronRight className="h-4 w-4 text-teal-400 mx-1 flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Trilhas List */}
         {trilhas.length > 0 ? (
           <div className="space-y-4">
