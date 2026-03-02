@@ -197,10 +197,10 @@ async def listar_fila_telemedicina(
     user = await get_user_from_token(credentials)
     
     # Verificar permissão
-    if user.get("role") not in ["admin", "empresa", "admin_empresa", "rh"]:
+    if user.get("role") not in ["admin", "super_admin", "empresa", "admin_empresa", "rh"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
     
-    if user.get("role") not in ["admin"] and user.get("empresa_id") != empresa_id:
+    if user.get("role") not in ["admin", "super_admin"] and user.get("empresa_id") != empresa_id:
         raise HTTPException(status_code=403, detail="Acesso negado a esta empresa")
     
     # Filtro
