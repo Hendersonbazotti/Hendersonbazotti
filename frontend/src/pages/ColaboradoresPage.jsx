@@ -1279,6 +1279,9 @@ function ColaboradoresPage() {
             </Button>
           </div>
         )}
+
+        {/* Seção de Telemedicina - QR Code, Fila, Envio Admin */}
+        <TelemedicinaSectionComponent empresaId={empresaId} />
       </main>
 
       {/* Info Modal - Telemedicina */}
