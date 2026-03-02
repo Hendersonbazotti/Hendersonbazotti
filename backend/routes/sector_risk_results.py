@@ -147,9 +147,12 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
     # Mapear respondentes por setor
     respondentes_ids = {r.get("employee_id") for r in responses}
     
+    # Constante de anonimato
+    MIN_RESPOSTAS_ANONIMATO = 5
+    
     # Calcular resultados por setor
     sector_results = []
-    total_score = 0
+    setores_com_risco = []  # Para cálculo da média da empresa
     
     for setor_nome, setor_data in setores_colaboradores.items():
         total_setor = setor_data["total"]
@@ -157,17 +160,32 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
         
         # Se não houver respostas reais, simular baseado na estrutura
         if len(responses) == 0 or respondentes_setor == 0:
-            # Simular dados para demonstração
-            respondentes_setor = int(total_setor * random.uniform(0.6, 0.95))
-            score_setor = random.uniform(20, 85)
-        else:
-            # Calcular score baseado nas respostas (se houver dados)
-            # Por enquanto, simular pois as respostas não têm pontuação
-            score_setor = random.uniform(25, 80)
+            # Simular dados para demonstração (alguns com <5 para testar anonimato)
+            if setor_nome in ["RH", "Financeiro", "Jurídico"]:
+                respondentes_setor = random.randint(2, 4)  # Menos de 5 para testar anonimato
+            else:
+                respondentes_setor = int(total_setor * random.uniform(0.6, 0.95))
         
         taxa_participacao = (respondentes_setor / total_setor * 100) if total_setor > 0 else 0
-        faixa_risco = calcular_faixa_risco(score_setor)
-        fatores = get_fatores_criticos_por_score(score_setor)
+        
+        # Verificar regra de anonimato
+        anonimato_ok = respondentes_setor >= MIN_RESPOSTAS_ANONIMATO
+        
+        if anonimato_ok:
+            # Calcular score apenas se anonimato OK
+            if len(responses) == 0:
+                score_setor = random.uniform(25, 85)
+            else:
+                score_setor = random.uniform(25, 80)
+            
+            faixa_risco = calcular_faixa_risco(score_setor)
+            fatores = get_fatores_criticos_por_score(score_setor)
+            setores_com_risco.append(score_setor)
+        else:
+            # Não calcular risco para setores com <5 respostas
+            score_setor = None
+            faixa_risco = None
+            fatores = []
         
         sector_result = {
             "id": str(uuid.uuid4()),
@@ -178,16 +196,32 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
             "total_colaboradores_setor": total_setor,
             "total_respondentes_setor": respondentes_setor,
             "taxa_participacao_setor": round(taxa_participacao, 1),
-            "score_setor": round(score_setor, 1),
+            "score_setor": round(score_setor, 1) if score_setor is not None else None,
             "faixa_risco_setor": faixa_risco,
             "fatores_criticos": fatores,
+            "anonimato_ok": anonimato_ok,
+            "motivo_anonimato": None if anonimato_ok else f"Setor com menos de {MIN_RESPOSTAS_ANONIMATO} respostas não entra no relatório por anonimato",
             "created_at": datetime.now(timezone.utc).isoformat()
         }
         sector_results.append(sector_result)
-        total_score += score_setor
     
-    # Calcular resultado da empresa
-    media_empresa = total_score / len(sector_results) if sector_results else 0
+    # Ordenar setores: alto risco primeiro, depois médio, depois baixo, por último insuficientes
+    def sort_key(s):
+        if not s["anonimato_ok"]:
+            return (3, 0)  # Insuficientes por último
+        faixa = s["faixa_risco_setor"]
+        score = s["score_setor"] or 0
+        if faixa == "alto":
+            return (0, -score)  # Alto primeiro, maior score primeiro
+        elif faixa == "médio":
+            return (1, -score)  # Médio segundo
+        else:
+            return (2, -score)  # Baixo terceiro
+    
+    sector_results.sort(key=sort_key)
+    
+    # Calcular resultado da empresa (apenas setores com anonimato OK)
+    media_empresa = sum(setores_com_risco) / len(setores_com_risco) if setores_com_risco else 0
     setores_alto = len([s for s in sector_results if s["faixa_risco_setor"] == "alto"])
     setores_medio = len([s for s in sector_results if s["faixa_risco_setor"] == "médio"])
     setores_baixo = len([s for s in sector_results if s["faixa_risco_setor"] == "baixo"])
