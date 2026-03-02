@@ -374,7 +374,10 @@ export default function BibliotecaEvidenciasPage() {
                   Templates por Ação ({filterTemplates(templatesPorAcao).length} de {templatesPorAcao.length})
                 </CardTitle>
                 <CardDescription className="text-slate-400">
-                  Templates de evidências vinculados às 16 ações ativas da Fase 1
+                  {modo === 'catalogo' 
+                    ? 'Templates de evidências vinculados às 30 ações do catálogo completo'
+                    : 'Templates de evidências vinculados às 16 ações ativas da Fase 1'
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-4">
