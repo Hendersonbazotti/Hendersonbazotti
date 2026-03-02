@@ -683,6 +683,30 @@ function App() {
               } 
             />
             <Route 
+              path="/dashboard/empresa/portal-colaborador" 
+              element={
+                <PrivateRoute role="empresa">
+                  <PortalColaboradorAdminPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/metodologia" 
+              element={
+                <PrivateRoute role="empresa">
+                  <MetodologiaEmpresaPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/documentos-transito" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DocumentosTransitoPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/eventos" 
               element={
                 <PrivateRoute role="empresa">
