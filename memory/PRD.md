@@ -172,18 +172,18 @@
 | iteration_62 | ✅ | Gestão de Usuários RBAC |
 | iteration_63 | ✅ | Bloco 3 - Telemedicina Queue |
 | iteration_64 | ✅ | Bloco 4 - Portal Admin (Publicações/Enquetes/Sugestões) |
+| iteration_65 | ✅ | Bloco 3.1 - Admin Telemedicina UI |
 
-**Total: 64+ testes PASSED**
+**Total: 65+ testes PASSED**
 
 ---
 
 ## Próximos Passos (P0 - Fase 1)
 
-1. **Bloco 3.1: Admin Telemedicina UI** - Tela no Admin Geral para processar entregas (backend já pronto)
-2. **Bloco 5: Entendendo a Metodologia** - Página com links placeholder
-3. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
-4. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
-5. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
+1. **Bloco 5: Entendendo a Metodologia** - Página com links placeholder
+2. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
+3. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
+4. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
 
 ## Próximos Passos (P1 - Fase 2)
 
