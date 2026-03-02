@@ -321,6 +321,9 @@ async def criar_enquete(
     
     await db.portal_enquetes.insert_one(enquete)
     
+    # Remover _id antes de retornar
+    enquete.pop("_id", None)
+    
     return {"success": True, "enquete": enquete}
 
 
