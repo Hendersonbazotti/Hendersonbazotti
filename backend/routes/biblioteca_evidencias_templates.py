@@ -2118,3 +2118,28 @@ async def get_stats():
         "fase_atual": 1,
         "acoes_ativas": len(ACOES_ATIVAS_FASE_1)
     }
+
+
+@router.get("/resumo")
+async def get_resumo():
+    """Retorna contagem resumida dos templates por tipo - Bloco 7"""
+    all_templates = get_all_templates()
+    
+    return {
+        "fase_atual": 1,
+        "templates_por_acao": {
+            "total": all_templates["totais"]["por_acao"],
+            "descricao": "Templates para as 16 ações ativas da Fase 1"
+        },
+        "templates_trilha": {
+            "total": all_templates["totais"]["trilha_campanha"],
+            "descricao": "Templates da trilha de campanha NR-1"
+        },
+        "templates_obrigatorios": {
+            "total": all_templates["totais"]["obrigatorios"],
+            "descricao": "Documentos obrigatórios (PGR, PCMSO, Políticas, etc.)"
+        },
+        "total_geral": all_templates["totais"]["total"],
+        "acoes_ativas_fase_1": ACOES_ATIVAS_FASE_1
+    }
+
