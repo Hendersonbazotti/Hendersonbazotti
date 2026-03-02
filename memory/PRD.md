@@ -9,12 +9,29 @@
 | Bloco 1 | Sidebar (15 itens) + Header + Rotas | ✅ COMPLETO |
 | Bloco 2 | Configurações da Empresa (ordenação alfabética) | ✅ COMPLETO |
 | Bloco 3 | Gestão Colaboradores + Telemedicina Queue | ✅ COMPLETO (iteration_63) |
-| Bloco 3.1 | Admin Telemedicina UI | ⏳ PENDENTE (após Bloco 4) |
+| Bloco 3.1 | Admin Telemedicina UI | ✅ COMPLETO (iteration_65) |
 | Bloco 4 | Portal do Colaborador (Admin) - posts/enquetes | ✅ COMPLETO (iteration_64) |
 | Bloco 5 | Entendendo a Metodologia | ⏳ PENDENTE |
 | Bloco 6 | +10 ações na Biblioteca de Ações | ⏳ PENDENTE |
 | Bloco 7 | Templates Biblioteca de Evidências | ⏳ PENDENTE |
 | Bloco 8 | Documentos em Trânsito | ⏳ PENDENTE |
+
+### Bloco 3.1 - Admin Telemedicina UI (COMPLETO - iteration_65)
+
+| Feature | Status | Testado |
+|---------|--------|---------|
+| Página /admin/telemedicina | ✅ | iteration_65 |
+| Stats cards dinâmicos | ✅ | iteration_65 |
+| Lista de entregas com detalhes | ✅ | iteration_65 |
+| Expandir Ver Itens | ✅ | iteration_65 |
+| Processar individual com modal | ✅ | iteration_65 |
+| Processar lote | ✅ | iteration_65 |
+| Link no AdminSidebar | ✅ | iteration_65 |
+
+**Arquivos criados:**
+- `/app/frontend/src/pages/admin/AdminTelemedicinePage.jsx`
+- Modificado: `/app/frontend/src/components/AdminSidebar.jsx`
+- Modificado: `/app/frontend/src/App.js` (nova rota)
 
 ### Bloco 4 - Portal do Colaborador Admin (COMPLETO - iteration_64)
 
