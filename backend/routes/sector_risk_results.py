@@ -218,7 +218,7 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
 # ============================================================
 
 @router.get("/campaigns/{campaign_id}/sector-results")
-async def get_sector_results(campaign_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_sector_results(campaign_id: str):
     """
     Retorna os resultados de risco por setor de uma campanha.
     Se não existirem, calcula e persiste automaticamente.
@@ -253,7 +253,7 @@ async def get_sector_results(campaign_id: str, current_user: dict = Depends(lamb
 
 
 @router.get("/campaigns/{campaign_id}/company-result")
-async def get_company_result(campaign_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_company_result(campaign_id: str):
     """
     Retorna o resultado consolidado de risco da empresa para uma campanha.
     Se não existir, calcula e persiste automaticamente.
