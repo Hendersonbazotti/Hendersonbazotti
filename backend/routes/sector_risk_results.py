@@ -448,3 +448,192 @@ async def get_risk_summary(campaign_id: str):
             for s in sector_results_sorted
         ]
     }
+
+
+
+# ============================================================
+# SUB-BLOCO 7.4: Cards de Ações + Evidências por Setor
+# ============================================================
+
+# Importar dados das bibliotecas
+from routes.biblioteca_acoes import BIBLIOTECA_ACOES, ACOES_ATIVAS_FASE_1
+from routes.biblioteca_evidencias_templates import TEMPLATES_POR_ACAO
+
+
+@router.get("/campaigns/{campaign_id}/sector/{setor_id}/cards")
+async def get_sector_action_cards(campaign_id: str, setor_id: str):
+    """
+    Retorna 2 cards de ações sugeridas + 2 cards de evidências para um setor específico.
+    Apenas para setores com anonimato_ok=true e faixa in ("alto", "médio").
+    """
+    # Buscar resultado do setor
+    sector_result = await db.nr1_sector_results.find_one(
+        {"campaign_id": campaign_id, "setor_id": setor_id},
+        {"_id": 0}
+    )
+    
+    if not sector_result:
+        raise HTTPException(status_code=404, detail="Setor não encontrado para esta campanha")
+    
+    # Verificar anonimato
+    if not sector_result.get("anonimato_ok", True):
+        return {
+            "setor": setor_id,
+            "setor_nome": sector_result.get("setor_nome"),
+            "error": "Setor com menos de 5 respostas - não é possível sugerir ações",
+            "acoes_sugeridas": [],
+            "evidencias_sugeridas": []
+        }
+    
+    # Verificar faixa de risco
+    faixa = sector_result.get("faixa_risco_setor")
+    if faixa not in ["alto", "médio"]:
+        return {
+            "setor": setor_id,
+            "setor_nome": sector_result.get("setor_nome"),
+            "faixa": faixa,
+            "message": "Setor com risco baixo - sugestões não prioritárias",
+            "acoes_sugeridas": [],
+            "evidencias_sugeridas": []
+        }
+    
+    # Buscar fatores críticos para sugerir ações relacionadas
+    fatores = sector_result.get("fatores_criticos", [])
+    
+    # Filtrar apenas ações ativas da fase 1
+    acoes_ativas = [a for a in BIBLIOTECA_ACOES if a["id"] in ACOES_ATIVAS_FASE_1]
+    
+    # Selecionar 2 ações baseadas nos fatores críticos ou aleatoriamente
+    acoes_selecionadas = []
+    
+    # Mapear fatores para categorias de ação
+    mapa_fatores_categorias = {
+        "Sobrecarga de trabalho elevada": "sobrecarga_trabalho",
+        "Conflitos interpessoais frequentes": "conflitos_interpessoais",
+        "Falta de reconhecimento": "falta_reconhecimento",
+        "Comunicação deficiente": "comunicacao_deficiente",
+        "Pressão por metas": "pressao_metas",
+        "Falta de autonomia": "falta_autonomia",
+        "Jornada excessiva": "jornada_excessiva"
+    }
+    
+    categorias_relevantes = [mapa_fatores_categorias.get(f) for f in fatores if f in mapa_fatores_categorias]
+    
+    # Buscar ações por categoria relevante
+    for cat in categorias_relevantes:
+        if cat:
+            acoes_cat = [a for a in acoes_ativas if a.get("categoria_risco") == cat]
+            if acoes_cat and len(acoes_selecionadas) < 2:
+                acoes_selecionadas.append(acoes_cat[0])
+    
+    # Completar com ações aleatórias se necessário
+    if len(acoes_selecionadas) < 2:
+        restantes = [a for a in acoes_ativas if a not in acoes_selecionadas]
+        random.shuffle(restantes)
+        acoes_selecionadas.extend(restantes[:2 - len(acoes_selecionadas)])
+    
+    # Montar cards de ações
+    acoes_cards = []
+    for acao in acoes_selecionadas[:2]:
+        acoes_cards.append({
+            "id": acao.get("id"),
+            "titulo": acao.get("titulo"),
+            "descricao": acao.get("descricao")[:200] + "..." if len(acao.get("descricao", "")) > 200 else acao.get("descricao"),
+            "categoria": acao.get("categoria_risco"),
+            "prioridade": acao.get("prioridade"),
+            "prazo_sugerido_dias": acao.get("prazo_sugerido_dias"),
+            "participantes_sugeridos": acao.get("participantes_sugeridos", [])[:3]
+        })
+    
+    # Buscar evidências correspondentes às ações selecionadas
+    evidencias_cards = []
+    for acao in acoes_selecionadas[:2]:
+        acao_id = acao.get("id")
+        # Buscar template de evidência correspondente
+        evidencia_acao = None
+        for template in TEMPLATES_POR_ACAO:
+            if template.get("relacionado_id") == acao_id:
+                evidencia_acao = template
+                break
+        
+        if evidencia_acao:
+            evidencias_cards.append({
+                "codigo": evidencia_acao.get("codigo"),
+                "nome": evidencia_acao.get("nome"),
+                "como_coletar_resumo": evidencia_acao.get("como_coletar", "")[:150] + "..." if len(evidencia_acao.get("como_coletar", "")) > 150 else evidencia_acao.get("como_coletar"),
+                "formatos_aceitos": evidencia_acao.get("formatos_aceitos", []),
+                "retencao_anos": evidencia_acao.get("retencao_anos"),
+                "relacionado_acao": acao_id
+            })
+    
+    return {
+        "setor": setor_id,
+        "setor_nome": sector_result.get("setor_nome"),
+        "faixa_risco": faixa,
+        "score": sector_result.get("score_setor"),
+        "fatores_criticos": fatores,
+        "acoes_sugeridas": acoes_cards,
+        "evidencias_sugeridas": evidencias_cards
+    }
+
+
+@router.get("/campaigns/{campaign_id}/sectors-with-cards")
+async def get_all_sectors_with_cards(campaign_id: str):
+    """
+    Retorna todos os setores com cards de ações e evidências (apenas alto/médio risco).
+    """
+    # Buscar todos os resultados por setor
+    sector_results = await db.nr1_sector_results.find(
+        {"campaign_id": campaign_id},
+        {"_id": 0}
+    ).to_list(100)
+    
+    if not sector_results:
+        raise HTTPException(status_code=404, detail="Nenhum resultado encontrado para esta campanha")
+    
+    # Ordenar por risco
+    def sort_key(s):
+        if not s.get("anonimato_ok", True):
+            return (3, 0)
+        faixa = s.get("faixa_risco_setor")
+        score = s.get("score_setor") or 0
+        if faixa == "alto":
+            return (0, -score)
+        elif faixa == "médio":
+            return (1, -score)
+        else:
+            return (2, -score)
+    
+    sector_results.sort(key=sort_key)
+    
+    # Buscar cards para cada setor com alto/médio risco
+    results = []
+    for sector in sector_results:
+        setor_data = {
+            "setor_id": sector.get("setor_id"),
+            "setor_nome": sector.get("setor_nome"),
+            "total": sector.get("total_colaboradores_setor"),
+            "respondentes": sector.get("total_respondentes_setor"),
+            "participacao": sector.get("taxa_participacao_setor"),
+            "score": sector.get("score_setor"),
+            "faixa": sector.get("faixa_risco_setor"),
+            "anonimato_ok": sector.get("anonimato_ok", True),
+            "motivo_anonimato": sector.get("motivo_anonimato"),
+            "fatores_criticos": sector.get("fatores_criticos", []),
+            "acoes_sugeridas": [],
+            "evidencias_sugeridas": []
+        }
+        
+        # Adicionar cards apenas para setores com anonimato OK e risco alto/médio
+        if setor_data["anonimato_ok"] and setor_data["faixa"] in ["alto", "médio"]:
+            cards = await get_sector_action_cards(campaign_id, sector.get("setor_id"))
+            setor_data["acoes_sugeridas"] = cards.get("acoes_sugeridas", [])
+            setor_data["evidencias_sugeridas"] = cards.get("evidencias_sugeridas", [])
+        
+        results.append(setor_data)
+    
+    return {
+        "campaign_id": campaign_id,
+        "total_setores": len(results),
+        "setores": results
+    }
