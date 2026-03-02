@@ -191,6 +191,7 @@ from routes import arquivo_campanhas as arquivo_campanhas_router
 from routes import empresa_usuarios as empresa_usuarios_router
 from routes import telemedicina_fila as telemedicina_fila_router
 from routes import portal_admin as portal_admin_router
+from routes import biblioteca_evidencias_templates as biblioteca_evidencias_templates_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
