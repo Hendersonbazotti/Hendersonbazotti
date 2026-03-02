@@ -139,9 +139,28 @@ function BibliotecaAcoesPage() {
                 Biblioteca de Ações NR-1
               </h1>
               <p className="text-slate-500 text-sm">
-                {acoes.length} ações pré-definidas para tratamento de riscos psicossociais
+                {acoes.length} ações {modo === 'catalogo' ? '(catálogo completo)' : '(ativas na Fase 1)'}
               </p>
             </div>
+          </div>
+          {/* Toggle Modo */}
+          <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+            <Button
+              size="sm"
+              variant={modo === 'ativas' ? 'default' : 'ghost'}
+              onClick={() => setModo('ativas')}
+              className={modo === 'ativas' ? 'bg-teal-600 hover:bg-teal-700' : ''}
+            >
+              Ativas (16)
+            </Button>
+            <Button
+              size="sm"
+              variant={modo === 'catalogo' ? 'default' : 'ghost'}
+              onClick={() => setModo('catalogo')}
+              className={modo === 'catalogo' ? 'bg-purple-600 hover:bg-purple-700' : ''}
+            >
+              Catálogo (30)
+            </Button>
           </div>
         </div>
       </div>
