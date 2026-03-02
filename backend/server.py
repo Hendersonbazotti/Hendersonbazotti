@@ -193,6 +193,7 @@ from routes import telemedicina_fila as telemedicina_fila_router
 from routes import portal_admin as portal_admin_router
 from routes import biblioteca_evidencias_templates as biblioteca_evidencias_templates_router
 from routes import sector_risk_results as sector_risk_results_router
+from routes import documentos_transito as documentos_transito_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
