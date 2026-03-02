@@ -355,6 +355,108 @@ BIBLIOTECA_ACOES = [
         "evidencias_necessarias": ["Política documentada", "Comunicado", "Termo de adesão"],
         "prioridade": "baixa"
     },
+    
+    # ============ NOVAS AÇÕES - FASE 1 BLOCO 6 (31-40) ============
+    {
+        "id": "acao_031",
+        "categoria_risco": "lideranca",
+        "titulo": "Treinamento de Liderança Humanizada e Feedback",
+        "descricao": "Capacitar gestores em técnicas de liderança humanizada, escuta ativa e feedback construtivo para criar ambiente de trabalho mais acolhedor.",
+        "como_implementar": "1. Identificar necessidades de desenvolvimento dos líderes\n2. Contratar facilitador especializado\n3. Realizar workshop presencial ou online\n4. Aplicar avaliação de reação e aprendizagem\n5. Acompanhar aplicação prática",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Lista de presença assinada", "Material do treinamento", "Avaliação de reação", "Plano de desenvolvimento individual"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_032",
+        "categoria_risco": "saude_mental",
+        "titulo": "Triagem Psicológica Voluntária + Acompanhamento",
+        "descricao": "Oferecer triagem psicológica voluntária aos colaboradores com encaminhamento para acompanhamento quando indicado.",
+        "como_implementar": "1. Contratar psicólogo ou parceria com clínica\n2. Comunicar programa de forma não estigmatizante\n3. Disponibilizar horários para triagem\n4. Garantir sigilo absoluto\n5. Encaminhar casos quando necessário",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Contrato com profissional/clínica", "Comunicado do programa", "Termo de confidencialidade", "Relatório estatístico anônimo"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_033",
+        "categoria_risco": "comunicacao",
+        "titulo": "Campanha Interna de Prevenção ao Assédio e Respeito",
+        "descricao": "Realizar campanha de conscientização sobre respeito no ambiente de trabalho e prevenção a todas as formas de assédio.",
+        "como_implementar": "1. Criar materiais visuais (cartazes, banners)\n2. Produzir conteúdo para comunicação interna\n3. Realizar palestras ou workshops\n4. Divulgar canais de denúncia\n5. Manter campanha ativa periodicamente",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Materiais da campanha", "Fotos da divulgação", "Lista de presença em eventos", "Pesquisa de recall"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_034",
+        "categoria_risco": "organizacao_trabalho",
+        "titulo": "Revisão de Carga, Metas e Prioridades por Setor",
+        "descricao": "Analisar e ajustar a carga de trabalho, metas e prioridades de cada setor para garantir equilíbrio e produtividade saudável.",
+        "como_implementar": "1. Reunir com cada gestor de setor\n2. Mapear demandas atuais vs capacidade\n3. Identificar gargalos e sobrecarga\n4. Propor ajustes de metas e prazos\n5. Documentar acordo com equipe",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Mapeamento de demandas por setor", "Ata de reunião com gestores", "Novo planejamento de metas", "Assinaturas de aceite"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_035",
+        "categoria_risco": "bem_estar",
+        "titulo": "Espaço de Descompressão + Pausas Programadas",
+        "descricao": "Criar ou melhorar espaço físico para descanso e implementar política de pausas durante a jornada.",
+        "como_implementar": "1. Identificar local adequado\n2. Equipar com mobiliário confortável\n3. Definir política de pausas (horários, duração)\n4. Comunicar regras de uso\n5. Monitorar utilização",
+        "prazo_sugerido_dias": 45,
+        "evidencias_necessarias": ["Fotos do espaço", "Política de pausas documentada", "Comunicado aos colaboradores", "Registro de utilização"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_036",
+        "categoria_risco": "processos",
+        "titulo": "Protocolo de Acolhimento Pós-Incidente",
+        "descricao": "Criar procedimento estruturado para acolhimento de colaboradores após incidentes críticos, acidentes ou situações de alto estresse.",
+        "como_implementar": "1. Definir o que caracteriza incidente crítico\n2. Criar fluxo de comunicação imediata\n3. Treinar equipe de RH/SESMT\n4. Estabelecer parceria com psicólogo\n5. Documentar protocolo",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Protocolo documentado", "Treinamento da equipe", "Fluxograma de atendimento", "Termo de confidencialidade"],
+        "prioridade": "alta"
+    },
+    {
+        "id": "acao_037",
+        "categoria_risco": "capacitacao",
+        "titulo": "Treinamento de Comunicação Não Violenta (CNV)",
+        "descricao": "Capacitar colaboradores e líderes em técnicas de Comunicação Não Violenta para melhorar relacionamentos interpessoais.",
+        "como_implementar": "1. Contratar facilitador especializado em CNV\n2. Realizar workshop teórico-prático\n3. Incluir exercícios e role-playing\n4. Fornecer material de apoio\n5. Promover prática contínua",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Lista de presença assinada", "Material do treinamento", "Avaliação de aprendizagem", "Certificados de participação"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_038",
+        "categoria_risco": "saude",
+        "titulo": "Educação em Sono, Rotina e Hábitos Saudáveis",
+        "descricao": "Promover palestras e materiais educativos sobre importância do sono, alimentação e hábitos para saúde mental.",
+        "como_implementar": "1. Contratar profissional de saúde\n2. Realizar palestra ou série de encontros\n3. Distribuir material educativo\n4. Criar grupo de apoio opcional\n5. Avaliar engajamento",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Lista de presença", "Material educativo distribuído", "Fotos do evento", "Pesquisa de satisfação"],
+        "prioridade": "baixa"
+    },
+    {
+        "id": "acao_039",
+        "categoria_risco": "qualidade_vida",
+        "titulo": "Política de Desconexão",
+        "descricao": "Implementar política que garanta o direito do colaborador de se desconectar fora do horário de trabalho.",
+        "como_implementar": "1. Definir horários de não-perturbação\n2. Criar regras para comunicação urgente\n3. Treinar gestores sobre a política\n4. Comunicar a todos colaboradores\n5. Monitorar cumprimento",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Política documentada", "Comunicado oficial", "Treinamento de gestores", "Termo de ciência assinado"],
+        "prioridade": "media"
+    },
+    {
+        "id": "acao_040",
+        "categoria_risco": "gestao",
+        "titulo": "Comitê Mensal de Indicadores Psicossociais",
+        "descricao": "Criar comitê multidisciplinar para acompanhamento mensal de indicadores de saúde psicossocial da empresa.",
+        "como_implementar": "1. Definir membros do comitê (RH, SESMT, gestores)\n2. Estabelecer indicadores a monitorar\n3. Criar agenda de reuniões mensais\n4. Definir formato de relatório\n5. Estabelecer plano de ação para desvios",
+        "prazo_sugerido_dias": 30,
+        "evidencias_necessarias": ["Ata de constituição do comitê", "Lista de indicadores", "Atas de reuniões mensais", "Relatórios de acompanhamento"],
+        "prioridade": "media"
+    },
 ]
 
 # Mapeamento de riscos NR-1 para categorias de ação
