@@ -308,16 +308,16 @@ async def calculate_risk_results(campaign_id: str, force: bool = False):
     # Calcular novos resultados
     results = await calcular_resultados_campanha(campaign_id)
     
-    # Criar cópias para inserção (MongoDB modifica o dict original adicionando _id)
-    sector_results_for_response = results["sector_results"].copy()
-    company_result_for_response = results["company_result"].copy()
+    # Criar cópias profundas para inserção (MongoDB modifica o dict original adicionando _id)
+    sector_results_for_response = copy.deepcopy(results["sector_results"])
+    company_result_for_response = copy.deepcopy(results["company_result"])
     
     # Persistir resultados (usando cópias para evitar mutação)
     if results["sector_results"]:
-        await db.nr1_sector_results.insert_many([dict(s) for s in results["sector_results"]])
+        await db.nr1_sector_results.insert_many(copy.deepcopy(results["sector_results"]))
     
     if results["company_result"]:
-        await db.nr1_company_results.insert_one(dict(results["company_result"]))
+        await db.nr1_company_results.insert_one(copy.deepcopy(results["company_result"]))
     
     return {
         "success": True,
