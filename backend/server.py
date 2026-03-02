@@ -2565,6 +2565,8 @@ app.include_router(evidencias_rh_router.router)
 v2_features_router.set_dependencies(db, get_current_user, require_company_access)
 app.include_router(v2_features_router.router)
 
+# Include Biblioteca de Evidências Templates router (Bloco 7)
+app.include_router(biblioteca_evidencias_templates_router.router)
 
 
 @app.on_event("shutdown")
