@@ -113,8 +113,8 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
     # Se não houver colaboradores, buscar por tenant_id
     if not colaboradores:
         colaboradores = await db.colaboradores.find(
-            {"tenant_id": empresa_id},
-            {"_id": 0, "id": 1, "setor_nome": 1, "setor_id": 1, "nome": 1}
+            {"tenant_id": empresa_id_raw},
+            {"_id": 0, "id": 1, "setor_nome": 1, "setor_id": 1, "nome": 1, "setor": 1}
         ).to_list(10000)
     
     # Agrupar colaboradores por setor
