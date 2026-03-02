@@ -1026,6 +1026,177 @@ Data: {data_assinatura}
             "Assinaturas dos membros"
         ]
     },
+    # ============================================================
+    # TEMPLATES EXTRAS PARA CATÁLOGO (30) - ações 007 a 020
+    # ============================================================
+    {
+        "codigo": "EV-ACAO-007",
+        "nome": "Evidência: Programa de Reconhecimento",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_007",
+        "descricao": "Documentação do programa de reconhecimento de colaboradores.",
+        "como_coletar": "Registrar critérios, premiações e colaboradores reconhecidos.",
+        "modelo_texto": "PROGRAMA DE RECONHECIMENTO\n\nEMPRESA: {empresa_nome}\nDATA: {data}\n\nCRITÉRIOS: {criterios}\nCOLABORADORES RECONHECIDOS: {lista_reconhecidos}\nPREMIAÇÕES: {premiacoes}",
+        "formatos_aceitos": ["PDF", "fotos", "certificados"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Critérios definidos", "Lista de reconhecidos", "Evidência das premiações"]
+    },
+    {
+        "codigo": "EV-ACAO-008",
+        "nome": "Evidência: Workshop de Gestão do Estresse",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_008",
+        "descricao": "Documentação de workshops sobre gestão do estresse.",
+        "como_coletar": "Registrar conteúdo, participantes e avaliações.",
+        "modelo_texto": "WORKSHOP GESTÃO DO ESTRESSE\n\nEMPRESA: {empresa_nome}\nDATA: {data}\nFACILITADOR: {facilitador}\n\nCONTEÚDO: {conteudo}\nPARTICIPANTES: {total}\nAVALIAÇÃO: {avaliacao_media}",
+        "formatos_aceitos": ["PDF", "lista_presenca", "fotos"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Material apresentado", "Lista de presença", "Avaliação dos participantes"]
+    },
+    {
+        "codigo": "EV-ACAO-009",
+        "nome": "Evidência: Flexibilização de Horários",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_009",
+        "descricao": "Política e registros de flexibilização de jornada.",
+        "como_coletar": "Documentar política aprovada e adesões.",
+        "modelo_texto": "PROGRAMA DE FLEXIBILIZAÇÃO DE HORÁRIOS\n\nEMPRESA: {empresa_nome}\n\nPOLÍTICA: {politica}\nMODALIDADES: {modalidades}\nCOLABORADORES ADERENTES: {total_aderentes}",
+        "formatos_aceitos": ["PDF", "XLSX"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Política formalizada", "Lista de aderentes", "Regras de flexibilização"]
+    },
+    {
+        "codigo": "EV-ACAO-010",
+        "nome": "Evidência: Pesquisa de Clima Organizacional",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_010",
+        "descricao": "Resultados e análises da pesquisa de clima.",
+        "como_coletar": "Consolidar resultados e elaborar relatório.",
+        "modelo_texto": "PESQUISA DE CLIMA ORGANIZACIONAL\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nPARTICIPAÇÃO: {percentual_participacao}%\nÍNDICE GERAL: {indice_geral}\nPONTOS FORTES: {pontos_fortes}\nOPORTUNIDADES: {oportunidades}",
+        "formatos_aceitos": ["PDF", "XLSX", "dashboard"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Taxa de participação", "Resultados consolidados", "Plano de ação derivado"]
+    },
+    {
+        "codigo": "EV-ACAO-011",
+        "nome": "Evidência: Mentoria entre Pares",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_011",
+        "descricao": "Programa de mentoria e desenvolvimento entre colaboradores.",
+        "como_coletar": "Registrar duplas de mentoria e sessões realizadas.",
+        "modelo_texto": "PROGRAMA DE MENTORIA ENTRE PARES\n\nEMPRESA: {empresa_nome}\n\nDUPLAS FORMADAS: {total_duplas}\nSESSÕES REALIZADAS: {sessoes}\nTEMAS ABORDADOS: {temas}",
+        "formatos_aceitos": ["PDF", "XLSX"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Lista de mentores/mentorados", "Registro de sessões", "Feedback dos participantes"]
+    },
+    {
+        "codigo": "EV-ACAO-012",
+        "nome": "Evidência: Ginástica Laboral",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_012",
+        "descricao": "Programa de ginástica laboral e atividades físicas.",
+        "como_coletar": "Registrar sessões, participação e profissional responsável.",
+        "modelo_texto": "PROGRAMA DE GINÁSTICA LABORAL\n\nEMPRESA: {empresa_nome}\n\nFREQUÊNCIA: {frequencia}\nPROFISSIONAL: {profissional}\nMÉDIA PARTICIPANTES: {media_participantes}",
+        "formatos_aceitos": ["PDF", "fotos", "lista_presenca"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Cronograma de sessões", "Registro de participação", "Qualificação do profissional"]
+    },
+    {
+        "codigo": "EV-ACAO-013",
+        "nome": "Evidência: Programa de Qualidade de Vida",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_013",
+        "descricao": "Iniciativas de qualidade de vida no trabalho.",
+        "como_coletar": "Documentar ações realizadas e impacto.",
+        "modelo_texto": "PROGRAMA DE QUALIDADE DE VIDA\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nAÇÕES REALIZADAS: {acoes}\nCOLABORADORES BENEFICIADOS: {beneficiados}\nRESULTADOS: {resultados}",
+        "formatos_aceitos": ["PDF", "fotos", "relatorios"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Lista de ações", "Métricas de participação", "Avaliação de impacto"]
+    },
+    {
+        "codigo": "EV-ACAO-014",
+        "nome": "Evidência: Canal de Sugestões Anônimas",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_014",
+        "descricao": "Implementação e gestão do canal de sugestões.",
+        "como_coletar": "Registrar sugestões recebidas e tratamento dado.",
+        "modelo_texto": "CANAL DE SUGESTÕES ANÔNIMAS\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nSUGESTÕES RECEBIDAS: {total}\nSUGESTÕES IMPLEMENTADAS: {implementadas}\nEM ANÁLISE: {em_analise}",
+        "formatos_aceitos": ["PDF", "XLSX"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Estatísticas de sugestões", "Tratamento dado", "Feedback aos colaboradores"]
+    },
+    {
+        "codigo": "EV-ACAO-015",
+        "nome": "Evidência: Treinamento em Inteligência Emocional",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_015",
+        "descricao": "Capacitação em inteligência emocional.",
+        "como_coletar": "Registrar treinamentos e avaliações.",
+        "modelo_texto": "TREINAMENTO INTELIGÊNCIA EMOCIONAL\n\nEMPRESA: {empresa_nome}\nDATA: {data}\n\nCONTEÚDO: {conteudo}\nPARTICIPANTES: {participantes}\nAVALIAÇÃO: {avaliacao}",
+        "formatos_aceitos": ["PDF", "lista_presenca", "certificados"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Conteúdo programático", "Lista de presença", "Avaliação de aprendizado"]
+    },
+    {
+        "codigo": "EV-ACAO-016",
+        "nome": "Evidência: Mediação de Conflitos",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_016",
+        "descricao": "Processos de mediação de conflitos interpessoais.",
+        "como_coletar": "Registrar casos mediados (de forma anônima) e resultados.",
+        "modelo_texto": "RELATÓRIO DE MEDIAÇÃO DE CONFLITOS\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nCASOS ATENDIDOS: {total_casos}\nRESOLVIDOS: {resolvidos}\nEM ACOMPANHAMENTO: {acompanhamento}",
+        "formatos_aceitos": ["PDF"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Estatísticas anônimas", "Taxa de resolução", "Metodologia utilizada"]
+    },
+    {
+        "codigo": "EV-ACAO-017",
+        "nome": "Evidência: Programa de Desenvolvimento de Carreira",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_017",
+        "descricao": "Planos de desenvolvimento individual de carreira.",
+        "como_coletar": "Documentar PDIs elaborados e acompanhamento.",
+        "modelo_texto": "PROGRAMA DE DESENVOLVIMENTO DE CARREIRA\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nPDIs ELABORADOS: {total_pdis}\nEM EXECUÇÃO: {em_execucao}\nCONCLUÍDOS: {concluidos}",
+        "formatos_aceitos": ["PDF", "XLSX"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Metodologia de PDI", "Estatísticas de acompanhamento", "Evolução dos colaboradores"]
+    },
+    {
+        "codigo": "EV-ACAO-018",
+        "nome": "Evidência: Espaços de Convivência",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_018",
+        "descricao": "Criação ou melhoria de espaços de convivência.",
+        "como_coletar": "Documentar espaços criados/reformados e utilização.",
+        "modelo_texto": "ESPAÇOS DE CONVIVÊNCIA\n\nEMPRESA: {empresa_nome}\n\nESPAÇOS DISPONÍVEIS: {espacos}\nCAPACIDADE: {capacidade}\nUTILIZAÇÃO MÉDIA: {utilizacao}",
+        "formatos_aceitos": ["PDF", "fotos", "plantas"],
+        "retencao_anos": 2,
+        "requisitos_minimos": ["Fotos dos espaços", "Regras de utilização", "Feedback dos colaboradores"]
+    },
+    {
+        "codigo": "EV-ACAO-019",
+        "nome": "Evidência: Apoio Psicológico Profissional",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_019",
+        "descricao": "Programa de apoio psicológico aos colaboradores.",
+        "como_coletar": "Registrar parceria/convênio e estatísticas de uso (anônimas).",
+        "modelo_texto": "PROGRAMA DE APOIO PSICOLÓGICO\n\nEMPRESA: {empresa_nome}\nPERÍODO: {periodo}\n\nPARCEIRO: {parceiro}\nATENDIMENTOS: {total_atendimentos}\nSATISFAÇÃO: {satisfacao}%",
+        "formatos_aceitos": ["PDF", "contrato"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Contrato/parceria formalizada", "Estatísticas anônimas de uso", "Avaliação de satisfação"]
+    },
+    {
+        "codigo": "EV-ACAO-020",
+        "nome": "Evidência: Revisão de Processos de Trabalho",
+        "relacionado_tipo": "acao",
+        "relacionado_id": "acao_020",
+        "descricao": "Mapeamento e otimização de processos de trabalho.",
+        "como_coletar": "Documentar processos revisados e melhorias implementadas.",
+        "modelo_texto": "REVISÃO DE PROCESSOS DE TRABALHO\n\nEMPRESA: {empresa_nome}\nSETOR: {setor}\n\nPROCESSOS MAPEADOS: {mapeados}\nMELHORIAS IMPLEMENTADAS: {melhorias}\nIMPACTO: {impacto}",
+        "formatos_aceitos": ["PDF", "fluxogramas", "BPMN"],
+        "retencao_anos": 5,
+        "requisitos_minimos": ["Mapeamento antes/depois", "Lista de melhorias", "Métricas de impacto"]
+    },
 ]
 
 # ============================================================
