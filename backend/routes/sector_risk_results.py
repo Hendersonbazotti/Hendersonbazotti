@@ -178,7 +178,7 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
             "score_setor": round(score_setor, 1),
             "faixa_risco_setor": faixa_risco,
             "fatores_criticos": fatores,
-            "created_at": datetime.now(timezone.utc)
+            "created_at": datetime.now(timezone.utc).isoformat()
         }
         sector_results.append(sector_result)
         total_score += score_setor
