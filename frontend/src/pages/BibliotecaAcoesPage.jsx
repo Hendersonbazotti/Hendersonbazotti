@@ -40,6 +40,16 @@ const CATEGORIAS = {
   saude_mental: { label: 'Saúde Mental', icon: Heart, color: 'text-teal-600 bg-teal-50' },
   lideranca_inadequada: { label: 'Liderança Inadequada', icon: Users, color: 'text-violet-600 bg-violet-50' },
   geral: { label: 'Geral', icon: BookOpen, color: 'text-slate-600 bg-slate-50' },
+  // Novas categorias - Bloco 6
+  lideranca: { label: 'Liderança', icon: Users, color: 'text-violet-600 bg-violet-50' },
+  comunicacao: { label: 'Comunicação', icon: Brain, color: 'text-cyan-600 bg-cyan-50' },
+  organizacao_trabalho: { label: 'Organização do Trabalho', icon: Briefcase, color: 'text-blue-600 bg-blue-50' },
+  bem_estar: { label: 'Bem-estar', icon: Heart, color: 'text-green-600 bg-green-50' },
+  processos: { label: 'Processos', icon: Shield, color: 'text-indigo-600 bg-indigo-50' },
+  capacitacao: { label: 'Capacitação', icon: BookOpen, color: 'text-amber-600 bg-amber-50' },
+  saude: { label: 'Saúde', icon: Heart, color: 'text-rose-600 bg-rose-50' },
+  qualidade_vida: { label: 'Qualidade de Vida', icon: Heart, color: 'text-emerald-600 bg-emerald-50' },
+  gestao: { label: 'Gestão', icon: Building, color: 'text-slate-600 bg-slate-100' },
 };
 
 function BibliotecaAcoesPage() {
