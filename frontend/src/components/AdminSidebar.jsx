@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Scale
+  AlertTriangle, LogOut, Handshake, Scale, Stethoscope
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
