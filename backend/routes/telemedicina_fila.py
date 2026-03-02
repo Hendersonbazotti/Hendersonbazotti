@@ -417,7 +417,7 @@ async def listar_entregas_admin(
     
     user = await get_user_from_token(credentials)
     
-    if user.get("role") != "admin":
+    if user.get("role") not in ["admin", "super_admin"]:
         raise HTTPException(status_code=403, detail="Apenas Admin Geral pode acessar")
     
     entregas = await db.admin_telemedicina_entregas.find(
