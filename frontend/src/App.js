@@ -186,6 +186,7 @@ import AdminRepresentantesPage from './pages/AdminRepresentantesPage';
 import AdminEmpresasClientes from './pages/admin/AdminEmpresasClientes';
 import AdminFinanceiroParceiros from './pages/admin/AdminFinanceiroParceiros';
 import AdminCampanhasNR1 from './pages/admin/AdminCampanhasNR1';
+import AdminTelemedicinePage from './pages/admin/AdminTelemedicinePage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
