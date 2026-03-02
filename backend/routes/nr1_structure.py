@@ -74,16 +74,16 @@ async def get_company_structure(company_id: str):
     
     departments = await db.nr1_departments.find(
         {"company_id": company_id, "is_active": True}, {"_id": 0}
-    ).to_list(100)
+    ).sort("name", 1).to_list(100)
     shifts = await db.nr1_shifts.find(
         {"company_id": company_id, "is_active": True}, {"_id": 0}
-    ).to_list(100)
+    ).sort("name", 1).to_list(100)
     roles = await db.nr1_roles.find(
         {"company_id": company_id, "is_active": True}, {"_id": 0}
-    ).to_list(100)
+    ).sort("name", 1).to_list(100)
     units = await db.nr1_units.find(
         {"company_id": company_id, "is_active": True}, {"_id": 0}
-    ).to_list(100)
+    ).sort("name", 1).to_list(100)
     
     # Calcular contagem real de colaboradores por setor/turno/cargo
     # Agregação por setor
