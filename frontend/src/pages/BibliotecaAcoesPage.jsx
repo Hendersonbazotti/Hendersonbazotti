@@ -139,7 +139,7 @@ function BibliotecaAcoesPage() {
                 Biblioteca de Ações NR-1
               </h1>
               <p className="text-slate-500 text-sm">
-                {acoes.length} ações {modo === 'catalogo' ? '(catálogo completo)' : '(ativas na Fase 1)'}
+                {acoes.length} ações {modo === 'catalogo' ? '(catálogo completo)' : '(ativas na Fase 2)'}
               </p>
             </div>
           </div>
