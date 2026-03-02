@@ -42,12 +42,35 @@ ACOES_ATIVAS_FASE_1 = [
     "acao_040",  # Comitê Mensal de Indicadores Psicossociais
 ]
 
+# CATÁLOGO (30 ações) - Para impacto comercial/visual
+# Inclui as 16 ativas + 14 extras do banco (sem ativar no motor de sugestões)
+ACOES_CATALOGO_30 = ACOES_ATIVAS_FASE_1 + [
+    "acao_007",  # Programa de Reconhecimento
+    "acao_008",  # Workshop de Gestão do Estresse
+    "acao_009",  # Flexibilização de Horários
+    "acao_010",  # Pesquisa de Clima Organizacional
+    "acao_011",  # Mentoria entre Pares
+    "acao_012",  # Ginástica Laboral
+    "acao_013",  # Programa de Qualidade de Vida
+    "acao_014",  # Canal de Sugestões Anônimas
+    "acao_015",  # Treinamento em Inteligência Emocional
+    "acao_016",  # Mediação de Conflitos
+    "acao_017",  # Programa de Desenvolvimento de Carreira
+    "acao_018",  # Espaços de Convivência
+    "acao_019",  # Apoio Psicológico Profissional
+    "acao_020",  # Revisão de Processos de Trabalho
+]
+
 # Fase atual do sistema (controla quais ações são visíveis)
 FASE_ATUAL = 1
 
 def get_acoes_ativas():
     """Retorna apenas as ações ativas na fase atual"""
     return [a for a in BIBLIOTECA_ACOES if a["id"] in ACOES_ATIVAS_FASE_1]
+
+def get_acoes_catalogo():
+    """Retorna as ações do catálogo (30) para impacto comercial"""
+    return [a for a in BIBLIOTECA_ACOES if a["id"] in ACOES_CATALOGO_30]
 
 def is_acao_ativa(acao_id: str) -> bool:
     """Verifica se uma ação está ativa na fase atual"""
