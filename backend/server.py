@@ -2574,6 +2574,10 @@ app.include_router(biblioteca_evidencias_templates_router.router)
 sector_risk_results_router.set_dependencies(db, get_current_user)
 app.include_router(sector_risk_results_router.router)
 
+# Include Documentos em Trânsito router (Bloco 8)
+documentos_transito_router.set_dependencies(db, get_current_user)
+app.include_router(documentos_transito_router.router)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
