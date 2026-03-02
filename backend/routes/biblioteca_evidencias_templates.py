@@ -12,7 +12,7 @@ import uuid
 router = APIRouter(prefix="/api/nr1/biblioteca-evidencias", tags=["Biblioteca de Evidências"])
 
 # Importar lista de ações ativas
-from routes.biblioteca_acoes import ACOES_ATIVAS_FASE_1, BIBLIOTECA_ACOES
+from routes.biblioteca_acoes import ACOES_ATIVAS_FASE_1, ACOES_CATALOGO_30, BIBLIOTECA_ACOES
 
 # ============================================================
 # TEMPLATES DE EVIDÊNCIAS - FASE 1
