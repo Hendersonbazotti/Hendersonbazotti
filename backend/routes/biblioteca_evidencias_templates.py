@@ -9,7 +9,7 @@ from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
 
-router = APIRouter(prefix="/api/biblioteca-evidencias", tags=["Biblioteca de Evidências"])
+router = APIRouter(prefix="/api/nr1/biblioteca-evidencias", tags=["Biblioteca de Evidências"])
 
 # Importar lista de ações ativas
 from routes.biblioteca_acoes import ACOES_ATIVAS_FASE_1, BIBLIOTECA_ACOES
