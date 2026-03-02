@@ -154,14 +154,15 @@
 | iteration_61 | ✅ | Arquivo Central de Campanhas |
 | iteration_62 | ✅ | Gestão de Usuários RBAC |
 | iteration_63 | ✅ | Bloco 3 - Telemedicina Queue |
+| iteration_64 | ✅ | Bloco 4 - Portal Admin (Publicações/Enquetes/Sugestões) |
 
-**Total: 63+ testes PASSED**
+**Total: 64+ testes PASSED**
 
 ---
 
 ## Próximos Passos (P0 - Fase 1)
 
-1. **Bloco 4: Portal do Colaborador (Admin)** - Posts e enquetes com resultados gerando evidências
+1. **Bloco 3.1: Admin Telemedicina UI** - Tela no Admin Geral para processar entregas (backend já pronto)
 2. **Bloco 5: Entendendo a Metodologia** - Página com links placeholder
 3. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
 4. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
