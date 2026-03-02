@@ -546,6 +546,14 @@ function App() {
               } 
             />
             <Route 
+              path="/admin/telemedicina" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminTelemedicinePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/representante" 
               element={
                 <PrivateRoute role="representante">
