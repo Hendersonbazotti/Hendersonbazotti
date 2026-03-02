@@ -166,5 +166,5 @@
 
 ---
 
-**Última Atualização:** 27/02/2026
-**Status:** GESTÃO USUÁRIOS COMPLETO + ARQUIVO CENTRAL + BUGFIXES + TRILHAS
+**Última Atualização:** 02/03/2026
+**Status:** BLOCO 3 COMPLETO - Telemedicina Queue + QR Code + Formulário Público
