@@ -59,18 +59,26 @@ function BibliotecaAcoesPage() {
   const [filtroCategoria, setFiltroCategoria] = useState('todas');
   const [filtroPrioridade, setFiltroPrioridade] = useState('todas');
   const [categoriasDisponiveis, setCategoriasDisponiveis] = useState([]);
+  const [modo, setModo] = useState('ativas'); // 'ativas' ou 'catalogo'
+  const [stats, setStats] = useState({ total: 0, total_ativas: 0 });
 
   useEffect(() => {
     fetchAcoes();
-  }, []);
+  }, [modo]);
 
   const fetchAcoes = async () => {
     try {
-      const res = await axios.get(`${API}/api/nr1/biblioteca-acoes`);
+      setLoading(true);
+      const res = await axios.get(`${API}/api/nr1/biblioteca-acoes?modo=${modo}`);
       const acoesData = res.data?.acoes || [];
       setAcoes(acoesData);
+      setStats({
+        total: res.data?.total || 0,
+        total_ativas: res.data?.total_ativas || res.data?.total || 0,
+        modo: res.data?.modo || modo
+      });
       
-      // Extrair categorias únicas apenas das ações retornadas (ativas)
+      // Extrair categorias únicas apenas das ações retornadas
       const cats = [...new Set(acoesData.map(a => a.categoria_risco))].sort();
       setCategoriasDisponiveis(cats);
     } catch (error) {
