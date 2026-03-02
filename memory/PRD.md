@@ -16,30 +16,25 @@
 | Bloco 7 | Templates Biblioteca de Evidências | ⏳ PENDENTE |
 | Bloco 8 | Documentos em Trânsito | ⏳ PENDENTE |
 
-### Bloco 6 - Biblioteca de Ações +10 (COMPLETO)
+### Bloco 6 - Biblioteca de Ações +10 (COMPLETO - CORRIGIDO)
 
 | Feature | Status |
 |---------|--------|
-| 30 ações existentes preservadas | ✅ |
-| +10 novas ações (031-040) | ✅ |
-| 9 novas categorias adicionadas | ✅ |
-| Frontend atualizado com novas categorias | ✅ |
+| 40 ações no sistema (backend) | ✅ |
+| **16 ações ATIVAS na Fase 1** | ✅ |
+| Flag ACOES_ATIVAS_FASE_1 implementada | ✅ |
+| UI mostra apenas 16 ações | ✅ |
+| Sugestões por risco filtradas | ✅ |
+| Categorias filtradas (apenas das ativas) | ✅ |
 
-**Novas ações adicionadas:**
-1. Treinamento de Liderança Humanizada e Feedback (lideranca)
-2. Triagem Psicológica Voluntária + Acompanhamento (saude_mental)
-3. Campanha Interna de Prevenção ao Assédio e Respeito (comunicacao)
-4. Revisão de Carga, Metas e Prioridades por Setor (organizacao_trabalho)
-5. Espaço de Descompressão + Pausas Programadas (bem_estar)
-6. Protocolo de Acolhimento Pós-Incidente (processos)
-7. Treinamento de Comunicação Não Violenta (CNV) (capacitacao)
-8. Educação em Sono, Rotina e Hábitos Saudáveis (saude)
-9. Política de Desconexão (qualidade_vida)
-10. Comitê Mensal de Indicadores Psicossociais (gestao)
+**Ações ativas (Fase 1):**
+- 6 originais: acao_001 a acao_006
+- 10 novas: acao_031 a acao_040
+- **Total visível: 16**
 
 **Arquivos modificados:**
-- `/app/backend/routes/biblioteca_acoes.py` (novas ações + mapeamento)
-- `/app/frontend/src/pages/BibliotecaAcoesPage.jsx` (novas categorias)
+- `/app/backend/routes/biblioteca_acoes.py` (flag ACOES_ATIVAS_FASE_1, filtros)
+- `/app/frontend/src/pages/BibliotecaAcoesPage.jsx` (categorias dinâmicas)
 
 ### Bloco 5 - Entendendo a Metodologia (COMPLETO)
 
