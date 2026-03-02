@@ -353,51 +353,8 @@ function DashboardEmpresa() {
             <p className="text-lg">Olá, {user?.name?.split(' ')[0]}!</p>
             <p className="text-sm">{empresa?.name}</p>
           </div>
-        </div> 
-                  size="sm" 
-                  variant="ghost" 
-                  onClick={() => {
-                    localStorage.setItem(`setup_complete_${user?.empresa_id || user?.tenant_id}`, 'true');
-                    window.location.reload();
-                  }}
-                  className="text-slate-500 hover:text-slate-700"
-                >
-                  <X className="h-4 w-4 mr-1" />
-                  Fechar guia
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Módulos */}
-        <h3 className="text-xl font-semibold text-slate-900 mb-4">Módulos Disponíveis</h3>
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {/* Avaliações NR-1 */}
-          <div className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden ${isBlocked ? 'opacity-60' : ''}`}>
-            <div className="bg-blue-600 p-4 text-white">
-              <FileText className="h-8 w-8 mb-2" />
-              <h4 className="text-lg font-semibold">Avaliações NR-1</h4>
-            </div>
-            <div className="p-6">
-              <p className="text-slate-600 mb-4 text-sm">
-                Aplique avaliações psicossociais anônimas para seus colaboradores e gestores.
-              </p>
-              {isBlocked ? (
-                <div className="flex items-center gap-2 text-red-600 text-sm">
-                  <Lock className="h-4 w-4" />
-                  <span>Bloqueado</span>
-                </div>
-              ) : (
-                <Link to="/empresa/nr1/avaliacao">
-                  <Button className="w-full">
-                    Acessar
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </div>
+        </div>
+        </div>
 
           {/* Treinamentos */}
           <div className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden ${isBlocked ? 'opacity-60' : ''}`}>
