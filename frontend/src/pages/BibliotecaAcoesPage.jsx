@@ -160,9 +160,12 @@ function BibliotecaAcoesPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todas">Todas as Categorias</SelectItem>
-                  {Object.entries(CATEGORIAS).map(([key, cat]) => (
-                    <SelectItem key={key} value={key}>{cat.label}</SelectItem>
-                  ))}
+                  {categoriasDisponiveis.map((key) => {
+                    const cat = CATEGORIAS[key] || { label: key };
+                    return (
+                      <SelectItem key={key} value={key}>{cat.label}</SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
               <Select value={filtroPrioridade} onValueChange={setFiltroPrioridade}>
