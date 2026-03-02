@@ -2043,13 +2043,13 @@ def get_all_templates():
 async def get_templates(tipo: Optional[str] = None):
     """
     Retorna todos os templates de evidências.
-    tipo: 'acao', 'trilha_campanha', 'obrigatoria' ou None para todos
+    tipo: 'acao', 'trilha', 'trilha_campanha', 'obrigatoria' ou None para todos
     """
     all_templates = get_all_templates()
     
     if tipo == "acao":
         return {"templates": all_templates["por_acao"], "total": all_templates["totais"]["por_acao"]}
-    elif tipo == "trilha_campanha":
+    elif tipo in ["trilha", "trilha_campanha"]:
         return {"templates": all_templates["trilha_campanha"], "total": all_templates["totais"]["trilha_campanha"]}
     elif tipo == "obrigatoria":
         return {"templates": all_templates["obrigatorios"], "total": all_templates["totais"]["obrigatorios"]}
