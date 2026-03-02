@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel
 import uuid
 import random
+import copy
 
 router = APIRouter(prefix="/api/nr1", tags=["Resultados de Risco"])
 
