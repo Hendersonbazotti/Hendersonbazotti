@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { 
@@ -9,9 +9,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
 
+// Chave para persistir scroll position
+const SIDEBAR_SCROLL_KEY = 'empresaSidebarScrollTop';
+
 function EmpresaSidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const scrollContainerRef = useRef(null);
+  const activeItemRef = useRef(null);
   
   const empresaId = user?.empresa_id || user?.tenant_id;
   const isTrial = user?.is_trial || false;
@@ -22,17 +27,95 @@ function EmpresaSidebar() {
 
   const isActive = (path) => location.pathname === path;
 
+  // Restaurar scroll position ao montar
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem(SIDEBAR_SCROLL_KEY);
+    if (savedScroll && scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = parseInt(savedScroll, 10);
+    }
+  }, []);
+
+  // Garantir que item ativo fique visível quando a rota mudar
+  useEffect(() => {
+    if (activeItemRef.current) {
+      // Pequeno delay para garantir que o DOM atualizou
+      setTimeout(() => {
+        activeItemRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 100);
+    }
+  }, [location.pathname]);
+
+  // Salvar scroll position com throttle
+  const handleScroll = useCallback(() => {
+    if (scrollContainerRef.current) {
+      sessionStorage.setItem(SIDEBAR_SCROLL_KEY, scrollContainerRef.current.scrollTop.toString());
+    }
+  }, []);
+
+  // Throttle para performance
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    container.addEventListener('scroll', onScroll, { passive: true });
+    return () => container.removeEventListener('scroll', onScroll);
+  }, [handleScroll]);
+
   const handleBlockedClick = (e) => {
     if (isBlocked || isReadOnly) {
       e.preventDefault();
     }
   };
 
+  // Classes para hover e estado ativo com faixa de destaque
   const linkClass = (path, blocked = false) => {
-    const base = `flex items-center px-4 py-2 rounded text-slate-300 hover:text-white text-sm`;
-    const active = isActive(path) ? 'bg-slate-800 text-white' : 'hover:bg-slate-800';
+    const isCurrentActive = isActive(path);
+    const base = `flex items-center px-4 py-2 text-sm transition-all duration-150 ease-in-out -mx-4 px-4`;
+    
+    // Estado ativo: faixa permanente
+    const activeStyle = isCurrentActive 
+      ? 'bg-slate-700/80 text-white font-medium border-l-2 border-teal-400' 
+      : 'text-slate-300 border-l-2 border-transparent';
+    
+    // Hover: faixa cinza clara
+    const hoverStyle = !isCurrentActive 
+      ? 'hover:bg-slate-800/60 hover:text-white hover:border-l-2 hover:border-slate-500' 
+      : '';
+    
     const blockedStyle = (blocked && (isBlocked || isReadOnly)) ? 'opacity-50 cursor-not-allowed' : '';
-    return `${base} ${active} ${blockedStyle}`;
+    
+    return `${base} ${activeStyle} ${hoverStyle} ${blockedStyle}`;
+  };
+
+  // Renderizar link com ref condicional para item ativo
+  const renderLink = (to, icon, label, blocked = false, testId) => {
+    const Icon = icon;
+    const isCurrentActive = isActive(to);
+    
+    return (
+      <Link 
+        to={to} 
+        className={linkClass(to, blocked)}
+        onClick={handleBlockedClick}
+        data-testid={testId}
+        ref={isCurrentActive ? activeItemRef : null}
+      >
+        <Icon className="h-4 w-4 mr-3 flex-shrink-0" style={{ color: 'inherit' }} />
+        {(blocked && (isBlocked || isReadOnly)) && <Lock className="h-3 w-3 mr-1 flex-shrink-0" />}
+        <span className="truncate">{label}</span>
+      </Link>
+    );
   };
 
   return (
