@@ -292,7 +292,7 @@ async def get_company_result(campaign_id: str):
 
 
 @router.post("/campaigns/{campaign_id}/calculate-risk")
-async def calculate_risk_results(campaign_id: str, force: bool = False, current_user: dict = Depends(lambda: get_current_user)):
+async def calculate_risk_results(campaign_id: str, force: bool = False):
     """
     Força o (re)cálculo dos resultados de risco para uma campanha.
     Use force=true para recalcular mesmo se já existirem resultados.
@@ -322,7 +322,7 @@ async def calculate_risk_results(campaign_id: str, force: bool = False, current_
 
 
 @router.get("/campaigns/{campaign_id}/risk-summary")
-async def get_risk_summary(campaign_id: str, current_user: dict = Depends(lambda: get_current_user)):
+async def get_risk_summary(campaign_id: str):
     """
     Retorna um resumo completo de risco (setores + empresa) para exibição na UI.
     """
