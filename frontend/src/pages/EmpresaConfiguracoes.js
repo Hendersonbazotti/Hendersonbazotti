@@ -557,7 +557,7 @@ function EmpresaConfiguracoes() {
               </p>
             ) : (
               <div className="space-y-2">
-                {items.map((item) => {
+                {[...items].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map((item) => {
                   const dynamicCount = getDynamicCount(item);
                   return (
                     <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
