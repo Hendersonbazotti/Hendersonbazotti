@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { 
@@ -9,14 +9,48 @@ import {
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
 
-// Chave para persistir scroll position
+// Chaves para persistência
 const SIDEBAR_SCROLL_KEY = 'empresaSidebarScrollTop';
+const SIDEBAR_SELECTED_KEY = 'empresaSidebarSelectedKey';
+
+// Lista de todas as rotas do sidebar para verificação
+const SIDEBAR_ROUTES = [
+  '/empresa/configuracoes',
+  '/dashboard/empresa/colaboradores',
+  '/dashboard/empresa/gestao-usuarios',
+  '/dashboard/empresa/portal-colaborador',
+  '/dashboard/empresa/treinamento-gestores',
+  '/dashboard/empresa/metodologia',
+  '/empresa/biblioteca-acoes',
+  '/dashboard/empresa/biblioteca-evidencias',
+  '/empresa/nr1/avaliacao',
+  '/dashboard/empresa/documentos-transito',
+  '/dashboard/empresa/arquivo-campanhas',
+  '/dashboard/empresa/evidencias',
+  '/dashboard/empresa/politicas',
+  '/empresa/reunioes',
+  '/empresa/financeiro',
+];
 
 function EmpresaSidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const scrollContainerRef = useRef(null);
   const activeItemRef = useRef(null);
+  
+  // Estado para o item selecionado persistente
+  const [selectedPath, setSelectedPath] = useState(() => {
+    // Inicializar com o valor salvo ou a rota atual se corresponder ao sidebar
+    const saved = sessionStorage.getItem(SIDEBAR_SELECTED_KEY);
+    if (saved && SIDEBAR_ROUTES.includes(saved)) {
+      return saved;
+    }
+    // Se a rota atual é do sidebar, usar ela
+    if (SIDEBAR_ROUTES.includes(location.pathname)) {
+      return location.pathname;
+    }
+    return saved || null;
+  });
   
   const empresaId = user?.empresa_id || user?.tenant_id;
   const isTrial = user?.is_trial || false;
@@ -25,7 +59,27 @@ function EmpresaSidebar() {
   const isReadOnly = isTrial;
   const isBlocked = isTrialExpired;
 
-  const isActive = (path) => location.pathname === path;
+  // Verificar se a rota atual corresponde a um item do sidebar
+  const isRouteInSidebar = (path) => SIDEBAR_ROUTES.includes(path);
+
+  // Determinar qual item está "ativo" (selecionado)
+  // Prioridade: rota atual se estiver no sidebar, senão o último selecionado
+  const getActiveItem = () => {
+    if (isRouteInSidebar(location.pathname)) {
+      return location.pathname;
+    }
+    return selectedPath;
+  };
+
+  const activeItem = getActiveItem();
+
+  // Atualizar seleção quando a rota mudar para uma rota do sidebar
+  useEffect(() => {
+    if (isRouteInSidebar(location.pathname)) {
+      setSelectedPath(location.pathname);
+      sessionStorage.setItem(SIDEBAR_SELECTED_KEY, location.pathname);
+    }
+  }, [location.pathname]);
 
   // Restaurar scroll position ao montar
   useEffect(() => {
@@ -38,12 +92,11 @@ function EmpresaSidebar() {
   // Garantir que item ativo fique visível quando a rota mudar
   useEffect(() => {
     if (activeItemRef.current) {
-      // Pequeno delay para garantir que o DOM atualizou
       setTimeout(() => {
         activeItemRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }, 100);
     }
-  }, [location.pathname]);
+  }, [activeItem]);
 
   // Salvar scroll position com throttle
   const handleScroll = useCallback(() => {
@@ -72,23 +125,28 @@ function EmpresaSidebar() {
     return () => container.removeEventListener('scroll', onScroll);
   }, [handleScroll]);
 
-  const handleBlockedClick = (e) => {
+  // Handler para clique em item do sidebar
+  const handleItemClick = (path, e) => {
     if (isBlocked || isReadOnly) {
       e.preventDefault();
+      return;
     }
+    // Atualizar seleção
+    setSelectedPath(path);
+    sessionStorage.setItem(SIDEBAR_SELECTED_KEY, path);
   };
 
   // Classes para hover e estado ativo com faixa de destaque
   const linkClass = (path, blocked = false) => {
-    const isCurrentActive = isActive(path);
+    const isCurrentActive = activeItem === path;
     const base = `flex items-center px-4 py-2 text-sm transition-all duration-150 ease-in-out -mx-4 px-4`;
     
-    // Estado ativo: faixa permanente
+    // Estado ativo/selecionado: faixa permanente
     const activeStyle = isCurrentActive 
       ? 'bg-slate-700/80 text-white font-medium border-l-2 border-teal-400' 
       : 'text-slate-300 border-l-2 border-transparent';
     
-    // Hover: faixa cinza clara
+    // Hover: faixa cinza clara (apenas para itens não ativos)
     const hoverStyle = !isCurrentActive 
       ? 'hover:bg-slate-800/60 hover:text-white hover:border-l-2 hover:border-slate-500' 
       : '';
@@ -101,13 +159,13 @@ function EmpresaSidebar() {
   // Renderizar link com ref condicional para item ativo
   const renderLink = (to, icon, label, blocked = false, testId, iconColor = 'text-teal-400') => {
     const Icon = icon;
-    const isCurrentActive = isActive(to);
+    const isCurrentActive = activeItem === to;
     
     return (
       <Link 
         to={to} 
         className={linkClass(to, blocked)}
-        onClick={handleBlockedClick}
+        onClick={(e) => handleItemClick(to, e)}
         data-testid={testId}
         ref={isCurrentActive ? activeItemRef : null}
       >
