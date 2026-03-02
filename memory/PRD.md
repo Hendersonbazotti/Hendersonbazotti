@@ -136,14 +136,25 @@
 | iteration_60 | ✅ | Bugfixes Colaboradores |
 | iteration_61 | ✅ | Arquivo Central de Campanhas |
 | iteration_62 | ✅ | Gestão de Usuários RBAC |
+| iteration_63 | ✅ | Bloco 3 - Telemedicina Queue |
 
-**Total: 62+ testes PASSED**
+**Total: 63+ testes PASSED**
 
 ---
 
-## Próximos Passos (P1)
+## Próximos Passos (P0 - Fase 1)
 
-1. **Auto-avanço das Trilhas (Fase 5)** - Implementar lógica para trilha avançar automaticamente quando todas as assinaturas forem coletadas
+1. **Bloco 4: Portal do Colaborador (Admin)** - Posts e enquetes com resultados gerando evidências
+2. **Bloco 5: Entendendo a Metodologia** - Página com links placeholder
+3. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
+4. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
+5. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
+
+## Próximos Passos (P1 - Fase 2)
+
+1. **+14 ações na Biblioteca de Ações** (total 30)
+2. **Templates completos de evidências** (30 para ações, 14 trilhas, PGR/PCMSO)
+3. **Auto-avanço das Trilhas (Fase 5)**
 
 ## Backlog (P2)
 
