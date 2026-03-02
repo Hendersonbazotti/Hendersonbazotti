@@ -57,10 +57,10 @@ export default function BibliotecaEvidenciasPage() {
       setLoading(true);
       setError(null);
       
-      // Buscar resumo e templates em paralelo
+      // Buscar resumo e templates em paralelo (incluindo modo para templates por ação)
       const [resumoRes, acoesRes, trilhaRes, obrigRes] = await Promise.all([
         axios.get(`${API}/api/nr1/biblioteca-evidencias/resumo`),
-        axios.get(`${API}/api/nr1/biblioteca-evidencias/templates?tipo=acao`),
+        axios.get(`${API}/api/nr1/biblioteca-evidencias/templates?tipo=acao&modo=${modo}`),
         axios.get(`${API}/api/nr1/biblioteca-evidencias/templates?tipo=trilha`),
         axios.get(`${API}/api/nr1/biblioteca-evidencias/templates?tipo=obrigatoria`)
       ]);
