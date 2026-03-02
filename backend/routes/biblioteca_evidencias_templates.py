@@ -2800,15 +2800,25 @@ def get_all_templates():
 # ============================================================
 
 @router.get("/templates")
-async def get_templates(tipo: Optional[str] = None):
+async def get_templates(tipo: Optional[str] = None, modo: str = "ativas"):
     """
     Retorna todos os templates de evidências.
     tipo: 'acao', 'trilha', 'trilha_campanha', 'obrigatoria' ou None para todos
+    modo: 'ativas' (16 da fase 1) ou 'catalogo' (30 para impacto comercial)
     """
     all_templates = get_all_templates()
     
+    # Filtrar templates por ação baseado no modo
+    templates_acao = all_templates["por_acao"]
+    if modo == "catalogo":
+        # Incluir templates das 30 ações do catálogo
+        templates_acao = [t for t in TEMPLATES_POR_ACAO if t.get("relacionado_id") in ACOES_CATALOGO_30]
+    else:
+        # Apenas templates das 16 ações ativas
+        templates_acao = [t for t in TEMPLATES_POR_ACAO if t.get("relacionado_id") in ACOES_ATIVAS_FASE_1]
+    
     if tipo == "acao":
-        return {"templates": all_templates["por_acao"], "total": all_templates["totais"]["por_acao"]}
+        return {"templates": templates_acao, "total": len(templates_acao), "modo": modo}
     elif tipo in ["trilha", "trilha_campanha"]:
         return {"templates": all_templates["trilha_campanha"], "total": all_templates["totais"]["trilha_campanha"]}
     elif tipo == "obrigatoria":
@@ -2816,11 +2826,17 @@ async def get_templates(tipo: Optional[str] = None):
     else:
         return {
             "templates": {
-                "por_acao": all_templates["por_acao"],
+                "por_acao": templates_acao,
                 "trilha_campanha": all_templates["trilha_campanha"],
                 "obrigatorios": all_templates["obrigatorios"]
             },
-            "totais": all_templates["totais"]
+            "totais": {
+                "por_acao": len(templates_acao),
+                "trilha_campanha": all_templates["totais"]["trilha_campanha"],
+                "obrigatorios": all_templates["totais"]["obrigatorios"],
+                "total": len(templates_acao) + all_templates["totais"]["trilha_campanha"] + all_templates["totais"]["obrigatorios"]
+            },
+            "modo": modo
         }
 
 
