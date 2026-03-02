@@ -14,6 +14,46 @@ from pathlib import Path
 
 router = APIRouter(prefix="/api/nr1", tags=["biblioteca-acoes"])
 
+# ============================================================
+# CONFIGURAÇÃO DE FASES - AÇÕES ATIVAS
+# ============================================================
+# Fase 1: 16 ações ativas (6 originais + 10 novas do Bloco 6)
+# As demais ações existem no sistema mas ficam INATIVAS/OCULTAS
+# Quando liberar Fase 2, adicionar mais IDs a esta lista
+# ============================================================
+ACOES_ATIVAS_FASE_1 = [
+    # 6 ações originais
+    "acao_001",  # Revisão da Distribuição de Tarefas
+    "acao_002",  # Contratação de Reforço Temporário
+    "acao_003",  # Implementação de Pausas Programadas
+    "acao_004",  # Treinamento sobre Assédio Moral
+    "acao_005",  # Criação de Canal de Denúncias
+    "acao_006",  # Reuniões de Feedback Individual
+    # 10 novas ações - Bloco 6
+    "acao_031",  # Treinamento de Liderança Humanizada e Feedback
+    "acao_032",  # Triagem Psicológica Voluntária + Acompanhamento
+    "acao_033",  # Campanha Interna de Prevenção ao Assédio e Respeito
+    "acao_034",  # Revisão de Carga, Metas e Prioridades por Setor
+    "acao_035",  # Espaço de Descompressão + Pausas Programadas
+    "acao_036",  # Protocolo de Acolhimento Pós-Incidente
+    "acao_037",  # Treinamento de Comunicação Não Violenta (CNV)
+    "acao_038",  # Educação em Sono, Rotina e Hábitos Saudáveis
+    "acao_039",  # Política de Desconexão
+    "acao_040",  # Comitê Mensal de Indicadores Psicossociais
+]
+
+# Fase atual do sistema (controla quais ações são visíveis)
+FASE_ATUAL = 1
+
+def get_acoes_ativas():
+    """Retorna apenas as ações ativas na fase atual"""
+    return [a for a in BIBLIOTECA_ACOES if a["id"] in ACOES_ATIVAS_FASE_1]
+
+def is_acao_ativa(acao_id: str) -> bool:
+    """Verifica se uma ação está ativa na fase atual"""
+    return acao_id in ACOES_ATIVAS_FASE_1
+# ============================================================
+
 # Diretório para salvar evidências
 EVIDENCE_UPLOAD_DIR = Path("/app/backend/static/evidencias")
 EVIDENCE_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
