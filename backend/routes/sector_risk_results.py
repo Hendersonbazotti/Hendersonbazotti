@@ -307,18 +307,22 @@ async def calculate_risk_results(campaign_id: str, force: bool = False):
     # Calcular novos resultados
     results = await calcular_resultados_campanha(campaign_id)
     
-    # Persistir resultados
+    # Criar cópias para inserção (MongoDB modifica o dict original adicionando _id)
+    sector_results_for_response = results["sector_results"].copy()
+    company_result_for_response = results["company_result"].copy()
+    
+    # Persistir resultados (usando cópias para evitar mutação)
     if results["sector_results"]:
-        await db.nr1_sector_results.insert_many(results["sector_results"])
+        await db.nr1_sector_results.insert_many([dict(s) for s in results["sector_results"]])
     
     if results["company_result"]:
-        await db.nr1_company_results.insert_one(results["company_result"])
+        await db.nr1_company_results.insert_one(dict(results["company_result"]))
     
     return {
         "success": True,
         "campaign_id": campaign_id,
-        "sector_results_count": len(results["sector_results"]),
-        "company_result": results["company_result"],
+        "sector_results_count": len(sector_results_for_response),
+        "company_result": company_result_for_response,
         "message": "Resultados calculados e salvos com sucesso"
     }
 
