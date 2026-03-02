@@ -11,10 +11,23 @@
 | Bloco 3 | Gestão Colaboradores + Telemedicina Queue | ✅ COMPLETO (iteration_63) |
 | Bloco 3.1 | Admin Telemedicina UI | ✅ COMPLETO (iteration_65) |
 | Bloco 4 | Portal do Colaborador (Admin) - posts/enquetes | ✅ COMPLETO (iteration_64) |
-| Bloco 5 | Entendendo a Metodologia | ⏳ PENDENTE |
+| Bloco 5 | Entendendo a Metodologia | ✅ COMPLETO |
 | Bloco 6 | +10 ações na Biblioteca de Ações | ⏳ PENDENTE |
 | Bloco 7 | Templates Biblioteca de Evidências | ⏳ PENDENTE |
 | Bloco 8 | Documentos em Trânsito | ⏳ PENDENTE |
+
+### Bloco 5 - Entendendo a Metodologia (COMPLETO)
+
+| Feature | Status |
+|---------|--------|
+| Página /dashboard/empresa/metodologia | ✅ |
+| 7 cards com links configuráveis | ✅ |
+| Badge "Configurável" visual | ✅ |
+| Aviso de links não configurados | ✅ |
+| Constante LINKS_METODOLOGIA editável | ✅ |
+
+**Arquivos modificados:**
+- `/app/frontend/src/pages/MetodologiaEmpresaPage.jsx`
 
 ### Bloco 3.1 - Admin Telemedicina UI (COMPLETO - iteration_65)
 
