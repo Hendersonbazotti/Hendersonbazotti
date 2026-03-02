@@ -247,7 +247,7 @@ export default function BibliotecaEvidenciasPage() {
               </h1>
               <p className="text-slate-400 text-sm">
                 Templates instrucionais para coleta de evidências NR-1 
-                {modo === 'catalogo' ? ' (catálogo completo)' : ' (16 ações ativas)'}
+                {modo === 'catalogo' ? ' (catálogo completo)' : ' (30 ações ativas)'}
               </p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function BibliotecaEvidenciasPage() {
               onClick={() => setModo('ativas')}
               className={modo === 'ativas' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'text-slate-300 hover:text-white'}
             >
-              Por Ação (16)
+              Por Ação (30)
             </Button>
             <Button
               size="sm"
@@ -376,7 +376,7 @@ export default function BibliotecaEvidenciasPage() {
                 <CardDescription className="text-slate-400">
                   {modo === 'catalogo' 
                     ? 'Templates de evidências vinculados às 30 ações do catálogo completo'
-                    : 'Templates de evidências vinculados às 16 ações ativas da Fase 1'
+                    : 'Templates de evidências vinculados às 30 ações ativas da Fase 2'
                   }
                 </CardDescription>
               </CardHeader>

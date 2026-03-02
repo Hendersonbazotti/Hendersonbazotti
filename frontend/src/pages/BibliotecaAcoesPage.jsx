@@ -151,7 +151,7 @@ function BibliotecaAcoesPage() {
               onClick={() => setModo('ativas')}
               className={modo === 'ativas' ? 'bg-teal-600 hover:bg-teal-700' : ''}
             >
-              Ativas (16)
+              Ativas (30)
             </Button>
             <Button
               size="sm"
