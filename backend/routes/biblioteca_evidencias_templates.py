@@ -2015,6 +2015,766 @@ Data: {data_assinatura}
             "Ações tomadas"
         ]
     },
+    # --- TEMPLATES OBRIGATÓRIOS ADICIONAIS (7.1) ---
+    {
+        "codigo": "EV-OBR-006",
+        "nome": "Plano de Ação de Conformidade NR-1",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "plano_conformidade",
+        "descricao": "Plano de ação documentado para adequação e conformidade com a NR-1.",
+        "como_coletar": "Elaborar plano com base nos resultados da avaliação de riscos psicossociais.",
+        "modelo_texto": """
+PLANO DE AÇÃO DE CONFORMIDADE NR-1
+==================================
+
+EMPRESA: {empresa_nome}
+CNPJ: {cnpj}
+DATA DE ELABORAÇÃO: {data_elaboracao}
+RESPONSÁVEL: {responsavel_nome}
+
+DIAGNÓSTICO INICIAL:
+- Campanha de origem: {campanha_origem}
+- Nível de risco identificado: {nivel_risco_geral}%
+- Setores críticos: {setores_criticos}
+
+AÇÕES PLANEJADAS:
+
+1. {acao_1}
+   - Responsável: {resp_1}
+   - Prazo: {prazo_1}
+   - Status: {status_1}
+
+2. {acao_2}
+   - Responsável: {resp_2}
+   - Prazo: {prazo_2}
+   - Status: {status_2}
+
+3. {acao_3}
+   - Responsável: {resp_3}
+   - Prazo: {prazo_3}
+   - Status: {status_3}
+
+{acoes_adicionais}
+
+CRONOGRAMA GERAL:
+{cronograma}
+
+INDICADORES DE ACOMPANHAMENTO:
+{indicadores}
+
+PRÓXIMA REVISÃO: {data_revisao}
+
+________________________
+{responsavel_nome}
+Responsável pelo Plano
+
+________________________
+{diretor_aprovador}
+Diretor Aprovador
+
+Data: {data_assinatura}
+""".strip(),
+        "formatos_aceitos": ["PDF", "XLSX", "assinatura_digital"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Diagnóstico inicial com campanha de origem",
+            "Lista de ações com responsáveis e prazos",
+            "Cronograma de implementação",
+            "Indicadores de acompanhamento",
+            "Assinatura do responsável e diretor"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-007",
+        "nome": "Ata de Reunião do Comitê NR-1",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "ata_comite",
+        "descricao": "Atas das reuniões do comitê de acompanhamento de riscos psicossociais.",
+        "como_coletar": "Registrar cada reunião do comitê com pauta, participantes e deliberações.",
+        "modelo_texto": """
+ATA DE REUNIÃO - COMITÊ NR-1
+============================
+
+EMPRESA: {empresa_nome}
+DATA: {data_reuniao}
+HORÁRIO: {horario_inicio} às {horario_fim}
+LOCAL: {local}
+
+PARTICIPANTES:
+{lista_participantes}
+
+AUSENTES JUSTIFICADOS:
+{ausentes}
+
+PAUTA:
+{pauta}
+
+INDICADORES APRESENTADOS:
+{indicadores_apresentados}
+
+DISCUSSÕES:
+{discussoes}
+
+DELIBERAÇÕES:
+{deliberacoes}
+
+ENCAMINHAMENTOS:
+{encaminhamentos}
+
+PRÓXIMA REUNIÃO: {proxima_reuniao}
+
+________________________
+{secretario}
+Secretário da Reunião
+
+Assinaturas dos participantes:
+{assinaturas}
+
+Data: {data_assinatura}
+""".strip(),
+        "formatos_aceitos": ["PDF", "assinatura_digital"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Data, local e participantes",
+            "Pauta da reunião",
+            "Indicadores apresentados",
+            "Deliberações documentadas",
+            "Assinaturas dos participantes"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-008",
+        "nome": "Ata de Reunião da CIPA (Riscos Psicossociais)",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "ata_cipa",
+        "descricao": "Atas das reuniões da CIPA com pauta sobre riscos psicossociais.",
+        "como_coletar": "Incluir riscos psicossociais na pauta regular da CIPA e registrar.",
+        "modelo_texto": """
+ATA DE REUNIÃO ORDINÁRIA DA CIPA
+================================
+(Pauta: Riscos Psicossociais - NR-1)
+
+EMPRESA: {empresa_nome}
+DATA: {data_reuniao}
+HORÁRIO: {horario}
+LOCAL: {local}
+
+MEMBROS PRESENTES:
+Representantes do Empregador:
+{rep_empregador}
+
+Representantes dos Empregados:
+{rep_empregados}
+
+PAUTA ESPECÍFICA - RISCOS PSICOSSOCIAIS:
+{pauta_psicossocial}
+
+INDICADORES APRESENTADOS:
+{indicadores}
+
+DENÚNCIAS/RECLAMAÇÕES RECEBIDAS:
+{denuncias_periodo}
+
+AÇÕES EM ANDAMENTO:
+{acoes_andamento}
+
+NOVAS PROPOSTAS:
+{propostas}
+
+DELIBERAÇÕES:
+{deliberacoes}
+
+________________________
+{presidente_cipa}
+Presidente da CIPA
+
+________________________
+{secretario_cipa}
+Secretário da CIPA
+
+Data: {data_assinatura}
+""".strip(),
+        "formatos_aceitos": ["PDF", "assinatura_digital"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Data e participantes",
+            "Pauta sobre riscos psicossociais",
+            "Indicadores apresentados",
+            "Deliberações",
+            "Assinatura do presidente e secretário"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-009",
+        "nome": "Lista de Presença de Treinamentos",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "lista_presenca",
+        "descricao": "Listas de presença assinadas de todos os treinamentos realizados.",
+        "como_coletar": "Coletar assinatura de cada participante em cada treinamento.",
+        "modelo_texto": """
+LISTA DE PRESENÇA - TREINAMENTO
+===============================
+
+EMPRESA: {empresa_nome}
+CNPJ: {cnpj}
+
+DADOS DO TREINAMENTO:
+Tema: {tema_treinamento}
+Data: {data_treinamento}
+Horário: {horario_inicio} às {horario_fim}
+Carga horária: {carga_horaria}
+Local/Modalidade: {local_modalidade}
+
+INSTRUTOR/FACILITADOR:
+Nome: {instrutor_nome}
+Qualificação: {instrutor_qualificacao}
+
+PARTICIPANTES:
+
+| Nº | Nome Completo | Matrícula | Setor | Assinatura |
+|----|---------------|-----------|-------|------------|
+| 01 | {nome_1} | {mat_1} | {setor_1} | __________ |
+| 02 | {nome_2} | {mat_2} | {setor_2} | __________ |
+| 03 | {nome_3} | {mat_3} | {setor_3} | __________ |
+{lista_participantes}
+
+TOTAL DE PARTICIPANTES: {total_participantes}
+
+________________________
+{instrutor_nome}
+Instrutor/Facilitador
+
+________________________
+{responsavel_rh}
+RH / Gestão de Pessoas
+
+Data: {data_assinatura}
+""".strip(),
+        "formatos_aceitos": ["PDF", "formulario_assinado"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Tema e data do treinamento",
+            "Identificação do instrutor",
+            "Nome completo dos participantes",
+            "Assinatura de cada participante",
+            "Carga horária"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-010",
+        "nome": "Certificados de Treinamento",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "certificados",
+        "descricao": "Certificados emitidos aos participantes de treinamentos obrigatórios.",
+        "como_coletar": "Emitir certificado individual para cada participante aprovado.",
+        "modelo_texto": """
+CERTIFICADO DE CONCLUSÃO
+========================
+
+Certificamos que
+
+{nome_colaborador}
+
+concluiu com aproveitamento o treinamento:
+
+"{titulo_treinamento}"
+
+realizado em {data_treinamento}
+com carga horária de {carga_horaria} horas.
+
+CONTEÚDO PROGRAMÁTICO:
+{conteudo_programatico}
+
+EMPRESA: {empresa_nome}
+CNPJ: {cnpj}
+
+________________________
+{instrutor_nome}
+Instrutor/Facilitador
+{registro_instrutor}
+
+________________________
+{responsavel_rh}
+RH / Gestão de Pessoas
+
+{cidade}, {data_emissao}
+
+Código de validação: {codigo_validacao}
+""".strip(),
+        "formatos_aceitos": ["PDF", "certificado_digital"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Nome completo do participante",
+            "Título do treinamento",
+            "Data e carga horária",
+            "Conteúdo programático",
+            "Assinaturas e código de validação"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-011",
+        "nome": "Material de Treinamento",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "material_treinamento",
+        "descricao": "Material didático utilizado nos treinamentos (apresentações, apostilas).",
+        "como_coletar": "Arquivar cópia do material utilizado em cada treinamento.",
+        "modelo_texto": """
+REGISTRO DE MATERIAL DE TREINAMENTO
+===================================
+
+EMPRESA: {empresa_nome}
+TREINAMENTO: {titulo_treinamento}
+DATA: {data_treinamento}
+
+MATERIAIS UTILIZADOS:
+
+1. Tipo: {tipo_material_1}
+   Título: {titulo_1}
+   Formato: {formato_1}
+   Páginas/Slides: {qtd_1}
+
+2. Tipo: {tipo_material_2}
+   Título: {titulo_2}
+   Formato: {formato_2}
+   Páginas/Slides: {qtd_2}
+
+{materiais_adicionais}
+
+REFERÊNCIAS BIBLIOGRÁFICAS:
+{referencias}
+
+AUTOR/ELABORADOR:
+{autor_material}
+
+APROVADO POR:
+{aprovador}
+
+________________________
+{responsavel_treinamento}
+Responsável pelo Treinamento
+
+Data: {data_registro}
+""".strip(),
+        "formatos_aceitos": ["PDF", "PPT", "PPTX", "DOC", "DOCX"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Identificação do treinamento",
+            "Lista de materiais utilizados",
+            "Formato e quantidade de páginas/slides",
+            "Autor/elaborador identificado"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-012",
+        "nome": "Comunicado de Canais de Denúncia",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "comunicado_canais",
+        "descricao": "Comunicado oficial divulgando os canais de denúncia disponíveis.",
+        "como_coletar": "Publicar e arquivar comunicado com todos os canais disponíveis.",
+        "modelo_texto": """
+COMUNICADO INTERNO
+==================
+ASSUNTO: Canais de Denúncia e Ouvidoria
+
+A {empresa_nome} informa a todos os colaboradores os canais disponíveis para manifestações, denúncias, sugestões e reclamações:
+
+CANAIS DISPONÍVEIS:
+
+1. E-MAIL CONFIDENCIAL
+   {email_ouvidoria}
+
+2. TELEFONE/WHATSAPP
+   {telefone_ouvidoria}
+
+3. FORMULÁRIO ONLINE
+   {link_formulario}
+
+4. CAIXA DE SUGESTÕES
+   Localização: {local_caixa}
+
+5. PRESENCIAL
+   {atendimento_presencial}
+
+GARANTIAS:
+- Sigilo absoluto da identidade
+- Proteção contra retaliação
+- Resposta em até {prazo_resposta} dias úteis
+- Possibilidade de denúncia anônima
+
+RESPONSÁVEL PELO TRATAMENTO:
+{responsavel_ouvidoria}
+
+Dúvidas: {contato_duvidas}
+
+{cidade}, {data_comunicado}
+
+________________________
+{diretor_rh}
+Diretor de RH
+
+________________________
+{diretor_geral}
+Diretor Geral
+""".strip(),
+        "formatos_aceitos": ["PDF", "email", "intranet", "mural"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Lista de todos os canais",
+            "Garantias de sigilo",
+            "Prazo de resposta",
+            "Assinatura da direção",
+            "Data de divulgação"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-013",
+        "nome": "Campanha de Conscientização",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "campanha_conscientizacao",
+        "descricao": "Materiais e registros de campanhas de conscientização sobre saúde mental.",
+        "como_coletar": "Documentar cada campanha com materiais, fotos e métricas de alcance.",
+        "modelo_texto": """
+REGISTRO DE CAMPANHA DE CONSCIENTIZAÇÃO
+=======================================
+
+EMPRESA: {empresa_nome}
+PERÍODO: {data_inicio} a {data_fim}
+
+TEMA DA CAMPANHA:
+"{tema_campanha}"
+
+OBJETIVO:
+{objetivo_campanha}
+
+MATERIAIS PRODUZIDOS:
+{lista_materiais}
+
+CANAIS DE DIVULGAÇÃO:
+{canais_divulgacao}
+
+EVENTOS REALIZADOS:
+{eventos}
+
+MÉTRICAS DE ALCANCE:
+- Colaboradores impactados: {qtd_impactados}
+- Visualizações digitais: {visualizacoes}
+- Participantes em eventos: {participantes_eventos}
+
+PESQUISA DE RECALL:
+- % que lembram da campanha: {percentual_recall}%
+- Principais mensagens absorvidas: {mensagens}
+
+INVESTIMENTO:
+{investimento}
+
+ANEXOS:
+- Fotos dos materiais
+- Prints de divulgação
+- Métricas detalhadas
+{anexos}
+
+________________________
+{responsavel_campanha}
+Comunicação Interna / RH
+
+Data: {data_registro}
+""".strip(),
+        "formatos_aceitos": ["PDF", "JPG", "PNG", "MP4"],
+        "retencao_anos": 2,
+        "requisitos_minimos": [
+            "Tema e período da campanha",
+            "Materiais produzidos",
+            "Métricas de alcance",
+            "Fotos/prints de divulgação"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-014",
+        "nome": "Fotos de Eventos e Treinamentos",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "fotos_eventos",
+        "descricao": "Registro fotográfico de eventos, treinamentos e ações de bem-estar.",
+        "como_coletar": "Fotografar cada evento/treinamento e organizar em pasta identificada.",
+        "modelo_texto": """
+REGISTRO FOTOGRÁFICO - EVENTO/TREINAMENTO
+=========================================
+
+EMPRESA: {empresa_nome}
+EVENTO: {nome_evento}
+DATA: {data_evento}
+LOCAL: {local}
+
+DESCRIÇÃO DO EVENTO:
+{descricao_evento}
+
+FOTOS ANEXAS:
+{qtd_fotos} fotos
+
+DESCRIÇÃO DAS FOTOS:
+
+Foto 1: {descricao_foto_1}
+Foto 2: {descricao_foto_2}
+Foto 3: {descricao_foto_3}
+{fotos_adicionais}
+
+PARTICIPANTES IDENTIFICADOS:
+{participantes_visiveis}
+
+OBSERVAÇÕES:
+{observacoes}
+
+AUTORIZAÇÃO DE USO DE IMAGEM:
+{status_autorizacao}
+
+________________________
+{fotografo_responsavel}
+Responsável pelo Registro
+
+Data: {data_registro}
+""".strip(),
+        "formatos_aceitos": ["JPG", "PNG", "PDF_album"],
+        "retencao_anos": 2,
+        "requisitos_minimos": [
+            "Identificação do evento",
+            "Data e local",
+            "Descrição das fotos",
+            "Autorização de uso de imagem"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-015",
+        "nome": "Fotos de Murais e Comunicados Físicos",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "fotos_murais",
+        "descricao": "Registro fotográfico de murais, cartazes e comunicados físicos.",
+        "como_coletar": "Fotografar murais e comunicados afixados nos locais de trabalho.",
+        "modelo_texto": """
+REGISTRO DE MURAIS E COMUNICADOS FÍSICOS
+========================================
+
+EMPRESA: {empresa_nome}
+DATA DO REGISTRO: {data_registro}
+LOCAL: {local_mural}
+
+TIPO DE MATERIAL:
+{tipo_material}
+
+CONTEÚDO DO MURAL/COMUNICADO:
+{conteudo}
+
+PERÍODO DE EXPOSIÇÃO:
+De {data_inicio} a {data_fim}
+
+LOCAIS DE AFIXAÇÃO:
+{locais_afixacao}
+
+PÚBLICO-ALVO:
+{publico_alvo}
+
+FOTOS ANEXAS:
+{qtd_fotos} fotos
+
+ESTADO DE CONSERVAÇÃO:
+{estado_conservacao}
+
+OBSERVAÇÕES:
+{observacoes}
+
+________________________
+{responsavel_comunicacao}
+Comunicação Interna
+
+Data: {data_assinatura}
+""".strip(),
+        "formatos_aceitos": ["JPG", "PNG", "PDF"],
+        "retencao_anos": 2,
+        "requisitos_minimos": [
+            "Identificação do local",
+            "Conteúdo do comunicado",
+            "Fotos legíveis",
+            "Período de exposição"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-016",
+        "nome": "Termo de Ciência do Colaborador",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "termo_ciencia",
+        "descricao": "Termo assinado pelo colaborador confirmando ciência das políticas NR-1.",
+        "como_coletar": "Coletar assinatura de cada colaborador em termo padronizado.",
+        "modelo_texto": """
+TERMO DE CIÊNCIA - POLÍTICAS NR-1
+=================================
+
+Eu, {nome_colaborador}, portador do CPF {cpf}, colaborador da empresa {empresa_nome}, declaro que:
+
+1. RECEBI e LI os seguintes documentos:
+   [ ] Política de Prevenção ao Assédio Moral e Sexual
+   [ ] Política de Saúde Mental no Trabalho
+   [ ] Informativo sobre Canais de Denúncia
+   [ ] Código de Conduta
+   {documentos_adicionais}
+
+2. ESTOU CIENTE de que:
+   - A empresa possui canais de denúncia confidenciais
+   - Tenho direito a um ambiente de trabalho saudável
+   - Posso reportar irregularidades sem medo de retaliação
+   - A empresa realiza avaliações periódicas de riscos psicossociais
+
+3. COMPROMETO-ME a:
+   - Respeitar as políticas da empresa
+   - Colaborar com as avaliações de risco
+   - Reportar situações inadequadas
+   - Participar dos treinamentos obrigatórios
+
+DADOS DO COLABORADOR:
+Nome: {nome_colaborador}
+Matrícula: {matricula}
+Setor: {setor}
+Cargo: {cargo}
+Data de admissão: {data_admissao}
+
+________________________
+{nome_colaborador}
+Colaborador
+
+Data: {data_assinatura}
+Local: {local}
+""".strip(),
+        "formatos_aceitos": ["PDF", "assinatura_digital", "formulario_assinado"],
+        "retencao_anos": 5,
+        "requisitos_minimos": [
+            "Identificação completa do colaborador",
+            "Lista de documentos recebidos",
+            "Declaração de ciência",
+            "Assinatura do colaborador",
+            "Data e local"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-017",
+        "nome": "Registro de ASO com Avaliação Psicológica",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "aso_psicologico",
+        "descricao": "Atestado de Saúde Ocupacional com avaliação de saúde mental.",
+        "como_coletar": "Incluir avaliação psicológica nos exames ocupacionais.",
+        "modelo_texto": """
+ATESTADO DE SAÚDE OCUPACIONAL (ASO)
+===================================
+(Com Avaliação de Saúde Mental - NR-1)
+
+EMPRESA: {empresa_nome}
+CNPJ: {cnpj}
+
+DADOS DO TRABALHADOR:
+Nome: {nome_colaborador}
+Data de nascimento: {data_nascimento}
+RG: {rg}
+Setor: {setor}
+Cargo/Função: {cargo}
+
+TIPO DE EXAME:
+[ ] Admissional
+[ ] Periódico
+[ ] Retorno ao trabalho
+[ ] Mudança de função
+[ ] Demissional
+
+RISCOS OCUPACIONAIS:
+{riscos_ocupacionais}
+
+EXAMES REALIZADOS:
+{exames_realizados}
+
+AVALIAÇÃO DE SAÚDE MENTAL:
+Questionário aplicado: {questionario}
+Resultado: {resultado_psicologico}
+Observações: {observacoes_psicologicas}
+
+CONCLUSÃO:
+{conclusao}
+
+[ ] APTO para a função
+[ ] APTO com restrições: {restricoes}
+[ ] INAPTO para a função
+
+________________________
+{medico_nome}
+Médico do Trabalho
+CRM: {crm}
+
+Data: {data_exame}
+""".strip(),
+        "formatos_aceitos": ["PDF", "sistema_sso"],
+        "retencao_anos": 20,
+        "requisitos_minimos": [
+            "Identificação do trabalhador",
+            "Tipo de exame",
+            "Avaliação de saúde mental incluída",
+            "Conclusão e aptidão",
+            "Assinatura do médico com CRM"
+        ]
+    },
+    {
+        "codigo": "EV-OBR-018",
+        "nome": "Relatório de Afastamentos por Saúde Mental",
+        "relacionado_tipo": "obrigatoria",
+        "relacionado_id": "afastamentos_saude_mental",
+        "descricao": "Relatório estatístico de afastamentos relacionados a transtornos mentais.",
+        "como_coletar": "Consolidar dados de afastamentos por CID F (transtornos mentais).",
+        "modelo_texto": """
+RELATÓRIO DE AFASTAMENTOS - SAÚDE MENTAL
+========================================
+
+EMPRESA: {empresa_nome}
+PERÍODO: {data_inicio} a {data_fim}
+
+RESUMO ESTATÍSTICO:
+- Total de afastamentos no período: {total_afastamentos}
+- Afastamentos por CID F: {afastamentos_cid_f}
+- Percentual do total: {percentual_cid_f}%
+
+DISTRIBUIÇÃO POR CID:
+{distribuicao_cid}
+
+DISTRIBUIÇÃO POR SETOR:
+{distribuicao_setor}
+
+TEMPO MÉDIO DE AFASTAMENTO:
+- Geral: {tempo_medio_geral} dias
+- CID F: {tempo_medio_cid_f} dias
+
+COMPARATIVO COM PERÍODO ANTERIOR:
+{comparativo}
+
+ANÁLISE:
+{analise}
+
+AÇÕES RECOMENDADAS:
+{acoes_recomendadas}
+
+*Dados estatísticos e anônimos - sem identificação individual
+
+________________________
+{medico_trabalho}
+Médico do Trabalho
+
+________________________
+{responsavel_rh}
+RH
+
+Data: {data_relatorio}
+""".strip(),
+        "formatos_aceitos": ["PDF", "XLSX"],
+        "retencao_anos": 20,
+        "requisitos_minimos": [
+            "Período do relatório",
+            "Dados estatísticos anônimos",
+            "Distribuição por CID",
+            "Comparativo histórico",
+            "Assinatura do médico"
+        ]
+    },
 ]
 
 # ============================================================
