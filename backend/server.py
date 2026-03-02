@@ -2569,6 +2569,10 @@ app.include_router(v2_features_router.router)
 # Include Biblioteca de Evidências Templates router (Bloco 7)
 app.include_router(biblioteca_evidencias_templates_router.router)
 
+# Include Sector Risk Results router (Sub-bloco 7.2)
+sector_risk_results_router.set_dependencies(db, get_current_user)
+app.include_router(sector_risk_results_router.router)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
