@@ -553,15 +553,30 @@ MAPEAMENTO_RISCOS = {
 
 
 @router.get("/biblioteca-acoes")
-async def get_biblioteca_acoes():
-    """Retorna apenas as ações ATIVAS da fase atual (Fase 1 = 16 ações)"""
-    acoes_ativas = get_acoes_ativas()
-    return {
-        "total": len(acoes_ativas),
-        "fase_atual": FASE_ATUAL,
-        "total_no_sistema": len(BIBLIOTECA_ACOES),
-        "acoes": acoes_ativas
-    }
+async def get_biblioteca_acoes(modo: str = "ativas"):
+    """
+    Retorna ações da biblioteca.
+    modo: 'ativas' (16 da fase 1) ou 'catalogo' (30 para impacto comercial)
+    """
+    if modo == "catalogo":
+        acoes = get_acoes_catalogo()
+        return {
+            "total": len(acoes),
+            "modo": "catalogo",
+            "fase_atual": FASE_ATUAL,
+            "total_ativas": len(get_acoes_ativas()),
+            "total_no_sistema": len(BIBLIOTECA_ACOES),
+            "acoes": acoes
+        }
+    else:
+        acoes_ativas = get_acoes_ativas()
+        return {
+            "total": len(acoes_ativas),
+            "modo": "ativas",
+            "fase_atual": FASE_ATUAL,
+            "total_no_sistema": len(BIBLIOTECA_ACOES),
+            "acoes": acoes_ativas
+        }
 
 
 @router.get("/biblioteca-acoes/por-risco/{categoria_risco}")
