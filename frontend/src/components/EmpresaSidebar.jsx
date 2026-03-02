@@ -141,49 +141,49 @@ function EmpresaSidebar() {
         <nav className="space-y-0.5 pb-4">
           
           {/* ===== 1. CONFIGURAÇÕES DA EMPRESA ===== */}
-          {renderLink('/empresa/configuracoes', Settings, 'Configurações da Empresa', true, 'sidebar-configuracoes')}
+          {renderLink('/empresa/configuracoes', Settings, 'Configurações da Empresa', true, 'sidebar-configuracoes', 'text-teal-400')}
 
           {/* ===== 2. GESTÃO DE COLABORADORES ===== */}
-          {renderLink('/dashboard/empresa/colaboradores', Users, 'Gestão de Colaboradores', true, 'sidebar-gestao-colaboradores')}
+          {renderLink('/dashboard/empresa/colaboradores', Users, 'Gestão de Colaboradores', true, 'sidebar-gestao-colaboradores', 'text-teal-400')}
 
           {/* ===== 3. GESTÃO DE USUÁRIO ===== */}
-          {renderLink('/dashboard/empresa/gestao-usuarios', UserCog, 'Gestão de Usuário', true, 'sidebar-gestao-usuarios')}
+          {renderLink('/dashboard/empresa/gestao-usuarios', UserCog, 'Gestão de Usuário', true, 'sidebar-gestao-usuarios', 'text-amber-400')}
 
           {/* ===== 4. PORTAL DO COLABORADOR ===== */}
-          {renderLink('/dashboard/empresa/portal-colaborador', Megaphone, 'Portal do Colaborador', true, 'sidebar-portal-colaborador')}
+          {renderLink('/dashboard/empresa/portal-colaborador', Megaphone, 'Portal do Colaborador', true, 'sidebar-portal-colaborador', 'text-purple-400')}
 
           {/* ===== 5. TREINAMENTO DE GESTORES ===== */}
-          {renderLink('/dashboard/empresa/treinamento-gestores', GraduationCap, 'Treinamento de Gestores', true, 'sidebar-treinamento-gestores')}
+          {renderLink('/dashboard/empresa/treinamento-gestores', GraduationCap, 'Treinamento de Gestores', true, 'sidebar-treinamento-gestores', 'text-teal-400')}
 
           {/* ===== 6. ENTENDENDO A METODOLOGIA ===== */}
-          {renderLink('/dashboard/empresa/metodologia', BookOpen, 'Entendendo a Metodologia', false, 'sidebar-metodologia')}
+          {renderLink('/dashboard/empresa/metodologia', BookOpen, 'Entendendo a Metodologia', false, 'sidebar-metodologia', 'text-blue-400')}
 
           {/* ===== 7. BIBLIOTECA DE AÇÕES ===== */}
-          {renderLink('/empresa/biblioteca-acoes', Lightbulb, 'Biblioteca de Ações', false, 'sidebar-biblioteca-acoes')}
+          {renderLink('/empresa/biblioteca-acoes', Lightbulb, 'Biblioteca de Ações', false, 'sidebar-biblioteca-acoes', 'text-yellow-400')}
 
           {/* ===== 8. BIBLIOTECA DE EVIDÊNCIAS ===== */}
-          {renderLink('/dashboard/empresa/biblioteca-evidencias', FolderOpen, 'Biblioteca de Evidências', true, 'sidebar-biblioteca-evidencias')}
+          {renderLink('/dashboard/empresa/biblioteca-evidencias', FolderOpen, 'Biblioteca de Evidências', true, 'sidebar-biblioteca-evidencias', 'text-teal-400')}
 
           {/* ===== 9. CAMPANHA AVALIAÇÃO DE RISCO ===== */}
-          {renderLink('/empresa/nr1/avaliacao', ClipboardCheck, 'Campanha Avaliação de Risco', true, 'sidebar-campanha-avaliacao')}
+          {renderLink('/empresa/nr1/avaliacao', ClipboardCheck, 'Campanha Avaliação de Risco', true, 'sidebar-campanha-avaliacao', 'text-red-400')}
 
           {/* ===== 10. DOCUMENTOS EM TRÂNSITO ===== */}
-          {renderLink('/dashboard/empresa/documentos-transito', FileInput, 'Documentos em Trânsito', true, 'sidebar-documentos-transito')}
+          {renderLink('/dashboard/empresa/documentos-transito', FileInput, 'Documentos em Trânsito', true, 'sidebar-documentos-transito', 'text-orange-400')}
 
           {/* ===== 11. CAMPANHAS/EVIDÊNCIAS/TRILHAS (ARQUIVO) ===== */}
-          {renderLink('/dashboard/empresa/arquivo-campanhas', Archive, 'Campanhas/Evidências/Trilhas', true, 'sidebar-arquivo-campanhas')}
+          {renderLink('/dashboard/empresa/arquivo-campanhas', Archive, 'Campanhas/Evidências/Trilhas', true, 'sidebar-arquivo-campanhas', 'text-green-400')}
 
           {/* ===== 12. CENTRAL DE EVIDÊNCIAS (INTOCADA) ===== */}
-          {renderLink('/dashboard/empresa/evidencias', FolderOpen, 'Central de Evidências', true, 'sidebar-central-evidencias')}
+          {renderLink('/dashboard/empresa/evidencias', FolderOpen, 'Central de Evidências', true, 'sidebar-central-evidencias', 'text-teal-400')}
 
           {/* ===== 13. POLÍTICAS E COMUNICADOS (INTOCADA) ===== */}
-          {renderLink('/dashboard/empresa/politicas', FileText, 'Políticas e Comunicados', true, 'sidebar-politicas')}
+          {renderLink('/dashboard/empresa/politicas', FileText, 'Políticas e Comunicados', true, 'sidebar-politicas', 'text-teal-400')}
 
           {/* ===== 14. REUNIÕES E ATAS (INTOCADA) ===== */}
-          {renderLink('/empresa/reunioes', Calendar, 'Reuniões e Atas', true, 'sidebar-reunioes')}
+          {renderLink('/empresa/reunioes', Calendar, 'Reuniões e Atas', true, 'sidebar-reunioes', 'text-teal-400')}
 
           {/* ===== 15. FINANCEIRO (INTOCADA) ===== */}
-          {renderLink('/empresa/financeiro', CreditCard, 'Financeiro', false, 'sidebar-financeiro')}
+          {renderLink('/empresa/financeiro', CreditCard, 'Financeiro', false, 'sidebar-financeiro', 'text-teal-400')}
 
         </nav>
       </div>
