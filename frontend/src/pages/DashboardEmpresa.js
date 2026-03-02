@@ -355,28 +355,6 @@ function DashboardEmpresa() {
           </div>
         </div>
         </div>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-bold text-slate-900">
-                  R$ {pendingPayment.amount.toFixed(2)}
-                </p>
-                <span className={`text-xs px-2 py-1 rounded-full ${
-                  pendingPayment.status === 'overdue' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
-                }`}>
-                  {pendingPayment.status === 'overdue' ? 'VENCIDO' : 'PENDENTE'}
-                </span>
-              </div>
-              <Button 
-                onClick={() => setShowPayModal(true)}
-                className="ml-4"
-                data-testid="pay-pending-btn"
-              >
-                <CreditCard className="h-4 w-4 mr-2" />
-                Pagar
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Modal Pagar Agora */}
