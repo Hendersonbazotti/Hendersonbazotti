@@ -460,7 +460,6 @@ function DashboardEmpresa() {
           fetchData();
         }}
       />
-      </div>
     </div>
   );
 }
