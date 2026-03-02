@@ -355,69 +355,6 @@ function DashboardEmpresa() {
           </div>
         </div>
         </div>
-
-          {/* Treinamentos */}
-          <div className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden ${isBlocked ? 'opacity-60' : ''}`}>
-            <div className="bg-green-600 p-4 text-white">
-              <GraduationCap className="h-8 w-8 mb-2" />
-              <h4 className="text-lg font-semibold">Treinamentos</h4>
-            </div>
-            <div className="p-6">
-              {stats && !isBlocked && (
-                <div className="mb-4">
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Progresso</span>
-                    <span className="font-medium">{stats.completed}/{stats.total}</span>
-                  </div>
-                  <Progress value={(stats.completed / stats.total) * 100} className="h-2" />
-                </div>
-              )}
-              {isBlocked ? (
-                <div className="flex items-center gap-2 text-red-600 text-sm">
-                  <Lock className="h-4 w-4" />
-                  <span>Bloqueado</span>
-                </div>
-              ) : (
-                <Link to={`/empresa/${user.empresa_id}/treinamentos`}>
-                  <Button className="w-full bg-green-600 hover:bg-green-700">
-                    Acessar
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* Financeiro */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="bg-purple-600 p-4 text-white">
-              <CreditCard className="h-8 w-8 mb-2" />
-              <h4 className="text-lg font-semibold">Financeiro</h4>
-            </div>
-            <div className="p-6">
-              <p className="text-slate-600 mb-4 text-sm">
-                Gerencie sua assinatura, faturas e formas de pagamento.
-              </p>
-              <Link to={`/empresa/${user.empresa_id}/financeiro`}>
-                <Button variant="outline" className="w-full">
-                  Acessar
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Pagamento Pendente */}
-        {pendingPayment && (subscription?.status === 'overdue' || subscription?.status === 'pending') && (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">Fatura Pendente</h3>
-            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
-              <div>
-                <p className="font-medium text-slate-900">{pendingPayment.reference_month}</p>
-                <p className="text-sm text-slate-600">
-                  Vencimento: {new Date(pendingPayment.due_date).toLocaleDateString('pt-BR')}
-                </p>
               </div>
               <div className="text-right">
                 <p className="text-2xl font-bold text-slate-900">
