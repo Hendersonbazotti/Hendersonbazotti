@@ -137,182 +137,53 @@ function EmpresaSidebar() {
         )}
       </div>
       
-      <div className="flex-1 overflow-y-auto px-4">
-        <nav className="space-y-1 pb-4">
+      <div className="flex-1 overflow-y-auto px-4" ref={scrollContainerRef}>
+        <nav className="space-y-0.5 pb-4">
           
           {/* ===== 1. CONFIGURAÇÕES DA EMPRESA ===== */}
-          <Link 
-            to="/empresa/configuracoes" 
-            className={linkClass('/empresa/configuracoes', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-configuracoes"
-          >
-            <Settings className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Configurações da Empresa
-          </Link>
+          {renderLink('/empresa/configuracoes', Settings, 'Configurações da Empresa', true, 'sidebar-configuracoes')}
 
           {/* ===== 2. GESTÃO DE COLABORADORES ===== */}
-          <Link 
-            to="/dashboard/empresa/colaboradores" 
-            className={linkClass('/dashboard/empresa/colaboradores', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-gestao-colaboradores"
-          >
-            <Users className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Gestão de Colaboradores
-          </Link>
+          {renderLink('/dashboard/empresa/colaboradores', Users, 'Gestão de Colaboradores', true, 'sidebar-gestao-colaboradores')}
 
           {/* ===== 3. GESTÃO DE USUÁRIO ===== */}
-          <Link 
-            to="/dashboard/empresa/gestao-usuarios" 
-            className={linkClass('/dashboard/empresa/gestao-usuarios', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-gestao-usuarios"
-          >
-            <UserCog className="h-4 w-4 mr-3 text-amber-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Gestão de Usuário
-          </Link>
+          {renderLink('/dashboard/empresa/gestao-usuarios', UserCog, 'Gestão de Usuário', true, 'sidebar-gestao-usuarios')}
 
           {/* ===== 4. PORTAL DO COLABORADOR ===== */}
-          <Link 
-            to="/dashboard/empresa/portal-colaborador" 
-            className={linkClass('/dashboard/empresa/portal-colaborador', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-portal-colaborador"
-          >
-            <Megaphone className="h-4 w-4 mr-3 text-purple-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Portal do Colaborador
-          </Link>
+          {renderLink('/dashboard/empresa/portal-colaborador', Megaphone, 'Portal do Colaborador', true, 'sidebar-portal-colaborador')}
 
           {/* ===== 5. TREINAMENTO DE GESTORES ===== */}
-          <Link 
-            to="/dashboard/empresa/treinamento-gestores" 
-            className={linkClass('/dashboard/empresa/treinamento-gestores', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-treinamento-gestores"
-          >
-            <GraduationCap className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Treinamento de Gestores
-          </Link>
+          {renderLink('/dashboard/empresa/treinamento-gestores', GraduationCap, 'Treinamento de Gestores', true, 'sidebar-treinamento-gestores')}
 
           {/* ===== 6. ENTENDENDO A METODOLOGIA ===== */}
-          <Link 
-            to="/dashboard/empresa/metodologia" 
-            className={linkClass('/dashboard/empresa/metodologia')}
-            data-testid="sidebar-metodologia"
-          >
-            <BookOpen className="h-4 w-4 mr-3 text-blue-400" />
-            Entendendo a Metodologia
-          </Link>
+          {renderLink('/dashboard/empresa/metodologia', BookOpen, 'Entendendo a Metodologia', false, 'sidebar-metodologia')}
 
           {/* ===== 7. BIBLIOTECA DE AÇÕES ===== */}
-          <Link 
-            to="/empresa/biblioteca-acoes" 
-            className={linkClass('/empresa/biblioteca-acoes')}
-            data-testid="sidebar-biblioteca-acoes"
-          >
-            <Lightbulb className="h-4 w-4 mr-3 text-yellow-400" />
-            Biblioteca de Ações
-          </Link>
+          {renderLink('/empresa/biblioteca-acoes', Lightbulb, 'Biblioteca de Ações', false, 'sidebar-biblioteca-acoes')}
 
           {/* ===== 8. BIBLIOTECA DE EVIDÊNCIAS ===== */}
-          <Link 
-            to="/dashboard/empresa/biblioteca-evidencias" 
-            className={linkClass('/dashboard/empresa/biblioteca-evidencias', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-biblioteca-evidencias"
-          >
-            <FolderOpen className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Biblioteca de Evidências
-          </Link>
+          {renderLink('/dashboard/empresa/biblioteca-evidencias', FolderOpen, 'Biblioteca de Evidências', true, 'sidebar-biblioteca-evidencias')}
 
           {/* ===== 9. CAMPANHA AVALIAÇÃO DE RISCO ===== */}
-          <Link 
-            to="/empresa/nr1/avaliacao" 
-            className={linkClass('/empresa/nr1/avaliacao', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-campanha-avaliacao"
-          >
-            <ClipboardCheck className="h-4 w-4 mr-3 text-red-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Campanha Avaliação de Risco
-          </Link>
+          {renderLink('/empresa/nr1/avaliacao', ClipboardCheck, 'Campanha Avaliação de Risco', true, 'sidebar-campanha-avaliacao')}
 
           {/* ===== 10. DOCUMENTOS EM TRÂNSITO ===== */}
-          <Link 
-            to="/dashboard/empresa/documentos-transito" 
-            className={linkClass('/dashboard/empresa/documentos-transito', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-documentos-transito"
-          >
-            <FileInput className="h-4 w-4 mr-3 text-orange-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Documentos em Trânsito
-          </Link>
+          {renderLink('/dashboard/empresa/documentos-transito', FileInput, 'Documentos em Trânsito', true, 'sidebar-documentos-transito')}
 
           {/* ===== 11. CAMPANHAS/EVIDÊNCIAS/TRILHAS (ARQUIVO) ===== */}
-          <Link 
-            to="/dashboard/empresa/arquivo-campanhas" 
-            className={linkClass('/dashboard/empresa/arquivo-campanhas', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-arquivo-campanhas"
-          >
-            <Archive className="h-4 w-4 mr-3 text-green-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Campanhas/Evidências/Trilhas
-          </Link>
+          {renderLink('/dashboard/empresa/arquivo-campanhas', Archive, 'Campanhas/Evidências/Trilhas', true, 'sidebar-arquivo-campanhas')}
 
           {/* ===== 12. CENTRAL DE EVIDÊNCIAS (INTOCADA) ===== */}
-          <Link 
-            to="/dashboard/empresa/evidencias" 
-            className={linkClass('/dashboard/empresa/evidencias', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-central-evidencias"
-          >
-            <FolderOpen className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Central de Evidências
-          </Link>
+          {renderLink('/dashboard/empresa/evidencias', FolderOpen, 'Central de Evidências', true, 'sidebar-central-evidencias')}
 
           {/* ===== 13. POLÍTICAS E COMUNICADOS (INTOCADA) ===== */}
-          <Link 
-            to="/dashboard/empresa/politicas" 
-            className={linkClass('/dashboard/empresa/politicas', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-politicas"
-          >
-            <FileText className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Políticas e Comunicados
-          </Link>
+          {renderLink('/dashboard/empresa/politicas', FileText, 'Políticas e Comunicados', true, 'sidebar-politicas')}
 
           {/* ===== 14. REUNIÕES E ATAS (INTOCADA) ===== */}
-          <Link 
-            to="/empresa/reunioes" 
-            className={linkClass('/empresa/reunioes', true)}
-            onClick={handleBlockedClick}
-            data-testid="sidebar-reunioes"
-          >
-            <Calendar className="h-4 w-4 mr-3 text-teal-400" />
-            {(isBlocked || isReadOnly) && <Lock className="h-3 w-3 mr-1" />}
-            Reuniões e Atas
-          </Link>
+          {renderLink('/empresa/reunioes', Calendar, 'Reuniões e Atas', true, 'sidebar-reunioes')}
 
           {/* ===== 15. FINANCEIRO (INTOCADA) ===== */}
-          <Link 
-            to="/empresa/financeiro" 
-            className={linkClass('/empresa/financeiro')}
-            data-testid="sidebar-financeiro"
-          >
-            <CreditCard className="h-4 w-4 mr-3 text-teal-400" />
-            Financeiro
-          </Link>
+          {renderLink('/empresa/financeiro', CreditCard, 'Financeiro', false, 'sidebar-financeiro')}
 
         </nav>
       </div>
