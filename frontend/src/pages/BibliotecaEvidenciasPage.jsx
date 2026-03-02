@@ -46,10 +46,11 @@ export default function BibliotecaEvidenciasPage() {
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('acao');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [modo, setModo] = useState('ativas'); // 'ativas' ou 'catalogo'
 
   useEffect(() => {
     fetchTemplates();
-  }, []);
+  }, [modo]);
 
   const fetchTemplates = async () => {
     try {
