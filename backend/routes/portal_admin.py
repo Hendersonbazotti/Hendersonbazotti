@@ -491,10 +491,14 @@ async def _gerar_evidencia_resposta(enquete: dict, resposta: dict):
         
         evidencia = {
             "id": str(uuid.uuid4()),
-            "empresa_id": enquete["empresa_id"],
+            "company_id": enquete["empresa_id"],  # Usar company_id para compatibilidade
+            "empresa_id": enquete["empresa_id"],  # Manter para referência
             "tipo": tipo_doc,
+            "type": tipo_doc,  # Usar type para compatibilidade
             "titulo": f"{'Enquete' if enquete['tipo'] == 'enquete' else 'Inscrição'}: {enquete['titulo']}",
+            "title": f"{'Enquete' if enquete['tipo'] == 'enquete' else 'Inscrição'}: {enquete['titulo']}",
             "descricao": descricao,
+            "description": descricao,
             "origem": "portal_colaborador",
             "origem_id": resposta["id"],
             "enquete_id": enquete["id"],
