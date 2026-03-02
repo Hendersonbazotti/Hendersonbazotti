@@ -531,18 +531,22 @@ MAPEAMENTO_RISCOS = {
 
 @router.get("/biblioteca-acoes")
 async def get_biblioteca_acoes():
-    """Retorna todas as ações da biblioteca"""
+    """Retorna apenas as ações ATIVAS da fase atual (Fase 1 = 16 ações)"""
+    acoes_ativas = get_acoes_ativas()
     return {
-        "total": len(BIBLIOTECA_ACOES),
-        "acoes": BIBLIOTECA_ACOES
+        "total": len(acoes_ativas),
+        "fase_atual": FASE_ATUAL,
+        "total_no_sistema": len(BIBLIOTECA_ACOES),
+        "acoes": acoes_ativas
     }
 
 
 @router.get("/biblioteca-acoes/por-risco/{categoria_risco}")
 async def get_acoes_por_risco(categoria_risco: str):
-    """Retorna ações recomendadas para uma categoria de risco"""
+    """Retorna ações recomendadas para uma categoria de risco (apenas ativas)"""
     acoes_ids = MAPEAMENTO_RISCOS.get(categoria_risco, [])
-    acoes = [a for a in BIBLIOTECA_ACOES if a["id"] in acoes_ids]
+    # Filtrar apenas ações ativas E que estão no mapeamento
+    acoes = [a for a in BIBLIOTECA_ACOES if a["id"] in acoes_ids and is_acao_ativa(a["id"])]
     return {
         "categoria_risco": categoria_risco,
         "total": len(acoes),
@@ -552,10 +556,12 @@ async def get_acoes_por_risco(categoria_risco: str):
 
 @router.get("/biblioteca-acoes/categorias")
 async def get_categorias_risco():
-    """Retorna todas as categorias de risco disponíveis"""
-    categorias = list(set([a["categoria_risco"] for a in BIBLIOTECA_ACOES]))
+    """Retorna categorias de risco das ações ATIVAS na fase atual"""
+    # Pegar categorias apenas das ações ativas
+    acoes_ativas = get_acoes_ativas()
+    categorias = list(set([a["categoria_risco"] for a in acoes_ativas]))
     return {
-        "categorias": categorias
+        "categorias": sorted(categorias)
     }
 
 
