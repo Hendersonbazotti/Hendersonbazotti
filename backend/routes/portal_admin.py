@@ -468,44 +468,54 @@ async def responder_enquete(
 
 async def _gerar_evidencia_resposta(enquete: dict, resposta: dict):
     """Gera um registro em evidencias_documentos para a resposta"""
-    now = datetime.now(timezone.utc).isoformat()
+    global db
     
-    tipo_doc = "resposta_enquete" if enquete["tipo"] == "enquete" else "inscricao_evento"
+    if db is None:
+        print("[WARN] Database não disponível para gerar evidência")
+        return
     
-    # Preparar descrição
-    if enquete["tipo"] == "enquete":
-        descricao = f"Resposta na enquete: {enquete['titulo']}"
-        if resposta.get("colaborador_nome"):
-            descricao += f" | Colaborador: {resposta['colaborador_nome']}"
-    else:
-        descricao = f"Inscrição em: {enquete['titulo']}"
-        if resposta.get("colaborador_nome"):
-            descricao += f" | Participante: {resposta['colaborador_nome']}"
-    
-    evidencia = {
-        "id": str(uuid.uuid4()),
-        "empresa_id": enquete["empresa_id"],
-        "tipo": tipo_doc,
-        "titulo": f"{'Enquete' if enquete['tipo'] == 'enquete' else 'Inscrição'}: {enquete['titulo']}",
-        "descricao": descricao,
-        "origem": "portal_colaborador",
-        "origem_id": resposta["id"],
-        "enquete_id": enquete["id"],
-        "dados": {
-            "enquete_titulo": enquete["titulo"],
-            "enquete_tipo": enquete["tipo"],
-            "resposta_id": resposta["id"],
-            "colaborador_nome": resposta.get("colaborador_nome"),
-            "colaborador_id": resposta.get("colaborador_id"),
-            "opcao_selecionada": resposta.get("opcao_selecionada"),
-            "dados_inscricao": resposta.get("dados_inscricao")
-        },
-        "status": "ativo",
-        "created_at": now,
-        "updated_at": now
-    }
-    
-    await db.evidencias_documentos.insert_one(evidencia)
+    try:
+        now = datetime.now(timezone.utc).isoformat()
+        
+        tipo_doc = "resposta_enquete" if enquete["tipo"] == "enquete" else "inscricao_evento"
+        
+        # Preparar descrição
+        if enquete["tipo"] == "enquete":
+            descricao = f"Resposta na enquete: {enquete['titulo']}"
+            if resposta.get("colaborador_nome"):
+                descricao += f" | Colaborador: {resposta['colaborador_nome']}"
+        else:
+            descricao = f"Inscrição em: {enquete['titulo']}"
+            if resposta.get("colaborador_nome"):
+                descricao += f" | Participante: {resposta['colaborador_nome']}"
+        
+        evidencia = {
+            "id": str(uuid.uuid4()),
+            "empresa_id": enquete["empresa_id"],
+            "tipo": tipo_doc,
+            "titulo": f"{'Enquete' if enquete['tipo'] == 'enquete' else 'Inscrição'}: {enquete['titulo']}",
+            "descricao": descricao,
+            "origem": "portal_colaborador",
+            "origem_id": resposta["id"],
+            "enquete_id": enquete["id"],
+            "dados": {
+                "enquete_titulo": enquete["titulo"],
+                "enquete_tipo": enquete["tipo"],
+                "resposta_id": resposta["id"],
+                "colaborador_nome": resposta.get("colaborador_nome"),
+                "colaborador_id": resposta.get("colaborador_id"),
+                "opcao_selecionada": resposta.get("opcao_selecionada"),
+                "dados_inscricao": resposta.get("dados_inscricao")
+            },
+            "status": "ativo",
+            "created_at": now,
+            "updated_at": now
+        }
+        
+        await db.evidencias_documentos.insert_one(evidencia)
+        print(f"[INFO] Evidência criada: {evidencia['id']}")
+    except Exception as e:
+        print(f"[ERROR] Falha ao criar evidência: {e}")
 
 
 # ===================== SUGESTÕES/PERGUNTAS =====================
