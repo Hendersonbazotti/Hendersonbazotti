@@ -204,7 +204,7 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
             sum(s["total_colaboradores_setor"] for s in sector_results) * 100
             if sector_results else 0, 1
         ),
-        "created_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(timezone.utc).isoformat()
     }
     
     return {
