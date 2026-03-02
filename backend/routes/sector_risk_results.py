@@ -371,6 +371,7 @@ async def calculate_risk_results(campaign_id: str, force: bool = False):
 async def get_risk_summary(campaign_id: str):
     """
     Retorna um resumo completo de risco (setores + empresa) para exibição na UI.
+    Ordenado por risco (alto primeiro) e com tratamento de anonimato.
     """
     # Buscar ou calcular resultados por setor
     sector_results = await db.nr1_sector_results.find(
@@ -388,15 +389,31 @@ async def get_risk_summary(campaign_id: str):
         results = await calcular_resultados_campanha(campaign_id)
         
         if not sector_results and results["sector_results"]:
-            await db.nr1_sector_results.insert_many(results["sector_results"])
+            await db.nr1_sector_results.insert_many(copy.deepcopy(results["sector_results"]))
             sector_results = results["sector_results"]
         
         if not company_result and results["company_result"]:
-            await db.nr1_company_results.insert_one(results["company_result"])
+            await db.nr1_company_results.insert_one(copy.deepcopy(results["company_result"]))
             company_result = results["company_result"]
     
     # Buscar dados da campanha
     campaign = await db.nr1_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    
+    # Ordenar setores: alto primeiro, depois médio, baixo, e por último insuficientes
+    def sort_key(s):
+        anonimato_ok = s.get("anonimato_ok", True)
+        if not anonimato_ok:
+            return (3, 0)
+        faixa = s.get("faixa_risco_setor")
+        score = s.get("score_setor") or 0
+        if faixa == "alto":
+            return (0, -score)
+        elif faixa == "médio":
+            return (1, -score)
+        else:
+            return (2, -score)
+    
+    sector_results_sorted = sorted(sector_results, key=sort_key)
     
     return {
         "campaign": {
@@ -408,10 +425,13 @@ async def get_risk_summary(campaign_id: str):
             "media_risco": company_result.get("media_risco_empresa") if company_result else 0,
             "faixa_risco": company_result.get("faixa_risco_empresa") if company_result else "não calculado",
             "total_setores": company_result.get("total_setores") if company_result else 0,
+            "setores_com_anonimato_ok": company_result.get("setores_com_anonimato_ok") if company_result else 0,
+            "setores_insuficientes_anonimato": company_result.get("setores_insuficientes_anonimato") if company_result else 0,
             "setores_alto_risco": company_result.get("setores_alto_risco") if company_result else 0,
             "setores_medio_risco": company_result.get("setores_medio_risco") if company_result else 0,
             "setores_baixo_risco": company_result.get("setores_baixo_risco") if company_result else 0,
-            "taxa_participacao_geral": company_result.get("taxa_participacao_geral") if company_result else 0
+            "taxa_participacao_geral": company_result.get("taxa_participacao_geral") if company_result else 0,
+            "min_respostas_anonimato": company_result.get("min_respostas_anonimato", 5) if company_result else 5
         },
         "setores": [
             {
@@ -421,8 +441,10 @@ async def get_risk_summary(campaign_id: str):
                 "participacao": s.get("taxa_participacao_setor"),
                 "score": s.get("score_setor"),
                 "faixa": s.get("faixa_risco_setor"),
-                "fatores_criticos": s.get("fatores_criticos", [])
+                "fatores_criticos": s.get("fatores_criticos", []),
+                "anonimato_ok": s.get("anonimato_ok", True),
+                "motivo_anonimato": s.get("motivo_anonimato")
             }
-            for s in sorted(sector_results, key=lambda x: x.get("score_setor", 0), reverse=True)
+            for s in sector_results_sorted
         ]
     }
