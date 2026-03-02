@@ -222,17 +222,21 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
     
     # Calcular resultado da empresa (apenas setores com anonimato OK)
     media_empresa = sum(setores_com_risco) / len(setores_com_risco) if setores_com_risco else 0
-    setores_alto = len([s for s in sector_results if s["faixa_risco_setor"] == "alto"])
-    setores_medio = len([s for s in sector_results if s["faixa_risco_setor"] == "médio"])
-    setores_baixo = len([s for s in sector_results if s["faixa_risco_setor"] == "baixo"])
+    setores_com_anonimato = [s for s in sector_results if s["anonimato_ok"]]
+    setores_insuficientes = [s for s in sector_results if not s["anonimato_ok"]]
+    setores_alto = len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "alto"])
+    setores_medio = len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "médio"])
+    setores_baixo = len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "baixo"])
     
     company_result = {
         "id": str(uuid.uuid4()),
         "campaign_id": campaign_id,
         "empresa_id": empresa_id,
         "media_risco_empresa": round(media_empresa, 1),
-        "faixa_risco_empresa": calcular_faixa_risco(media_empresa),
+        "faixa_risco_empresa": calcular_faixa_risco(media_empresa) if media_empresa > 0 else "não calculado",
         "total_setores": len(sector_results),
+        "setores_com_anonimato_ok": len(setores_com_anonimato),
+        "setores_insuficientes_anonimato": len(setores_insuficientes),
         "setores_alto_risco": setores_alto,
         "setores_medio_risco": setores_medio,
         "setores_baixo_risco": setores_baixo,
@@ -241,6 +245,7 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
             sum(s["total_colaboradores_setor"] for s in sector_results) * 100
             if sector_results else 0, 1
         ),
+        "min_respostas_anonimato": MIN_RESPOSTAS_ANONIMATO,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
