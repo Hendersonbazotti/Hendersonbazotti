@@ -630,35 +630,6 @@ function EmpresaConfiguracoes() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        {/* Status Banner */}
-        <div className={`mb-6 p-4 rounded-lg flex items-center gap-3 ${isConfigComplete ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'}`}>
-          {isConfigComplete ? (
-            <>
-              <CheckCircle2 className="w-6 h-6 text-green-600" />
-              <div>
-                <p className="font-medium text-green-800">Configuração completa!</p>
-                <p className="text-sm text-green-600">Você pode criar campanhas de avaliação NR-1.</p>
-              </div>
-              <Link to="/empresa/nr1/avaliacao" className="ml-auto">
-                <Button className="bg-green-600 hover:bg-green-700" data-testid="go-to-campaigns-btn">
-                  Ir para Campanhas
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <AlertCircle className="w-6 h-6 text-yellow-600" />
-              <div>
-                <p className="font-medium text-yellow-800">Configuração pendente</p>
-                <p className="text-sm text-yellow-600">
-                  Cadastre pelo menos um setor, um turno e um cargo para começar as avaliações.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-
         {/* Microenterprise Alert */}
         {privacySettings.microenterprise_suggested && (
           <Alert className="mb-6 border-amber-200 bg-amber-50">
