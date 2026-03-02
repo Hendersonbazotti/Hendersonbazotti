@@ -3060,11 +3060,12 @@ async def get_stats():
             else:
                 retencoes["5_anos"] += 1
     
+    acoes_ativas = get_acoes_ativas_atual()
     return {
         "totais": all_templates["totais"],
         "por_retencao": retencoes,
-        "fase_atual": 1,
-        "acoes_ativas": len(ACOES_ATIVAS_FASE_1)
+        "fase_atual": FASE_ATUAL,
+        "acoes_ativas": len(acoes_ativas)
     }
 
 
@@ -3072,12 +3073,13 @@ async def get_stats():
 async def get_resumo():
     """Retorna contagem resumida dos templates por tipo - Bloco 7"""
     all_templates = get_all_templates()
+    acoes_ativas = get_acoes_ativas_atual()
     
     return {
-        "fase_atual": 1,
+        "fase_atual": FASE_ATUAL,
         "templates_por_acao": {
             "total": all_templates["totais"]["por_acao"],
-            "descricao": "Templates para as 16 ações ativas da Fase 1"
+            "descricao": f"Templates para as {len(acoes_ativas)} ações ativas da Fase {FASE_ATUAL}"
         },
         "templates_trilha": {
             "total": all_templates["totais"]["trilha_campanha"],
@@ -3088,6 +3090,6 @@ async def get_resumo():
             "descricao": "Documentos obrigatórios (PGR, PCMSO, Políticas, etc.)"
         },
         "total_geral": all_templates["totais"]["total"],
-        "acoes_ativas_fase_1": ACOES_ATIVAS_FASE_1
+        "acoes_ativas_fase_atual": acoes_ativas
     }
 
