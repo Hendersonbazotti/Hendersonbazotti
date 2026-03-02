@@ -456,7 +456,7 @@ async def get_risk_summary(campaign_id: str):
 # ============================================================
 
 # Importar dados das bibliotecas
-from routes.biblioteca_acoes import BIBLIOTECA_ACOES, ACOES_ATIVAS_FASE_1
+from routes.biblioteca_acoes import BIBLIOTECA_ACOES, get_acoes_ativas_atual
 from routes.biblioteca_evidencias_templates import TEMPLATES_POR_ACAO
 
 
@@ -500,8 +500,9 @@ async def get_sector_action_cards(campaign_id: str, setor_id: str):
     # Buscar fatores críticos para sugerir ações relacionadas
     fatores = sector_result.get("fatores_criticos", [])
     
-    # Filtrar apenas ações ativas da fase 1
-    acoes_ativas = [a for a in BIBLIOTECA_ACOES if a["id"] in ACOES_ATIVAS_FASE_1]
+    # Filtrar apenas ações ativas da fase atual (30 na fase 2)
+    acoes_ativas_ids = get_acoes_ativas_atual()
+    acoes_ativas = [a for a in BIBLIOTECA_ACOES if a["id"] in acoes_ativas_ids]
     
     # Selecionar 2 ações baseadas nos fatores críticos ou aleatoriamente
     acoes_selecionadas = []
