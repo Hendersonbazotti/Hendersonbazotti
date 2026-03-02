@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import { useEffect } from 'react';
 // Public Pages - NR-1 SOCIAL B2B
 import HomePage from './pages/HomePage';
+import TelemedicinFormularioPage from './pages/TelemedicinFormularioPage';
 import DemoPage from './pages/DemoPage';
 import EmpresasPageB2B from './pages/EmpresasPageB2B';
 import ContabilidadeEstrategica from './pages/ContabilidadeEstrategica';
