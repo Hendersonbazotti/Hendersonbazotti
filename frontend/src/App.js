@@ -322,6 +322,7 @@ function App() {
             <Route path="/conformidade-lgpd" element={<ConformidadeLGPDPage />} />
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
+            <Route path="/telemedicina-formulario/:empresaId" element={<TelemedicinFormularioPage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
             <Route path="/demo/empresa" element={<DemoEmpresaPage />} />
             <Route path="/demo/contabilidade" element={<DemoContabilidadePage />} />
