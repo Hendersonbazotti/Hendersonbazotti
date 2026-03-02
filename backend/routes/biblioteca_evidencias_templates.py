@@ -2975,7 +2975,7 @@ async def get_templates(tipo: Optional[str] = None, modo: str = "ativas"):
     """
     Retorna todos os templates de evidências.
     tipo: 'acao', 'trilha', 'trilha_campanha', 'obrigatoria' ou None para todos
-    modo: 'ativas' (16 da fase 1) ou 'catalogo' (30 para impacto comercial)
+    modo: 'ativas' (30 na fase 2) ou 'catalogo' (30 para impacto comercial)
     """
     all_templates = get_all_templates()
     
@@ -2985,8 +2985,9 @@ async def get_templates(tipo: Optional[str] = None, modo: str = "ativas"):
         # Incluir templates das 30 ações do catálogo
         templates_acao = [t for t in TEMPLATES_POR_ACAO if t.get("relacionado_id") in ACOES_CATALOGO_30]
     else:
-        # Apenas templates das 16 ações ativas
-        templates_acao = [t for t in TEMPLATES_POR_ACAO if t.get("relacionado_id") in ACOES_ATIVAS_FASE_1]
+        # Apenas templates das ações ativas na fase atual (30 na fase 2)
+        acoes_ativas = get_acoes_ativas_atual()
+        templates_acao = [t for t in TEMPLATES_POR_ACAO if t.get("relacionado_id") in acoes_ativas]
     
     if tipo == "acao":
         return {"templates": templates_acao, "total": len(templates_acao), "modo": modo}
