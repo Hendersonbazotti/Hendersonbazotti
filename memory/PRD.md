@@ -9,11 +9,28 @@
 | Bloco 1 | Sidebar (15 itens) + Header + Rotas | ✅ COMPLETO |
 | Bloco 2 | Configurações da Empresa (ordenação alfabética) | ✅ COMPLETO |
 | Bloco 3 | Gestão Colaboradores + Telemedicina Queue | ✅ COMPLETO (iteration_63) |
-| Bloco 4 | Portal do Colaborador (Admin) - posts/enquetes | ⏳ PENDENTE |
+| Bloco 3.1 | Admin Telemedicina UI | ⏳ PENDENTE (após Bloco 4) |
+| Bloco 4 | Portal do Colaborador (Admin) - posts/enquetes | ✅ COMPLETO (iteration_64) |
 | Bloco 5 | Entendendo a Metodologia | ⏳ PENDENTE |
 | Bloco 6 | +10 ações na Biblioteca de Ações | ⏳ PENDENTE |
 | Bloco 7 | Templates Biblioteca de Evidências | ⏳ PENDENTE |
 | Bloco 8 | Documentos em Trânsito | ⏳ PENDENTE |
+
+### Bloco 4 - Portal do Colaborador Admin (COMPLETO - iteration_64)
+
+| Feature | Status | Testado |
+|---------|--------|---------|
+| Tab Publicações CRUD | ✅ | iteration_64 |
+| Tab Enquetes com resultados (gráfico de barras) | ✅ | iteration_64 |
+| Tab Sugestões com status | ✅ | iteration_64 |
+| Evidência automática em enquetes | ✅ | iteration_64 |
+| Stats cards dinâmicos | ✅ | iteration_64 |
+| Backend portal_admin.py | ✅ | 25/25 tests |
+
+**Arquivos criados:**
+- `/app/backend/routes/portal_admin.py`
+- `/app/backend/tests/test_portal_admin.py`
+- `/app/frontend/src/pages/PortalColaboradorAdminPage.jsx` (atualizado)
 
 ### Bloco 3 - Telemedicina Queue (COMPLETO - iteration_63)
 
