@@ -4,6 +4,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { validateCPF, showApiError } from '@/utils/apiErrorHandler';
+import TelemedicinaSectionComponent from '@/components/empresa/TelemedicinaSectionComponent';
 import { 
   Users, Search, Plus, Upload, Download, Trash2, Edit2, Send,
   CheckCircle2, Clock, AlertTriangle, XCircle, Filter, RefreshCw,
