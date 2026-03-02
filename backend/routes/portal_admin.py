@@ -180,6 +180,9 @@ async def criar_publicacao(
     
     await db.portal_publicacoes.insert_one(publicacao)
     
+    # Remover _id antes de retornar
+    publicacao.pop("_id", None)
+    
     return {"success": True, "publicacao": publicacao}
 
 
