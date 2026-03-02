@@ -99,7 +99,7 @@ function EmpresaSidebar() {
   };
 
   // Renderizar link com ref condicional para item ativo
-  const renderLink = (to, icon, label, blocked = false, testId) => {
+  const renderLink = (to, icon, label, blocked = false, testId, iconColor = 'text-teal-400') => {
     const Icon = icon;
     const isCurrentActive = isActive(to);
     
@@ -111,7 +111,7 @@ function EmpresaSidebar() {
         data-testid={testId}
         ref={isCurrentActive ? activeItemRef : null}
       >
-        <Icon className="h-4 w-4 mr-3 flex-shrink-0" style={{ color: 'inherit' }} />
+        <Icon className={`h-4 w-4 mr-3 flex-shrink-0 ${iconColor}`} />
         {(blocked && (isBlocked || isReadOnly)) && <Lock className="h-3 w-3 mr-1 flex-shrink-0" />}
         <span className="truncate">{label}</span>
       </Link>
