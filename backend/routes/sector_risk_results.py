@@ -97,15 +97,17 @@ async def calcular_resultados_campanha(campaign_id: str) -> Dict:
     if not campaign:
         raise HTTPException(status_code=404, detail="Campanha não encontrada")
     
-    empresa_id = campaign.get("company_id") or campaign.get("tenant_id")
+    empresa_id_raw = campaign.get("company_id") or campaign.get("tenant_id")
+    # Converter para string se for ObjectId
+    empresa_id = str(empresa_id_raw) if empresa_id_raw else None
     
     # Buscar respostas da campanha
     responses = await db.nr1_responses.find({"campaign_id": campaign_id}, {"_id": 0}).to_list(10000)
     
     # Buscar colaboradores da empresa
     colaboradores = await db.colaboradores.find(
-        {"empresa_id": empresa_id},
-        {"_id": 0, "id": 1, "setor_nome": 1, "setor_id": 1, "nome": 1}
+        {"empresa_id": empresa_id_raw},
+        {"_id": 0, "id": 1, "setor_nome": 1, "setor_id": 1, "nome": 1, "setor": 1}
     ).to_list(10000)
     
     # Se não houver colaboradores, buscar por tenant_id
