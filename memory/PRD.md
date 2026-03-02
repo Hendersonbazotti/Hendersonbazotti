@@ -193,10 +193,9 @@
 
 ## Próximos Passos (P0 - Fase 1)
 
-1. **Bloco 5: Entendendo a Metodologia** - Página com links placeholder
-2. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
-3. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
-4. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
+1. **Bloco 6: Biblioteca de Ações** - +10 novas ações (total 16)
+2. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
+3. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
 
 ## Próximos Passos (P1 - Fase 2)
 
