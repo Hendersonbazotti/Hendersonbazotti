@@ -1,4 +1,37 @@
-# NR-1 SOCIAL - PRD Atualizado (27/02/2026)
+# NR-1 SOCIAL - PRD Atualizado (02/03/2026)
+
+## ✅ REFACTORING DASHBOARD EMPRESA - EM PROGRESSO
+
+### Plano de Blocos Aprovado pelo Usuário
+
+| Bloco | Descrição | Status |
+|-------|-----------|--------|
+| Bloco 1 | Sidebar (15 itens) + Header + Rotas | ✅ COMPLETO |
+| Bloco 2 | Configurações da Empresa (ordenação alfabética) | ✅ COMPLETO |
+| Bloco 3 | Gestão Colaboradores + Telemedicina Queue | ✅ COMPLETO (iteration_63) |
+| Bloco 4 | Portal do Colaborador (Admin) - posts/enquetes | ⏳ PENDENTE |
+| Bloco 5 | Entendendo a Metodologia | ⏳ PENDENTE |
+| Bloco 6 | +10 ações na Biblioteca de Ações | ⏳ PENDENTE |
+| Bloco 7 | Templates Biblioteca de Evidências | ⏳ PENDENTE |
+| Bloco 8 | Documentos em Trânsito | ⏳ PENDENTE |
+
+### Bloco 3 - Telemedicina Queue (COMPLETO - iteration_63)
+
+| Feature | Status | Testado |
+|---------|--------|---------|
+| QR Code modal com link copiável | ✅ | iteration_63 |
+| Formulário público (/telemedicina-formulario/{id}) | ✅ | iteration_63 |
+| Fila de cadastros com estatísticas | ✅ | iteration_63 |
+| Seleção e envio ao Admin | ✅ | iteration_63 |
+| Backend telemedicina_fila.py | ✅ | 13/13 tests |
+
+**Arquivos criados:**
+- `/app/backend/routes/telemedicina_fila.py`
+- `/app/frontend/src/components/empresa/TelemedicinaSectionComponent.jsx`
+- `/app/frontend/src/pages/TelemedicinFormularioPage.jsx`
+- `/app/backend/tests/test_telemedicina_fila.py`
+
+---
 
 ## ✅ GESTÃO DE USUÁRIOS (RBAC) - COMPLETO
 
