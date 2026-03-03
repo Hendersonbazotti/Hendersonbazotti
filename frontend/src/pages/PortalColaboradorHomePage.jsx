@@ -4,16 +4,19 @@ import {
   User, LogOut, Heart, Bell, AlertTriangle, Calendar, 
   Phone, Mail, CheckCircle2, Clock, ChevronRight, 
   UserPlus, Building2, Image, MessageSquare, Shield,
-  Loader2, X, Camera, Award, GraduationCap
+  Loader2, X, Camera, Award, GraduationCap, FileText,
+  BarChart3, Lightbulb, Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { NR1Logo } from '@/components/NR1Logo';
@@ -44,9 +47,19 @@ export default function PortalColaboradorHomePage() {
   const [campanhas, setCampanhas] = useState([]);
   const [familiares, setFamiliares] = useState([]);
   const [certificados, setCertificados] = useState([]);
+  const [publicacoes, setPublicacoes] = useState([]);
+  const [enquetes, setEnquetes] = useState([]);
   const [showFamiliarModal, setShowFamiliarModal] = useState(false);
   const [showDenunciaModal, setShowDenunciaModal] = useState(false);
+  const [showPublicacaoModal, setShowPublicacaoModal] = useState(false);
+  const [showEnqueteModal, setShowEnqueteModal] = useState(false);
+  const [showSugestaoModal, setShowSugestaoModal] = useState(false);
+  const [selectedPublicacao, setSelectedPublicacao] = useState(null);
+  const [selectedEnquete, setSelectedEnquete] = useState(null);
+  const [enqueteRespostas, setEnqueteRespostas] = useState({});
   const [savingFamiliar, setSavingFamiliar] = useState(false);
+  const [savingSugestao, setSavingSugestao] = useState(false);
+  const [sugestaoTexto, setSugestaoTexto] = useState('');
   
   // Form familiar
   const [familiarData, setFamiliarData] = useState({
@@ -86,20 +99,24 @@ export default function PortalColaboradorHomePage() {
 
   const loadDashboardData = async (colab, token) => {
     try {
-      // Carregar notificações, campanhas, familiares e certificados
+      // Carregar notificações, campanhas, familiares, certificados, publicações e enquetes
       const headers = { Authorization: `Bearer ${token}` };
       
-      const [notifsRes, campRes, famRes, certRes] = await Promise.all([
+      const [notifsRes, campRes, famRes, certRes, pubRes, enquRes] = await Promise.all([
         axios.get(`${API}/api/portal-colaborador/notificacoes/${colab.id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/campanhas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/familiares/${colab.id}`, { headers }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/treinamentos/gestores/colaborador/${colab.id}/certificados`, { headers }).catch(() => ({ data: [] }))
+        axios.get(`${API}/api/treinamentos/gestores/colaborador/${colab.id}/certificados`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/portal-colaborador/publicacoes/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/portal-colaborador/enquetes-ativas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] }))
       ]);
       
       setNotificacoes(notifsRes.data || []);
       setCampanhas(campRes.data || []);
       setFamiliares(famRes.data || []);
       setCertificados(certRes.data || []);
+      setPublicacoes(pubRes.data || []);
+      setEnquetes(enquRes.data || []);
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {
@@ -186,6 +203,90 @@ export default function PortalColaboradorHomePage() {
       setDenunciaData({ tipo: '', descricao: '', anonima: true });
     } catch (error) {
       toast.error('Erro ao enviar denúncia');
+    }
+  };
+
+  // Abrir publicação completa
+  const handleVerPublicacao = (pub) => {
+    setSelectedPublicacao(pub);
+    setShowPublicacaoModal(true);
+  };
+
+  // Abrir enquete para responder
+  const handleAbrirEnquete = (enq) => {
+    setSelectedEnquete(enq);
+    setEnqueteRespostas({});
+    setShowEnqueteModal(true);
+  };
+
+  // Responder enquete
+  const handleResponderEnquete = async () => {
+    if (!selectedEnquete) return;
+    
+    // Verificar se respondeu todas as obrigatórias
+    const obrigatorias = selectedEnquete.perguntas?.filter(p => p.obrigatoria) || [];
+    for (const p of obrigatorias) {
+      if (!enqueteRespostas[p.id]) {
+        toast.error(`Por favor, responda a pergunta: "${p.texto}"`);
+        return;
+      }
+    }
+    
+    try {
+      const token = localStorage.getItem('portal_token');
+      await axios.post(
+        `${API}/api/portal-colaborador/enquete/${selectedEnquete.id}/responder`,
+        {
+          respostas: enqueteRespostas,
+          colaborador_id: colaborador.id,
+          colaborador_nome: colaborador.nome_completo
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success('Obrigado por participar da enquete!');
+      setShowEnqueteModal(false);
+      setSelectedEnquete(null);
+      // Recarregar enquetes
+      const enquRes = await axios.get(
+        `${API}/api/portal-colaborador/enquetes-ativas/${colaborador.empresa_id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setEnquetes(enquRes.data || []);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar respostas');
+    }
+  };
+
+  // Enviar sugestão
+  const handleEnviarSugestao = async () => {
+    if (!sugestaoTexto.trim()) {
+      toast.error('Digite sua sugestão');
+      return;
+    }
+    
+    setSavingSugestao(true);
+    try {
+      const token = localStorage.getItem('portal_token');
+      await axios.post(
+        `${API}/api/portal-colaborador/sugestao`,
+        {
+          empresa_id: colaborador.empresa_id,
+          colaborador_id: colaborador.id,
+          colaborador_nome: colaborador.nome_completo,
+          mensagem: sugestaoTexto,
+          categoria: 'geral'
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success('Sugestão enviada com sucesso! Obrigado pela contribuição.');
+      setShowSugestaoModal(false);
+      setSugestaoTexto('');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar sugestão');
+    } finally {
+      setSavingSugestao(false);
     }
   };
 
@@ -320,6 +421,90 @@ export default function PortalColaboradorHomePage() {
                 )}
               </CardContent>
             </Card>
+
+            {/* ============ PUBLICAÇÕES / NOTÍCIAS DO RH ============ */}
+            {publicacoes.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-blue-600" />
+                    Notícias e Comunicados
+                  </CardTitle>
+                  <CardDescription>Fique por dentro das novidades da empresa</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {publicacoes.slice(0, 3).map((pub) => (
+                      <div key={pub.id} className="p-4 bg-slate-50 rounded-lg border border-slate-200 hover:border-blue-300 transition-colors">
+                        {pub.imagem_url && (
+                          <img 
+                            src={pub.imagem_url} 
+                            alt={pub.titulo}
+                            className="w-full h-32 object-cover rounded mb-3"
+                          />
+                        )}
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1">
+                            <Badge variant="outline" className="mb-2 text-xs">
+                              {pub.tipo === 'noticia' ? 'Notícia' : pub.tipo === 'comunicado' ? 'Comunicado' : pub.tipo}
+                            </Badge>
+                            <h4 className="font-medium text-slate-900">{pub.titulo}</h4>
+                            <p className="text-sm text-slate-500 mt-1 line-clamp-2">{pub.resumo || pub.conteudo?.substring(0, 150)}</p>
+                          </div>
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="mt-3"
+                          onClick={() => handleVerPublicacao(pub)}
+                          data-testid={`btn-ver-mais-${pub.id}`}
+                        >
+                          Ver mais
+                          <ChevronRight className="w-4 h-4 ml-1" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* ============ ENQUETES ATIVAS ============ */}
+            {enquetes.length > 0 && (
+              <Card className="border-purple-200 bg-purple-50/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-purple-600" />
+                    Enquetes Ativas
+                  </CardTitle>
+                  <CardDescription>Participe e ajude a melhorar nosso ambiente de trabalho</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {enquetes.map((enq) => (
+                      <div key={enq.id} className="p-4 bg-white rounded-lg border border-purple-200 hover:border-purple-400 transition-colors">
+                        <h4 className="font-medium text-slate-900">{enq.titulo}</h4>
+                        <p className="text-sm text-slate-500 mt-1">{enq.descricao}</p>
+                        <div className="flex items-center justify-between mt-3">
+                          <span className="text-xs text-slate-400">
+                            {enq.perguntas?.length || 0} pergunta(s)
+                          </span>
+                          <Button 
+                            size="sm" 
+                            className="bg-purple-600 hover:bg-purple-700"
+                            onClick={() => handleAbrirEnquete(enq)}
+                            data-testid={`btn-responder-enquete-${enq.id}`}
+                          >
+                            Responder
+                            <ChevronRight className="w-4 h-4 ml-1" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Cadastrar Familiar - Destaque */}
             <Card className="bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
@@ -519,6 +704,30 @@ export default function PortalColaboradorHomePage() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Caixa de Sugestões */}
+            <Card className="border-green-200 bg-green-50/50">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Lightbulb className="w-5 h-5 text-green-600" />
+                  Caixa de Sugestões
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-slate-600 mb-4">
+                  Tem uma ideia para melhorar nosso ambiente de trabalho? Compartilhe conosco!
+                </p>
+                <Button 
+                  variant="outline" 
+                  className="w-full border-green-300 text-green-700 hover:bg-green-100"
+                  onClick={() => setShowSugestaoModal(true)}
+                  data-testid="btn-sugestao"
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  Enviar Sugestão
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>
@@ -713,6 +922,132 @@ export default function PortalColaboradorHomePage() {
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Ver Publicação Completa */}
+      <Dialog open={showPublicacaoModal} onOpenChange={setShowPublicacaoModal}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600" />
+              {selectedPublicacao?.titulo}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedPublicacao?.imagem_url && (
+            <img 
+              src={selectedPublicacao.imagem_url} 
+              alt={selectedPublicacao.titulo}
+              className="w-full h-48 object-cover rounded-lg"
+            />
+          )}
+          
+          <div className="prose prose-sm max-w-none">
+            <div className="text-slate-700 whitespace-pre-wrap">
+              {selectedPublicacao?.conteudo}
+            </div>
+          </div>
+          
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setShowPublicacaoModal(false)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Responder Enquete */}
+      <Dialog open={showEnqueteModal} onOpenChange={setShowEnqueteModal}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-purple-600" />
+              {selectedEnquete?.titulo}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedEnquete?.descricao}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            {selectedEnquete?.perguntas?.map((pergunta, idx) => (
+              <div key={pergunta.id} className="space-y-3">
+                <Label className="text-sm font-medium">
+                  {idx + 1}. {pergunta.texto}
+                  {pergunta.obrigatoria && <span className="text-red-500 ml-1">*</span>}
+                </Label>
+                <RadioGroup
+                  value={enqueteRespostas[pergunta.id] || ''}
+                  onValueChange={(value) => setEnqueteRespostas({...enqueteRespostas, [pergunta.id]: value})}
+                >
+                  {pergunta.opcoes?.map((opcao, optIdx) => (
+                    <div key={optIdx} className="flex items-center space-x-2">
+                      <RadioGroupItem value={opcao} id={`${pergunta.id}-${optIdx}`} />
+                      <Label htmlFor={`${pergunta.id}-${optIdx}`} className="font-normal cursor-pointer">
+                        {opcao}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+            ))}
+          </div>
+          
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowEnqueteModal(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              className="bg-purple-600 hover:bg-purple-700"
+              onClick={handleResponderEnquete}
+            >
+              Enviar Respostas
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Enviar Sugestão */}
+      <Dialog open={showSugestaoModal} onOpenChange={setShowSugestaoModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lightbulb className="w-5 h-5 text-green-600" />
+              Enviar Sugestão
+            </DialogTitle>
+            <DialogDescription>
+              Compartilhe suas ideias para melhorar nosso ambiente de trabalho
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label>Sua sugestão *</Label>
+              <Textarea
+                value={sugestaoTexto}
+                onChange={(e) => setSugestaoTexto(e.target.value)}
+                placeholder="Descreva sua sugestão aqui..."
+                className="h-32 resize-none"
+                data-testid="sugestao-texto"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowSugestaoModal(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              className="bg-green-600 hover:bg-green-700"
+              onClick={handleEnviarSugestao}
+              disabled={savingSugestao}
+              data-testid="btn-enviar-sugestao"
+            >
+              {savingSugestao ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
+              Enviar
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

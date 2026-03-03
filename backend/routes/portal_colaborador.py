@@ -397,3 +397,138 @@ async def get_current_colaborador(token: str):
         raise HTTPException(status_code=401, detail="Token inválido ou expirado")
     
     return colaborador
+
+
+# ============================================================
+# ENDPOINTS DE PUBLICAÇÕES E ENQUETES PARA COLABORADOR
+# ============================================================
+
+@router.get("/publicacoes/{empresa_id}")
+async def get_publicacoes_portal(empresa_id: str):
+    """Buscar publicações publicadas da empresa para exibir no portal"""
+    if db is None:
+        return []
+    
+    publicacoes = await db.portal_publicacoes.find(
+        {"empresa_id": empresa_id, "publicado": True},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(20)
+    
+    return publicacoes
+
+@router.get("/publicacao/{publicacao_id}")
+async def get_publicacao_detalhe(publicacao_id: str):
+    """Buscar detalhes de uma publicação específica"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    publicacao = await db.portal_publicacoes.find_one(
+        {"id": publicacao_id, "publicado": True},
+        {"_id": 0}
+    )
+    
+    if not publicacao:
+        raise HTTPException(status_code=404, detail="Publicação não encontrada")
+    
+    # Incrementar views
+    await db.portal_publicacoes.update_one(
+        {"id": publicacao_id},
+        {"$inc": {"views": 1}}
+    )
+    
+    return publicacao
+
+@router.get("/enquetes-ativas/{empresa_id}")
+async def get_enquetes_ativas_portal(empresa_id: str):
+    """Buscar enquetes ativas da empresa para exibir no portal"""
+    if db is None:
+        return []
+    
+    enquetes = await db.portal_enquetes.find(
+        {"empresa_id": empresa_id, "ativa": True},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(10).to_list(10)
+    
+    return enquetes
+
+@router.get("/enquete/{enquete_id}")
+async def get_enquete_detalhe(enquete_id: str):
+    """Buscar detalhes de uma enquete para responder"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    enquete = await db.portal_enquetes.find_one(
+        {"id": enquete_id, "ativa": True},
+        {"_id": 0}
+    )
+    
+    if not enquete:
+        raise HTTPException(status_code=404, detail="Enquete não encontrada ou encerrada")
+    
+    return enquete
+
+@router.post("/enquete/{enquete_id}/responder")
+async def responder_enquete_portal(enquete_id: str, data: dict):
+    """Colaborador responde uma enquete"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar enquete
+    enquete = await db.portal_enquetes.find_one({"id": enquete_id, "ativa": True})
+    if not enquete:
+        raise HTTPException(status_code=404, detail="Enquete não encontrada ou encerrada")
+    
+    # Verificar se já respondeu (se não for anônima)
+    colaborador_id = data.get("colaborador_id")
+    if colaborador_id and not enquete.get("anonima"):
+        existing = await db.portal_enquetes_respostas.find_one({
+            "enquete_id": enquete_id,
+            "colaborador_id": colaborador_id
+        })
+        if existing:
+            raise HTTPException(status_code=400, detail="Você já respondeu esta enquete")
+    
+    # Criar resposta
+    resposta = {
+        "id": str(uuid.uuid4()),
+        "enquete_id": enquete_id,
+        "empresa_id": enquete["empresa_id"],
+        "respostas": data.get("respostas", {}),
+        "colaborador_id": colaborador_id if not enquete.get("anonima") else None,
+        "colaborador_nome": data.get("colaborador_nome") if not enquete.get("anonima") else None,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.portal_enquetes_respostas.insert_one(resposta)
+    
+    # Incrementar total de respostas
+    await db.portal_enquetes.update_one(
+        {"id": enquete_id},
+        {"$inc": {"total_respostas": 1}}
+    )
+    
+    return {"success": True, "message": "Resposta registrada com sucesso!"}
+
+@router.post("/sugestao")
+async def enviar_sugestao(data: dict):
+    """Colaborador envia uma sugestão"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    sugestao = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": data.get("empresa_id"),
+        "colaborador_id": data.get("colaborador_id"),
+        "colaborador_nome": data.get("colaborador_nome"),
+        "titulo": data.get("titulo", "Sugestão"),
+        "mensagem": data.get("mensagem"),
+        "categoria": data.get("categoria", "geral"),
+        "status": "nova",
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await db.portal_sugestoes.insert_one(sugestao)
+    
+    return {"success": True, "message": "Sugestão enviada com sucesso!"}
+
