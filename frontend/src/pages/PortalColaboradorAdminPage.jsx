@@ -5,7 +5,7 @@ import {
   Send, Edit2, Trash2, Eye, EyeOff, Calendar, MapPin,
   Users, CheckCircle2, Clock, ChevronRight, X, Loader2,
   PieChart, List, MessageCircle, Archive, RefreshCw,
-  AlertCircle, ThumbsUp
+  AlertCircle, ThumbsUp, ExternalLink, Monitor
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -521,6 +521,10 @@ function PortalColaboradorAdminPage() {
                 <MessageSquare className="h-4 w-4 mr-2" />
                 Sugestões
               </TabsTrigger>
+              <TabsTrigger value="visualizacao" className="data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700">
+                <Monitor className="h-4 w-4 mr-2" />
+                Visualização do Portal
+              </TabsTrigger>
             </TabsList>
 
             {/* ===================== TAB PUBLICAÇÕES ===================== */}
@@ -832,6 +836,79 @@ function PortalColaboradorAdminPage() {
                       })}
                     </div>
                   )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* ===================== TAB VISUALIZAÇÃO DO PORTAL ===================== */}
+            <TabsContent value="visualizacao">
+              <Card className="bg-white">
+                <CardHeader className="flex flex-row items-center justify-between border-b">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Monitor className="h-5 w-5 text-teal-600" />
+                      Visualização do Portal
+                    </CardTitle>
+                    <CardDescription>
+                      Veja como o portal aparece para os colaboradores. As publicações e enquetes criadas são refletidas aqui em tempo real.
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        const iframe = document.getElementById('portal-preview-iframe');
+                        if (iframe) {
+                          iframe.src = iframe.src;
+                          toast.success('Portal atualizado');
+                        }
+                      }}
+                      data-testid="refresh-portal-btn"
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Atualizar Preview
+                    </Button>
+                    <Button 
+                      className="bg-teal-600 hover:bg-teal-700"
+                      onClick={() => window.open('/portal-colaborador', '_blank')}
+                      data-testid="open-portal-btn"
+                    >
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      Abrir Portal em Nova Aba
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="bg-slate-100 p-4">
+                    <div className="bg-white rounded-lg shadow-lg overflow-hidden border-2 border-slate-200">
+                      {/* Barra simulando navegador */}
+                      <div className="bg-slate-800 px-4 py-2 flex items-center gap-3">
+                        <div className="flex gap-1.5">
+                          <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                          <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                          <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <div className="flex-1 bg-slate-700 rounded px-3 py-1 text-sm text-slate-300 flex items-center gap-2">
+                          <span className="text-slate-500">🔒</span>
+                          <span>{window.location.origin}/portal-colaborador</span>
+                        </div>
+                      </div>
+                      {/* Iframe do Portal */}
+                      <iframe 
+                        id="portal-preview-iframe"
+                        src="/portal-colaborador"
+                        className="w-full border-0"
+                        style={{ height: '600px' }}
+                        title="Preview do Portal do Colaborador"
+                        data-testid="portal-preview-iframe"
+                      />
+                    </div>
+                    <p className="text-center text-sm text-slate-500 mt-4">
+                      💡 <strong>Dica:</strong> Faça login com um colaborador de teste para ver o conteúdo completo do portal.
+                      <br />
+                      As publicações e enquetes criadas nesta página aparecerão automaticamente no portal.
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
