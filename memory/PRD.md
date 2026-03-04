@@ -1,4 +1,4 @@
-# NR-1 SOCIAL - PRD Atualizado (Dezembro/2025)
+# NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 ## 🔑 CREDENCIAIS DE TESTE
 
@@ -16,6 +16,21 @@
 ---
 
 ## 📋 CHANGELOG (04/Março/2026)
+
+### FEATURE - PROMPT 2: Bloco Questionário Preview (Página NR-1 Avaliação)
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Bloco UI | Card colapsável com preview das 15 perguntas NR-1 | ✅ |
+| Estado colapsado | Mostra apenas 1 pergunta com botão "Ver todas as 15 perguntas" | ✅ |
+| Estado expandido | Mostra todas as 15 perguntas com opções de resposta | ✅ |
+| Metodologia Científica | Card explicativo sobre a base científica das perguntas | ✅ |
+| Badge | Mostra "15 perguntas" no header do card | ✅ |
+| Nota de rodapé | Informação sobre anonimato quando expandido | ✅ |
+
+**Página**: `/empresa/nr1/avaliacao`
+**Arquivo**: `/app/frontend/src/pages/EmpresaAvaliacaoNR1.jsx`
+
+---
 
 ### FEATURE - Troca de Senha Obrigatória no Primeiro Acesso
 | Item | Descrição | Status |
@@ -260,10 +275,16 @@
 
 ---
 
-## Próximos Passos (P0 - Fase 1)
+## Próximos Passos (P0 - Redesign NR-1 Avaliação)
 
-1. **Bloco 7: Biblioteca de Evidências** - Templates obrigatórios
-2. **Bloco 8: Documentos em Trânsito** - Hub central de assinaturas
+1. **PROMPT 3: Seção "Campanhas"** - Mostrar 3 campanhas, botão para expandir
+2. **PROMPT 4: Seção "Setores de Risco"** - Gráficos de risco por setor
+3. **PROMPT 5: Seção "Relatório Geral"** - Resumo executivo
+4. **PROMPT 6: Submenu interno** - Navegação por scroll
+
+## ⏸️ BLOQUEADO - Clube de Indicação (10 Blocos)
+- **Status**: PLANEJADO, aguardando comando `EXECUTAR CLUBE DE INDICAÇÃO — BLOCO X`
+- Execução será feita bloco a bloco com validação do usuário
 
 ## Próximos Passos (P1 - Fase 2)
 
@@ -281,5 +302,5 @@
 
 ---
 
-**Última Atualização:** 02/03/2026
-**Status:** BLOCO 3 COMPLETO - Telemedicina Queue + QR Code + Formulário Público
+**Última Atualização:** 04/03/2026
+**Status:** PROMPT 2 COMPLETO - Bloco Questionário Preview na página NR-1 Avaliação

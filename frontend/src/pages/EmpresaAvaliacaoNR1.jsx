@@ -8,7 +8,7 @@ import {
   ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
   FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
-  Send, Lock
+  Send, Lock, ChevronDown, ChevronUp, HelpCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,6 +66,28 @@ function EmpresaAvaliacaoNR1() {
   const [selectedColaboradores, setSelectedColaboradores] = useState([]);
   const [campanhaParaEnvio, setCampanhaParaEnvio] = useState(null);
   const [loadingColaboradores, setLoadingColaboradores] = useState(false);
+  
+  // Bloco Questionário Preview
+  const [questionarioExpandido, setQuestionarioExpandido] = useState(false);
+  
+  // As 15 perguntas padrão NR-1 Psicossocial
+  const perguntasNR1 = [
+    { id: 1, texto: "Minha carga de trabalho está acima do que consigo cumprir no horário normal.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 2, texto: "Sinto pressão constante por metas e prazos.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 3, texto: "Tenho pouca autonomia para decidir como fazer meu trabalho.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 4, texto: "Recebo reconhecimento adequado pelo meu trabalho.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 5, texto: "As relações interpessoais no meu setor são respeitosas.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 6, texto: "Já presenciei ou sofri situações de assédio moral no trabalho.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 7, texto: "Tenho clareza sobre minhas responsabilidades e funções.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 8, texto: "Meu trabalho interfere negativamente na minha vida pessoal.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 9, texto: "Sinto-me seguro em relação à estabilidade do meu emprego.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 10, texto: "As condições físicas do ambiente de trabalho são adequadas.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 11, texto: "Tenho acesso a suporte quando enfrento dificuldades no trabalho.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 12, texto: "Sinto-me esgotado(a) emocionalmente com frequência.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 13, texto: "As mudanças organizacionais são comunicadas de forma clara.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 14, texto: "Consigo manter um equilíbrio saudável entre trabalho e descanso.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
+    { id: 15, texto: "Me sinto valorizado(a) como profissional nesta empresa.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] }
+  ];
 
   const empresaId = user?.empresa_id || user?.tenant_id;
 
@@ -477,6 +499,102 @@ function EmpresaAvaliacaoNR1() {
             </CardContent>
           </Card>
         )}
+
+        {/* ==================== BLOCO QUESTIONÁRIO PREVIEW ==================== */}
+        <Card className="bg-slate-800 border-slate-700" data-testid="bloco-questionario-preview">
+          <CardHeader className="border-b border-slate-700">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-blue-500/20 p-2 rounded-lg">
+                  <HelpCircle className="h-5 w-5 text-blue-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-white">Questionário NR-1 Psicossocial</CardTitle>
+                  <CardDescription className="text-slate-400">
+                    15 perguntas validadas para identificar riscos psicossociais
+                  </CardDescription>
+                </div>
+              </div>
+              <div className="bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full text-sm font-medium">
+                {perguntasNR1.length} perguntas
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6 space-y-4">
+            {/* Informação sobre o questionário */}
+            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/30 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <div className="bg-blue-500/20 p-2 rounded-lg">
+                  <FileText className="h-5 w-5 text-blue-400" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-blue-300">Metodologia Científica</h4>
+                  <p className="text-slate-300 text-sm mt-1">
+                    As perguntas são baseadas em escalas validadas internacionalmente para avaliação de 
+                    <strong> riscos psicossociais no trabalho</strong>, conforme exigências da NR-1.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Lista de perguntas */}
+            <div className="space-y-3">
+              {(questionarioExpandido ? perguntasNR1 : perguntasNR1.slice(0, 1)).map((pergunta, index) => (
+                <div 
+                  key={pergunta.id}
+                  className="bg-slate-700/50 rounded-lg p-4 border border-slate-600"
+                  data-testid={`pergunta-${pergunta.id}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="bg-teal-500/20 w-8 h-8 rounded-full flex items-center justify-center text-teal-400 font-bold text-sm flex-shrink-0">
+                      {pergunta.id}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-white font-medium mb-3">{pergunta.texto}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {pergunta.opcoes.map((opcao, optIndex) => (
+                          <span 
+                            key={optIndex}
+                            className="bg-slate-600/50 text-slate-300 px-3 py-1 rounded-full text-xs"
+                          >
+                            {opcao}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            {/* Botão expandir/recolher */}
+            <Button
+              variant="outline"
+              onClick={() => setQuestionarioExpandido(!questionarioExpandido)}
+              className="w-full border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+              data-testid="btn-expandir-questionario"
+            >
+              {questionarioExpandido ? (
+                <>
+                  <ChevronUp className="h-4 w-4 mr-2" />
+                  Recolher perguntas
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="h-4 w-4 mr-2" />
+                  Ver todas as {perguntasNR1.length} perguntas
+                </>
+              )}
+            </Button>
+            
+            {/* Nota de rodapé */}
+            {questionarioExpandido && (
+              <div className="text-xs text-slate-500 text-center pt-2 border-t border-slate-700">
+                As respostas são coletadas de forma anônima. Setores com menos de 5 respostas não geram análise individual.
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Botão Nova Campanha */}
         {isConfigured && (
