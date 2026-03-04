@@ -8,8 +8,28 @@
 | Colaborador | `hendersonbazotti+teste@gmail.com` | `Hb@2026!Portal` | Portal do Colaborador |
 
 **Login Portal do Colaborador:**
-- Empresa: `Empresa Teste Producao`
-- Cidade: `São Paulo`
+- Agora apenas E-mail e Senha são obrigatórios
+- Empresa/Cidade são opcionais (colapsados)
+
+---
+
+## 📋 CHANGELOG (04/Março/2026)
+
+### BUG FIXES - PROMPT Correções Portal/Admin
+| BUG | Descrição | Status |
+|-----|-----------|--------|
+| BUG A | Enquetes: contagem errada e perguntas sem opções | ✅ CORRIGIDO |
+| BUG B | Sugestões: duplicou e veio sem texto | ✅ CORRIGIDO |
+| BUG C | Telemedicina: familiar não aparece para aprovação | ✅ CORRIGIDO |
+| BUG D | Ouvidoria/Denúncia: não aparece no admin | ✅ CORRIGIDO |
+| BUG E | Login do Portal confuso (empresa/cidade obrigatórios) | ✅ CORRIGIDO |
+
+**Detalhes das correções:**
+- **BUG A**: Modelo de enquete reformulado para perguntas múltiplas com opções. Contagem única (1 submissão = 1 resposta). Distribuição por opção calculada.
+- **BUG B**: Campo `mensagem` obrigatório. Proteção contra duplicação via idempotência (60s).
+- **BUG C**: Endpoint `/api/portal-admin/{empresa_id}/familiares-pendentes` criado. Tab "Familiares" no admin.
+- **BUG D**: Endpoint `/api/portal-admin/{empresa_id}/denuncias` criado. Tab "Ouvidoria" no admin. Anonimato protegido.
+- **BUG E**: Login simplificado - apenas email/senha obrigatórios. Empresa/cidade opcionais.
 
 ---
 
