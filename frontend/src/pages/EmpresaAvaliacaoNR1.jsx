@@ -70,6 +70,9 @@ function EmpresaAvaliacaoNR1() {
   // Bloco Questionário Preview
   const [questionarioExpandido, setQuestionarioExpandido] = useState(false);
   
+  // Bloco Campanhas - expandir/recolher
+  const [campanhasExpandidas, setCampanhasExpandidas] = useState(false);
+  
   // As 15 perguntas padrão NR-1 Psicossocial
   const perguntasNR1 = [
     { id: 1, texto: "Minha carga de trabalho está acima do que consigo cumprir no horário normal.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
@@ -672,107 +675,166 @@ function EmpresaAvaliacaoNR1() {
 
         {/* Lista de Campanhas */}
         {campaigns.length > 0 && (
-          <Card className="bg-slate-800 border-slate-700">
+          <Card className="bg-slate-800 border-slate-700" data-testid="bloco-campanhas">
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-teal-400" />
-                Campanhas de Avaliação
-              </CardTitle>
-              <CardDescription className="text-slate-400">
-                Gerencie suas campanhas ativas e encerradas
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-teal-400" />
+                    Campanhas de Avaliação
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Gerencie suas campanhas agendadas, ativas e encerradas
+                  </CardDescription>
+                </div>
+                <div className="bg-slate-700/50 text-slate-300 px-3 py-1 rounded-full text-sm">
+                  {campaigns.length} campanha{campaigns.length !== 1 ? 's' : ''}
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-700">
-                {campaigns.map((campaign) => {
-                  const status = statusConfig[campaign.status] || statusConfig.draft;
-                  const StatusIcon = status.icon;
-                  const responsesCount = campaign.responses_count || campaign.response_count || 0;
+              {/* Ordenar campanhas: ativas primeiro, depois por data mais recente */}
+              {(() => {
+                const sortedCampaigns = [...campaigns].sort((a, b) => {
+                  // Prioridade por status: ativas > agendadas/rascunho > encerradas
+                  const statusPriority = {
+                    'ativa': 0, 'open': 0,
+                    'rascunho': 1, 'draft': 1, 'agendada': 1,
+                    'encerrada': 2, 'closed': 2, 'cancelada': 3
+                  };
+                  const priorityA = statusPriority[a.status] ?? 2;
+                  const priorityB = statusPriority[b.status] ?? 2;
                   
-                  return (
-                    <div key={campaign.id} className="p-4 hover:bg-slate-700/50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className={`p-2 rounded-lg ${status.color}`}>
-                            <StatusIcon className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-white">{campaign.name}</h4>
-                            <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
-                              <span className="flex items-center gap-1">
-                                <Users className="h-4 w-4" />
-                                {responsesCount} respostas
-                              </span>
-                              {campaign.start_date && (
-                                <span className="flex items-center gap-1">
-                                  <Calendar className="h-4 w-4" />
-                                  {new Date(campaign.start_date).toLocaleDateString('pt-BR')}
-                                </span>
-                              )}
-                              {campaign.target_sectors?.length > 0 && (
-                                <span className="flex items-center gap-1">
-                                  <Building className="h-4 w-4" />
-                                  {campaign.target_sectors.length} setor(es)
-                                </span>
-                              )}
+                  if (priorityA !== priorityB) return priorityA - priorityB;
+                  
+                  // Mesma prioridade: ordenar por data mais recente
+                  const dateA = new Date(a.start_date || a.created_at || 0);
+                  const dateB = new Date(b.start_date || b.created_at || 0);
+                  return dateB - dateA;
+                });
+                
+                const campanhasVisiveis = campanhasExpandidas ? sortedCampaigns : sortedCampaigns.slice(0, 3);
+                const temMaisCampanhas = sortedCampaigns.length > 3;
+                
+                return (
+                  <>
+                    <div className="divide-y divide-slate-700">
+                      {campanhasVisiveis.map((campaign) => {
+                        const status = statusConfig[campaign.status] || statusConfig.draft;
+                        const StatusIcon = status.icon;
+                        const responsesCount = campaign.responses_count || campaign.response_count || 0;
+                        
+                        return (
+                          <div key={campaign.id} className="p-4 hover:bg-slate-700/50 transition-colors" data-testid={`campanha-${campaign.id}`}>
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4">
+                                <div className={`p-2 rounded-lg ${status.color}`}>
+                                  <StatusIcon className="h-5 w-5" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold text-white">{campaign.name}</h4>
+                                  <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                                    <span className="flex items-center gap-1">
+                                      <Users className="h-4 w-4" />
+                                      {responsesCount} respostas
+                                    </span>
+                                    {campaign.start_date && (
+                                      <span className="flex items-center gap-1">
+                                        <Calendar className="h-4 w-4" />
+                                        {new Date(campaign.start_date).toLocaleDateString('pt-BR')}
+                                      </span>
+                                    )}
+                                    {campaign.target_sectors?.length > 0 && (
+                                      <span className="flex items-center gap-1">
+                                        <Building className="h-4 w-4" />
+                                        {campaign.target_sectors.length} setor(es)
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div className="flex items-center gap-2">
+                                {(campaign.status === 'rascunho' || campaign.status === 'draft') && (
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleUpdateStatus(campaign.id, 'ativa')}
+                                    className="bg-green-600 hover:bg-green-700"
+                                    data-testid={`ativar-${campaign.id}`}
+                                  >
+                                    <Play className="h-4 w-4 mr-1" />
+                                    Ativar
+                                  </Button>
+                                )}
+                                {(campaign.status === 'ativa' || campaign.status === 'open') && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => openLinksModal(campaign)}
+                                      className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                      data-testid={`links-${campaign.id}`}
+                                    >
+                                      <QrCode className="h-4 w-4 mr-1" />
+                                      Links
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleUpdateStatus(campaign.id, 'encerrada')}
+                                      className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                      data-testid={`encerrar-${campaign.id}`}
+                                    >
+                                      <Pause className="h-4 w-4 mr-1" />
+                                      Encerrar
+                                    </Button>
+                                  </>
+                                )}
+                                {responsesCount > 0 && (
+                                  <Link to={`/empresa/nr1/resultados/${campaign.id}`}>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      className="border-teal-500 text-teal-400 hover:bg-teal-500/20"
+                                    >
+                                      <BarChart3 className="h-4 w-4 mr-1" />
+                                      Resultados
+                                    </Button>
+                                  </Link>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          {(campaign.status === 'rascunho' || campaign.status === 'draft') && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleUpdateStatus(campaign.id, 'ativa')}
-                              className="bg-green-600 hover:bg-green-700"
-                              data-testid={`ativar-${campaign.id}`}
-                            >
-                              <Play className="h-4 w-4 mr-1" />
-                              Ativar
-                            </Button>
-                          )}
-                          {(campaign.status === 'ativa' || campaign.status === 'open') && (
+                        );
+                      })}
+                    </div>
+                    
+                    {/* Botão Ver mais campanhas */}
+                    {temMaisCampanhas && (
+                      <div className="p-4 border-t border-slate-700">
+                        <Button
+                          variant="outline"
+                          onClick={() => setCampanhasExpandidas(!campanhasExpandidas)}
+                          className="w-full border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white"
+                          data-testid="btn-expandir-campanhas"
+                        >
+                          {campanhasExpandidas ? (
                             <>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openLinksModal(campaign)}
-                                className="border-slate-600 text-slate-300 hover:bg-slate-700"
-                                data-testid={`links-${campaign.id}`}
-                              >
-                                <QrCode className="h-4 w-4 mr-1" />
-                                Links
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleUpdateStatus(campaign.id, 'encerrada')}
-                                className="border-slate-600 text-slate-300 hover:bg-slate-700"
-                                data-testid={`encerrar-${campaign.id}`}
-                              >
-                                <Pause className="h-4 w-4 mr-1" />
-                                Encerrar
-                              </Button>
+                              <ChevronUp className="h-4 w-4 mr-2" />
+                              Recolher campanhas
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-4 w-4 mr-2" />
+                              Ver mais {sortedCampaigns.length - 3} campanha{sortedCampaigns.length - 3 !== 1 ? 's' : ''}
                             </>
                           )}
-                          {responsesCount > 0 && (
-                            <Link to={`/empresa/nr1/resultados/${campaign.id}`}>
-                              <Button 
-                                size="sm" 
-                                variant="outline"
-                                className="border-teal-500 text-teal-400 hover:bg-teal-500/20"
-                              >
-                                <BarChart3 className="h-4 w-4 mr-1" />
-                                Resultados
-                              </Button>
-                            </Link>
-                          )}
-                        </div>
+                        </Button>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    )}
+                  </>
+                );
+              })()}
             </CardContent>
           </Card>
         )}
