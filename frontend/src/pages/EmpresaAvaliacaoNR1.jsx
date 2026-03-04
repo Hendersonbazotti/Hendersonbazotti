@@ -8,7 +8,7 @@ import {
   ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
   FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
-  Send, Lock, ChevronDown, ChevronUp, HelpCircle
+  Send, Lock, ChevronDown, ChevronUp, HelpCircle, Target, FolderOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,6 +87,24 @@ function EmpresaAvaliacaoNR1() {
   const dadosDemoInsuficientes = [
     { id: 'demo-insuf-1', nome: 'TI', totalRespostas: 3 },
     { id: 'demo-insuf-2', nome: 'Marketing', totalRespostas: 2 },
+  ];
+  
+  // Dados de demonstração para ações e evidências
+  const acoesDemoAlto = [
+    { id: 'acao_001', titulo: 'Revisão da Distribuição de Tarefas', categoria_risco: 'sobrecarga_trabalho', prioridade: 'alta', prazo_sugerido_dias: 30 },
+    { id: 'acao_004', titulo: 'Treinamento sobre Assédio Moral', categoria_risco: 'assedio_moral', prioridade: 'alta', prazo_sugerido_dias: 30 },
+  ];
+  const acoesDemoMedio = [
+    { id: 'acao_003', titulo: 'Implementação de Pausas Programadas', categoria_risco: 'sobrecarga_trabalho', prioridade: 'alta', prazo_sugerido_dias: 15 },
+    { id: 'acao_006', titulo: 'Reuniões de Feedback Individual', categoria_risco: 'assedio_moral', prioridade: 'media', prazo_sugerido_dias: 15 },
+  ];
+  const evidenciasDemoAlto = [
+    { codigo: 'EV-ACAO-001', nome: 'Planilha de Redistribuição de Tarefas', como_coletar: 'Documentar antes/depois da distribuição com assinaturas' },
+    { codigo: 'EV-ACAO-004', nome: 'Lista de Presença e Certificados', como_coletar: 'Coletar assinaturas no treinamento + avaliação aplicada' },
+  ];
+  const evidenciasDemoMedio = [
+    { codigo: 'EV-ACAO-003', nome: 'Registro de Pausas', como_coletar: 'Comunicado oficial + controle de pausas assinado' },
+    { codigo: 'EV-ACAO-006', nome: 'Atas de Feedback', como_coletar: 'Registrar reuniões com assinatura do colaborador' },
   ];
   
   // As 15 perguntas padrão NR-1 Psicossocial
@@ -1072,6 +1090,84 @@ function EmpresaAvaliacaoNR1() {
                             </span>
                           </div>
                         </div>
+                        
+                        {/* Cards de Ações e Evidências (apenas alto/médio) */}
+                        {(setor.nivelRisco === 'alto' || setor.nivelRisco === 'medio') ? (
+                          <div className="mt-4 pt-4 border-t border-slate-600/50">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                              {/* Cards de Ações */}
+                              <div className="space-y-2">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Target className="h-4 w-4 text-purple-400" />
+                                  <span className="text-xs font-medium text-purple-300">Plano de Ação Sugerido</span>
+                                </div>
+                                {(setor.nivelRisco === 'alto' ? acoesDemoAlto : acoesDemoMedio).map((acao, idx) => (
+                                  <div 
+                                    key={acao.id}
+                                    className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/50 hover:border-purple-500/30 transition-colors"
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex-1 min-w-0">
+                                        <h5 className="text-sm font-medium text-white truncate">{acao.titulo}</h5>
+                                        <div className="flex items-center gap-2 mt-1">
+                                          <span className={`text-xs px-2 py-0.5 rounded ${
+                                            acao.prioridade === 'alta' ? 'bg-red-500/20 text-red-400' :
+                                            acao.prioridade === 'media' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'
+                                          }`}>
+                                            {acao.prioridade === 'alta' ? 'Alta' : acao.prioridade === 'media' ? 'Média' : 'Baixa'}
+                                          </span>
+                                          <span className="text-xs text-slate-500">
+                                            {acao.prazo_sugerido_dias}d
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="bg-purple-500/10 p-1.5 rounded">
+                                        <Brain className="h-3.5 w-3.5 text-purple-400" />
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              
+                              {/* Cards de Evidências */}
+                              <div className="space-y-2">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <FolderOpen className="h-4 w-4 text-teal-400" />
+                                  <span className="text-xs font-medium text-teal-300">Evidências Necessárias</span>
+                                </div>
+                                {(setor.nivelRisco === 'alto' ? evidenciasDemoAlto : evidenciasDemoMedio).map((ev, idx) => (
+                                  <div 
+                                    key={ev.codigo}
+                                    className="bg-slate-700/40 rounded-lg p-3 border border-slate-600/50 hover:border-teal-500/30 transition-colors"
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex-1 min-w-0">
+                                        <h5 className="text-sm font-medium text-white truncate">{ev.nome}</h5>
+                                        <p className="text-xs text-slate-400 mt-1 line-clamp-2">{ev.como_coletar}</p>
+                                      </div>
+                                      <div className="bg-teal-500/10 p-1.5 rounded">
+                                        <FileText className="h-3.5 w-3.5 text-teal-400" />
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          /* Mensagem para baixo risco */
+                          <div className="mt-4 pt-4 border-t border-slate-600/50">
+                            <div className="flex items-center gap-3 bg-green-500/5 rounded-lg p-3 border border-green-500/20">
+                              <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                              <div>
+                                <p className="text-sm text-green-300 font-medium">Sem prioridade de ação</p>
+                                <p className="text-xs text-slate-400 mt-0.5">
+                                  Este setor apresenta baixo risco psicossocial. Continue monitorando.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
