@@ -6,14 +6,30 @@
 |---|---|---|---|
 | Company Admin | `hendersonbazotti+nr1@gmail.com` | (ver backend/.env) | Painel Empresa |
 | Colaborador | `hendersonbazotti+teste@gmail.com` | `Hb@2026!Portal` | Portal do Colaborador |
+| Colaborador (teste troca) | `teste.trocasenha@email.com` | `NovaSenha2026!` | Portal do Colaborador |
 
 **Login Portal do Colaborador:**
-- Agora apenas E-mail e Senha são obrigatórios
+- Apenas E-mail e Senha são obrigatórios
 - Empresa/Cidade são opcionais (colapsados)
+- Se `deve_trocar_senha=true`, redireciona para `/portal-colaborador/alterar-senha`
 
 ---
 
 ## 📋 CHANGELOG (04/Março/2026)
+
+### FEATURE - Troca de Senha Obrigatória no Primeiro Acesso
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Flag `deve_trocar_senha` | Setada quando usuário criado por convite ou senha resetada | ✅ |
+| Redirect no login | Se flag=true, redireciona para `/alterar-senha` | ✅ |
+| Página de troca | Com validações (min 8 chars, confirmação) | ✅ |
+| Log `password_changed_at` | Registrado após troca | ✅ |
+| Bloqueio de navegação | Não entra no portal sem trocar | ✅ |
+
+**Endpoint**: `POST /api/portal-colaborador/alterar-senha`
+**Página**: `/app/frontend/src/pages/PortalAlterarSenhaPage.jsx`
+
+---
 
 ### BUG FIXES - PROMPT Correções Portal/Admin
 | BUG | Descrição | Status |

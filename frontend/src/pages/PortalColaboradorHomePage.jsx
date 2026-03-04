@@ -82,9 +82,16 @@ export default function PortalColaboradorHomePage() {
     // Verificar se está logado
     const storedData = localStorage.getItem('portal_colaborador');
     const token = localStorage.getItem('portal_token');
+    const mustChangePassword = localStorage.getItem('portal_must_change_password');
     
     if (!storedData || !token) {
       navigate('/portal-colaborador');
+      return;
+    }
+    
+    // Se deve trocar senha, redirecionar
+    if (mustChangePassword === 'true') {
+      navigate('/portal-colaborador/alterar-senha');
       return;
     }
     
@@ -127,6 +134,8 @@ export default function PortalColaboradorHomePage() {
   const handleLogout = () => {
     localStorage.removeItem('portal_colaborador');
     localStorage.removeItem('portal_token');
+    localStorage.removeItem('portal_must_change_password');
+    localStorage.removeItem('portal_temp_password');
     toast.success('Logout realizado com sucesso');
     navigate('/portal-colaborador');
   };

@@ -61,8 +61,18 @@ export default function PortalColaboradorLoginPage() {
         // Salvar dados do colaborador no localStorage
         localStorage.setItem('portal_colaborador', JSON.stringify(response.data.colaborador));
         localStorage.setItem('portal_token', response.data.token);
-        toast.success('Login realizado com sucesso!');
-        navigate('/portal-colaborador/home');
+        
+        // Verificar se deve trocar senha
+        if (response.data.must_change_password) {
+          toast.info('Você precisa alterar sua senha antes de continuar');
+          // Salvar flag e senha atual para a página de troca
+          localStorage.setItem('portal_must_change_password', 'true');
+          localStorage.setItem('portal_temp_password', loginData.senha);
+          navigate('/portal-colaborador/alterar-senha');
+        } else {
+          toast.success('Login realizado com sucesso!');
+          navigate('/portal-colaborador/home');
+        }
       }
     } catch (error) {
       const msg = error.response?.data?.detail || 'Erro ao fazer login';

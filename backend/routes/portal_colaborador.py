@@ -88,7 +88,7 @@ async def portal_login(data: LoginRequest):
     """
     Login do colaborador no portal.
     Empresa/cidade são opcionais - busca primeiro por email.
-    Se múltiplos resultados, usa empresa/cidade para filtrar.
+    Se must_change_password=true, retorna flag para redirecionar.
     """
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
@@ -127,9 +127,13 @@ async def portal_login(data: LoginRequest):
         {"$set": {"ultimo_acesso": datetime.now(timezone.utc), "token": token}}
     )
     
+    # Verificar se deve trocar senha (flag deve_trocar_senha ou must_change_password)
+    must_change_password = colaborador.get("deve_trocar_senha", False) or colaborador.get("must_change_password", False)
+    
     return {
         "success": True,
         "token": token,
+        "must_change_password": must_change_password,
         "colaborador": {
             "id": colaborador["id"],
             "nome_completo": colaborador["nome_completo"],
@@ -179,6 +183,84 @@ async def portal_cadastro(data: CadastroRequest):
     await db.portal_colaboradores.insert_one(colaborador)
     
     return {"success": True, "message": "Cadastro enviado. Aguarde aprovação do RH."}
+
+
+# ===================== TROCA DE SENHA OBRIGATÓRIA =====================
+
+class AlterarSenhaRequest(BaseModel):
+    colaborador_id: str
+    senha_atual: str
+    nova_senha: str
+    confirmar_senha: str
+
+
+@router.post("/alterar-senha")
+async def alterar_senha(data: AlterarSenhaRequest):
+    """
+    Altera a senha do colaborador.
+    Usado tanto para troca obrigatória (primeiro login) quanto voluntária.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Validar nova senha
+    if len(data.nova_senha) < 8:
+        raise HTTPException(status_code=400, detail="A nova senha deve ter pelo menos 8 caracteres")
+    
+    if data.nova_senha != data.confirmar_senha:
+        raise HTTPException(status_code=400, detail="As senhas não conferem")
+    
+    # Buscar colaborador
+    colaborador = await db.portal_colaboradores.find_one({"id": data.colaborador_id})
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # Verificar senha atual
+    if colaborador.get("senha_hash") != hash_password(data.senha_atual):
+        raise HTTPException(status_code=401, detail="Senha atual incorreta")
+    
+    # Verificar se nova senha é diferente da atual
+    if data.nova_senha == data.senha_atual:
+        raise HTTPException(status_code=400, detail="A nova senha deve ser diferente da atual")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Atualizar senha e remover flag de troca obrigatória
+    await db.portal_colaboradores.update_one(
+        {"id": data.colaborador_id},
+        {"$set": {
+            "senha_hash": hash_password(data.nova_senha),
+            "deve_trocar_senha": False,
+            "must_change_password": False,
+            "password_changed_at": now,
+            "updated_at": now
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "Senha alterada com sucesso!"
+    }
+
+
+@router.get("/verificar-troca-senha/{colaborador_id}")
+async def verificar_troca_senha(colaborador_id: str):
+    """Verifica se o colaborador deve trocar a senha"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    colaborador = await db.portal_colaboradores.find_one(
+        {"id": colaborador_id},
+        {"deve_trocar_senha": 1, "must_change_password": 1}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    must_change = colaborador.get("deve_trocar_senha", False) or colaborador.get("must_change_password", False)
+    
+    return {"must_change_password": must_change}
+
 
 @router.get("/notificacoes/{colaborador_id}")
 async def get_notificacoes(colaborador_id: str):
