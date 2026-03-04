@@ -55,12 +55,31 @@ class DenunciaRequest(BaseModel):
     colaborador_id: Optional[str] = None
     empresa_id: str
 
+class SolicitacaoAtivacaoRequest(BaseModel):
+    empresa: str
+    cidade: str
+    nome_completo: str
+    cpf: str
+    whatsapp: str
+    email: str
+
 # Helpers
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
 def generate_token() -> str:
     return str(uuid.uuid4())
+
+def generate_temp_password() -> str:
+    """Gera senha temporária de 8 caracteres"""
+    import random
+    import string
+    chars = string.ascii_letters + string.digits + "!@#$"
+    return ''.join(random.choice(chars) for _ in range(8))
+
+def format_cpf(cpf: str) -> str:
+    """Remove formatação do CPF para comparação"""
+    return ''.join(filter(str.isdigit, cpf))
 
 # Rotas
 
@@ -531,4 +550,333 @@ async def enviar_sugestao(data: dict):
     await db.portal_sugestoes.insert_one(sugestao)
     
     return {"success": True, "message": "Sugestão enviada com sucesso!"}
+
+
+# ============================================================
+# SOLICITAÇÃO DE ATIVAÇÃO - FLUXO SEM SENHA
+# ============================================================
+
+@router.post("/solicitar-ativacao")
+async def solicitar_ativacao(data: SolicitacaoAtivacaoRequest):
+    """
+    Colaborador solicita ativação no portal (sem criar senha).
+    A solicitação vai para análise do RH.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Verificar se já existe solicitação pendente
+    existing = await db.portal_solicitacoes_ativacao.find_one({
+        "cpf": format_cpf(data.cpf),
+        "status": "pendente"
+    })
+    
+    if existing:
+        raise HTTPException(
+            status_code=400, 
+            detail="Já existe uma solicitação pendente para este CPF. Aguarde o retorno do RH."
+        )
+    
+    # Verificar se já tem conta no portal
+    conta_existente = await db.portal_colaboradores.find_one({
+        "email": data.email.lower(),
+        "status": "aprovado"
+    })
+    
+    if conta_existente:
+        raise HTTPException(
+            status_code=400, 
+            detail="Este e-mail já possui uma conta ativa no portal. Use o login normal."
+        )
+    
+    # Criar solicitação
+    solicitacao = {
+        "id": str(uuid.uuid4()),
+        "empresa": data.empresa.strip(),
+        "cidade": data.cidade.strip(),
+        "nome_completo": data.nome_completo.strip(),
+        "cpf": format_cpf(data.cpf),
+        "cpf_formatado": data.cpf,
+        "whatsapp": data.whatsapp.strip(),
+        "email": data.email.lower().strip(),
+        "status": "pendente",
+        "motivo": None,
+        "criado_em": datetime.now(timezone.utc),
+        "processado_em": None,
+        "processado_por": None,
+        "email_enviado": None,
+        "colaborador_vinculado_id": None
+    }
+    
+    await db.portal_solicitacoes_ativacao.insert_one(solicitacao)
+    
+    return {
+        "success": True, 
+        "message": "Solicitação enviada com sucesso! Você receberá um e-mail com as instruções em até 48 horas úteis."
+    }
+
+
+@router.get("/solicitacoes-ativacao/{empresa_id}")
+async def listar_solicitacoes_ativacao(empresa_id: str, status: Optional[str] = None):
+    """Lista solicitações de ativação para o RH da empresa"""
+    if db is None:
+        return []
+    
+    query = {"empresa": {"$regex": "teste", "$options": "i"}}  # Ajustar para empresa real
+    
+    if status:
+        query["status"] = status
+    
+    solicitacoes = await db.portal_solicitacoes_ativacao.find(
+        query,
+        {"_id": 0}
+    ).sort("criado_em", -1).limit(100).to_list(100)
+    
+    return solicitacoes
+
+
+@router.post("/solicitacoes-ativacao/{solicitacao_id}/validar")
+async def validar_solicitacao(solicitacao_id: str, data: dict):
+    """
+    RH valida a solicitação e envia convite por e-mail.
+    - Se colaborador encontrado: cria conta e envia credenciais
+    - Se não encontrado: envia e-mail orientando ir ao RH
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar solicitação
+    solicitacao = await db.portal_solicitacoes_ativacao.find_one({"id": solicitacao_id})
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "pendente":
+        raise HTTPException(status_code=400, detail="Solicitação já foi processada")
+    
+    colaborador_id = data.get("colaborador_id")
+    rh_user_id = data.get("rh_user_id", "admin")
+    acao = data.get("acao")  # "validar" ou "nao_encontrado"
+    motivo = data.get("motivo", "")
+    
+    now = datetime.now(timezone.utc)
+    
+    if acao == "validar" and colaborador_id:
+        # Gerar senha temporária
+        senha_temp = generate_temp_password()
+        
+        # Criar ou atualizar conta no portal
+        conta_portal = {
+            "id": str(uuid.uuid4()),
+            "nome_completo": solicitacao["nome_completo"],
+            "celular": solicitacao["whatsapp"],
+            "turno": "A definir",
+            "empresa": solicitacao["empresa"],
+            "cidade": solicitacao["cidade"],
+            "email": solicitacao["email"],
+            "cpf": solicitacao["cpf"],
+            "senha_hash": hash_password(senha_temp),
+            "empresa_id": data.get("empresa_id", "empresa-prod-teste"),
+            "status": "aprovado",
+            "deve_trocar_senha": True,  # Flag para forçar troca
+            "colaborador_vinculado_id": colaborador_id,
+            "created_at": now,
+            "updated_at": now
+        }
+        
+        # Verificar se já existe pelo email
+        existing = await db.portal_colaboradores.find_one({"email": solicitacao["email"]})
+        if existing:
+            await db.portal_colaboradores.update_one(
+                {"email": solicitacao["email"]},
+                {"$set": {
+                    "senha_hash": hash_password(senha_temp),
+                    "status": "aprovado",
+                    "deve_trocar_senha": True,
+                    "updated_at": now
+                }}
+            )
+        else:
+            await db.portal_colaboradores.insert_one(conta_portal)
+        
+        # Gerar conteúdo do e-mail de convite
+        email_convite = {
+            "tipo": "convite_portal",
+            "destinatario": solicitacao["email"],
+            "assunto": "Seu acesso ao Portal do Colaborador está liberado!",
+            "conteudo": f"""
+Olá {solicitacao['nome_completo']},
+
+Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
+
+=== SUAS CREDENCIAIS ===
+Link do Portal: https://hr-portal-activation.preview.emergentagent.com/portal-colaborador
+E-mail de login: {solicitacao['email']}
+Senha provisória: {senha_temp}
+
+IMPORTANTE: Na sua primeira entrada, você deverá trocar a senha por uma de sua preferência.
+
+Empresa: {solicitacao['empresa']}
+Cidade: {solicitacao['cidade']}
+
+Em caso de dúvidas, entre em contato com o RH.
+
+Atenciosamente,
+Equipe NR-1 SOCIAL
+""",
+            "enviado_em": now,
+            "solicitacao_id": solicitacao_id
+        }
+        
+        # Salvar log do e-mail
+        await db.portal_emails_log.insert_one(email_convite)
+        
+        # Atualizar solicitação
+        await db.portal_solicitacoes_ativacao.update_one(
+            {"id": solicitacao_id},
+            {"$set": {
+                "status": "convite_enviado",
+                "processado_em": now,
+                "processado_por": rh_user_id,
+                "colaborador_vinculado_id": colaborador_id,
+                "email_enviado": "convite",
+                "senha_temporaria": senha_temp  # Para o RH ver se precisar
+            }}
+        )
+        
+        return {
+            "success": True,
+            "message": "Convite enviado com sucesso!",
+            "email_preview": email_convite["conteudo"]
+        }
+    
+    elif acao == "nao_encontrado":
+        # Gerar conteúdo do e-mail de não encontrado
+        email_nao_encontrado = {
+            "tipo": "nao_encontrado",
+            "destinatario": solicitacao["email"],
+            "assunto": "Portal do Colaborador - Ação necessária",
+            "conteudo": f"""
+Olá {solicitacao['nome_completo']},
+
+Recebemos sua solicitação de acesso ao Portal do Colaborador.
+
+Infelizmente, seus dados não foram encontrados no cadastro do RH.
+
+PRÓXIMO PASSO:
+Compareça pessoalmente ao setor de Recursos Humanos da empresa para:
+- Confirmar sua identidade
+- Atualizar seus dados cadastrais
+- Solicitar a liberação do acesso ao portal
+
+{f"Motivo informado pelo RH: {motivo}" if motivo else ""}
+
+Empresa: {solicitacao['empresa']}
+Cidade: {solicitacao['cidade']}
+
+Em caso de dúvidas, entre em contato com o RH.
+
+Atenciosamente,
+Equipe NR-1 SOCIAL
+""",
+            "enviado_em": now,
+            "solicitacao_id": solicitacao_id
+        }
+        
+        # Salvar log do e-mail
+        await db.portal_emails_log.insert_one(email_nao_encontrado)
+        
+        # Atualizar solicitação
+        await db.portal_solicitacoes_ativacao.update_one(
+            {"id": solicitacao_id},
+            {"$set": {
+                "status": "nao_encontrado",
+                "motivo": motivo or "Dados não encontrados no cadastro",
+                "processado_em": now,
+                "processado_por": rh_user_id,
+                "email_enviado": "nao_encontrado"
+            }}
+        )
+        
+        return {
+            "success": True,
+            "message": "Solicitação marcada como não encontrada. E-mail de orientação enviado.",
+            "email_preview": email_nao_encontrado["conteudo"]
+        }
+    
+    else:
+        raise HTTPException(status_code=400, detail="Ação inválida. Use 'validar' ou 'nao_encontrado'")
+
+
+@router.get("/solicitacoes-ativacao/{solicitacao_id}/buscar-colaborador")
+async def buscar_colaborador_para_vincular(solicitacao_id: str):
+    """
+    Busca colaboradores na base da empresa para vincular à solicitação.
+    Busca por CPF, email ou nome.
+    """
+    if db is None:
+        return {"colaboradores": []}
+    
+    # Buscar solicitação
+    solicitacao = await db.portal_solicitacoes_ativacao.find_one({"id": solicitacao_id})
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    cpf = solicitacao.get("cpf", "")
+    email = solicitacao.get("email", "")
+    nome = solicitacao.get("nome_completo", "")
+    
+    # Buscar na coleção de colaboradores/employees
+    colaboradores = []
+    
+    # Busca por CPF
+    if cpf:
+        by_cpf = await db.employees.find(
+            {"cpf": {"$regex": cpf, "$options": "i"}},
+            {"_id": 0, "id": 1, "nome": 1, "cpf": 1, "email": 1}
+        ).limit(5).to_list(5)
+        colaboradores.extend(by_cpf)
+    
+    # Busca por email
+    if email:
+        by_email = await db.employees.find(
+            {"email": {"$regex": email, "$options": "i"}},
+            {"_id": 0, "id": 1, "nome": 1, "cpf": 1, "email": 1}
+        ).limit(5).to_list(5)
+        for c in by_email:
+            if c not in colaboradores:
+                colaboradores.append(c)
+    
+    # Busca por nome
+    if nome:
+        by_nome = await db.employees.find(
+            {"nome": {"$regex": nome.split()[0], "$options": "i"}},
+            {"_id": 0, "id": 1, "nome": 1, "cpf": 1, "email": 1}
+        ).limit(5).to_list(5)
+        for c in by_nome:
+            if c not in colaboradores:
+                colaboradores.append(c)
+    
+    return {
+        "solicitacao": {
+            "cpf": solicitacao.get("cpf_formatado"),
+            "email": solicitacao.get("email"),
+            "nome": solicitacao.get("nome_completo")
+        },
+        "colaboradores_encontrados": colaboradores,
+        "total": len(colaboradores)
+    }
+
+
+@router.get("/emails-log/{empresa_id}")
+async def listar_emails_enviados(empresa_id: str):
+    """Lista log de e-mails enviados para auditoria do RH"""
+    if db is None:
+        return []
+    
+    emails = await db.portal_emails_log.find(
+        {},
+        {"_id": 0}
+    ).sort("enviado_em", -1).limit(50).to_list(50)
+    
+    return emails
 

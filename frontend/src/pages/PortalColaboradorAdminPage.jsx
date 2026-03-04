@@ -5,16 +5,19 @@ import {
   Send, Edit2, Trash2, Eye, EyeOff, Calendar, MapPin,
   Users, CheckCircle2, Clock, ChevronRight, X, Loader2,
   PieChart, List, MessageCircle, Archive, RefreshCw,
-  AlertCircle, ThumbsUp, ExternalLink, Monitor
+  AlertCircle, ThumbsUp, ExternalLink, Monitor, UserCheck,
+  UserX, Mail, Phone, Search, CreditCard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -80,6 +83,14 @@ function PortalColaboradorAdminPage() {
     resposta: ''
   });
   
+  // Solicitações de ativação
+  const [solicitacoes, setSolicitacoes] = useState([]);
+  const [showSolicitacaoModal, setShowSolicitacaoModal] = useState(false);
+  const [selectedSolicitacao, setSelectedSolicitacao] = useState(null);
+  const [colaboradoresBusca, setColaboradoresBusca] = useState([]);
+  const [motivoNaoEncontrado, setMotivoNaoEncontrado] = useState('');
+  const [filtroSolicitacao, setFiltroSolicitacao] = useState('pendente');
+  
   const [saving, setSaving] = useState(false);
 
   // Carregar dados iniciais
@@ -97,7 +108,8 @@ function PortalColaboradorAdminPage() {
           loadStats(empresaId),
           loadPublicacoes(empresaId),
           loadEnquetes(empresaId),
-          loadSugestoes(empresaId)
+          loadSugestoes(empresaId),
+          loadSolicitacoes(empresaId)
         ]);
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
@@ -162,14 +174,103 @@ function PortalColaboradorAdminPage() {
     }
   };
 
+  const loadSolicitacoes = async (empresaId) => {
+    try {
+      const response = await axios.get(
+        `${API}/api/portal-colaborador/solicitacoes-ativacao/${empresaId}`,
+        getAuthHeaders()
+      );
+      setSolicitacoes(response.data || []);
+    } catch (error) {
+      console.error('Erro ao carregar solicitações:', error);
+    }
+  };
+
   const refreshData = useCallback(() => {
     if (companyId) {
       loadStats(companyId);
       loadPublicacoes(companyId);
       loadEnquetes(companyId);
       loadSugestoes(companyId);
+      loadSolicitacoes(companyId);
     }
   }, [companyId]);
+
+  // ===================== SOLICITAÇÕES DE ATIVAÇÃO =====================
+
+  const handleAbrirSolicitacao = async (solicitacao) => {
+    setSelectedSolicitacao(solicitacao);
+    setMotivoNaoEncontrado('');
+    setColaboradoresBusca([]);
+    setShowSolicitacaoModal(true);
+    
+    // Buscar colaboradores que podem ser vinculados
+    try {
+      const response = await axios.get(
+        `${API}/api/portal-colaborador/solicitacoes-ativacao/${solicitacao.id}/buscar-colaborador`,
+        getAuthHeaders()
+      );
+      setColaboradoresBusca(response.data.colaboradores_encontrados || []);
+    } catch (error) {
+      console.error('Erro ao buscar colaboradores:', error);
+    }
+  };
+
+  const handleValidarSolicitacao = async (colaboradorId) => {
+    if (!selectedSolicitacao) return;
+    
+    setSaving(true);
+    try {
+      const response = await axios.post(
+        `${API}/api/portal-colaborador/solicitacoes-ativacao/${selectedSolicitacao.id}/validar`,
+        {
+          acao: 'validar',
+          colaborador_id: colaboradorId,
+          empresa_id: companyId,
+          rh_user_id: 'admin'
+        },
+        getAuthHeaders()
+      );
+      
+      toast.success('Convite enviado com sucesso!');
+      setShowSolicitacaoModal(false);
+      loadSolicitacoes(companyId);
+      
+      // Mostrar preview do email
+      if (response.data.email_preview) {
+        console.log('Email enviado:', response.data.email_preview);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao validar solicitação');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleMarcarNaoEncontrado = async () => {
+    if (!selectedSolicitacao) return;
+    
+    setSaving(true);
+    try {
+      await axios.post(
+        `${API}/api/portal-colaborador/solicitacoes-ativacao/${selectedSolicitacao.id}/validar`,
+        {
+          acao: 'nao_encontrado',
+          motivo: motivoNaoEncontrado || 'Dados não encontrados no cadastro do RH',
+          rh_user_id: 'admin'
+        },
+        getAuthHeaders()
+      );
+      
+      toast.success('Solicitação marcada como não encontrada. E-mail de orientação enviado.');
+      setShowSolicitacaoModal(false);
+      loadSolicitacoes(companyId);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao processar solicitação');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // ===================== PUBLICAÇÕES =====================
 
@@ -521,6 +622,15 @@ function PortalColaboradorAdminPage() {
                 <MessageSquare className="h-4 w-4 mr-2" />
                 Sugestões
               </TabsTrigger>
+              <TabsTrigger value="solicitacoes" className="data-[state=active]:bg-amber-50 data-[state=active]:text-amber-700">
+                <UserCheck className="h-4 w-4 mr-2" />
+                Solicitações
+                {solicitacoes.filter(s => s.status === 'pendente').length > 0 && (
+                  <Badge className="ml-2 bg-amber-500 text-white text-xs">
+                    {solicitacoes.filter(s => s.status === 'pendente').length}
+                  </Badge>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="visualizacao" className="data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700">
                 <Monitor className="h-4 w-4 mr-2" />
                 Visualização do Portal
@@ -834,6 +944,110 @@ function PortalColaboradorAdminPage() {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* ===================== TAB SOLICITAÇÕES DE ATIVAÇÃO ===================== */}
+            <TabsContent value="solicitacoes">
+              <Card className="bg-white">
+                <CardHeader className="flex flex-row items-center justify-between border-b">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <UserCheck className="h-5 w-5 text-amber-600" />
+                      Solicitações de Ativação
+                    </CardTitle>
+                    <CardDescription>
+                      Colaboradores solicitando acesso ao portal. Valide os dados e envie o convite.
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Select value={filtroSolicitacao} onValueChange={setFiltroSolicitacao}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pendente">Pendentes</SelectItem>
+                        <SelectItem value="convite_enviado">Convite Enviado</SelectItem>
+                        <SelectItem value="nao_encontrado">Não Encontrado</SelectItem>
+                        <SelectItem value="todos">Todos</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button variant="outline" onClick={() => loadSolicitacoes(companyId)}>
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Atualizar
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {solicitacoes.filter(s => filtroSolicitacao === 'todos' || s.status === filtroSolicitacao).length === 0 ? (
+                    <div className="text-center py-12 text-slate-500">
+                      <UserCheck className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>Nenhuma solicitação {filtroSolicitacao !== 'todos' ? `com status "${filtroSolicitacao}"` : ''}</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y">
+                      {solicitacoes
+                        .filter(s => filtroSolicitacao === 'todos' || s.status === filtroSolicitacao)
+                        .map((sol) => (
+                          <div key={sol.id} className="p-4 hover:bg-slate-50">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <h4 className="font-medium text-slate-900">{sol.nome_completo}</h4>
+                                  <Badge 
+                                    variant="outline"
+                                    className={
+                                      sol.status === 'pendente' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                      sol.status === 'convite_enviado' ? 'bg-green-50 text-green-700 border-green-200' :
+                                      'bg-red-50 text-red-700 border-red-200'
+                                    }
+                                  >
+                                    {sol.status === 'pendente' && 'Pendente'}
+                                    {sol.status === 'convite_enviado' && 'Convite Enviado'}
+                                    {sol.status === 'nao_encontrado' && 'Não Encontrado'}
+                                  </Badge>
+                                </div>
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-slate-500">
+                                  <div className="flex items-center gap-1">
+                                    <CreditCard className="h-3 w-3" />
+                                    CPF: {sol.cpf_formatado || sol.cpf}
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <Mail className="h-3 w-3" />
+                                    {sol.email}
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <Phone className="h-3 w-3" />
+                                    {sol.whatsapp}
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <MapPin className="h-3 w-3" />
+                                    {sol.empresa} - {sol.cidade}
+                                  </div>
+                                </div>
+                                {sol.motivo && (
+                                  <p className="text-sm text-red-600 mt-2">Motivo: {sol.motivo}</p>
+                                )}
+                                <p className="text-xs text-slate-400 mt-2">
+                                  Solicitado em: {new Date(sol.criado_em).toLocaleString('pt-BR')}
+                                </p>
+                              </div>
+                              {sol.status === 'pendente' && (
+                                <Button 
+                                  size="sm"
+                                  className="bg-amber-600 hover:bg-amber-700"
+                                  onClick={() => handleAbrirSolicitacao(sol)}
+                                >
+                                  <Search className="h-4 w-4 mr-2" />
+                                  Analisar
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                     </div>
                   )}
                 </CardContent>
@@ -1272,6 +1486,141 @@ function PortalColaboradorAdminPage() {
                   Salvar
                 </Button>
               </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ===================== MODAL ANÁLISE SOLICITAÇÃO ===================== */}
+      <Dialog open={showSolicitacaoModal} onOpenChange={setShowSolicitacaoModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserCheck className="h-5 w-5 text-amber-600" />
+              Analisar Solicitação de Ativação
+            </DialogTitle>
+            <DialogDescription>
+              Verifique os dados do solicitante e vincule ao cadastro de colaborador existente.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedSolicitacao && (
+            <div className="space-y-6">
+              {/* Dados da Solicitação */}
+              <Card className="bg-slate-50">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium text-slate-600">Dados da Solicitação</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <Label className="text-xs text-slate-500">Nome Completo</Label>
+                    <p className="font-medium">{selectedSolicitacao.nome_completo}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">CPF</Label>
+                    <p className="font-medium">{selectedSolicitacao.cpf_formatado || selectedSolicitacao.cpf}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">E-mail</Label>
+                    <p className="font-medium">{selectedSolicitacao.email}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">WhatsApp</Label>
+                    <p className="font-medium">{selectedSolicitacao.whatsapp}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">Empresa</Label>
+                    <p className="font-medium">{selectedSolicitacao.empresa}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">Cidade</Label>
+                    <p className="font-medium">{selectedSolicitacao.cidade}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Colaboradores Encontrados */}
+              <div>
+                <h4 className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
+                  <Search className="h-4 w-4" />
+                  Colaboradores Encontrados na Base
+                </h4>
+                
+                {colaboradoresBusca.length === 0 ? (
+                  <Alert className="bg-red-50 border-red-200">
+                    <AlertCircle className="h-4 w-4 text-red-600" />
+                    <AlertDescription className="text-red-700">
+                      Nenhum colaborador encontrado com CPF ou e-mail semelhante.
+                      <br />
+                      Você pode marcar como "Não Encontrado" para enviar orientações ao solicitante.
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  <div className="space-y-2">
+                    {colaboradoresBusca.map((colab) => (
+                      <div 
+                        key={colab.id} 
+                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-green-50 hover:border-green-300 transition-colors"
+                      >
+                        <div>
+                          <p className="font-medium">{colab.nome}</p>
+                          <p className="text-sm text-slate-500">
+                            CPF: {colab.cpf} | Email: {colab.email}
+                          </p>
+                        </div>
+                        <Button 
+                          size="sm"
+                          className="bg-green-600 hover:bg-green-700"
+                          onClick={() => handleValidarSolicitacao(colab.id)}
+                          disabled={saving}
+                        >
+                          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4 mr-2" />}
+                          Validar e Enviar Convite
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Ação: Não Encontrado */}
+              <Card className="border-red-200">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium text-red-700 flex items-center gap-2">
+                    <UserX className="h-4 w-4" />
+                    Marcar como Não Encontrado
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-slate-600">
+                    Se o colaborador não foi encontrado, ele receberá um e-mail orientando a comparecer ao RH presencialmente.
+                  </p>
+                  <div>
+                    <Label className="text-xs text-slate-500">Motivo (opcional)</Label>
+                    <Textarea
+                      value={motivoNaoEncontrado}
+                      onChange={(e) => setMotivoNaoEncontrado(e.target.value)}
+                      placeholder="Ex: CPF não consta no cadastro de funcionários ativos..."
+                      className="h-20"
+                    />
+                  </div>
+                  <Button 
+                    variant="outline"
+                    className="w-full border-red-300 text-red-700 hover:bg-red-50"
+                    onClick={handleMarcarNaoEncontrado}
+                    disabled={saving}
+                  >
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <UserX className="h-4 w-4 mr-2" />}
+                    Marcar como Não Encontrado e Enviar E-mail
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setShowSolicitacaoModal(false)}>
+                  Fechar
+                </Button>
+              </DialogFooter>
             </div>
           )}
         </DialogContent>

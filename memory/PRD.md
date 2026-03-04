@@ -1,4 +1,17 @@
-# NR-1 SOCIAL - PRD Atualizado (02/03/2026)
+# NR-1 SOCIAL - PRD Atualizado (Dezembro/2025)
+
+## 🔑 CREDENCIAIS DE TESTE
+
+| Role | Email | Password | Panel |
+|---|---|---|---|
+| Company Admin | `hendersonbazotti+nr1@gmail.com` | (ver backend/.env) | Painel Empresa |
+| Colaborador | `hendersonbazotti+teste@gmail.com` | `Hb@2026!Portal` | Portal do Colaborador |
+
+**Login Portal do Colaborador:**
+- Empresa: `Empresa Teste Producao`
+- Cidade: `São Paulo`
+
+---
 
 ## ✅ REFACTORING DASHBOARD EMPRESA - EM PROGRESSO
 

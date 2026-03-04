@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { 
   Building2, MapPin, Mail, Lock, User, Phone, Clock,
   LogIn, UserPlus, ArrowRight, Shield, Heart, CheckCircle2,
-  AlertCircle, Loader2
+  AlertCircle, Loader2, Send, CreditCard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,16 +18,6 @@ import { NR1Logo } from '@/components/NR1Logo';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
-// Turnos disponíveis
-const TURNOS = [
-  'Manhã (06h - 14h)',
-  'Tarde (14h - 22h)',
-  'Noite (22h - 06h)',
-  'Comercial (08h - 18h)',
-  'Administrativo (09h - 18h)',
-  'Flexível'
-];
-
 export default function PortalColaboradorLoginPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('login');
@@ -41,16 +31,14 @@ export default function PortalColaboradorLoginPage() {
     senha: ''
   });
   
-  // Cadastro form
-  const [cadastroData, setCadastroData] = useState({
-    nome_completo: '',
-    celular: '',
-    turno: '',
+  // Solicitação de ativação form (sem senha!)
+  const [solicitacaoData, setSolicitacaoData] = useState({
     empresa: '',
     cidade: '',
-    email: '',
-    senha: '',
-    confirmar_senha: ''
+    nome_completo: '',
+    cpf: '',
+    whatsapp: '',
+    email: ''
   });
 
   const handleLogin = async (e) => {
@@ -76,7 +64,7 @@ export default function PortalColaboradorLoginPage() {
       if (msg.includes('pendente')) {
         toast.error('Seu cadastro ainda está pendente de aprovação pelo RH');
       } else if (msg.includes('não encontrado')) {
-        toast.error('Colaborador não encontrado. Verifique os dados ou cadastre-se.');
+        toast.error('Colaborador não encontrado. Verifique os dados ou solicite ativação.');
       } else {
         toast.error(msg);
       }
@@ -85,46 +73,40 @@ export default function PortalColaboradorLoginPage() {
     }
   };
 
-  const handleCadastro = async (e) => {
+  const handleSolicitarAtivacao = async (e) => {
     e.preventDefault();
     
     // Validações
-    if (!cadastroData.nome_completo || !cadastroData.celular || !cadastroData.turno ||
-        !cadastroData.empresa || !cadastroData.cidade || !cadastroData.email || !cadastroData.senha) {
+    if (!solicitacaoData.empresa || !solicitacaoData.cidade || !solicitacaoData.nome_completo ||
+        !solicitacaoData.cpf || !solicitacaoData.whatsapp || !solicitacaoData.email) {
       toast.error('Preencha todos os campos obrigatórios');
       return;
     }
     
-    if (cadastroData.senha !== cadastroData.confirmar_senha) {
-      toast.error('As senhas não coincidem');
-      return;
-    }
-    
-    if (cadastroData.senha.length < 6) {
-      toast.error('A senha deve ter pelo menos 6 caracteres');
+    // Validar formato de email
+    if (!solicitacaoData.email.includes('@')) {
+      toast.error('E-mail inválido');
       return;
     }
     
     setLoading(true);
     try {
-      const response = await axios.post(`${API}/api/portal-colaborador/cadastro`, cadastroData);
+      const response = await axios.post(`${API}/api/portal-colaborador/solicitar-ativacao`, solicitacaoData);
       
       if (response.data.success) {
-        toast.success('Cadastro enviado com sucesso! Aguarde a aprovação do RH.');
+        toast.success('Solicitação enviada! Você receberá um e-mail com as instruções.');
         setActiveTab('login');
-        setCadastroData({
-          nome_completo: '',
-          celular: '',
-          turno: '',
+        setSolicitacaoData({
           empresa: '',
           cidade: '',
-          email: '',
-          senha: '',
-          confirmar_senha: ''
+          nome_completo: '',
+          cpf: '',
+          whatsapp: '',
+          email: ''
         });
       }
     } catch (error) {
-      const msg = error.response?.data?.detail || 'Erro ao cadastrar';
+      const msg = error.response?.data?.detail || 'Erro ao enviar solicitação';
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -205,9 +187,9 @@ export default function PortalColaboradorLoginPage() {
                     <LogIn className="w-4 h-4 mr-2" />
                     Entrar
                   </TabsTrigger>
-                  <TabsTrigger value="cadastro" className="data-[state=active]:bg-teal-600">
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Cadastrar
+                  <TabsTrigger value="solicitar" className="data-[state=active]:bg-amber-600">
+                    <Send className="w-4 h-4 mr-2" />
+                    Solicitar Ativação
                   </TabsTrigger>
                 </TabsList>
 
@@ -289,61 +271,17 @@ export default function PortalColaboradorLoginPage() {
                   </form>
                 </TabsContent>
 
-                {/* Cadastro Tab */}
-                <TabsContent value="cadastro">
-                  <form onSubmit={handleCadastro} className="space-y-4">
-                    <Alert className="bg-blue-500/10 border-blue-500/30">
-                      <AlertCircle className="w-4 h-4 text-blue-400" />
-                      <AlertDescription className="text-blue-300 text-sm">
-                        Ao se cadastrar, você terá acesso às campanhas NR-1 e poderá cadastrar familiares na telemedicina com desconto em folha.
+                {/* Solicitar Ativação Tab */}
+                <TabsContent value="solicitar">
+                  <form onSubmit={handleSolicitarAtivacao} className="space-y-4">
+                    <Alert className="bg-amber-500/10 border-amber-500/30">
+                      <AlertCircle className="w-4 h-4 text-amber-400" />
+                      <AlertDescription className="text-amber-200 text-sm">
+                        Se seus dados estiverem cadastrados no RH, você receberá por e-mail as credenciais para criar sua conta e acessar o Portal do Colaborador.
+                        <br /><br />
+                        Se os dados não baterem com o cadastro do RH, você receberá um e-mail informando que deve comparecer pessoalmente ao RH para confirmar sua identidade e atualizar seus dados antes de receber o convite.
                       </AlertDescription>
                     </Alert>
-                    
-                    <div>
-                      <Label className="text-slate-300">Nome Completo *</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                        <Input
-                          value={cadastroData.nome_completo}
-                          onChange={(e) => setCadastroData({...cadastroData, nome_completo: e.target.value})}
-                          placeholder="João da Silva"
-                          className="pl-10 bg-slate-900 border-slate-600 text-white"
-                          data-testid="cadastro-nome"
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-slate-300">Celular *</Label>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                          <Input
-                            value={cadastroData.celular}
-                            onChange={(e) => setCadastroData({...cadastroData, celular: e.target.value})}
-                            placeholder="(11) 99999-8888"
-                            className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="cadastro-celular"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-slate-300">Turno *</Label>
-                        <Select 
-                          value={cadastroData.turno} 
-                          onValueChange={(v) => setCadastroData({...cadastroData, turno: v})}
-                        >
-                          <SelectTrigger className="bg-slate-900 border-slate-600 text-white" data-testid="cadastro-turno">
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {TURNOS.map(t => (
-                              <SelectItem key={t} value={t}>{t}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div>
@@ -351,11 +289,11 @@ export default function PortalColaboradorLoginPage() {
                         <div className="relative">
                           <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                           <Input
-                            value={cadastroData.empresa}
-                            onChange={(e) => setCadastroData({...cadastroData, empresa: e.target.value})}
+                            value={solicitacaoData.empresa}
+                            onChange={(e) => setSolicitacaoData({...solicitacaoData, empresa: e.target.value})}
                             placeholder="Empresa Ltda"
                             className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="cadastro-empresa"
+                            data-testid="solicitacao-empresa"
                           />
                         </div>
                       </div>
@@ -364,11 +302,54 @@ export default function PortalColaboradorLoginPage() {
                         <div className="relative">
                           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                           <Input
-                            value={cadastroData.cidade}
-                            onChange={(e) => setCadastroData({...cadastroData, cidade: e.target.value})}
+                            value={solicitacaoData.cidade}
+                            onChange={(e) => setSolicitacaoData({...solicitacaoData, cidade: e.target.value})}
                             placeholder="São Paulo"
                             className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="cadastro-cidade"
+                            data-testid="solicitacao-cidade"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label className="text-slate-300">Nome Completo *</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                        <Input
+                          value={solicitacaoData.nome_completo}
+                          onChange={(e) => setSolicitacaoData({...solicitacaoData, nome_completo: e.target.value})}
+                          placeholder="João da Silva"
+                          className="pl-10 bg-slate-900 border-slate-600 text-white"
+                          data-testid="solicitacao-nome"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-slate-300">CPF *</Label>
+                        <div className="relative">
+                          <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                          <Input
+                            value={solicitacaoData.cpf}
+                            onChange={(e) => setSolicitacaoData({...solicitacaoData, cpf: e.target.value})}
+                            placeholder="000.000.000-00"
+                            className="pl-10 bg-slate-900 border-slate-600 text-white"
+                            data-testid="solicitacao-cpf"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-slate-300">WhatsApp *</Label>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                          <Input
+                            value={solicitacaoData.whatsapp}
+                            onChange={(e) => setSolicitacaoData({...solicitacaoData, whatsapp: e.target.value})}
+                            placeholder="(11) 99999-8888"
+                            className="pl-10 bg-slate-900 border-slate-600 text-white"
+                            data-testid="solicitacao-whatsapp"
                           />
                         </div>
                       </div>
@@ -380,62 +361,31 @@ export default function PortalColaboradorLoginPage() {
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                         <Input
                           type="email"
-                          value={cadastroData.email}
-                          onChange={(e) => setCadastroData({...cadastroData, email: e.target.value})}
+                          value={solicitacaoData.email}
+                          onChange={(e) => setSolicitacaoData({...solicitacaoData, email: e.target.value})}
                           placeholder="seu@email.com"
                           className="pl-10 bg-slate-900 border-slate-600 text-white"
-                          data-testid="cadastro-email"
+                          data-testid="solicitacao-email"
                         />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-slate-300">Senha *</Label>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                          <Input
-                            type="password"
-                            value={cadastroData.senha}
-                            onChange={(e) => setCadastroData({...cadastroData, senha: e.target.value})}
-                            placeholder="••••••••"
-                            className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="cadastro-senha"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-slate-300">Confirmar Senha *</Label>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                          <Input
-                            type="password"
-                            value={cadastroData.confirmar_senha}
-                            onChange={(e) => setCadastroData({...cadastroData, confirmar_senha: e.target.value})}
-                            placeholder="••••••••"
-                            className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="cadastro-confirmar-senha"
-                          />
-                        </div>
                       </div>
                     </div>
                     
                     <Button 
                       type="submit" 
-                      className="w-full bg-teal-600 hover:bg-teal-700"
+                      className="w-full bg-amber-600 hover:bg-amber-700"
                       disabled={loading}
-                      data-testid="cadastro-btn"
+                      data-testid="solicitacao-btn"
                     >
                       {loading ? (
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />
                       ) : (
-                        <UserPlus className="w-4 h-4 mr-2" />
+                        <Send className="w-4 h-4 mr-2" />
                       )}
-                      Cadastrar e Aguardar Aprovação
+                      Enviar Solicitação
                     </Button>
                     
                     <p className="text-slate-500 text-xs text-center">
-                      Após o cadastro, o RH da sua empresa irá aprovar seu acesso.
+                      Você receberá um e-mail com as instruções em até 48 horas úteis.
                     </p>
                   </form>
                 </TabsContent>
