@@ -7,7 +7,8 @@ import {
   ArrowLeft, Plus, LinkIcon, Copy, Brain, Users, BarChart3, 
   ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
-  FileText, Shield, PenTool
+  FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
+  Send, Lock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,6 +60,12 @@ function EmpresaAvaliacaoNR1() {
     riscoModerado: 0,
     riscoAlto: 0
   });
+  
+  // Bloco Enviar Convite
+  const [colaboradores, setColaboradores] = useState([]);
+  const [selectedColaboradores, setSelectedColaboradores] = useState([]);
+  const [campanhaParaEnvio, setCampanhaParaEnvio] = useState(null);
+  const [loadingColaboradores, setLoadingColaboradores] = useState(false);
 
   const empresaId = user?.empresa_id || user?.tenant_id;
 
@@ -70,18 +77,25 @@ function EmpresaAvaliacaoNR1() {
 
   const fetchData = async () => {
     try {
-      const [empresaRes, campaignsRes, structureRes] = await Promise.all([
+      const [empresaRes, campaignsRes, structureRes, colaboradoresRes] = await Promise.all([
         axios.get(`${API}/empresas/${empresaId}`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: null })),
         axios.get(`${API}/nr1/company/${empresaId}/campaigns`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
-        axios.get(`${API}/nr1/company/${empresaId}/structure`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { departments: [], shifts: [] } }))
+        axios.get(`${API}/nr1/company/${empresaId}/structure`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { departments: [], shifts: [] } })),
+        axios.get(`${API}/empresa/${empresaId}/colaboradores`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] }))
       ]);
 
       setEmpresa(empresaRes.data);
       setCampaigns(campaignsRes.data || []);
       setStructure(structureRes.data || { departments: [], shifts: [] });
+      setColaboradores(colaboradoresRes.data || []);
+      
+      // Selecionar primeira campanha ativa para envio
+      const activeCampaigns = campaignsRes.data?.filter(c => c.status === 'ativa' || c.status === 'open') || [];
+      if (activeCampaigns.length > 0 && !campanhaParaEnvio) {
+        setCampanhaParaEnvio(activeCampaigns[0]);
+      }
       
       // Calcular stats das campanhas
-      const activeCampaigns = campaignsRes.data?.filter(c => c.status === 'ativa' || c.status === 'open') || [];
       const completedCampaigns = campaignsRes.data?.filter(c => c.status === 'encerrada' || c.status === 'closed') || [];
       const totalResponses = campaignsRes.data?.reduce((sum, c) => sum + (c.responses_count || c.response_count || 0), 0) || 0;
       
@@ -165,6 +179,64 @@ function EmpresaAvaliacaoNR1() {
   const getPublicSurveyUrl = () => {
     if (!selectedCampaign?.token) return '';
     return `${window.location.origin}/responder/${selectedCampaign.token}`;
+  };
+  
+  // Funções do bloco Enviar Convite
+  const getLinkCampanhaAtiva = () => {
+    if (!campanhaParaEnvio?.token) return '';
+    return `${window.location.origin}/responder/${campanhaParaEnvio.token}`;
+  };
+  
+  const toggleColaborador = (colabId) => {
+    setSelectedColaboradores(prev => 
+      prev.includes(colabId) 
+        ? prev.filter(id => id !== colabId)
+        : [...prev, colabId]
+    );
+  };
+  
+  const toggleAllColaboradores = () => {
+    if (selectedColaboradores.length === colaboradores.length) {
+      setSelectedColaboradores([]);
+    } else {
+      setSelectedColaboradores(colaboradores.map(c => c.id));
+    }
+  };
+  
+  const getMensagemConvite = (nome) => {
+    const link = getLinkCampanhaAtiva();
+    return `Olá${nome ? `, ${nome}` : ''}! A empresa iniciou a Campanha NR-1 de Avaliação Psicossocial. Sua resposta é 100% anônima e ajuda a melhorar o ambiente de trabalho. Responda em: ${link}`;
+  };
+  
+  const copiarMensagemSelecionados = () => {
+    const selecionados = colaboradores.filter(c => selectedColaboradores.includes(c.id));
+    if (selecionados.length === 0) {
+      toast.error('Selecione ao menos um colaborador');
+      return;
+    }
+    
+    // Se apenas 1, copia personalizada
+    if (selecionados.length === 1) {
+      const msg = getMensagemConvite(selecionados[0].nome?.split(' ')[0]);
+      navigator.clipboard.writeText(msg);
+      toast.success('Mensagem copiada!');
+      return;
+    }
+    
+    // Se múltiplos, copia genérica
+    const msg = getMensagemConvite('');
+    navigator.clipboard.writeText(msg);
+    toast.success(`Mensagem genérica copiada para ${selecionados.length} colaboradores!`);
+  };
+  
+  const copiarLinkCampanha = () => {
+    const link = getLinkCampanhaAtiva();
+    if (!link) {
+      toast.error('Nenhuma campanha ativa selecionada');
+      return;
+    }
+    navigator.clipboard.writeText(link);
+    toast.success('Link da campanha copiado!');
   };
 
   const toggleSector = (sectorId) => {
@@ -255,6 +327,153 @@ function EmpresaAvaliacaoNR1() {
                   </Link>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* ==================== BLOCO ENVIAR CONVITE ==================== */}
+        {isConfigured && campaigns.some(c => c.status === 'ativa' || c.status === 'open') && (
+          <Card className="bg-slate-800 border-slate-700" data-testid="bloco-enviar-convite">
+            <CardHeader className="border-b border-slate-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-teal-500/20 p-2 rounded-lg">
+                    <Send className="h-5 w-5 text-teal-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-white">Enviar Convite aos Colaboradores</CardTitle>
+                    <CardDescription className="text-slate-400">
+                      Selecione colaboradores e copie a mensagem com o link da campanha
+                    </CardDescription>
+                  </div>
+                </div>
+                {/* Seletor de campanha */}
+                <select
+                  value={campanhaParaEnvio?.id || ''}
+                  onChange={(e) => {
+                    const camp = campaigns.find(c => c.id === e.target.value);
+                    setCampanhaParaEnvio(camp);
+                  }}
+                  className="bg-slate-700 border-slate-600 text-white rounded-md px-3 py-2 text-sm"
+                  data-testid="select-campanha-envio"
+                >
+                  {campaigns
+                    .filter(c => c.status === 'ativa' || c.status === 'open')
+                    .map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))
+                  }
+                </select>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              {/* Card Anonimato Total */}
+              <div className="bg-gradient-to-r from-purple-500/10 to-teal-500/10 border border-purple-500/30 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <div className="bg-purple-500/20 p-2 rounded-lg">
+                    <Lock className="h-5 w-5 text-purple-400" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-purple-300 flex items-center gap-2">
+                      <Shield className="h-4 w-4" />
+                      Anonimato Total
+                    </h4>
+                    <p className="text-slate-300 text-sm mt-1">
+                      As respostas <strong>não identificam</strong> a pessoa individualmente. 
+                      Setores com <strong>menos de 5 respostas</strong> ficam como "insuficientes" e não entram no relatório de risco.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Link e botões de cópia */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 flex items-center gap-2 bg-slate-700/50 rounded-lg px-4 py-3">
+                  <LinkIcon className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                  <span className="text-sm text-slate-300 truncate" data-testid="link-campanha">
+                    {getLinkCampanhaAtiva() || 'Nenhuma campanha ativa'}
+                  </span>
+                </div>
+                <Button 
+                  onClick={copiarLinkCampanha}
+                  variant="outline"
+                  className="border-teal-500 text-teal-400 hover:bg-teal-500/10"
+                  data-testid="btn-copiar-link"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Link
+                </Button>
+              </div>
+              
+              {/* Lista de colaboradores */}
+              <div className="border border-slate-700 rounded-lg overflow-hidden">
+                <div className="bg-slate-700/50 px-4 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      checked={selectedColaboradores.length === colaboradores.length && colaboradores.length > 0}
+                      onCheckedChange={toggleAllColaboradores}
+                      data-testid="checkbox-selecionar-todos"
+                    />
+                    <span className="text-sm text-slate-300">
+                      {selectedColaboradores.length > 0 
+                        ? `${selectedColaboradores.length} selecionado(s)`
+                        : 'Selecionar todos'
+                      }
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-500">{colaboradores.length} colaboradores</span>
+                </div>
+                
+                <div className="max-h-64 overflow-y-auto">
+                  {colaboradores.length === 0 ? (
+                    <div className="p-8 text-center text-slate-500">
+                      <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p>Nenhum colaborador cadastrado</p>
+                    </div>
+                  ) : (
+                    colaboradores.map(colab => (
+                      <div 
+                        key={colab.id}
+                        className="flex items-center gap-3 px-4 py-3 border-t border-slate-700/50 hover:bg-slate-700/30 transition-colors"
+                        data-testid={`colaborador-${colab.id}`}
+                      >
+                        <Checkbox
+                          checked={selectedColaboradores.includes(colab.id)}
+                          onCheckedChange={() => toggleColaborador(colab.id)}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-white truncate">
+                            {colab.nome || colab.name || 'Sem nome'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-400 text-sm">
+                          <Phone className="h-4 w-4" />
+                          <span>{colab.telefone || colab.celular || colab.phone || colab.whatsapp || '-'}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+              
+              {/* Botão Copiar Mensagem */}
+              <Button 
+                onClick={copiarMensagemSelecionados}
+                disabled={selectedColaboradores.length === 0}
+                className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-700 disabled:text-slate-500"
+                data-testid="btn-copiar-mensagem"
+              >
+                <MessageSquare className="h-4 w-4 mr-2" />
+                Copiar Mensagem para WhatsApp/SMS
+              </Button>
+              
+              {/* Preview da mensagem */}
+              {selectedColaboradores.length > 0 && (
+                <div className="text-xs text-slate-500 bg-slate-700/30 rounded p-3">
+                  <p className="font-medium text-slate-400 mb-1">Preview da mensagem:</p>
+                  <p className="italic">"{getMensagemConvite(selectedColaboradores.length === 1 ? colaboradores.find(c => c.id === selectedColaboradores[0])?.nome?.split(' ')[0] : '')}"</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

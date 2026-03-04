@@ -285,10 +285,33 @@ async def get_survey_by_token(token: str):
     if campaign["status"] != "ativa":
         raise HTTPException(status_code=400, detail="Esta campanha não está aberta para respostas")
     
-    # Verificar período
+    # Verificar período - corrigir comparação timezone-aware
     now = datetime.now(timezone.utc)
-    start = datetime.fromisoformat(campaign["start_date"].replace("Z", "+00:00"))
-    end = datetime.fromisoformat(campaign["end_date"].replace("Z", "+00:00"))
+    
+    # Converter datas para timezone-aware (podem ser string YYYY-MM-DD ou datetime)
+    start_raw = campaign["start_date"]
+    end_raw = campaign["end_date"]
+    
+    def parse_date(date_val, is_end=False):
+        """Converte data para datetime timezone-aware"""
+        if isinstance(date_val, str):
+            # Se formato YYYY-MM-DD (sem hora)
+            if len(date_val) == 10 and "-" in date_val:
+                if is_end:
+                    # Para data final, usar 23:59:59
+                    return datetime.strptime(date_val, "%Y-%m-%d").replace(hour=23, minute=59, second=59, tzinfo=timezone.utc)
+                else:
+                    return datetime.strptime(date_val, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            # Se formato ISO com timezone
+            return datetime.fromisoformat(date_val.replace("Z", "+00:00"))
+        else:
+            # Se já é datetime
+            if date_val.tzinfo is None:
+                return date_val.replace(tzinfo=timezone.utc)
+            return date_val
+    
+    start = parse_date(start_raw, is_end=False)
+    end = parse_date(end_raw, is_end=True)
     
     if now < start:
         raise HTTPException(status_code=400, detail="Esta campanha ainda não iniciou")
