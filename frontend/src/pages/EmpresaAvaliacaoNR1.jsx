@@ -1700,134 +1700,58 @@ function EmpresaAvaliacaoNR1() {
           </CardContent>
         </Card>
 
-        {/* Fluxo Pós-Campanha */}
-        <Card className="bg-slate-800 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-teal-400" />
-              Fluxo Pós-Campanha
-            </CardTitle>
-            <CardDescription className="text-slate-400">
-              Após encerrar uma campanha, siga estes passos para compliance total
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {/* 1. Resultados */}
-              <div 
-                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-teal-500/50"
-                onClick={() => navigate('/dashboard/empresa/historico-campanhas')}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400 font-bold">
-                    1
-                  </div>
-                  <BarChart3 className="h-5 w-5 text-blue-400" />
-                </div>
-                <h4 className="font-semibold text-white mb-1">Ver Resultados</h4>
-                <p className="text-slate-400 text-xs">Análise de risco por setor e turno</p>
+        {/* ==================== BANNER PERSUASIVO (Rodapé) ==================== */}
+        <Card className="bg-gradient-to-r from-slate-800 via-teal-900/20 to-slate-800 border-teal-500/30" data-testid="banner-persuasivo">
+          <CardContent className="p-6">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6">
+              {/* Ícone */}
+              <div className="bg-teal-500/20 p-4 rounded-xl flex-shrink-0">
+                <Shield className="h-8 w-8 text-teal-400" />
               </div>
               
-              {/* 2. Setores de Risco */}
-              <div 
-                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-red-500/50"
-                onClick={() => navigate('/dashboard/empresa/setores-risco')}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center text-red-400 font-bold">
-                    2
+              {/* Conteúdo */}
+              <div className="flex-1">
+                <h3 className="text-xl font-semibold text-white mb-2">
+                  Análise inteligente + evidência auditável
+                </h3>
+                <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                  A plataforma interpreta as respostas de forma agregada e anônima, cruzando padrões por setor e 
+                  participação para identificar níveis de risco. Setores com menos de 5 respostas são tratados como 
+                  "insuficientes" para preservar o anonimato. A partir disso, o sistema sugere planos de ação e 
+                  modelos de evidência para compor a trilha de conformidade NR-1.
+                </p>
+                
+                {/* Bullets */}
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <div className="flex items-center gap-2 text-slate-300">
+                    <div className="w-1.5 h-1.5 rounded-full bg-teal-400"></div>
+                    <span>Anonimato por setor (mín. 5 respostas)</span>
                   </div>
-                  <AlertTriangle className="h-5 w-5 text-red-400" />
+                  <div className="flex items-center gap-2 text-slate-300">
+                    <div className="w-1.5 h-1.5 rounded-full bg-teal-400"></div>
+                    <span>Risco por setor + recomendações</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-300">
+                    <div className="w-1.5 h-1.5 rounded-full bg-teal-400"></div>
+                    <span>Trilha de evidências e relatório final</span>
+                  </div>
                 </div>
-                <h4 className="font-semibold text-white mb-1">Setores de Risco</h4>
-                <p className="text-slate-400 text-xs">Identificar e tratar setores críticos</p>
               </div>
               
-              {/* 3. Plano de Ação */}
-              <div 
-                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-purple-500/50"
-                onClick={() => navigate('/dashboard/empresa/plano-acao')}
+              {/* Botão */}
+              <Button 
+                variant="outline" 
+                className="border-teal-500/50 text-teal-400 hover:bg-teal-500/10 whitespace-nowrap"
+                onClick={() => scrollToSection('questionario')}
+                data-testid="btn-entender-metodologia"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center text-purple-400 font-bold">
-                    3
-                  </div>
-                  <Brain className="h-5 w-5 text-purple-400" />
-                </div>
-                <h4 className="font-semibold text-white mb-1">Plano de Ação</h4>
-                <p className="text-slate-400 text-xs">Criar ações de melhoria</p>
-              </div>
-              
-              {/* 4. Documentos e Assinaturas */}
-              <div 
-                className="bg-slate-700/50 rounded-xl p-4 hover:bg-slate-700 transition-colors cursor-pointer border border-slate-600 hover:border-green-500/50"
-                onClick={() => navigate('/dashboard/empresa/assinaturas')}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center text-green-400 font-bold">
-                    4
-                  </div>
-                  <PenTool className="h-5 w-5 text-green-400" />
-                </div>
-                <h4 className="font-semibold text-white mb-1">Documentos</h4>
-                <p className="text-slate-400 text-xs">Relatórios e assinaturas</p>
-              </div>
+                <HelpCircle className="h-4 w-4 mr-2" />
+                Entender a metodologia
+              </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate('/dashboard/empresa/plano-acao')}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="bg-purple-500/20 p-3 rounded-xl">
-                    <Brain className="h-6 w-6 text-purple-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-white">Plano de Ação</h3>
-                    <p className="text-slate-400 text-sm">Gerenciar ações de melhoria por setor</p>
-                  </div>
-                </div>
-                <ChevronRight className="h-5 w-5 text-slate-400" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-slate-800 border-slate-700 hover:border-teal-500/50 transition-colors cursor-pointer" onClick={() => navigate('/dashboard/empresa/historico-campanhas')}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="bg-blue-500/20 p-3 rounded-xl">
-                    <BarChart3 className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-white">Histórico de Campanhas</h3>
-                    <p className="text-slate-400 text-sm">Ver campanhas e resultados anteriores</p>
-                  </div>
-                </div>
-                <ChevronRight className="h-5 w-5 text-slate-400" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Info Banner */}
-        <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-6">
-          <div className="flex items-start gap-4">
-            <AlertTriangle className="h-6 w-6 text-blue-400 mt-0.5" />
-            <div>
-              <h4 className="font-semibold text-blue-400">Como funciona a avaliação?</h4>
-              <p className="text-slate-300 text-sm mt-1">
-                1. <strong>Crie uma campanha</strong> selecionando os setores e turnos a serem avaliados.<br/>
-                2. <strong>Ative a campanha</strong> para gerar o link de coleta.<br/>
-                3. <strong>Distribua o link</strong> aos colaboradores via email, WhatsApp ou QR Code.<br/>
-                4. <strong>Acompanhe os resultados</strong> em tempo real no painel.
-              </p>
-            </div>
-          </div>
-        </div>
       </main>
 
       {/* Modal Nova Campanha */}
