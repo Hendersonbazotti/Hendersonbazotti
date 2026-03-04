@@ -87,34 +87,126 @@ function EmpresaAvaliacaoNR1() {
   const setoresRef = useRef(null);
   const relatorioRef = useRef(null);
   
-  // Dados de demonstração para setores de risco (quando não há dados reais)
-  const dadosDemoSetores = [
-    { id: 'demo-1', nome: 'Produção', baixo: 5, medio: 15, alto: 20, totalRespostas: 40, totalColaboradores: 45, nivelRisco: 'alto' },
-    { id: 'demo-2', nome: 'Logística', baixo: 8, medio: 18, alto: 12, totalRespostas: 38, totalColaboradores: 42, nivelRisco: 'medio' },
-    { id: 'demo-3', nome: 'Administrativo', baixo: 12, medio: 10, alto: 3, totalRespostas: 25, totalColaboradores: 28, nivelRisco: 'baixo' },
-  ];
-  const dadosDemoInsuficientes = [
-    { id: 'demo-insuf-1', nome: 'TI', totalRespostas: 3 },
-    { id: 'demo-insuf-2', nome: 'Marketing', totalRespostas: 2 },
-  ];
+  // Estado para campanha selecionada na demo
+  const [campanhaDemo, setCampanhaDemo] = useState('campanha-1');
   
-  // Dados de demonstração para ações e evidências
-  const acoesDemoAlto = [
-    { id: 'acao_001', titulo: 'Revisão da Distribuição de Tarefas', categoria_risco: 'sobrecarga_trabalho', prioridade: 'alta', prazo_sugerido_dias: 30 },
-    { id: 'acao_004', titulo: 'Treinamento sobre Assédio Moral', categoria_risco: 'assedio_moral', prioridade: 'alta', prazo_sugerido_dias: 30 },
-  ];
-  const acoesDemoMedio = [
-    { id: 'acao_003', titulo: 'Implementação de Pausas Programadas', categoria_risco: 'sobrecarga_trabalho', prioridade: 'alta', prazo_sugerido_dias: 15 },
-    { id: 'acao_006', titulo: 'Reuniões de Feedback Individual', categoria_risco: 'assedio_moral', prioridade: 'media', prazo_sugerido_dias: 15 },
-  ];
-  const evidenciasDemoAlto = [
-    { codigo: 'EV-ACAO-001', nome: 'Planilha de Redistribuição de Tarefas', como_coletar: 'Documentar antes/depois da distribuição com assinaturas' },
-    { codigo: 'EV-ACAO-004', nome: 'Lista de Presença e Certificados', como_coletar: 'Coletar assinaturas no treinamento + avaliação aplicada' },
-  ];
-  const evidenciasDemoMedio = [
-    { codigo: 'EV-ACAO-003', nome: 'Registro de Pausas', como_coletar: 'Comunicado oficial + controle de pausas assinado' },
-    { codigo: 'EV-ACAO-006', nome: 'Atas de Feedback', como_coletar: 'Registrar reuniões com assinatura do colaborador' },
-  ];
+  // 3 Campanhas de Demonstração com dados completos e diferentes
+  const campanhasDemo = {
+    'campanha-1': {
+      id: 'campanha-1',
+      nome: 'Avaliação Q1 2026 - Matriz',
+      status: 'encerrada',
+      data: '15/01/2026',
+      respostas: 103,
+      setores: [
+        { id: 'prod-1', nome: 'Produção', baixo: 5, medio: 15, alto: 20, totalRespostas: 40, totalColaboradores: 45, nivelRisco: 'alto' },
+        { id: 'log-1', nome: 'Logística', baixo: 8, medio: 18, alto: 12, totalRespostas: 38, totalColaboradores: 42, nivelRisco: 'medio' },
+        { id: 'adm-1', nome: 'Administrativo', baixo: 12, medio: 10, alto: 3, totalRespostas: 25, totalColaboradores: 28, nivelRisco: 'baixo' },
+      ],
+      insuficientes: [
+        { id: 'ti-1', nome: 'TI', totalRespostas: 3 },
+        { id: 'mkt-1', nome: 'Marketing', totalRespostas: 2 },
+      ],
+      acoes: {
+        alto: [
+          { id: 'acao_001', titulo: 'Revisão da Distribuição de Tarefas', prioridade: 'alta', prazo_sugerido_dias: 30 },
+          { id: 'acao_004', titulo: 'Treinamento sobre Assédio Moral', prioridade: 'alta', prazo_sugerido_dias: 30 },
+        ],
+        medio: [
+          { id: 'acao_003', titulo: 'Implementação de Pausas Programadas', prioridade: 'alta', prazo_sugerido_dias: 15 },
+          { id: 'acao_006', titulo: 'Reuniões de Feedback Individual', prioridade: 'media', prazo_sugerido_dias: 15 },
+        ]
+      },
+      evidencias: {
+        alto: [
+          { codigo: 'EV-001', nome: 'Planilha de Redistribuição de Tarefas', como_coletar: 'Documentar antes/depois com assinaturas' },
+          { codigo: 'EV-004', nome: 'Lista de Presença e Certificados', como_coletar: 'Coletar assinaturas no treinamento' },
+        ],
+        medio: [
+          { codigo: 'EV-003', nome: 'Registro de Pausas', como_coletar: 'Comunicado oficial + controle assinado' },
+          { codigo: 'EV-006', nome: 'Atas de Feedback', como_coletar: 'Registrar reuniões com assinatura' },
+        ]
+      },
+      relatorio: { avaliacoes: 103, setoresAnalisados: 3, acoesPlanejadas: 8 }
+    },
+    'campanha-2': {
+      id: 'campanha-2',
+      nome: 'Avaliação Filial Sul - Fev/2026',
+      status: 'encerrada',
+      data: '28/02/2026',
+      respostas: 67,
+      setores: [
+        { id: 'com-2', nome: 'Comercial', baixo: 4, medio: 20, alto: 8, totalRespostas: 32, totalColaboradores: 35, nivelRisco: 'medio' },
+        { id: 'atend-2', nome: 'Atendimento', baixo: 3, medio: 12, alto: 15, totalRespostas: 30, totalColaboradores: 33, nivelRisco: 'alto' },
+        { id: 'fin-2', nome: 'Financeiro', baixo: 3, medio: 2, alto: 0, totalRespostas: 5, totalColaboradores: 6, nivelRisco: 'baixo' },
+      ],
+      insuficientes: [
+        { id: 'rh-2', nome: 'RH', totalRespostas: 4 },
+      ],
+      acoes: {
+        alto: [
+          { id: 'acao_010', titulo: 'Programa de Gestão do Estresse', prioridade: 'alta', prazo_sugerido_dias: 45 },
+          { id: 'acao_011', titulo: 'Revisão de Scripts de Atendimento', prioridade: 'alta', prazo_sugerido_dias: 20 },
+        ],
+        medio: [
+          { id: 'acao_012', titulo: 'Rodízio de Funções', prioridade: 'media', prazo_sugerido_dias: 30 },
+          { id: 'acao_013', titulo: 'Capacitação em Comunicação', prioridade: 'media', prazo_sugerido_dias: 25 },
+        ]
+      },
+      evidencias: {
+        alto: [
+          { codigo: 'EV-010', nome: 'Relatório do Programa de Estresse', como_coletar: 'Acompanhamento mensal com indicadores' },
+          { codigo: 'EV-011', nome: 'Scripts Revisados', como_coletar: 'Versões antes/depois aprovadas' },
+        ],
+        medio: [
+          { codigo: 'EV-012', nome: 'Cronograma de Rodízio', como_coletar: 'Planilha com datas e assinaturas' },
+          { codigo: 'EV-013', nome: 'Certificados de Capacitação', como_coletar: 'Lista de presença + avaliação' },
+        ]
+      },
+      relatorio: { avaliacoes: 67, setoresAnalisados: 3, acoesPlanejadas: 6 }
+    },
+    'campanha-3': {
+      id: 'campanha-3',
+      nome: 'Avaliação Técnica Q4 2025',
+      status: 'encerrada',
+      data: '10/12/2025',
+      respostas: 45,
+      setores: [
+        { id: 'eng-3', nome: 'Engenharia', baixo: 15, medio: 8, alto: 2, totalRespostas: 25, totalColaboradores: 28, nivelRisco: 'baixo' },
+        { id: 'qual-3', nome: 'Qualidade', baixo: 10, medio: 5, alto: 0, totalRespostas: 15, totalColaboradores: 16, nivelRisco: 'baixo' },
+        { id: 'manut-3', nome: 'Manutenção', baixo: 2, medio: 2, alto: 1, totalRespostas: 5, totalColaboradores: 8, nivelRisco: 'medio' },
+      ],
+      insuficientes: [],
+      acoes: {
+        alto: [],
+        medio: [
+          { id: 'acao_020', titulo: 'Melhoria na Comunicação de Turnos', prioridade: 'media', prazo_sugerido_dias: 20 },
+          { id: 'acao_021', titulo: 'Avaliação de EPIs', prioridade: 'baixa', prazo_sugerido_dias: 30 },
+        ]
+      },
+      evidencias: {
+        alto: [],
+        medio: [
+          { codigo: 'EV-020', nome: 'Atas de Passagem de Turno', como_coletar: 'Registro diário assinado' },
+          { codigo: 'EV-021', nome: 'Checklist de EPIs', como_coletar: 'Inspeção mensal documentada' },
+        ]
+      },
+      relatorio: { avaliacoes: 45, setoresAnalisados: 3, acoesPlanejadas: 3 }
+    }
+  };
+  
+  // Dados da campanha atualmente selecionada
+  const campanhaAtual = campanhasDemo[campanhaDemo];
+  
+  // Dados de demonstração para setores de risco (baseado na campanha selecionada)
+  const dadosDemoSetores = campanhaAtual.setores;
+  const dadosDemoInsuficientes = campanhaAtual.insuficientes;
+  
+  // Dados de demonstração para ações e evidências (baseado na campanha selecionada)
+  const acoesDemoAlto = campanhaAtual.acoes.alto;
+  const acoesDemoMedio = campanhaAtual.acoes.medio;
+  const evidenciasDemoAlto = campanhaAtual.evidencias.alto;
+  const evidenciasDemoMedio = campanhaAtual.evidencias.medio;
   
   // As 15 perguntas padrão NR-1 Psicossocial
   const perguntasNR1 = [
@@ -885,7 +977,14 @@ function EmpresaAvaliacaoNR1() {
         </div>
 
         {/* Lista de Campanhas */}
-        {campaigns.length > 0 && (
+        {(() => {
+          // Usar campanhas reais ou demo
+          const usarCampanhasDemo = campaigns.length === 0;
+          const campanhasParaMostrar = usarCampanhasDemo 
+            ? Object.values(campanhasDemo) 
+            : campaigns;
+          
+          return campanhasParaMostrar.length > 0 && (
           <Card ref={campanhasRef} id="campanhas" className="bg-slate-800 border-slate-700" data-testid="bloco-campanhas">
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -895,17 +994,94 @@ function EmpresaAvaliacaoNR1() {
                     Campanhas de Avaliação
                   </CardTitle>
                   <CardDescription className="text-slate-400">
-                    Gerencie suas campanhas agendadas, ativas e encerradas
+                    {usarCampanhasDemo 
+                      ? 'Clique em uma campanha para visualizar seus dados'
+                      : 'Gerencie suas campanhas agendadas, ativas e encerradas'}
                   </CardDescription>
                 </div>
-                <div className="bg-slate-700/50 text-slate-300 px-3 py-1 rounded-full text-sm">
-                  {campaigns.length} campanha{campaigns.length !== 1 ? 's' : ''}
+                <div className="flex items-center gap-2">
+                  {usarCampanhasDemo && (
+                    <div className="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-xs font-medium">
+                      DEMONSTRAÇÃO
+                    </div>
+                  )}
+                  <div className="bg-slate-700/50 text-slate-300 px-3 py-1 rounded-full text-sm">
+                    {campanhasParaMostrar.length} campanha{campanhasParaMostrar.length !== 1 ? 's' : ''}
+                  </div>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              {/* Ordenar campanhas: ativas primeiro, depois por data mais recente */}
-              {(() => {
+              {usarCampanhasDemo ? (
+                /* Campanhas Demo - Clicáveis */
+                <div className="divide-y divide-slate-700">
+                  {Object.values(campanhasDemo).map((campanha) => {
+                    const isSelected = campanhaDemo === campanha.id;
+                    return (
+                      <div 
+                        key={campanha.id} 
+                        onClick={() => setCampanhaDemo(campanha.id)}
+                        className={`p-4 cursor-pointer transition-all ${
+                          isSelected 
+                            ? 'bg-teal-500/10 border-l-4 border-teal-500' 
+                            : 'hover:bg-slate-700/50 border-l-4 border-transparent'
+                        }`}
+                        data-testid={`campanha-demo-${campanha.id}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className={`p-2 rounded-lg ${isSelected ? 'bg-teal-500/20' : 'bg-green-500/20'}`}>
+                              <CheckCircle className={`h-5 w-5 ${isSelected ? 'text-teal-400' : 'text-green-400'}`} />
+                            </div>
+                            <div>
+                              <h4 className={`font-semibold ${isSelected ? 'text-teal-400' : 'text-white'}`}>
+                                {campanha.nome}
+                              </h4>
+                              <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                                <span className="flex items-center gap-1">
+                                  <Users className="h-4 w-4" />
+                                  {campanha.respostas} respostas
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="h-4 w-4" />
+                                  {campanha.data}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Building className="h-4 w-4" />
+                                  {campanha.setores.length} setores
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            {isSelected && (
+                              <span className="bg-teal-500/20 text-teal-400 px-3 py-1 rounded-full text-xs font-medium">
+                                Visualizando
+                              </span>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className={`border-slate-600 ${isSelected ? 'text-teal-400 border-teal-500' : 'text-slate-300'} hover:bg-slate-700`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCampanhaDemo(campanha.id);
+                                toast.success(`Visualizando: ${campanha.nome}`);
+                              }}
+                            >
+                              <BarChart3 className="h-4 w-4 mr-1" />
+                              Ver Dados
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+              /* Campanhas Reais */
+              (() => {
                 const sortedCampaigns = [...campaigns].sort((a, b) => {
                   // Prioridade por status: ativas > agendadas/rascunho > encerradas
                   const statusPriority = {
@@ -1045,10 +1221,99 @@ function EmpresaAvaliacaoNR1() {
                     )}
                   </>
                 );
-              })()}
+              })()
+              )}
             </CardContent>
           </Card>
-        )}
+        );
+        })()}
+
+        {/* ==================== BLOCO CAMPANHAS DEMO (Sempre visível para demonstração) ==================== */}
+        <Card className="bg-gradient-to-r from-purple-900/30 to-slate-800 border-purple-500/30" data-testid="bloco-campanhas-demo">
+          <CardHeader className="border-b border-purple-500/20">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-purple-500/20 p-2 rounded-lg">
+                  <Eye className="h-5 w-5 text-purple-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    Visualizar Campanhas (Demo)
+                    <span className="bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full text-xs font-medium">
+                      DEMONSTRAÇÃO
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Clique em uma campanha para visualizar seus dados de setores, ações e relatório
+                  </CardDescription>
+                </div>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {Object.values(campanhasDemo).map((campanha) => {
+                const isSelected = campanhaDemo === campanha.id;
+                const riscoPrincipal = campanha.setores[0]?.nivelRisco || 'medio';
+                
+                return (
+                  <div 
+                    key={campanha.id} 
+                    onClick={() => {
+                      setCampanhaDemo(campanha.id);
+                      toast.success(`Visualizando: ${campanha.nome}`);
+                    }}
+                    className={`rounded-lg p-4 cursor-pointer transition-all border-2 ${
+                      isSelected 
+                        ? 'bg-teal-500/10 border-teal-500 shadow-lg shadow-teal-500/20' 
+                        : 'bg-slate-700/30 border-slate-600 hover:border-purple-500/50 hover:bg-slate-700/50'
+                    }`}
+                    data-testid={`campanha-demo-${campanha.id}`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className={`p-1.5 rounded ${isSelected ? 'bg-teal-500/20' : 'bg-slate-600'}`}>
+                        <CheckCircle className={`h-4 w-4 ${isSelected ? 'text-teal-400' : 'text-slate-400'}`} />
+                      </div>
+                      {isSelected && (
+                        <span className="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs font-medium">
+                          Ativo
+                        </span>
+                      )}
+                    </div>
+                    <h4 className={`font-semibold text-sm mb-1 ${isSelected ? 'text-teal-400' : 'text-white'}`}>
+                      {campanha.nome}
+                    </h4>
+                    <div className="space-y-1 text-xs text-slate-400">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-3 w-3" />
+                        {campanha.respostas} respostas
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Building className="h-3 w-3" />
+                        {campanha.setores.length} setores
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {campanha.data}
+                      </div>
+                    </div>
+                    <div className="mt-2 pt-2 border-t border-slate-600/50">
+                      <span className={`text-xs px-2 py-0.5 rounded ${
+                        riscoPrincipal === 'alto' ? 'bg-red-500/20 text-red-400' :
+                        riscoPrincipal === 'medio' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'
+                      }`}>
+                        Risco {riscoPrincipal === 'alto' ? 'Alto' : riscoPrincipal === 'medio' ? 'Médio' : 'Baixo'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-xs text-slate-500 mt-3 text-center">
+              Os dados abaixo (setores, ações, evidências e relatório) são atualizados conforme a campanha selecionada
+            </p>
+          </CardContent>
+        </Card>
 
         {/* ==================== BLOCO SETORES DE RISCO ==================== */}
         {(() => {
@@ -1321,17 +1586,17 @@ function EmpresaAvaliacaoNR1() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
                 <p className="text-xs text-slate-400 mb-1">Total de Colaboradores Avaliados</p>
-                <p className="text-2xl font-bold text-white">{stats.totalAvaliacoes || '103'}</p>
-                <p className="text-xs text-slate-500 mt-1">Últimas campanhas consolidadas</p>
+                <p className="text-2xl font-bold text-white">{campanhaAtual?.relatorio?.avaliacoes || stats.totalAvaliacoes || '103'}</p>
+                <p className="text-xs text-slate-500 mt-1">{campanhaAtual?.nome || 'Últimas campanhas consolidadas'}</p>
               </div>
               <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
                 <p className="text-xs text-slate-400 mb-1">Setores Analisados</p>
-                <p className="text-2xl font-bold text-white">{setoresRisco.length || '3'}</p>
+                <p className="text-2xl font-bold text-white">{campanhaAtual?.relatorio?.setoresAnalisados || setoresRisco.length || '3'}</p>
                 <p className="text-xs text-slate-500 mt-1">Com ≥5 respostas válidas</p>
               </div>
               <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
                 <p className="text-xs text-slate-400 mb-1">Ações Planejadas</p>
-                <p className="text-2xl font-bold text-teal-400">8</p>
+                <p className="text-2xl font-bold text-teal-400">{campanhaAtual?.relatorio?.acoesPlanejadas || '8'}</p>
                 <p className="text-xs text-slate-500 mt-1">Plano de ação gerado</p>
               </div>
             </div>
