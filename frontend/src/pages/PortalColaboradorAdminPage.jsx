@@ -6,7 +6,8 @@ import {
   Users, CheckCircle2, Clock, ChevronRight, X, Loader2,
   PieChart, List, MessageCircle, Archive, RefreshCw,
   AlertCircle, ThumbsUp, ExternalLink, Monitor, UserCheck,
-  UserX, Mail, Phone, Search, CreditCard
+  UserX, Mail, Phone, Search, CreditCard, Heart, Shield,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -37,6 +38,23 @@ const STATUS_SUGESTAO = {
   em_analise: { label: 'Em Análise', color: 'bg-amber-100 text-amber-700' },
   respondida: { label: 'Respondida', color: 'bg-green-100 text-green-700' },
   arquivada: { label: 'Arquivada', color: 'bg-slate-100 text-slate-700' }
+};
+
+// Status de denúncias
+const STATUS_DENUNCIA = {
+  nova: { label: 'Nova', color: 'bg-red-100 text-red-700' },
+  em_analise: { label: 'Em Análise', color: 'bg-amber-100 text-amber-700' },
+  encerrada: { label: 'Encerrada', color: 'bg-green-100 text-green-700' }
+};
+
+// Tipos de denúncia
+const TIPOS_DENUNCIA = {
+  assedio_moral: 'Assédio Moral',
+  assedio_sexual: 'Assédio Sexual',
+  discriminacao: 'Discriminação',
+  fraude: 'Fraude/Corrupção',
+  seguranca: 'Risco de Segurança',
+  outros: 'Outros'
 };
 
 function PortalColaboradorAdminPage() {
@@ -70,8 +88,9 @@ function PortalColaboradorAdminPage() {
     tipo: 'enquete',
     titulo: '',
     descricao: '',
-    opcoes: ['', '', ''],
-    gerar_evidencia: true
+    perguntas: [{ texto: '', opcoes: ['', ''], obrigatoria: true }],
+    gerar_evidencia: true,
+    anonima: false
   });
   
   // Sugestões
@@ -91,6 +110,16 @@ function PortalColaboradorAdminPage() {
   const [motivoNaoEncontrado, setMotivoNaoEncontrado] = useState('');
   const [filtroSolicitacao, setFiltroSolicitacao] = useState('pendente');
   
+  // Denúncias/Ouvidoria
+  const [denuncias, setDenuncias] = useState([]);
+  const [showDenunciaModal, setShowDenunciaModal] = useState(false);
+  const [selectedDenuncia, setSelectedDenuncia] = useState(null);
+  const [filtroDenuncia, setFiltroDenuncia] = useState('nova');
+  
+  // Familiares Telemedicina
+  const [familiares, setFamiliares] = useState([]);
+  const [filtroFamiliar, setFiltroFamiliar] = useState('pendente');
+  
   const [saving, setSaving] = useState(false);
 
   // Carregar dados iniciais
@@ -109,7 +138,9 @@ function PortalColaboradorAdminPage() {
           loadPublicacoes(empresaId),
           loadEnquetes(empresaId),
           loadSugestoes(empresaId),
-          loadSolicitacoes(empresaId)
+          loadSolicitacoes(empresaId),
+          loadDenuncias(empresaId),
+          loadFamiliares(empresaId)
         ]);
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
@@ -186,6 +217,30 @@ function PortalColaboradorAdminPage() {
     }
   };
 
+  const loadDenuncias = async (empresaId) => {
+    try {
+      const response = await axios.get(
+        `${API}/api/portal-admin/${empresaId}/denuncias`,
+        getAuthHeaders()
+      );
+      setDenuncias(response.data.denuncias || []);
+    } catch (error) {
+      console.error('Erro ao carregar denúncias:', error);
+    }
+  };
+
+  const loadFamiliares = async (empresaId) => {
+    try {
+      const response = await axios.get(
+        `${API}/api/portal-admin/${empresaId}/familiares-pendentes?status=todos`,
+        getAuthHeaders()
+      );
+      setFamiliares(response.data.familiares || []);
+    } catch (error) {
+      console.error('Erro ao carregar familiares:', error);
+    }
+  };
+
   const refreshData = useCallback(() => {
     if (companyId) {
       loadStats(companyId);
@@ -193,6 +248,8 @@ function PortalColaboradorAdminPage() {
       loadEnquetes(companyId);
       loadSugestoes(companyId);
       loadSolicitacoes(companyId);
+      loadDenuncias(companyId);
+      loadFamiliares(companyId);
     }
   }, [companyId]);
 
@@ -368,10 +425,21 @@ function PortalColaboradorAdminPage() {
       return;
     }
     
-    const opcoesValidas = enqueteForm.opcoes.filter(o => o.trim() !== '');
-    if (opcoesValidas.length < 2) {
-      toast.error('Adicione pelo menos 2 opções');
+    // Validar perguntas
+    const perguntasValidas = enqueteForm.perguntas.filter(p => p.texto.trim() !== '');
+    if (perguntasValidas.length === 0) {
+      toast.error('Adicione pelo menos 1 pergunta');
       return;
+    }
+    
+    // Validar opções em cada pergunta
+    for (let i = 0; i < perguntasValidas.length; i++) {
+      const opcoesValidas = perguntasValidas[i].opcoes.filter(o => o.trim() !== '');
+      if (opcoesValidas.length < 2) {
+        toast.error(`Pergunta ${i + 1} deve ter pelo menos 2 opções`);
+        return;
+      }
+      perguntasValidas[i].opcoes = opcoesValidas;
     }
     
     setSaving(true);
@@ -379,8 +447,12 @@ function PortalColaboradorAdminPage() {
       await axios.post(
         `${API}/api/portal-admin/${companyId}/enquetes`,
         {
-          ...enqueteForm,
-          opcoes: opcoesValidas.map(texto => ({ texto }))
+          tipo: enqueteForm.tipo,
+          titulo: enqueteForm.titulo,
+          descricao: enqueteForm.descricao,
+          perguntas: perguntasValidas,
+          gerar_evidencia: enqueteForm.gerar_evidencia,
+          anonima: enqueteForm.anonima
         },
         getAuthHeaders()
       );
@@ -391,8 +463,9 @@ function PortalColaboradorAdminPage() {
         tipo: 'enquete',
         titulo: '',
         descricao: '',
-        opcoes: ['', '', ''],
-        gerar_evidencia: true
+        perguntas: [{ texto: '', opcoes: ['', ''], obrigatoria: true }],
+        gerar_evidencia: true,
+        anonima: false
       });
       refreshData();
     } catch (error) {
@@ -446,26 +519,116 @@ function PortalColaboradorAdminPage() {
     }
   };
 
-  const addOpcao = () => {
+  // Funções para perguntas
+  const addPergunta = () => {
     setEnqueteForm(prev => ({
       ...prev,
-      opcoes: [...prev.opcoes, '']
+      perguntas: [...prev.perguntas, { texto: '', opcoes: ['', ''], obrigatoria: true }]
     }));
   };
 
-  const removeOpcao = (index) => {
-    if (enqueteForm.opcoes.length <= 2) return;
+  const removePergunta = (index) => {
+    if (enqueteForm.perguntas.length <= 1) return;
     setEnqueteForm(prev => ({
       ...prev,
-      opcoes: prev.opcoes.filter((_, i) => i !== index)
+      perguntas: prev.perguntas.filter((_, i) => i !== index)
     }));
   };
 
-  const updateOpcao = (index, value) => {
+  const updatePergunta = (index, field, value) => {
     setEnqueteForm(prev => ({
       ...prev,
-      opcoes: prev.opcoes.map((o, i) => i === index ? value : o)
+      perguntas: prev.perguntas.map((p, i) => 
+        i === index ? { ...p, [field]: value } : p
+      )
     }));
+  };
+
+  const addOpcaoToPergunta = (perguntaIndex) => {
+    setEnqueteForm(prev => ({
+      ...prev,
+      perguntas: prev.perguntas.map((p, i) => 
+        i === perguntaIndex ? { ...p, opcoes: [...p.opcoes, ''] } : p
+      )
+    }));
+  };
+
+  const removeOpcaoFromPergunta = (perguntaIndex, opcaoIndex) => {
+    const pergunta = enqueteForm.perguntas[perguntaIndex];
+    if (pergunta.opcoes.length <= 2) return;
+    setEnqueteForm(prev => ({
+      ...prev,
+      perguntas: prev.perguntas.map((p, i) => 
+        i === perguntaIndex ? { ...p, opcoes: p.opcoes.filter((_, oi) => oi !== opcaoIndex) } : p
+      )
+    }));
+  };
+
+  const updateOpcaoInPergunta = (perguntaIndex, opcaoIndex, value) => {
+    setEnqueteForm(prev => ({
+      ...prev,
+      perguntas: prev.perguntas.map((p, i) => 
+        i === perguntaIndex ? { 
+          ...p, 
+          opcoes: p.opcoes.map((o, oi) => oi === opcaoIndex ? value : o) 
+        } : p
+      )
+    }));
+  };
+
+  // ===================== DENÚNCIAS/OUVIDORIA =====================
+
+  const handleAtualizarDenuncia = async (status) => {
+    if (!selectedDenuncia) return;
+    
+    setSaving(true);
+    try {
+      await axios.put(
+        `${API}/api/portal-admin/${companyId}/denuncias/${selectedDenuncia.id}`,
+        { status },
+        getAuthHeaders()
+      );
+      toast.success('Denúncia atualizada');
+      setShowDenunciaModal(false);
+      loadDenuncias(companyId);
+    } catch (error) {
+      toast.error('Erro ao atualizar denúncia');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ===================== FAMILIARES TELEMEDICINA =====================
+
+  const handleAprovarFamiliar = async (familiarId) => {
+    try {
+      await axios.put(
+        `${API}/api/portal-admin/${companyId}/familiares/${familiarId}/aprovar`,
+        {},
+        getAuthHeaders()
+      );
+      toast.success('Familiar aprovado!');
+      loadFamiliares(companyId);
+      loadStats(companyId);
+    } catch (error) {
+      toast.error('Erro ao aprovar familiar');
+    }
+  };
+
+  const handleRejeitarFamiliar = async (familiarId) => {
+    if (!window.confirm('Rejeitar este familiar?')) return;
+    try {
+      await axios.put(
+        `${API}/api/portal-admin/${companyId}/familiares/${familiarId}/rejeitar`,
+        {},
+        getAuthHeaders()
+      );
+      toast.success('Familiar rejeitado');
+      loadFamiliares(companyId);
+      loadStats(companyId);
+    } catch (error) {
+      toast.error('Erro ao rejeitar familiar');
+    }
   };
 
   // ===================== SUGESTÕES =====================
@@ -609,7 +772,7 @@ function PortalColaboradorAdminPage() {
 
           {/* Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-            <TabsList className="bg-white border">
+            <TabsList className="bg-white border flex-wrap">
               <TabsTrigger value="publicacoes" className="data-[state=active]:bg-purple-50">
                 <FileText className="h-4 w-4 mr-2" />
                 Publicações
@@ -622,6 +785,24 @@ function PortalColaboradorAdminPage() {
                 <MessageSquare className="h-4 w-4 mr-2" />
                 Sugestões
               </TabsTrigger>
+              <TabsTrigger value="ouvidoria" className="data-[state=active]:bg-red-50 data-[state=active]:text-red-700">
+                <AlertTriangle className="h-4 w-4 mr-2" />
+                Ouvidoria
+                {stats?.denuncias?.novas > 0 && (
+                  <Badge className="ml-2 bg-red-500 text-white text-xs">
+                    {stats.denuncias.novas}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="familiares" className="data-[state=active]:bg-rose-50 data-[state=active]:text-rose-700">
+                <Heart className="h-4 w-4 mr-2" />
+                Familiares
+                {stats?.familiares?.pendentes > 0 && (
+                  <Badge className="ml-2 bg-rose-500 text-white text-xs">
+                    {stats.familiares.pendentes}
+                  </Badge>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="solicitacoes" className="data-[state=active]:bg-amber-50 data-[state=active]:text-amber-700">
                 <UserCheck className="h-4 w-4 mr-2" />
                 Solicitações
@@ -633,7 +814,7 @@ function PortalColaboradorAdminPage() {
               </TabsTrigger>
               <TabsTrigger value="visualizacao" className="data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700">
                 <Monitor className="h-4 w-4 mr-2" />
-                Visualização do Portal
+                Preview
               </TabsTrigger>
             </TabsList>
 
@@ -950,6 +1131,190 @@ function PortalColaboradorAdminPage() {
               </Card>
             </TabsContent>
 
+            {/* ===================== TAB OUVIDORIA ===================== */}
+            <TabsContent value="ouvidoria" data-testid="tab-ouvidoria">
+              <Card className="bg-white">
+                <CardHeader className="flex flex-row items-center justify-between border-b">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <AlertTriangle className="h-5 w-5 text-red-600" />
+                      Ouvidoria / Denúncias
+                    </CardTitle>
+                    <CardDescription>
+                      Denúncias enviadas pelos colaboradores. Tratamento confidencial.
+                    </CardDescription>
+                  </div>
+                  <Select value={filtroDenuncia} onValueChange={setFiltroDenuncia}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="nova">Novas</SelectItem>
+                      <SelectItem value="em_analise">Em Análise</SelectItem>
+                      <SelectItem value="encerrada">Encerradas</SelectItem>
+                      <SelectItem value="todas">Todas</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardHeader>
+                <CardContent className="p-4">
+                  {denuncias.filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia).length === 0 ? (
+                    <div className="text-center py-12 text-slate-400">
+                      <Shield className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Nenhuma denúncia {filtroDenuncia !== 'todas' ? `com status "${STATUS_DENUNCIA[filtroDenuncia]?.label}"` : ''}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {denuncias
+                        .filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia)
+                        .map(denuncia => (
+                        <div 
+                          key={denuncia.id}
+                          className="border rounded-lg p-4 hover:border-red-200 transition-colors"
+                          data-testid={`denuncia-${denuncia.id}`}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Badge className={STATUS_DENUNCIA[denuncia.status]?.color || 'bg-slate-100'}>
+                                  {STATUS_DENUNCIA[denuncia.status]?.label || denuncia.status}
+                                </Badge>
+                                <Badge variant="outline" className="text-xs">
+                                  {TIPOS_DENUNCIA[denuncia.tipo] || denuncia.tipo}
+                                </Badge>
+                                {denuncia.anonima ? (
+                                  <Badge variant="secondary" className="text-xs">Anônima</Badge>
+                                ) : (
+                                  <Badge variant="outline" className="text-xs bg-blue-50">Identificada</Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-slate-700 whitespace-pre-wrap">
+                                {denuncia.descricao || denuncia.mensagem || 'Sem descrição'}
+                              </p>
+                              <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                                <span>{new Date(denuncia.created_at).toLocaleDateString('pt-BR', { 
+                                  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+                                })}</span>
+                                {!denuncia.anonima && denuncia.colaborador_nome && (
+                                  <span className="text-blue-600">Colaborador: {denuncia.colaborador_nome}</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => { setSelectedDenuncia(denuncia); setShowDenunciaModal(true); }}
+                                data-testid={`analisar-denuncia-${denuncia.id}`}
+                              >
+                                <Eye className="h-4 w-4 mr-1" />
+                                Analisar
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* ===================== TAB FAMILIARES TELEMEDICINA ===================== */}
+            <TabsContent value="familiares" data-testid="tab-familiares">
+              <Card className="bg-white">
+                <CardHeader className="flex flex-row items-center justify-between border-b">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Heart className="h-5 w-5 text-rose-600" />
+                      Familiares - Telemedicina
+                    </CardTitle>
+                    <CardDescription>
+                      Familiares cadastrados pelos colaboradores para acesso à telemedicina
+                    </CardDescription>
+                  </div>
+                  <Select value={filtroFamiliar} onValueChange={setFiltroFamiliar}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pendente">Pendentes</SelectItem>
+                      <SelectItem value="aprovado">Aprovados</SelectItem>
+                      <SelectItem value="rejeitado">Rejeitados</SelectItem>
+                      <SelectItem value="todos">Todos</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardHeader>
+                <CardContent className="p-4">
+                  {familiares.filter(f => filtroFamiliar === 'todos' || f.status === filtroFamiliar).length === 0 ? (
+                    <div className="text-center py-12 text-slate-400">
+                      <Heart className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Nenhum familiar {filtroFamiliar !== 'todos' ? `com status "${filtroFamiliar}"` : 'cadastrado'}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {familiares
+                        .filter(f => filtroFamiliar === 'todos' || f.status === filtroFamiliar)
+                        .map(familiar => (
+                        <div 
+                          key={familiar.id}
+                          className="border rounded-lg p-4 hover:border-rose-200 transition-colors"
+                          data-testid={`familiar-${familiar.id}`}
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className="font-medium">{familiar.nome_completo}</h4>
+                                <Badge className={
+                                  familiar.status === 'pendente' ? 'bg-amber-100 text-amber-700' :
+                                  familiar.status === 'aprovado' ? 'bg-green-100 text-green-700' :
+                                  'bg-red-100 text-red-700'
+                                }>
+                                  {familiar.status === 'pendente' ? 'Pendente' :
+                                   familiar.status === 'aprovado' ? 'Aprovado' : 'Rejeitado'}
+                                </Badge>
+                                <Badge variant="outline" className="text-xs">
+                                  {familiar.parentesco}
+                                </Badge>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-sm text-slate-600">
+                                <p><span className="text-slate-400">CPF:</span> {familiar.cpf}</p>
+                                <p><span className="text-slate-400">Nascimento:</span> {familiar.data_nascimento}</p>
+                                <p><span className="text-slate-400">Colaborador:</span> {familiar.colaborador_nome || 'N/A'}</p>
+                                <p><span className="text-slate-400">Cadastrado:</span> {new Date(familiar.created_at).toLocaleDateString('pt-BR')}</p>
+                              </div>
+                            </div>
+                            {familiar.status === 'pendente' && (
+                              <div className="flex flex-col gap-1">
+                                <Button
+                                  size="sm"
+                                  className="bg-green-600 hover:bg-green-700"
+                                  onClick={() => handleAprovarFamiliar(familiar.id)}
+                                  data-testid={`aprovar-familiar-${familiar.id}`}
+                                >
+                                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                                  Aprovar
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-red-600 border-red-200 hover:bg-red-50"
+                                  onClick={() => handleRejeitarFamiliar(familiar.id)}
+                                  data-testid={`rejeitar-familiar-${familiar.id}`}
+                                >
+                                  <X className="h-4 w-4 mr-1" />
+                                  Rejeitar
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             {/* ===================== TAB SOLICITAÇÕES DE ATIVAÇÃO ===================== */}
             <TabsContent value="solicitacoes">
               <Card className="bg-white">
@@ -1241,84 +1606,147 @@ function PortalColaboradorAdminPage() {
 
       {/* ===================== MODAL ENQUETE ===================== */}
       <Dialog open={showEnqueteModal} onOpenChange={setShowEnqueteModal}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Nova Enquete</DialogTitle>
             <DialogDescription>
-              Crie uma pesquisa para os colaboradores
+              Crie uma pesquisa com múltiplas perguntas
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
             <div>
-              <Label>Título *</Label>
+              <Label>Título da Enquete *</Label>
               <Input
                 value={enqueteForm.titulo}
                 onChange={(e) => setEnqueteForm({...enqueteForm, titulo: e.target.value})}
-                placeholder="Pergunta da enquete"
+                placeholder="Ex: Pesquisa de Clima Organizacional"
                 data-testid="titulo-enquete"
               />
             </div>
             
             <div>
               <Label>Descrição (opcional)</Label>
-              <Input
+              <Textarea
                 value={enqueteForm.descricao}
                 onChange={(e) => setEnqueteForm({...enqueteForm, descricao: e.target.value})}
-                placeholder="Contexto adicional"
+                placeholder="Contexto adicional sobre a pesquisa"
+                rows={2}
               />
             </div>
-            
-            <div>
-              <Label className="flex items-center justify-between">
-                <span>Opções de Resposta *</span>
+
+            {/* Perguntas */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-base font-semibold">Perguntas</Label>
                 <Button 
                   type="button" 
-                  variant="ghost" 
+                  variant="outline" 
                   size="sm"
-                  onClick={addOpcao}
+                  onClick={addPergunta}
                 >
                   <Plus className="h-4 w-4 mr-1" />
-                  Adicionar
+                  Adicionar Pergunta
                 </Button>
-              </Label>
-              <div className="space-y-2 mt-2">
-                {enqueteForm.opcoes.map((opt, i) => (
-                  <div key={i} className="flex gap-2">
-                    <Input
-                      value={opt}
-                      onChange={(e) => updateOpcao(i, e.target.value)}
-                      placeholder={`Opção ${i + 1}`}
-                      data-testid={`opcao-${i}`}
-                    />
-                    {enqueteForm.opcoes.length > 2 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeOpcao(i)}
-                      >
-                        <X className="h-4 w-4 text-red-500" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
               </div>
+
+              {enqueteForm.perguntas.map((pergunta, pIndex) => (
+                <Card key={pIndex} className="p-4 bg-slate-50">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1">
+                        <Label className="text-xs text-slate-500">Pergunta {pIndex + 1}</Label>
+                        <Input
+                          value={pergunta.texto}
+                          onChange={(e) => updatePergunta(pIndex, 'texto', e.target.value)}
+                          placeholder="Digite a pergunta"
+                          data-testid={`pergunta-${pIndex}`}
+                        />
+                      </div>
+                      {enqueteForm.perguntas.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removePergunta(pIndex)}
+                          className="mt-5"
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-xs text-slate-500">Opções de Resposta</Label>
+                        <Button 
+                          type="button" 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => addOpcaoToPergunta(pIndex)}
+                        >
+                          <Plus className="h-3 w-3 mr-1" />
+                          Opção
+                        </Button>
+                      </div>
+                      <div className="space-y-2">
+                        {pergunta.opcoes.map((opcao, oIndex) => (
+                          <div key={oIndex} className="flex gap-2">
+                            <Input
+                              value={opcao}
+                              onChange={(e) => updateOpcaoInPergunta(pIndex, oIndex, e.target.value)}
+                              placeholder={`Opção ${oIndex + 1}`}
+                              className="text-sm"
+                              data-testid={`pergunta-${pIndex}-opcao-${oIndex}`}
+                            />
+                            {pergunta.opcoes.length > 2 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeOpcaoFromPergunta(pIndex, oIndex)}
+                              >
+                                <X className="h-4 w-4 text-red-500" />
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
             </div>
-            
-            <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
-              <input
-                type="checkbox"
-                id="gerar_evidencia"
-                checked={enqueteForm.gerar_evidencia}
-                onChange={(e) => setEnqueteForm({...enqueteForm, gerar_evidencia: e.target.checked})}
-                className="rounded border-green-300"
-              />
-              <Label htmlFor="gerar_evidencia" className="font-normal text-green-800">
-                <span className="font-medium">Gerar evidência automática</span>
-                <br />
-                <span className="text-xs">Cada resposta criará um registro no Arquivo Central</span>
-              </Label>
+
+            {/* Configurações */}
+            <div className="space-y-3 pt-2 border-t">
+              <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
+                <input
+                  type="checkbox"
+                  id="gerar_evidencia"
+                  checked={enqueteForm.gerar_evidencia}
+                  onChange={(e) => setEnqueteForm({...enqueteForm, gerar_evidencia: e.target.checked})}
+                  className="rounded border-green-300"
+                />
+                <Label htmlFor="gerar_evidencia" className="font-normal text-green-800">
+                  <span className="font-medium">Gerar evidência automática</span>
+                  <span className="text-xs ml-2">- Cada resposta criará um registro no Arquivo Central</span>
+                </Label>
+              </div>
+
+              <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <input
+                  type="checkbox"
+                  id="anonima"
+                  checked={enqueteForm.anonima}
+                  onChange={(e) => setEnqueteForm({...enqueteForm, anonima: e.target.checked})}
+                  className="rounded border-blue-300"
+                />
+                <Label htmlFor="anonima" className="font-normal text-blue-800">
+                  <span className="font-medium">Enquete anônima</span>
+                  <span className="text-xs ml-2">- Não registrar quem respondeu</span>
+                </Label>
+              </div>
             </div>
             
             <div className="flex gap-3 pt-2">
@@ -1345,7 +1773,7 @@ function PortalColaboradorAdminPage() {
 
       {/* ===================== MODAL RESULTADOS ===================== */}
       <Dialog open={showResultadosModal} onOpenChange={setShowResultadosModal}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <PieChart className="h-5 w-5 text-purple-600" />
@@ -1361,12 +1789,16 @@ function PortalColaboradorAdminPage() {
               {/* Stats */}
               <div className="flex gap-4 p-4 bg-slate-50 rounded-lg">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-purple-600">{selectedEnquete.total_respostas}</p>
+                  <p className="text-2xl font-bold text-purple-600">{selectedEnquete.total_respostas || 0}</p>
                   <p className="text-xs text-slate-500">Respostas</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-slate-900">{selectedEnquete.opcoes?.length || 0}</p>
-                  <p className="text-xs text-slate-500">Opções</p>
+                  <p className="text-2xl font-bold text-slate-900">{selectedEnquete.total_perguntas || selectedEnquete.perguntas?.length || selectedEnquete.opcoes?.length || 0}</p>
+                  <p className="text-xs text-slate-500">Perguntas</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-slate-700">{selectedEnquete.total_opcoes || 0}</p>
+                  <p className="text-xs text-slate-500">Opções Total</p>
                 </div>
                 <div className="text-center">
                   <Badge variant={selectedEnquete.ativa ? 'default' : 'secondary'}>
@@ -1375,29 +1807,71 @@ function PortalColaboradorAdminPage() {
                 </div>
               </div>
               
-              {/* Opções com votos */}
-              <div className="space-y-3">
-                <h4 className="font-medium text-slate-900">Distribuição de Respostas</h4>
-                {selectedEnquete.opcoes?.map((opt, i) => {
-                  const totalVotos = selectedEnquete.opcoes.reduce((sum, o) => sum + (o.votos || 0), 0);
-                  const percent = totalVotos > 0 ? ((opt.votos || 0) / totalVotos * 100).toFixed(1) : 0;
-                  
-                  return (
-                    <div key={opt.id} className="space-y-1">
-                      <div className="flex items-center justify-between text-sm">
-                        <span>{opt.texto}</span>
-                        <span className="font-medium">{opt.votos || 0} ({percent}%)</span>
+              {/* Novo formato: Perguntas com opções */}
+              {selectedEnquete.perguntas?.length > 0 ? (
+                <div className="space-y-6">
+                  {selectedEnquete.perguntas.map((pergunta, pIndex) => {
+                    const totalRespostasPergunta = Object.values(pergunta.respostas_por_opcao || {}).reduce((sum, v) => sum + v, 0);
+                    
+                    return (
+                      <Card key={pergunta.id || pIndex} className="p-4">
+                        <h4 className="font-medium text-slate-900 mb-3">
+                          {pIndex + 1}. {pergunta.texto}
+                        </h4>
+                        <div className="space-y-2">
+                          {pergunta.opcoes.map((opcao, oIndex) => {
+                            const votos = pergunta.respostas_por_opcao?.[opcao] || 0;
+                            const percent = totalRespostasPergunta > 0 ? ((votos / totalRespostasPergunta) * 100).toFixed(1) : 0;
+                            
+                            return (
+                              <div key={oIndex} className="space-y-1">
+                                <div className="flex items-center justify-between text-sm">
+                                  <span>{opcao}</span>
+                                  <span className="font-medium">{votos} ({percent}%)</span>
+                                </div>
+                                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                  <div 
+                                    className="h-full bg-purple-500 rounded-full transition-all"
+                                    style={{ width: `${percent}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              ) : selectedEnquete.opcoes?.length > 0 ? (
+                // Formato legado com opcoes simples
+                <div className="space-y-3">
+                  <h4 className="font-medium text-slate-900">Distribuição de Respostas</h4>
+                  {selectedEnquete.opcoes.map((opt, i) => {
+                    const totalVotos = selectedEnquete.opcoes.reduce((sum, o) => sum + (o.votos || 0), 0);
+                    const percent = totalVotos > 0 ? ((opt.votos || 0) / totalVotos * 100).toFixed(1) : 0;
+                    
+                    return (
+                      <div key={opt.id || i} className="space-y-1">
+                        <div className="flex items-center justify-between text-sm">
+                          <span>{opt.texto}</span>
+                          <span className="font-medium">{opt.votos || 0} ({percent}%)</span>
+                        </div>
+                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-purple-500 rounded-full transition-all"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-purple-500 rounded-full transition-all"
-                          style={{ width: `${percent}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate-400">
+                  Nenhum dado de resultados disponível
+                </div>
+              )}
               
               {/* Lista de respostas recentes */}
               {selectedEnquete.respostas?.length > 0 && (
@@ -1621,6 +2095,88 @@ function PortalColaboradorAdminPage() {
                   Fechar
                 </Button>
               </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Análise de Denúncia */}
+      <Dialog open={showDenunciaModal} onOpenChange={setShowDenunciaModal}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              Analisar Denúncia
+            </DialogTitle>
+            <DialogDescription>
+              Visualize e gerencie o status desta denúncia
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedDenuncia && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-slate-500">Tipo</Label>
+                  <p className="font-medium">{TIPOS_DENUNCIA[selectedDenuncia.tipo] || selectedDenuncia.tipo}</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-slate-500">Status</Label>
+                  <Badge className={STATUS_DENUNCIA[selectedDenuncia.status]?.color}>
+                    {STATUS_DENUNCIA[selectedDenuncia.status]?.label || selectedDenuncia.status}
+                  </Badge>
+                </div>
+                <div>
+                  <Label className="text-xs text-slate-500">Data</Label>
+                  <p>{new Date(selectedDenuncia.created_at).toLocaleString('pt-BR')}</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-slate-500">Identificação</Label>
+                  <p>{selectedDenuncia.anonima ? 'Anônima' : selectedDenuncia.colaborador_nome || 'Identificada'}</p>
+                </div>
+              </div>
+              
+              <div>
+                <Label className="text-xs text-slate-500">Descrição</Label>
+                <div className="mt-1 p-3 bg-slate-50 rounded-lg text-sm whitespace-pre-wrap">
+                  {selectedDenuncia.descricao || selectedDenuncia.mensagem || 'Sem descrição'}
+                </div>
+              </div>
+              
+              {selectedDenuncia.observacao_rh && (
+                <div>
+                  <Label className="text-xs text-slate-500">Observação do RH</Label>
+                  <div className="mt-1 p-3 bg-blue-50 rounded-lg text-sm">
+                    {selectedDenuncia.observacao_rh}
+                  </div>
+                </div>
+              )}
+              
+              <div className="flex gap-2 justify-end pt-4 border-t">
+                {selectedDenuncia.status === 'nova' && (
+                  <Button 
+                    onClick={() => handleAtualizarDenuncia('em_analise')}
+                    disabled={saving}
+                    className="bg-amber-600 hover:bg-amber-700"
+                  >
+                    {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                    Iniciar Análise
+                  </Button>
+                )}
+                {selectedDenuncia.status === 'em_analise' && (
+                  <Button 
+                    onClick={() => handleAtualizarDenuncia('encerrada')}
+                    disabled={saving}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                    Encerrar
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => setShowDenunciaModal(false)}>
+                  Fechar
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>

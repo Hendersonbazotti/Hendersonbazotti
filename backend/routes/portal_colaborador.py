@@ -9,7 +9,7 @@ Rotas do Portal do Colaborador
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional, List
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import uuid
 import hashlib
 
@@ -24,8 +24,8 @@ def set_database(database):
 
 # Models
 class LoginRequest(BaseModel):
-    empresa: str
-    cidade: str
+    empresa: Optional[str] = None  # Agora opcional
+    cidade: Optional[str] = None   # Agora opcional
     email: str
     senha: str
 
@@ -85,19 +85,32 @@ def format_cpf(cpf: str) -> str:
 
 @router.post("/login")
 async def portal_login(data: LoginRequest):
-    """Login do colaborador no portal"""
+    """
+    Login do colaborador no portal.
+    Empresa/cidade são opcionais - busca primeiro por email.
+    Se múltiplos resultados, usa empresa/cidade para filtrar.
+    """
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
-    # Buscar colaborador
-    colaborador = await db.portal_colaboradores.find_one({
-        "email": data.email.lower(),
-        "empresa": {"$regex": data.empresa, "$options": "i"},
-        "cidade": {"$regex": data.cidade, "$options": "i"}
-    })
+    # Primeiro, buscar colaborador apenas por email
+    query = {"email": data.email.lower()}
+    
+    colaborador = await db.portal_colaboradores.find_one(query)
+    
+    # Se não encontrou, tentar com empresa/cidade
+    if not colaborador and data.empresa and data.cidade:
+        colaborador = await db.portal_colaboradores.find_one({
+            "email": data.email.lower(),
+            "empresa": {"$regex": data.empresa, "$options": "i"},
+            "cidade": {"$regex": data.cidade, "$options": "i"}
+        })
     
     if not colaborador:
-        raise HTTPException(status_code=404, detail="Colaborador não encontrado. Verifique os dados ou cadastre-se.")
+        raise HTTPException(
+            status_code=404, 
+            detail="Colaborador não encontrado. Verifique o e-mail ou solicite ativação."
+        )
     
     # Verificar senha
     if colaborador.get("senha_hash") != hash_password(data.senha):
@@ -274,10 +287,6 @@ async def get_cadastros_pendentes(empresa_id: str):
     """Buscar cadastros pendentes de aprovação (para RH)"""
     if db is None:
         return {"colaboradores": [], "familiares": []}
-    
-    # Buscar empresa para obter o nome fantasia
-    empresa = await db.empresas.find_one({"tenant_id": empresa_id})
-    empresa_nome = empresa.get("nome_fantasia") if empresa else None
     
     # Buscar pendentes - incluir os que:
     # 1. Já têm empresa_id igual ao atual
@@ -530,17 +539,35 @@ async def responder_enquete_portal(enquete_id: str, data: dict):
 
 @router.post("/sugestao")
 async def enviar_sugestao(data: dict):
-    """Colaborador envia uma sugestão"""
+    """Colaborador envia uma sugestão com proteção contra duplicação"""
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    mensagem = data.get("mensagem", "").strip()
+    if not mensagem:
+        raise HTTPException(status_code=400, detail="A mensagem da sugestão é obrigatória")
+    
+    colaborador_id = data.get("colaborador_id")
+    
+    # Proteção contra duplicação - verificar sugestões iguais nos últimos 60 segundos
+    if colaborador_id:
+        recent_time = datetime.now(timezone.utc) - timedelta(seconds=60)
+        existing = await db.portal_sugestoes.find_one({
+            "colaborador_id": colaborador_id,
+            "mensagem": mensagem,
+            "created_at": {"$gte": recent_time}
+        })
+        if existing:
+            return {"success": True, "message": "Sugestão já registrada"}
     
     sugestao = {
         "id": str(uuid.uuid4()),
         "empresa_id": data.get("empresa_id"),
-        "colaborador_id": data.get("colaborador_id"),
+        "colaborador_id": colaborador_id,
         "colaborador_nome": data.get("colaborador_nome"),
         "titulo": data.get("titulo", "Sugestão"),
-        "mensagem": data.get("mensagem"),
+        "mensagem": mensagem,
+        "descricao": mensagem,  # Retrocompatibilidade
         "categoria": data.get("categoria", "geral"),
         "status": "nova",
         "created_at": datetime.now(timezone.utc),

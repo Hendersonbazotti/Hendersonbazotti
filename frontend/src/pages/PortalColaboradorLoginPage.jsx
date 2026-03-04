@@ -43,14 +43,19 @@ export default function PortalColaboradorLoginPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (!loginData.empresa || !loginData.cidade || !loginData.email || !loginData.senha) {
-      toast.error('Preencha todos os campos');
+    if (!loginData.email || !loginData.senha) {
+      toast.error('Preencha e-mail e senha');
       return;
     }
     
     setLoading(true);
     try {
-      const response = await axios.post(`${API}/api/portal-colaborador/login`, loginData);
+      const response = await axios.post(`${API}/api/portal-colaborador/login`, {
+        email: loginData.email,
+        senha: loginData.senha,
+        empresa: loginData.empresa || undefined,
+        cidade: loginData.cidade || undefined
+      });
       
       if (response.data.success) {
         // Salvar dados do colaborador no localStorage
@@ -64,7 +69,7 @@ export default function PortalColaboradorLoginPage() {
       if (msg.includes('pendente')) {
         toast.error('Seu cadastro ainda está pendente de aprovação pelo RH');
       } else if (msg.includes('não encontrado')) {
-        toast.error('Colaborador não encontrado. Verifique os dados ou solicite ativação.');
+        toast.error('Colaborador não encontrado. Verifique o e-mail ou solicite ativação.');
       } else {
         toast.error(msg);
       }
@@ -196,35 +201,6 @@ export default function PortalColaboradorLoginPage() {
                 {/* Login Tab */}
                 <TabsContent value="login">
                   <form onSubmit={handleLogin} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-slate-300">Nome da Empresa *</Label>
-                        <div className="relative">
-                          <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                          <Input
-                            value={loginData.empresa}
-                            onChange={(e) => setLoginData({...loginData, empresa: e.target.value})}
-                            placeholder="Empresa Ltda"
-                            className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="login-empresa"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-slate-300">Cidade *</Label>
-                        <div className="relative">
-                          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                          <Input
-                            value={loginData.cidade}
-                            onChange={(e) => setLoginData({...loginData, cidade: e.target.value})}
-                            placeholder="São Paulo"
-                            className="pl-10 bg-slate-900 border-slate-600 text-white"
-                            data-testid="login-cidade"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    
                     <div>
                       <Label className="text-slate-300">E-mail *</Label>
                       <div className="relative">
@@ -254,6 +230,41 @@ export default function PortalColaboradorLoginPage() {
                         />
                       </div>
                     </div>
+
+                    {/* Campos opcionais colapsados */}
+                    <details className="text-slate-400 text-sm">
+                      <summary className="cursor-pointer hover:text-teal-400 transition-colors">
+                        Mais opções (se seu email existir em múltiplas empresas)
+                      </summary>
+                      <div className="grid grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-700">
+                        <div>
+                          <Label className="text-slate-300 text-xs">Empresa</Label>
+                          <div className="relative">
+                            <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                            <Input
+                              value={loginData.empresa}
+                              onChange={(e) => setLoginData({...loginData, empresa: e.target.value})}
+                              placeholder="Opcional"
+                              className="pl-10 bg-slate-900 border-slate-600 text-white text-sm"
+                              data-testid="login-empresa"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-slate-300 text-xs">Cidade</Label>
+                          <div className="relative">
+                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                            <Input
+                              value={loginData.cidade}
+                              onChange={(e) => setLoginData({...loginData, cidade: e.target.value})}
+                              placeholder="Opcional"
+                              className="pl-10 bg-slate-900 border-slate-600 text-white text-sm"
+                              data-testid="login-cidade"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </details>
                     
                     <Button 
                       type="submit" 
