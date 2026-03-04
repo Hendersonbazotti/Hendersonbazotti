@@ -73,6 +73,22 @@ function EmpresaAvaliacaoNR1() {
   // Bloco Campanhas - expandir/recolher
   const [campanhasExpandidas, setCampanhasExpandidas] = useState(false);
   
+  // Bloco Setores de Risco
+  const [setoresRisco, setSetoresRisco] = useState([]);
+  const [setoresInsuficientes, setSetoresInsuficientes] = useState([]);
+  const [loadingSetores, setLoadingSetores] = useState(false);
+  
+  // Dados de demonstração para setores de risco (quando não há dados reais)
+  const dadosDemoSetores = [
+    { id: 'demo-1', nome: 'Produção', baixo: 5, medio: 15, alto: 20, totalRespostas: 40, totalColaboradores: 45, nivelRisco: 'alto' },
+    { id: 'demo-2', nome: 'Logística', baixo: 8, medio: 18, alto: 12, totalRespostas: 38, totalColaboradores: 42, nivelRisco: 'medio' },
+    { id: 'demo-3', nome: 'Administrativo', baixo: 12, medio: 10, alto: 3, totalRespostas: 25, totalColaboradores: 28, nivelRisco: 'baixo' },
+  ];
+  const dadosDemoInsuficientes = [
+    { id: 'demo-insuf-1', nome: 'TI', totalRespostas: 3 },
+    { id: 'demo-insuf-2', nome: 'Marketing', totalRespostas: 2 },
+  ];
+  
   // As 15 perguntas padrão NR-1 Psicossocial
   const perguntasNR1 = [
     { id: 1, texto: "Minha carga de trabalho está acima do que consigo cumprir no horário normal.", opcoes: ["Discordo totalmente", "Discordo", "Concordo", "Concordo totalmente"] },
@@ -132,10 +148,95 @@ function EmpresaAvaliacaoNR1() {
         riscoModerado: 0,
         riscoAlto: 0
       });
+      
+      // Buscar dados de risco por setor (campanhas encerradas com respostas)
+      const campanhasComRespostas = campaignsRes.data?.filter(c => 
+        (c.status === 'encerrada' || c.status === 'closed') && 
+        (c.responses_count || c.response_count || 0) > 0
+      ) || [];
+      
+      if (campanhasComRespostas.length > 0) {
+        fetchSetoresRisco(campanhasComRespostas, structureRes.data?.departments || []);
+      }
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+  
+  // Buscar dados de risco agregados por setor
+  const fetchSetoresRisco = async (campanhasEncerradas, departments) => {
+    setLoadingSetores(true);
+    try {
+      // Buscar resultados de cada campanha encerrada
+      const resultadosPromises = campanhasEncerradas.slice(0, 5).map(c => 
+        axios.get(`${API}/nr1/campaigns/${c.id}/results`, { 
+          headers: { Authorization: `Bearer ${token}` } 
+        }).catch(() => ({ data: null }))
+      );
+      
+      const resultados = await Promise.all(resultadosPromises);
+      
+      // Agregar dados por setor
+      const setorData = {};
+      
+      resultados.forEach(res => {
+        if (res.data?.by_department) {
+          Object.entries(res.data.by_department).forEach(([deptId, data]) => {
+            if (!setorData[deptId]) {
+              setorData[deptId] = {
+                id: deptId,
+                baixo: 0,
+                medio: 0,
+                alto: 0,
+                totalRespostas: 0
+              };
+            }
+            // Acumular contagem por classificação
+            setorData[deptId].totalRespostas += data.count || 0;
+            const classif = data.classification || 'medio';
+            if (classif === 'baixo') setorData[deptId].baixo += data.count || 0;
+            else if (classif === 'medio') setorData[deptId].medio += data.count || 0;
+            else if (classif === 'alto') setorData[deptId].alto += data.count || 0;
+          });
+        }
+      });
+      
+      // Mapear nomes dos setores e calcular colaboradores
+      const setoresProcessados = Object.values(setorData).map(setor => {
+        const dept = departments.find(d => d.id === setor.id);
+        return {
+          ...setor,
+          nome: dept?.name || setor.id,
+          totalColaboradores: dept?.employee_count || 0,
+          // Calcular nível de risco predominante
+          nivelRisco: setor.alto > setor.medio && setor.alto > setor.baixo ? 'alto' :
+                      setor.medio > setor.baixo ? 'medio' : 'baixo'
+        };
+      });
+      
+      // Separar setores com ≥5 respostas e <5 respostas
+      const setoresSuficientes = setoresProcessados
+        .filter(s => s.totalRespostas >= 5)
+        .sort((a, b) => {
+          // Ordenar: alto → médio → baixo
+          const ordem = { alto: 0, medio: 1, baixo: 2 };
+          if (ordem[a.nivelRisco] !== ordem[b.nivelRisco]) {
+            return ordem[a.nivelRisco] - ordem[b.nivelRisco];
+          }
+          // Mesmo nível: ordenar por quantidade de alto risco
+          return b.alto - a.alto;
+        });
+      
+      const setoresInsuf = setoresProcessados.filter(s => s.totalRespostas < 5 && s.totalRespostas > 0);
+      
+      setSetoresRisco(setoresSuficientes);
+      setSetoresInsuficientes(setoresInsuf);
+    } catch (error) {
+      console.error('Error fetching setores risco:', error);
+    } finally {
+      setLoadingSetores(false);
     }
   };
 
@@ -838,6 +939,174 @@ function EmpresaAvaliacaoNR1() {
             </CardContent>
           </Card>
         )}
+
+        {/* ==================== BLOCO SETORES DE RISCO ==================== */}
+        {(() => {
+          // Usar dados reais ou de demonstração
+          const usarDemo = setoresRisco.length === 0 && setoresInsuficientes.length === 0;
+          const setoresParaMostrar = usarDemo ? dadosDemoSetores : setoresRisco;
+          const insuficientesParaMostrar = usarDemo ? dadosDemoInsuficientes : setoresInsuficientes;
+          
+          return (setoresParaMostrar.length > 0 || insuficientesParaMostrar.length > 0) && (
+          <Card className="bg-slate-800 border-slate-700" data-testid="bloco-setores-risco">
+            <CardHeader className="border-b border-slate-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-red-500/20 p-2 rounded-lg">
+                    <AlertTriangle className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-white">Setores de Risco</CardTitle>
+                    <CardDescription className="text-slate-400">
+                      Análise de risco psicossocial por setor (mínimo 5 respostas)
+                    </CardDescription>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {usarDemo && (
+                    <div className="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-xs font-medium">
+                      DEMONSTRAÇÃO
+                    </div>
+                  )}
+                  {setoresParaMostrar.length > 0 && (
+                    <div className="bg-slate-700/50 text-slate-300 px-3 py-1 rounded-full text-sm">
+                      {setoresParaMostrar.length} setor{setoresParaMostrar.length !== 1 ? 'es' : ''} analisado{setoresParaMostrar.length !== 1 ? 's' : ''}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              {loadingSetores ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-500"></div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {setoresParaMostrar.map((setor) => {
+                    const total = setor.baixo + setor.medio + setor.alto;
+                    const percBaixo = total > 0 ? (setor.baixo / total) * 100 : 0;
+                    const percMedio = total > 0 ? (setor.medio / total) * 100 : 0;
+                    const percAlto = total > 0 ? (setor.alto / total) * 100 : 0;
+                    
+                    const riskColors = {
+                      alto: 'border-red-500/50 bg-red-500/5',
+                      medio: 'border-amber-500/50 bg-amber-500/5',
+                      baixo: 'border-green-500/50 bg-green-500/5'
+                    };
+                    
+                    return (
+                      <div 
+                        key={setor.id}
+                        className={`rounded-lg p-4 border ${riskColors[setor.nivelRisco]}`}
+                        data-testid={`setor-risco-${setor.id}`}
+                      >
+                        {/* Header do setor */}
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div className={`p-2 rounded-lg ${
+                              setor.nivelRisco === 'alto' ? 'bg-red-500/20' :
+                              setor.nivelRisco === 'medio' ? 'bg-amber-500/20' : 'bg-green-500/20'
+                            }`}>
+                              <Building className={`h-4 w-4 ${
+                                setor.nivelRisco === 'alto' ? 'text-red-400' :
+                                setor.nivelRisco === 'medio' ? 'text-amber-400' : 'text-green-400'
+                              }`} />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-white">{setor.nome}</h4>
+                              <p className="text-xs text-slate-400">
+                                Participação: {setor.totalRespostas} de {setor.totalColaboradores || '?'} colaboradores
+                              </p>
+                            </div>
+                          </div>
+                          <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            setor.nivelRisco === 'alto' ? 'bg-red-500/20 text-red-400' :
+                            setor.nivelRisco === 'medio' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'
+                          }`}>
+                            Risco {setor.nivelRisco === 'alto' ? 'Alto' : setor.nivelRisco === 'medio' ? 'Médio' : 'Baixo'}
+                          </div>
+                        </div>
+                        
+                        {/* Gráfico horizontal de barras */}
+                        <div className="space-y-2">
+                          {/* Barra Alto Risco */}
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-red-400 w-14 text-right">Alto</span>
+                            <div className="flex-1 h-5 bg-slate-700/50 rounded overflow-hidden">
+                              <div 
+                                className="h-full bg-gradient-to-r from-red-600 to-red-500 transition-all duration-500"
+                                style={{ width: `${percAlto}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-slate-300 w-16 text-right font-mono">
+                              {setor.alto}/{total}
+                            </span>
+                          </div>
+                          
+                          {/* Barra Médio Risco */}
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-amber-400 w-14 text-right">Médio</span>
+                            <div className="flex-1 h-5 bg-slate-700/50 rounded overflow-hidden">
+                              <div 
+                                className="h-full bg-gradient-to-r from-amber-600 to-amber-500 transition-all duration-500"
+                                style={{ width: `${percMedio}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-slate-300 w-16 text-right font-mono">
+                              {setor.medio}/{total}
+                            </span>
+                          </div>
+                          
+                          {/* Barra Baixo Risco */}
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-green-400 w-14 text-right">Baixo</span>
+                            <div className="flex-1 h-5 bg-slate-700/50 rounded overflow-hidden">
+                              <div 
+                                className="h-full bg-gradient-to-r from-green-600 to-green-500 transition-all duration-500"
+                                style={{ width: `${percBaixo}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-slate-300 w-16 text-right font-mono">
+                              {setor.baixo}/{total}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              
+              {/* Seção Setores Insuficientes (opcional) */}
+              {insuficientesParaMostrar.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-slate-700">
+                  <div className="flex items-center gap-2 mb-3">
+                    <AlertTriangle className="h-4 w-4 text-slate-500" />
+                    <span className="text-sm text-slate-400">
+                      Setores com respostas insuficientes ({insuficientesParaMostrar.length})
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {insuficientesParaMostrar.map(setor => (
+                      <div 
+                        key={setor.id}
+                        className="bg-slate-700/30 border border-slate-600 rounded-lg px-3 py-2 text-sm"
+                      >
+                        <span className="text-slate-300">{setor.nome}</span>
+                        <span className="text-slate-500 ml-2">({setor.totalRespostas} resp.)</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-2">
+                    Setores precisam de no mínimo 5 respostas para gerar análise de risco.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+        })()}
 
         {/* Fluxo Pós-Campanha */}
         <Card className="bg-slate-800 border-slate-700">
