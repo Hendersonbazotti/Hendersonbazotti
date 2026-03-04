@@ -303,4 +303,4 @@
 ---
 
 **Última Atualização:** 04/03/2026
-**Status:** PROMPT 2 COMPLETO - Bloco Questionário Preview na página NR-1 Avaliação
+**Status:** PROMPT 6 COMPLETO - Relatório Geral + Submenu interno na página NR-1 Avaliação

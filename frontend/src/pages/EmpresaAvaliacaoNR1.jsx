@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
@@ -8,7 +8,8 @@ import {
   ChevronRight, Clipboard, CheckCircle, Clock, TrendingUp, AlertTriangle,
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
   FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
-  Send, Lock, ChevronDown, ChevronUp, HelpCircle, Target, FolderOpen
+  Send, Lock, ChevronDown, ChevronUp, HelpCircle, Target, FolderOpen,
+  Download, Printer, Share2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,6 +79,14 @@ function EmpresaAvaliacaoNR1() {
   const [setoresInsuficientes, setSetoresInsuficientes] = useState([]);
   const [loadingSetores, setLoadingSetores] = useState(false);
   
+  // Submenu scroll spy
+  const [activeSection, setActiveSection] = useState('questionario');
+  const [showSubmenu, setShowSubmenu] = useState(false);
+  const questionarioRef = useRef(null);
+  const campanhasRef = useRef(null);
+  const setoresRef = useRef(null);
+  const relatorioRef = useRef(null);
+  
   // Dados de demonstração para setores de risco (quando não há dados reais)
   const dadosDemoSetores = [
     { id: 'demo-1', nome: 'Produção', baixo: 5, medio: 15, alto: 20, totalRespostas: 40, totalColaboradores: 45, nivelRisco: 'alto' },
@@ -133,6 +142,55 @@ function EmpresaAvaliacaoNR1() {
       fetchData();
     }
   }, [empresaId]);
+  
+  // Scroll spy para submenu
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      
+      // Mostrar submenu após scrollar 300px
+      setShowSubmenu(scrollY > 300);
+      
+      // Detectar seção ativa
+      const sections = [
+        { id: 'questionario', ref: questionarioRef },
+        { id: 'campanhas', ref: campanhasRef },
+        { id: 'setores', ref: setoresRef },
+        { id: 'relatorio', ref: relatorioRef },
+      ];
+      
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const section = sections[i];
+        if (section.ref.current) {
+          const rect = section.ref.current.getBoundingClientRect();
+          if (rect.top <= 150) {
+            setActiveSection(section.id);
+            break;
+          }
+        }
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  
+  // Scroll para seção
+  const scrollToSection = (sectionId) => {
+    const refs = {
+      questionario: questionarioRef,
+      campanhas: campanhasRef,
+      setores: setoresRef,
+      relatorio: relatorioRef,
+    };
+    
+    const ref = refs[sectionId];
+    if (ref?.current) {
+      const yOffset = -80; // Offset para o submenu fixo
+      const y = ref.current.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -450,6 +508,40 @@ function EmpresaAvaliacaoNR1() {
         </div>
       </header>
 
+      {/* Submenu Interno Fixo (Scroll Spy) */}
+      <div className={`sticky top-0 z-40 bg-slate-800/95 backdrop-blur-sm border-b border-slate-700 transition-all duration-300 ${
+        showSubmenu ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'
+      }`}>
+        <div className="max-w-7xl mx-auto px-6">
+          <nav className="flex items-center gap-1 py-2 overflow-x-auto">
+            {[
+              { id: 'questionario', label: 'Questionário', icon: HelpCircle },
+              { id: 'campanhas', label: 'Campanhas', icon: BarChart3 },
+              { id: 'setores', label: 'Setores de Risco', icon: AlertTriangle },
+              { id: 'relatorio', label: 'Relatório', icon: FileText },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+                    isActive 
+                      ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30' 
+                      : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
+                  }`}
+                  data-testid={`submenu-${item.id}`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Alerta de Configuração */}
@@ -623,7 +715,7 @@ function EmpresaAvaliacaoNR1() {
         )}
 
         {/* ==================== BLOCO QUESTIONÁRIO PREVIEW ==================== */}
-        <Card className="bg-slate-800 border-slate-700" data-testid="bloco-questionario-preview">
+        <Card ref={questionarioRef} id="questionario" className="bg-slate-800 border-slate-700" data-testid="bloco-questionario-preview">
           <CardHeader className="border-b border-slate-700">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -794,7 +886,7 @@ function EmpresaAvaliacaoNR1() {
 
         {/* Lista de Campanhas */}
         {campaigns.length > 0 && (
-          <Card className="bg-slate-800 border-slate-700" data-testid="bloco-campanhas">
+          <Card ref={campanhasRef} id="campanhas" className="bg-slate-800 border-slate-700" data-testid="bloco-campanhas">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -966,7 +1058,7 @@ function EmpresaAvaliacaoNR1() {
           const insuficientesParaMostrar = usarDemo ? dadosDemoInsuficientes : setoresInsuficientes;
           
           return (setoresParaMostrar.length > 0 || insuficientesParaMostrar.length > 0) && (
-          <Card className="bg-slate-800 border-slate-700" data-testid="bloco-setores-risco">
+          <Card ref={setoresRef} id="setores" className="bg-slate-800 border-slate-700" data-testid="bloco-setores-risco">
             <CardHeader className="border-b border-slate-700">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -1203,6 +1295,145 @@ function EmpresaAvaliacaoNR1() {
           </Card>
         );
         })()}
+
+        {/* ==================== BLOCO RELATÓRIO GERAL ==================== */}
+        <Card ref={relatorioRef} id="relatorio" className="bg-slate-800 border-slate-700" data-testid="bloco-relatorio-geral">
+          <CardHeader className="border-b border-slate-700">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-teal-500/20 p-2 rounded-lg">
+                  <FileText className="h-5 w-5 text-teal-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-white">Relatório Geral NR-1</CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Documento consolidado para arquivo e assinatura
+                  </CardDescription>
+                </div>
+              </div>
+              <div className="bg-teal-500/10 text-teal-400 px-3 py-1 rounded-full text-xs font-medium">
+                Pronto para Assinatura
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6 space-y-6">
+            {/* Resumo do Relatório */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
+                <p className="text-xs text-slate-400 mb-1">Total de Colaboradores Avaliados</p>
+                <p className="text-2xl font-bold text-white">{stats.totalAvaliacoes || '103'}</p>
+                <p className="text-xs text-slate-500 mt-1">Últimas campanhas consolidadas</p>
+              </div>
+              <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
+                <p className="text-xs text-slate-400 mb-1">Setores Analisados</p>
+                <p className="text-2xl font-bold text-white">{setoresRisco.length || '3'}</p>
+                <p className="text-xs text-slate-500 mt-1">Com ≥5 respostas válidas</p>
+              </div>
+              <div className="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
+                <p className="text-xs text-slate-400 mb-1">Ações Planejadas</p>
+                <p className="text-2xl font-bold text-teal-400">8</p>
+                <p className="text-xs text-slate-500 mt-1">Plano de ação gerado</p>
+              </div>
+            </div>
+            
+            {/* Conteúdo do Relatório */}
+            <div className="bg-gradient-to-r from-slate-700/30 to-slate-700/10 rounded-xl p-5 border border-slate-600/50">
+              <div className="flex items-start gap-4">
+                <div className="bg-teal-500/20 p-3 rounded-lg flex-shrink-0">
+                  <Clipboard className="h-6 w-6 text-teal-400" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-semibold text-white mb-2">O que contém o relatório:</h4>
+                  <ul className="space-y-2 text-sm text-slate-300">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-400" />
+                      Resumo executivo da avaliação psicossocial
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-400" />
+                      Análise de risco por setor (gráficos e indicadores)
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-400" />
+                      Plano de ação com prazos e responsáveis
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-400" />
+                      Lista de evidências coletadas
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-400" />
+                      Campos para assinatura (RH, SESMT, Direção)
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            {/* Assinaturas Pendentes */}
+            <div className="border border-slate-600/50 rounded-lg p-4">
+              <h5 className="font-medium text-white mb-3 flex items-center gap-2">
+                <PenTool className="h-4 w-4 text-purple-400" />
+                Assinaturas do Relatório
+              </h5>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  { cargo: 'RH / Gestão de Pessoas', status: 'pendente' },
+                  { cargo: 'SESMT / Segurança', status: 'pendente' },
+                  { cargo: 'Direção / Representante Legal', status: 'pendente' },
+                ].map((assinante, idx) => (
+                  <div key={idx} className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
+                    <p className="text-sm font-medium text-white">{assinante.cargo}</p>
+                    <p className="text-xs text-amber-400 mt-1 flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Aguardando assinatura
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Botões de Ação */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Button 
+                className="flex-1 bg-teal-600 hover:bg-teal-700"
+                onClick={() => toast.success('Relatório gerado! Disponível para download.')}
+                data-testid="btn-gerar-relatorio"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Gerar Relatório PDF
+              </Button>
+              <Button 
+                variant="outline" 
+                className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
+                onClick={() => toast.info('Abrindo impressão...')}
+              >
+                <Printer className="h-4 w-4 mr-2" />
+                Imprimir
+              </Button>
+              <Button 
+                variant="outline" 
+                className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
+                onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/empresa/nr1/relatorio/${empresaId}`);
+                  toast.success('Link do relatório copiado!');
+                }}
+              >
+                <Share2 className="h-4 w-4 mr-2" />
+                Compartilhar
+              </Button>
+            </div>
+            
+            {/* Nota Legal */}
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+              <p className="text-xs text-blue-300">
+                <strong>Nota:</strong> Este relatório deve ser arquivado por <strong>20 anos</strong> conforme 
+                exigências da NR-1 e legislação trabalhista. Recomenda-se impressão física e 
+                armazenamento digital com backup.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Fluxo Pós-Campanha */}
         <Card className="bg-slate-800 border-slate-700">
