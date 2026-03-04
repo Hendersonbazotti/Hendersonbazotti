@@ -230,6 +230,34 @@ async def update_campaign_status(
     return {"message": f"Status atualizado para {status}", "campaign_id": campaign_id}
 
 
+@router.delete("/campaigns/{campaign_id}")
+async def delete_campaign(
+    campaign_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Exclui uma campanha e suas respostas associadas"""
+    campaign = await db.nr1_campaigns.find_one({"id": campaign_id})
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Verificar se o usuário tem permissão (mesma empresa)
+    user_empresa = current_user.get("empresa_id") or current_user.get("tenant_id")
+    if campaign.get("company_id") != user_empresa:
+        raise HTTPException(status_code=403, detail="Sem permissão para excluir esta campanha")
+    
+    # Excluir respostas associadas
+    delete_responses = await db.nr1_responses.delete_many({"campaign_id": campaign_id})
+    
+    # Excluir a campanha
+    await db.nr1_campaigns.delete_one({"id": campaign_id})
+    
+    return {
+        "message": "Campanha excluída com sucesso",
+        "campaign_id": campaign_id,
+        "responses_deleted": delete_responses.deleted_count
+    }
+
+
 @router.get("/campaigns/{campaign_id}")
 async def get_campaign(campaign_id: str, current_user: dict = Depends(get_current_user)):
     """Retorna detalhes de uma campanha"""

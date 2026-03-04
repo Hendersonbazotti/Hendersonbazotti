@@ -9,7 +9,7 @@ import {
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
   FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
   Send, Lock, ChevronDown, ChevronUp, HelpCircle, Target, FolderOpen,
-  Download, Printer, Share2
+  Download, Printer, Share2, Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -457,6 +457,24 @@ function EmpresaAvaliacaoNR1() {
       fetchData();
     } catch (error) {
       toast.error('Erro ao atualizar status');
+    }
+  };
+
+  const handleDeleteCampaign = async (campaignId, campaignName) => {
+    if (!window.confirm(`Tem certeza que deseja excluir a campanha "${campaignName}"?\n\nEsta ação é irreversível e também excluirá todas as respostas associadas.`)) {
+      return;
+    }
+    
+    try {
+      const response = await axios.delete(
+        `${API}/nr1/campaigns/${campaignId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success(`Campanha excluída! ${response.data.responses_deleted || 0} respostas removidas.`);
+      fetchData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao excluir campanha');
     }
   };
 
@@ -1189,6 +1207,19 @@ function EmpresaAvaliacaoNR1() {
                                     </Button>
                                   </Link>
                                 )}
+                                {/* Botão Excluir */}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteCampaign(campaign.id, campaign.name);
+                                  }}
+                                  className="border-red-500/50 text-red-400 hover:bg-red-500/20 hover:border-red-500"
+                                  data-testid={`excluir-${campaign.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
                               </div>
                             </div>
                           </div>
