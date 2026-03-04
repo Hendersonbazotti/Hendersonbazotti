@@ -87,6 +87,10 @@ function EmpresaAvaliacaoNR1() {
   const setoresRef = useRef(null);
   const relatorioRef = useRef(null);
   
+  // Estado do Relatório
+  const [relatorioGerado, setRelatorioGerado] = useState(null);
+  const [loadingRelatorio, setLoadingRelatorio] = useState(false);
+  
   // Estado para campanha selecionada na demo
   const [campanhaDemo, setCampanhaDemo] = useState('campanha-1');
   
@@ -481,6 +485,88 @@ function EmpresaAvaliacaoNR1() {
   const openLinksModal = (campaign) => {
     setSelectedCampaign(campaign);
     setShowLinksModal(true);
+  };
+
+  // ============================================================
+  // FUNÇÕES DO RELATÓRIO REAL
+  // ============================================================
+  
+  const handleGerarRelatorio = async (campaignId) => {
+    if (!campaignId) {
+      toast.error('Selecione uma campanha para gerar o relatório');
+      return;
+    }
+    
+    setLoadingRelatorio(true);
+    try {
+      const response = await axios.post(
+        `${API}/nr1/relatorios/gerar`,
+        { 
+          campaign_id: campaignId,
+          incluir_setores: true,
+          incluir_acoes: true,
+          incluir_evidencias: true
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      setRelatorioGerado(response.data.documento);
+      toast.success('Relatório gerado com sucesso! Documento salvo.');
+    } catch (error) {
+      console.error('Erro ao gerar relatório:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao gerar relatório');
+    } finally {
+      setLoadingRelatorio(false);
+    }
+  };
+  
+  const handleDownloadPDF = async (documentoId) => {
+    if (!documentoId) {
+      toast.error('Gere o relatório primeiro');
+      return;
+    }
+    
+    try {
+      // Abre o PDF em nova aba (download direto)
+      window.open(`${API}/nr1/relatorios/${documentoId}/pdf`, '_blank');
+      toast.success('PDF gerado! Verifique a nova aba ou downloads.');
+    } catch (error) {
+      toast.error('Erro ao baixar PDF');
+    }
+  };
+  
+  const handleAtualizarStatusRelatorio = async (documentoId, novoStatus) => {
+    try {
+      await axios.put(
+        `${API}/nr1/relatorios/${documentoId}/status?status=${novoStatus}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      setRelatorioGerado(prev => prev ? { ...prev, status: novoStatus } : null);
+      toast.success(`Status atualizado para: ${novoStatus}`);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao atualizar status');
+    }
+  };
+  
+  const handleArquivarRelatorio = async (documentoId) => {
+    if (!window.confirm('Tem certeza que deseja arquivar este relatório?\n\nApós arquivado, o documento se torna IMUTÁVEL e não pode ser editado.')) {
+      return;
+    }
+    
+    try {
+      await axios.post(
+        `${API}/nr1/relatorios/${documentoId}/arquivar`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      setRelatorioGerado(prev => prev ? { ...prev, status: 'arquivado', imutavel: true } : null);
+      toast.success('Relatório arquivado com sucesso! Documento agora é imutável.');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao arquivar relatório');
+    }
   };
 
   const copyLink = (link) => {
@@ -1689,30 +1775,108 @@ function EmpresaAvaliacaoNR1() {
               </div>
             </div>
             
+            {/* Status do Relatório Gerado */}
+            {relatorioGerado && (
+              <div className="bg-gradient-to-r from-teal-500/10 to-green-500/10 border border-teal-500/30 rounded-lg p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-teal-400" />
+                    <div>
+                      <p className="text-white font-medium">Relatório Gerado</p>
+                      <p className="text-xs text-slate-400">
+                        ID: {relatorioGerado.id} | Status: <span className={`font-medium ${
+                          relatorioGerado.status === 'arquivado' ? 'text-green-400' :
+                          relatorioGerado.status === 'assinado' ? 'text-blue-400' :
+                          relatorioGerado.status === 'enviado' ? 'text-amber-400' : 'text-slate-300'
+                        }`}>{relatorioGerado.status?.toUpperCase()}</span>
+                        {relatorioGerado.imutavel && <span className="ml-2 text-purple-400">(Imutável)</span>}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDownloadPDF(relatorioGerado.id)}
+                      className="border-teal-500/50 text-teal-400 hover:bg-teal-500/10"
+                    >
+                      <Download className="h-4 w-4 mr-1" />
+                      Baixar PDF
+                    </Button>
+                    {relatorioGerado.status === 'assinado' && !relatorioGerado.imutavel && (
+                      <Button
+                        size="sm"
+                        onClick={() => handleArquivarRelatorio(relatorioGerado.id)}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        <FolderOpen className="h-4 w-4 mr-1" />
+                        Arquivar
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+            
             {/* Botões de Ação */}
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Button 
-                className="flex-1 bg-teal-600 hover:bg-teal-700"
-                onClick={() => toast.success('Relatório gerado! Disponível para download.')}
-                data-testid="btn-gerar-relatorio"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Gerar Relatório PDF
-              </Button>
+              {/* Botão Gerar Relatório - usa campanha real ou qualquer campanha disponível */}
+              {(() => {
+                // Buscar primeira campanha para gerar relatório
+                const campanhaParaRelatorio = campaigns.find(c => 
+                  (c.status === 'encerrada' || c.status === 'closed') && 
+                  (c.responses_count || c.response_count || 0) > 0
+                ) || campaigns.find(c => c.status === 'encerrada' || c.status === 'closed') || campaigns[0];
+                
+                const temCampanhaReal = !!campanhaParaRelatorio;
+                
+                return (
+                  <Button 
+                    className={`flex-1 ${temCampanhaReal ? 'bg-teal-600 hover:bg-teal-700' : 'bg-purple-600 hover:bg-purple-700'} disabled:opacity-50`}
+                    onClick={() => {
+                      if (temCampanhaReal) {
+                        handleGerarRelatorio(campanhaParaRelatorio.id);
+                      } else {
+                        // Sem campanha real - mostrar mensagem
+                        toast.info('Crie uma campanha primeiro para gerar o relatório real. Os dados abaixo são de demonstração.');
+                      }
+                    }}
+                    disabled={loadingRelatorio}
+                    data-testid="btn-gerar-relatorio"
+                  >
+                    {loadingRelatorio ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
+                        Gerando...
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="h-4 w-4 mr-2" />
+                        {relatorioGerado ? 'Gerar Novo Relatório' : (temCampanhaReal ? 'Gerar Relatório' : 'Gerar Relatório (Demo)')}
+                      </>
+                    )}
+                  </Button>
+                );
+              })()}
               <Button 
                 variant="outline" 
-                className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
-                onClick={() => toast.info('Abrindo impressão...')}
+                className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700 disabled:opacity-50"
+                onClick={() => relatorioGerado ? handleDownloadPDF(relatorioGerado.id) : toast.info('Gere o relatório primeiro')}
+                disabled={!relatorioGerado}
               >
-                <Printer className="h-4 w-4 mr-2" />
-                Imprimir
+                <Download className="h-4 w-4 mr-2" />
+                Baixar PDF
               </Button>
               <Button 
                 variant="outline" 
                 className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
                 onClick={() => {
-                  navigator.clipboard.writeText(`${window.location.origin}/empresa/nr1/relatorio/${empresaId}`);
-                  toast.success('Link do relatório copiado!');
+                  if (relatorioGerado) {
+                    navigator.clipboard.writeText(`${window.location.origin}/empresa/nr1/relatorio/${relatorioGerado.id}`);
+                    toast.success('Link do relatório copiado!');
+                  } else {
+                    toast.info('Gere o relatório primeiro');
+                  }
                 }}
               >
                 <Share2 className="h-4 w-4 mr-2" />
@@ -1724,8 +1888,8 @@ function EmpresaAvaliacaoNR1() {
             <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
               <p className="text-xs text-blue-300">
                 <strong>Nota:</strong> Este relatório deve ser arquivado por <strong>20 anos</strong> conforme 
-                exigências da NR-1 e legislação trabalhista. Recomenda-se impressão física e 
-                armazenamento digital com backup.
+                exigências da NR-1 e legislação trabalhista. O documento gerado é salvo na base de dados 
+                e pode ser baixado em PDF a qualquer momento.
               </p>
             </div>
           </CardContent>
