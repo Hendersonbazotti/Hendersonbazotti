@@ -275,7 +275,7 @@
 
 ---
 
-## ✅ CORREÇÃO REAL vs DEMO (Blocos 1-6 COMPLETOS)
+## ✅ CORREÇÃO REAL vs DEMO (Blocos 1-7 COMPLETOS)
 
 ### Resumo da Correção (05/03/2026)
 Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
@@ -287,8 +287,29 @@ Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
 | Bloco 3 | Envio para Assinatura (solicitacoes_assinatura) | ✅ COMPLETO |
 | Bloco 4 | Processamento de Assinaturas Multi-Party | ✅ COMPLETO |
 | Bloco 5 | Arquivamento e Imutabilidade | ✅ COMPLETO |
-| **Bloco 6** | **Hub "Documentos em Trânsito"** | ✅ COMPLETO |
-| Bloco 7 | Setores de Risco REAL (substituir mock) | ⏳ PRÓXIMO |
+| Bloco 6 | Hub "Documentos em Trânsito" | ✅ COMPLETO |
+| **Bloco 7** | **Setores de Risco REAL** | ✅ COMPLETO (já implementado) |
+
+### Bloco 7 - Setores de Risco REAL (05/03/2026)
+
+| Feature | Status |
+|---------|--------|
+| Endpoint /api/nr1/campaigns/{id}/results | ✅ Funcional |
+| Cálculo de risco por departamento (by_department) | ✅ Implementado |
+| Frontend busca dados reais primeiro | ✅ Implementado |
+| Fallback para dados de demonstração quando sem dados | ✅ Implementado |
+| Badge "DEMONSTRAÇÃO" quando usando mock data | ✅ Implementado |
+
+**Nota:** O código já está pronto para dados reais. Quando houver respostas válidas com `department_id` e `total_score`, os dados reais serão exibidos automaticamente.
+
+### Bug Fix - Cookie Banner z-index (05/03/2026)
+
+| Fix | Status |
+|-----|--------|
+| Cookie Banner z-index aumentado para z-[9999] | ✅ |
+| Garantia de visibilidade sobre modais e overlays | ✅ |
+
+**Arquivo:** `/app/frontend/src/components/CookieBanner.jsx`
 
 ### Bloco 6 - Documentos em Trânsito (05/03/2026)
 
@@ -319,7 +340,7 @@ Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
 
 ## Próximos Passos (P0)
 
-1. **BLOCO 7 — Setores de Risco REAL**: Substituir dados mock por cálculo real das respostas em `nr1_responses`
+Todos os blocos da correção REAL vs DEMO foram concluídos!
 
 ## ⏸️ BLOQUEADO - Clube de Indicação (10 Blocos)
 - **Status**: PLANEJADO, aguardando comando `EXECUTAR CLUBE DE INDICAÇÃO — BLOCO X`
@@ -330,6 +351,7 @@ Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
 1. **+14 ações na Biblioteca de Ações** (total 30)
 2. **Templates completos de evidências** (30 para ações, 14 trilhas, PGR/PCMSO)
 3. **Auto-avanço das Trilhas (Fase 5)**
+4. **Página "Meu Cadastro"** - Perfil do colaborador no portal
 
 ## Backlog (P2)
 
@@ -337,9 +359,8 @@ Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
 - Integração SMTP (Email real)
 - Integração Asaas (pagamentos)
 - Filtro de documentos por setor para Gestores
-- Cookie Banner z-index fix
 
 ---
 
 **Última Atualização:** 05/03/2026
-**Status:** BLOCO 6 COMPLETO - Hub "Documentos em Trânsito" implementado e funcional
+**Status:** BLOCO 7 COMPLETO + Cookie Banner Fix - Todos os blocos REAL vs DEMO concluídos!

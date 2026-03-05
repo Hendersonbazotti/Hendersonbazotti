@@ -35,7 +35,7 @@ function CookieBanner() {
 
   return (
     <div 
-      className="fixed bottom-0 left-0 right-0 z-[50] p-4 animate-slide-up pointer-events-none"
+      className="fixed bottom-0 left-0 right-0 z-[9999] p-4 animate-slide-up pointer-events-none"
       data-testid="cookie-banner"
     >
       <div className="max-w-4xl mx-auto bg-slate-900 rounded-xl shadow-2xl border border-slate-700 overflow-hidden pointer-events-auto">
