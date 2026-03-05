@@ -989,3 +989,132 @@ async def listar_emails_enviados(empresa_id: str):
     
     return emails
 
+
+# ============================================================
+# MEU CADASTRO - PERFIL DO COLABORADOR
+# ============================================================
+
+class AtualizarPerfilRequest(BaseModel):
+    nome_completo: Optional[str] = None
+    celular: Optional[str] = None
+    turno: Optional[str] = None
+    data_nascimento: Optional[str] = None
+    endereco: Optional[str] = None
+    cidade_residencia: Optional[str] = None
+    estado: Optional[str] = None
+    cep: Optional[str] = None
+    contato_emergencia_nome: Optional[str] = None
+    contato_emergencia_telefone: Optional[str] = None
+    contato_emergencia_parentesco: Optional[str] = None
+
+
+@router.get("/meu-cadastro/{colaborador_id}")
+async def get_meu_cadastro(colaborador_id: str):
+    """Retorna os dados cadastrais completos do colaborador"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    colaborador = await db.portal_colaboradores.find_one(
+        {"id": colaborador_id},
+        {"_id": 0, "senha": 0, "senha_temp": 0}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # Buscar familiares vinculados
+    familiares = await db.portal_familiares.find(
+        {"colaborador_id": colaborador_id, "status": "aprovado"},
+        {"_id": 0}
+    ).to_list(20)
+    
+    # Buscar certificados
+    certificados = await db.portal_certificados.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).to_list(50)
+    
+    return {
+        "colaborador": colaborador,
+        "familiares": familiares,
+        "certificados": certificados
+    }
+
+
+@router.put("/meu-cadastro/{colaborador_id}")
+async def atualizar_meu_cadastro(colaborador_id: str, data: AtualizarPerfilRequest):
+    """Atualiza os dados cadastrais do colaborador"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    colaborador = await db.portal_colaboradores.find_one({"id": colaborador_id})
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # Apenas campos permitidos podem ser atualizados
+    update_fields = {}
+    
+    if data.nome_completo:
+        update_fields["nome_completo"] = data.nome_completo.strip()
+    if data.celular:
+        update_fields["celular"] = data.celular.strip()
+    if data.turno:
+        update_fields["turno"] = data.turno
+    if data.data_nascimento:
+        update_fields["data_nascimento"] = data.data_nascimento
+    if data.endereco:
+        update_fields["endereco"] = data.endereco.strip()
+    if data.cidade_residencia:
+        update_fields["cidade_residencia"] = data.cidade_residencia.strip()
+    if data.estado:
+        update_fields["estado"] = data.estado.strip()
+    if data.cep:
+        update_fields["cep"] = data.cep.strip()
+    if data.contato_emergencia_nome:
+        update_fields["contato_emergencia_nome"] = data.contato_emergencia_nome.strip()
+    if data.contato_emergencia_telefone:
+        update_fields["contato_emergencia_telefone"] = data.contato_emergencia_telefone.strip()
+    if data.contato_emergencia_parentesco:
+        update_fields["contato_emergencia_parentesco"] = data.contato_emergencia_parentesco.strip()
+    
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
+    
+    update_fields["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.portal_colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": update_fields}
+    )
+    
+    # Retornar colaborador atualizado
+    colaborador_atualizado = await db.portal_colaboradores.find_one(
+        {"id": colaborador_id},
+        {"_id": 0, "senha": 0, "senha_temp": 0}
+    )
+    
+    return {
+        "success": True,
+        "message": "Cadastro atualizado com sucesso!",
+        "colaborador": colaborador_atualizado
+    }
+
+
+@router.put("/meu-cadastro/{colaborador_id}/foto")
+async def atualizar_foto_perfil(colaborador_id: str, data: dict):
+    """Atualiza a foto de perfil do colaborador"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    foto_url = data.get("foto_url")
+    if not foto_url:
+        raise HTTPException(status_code=400, detail="URL da foto não fornecida")
+    
+    await db.portal_colaboradores.update_one(
+        {"id": colaborador_id},
+        {"$set": {"foto_url": foto_url, "updated_at": datetime.now(timezone.utc)}}
+    )
+    
+    return {"success": True, "message": "Foto atualizada com sucesso!"}
+

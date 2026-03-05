@@ -15,6 +15,31 @@
 
 ---
 
+## 📋 CHANGELOG (05/Março/2026)
+
+### FEATURE - Página "Meu Cadastro" no Portal do Colaborador
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Página principal | `/portal-colaborador/meu-cadastro` com tabs | ✅ |
+| Tab "Dados Pessoais" | Visualização e edição de dados pessoais | ✅ |
+| Tab "Familiares" | Lista de familiares vinculados (telemedicina) | ✅ |
+| Tab "Certificados" | Lista de certificados de treinamentos | ✅ |
+| Header de perfil | Card com nome, empresa, email e badge de status | ✅ |
+| Modo edição | Toggle entre visualização e edição | ✅ |
+| Contato de emergência | Seção dedicada com nome, telefone e parentesco | ✅ |
+| Link no header | Ícone de usuário no portal linka para Meu Cadastro | ✅ |
+
+**Endpoints:**
+- `GET /api/portal-colaborador/meu-cadastro/{id}` - Retorna dados completos
+- `PUT /api/portal-colaborador/meu-cadastro/{id}` - Atualiza dados
+- `PUT /api/portal-colaborador/meu-cadastro/{id}/foto` - Atualiza foto
+
+**Arquivos:**
+- `/app/frontend/src/pages/PortalMeuCadastroPage.jsx` - Página frontend
+- `/app/backend/routes/portal_colaborador.py` - Endpoints backend
+
+---
+
 ## 📋 CHANGELOG (04/Março/2026)
 
 ### FEATURE - PROMPT 2: Bloco Questionário Preview (Página NR-1 Avaliação)

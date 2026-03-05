@@ -334,9 +334,11 @@ export default function PortalColaboradorHomePage() {
                   <p className="text-sm font-medium text-slate-900">{colaborador?.nome_completo}</p>
                   <p className="text-xs text-slate-500">{colaborador?.empresa} • {colaborador?.cidade}</p>
                 </div>
-                <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
-                  <User className="w-5 h-5 text-teal-600" />
-                </div>
+                <Link to="/portal-colaborador/meu-cadastro">
+                  <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center cursor-pointer hover:bg-teal-200 transition-colors" title="Meu Cadastro">
+                    <User className="w-5 h-5 text-teal-600" />
+                  </div>
+                </Link>
                 <Button variant="ghost" size="sm" onClick={handleLogout} className="text-slate-500">
                   <LogOut className="w-4 h-4" />
                 </Button>

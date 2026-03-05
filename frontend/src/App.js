@@ -161,6 +161,7 @@ import CookieBanner from './components/CookieBanner';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import PortalAlterarSenhaPage from './pages/PortalAlterarSenhaPage';
+import PortalMeuCadastroPage from './pages/PortalMeuCadastroPage';
 import CredenciaisTestePage from './pages/CredenciaisTestePage';
 import DemoEmpresaPage from './pages/DemoEmpresaPage';
 import DemoContabilidadePage from './pages/DemoContabilidadePage';
@@ -325,6 +326,7 @@ function App() {
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             <Route path="/portal-colaborador/alterar-senha" element={<PortalAlterarSenhaPage />} />
+            <Route path="/portal-colaborador/meu-cadastro" element={<PortalMeuCadastroPage />} />
             <Route path="/telemedicina-formulario/:empresaId" element={<TelemedicinFormularioPage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
             <Route path="/demo/empresa" element={<DemoEmpresaPage />} />
