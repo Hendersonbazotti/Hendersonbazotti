@@ -275,18 +275,57 @@
 
 ---
 
-## Próximos Passos (P0 - Redesign NR-1 Avaliação)
+## ✅ CORREÇÃO REAL vs DEMO (Blocos 1-6 COMPLETOS)
 
-1. **PROMPT 3: Seção "Campanhas"** - Mostrar 3 campanhas, botão para expandir
-2. **PROMPT 4: Seção "Setores de Risco"** - Gráficos de risco por setor
-3. **PROMPT 5: Seção "Relatório Geral"** - Resumo executivo
-4. **PROMPT 6: Submenu interno** - Navegação por scroll
+### Resumo da Correção (05/03/2026)
+Transformação do fluxo de relatórios NR-1 de demo/mock para produção real.
+
+| Bloco | Descrição | Status |
+|-------|-----------|--------|
+| Bloco 1 | Relatório como Documento Real (evidencias_documentos) | ✅ COMPLETO |
+| Bloco 2 | Geração de PDF Real (WeasyPrint) | ✅ COMPLETO |
+| Bloco 3 | Envio para Assinatura (solicitacoes_assinatura) | ✅ COMPLETO |
+| Bloco 4 | Processamento de Assinaturas Multi-Party | ✅ COMPLETO |
+| Bloco 5 | Arquivamento e Imutabilidade | ✅ COMPLETO |
+| **Bloco 6** | **Hub "Documentos em Trânsito"** | ✅ COMPLETO |
+| Bloco 7 | Setores de Risco REAL (substituir mock) | ⏳ PRÓXIMO |
+
+### Bloco 6 - Documentos em Trânsito (05/03/2026)
+
+| Feature | Status |
+|---------|--------|
+| Página /dashboard/empresa/documentos-transito | ✅ |
+| Backend /api/documentos-transito (CRUD completo) | ✅ |
+| Stats por status (Rascunho, Pendente, Enviado, Assinado, Arquivado) | ✅ |
+| Geração automática de documentos (Ata, Relatório, Plano) | ✅ |
+| Assinatura de documentos | ✅ |
+| Arquivamento e envio para trilha | ✅ |
+| Link no header da página NR-1 Avaliação | ✅ |
+
+**Arquivos:**
+- `/app/backend/routes/documentos_transito.py` - Backend completo
+- `/app/frontend/src/pages/DocumentosTransitoPage.jsx` - UI completa
+- `/app/frontend/src/pages/EmpresaAvaliacaoNR1.jsx` - Link adicionado no header
+
+### Arquivos do Ciclo de Relatórios
+
+| Arquivo | Função |
+|---------|--------|
+| `/app/backend/routes/nr1_relatorios.py` | Geração, assinatura, arquivamento de relatórios |
+| `/app/backend/routes/documentos_transito.py` | Hub de documentos em trânsito |
+| `/app/frontend/src/pages/DocumentosTransitoPage.jsx` | UI do Hub |
+
+---
+
+## Próximos Passos (P0)
+
+1. **BLOCO 7 — Setores de Risco REAL**: Substituir dados mock por cálculo real das respostas em `nr1_responses`
 
 ## ⏸️ BLOQUEADO - Clube de Indicação (10 Blocos)
 - **Status**: PLANEJADO, aguardando comando `EXECUTAR CLUBE DE INDICAÇÃO — BLOCO X`
 - Execução será feita bloco a bloco com validação do usuário
 
-## Próximos Passos (P1 - Fase 2)
+## Próximos Passos (P1)
 
 1. **+14 ações na Biblioteca de Ações** (total 30)
 2. **Templates completos de evidências** (30 para ações, 14 trilhas, PGR/PCMSO)
@@ -296,11 +335,11 @@
 
 - Integração Zenvia (SMS real)
 - Integração SMTP (Email real)
-- EPIC D - Admin Telemedicina
 - Integração Asaas (pagamentos)
 - Filtro de documentos por setor para Gestores
+- Cookie Banner z-index fix
 
 ---
 
-**Última Atualização:** 04/03/2026
-**Status:** PROMPT 6 COMPLETO - Relatório Geral + Submenu interno na página NR-1 Avaliação
+**Última Atualização:** 05/03/2026
+**Status:** BLOCO 6 COMPLETO - Hub "Documentos em Trânsito" implementado e funcional

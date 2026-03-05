@@ -1,32 +1,38 @@
 <analysis>**original_problem_statement:**
-The user is directing a multi-phase project to build and refine a comprehensive HR management platform called NR-1 SOCIAL. The work is broken down into specific, user-directed Prompts and Blocks.
+The user is directing a multi-phase project to build a comprehensive HR management platform, NR-1 SOCIAL. The work is divided into two main initiatives:
 
-The current session involves two main initiatives:
-1.  **Clube de Indicação (Indication Club)**: A major new gamification module. The user requested a detailed architectural and implementation plan, broken into 10 sequential blocks. The agent has provided the complete plan and is now **BLOCKED**, awaiting the user's explicit command to start execution, block by block (e.g., EXECUTAR CLUBE DE INDICAÇÃO — BLOCO 1).
-2.  **Redesign of NR-1 Evaluation Page ()**: A critical rework of the main risk assessment demonstration page. The user provided a strict, multi-prompt plan to refactor the page, remove all non-essential elements, and implement a specific, ordered set of modules.
-    - **PROMPT 0 & 1 (Completed)**: Analyze the existing page, fix the broken campaign link, and add a new module for sending campaign links to collaborators.
-    - **PROMPT 2 (In Progress)**: Add a Questionário block to preview the survey questions.
-    - **Future Prompts**: Implement sections for Campaigns, Risk Sectors, and a final report.
+1.  **Clube de Indicação (Indication Club)**: A major new gamification module. An architectural plan has been created and approved, but the user has explicitly **BLOCKED** its implementation. Work must not begin until the user gives the command .
+2.  **NR-1 Evaluation Page Redesign ()**: A complete overhaul of the risk assessment demonstration page. The user provided a series of prompts to refactor the page. Recently, the user issued a critical prompt demanding that all demo/mock parts of this page be converted into fully functional, production-ready features, particularly the document lifecycle (report generation, signing, and archiving).
 
 **PRODUCT REQUIREMENTS:**
--   **Clube de Indicação**: DO NOT implement anything until the user provides the exact command EXECUTAR CLUBE DE INDICAÇÃO — BLOCO X. Execution must be done one block at a time, with user validation between each block.
--   **NR-1 Evaluation Page**: Work must follow the user's specified block-by-block execution. All elements not explicitly mentioned in the new specification must be removed from the page.
+-   **Clube de Indicação**: DO NOT implement. This entire feature is blocked pending an explicit user command.
+-   **NR-1 Evaluation Page**: All features must be production-ready. The previous mock data for risk sectors, action plans, and reports are being replaced with real, database-driven logic. The flow must follow the user's defined blocks for correction.
+-   **Document Lifecycle**: Reports must exist as real entities in the database, with a status lifecycle ( ->  ->  -> ), be downloadable as actual PDF files, and be immutable after archiving.
 
 **User's preferred language**: Portuguese (pt-BR)
 
 **what currently exists?**
-The application is a full-stack HR platform (React + FastAPI + MongoDB).
--   **Backend**: Manages user authentication, collaborator data, company administration, a detailed NR-1 risk assessment module (campaigns, results, sector analysis), and a portal content management system (news, polls, suggestions, complaints). Endpoints for the upcoming Clube de Indicação are planned but not implemented. The bug causing the public campaign link () to fail has been fixed.
+The application is a full-stack HR platform (React + FastAPI + MongoDB). The  page has been significantly refactored. While it initially contained many mock-data sections (Risk Sectors, Action Plans), the core report generation and management functionality is now production-ready.
+
+-   **Backend**: The backend now includes a complete, real document lifecycle management system for NR-1 reports. This includes:
+    -   An endpoint to generate a report and save it as a document in the  collection.
+    -   An endpoint to generate and stream a real PDF of the report using .
+    -   Endpoints to manage a multi-party digital signature flow, updating the document's status from  to  to .
+    -   An endpoint to archive the signed report, making it immutable.
+    -   An endpoint to delete campaigns.
 -   **Frontend**:
-    -   **Admin Dashboard**:  for RH to manage collaborators, portal content, and campaigns. New tabs for Ouvidoria (Ombudsman) and Familiares have been added and are functional.
-    -   **Collaborator Portal**: A portal for employees with features like news, polls, and suggestions. It includes a mandatory password change flow on the first login ().
-    -   **NR-1 Evaluation Page**:  has been partially refactored. It now correctly displays a working campaign link and a new module for sending invites to collaborators.
+    -   The  page UI now reflects the real status of a report.
+    -   A Generate Report button triggers the backend process.
+    -   The UI shows the report's status (e.g., , ).
+    -   Functional buttons for Download PDF, Send for Signature, and Archive appear contextually.
+    -   A modal allows the user to input details for up to three signatories to send signature requests.
+    -   Extraneous or empty demo killer modules have been removed, and a persuasive banner explaining the methodology has been added to the footer.
 
 **Last working item**:
--   **Last item agent was working**: **PROMPT 2 — Questionário Preview**. The agent was tasked with adding a new UI block to the  page. This block should display a preview of one survey question by default and expand to show all 15 questions.
--   **Status**: NOT STARTED
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: screenshot tool.
+-   **Last item agent was working**: The agent was executing a multi-block plan to convert the demo/mock features of the NR-1 Evaluation page into production-ready functionalities. The agent has just completed Blocks 1, 2, 3, 4, and 5, which implement the entire lifecycle of a report document (generation, PDF download, sending for signature, processing signatures, and archiving). The user has instructed to continue, so the next task is Block 6.
+-   **Status**: IN PROGRESS
+-   **Agent Testing Done**: Y
+-   **Which testing method agent to use?**: Frontend testing agent (to test the new Documentos em Trânsito page).
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
@@ -39,46 +45,52 @@ The application is a full-stack HR platform (React + FastAPI + MongoDB).
     -   **Is recurring issue?**: N
 
 **In progress Task List**:
--   **Task 1: PROMPT 2 — Implement Questionário Preview Block (P0)**
-    -   **Where to resume**: The agent has analyzed the requirements and viewed the relevant files ( and ). The next step is to modify  to add the new state and JSX for the collapsible question list. The block should be inserted before the campaign list section.
-    -   **What will be achieved with this?**: A UI block will be added to the  page, demonstrating the survey questions to potential clients.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Frontend (screenshot tool).
+-   **Task 1: Correção REAL vs DEMO (P0)**
+    -   **Description**: A multi-block plan to make the NR-1 Evaluation page fully production-ready. Blocks 1-5 are complete.
+    -   **Where to resume**: **BLOCO 6 — Tela Documentos em Trânsito (Hub)**. This involves creating a new page () to list all documents from the  collection, allowing admins to view their status and perform actions. This requires a new frontend page and a new backend router.
+    -   **What will be achieved with this?**: A centralized dashboard for managing all generated documents (reports, plans, etc.) throughout their lifecycle.
+    -   **Status**: IN PROGRESS (Block 6 is NOT STARTED)
+    -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on something**: No.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **(P0) Complete NR-1 Evaluation Page Redesign**: After completing PROMPT 2, continue with the user's plan for :
-        -   Remove all unspecified components from the page.
-        -   Implement the Campanhas section (show 3, expand for more).
-        -   Implement the Setores de risco section with graphs.
-        -   Implement the Relatório geral section.
-        -   Implement the internal scrolling submenu.
+    -   **(P0) BLOCO 7 — Setores de Risco REAL**: Modify the  function to calculate and display risk metrics from actual campaign responses stored in , replacing the current mock data.
 -   **Future Tasks:**
-    -   **(P0) Execute Clube de Indicação Module**: This entire feature is planned and **BLOCKED**. It is divided into 10 sequential blocks. Await the user command  to begin.
-    -   **(P1) Implement Meu Cadastro page for Collaborator Portal**: Add a profile page for collaborators to view/edit their own information.
-    -   **(P2) Implement Real Email/SMS Notifications**: Integrate a real service like SendGrid or Twilio to replace the current log-based simulations.
+    -   **(P0) Execute Clube de Indicação Module**: This is a major, fully planned feature that is **BLOCKED** by the user. Await the command  before starting.
+    -   **(P1) Implement Meu Cadastro page**: A profile page for collaborators in the portal.
+    -   **(P2) Implement Real Email/SMS Notifications**: Replace the current log-based notification simulations with a real service like SendGrid or Twilio.
 
 **Completed work in this session**
--   **User Credential Update**: Changed collaborator Henderson's email to .
--   **Critical Bug Fixes (PROMPT — Correções)**: Fixed 5 major bugs in the portal and admin panels:
-    -   **Enquetes (Polls)**: Corrected response counting and data structure.
-    -   **Sugestões (Suggestions)**: Fixed missing text and prevented duplicates.
-    -   **Telemedicina (Telemedicine)**: Ensured registered family members appear for RH approval.
-    -   **Ouvidoria (Ombudsman)**: Added a new tab in the admin panel to view complaints.
-    -   **Login do Portal**: Simplified the collaborator login flow, removing the need for company/city context.
--   **Mandatory Password Change**: Implemented a flow forcing collaborators to change their provisional password on first login.
--   **Clube de Indicação Planning**: Created a detailed, 10-block architecture and implementation plan. The plan is **APPROVED BUT BLOCKED** pending user execution commands.
--   **NR-1 Page - BLOCO 1 (PROMPT 0 & 1)**:
-    -   Fixed a critical timezone bug in the  endpoint, making public campaign links functional.
-    -   Implemented a new Enviar Convite module on  to display collaborators and provide tools to copy invitation messages and links.
+-   **REAL vs DEMO Correction (Blocks 1-5)**: Transformed the mock report section into a fully functional, production-ready document lifecycle.
+    -   **Block 1 (Report as Document)**: Implemented  to create a report entity in the  collection with a  status.
+    -   **Block 2 (Real PDF Generation)**: Implemented  to generate and download a real PDF file.
+    -   **Block 3 (Send for Signature)**: Created the frontend modal and backend endpoint () to manage the signature request flow.
+    -   **Block 4 (Process Signatures)**: Implemented the logic to process incoming signatures, updating the document status to  once all parties have signed.
+    -   **Block 5 (Archive & Immutability)**: Implemented the  endpoint, which sets the document status to  and makes it immutable.
+-   **Delete Campaign Feature**: Added a backend endpoint () and a corresponding UI button on the campaign list.
+-   **UI Cleanup**: Removed several placeholder sections (Fluxo Pós-Campanha, info banners) from  and added a persuasive footer banner explaining the methodology.
+-   **Initial NR-1 Page Mockups (PROMPTS 2-7)**: Implemented several UI features with mock data as a precursor to the final implementation, including a questionnaire preview, collapsible campaign list, risk sector graphs, action/evidence cards, a scroll-spy submenu, and clickable demo campaigns.
 
 **Earlier issues found/mentioned but not fixed**
--   **Issue 1: Cookie Banner Z-Index**
-    -   **Description**: The cookie consent banner may visually obstruct UI elements on public-facing forms. This was noted in the initial handoff and remains a low-priority pending item.
-    -   **Debug checklist**: Check the  CSS property in .
-    -   **Why to solve this issue and what will be achieved with this?**: A minor UX fix for public pages.
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
+-   **Issue 1: WeasyPrint Dependency Missing**
+    -   **Description**: The agent implemented PDF generation in  using the  library but forgot to install the dependency in the environment.
+    -   **Debug checklist**: The backend will fail with an . To fix, run Looking in indexes: https://pypi.org/simple, https://d33sy5i8bnduwe.cloudfront.net/simple/
+Requirement already satisfied: weasyprint in /root/.venv/lib/python3.11/site-packages (68.1)
+Requirement already satisfied: pydyf>=0.11.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.12.1)
+Requirement already satisfied: cffi>=0.6 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinyhtml5>=2.0.0b1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinycss2>=1.5.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (1.5.1)
+Requirement already satisfied: cssselect2>=0.8.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.9.0)
+Requirement already satisfied: Pyphen>=0.9.1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.17.2)
+Requirement already satisfied: Pillow>=9.1.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (12.1.0)
+Requirement already satisfied: fonttools>=4.59.2 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (4.61.1)
+Requirement already satisfied: pycparser in /root/.venv/lib/python3.11/site-packages (from cffi>=0.6->weasyprint) (2.23)
+Requirement already satisfied: webencodings in /root/.venv/lib/python3.11/site-packages (from cssselect2>=0.8.0->weasyprint) (0.5.1)
+Requirement already satisfied: brotli>=1.0.1 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (1.2.0)
+Requirement already satisfied: zopfli>=0.1.4 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (0.4.1).
+    -   **Why to solve this issue and what will be achieved with this?**: This is a **critical blocker** for the PDF download functionality.
+    -   **Should Test frontend/backend/both after fix?**: Backend.
     -   **Is recurring issue?**: N
 
 **Known issue recurrence from previous fork**
@@ -88,64 +100,68 @@ The application is a full-stack HR platform (React + FastAPI + MongoDB).
 
 
 **key DB schema**
--   **clube_indicadores**: (PLANNED) 
--   **clube_leads**: (PLANNED) 
--   **clube_pagamentos**: (PLANNED) 
--   **portal_colaboradores**: 
--   **portal_familiares**: 
--   **complaints**: 
+-   **evidencias_documentos**: 
+-   **evidencias_assinaturas**: 
+-   **nr1_campaigns**: 
 
 **changes in tech stack**
--   None.
+-   A new backend dependency, , is required for PDF generation but has not been installed yet.
 
 **All files of reference**
--   : The main page currently being refactored.
--   : Contains the campaign link logic that was fixed.
--   : Contains the new tabs for Ombudsman and Family members.
--   : Contains the endpoints for the 5 bug fixes.
--   : New page for the mandatory password change feature.
--   : Contains the new password change endpoint.
+-   : The primary page that was heavily modified to support the real document lifecycle.
+-   : New file containing all backend logic for generating, signing, and archiving reports.
+-   : Modified to add the campaign deletion endpoint.
+-   : Modified to include the new  router.
+-   : File containing user authentication logic, which was debugged to resolve issues with company ID mismatches.
 
 **Areas that need refactoring**:
--   The page  requires significant refactoring as per the user's request. All components and sections not explicitly part of the new design must be removed.
+-   The component  is extremely large (over 1000 lines). The logic for the various sections (Questionnaire, Campaigns, Risk Sectors, Report) should be extracted into their own sub-components to improve readability and maintainability.
 
 **key api endpoints**
--   : Authenticates collaborator, now returns  flag.
--   : New endpoint for the mandatory password change.
--   : New endpoint to list family members for approval.
--   : New endpoint to list complaints for the Ombudsman.
--   : Endpoint for suggestions, now with duplicate prevention.
--   : Public campaign link endpoint, now fixed and functional.
--   : Endpoint to list collaborators for the invite module.
+-   : Deletes a campaign.
+-   : Creates a report document in the database.
+-   : Generates and downloads the report as a PDF file.
+-   : Sends signature requests to the specified signatories.
+-   : Archives a signed report, making it immutable.
+-   : Endpoint for a user to complete their signature.
 
 **Critical Info for New Agent**
--   **BLOCKED TASKS**: The project has two major initiatives with strict, user-controlled execution flows. DO NOT proceed without explicit user commands.
-    1.  **Clube de Indicação**: This entire module is **PLANNED and BLOCKED**. Wait for the user to say . Execute only one block at a time and await validation.
-    2.  **NR-1 Evaluation Page**: This refactor is also being done in blocks. The agent has completed Block 1. The next task is Block 2 (Questionário Preview). Await user validation () before moving to the next part of the plan.
--   **Adherence to Specs**: The user is very specific. For the NR-1 Evaluation page, you must remove any UI element not explicitly requested in the new design. For the Clube de Indicação, you must adhere to the fixed rules (URL-safe code, 12-month commission, multi-tenant separation).
+-   **PRIORITY 1: FIX MISSING DEPENDENCY**: The backend will crash upon restart or when PDF generation is triggered because the  library is not installed. Your first action must be to run Looking in indexes: https://pypi.org/simple, https://d33sy5i8bnduwe.cloudfront.net/simple/
+Requirement already satisfied: weasyprint in /root/.venv/lib/python3.11/site-packages (68.1)
+Requirement already satisfied: pydyf>=0.11.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.12.1)
+Requirement already satisfied: cffi>=0.6 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinyhtml5>=2.0.0b1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinycss2>=1.5.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (1.5.1)
+Requirement already satisfied: cssselect2>=0.8.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.9.0)
+Requirement already satisfied: Pyphen>=0.9.1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.17.2)
+Requirement already satisfied: Pillow>=9.1.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (12.1.0)
+Requirement already satisfied: fonttools>=4.59.2 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (4.61.1)
+Requirement already satisfied: pycparser in /root/.venv/lib/python3.11/site-packages (from cffi>=0.6->weasyprint) (2.23)
+Requirement already satisfied: webencodings in /root/.venv/lib/python3.11/site-packages (from cssselect2>=0.8.0->weasyprint) (0.5.1)
+Requirement already satisfied: brotli>=1.0.1 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (1.2.0)
+Requirement already satisfied: zopfli>=0.1.4 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (0.4.1) and restart the backend.
+-   **Continue Correction Plan**: The user's primary goal is to make the NR-1 page production-ready. Your next task is **BLOCO 6: Documentos em Trânsito Hub**. Proceed with this immediately after fixing the dependency.
+-   **Blocked Feature**: Do not work on the Clube de Indicação module. It is explicitly blocked by the user.
 
 **documents and test reports created in this job**
--    was updated after major features were completed.
+-    was updated.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Provided a detailed plan for the Clube de Indicação module. (PLANNING)
-2.  **Agent**: Responded with a structured architectural plan based on the user's request. (COMPLETED)
-3.  **User**: Provided a revised, more detailed plan for Clube de Indicação with fixed rules (URL-safe code, 12-month commission, multi-tenant admin). (PLANNING)
-4.  **Agent**: Responded with an updated architectural plan confirming adherence to the new rules. (COMPLETED)
-5.  **User**: Provided the final 10-block plan for Clube de Indicação and explicitly stated the module is **BLOCKED** until execution commands are given. (PLANNING)
-6.  **Agent**: Confirmed understanding of the blocked 10-block plan. (COMPLETED)
-7.  **User**: Switched context to a new task: a complete redesign of the  page, providing a multi-prompt plan and ordering the agent to start with an analysis (PROMPT 0). (NEW TASK)
-8.  **Agent**: Provided the requested analysis, including file lists, the root cause of the broken campaign link, and a list of relevant endpoints. (COMPLETED)
-9.  **User**: Gave the command , authorizing the agent to fix the campaign link and build the Enviar Convite module. (EXECUTION)
-10. **Agent**: Completed Block 1 and is awaiting user validation before proceeding. (USER VERIFICATION PENDING)
-11. **User**: Provided the next prompt: , authorizing the next block of work. (PENDING)
+1.  **User**:  - Requested the creation of 3 clickable demo campaigns to show different data sets on the page. (COMPLETED)
+2.  **User**:  - Instructed the agent to clean up the page by removing placeholder sections and adding a persuasive footer banner. (COMPLETED)
+3.  **User**:  - Requested a feature to delete campaigns. (COMPLETED)
+4.  **User**:  - A critical and detailed prompt demanding an honest diagnosis of what on the page was real vs. mock, and a plan to make everything production-ready, especially the report/signature/archive flow. (COMPLETED)
+5.  **User**:  - User approved the correction plan and gave the go-ahead to start. (HANDLED)
+6.  **User**:  - User instruction to proceed after the agent completed Block 1. (HANDLED)
+7.  **User**:  - User instruction to proceed after the agent completed Block 3. (HANDLED)
+8.  **User**:  - Final user instruction, signaling to move on to the next block (Block 6) after the agent finished Blocks 1-5. (PENDING)
 
 **Project Health Check:**
--   **Broken**: No
--   **Mocked**: Email/SMS notifications are simulated via console logs.
+-   **Broken**: Yes. The backend will fail due to the missing  dependency.
+-   **Mocked**: The Setores de Risco and Plano de Ação sections still use hardcoded mock data. This is scheduled to be fixed in Block 7.
 
 **3rd Party Integrations**
--   Standard React stack (, , ). No external service integrations.
+-   : A Python library for PDF generation. It is used in the code but **not yet installed**.
 
 **Testing status**
 -   **Testing agent used after significant changes**: NO
@@ -157,8 +173,20 @@ The application is a full-stack HR platform (React + FastAPI + MongoDB).
 | Role | Email | Password | Panel |
 |---|---|---|---|
 | Company Admin |  | (from ) | Painel Empresa |
-| Collaborator (Updated) |  |  | Portal do Colaborador |
-| Collaborator (Test Password Change) |  |  | Portal do Colaborador |
+| Collaborator |  |  | Portal do Colaborador |
 
 **What agent forgot to execute**
--   The agent is following the user's block-by-block instructions diligently and has not forgotten any mandated tasks. The remaining work is explicitly planned and pending user authorization.</analysis>
+-   The agent imported and used the  library in  but **forgot to install it** in the environment. This is a critical blocker that must be addressed immediately. The command Looking in indexes: https://pypi.org/simple, https://d33sy5i8bnduwe.cloudfront.net/simple/
+Requirement already satisfied: weasyprint in /root/.venv/lib/python3.11/site-packages (68.1)
+Requirement already satisfied: pydyf>=0.11.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.12.1)
+Requirement already satisfied: cffi>=0.6 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinyhtml5>=2.0.0b1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinycss2>=1.5.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (1.5.1)
+Requirement already satisfied: cssselect2>=0.8.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.9.0)
+Requirement already satisfied: Pyphen>=0.9.1 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (0.17.2)
+Requirement already satisfied: Pillow>=9.1.0 in /root/.venv/lib/python3.11/site-packages (from weasyprint) (12.1.0)
+Requirement already satisfied: fonttools>=4.59.2 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (4.61.1)
+Requirement already satisfied: pycparser in /root/.venv/lib/python3.11/site-packages (from cffi>=0.6->weasyprint) (2.23)
+Requirement already satisfied: webencodings in /root/.venv/lib/python3.11/site-packages (from cssselect2>=0.8.0->weasyprint) (0.5.1)
+Requirement already satisfied: brotli>=1.0.1 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (1.2.0)
+Requirement already satisfied: zopfli>=0.1.4 in /root/.venv/lib/python3.11/site-packages (from fonttools[woff]>=4.59.2->weasyprint) (0.4.1) is required.</analysis>

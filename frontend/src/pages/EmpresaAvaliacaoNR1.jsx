@@ -9,7 +9,7 @@ import {
   Play, Pause, Settings, Calendar, Building, Sun, ExternalLink, QrCode,
   FileText, Shield, PenTool, Phone, MessageSquare, Check, Eye, EyeOff,
   Send, Lock, ChevronDown, ChevronUp, HelpCircle, Target, FolderOpen,
-  Download, Printer, Share2, Trash2
+  Download, Printer, Share2, Trash2, FileSignature
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -764,7 +764,15 @@ function EmpresaAvaliacaoNR1() {
               <p className="text-slate-400 text-sm">Crie e gerencie campanhas de avaliação</p>
             </div>
           </div>
-          <NR1Logo size="sm" />
+          <div className="flex items-center gap-3">
+            <Link to="/dashboard/empresa/documentos-transito">
+              <Button variant="outline" className="border-teal-500 text-teal-400 hover:bg-teal-500/10" data-testid="btn-documentos-transito">
+                <FileSignature className="h-4 w-4 mr-2" />
+                Documentos em Trânsito
+              </Button>
+            </Link>
+            <NR1Logo size="sm" />
+          </div>
         </div>
       </header>
 
