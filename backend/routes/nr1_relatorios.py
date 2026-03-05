@@ -504,3 +504,231 @@ async def arquivar_relatorio(
         "message": "Relatório arquivado com sucesso",
         "imutavel": True
     }
+
+
+@router.post("/{documento_id}/enviar-assinatura")
+async def enviar_para_assinatura(
+    documento_id: str,
+    signatarios: List[dict],
+    enviar_email: bool = True,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """
+    Envia o relatório para assinatura dos responsáveis.
+    Cria solicitações de assinatura e atualiza status do documento.
+    
+    signatarios: Lista de dicts com {nome, email, telefone, cargo}
+    """
+    if db is None or get_current_user is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    try:
+        user = await get_current_user(credentials)
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Erro de autenticação: {str(e)}")
+    
+    company_id = user.get("empresa_id") or user.get("tenant_id")
+    
+    # Buscar documento
+    documento = await db.evidencias_documentos.find_one(
+        {"id": documento_id, "company_id": company_id},
+        {"_id": 0}
+    )
+    
+    if not documento:
+        raise HTTPException(status_code=404, detail="Documento não encontrado")
+    
+    if documento.get("status") not in ["pendente", "enviado"]:
+        raise HTTPException(status_code=400, detail=f"Documento com status '{documento.get('status')}' não pode ser enviado para assinatura")
+    
+    if documento.get("imutavel"):
+        raise HTTPException(status_code=403, detail="Documento imutável não pode ser alterado")
+    
+    now = datetime.now(timezone.utc)
+    solicitacoes_criadas = []
+    
+    # Criar solicitação para cada signatário
+    for sig in signatarios:
+        if not sig.get("nome") or not (sig.get("email") or sig.get("telefone")):
+            continue
+        
+        token = uuid.uuid4().hex[:16]
+        
+        solicitacao = {
+            "id": f"sol-{uuid.uuid4().hex[:12]}",
+            "token": token,
+            "documento_id": documento_id,
+            "documento_tipo": "relatorio_nr1",
+            "documento_titulo": documento.get("titulo"),
+            "company_id": company_id,
+            "signatario_nome": sig.get("nome"),
+            "signatario_email": sig.get("email"),
+            "signatario_telefone": sig.get("telefone"),
+            "signatario_cargo": sig.get("cargo"),
+            "status": "pendente",
+            "created_at": now.isoformat(),
+            "assinado_em": None,
+            "ip_assinatura": None
+        }
+        
+        await db.solicitacoes_assinatura.insert_one(solicitacao)
+        
+        # Montar link de assinatura
+        link = f"/assinar/{token}"
+        
+        solicitacoes_criadas.append({
+            "nome": sig.get("nome"),
+            "cargo": sig.get("cargo"),
+            "email": sig.get("email"),
+            "link": link,
+            "token": token
+        })
+        
+        # TODO: Aqui integraria com serviço de e-mail real (SendGrid, etc)
+        # Por enquanto, apenas loga
+        print(f"[ASSINATURA] Enviar para {sig.get('email')}: {link}")
+    
+    # Atualizar documento
+    signatarios_atualizados = documento.get("signatarios", [])
+    for sol in solicitacoes_criadas:
+        for s in signatarios_atualizados:
+            if s.get("cargo") == sol.get("cargo"):
+                s["status"] = "enviado"
+                s["email"] = sol.get("email")
+                s["token"] = sol.get("token")
+                break
+    
+    await db.evidencias_documentos.update_one(
+        {"id": documento_id},
+        {"$set": {
+            "status": "enviado",
+            "enviado_em": now.isoformat(),
+            "signatarios": signatarios_atualizados,
+            "updated_at": now.isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": f"Enviado para {len(solicitacoes_criadas)} signatário(s)",
+        "solicitacoes": solicitacoes_criadas,
+        "documento_status": "enviado"
+    }
+
+
+@router.post("/assinar/{token}")
+async def assinar_documento(
+    token: str,
+    nome_confirmacao: str,
+    aceite_termos: bool = True
+):
+    """
+    Endpoint público para assinar um documento.
+    Recebe o token único e registra a assinatura.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    # Buscar solicitação pelo token
+    solicitacao = await db.solicitacoes_assinatura.find_one(
+        {"token": token},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Link de assinatura inválido ou expirado")
+    
+    if solicitacao.get("status") == "assinado":
+        raise HTTPException(status_code=400, detail="Este documento já foi assinado")
+    
+    if not aceite_termos:
+        raise HTTPException(status_code=400, detail="É necessário aceitar os termos para assinar")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Atualizar solicitação
+    await db.solicitacoes_assinatura.update_one(
+        {"token": token},
+        {"$set": {
+            "status": "assinado",
+            "assinado_em": now.isoformat(),
+            "nome_confirmacao": nome_confirmacao
+        }}
+    )
+    
+    # Verificar se todos assinaram e atualizar documento
+    documento_id = solicitacao.get("documento_id")
+    todas_solicitacoes = await db.solicitacoes_assinatura.find(
+        {"documento_id": documento_id}
+    ).to_list(10)
+    
+    todas_assinadas = all(s.get("status") == "assinado" for s in todas_solicitacoes)
+    
+    # Atualizar signatário no documento
+    documento = await db.evidencias_documentos.find_one({"id": documento_id})
+    if documento:
+        signatarios = documento.get("signatarios", [])
+        for s in signatarios:
+            if s.get("token") == token:
+                s["status"] = "assinado"
+                s["assinado_em"] = now.isoformat()
+                s["nome_confirmacao"] = nome_confirmacao
+                break
+        
+        update_doc = {
+            "signatarios": signatarios,
+            "updated_at": now.isoformat()
+        }
+        
+        if todas_assinadas:
+            update_doc["status"] = "assinado"
+            update_doc["assinado_em"] = now.isoformat()
+        
+        await db.evidencias_documentos.update_one(
+            {"id": documento_id},
+            {"$set": update_doc}
+        )
+    
+    return {
+        "success": True,
+        "message": "Documento assinado com sucesso!",
+        "todas_assinaturas_completas": todas_assinadas,
+        "documento_id": documento_id
+    }
+
+
+@router.get("/status-assinaturas/{documento_id}")
+async def verificar_status_assinaturas(
+    documento_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Verifica o status das assinaturas de um documento"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não inicializado")
+    
+    try:
+        user = await get_current_user(credentials)
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=str(e))
+    
+    company_id = user.get("empresa_id") or user.get("tenant_id")
+    
+    documento = await db.evidencias_documentos.find_one(
+        {"id": documento_id, "company_id": company_id},
+        {"_id": 0, "id": 1, "titulo": 1, "status": 1, "signatarios": 1}
+    )
+    
+    if not documento:
+        raise HTTPException(status_code=404, detail="Documento não encontrado")
+    
+    solicitacoes = await db.solicitacoes_assinatura.find(
+        {"documento_id": documento_id},
+        {"_id": 0}
+    ).to_list(10)
+    
+    return {
+        "documento": documento,
+        "solicitacoes": solicitacoes,
+        "total_pendentes": sum(1 for s in solicitacoes if s.get("status") == "pendente"),
+        "total_assinados": sum(1 for s in solicitacoes if s.get("status") == "assinado")
+    }

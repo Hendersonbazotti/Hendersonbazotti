@@ -91,6 +91,16 @@ function EmpresaAvaliacaoNR1() {
   const [relatorioGerado, setRelatorioGerado] = useState(null);
   const [loadingRelatorio, setLoadingRelatorio] = useState(false);
   
+  // Modal de Assinatura
+  const [showAssinaturaModal, setShowAssinaturaModal] = useState(false);
+  const [signatarios, setSignatarios] = useState([
+    { cargo: 'RH / Gestão de Pessoas', nome: '', email: '', telefone: '' },
+    { cargo: 'SESMT / Segurança', nome: '', email: '', telefone: '' },
+    { cargo: 'Direção', nome: '', email: '', telefone: '' }
+  ]);
+  const [aceitouTermos, setAceitouTermos] = useState(false);
+  const [enviandoAssinatura, setEnviandoAssinatura] = useState(false);
+  
   // Estado para campanha selecionada na demo
   const [campanhaDemo, setCampanhaDemo] = useState('campanha-1');
   
@@ -567,6 +577,60 @@ function EmpresaAvaliacaoNR1() {
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Erro ao arquivar relatório');
     }
+  };
+
+  // Função para enviar relatório para assinatura
+  const handleEnviarParaAssinatura = async () => {
+    if (!relatorioGerado?.id) {
+      toast.error('Gere o relatório primeiro');
+      return;
+    }
+    
+    // Validar que pelo menos um signatário tem nome e email
+    const signatariosValidos = signatarios.filter(s => s.nome && (s.email || s.telefone));
+    if (signatariosValidos.length === 0) {
+      toast.error('Preencha os dados de pelo menos um signatário');
+      return;
+    }
+    
+    if (!aceitouTermos) {
+      toast.error('Você precisa aceitar os termos para continuar');
+      return;
+    }
+    
+    setEnviandoAssinatura(true);
+    try {
+      const response = await axios.post(
+        `${API}/nr1/relatorios/${relatorioGerado.id}/enviar-assinatura`,
+        signatariosValidos,
+        { 
+          headers: { Authorization: `Bearer ${token}` },
+          params: { enviar_email: true }
+        }
+      );
+      
+      setRelatorioGerado(prev => prev ? { ...prev, status: 'enviado' } : null);
+      setShowAssinaturaModal(false);
+      toast.success(`Enviado para ${response.data.solicitacoes?.length || 0} signatário(s)!`);
+      
+      // Mostrar links de assinatura (para teste)
+      if (response.data.solicitacoes?.length > 0) {
+        console.log('Links de assinatura:', response.data.solicitacoes);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar para assinatura');
+    } finally {
+      setEnviandoAssinatura(false);
+    }
+  };
+  
+  // Atualizar signatário
+  const updateSignatario = (index, field, value) => {
+    setSignatarios(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
   };
 
   const copyLink = (link) => {
@@ -1803,6 +1867,16 @@ function EmpresaAvaliacaoNR1() {
                       <Download className="h-4 w-4 mr-1" />
                       Baixar PDF
                     </Button>
+                    {relatorioGerado.status === 'pendente' && (
+                      <Button
+                        size="sm"
+                        onClick={() => setShowAssinaturaModal(true)}
+                        className="bg-purple-600 hover:bg-purple-700"
+                      >
+                        <Send className="h-4 w-4 mr-1" />
+                        Enviar para Assinatura
+                      </Button>
+                    )}
                     {relatorioGerado.status === 'assinado' && !relatorioGerado.imutavel && (
                       <Button
                         size="sm"
@@ -2170,6 +2244,121 @@ function EmpresaAvaliacaoNR1() {
               className="border-slate-600 text-slate-300 hover:bg-slate-700"
             >
               Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Envio para Assinatura */}
+      <Dialog open={showAssinaturaModal} onOpenChange={setShowAssinaturaModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <PenTool className="h-5 w-5 text-purple-400" />
+              Enviar para Assinatura
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Preencha os dados dos responsáveis que devem assinar o relatório.
+              Cada um receberá um link exclusivo para assinatura digital.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            {/* Documento sendo enviado */}
+            {relatorioGerado && (
+              <div className="bg-slate-700/30 rounded-lg p-3 border border-slate-600">
+                <p className="text-sm text-slate-400">Documento:</p>
+                <p className="text-white font-medium">{relatorioGerado.titulo}</p>
+                <p className="text-xs text-slate-500">ID: {relatorioGerado.id}</p>
+              </div>
+            )}
+            
+            {/* Lista de Signatários */}
+            <div className="space-y-3">
+              {signatarios.map((sig, idx) => (
+                <div key={idx} className="bg-slate-700/20 rounded-lg p-4 border border-slate-600/50">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      sig.nome && sig.email ? 'bg-green-500/20 text-green-400' : 'bg-slate-600 text-slate-400'
+                    }`}>
+                      {idx + 1}
+                    </div>
+                    <span className="text-sm font-medium text-slate-300">{sig.cargo}</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                      <Label className="text-xs text-slate-400">Nome completo</Label>
+                      <Input
+                        value={sig.nome}
+                        onChange={(e) => updateSignatario(idx, 'nome', e.target.value)}
+                        placeholder="Ex: João Silva"
+                        className="bg-slate-700 border-slate-600 text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-400">E-mail</Label>
+                      <Input
+                        type="email"
+                        value={sig.email}
+                        onChange={(e) => updateSignatario(idx, 'email', e.target.value)}
+                        placeholder="email@empresa.com"
+                        className="bg-slate-700 border-slate-600 text-white mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-slate-400">Telefone (opcional)</Label>
+                      <Input
+                        value={sig.telefone}
+                        onChange={(e) => updateSignatario(idx, 'telefone', e.target.value)}
+                        placeholder="(11) 99999-9999"
+                        className="bg-slate-700 border-slate-600 text-white mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            {/* Checkbox de aceite */}
+            <div className="flex items-start gap-3 bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+              <Checkbox
+                id="aceite-termos"
+                checked={aceitouTermos}
+                onCheckedChange={setAceitouTermos}
+                className="mt-1 border-blue-400 data-[state=checked]:bg-blue-500"
+              />
+              <label htmlFor="aceite-termos" className="text-sm text-slate-300 cursor-pointer">
+                <strong className="text-blue-400">Declaro que:</strong> Li o conteúdo do relatório e confirmo que as 
+                informações estão corretas. Os signatários indicados acima são os responsáveis oficiais pela 
+                validação deste documento conforme exigências da NR-1.
+              </label>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowAssinaturaModal(false)}
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleEnviarParaAssinatura}
+              disabled={enviandoAssinatura || !aceitouTermos}
+              className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50"
+            >
+              {enviandoAssinatura ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
+                  Enviando...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  Enviar para Assinatura
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
