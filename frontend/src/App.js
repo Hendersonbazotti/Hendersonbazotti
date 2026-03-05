@@ -69,7 +69,7 @@ import AvaliacaoPublica from './pages/AvaliacaoPublica';
 import EmpresaNR1 from './pages/EmpresaNR1';
 import EmpresaAvaliacaoNR1 from './pages/EmpresaAvaliacaoNR1';
 import BibliotecaAcoes from './pages/BibliotecaAcoes';
-import EmpresaFinanceiro from './pages/EmpresaFinanceiro';
+import EmpresaFinanceiroPage from './pages/EmpresaFinanceiroPage';
 import DashboardInadimplencia from './pages/DashboardInadimplencia';
 import Comissoes from './pages/Comissoes';
 import DashboardResgates from './pages/DashboardResgates';
@@ -666,6 +666,14 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/financeiro" 
+              element={
+                <PrivateRoute role="empresa">
+                  <EmpresaFinanceiroPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/biblioteca-evidencias" 
               element={
                 <PrivateRoute role="empresa">
@@ -955,7 +963,7 @@ function App() {
               path="/empresa/:empresaId/financeiro" 
               element={
                 <PrivateRoute>
-                  <EmpresaFinanceiro />
+                  <EmpresaFinanceiroPage />
                 </PrivateRoute>
               } 
             />
