@@ -65,14 +65,9 @@ export default function DocumentosTransitoPage() {
     email_assinante: '',
     aceite_termos: false
   });
-  const [campanhas, setCampanhas] = useState([]);
-  const [showGerarModal, setShowGerarModal] = useState(false);
-  const [campanhaParaGerar, setCampanhaParaGerar] = useState('');
-  const [tipoDocumento, setTipoDocumento] = useState('');
 
   useEffect(() => {
     fetchDocumentos();
-    fetchCampanhas();
   }, [filtroStatus]);
 
   const fetchDocumentos = async () => {
@@ -86,15 +81,6 @@ export default function DocumentosTransitoPage() {
       toast.error('Erro ao carregar documentos');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const fetchCampanhas = async () => {
-    try {
-      const res = await axios.get(`${API}/api/nr1/campaigns`);
-      setCampanhas(res.data.campaigns || res.data || []);
-    } catch (err) {
-      console.error('Erro ao carregar campanhas:', err);
     }
   };
 
@@ -132,30 +118,6 @@ export default function DocumentosTransitoPage() {
       fetchDocumentos();
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Erro ao arquivar documento');
-    }
-  };
-
-  const gerarDocumento = async () => {
-    if (!campanhaParaGerar || !tipoDocumento) {
-      toast.error('Selecione a campanha e o tipo de documento');
-      return;
-    }
-    
-    try {
-      const endpoint = tipoDocumento === 'ata_abertura' 
-        ? `/api/documentos-transito/gerar/ata-abertura/${campanhaParaGerar}`
-        : tipoDocumento === 'relatorio_risco'
-        ? `/api/documentos-transito/gerar/relatorio-risco/${campanhaParaGerar}`
-        : `/api/documentos-transito/gerar/plano-acao/${campanhaParaGerar}`;
-      
-      await axios.post(`${API}${endpoint}`);
-      toast.success('Documento gerado com sucesso');
-      setShowGerarModal(false);
-      setCampanhaParaGerar('');
-      setTipoDocumento('');
-      fetchDocumentos();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Erro ao gerar documento');
     }
   };
 
@@ -208,13 +170,13 @@ export default function DocumentosTransitoPage() {
                 <FileSignature className="h-6 w-6 text-teal-400" />
                 Documentos em Trânsito
               </h1>
-              <p className="text-slate-400 text-sm">Hub de documentos pendentes de assinatura e arquivamento</p>
+              <p className="text-slate-400 text-sm">Hub de acompanhamento de documentos pendentes de assinatura e arquivamento</p>
             </div>
           </div>
-          <Button onClick={() => setShowGerarModal(true)} className="bg-teal-600 hover:bg-teal-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Gerar Documento
-          </Button>
+          <div className="text-right">
+            <p className="text-xs text-slate-500">Documentos são gerados em suas páginas de origem:</p>
+            <p className="text-xs text-teal-400">Avaliação NR-1 • Reuniões • Plano de Ação</p>
+          </div>
         </div>
       </header>
 
@@ -284,10 +246,11 @@ export default function DocumentosTransitoPage() {
           <Card className="bg-slate-800/50 border-slate-700">
             <CardContent className="py-12 text-center">
               <FileText className="h-12 w-12 text-slate-600 mx-auto mb-3" />
-              <p className="text-slate-400">Nenhum documento encontrado</p>
-              <Button onClick={() => setShowGerarModal(true)} className="mt-4 bg-teal-600">
-                Gerar Primeiro Documento
-              </Button>
+              <p className="text-slate-400 mb-2">Nenhum documento em trânsito</p>
+              <p className="text-slate-500 text-sm max-w-md mx-auto">
+                Documentos são gerados automaticamente nas páginas de origem (Avaliação NR-1, Reuniões, Plano de Ação) 
+                e aparecem aqui quando enviados para assinatura.
+              </p>
             </CardContent>
           </Card>
         ) : (
@@ -509,67 +472,6 @@ export default function DocumentosTransitoPage() {
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               Confirmar Assinatura
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Modal Gerar Documento */}
-      <Dialog open={showGerarModal} onOpenChange={setShowGerarModal}>
-        <DialogContent className="bg-slate-800 border-slate-700">
-          <DialogHeader>
-            <DialogTitle className="text-white flex items-center gap-2">
-              <Plus className="h-5 w-5 text-teal-400" />
-              Gerar Novo Documento
-            </DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Selecione a campanha e o tipo de documento a ser gerado
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm text-slate-400">Campanha</label>
-              <Select value={campanhaParaGerar} onValueChange={setCampanhaParaGerar}>
-                <SelectTrigger className="bg-slate-900 border-slate-700">
-                  <SelectValue placeholder="Selecione a campanha" />
-                </SelectTrigger>
-                <SelectContent>
-                  {campanhas.map(c => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name || c.titulo || `Campanha ${c.id.slice(0,8)}`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <label className="text-sm text-slate-400">Tipo de Documento</label>
-              <Select value={tipoDocumento} onValueChange={setTipoDocumento}>
-                <SelectTrigger className="bg-slate-900 border-slate-700">
-                  <SelectValue placeholder="Selecione o tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ata_abertura">Ata de Abertura</SelectItem>
-                  <SelectItem value="relatorio_risco">Relatório de Risco</SelectItem>
-                  <SelectItem value="plano_acao">Plano de Ação</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setShowGerarModal(false)}>
-              Cancelar
-            </Button>
-            <Button 
-              onClick={gerarDocumento}
-              disabled={!campanhaParaGerar || !tipoDocumento}
-              className="bg-teal-600 hover:bg-teal-700"
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              Gerar Documento
             </Button>
           </DialogFooter>
         </DialogContent>

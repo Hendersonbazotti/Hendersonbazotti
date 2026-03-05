@@ -15,7 +15,50 @@
 
 ---
 
-## 📋 CHANGELOG (05/Março/2026)
+## 📋 CHANGELOG (05/Março/2026) - PADRONIZAÇÃO DE DOCUMENTOS
+
+### PADRONIZAÇÃO DE DOCUMENTOS E EVIDÊNCIAS NR-1
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Inventário de Documentos | Mapeamento completo de todas as páginas que geram documentos | ✅ |
+| Classificação | Cada documento classificado: é evidência? exige assinatura? | ✅ |
+| Fluxo oficial em 10 passos | Gerar → Enviar Assinatura → Documentos em Trânsito → Arquivar em Evidências | ✅ |
+
+**Documento de referência:** `/app/memory/INVENTARIO_DOCUMENTOS_NR1.md`
+
+### CORREÇÃO 1 - Validação de Duplicidade (Colaboradores)
+| Item | Status |
+|------|--------|
+| Bloqueio de CPF duplicado na mesma empresa | ✅ JÁ EXISTIA |
+| Bloqueio de Email duplicado na mesma empresa | ✅ IMPLEMENTADO |
+| Bloqueio de Telefone/WhatsApp duplicado na mesma empresa | ✅ IMPLEMENTADO |
+| Mensagens de erro claras | ✅ IMPLEMENTADO |
+
+**Arquivo:** `/app/backend/routes/empresa_colaboradores.py`
+
+### CORREÇÃO 2 - Documentos em Trânsito (Hub de Monitoramento)
+| Item | Status |
+|------|--------|
+| Botão "Gerar Documento" REMOVIDO | ✅ |
+| Página agora é apenas HUB de acompanhamento | ✅ |
+| Mensagem explicativa no header | ✅ |
+| Lista vazia mostra orientação de onde gerar documentos | ✅ |
+
+**Arquivo:** `/app/frontend/src/pages/DocumentosTransitoPage.jsx`
+
+### CORREÇÃO 3 - Atas de Reunião → Documentos em Trânsito
+| Item | Status |
+|------|--------|
+| Endpoint `POST /api/documentos-transito/criar-de-ata` | ✅ |
+| Ao gerar PDF da ata, cria documento em Documentos em Trânsito | ✅ |
+| Nomenclatura padronizada: `AAAA-MM-DD__ATA-TIPO__SETOR__ID.pdf` | ✅ |
+| Participantes da reunião viram destinatários para assinatura | ✅ |
+
+**Arquivos:**
+- `/app/backend/routes/documentos_transito.py` - Novo endpoint
+- `/app/frontend/src/pages/EmpresaAtasReuniao.jsx` - Integração com Documentos em Trânsito
+
+---
 
 ### FEATURE - Página "Meu Cadastro" no Portal do Colaborador
 | Item | Descrição | Status |

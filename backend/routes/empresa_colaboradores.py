@@ -414,16 +414,42 @@ async def create_colaborador(
         if not validate_cpf_digits(cpf_clean):
             raise HTTPException(status_code=400, detail="CPF inválido: dígitos verificadores incorretos")
         
-        # Verificar duplicidade na empresa
+        # Verificar duplicidade de CPF na empresa
         existing = await db.colaboradores.find_one({
             "empresa_id": empresa_id,
-            "cpf": cpf_clean
+            "cpf": cpf_clean,
+            "is_active": {"$ne": False}
         })
         if existing:
             raise HTTPException(status_code=400, detail="CPF já cadastrado nesta empresa")
         
         # Atualizar CPF limpo
         data.cpf = cpf_clean
+    
+    # Validação de Email duplicado
+    if data.email:
+        email_lower = data.email.lower().strip()
+        existing_email = await db.colaboradores.find_one({
+            "empresa_id": empresa_id,
+            "email": email_lower,
+            "is_active": {"$ne": False}
+        })
+        if existing_email:
+            raise HTTPException(status_code=400, detail="E-mail já cadastrado nesta empresa")
+        data.email = email_lower
+    
+    # Validação de Telefone/WhatsApp duplicado
+    if data.telefone:
+        import re
+        telefone_clean = re.sub(r'\D', '', data.telefone)
+        if len(telefone_clean) >= 10:
+            existing_tel = await db.colaboradores.find_one({
+                "empresa_id": empresa_id,
+                "telefone": {"$regex": telefone_clean[-9:]},  # Últimos 9 dígitos
+                "is_active": {"$ne": False}
+            })
+            if existing_tel:
+                raise HTTPException(status_code=400, detail="Telefone/WhatsApp já cadastrado nesta empresa")
     
     colaborador = {
         "id": str(uuid.uuid4()),

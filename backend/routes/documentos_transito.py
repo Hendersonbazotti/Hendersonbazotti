@@ -198,6 +198,113 @@ async def criar_documento(doc: DocumentoTransitoCreate):
     return novo_documento
 
 
+# ============================================================
+# CRIAR DOCUMENTO A PARTIR DE ATA DE REUNIÃO
+# ============================================================
+
+class CriarDocumentoDeAtaRequest(BaseModel):
+    ata_id: str
+    titulo: str
+    tipo: Optional[str] = "reuniao"
+    conteudo: Optional[str] = None
+    data_reuniao: Optional[str] = None
+    participantes: Optional[List[dict]] = []
+    setor: Optional[str] = None
+
+
+@router.post("/criar-de-ata")
+async def criar_documento_de_ata(data: CriarDocumentoDeAtaRequest):
+    """
+    Cria um documento em Documentos em Trânsito a partir de uma Ata de Reunião.
+    Este documento ficará pendente de assinatura.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurada")
+    
+    # Verificar se já existe documento para esta ata
+    existente = await db.documentos_transito.find_one({
+        "origem_id": data.ata_id,
+        "origem_tipo": "ata_reuniao"
+    })
+    
+    if existente:
+        return {
+            "message": "Documento já existe para esta ata",
+            "documento_id": existente.get("id"),
+            "status": existente.get("status_geral")
+        }
+    
+    agora = datetime.now(timezone.utc).isoformat()
+    doc_id = str(uuid.uuid4())
+    
+    # Criar destinatários a partir dos participantes
+    destinatarios = []
+    for p in data.participantes or []:
+        destinatarios.append({
+            "id": str(uuid.uuid4()),
+            "nome": p.get("name") or p.get("nome") or "Participante",
+            "email": p.get("email"),
+            "telefone": p.get("phone") or p.get("telefone"),
+            "cargo": p.get("role") or p.get("cargo"),
+            "status": "pendente",
+            "enviado_em": None,
+            "assinado_em": None
+        })
+    
+    # Gerar nome do arquivo padrão
+    data_doc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    tipo_upper = (data.tipo or "REUNIAO").upper().replace("_", "-")
+    setor_nome = (data.setor or "GERAL").upper().replace(" ", "-")
+    nome_arquivo = f"{data_doc}__ATA-{tipo_upper}__{setor_nome}__{doc_id[:8]}.pdf"
+    
+    novo_documento = {
+        "id": doc_id,
+        "titulo": data.titulo,
+        "descricao": f"Ata de {data.tipo or 'Reunião'} - {data.setor or 'Geral'}",
+        "tipo": "ATA",
+        "origem_tipo": "ata_reuniao",
+        "origem_id": data.ata_id,
+        "documento_texto": data.conteudo,
+        "destinatarios": destinatarios,
+        "status_geral": "pendente",
+        "exige_assinatura": True,
+        "setor_nome": data.setor,
+        "data_referencia": data.data_reuniao,
+        "nome_arquivo": nome_arquivo,
+        "criado_em": agora,
+        "atualizado_em": agora,
+        "enviado_em": None,
+        "assinado_em": None,
+        "arquivado_em": None,
+        "historico": [{
+            "acao": "criado",
+            "data": agora,
+            "usuario": None,
+            "detalhes": f"Documento criado a partir de Ata de Reunião: {data.titulo}"
+        }]
+    }
+    
+    await db.documentos_transito.insert_one(copy.deepcopy(novo_documento))
+    
+    # Atualizar a ata original com referência ao documento
+    await db.atas.update_one(
+        {"id": data.ata_id},
+        {"$set": {
+            "documento_transito_id": doc_id,
+            "documento_transito_status": "pendente",
+            "updated_at": agora
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "Documento criado em Documentos em Trânsito",
+        "documento_id": doc_id,
+        "nome_arquivo": nome_arquivo,
+        "destinatarios_count": len(destinatarios)
+    }
+
+
 @router.put("/{documento_id}")
 async def atualizar_documento(documento_id: str, doc: DocumentoTransitoUpdate):
     """Atualiza um documento (apenas se não estiver assinado/arquivado)."""

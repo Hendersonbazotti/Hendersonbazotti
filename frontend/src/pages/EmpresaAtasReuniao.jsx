@@ -375,20 +375,54 @@ export default function EmpresaAtasReuniao() {
 
   const handleGeneratePDF = async (item) => {
     try {
+      // Primeiro, criar o documento em Documentos em Trânsito
+      const docResponse = await axios.post(`${API}/api/documentos-transito/criar-de-ata`, {
+        ata_id: item.id,
+        titulo: item.title,
+        tipo: item.ata_type,
+        conteudo: item.content,
+        data_reuniao: item.date,
+        participantes: item.participants || [],
+        setor: item.sector_name || item.sector
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      toast.success('Ata registrada em Documentos em Trânsito para assinatura');
+      
+      // Depois, baixar o PDF
       const response = await axios.get(`${API}/api/evidencias/atas/${item.id}/pdf`, {
         headers: { Authorization: `Bearer ${token}` },
         responseType: 'blob'
       });
       
+      const nomeArquivo = `${new Date().toISOString().split('T')[0]}__ATA-${item.ata_type?.toUpperCase() || 'REUNIAO'}__${item.sector_name || 'GERAL'}__${item.id.slice(0,8)}.pdf`;
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `ata_${item.id}.pdf`);
+      link.setAttribute('download', nomeArquivo);
       document.body.appendChild(link);
       link.click();
       link.remove();
     } catch (error) {
-      toast.info('PDF será gerado em breve (Demo)');
+      console.error('Erro ao gerar PDF:', error);
+      // Fallback: tentar baixar PDF mesmo se não criar em Documentos em Trânsito
+      try {
+        const response = await axios.get(`${API}/api/evidencias/atas/${item.id}/pdf`, {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob'
+        });
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `ata_${item.id}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        toast.info('PDF baixado. Nota: Documento não foi enviado para Documentos em Trânsito.');
+      } catch (e) {
+        toast.error('Erro ao gerar PDF da ata');
+      }
     }
   };
 
