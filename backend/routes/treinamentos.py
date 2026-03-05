@@ -835,6 +835,45 @@ async def concluir_treinamento_gestor(treinamento_id: str):
         }}
     )
     
+    # AUTO-ARQUIVAR CERTIFICADO EM EVIDÊNCIAS
+    # Gerar nome padronizado do arquivo
+    data_arquivo = data_conclusao.strftime("%Y-%m-%d")
+    colaborador_nome_limpo = certificado["colaborador_nome"].upper().replace(" ", "-")[:30]
+    nome_arquivo = f"{data_arquivo}__CERTIFICADO-TREINAMENTO__{colaborador_nome_limpo}__{certificado['id'][:8]}.pdf"
+    
+    evidencia_doc = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": treinamento["empresa_id"],
+        "tipo": "CERTIFICADO",
+        "titulo": f"Certificado de Treinamento - {certificado['colaborador_nome']}",
+        "descricao": f"Certificado de conclusão do curso '{certificado['curso']}' emitido para {certificado['colaborador_nome']}",
+        "origem": "treinamento_gestores",
+        "origem_id": treinamento_id,
+        "status": "arquivado",
+        "exige_assinatura": False,
+        "imutavel": True,
+        "conteudo": {
+            "certificado_id": certificado["id"],
+            "codigo_validacao": certificado["codigo_validacao"],
+            "colaborador_nome": certificado["colaborador_nome"],
+            "curso": certificado["curso"],
+            "carga_horaria": certificado["carga_horaria"],
+            "data_conclusao": certificado["data_conclusao"]
+        },
+        "nome_arquivo": nome_arquivo,
+        "observacao": f"Certificado emitido automaticamente após conclusão do treinamento. Código de validação: {certificado['codigo_validacao']}",
+        "created_at": data_conclusao.isoformat(),
+        "archived_at": data_conclusao.isoformat(),
+        "historico": [{
+            "acao": "auto_arquivado",
+            "data": data_conclusao.isoformat(),
+            "usuario": None,
+            "detalhes": "Certificado arquivado automaticamente em Evidências após emissão"
+        }]
+    }
+    
+    await db.evidencias_documentos.insert_one(evidencia_doc)
+    
     # Notificar colaborador sobre certificado
     notificacao = {
         "id": str(uuid.uuid4()),
@@ -855,7 +894,8 @@ async def concluir_treinamento_gestor(treinamento_id: str):
     return {
         "success": True,
         "certificado": {k: v for k, v in certificado.items() if k != "_id"},
-        "message": "Treinamento concluído e certificado emitido com sucesso!"
+        "evidencia_id": evidencia_doc["id"],
+        "message": "Treinamento concluído, certificado emitido e arquivado em Evidências!"
     }
 
 

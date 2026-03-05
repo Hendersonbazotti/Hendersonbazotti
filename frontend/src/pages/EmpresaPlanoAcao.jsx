@@ -365,6 +365,35 @@ function EmpresaPlanoAcao() {
     const headers = { Authorization: `Bearer ${token}` };
     const resultados = [];
     
+    // Primeiro, criar documento em Documentos em Trânsito
+    try {
+      await axios.post(
+        `${API}/api/documentos-transito/criar-de-plano-acao`,
+        {
+          plano_id: selectedPlanoParaAssinatura.planoId,
+          titulo: `Plano de Ação - ${selectedPlanoParaAssinatura.setor.name}`,
+          setor_id: selectedPlanoParaAssinatura.setor.id,
+          setor_nome: selectedPlanoParaAssinatura.setor.name,
+          empresa_id: empresaId,
+          campanha_id: selectedPlanoParaAssinatura.campanha_id,
+          acoes: selectedPlanoParaAssinatura.acoes || [],
+          funcionarios: selecionados.map(f => ({
+            id: f.id,
+            nome: f.name,
+            email: f.email,
+            telefone: f.celular || f.telefone,
+            cargo: f.cargo
+          }))
+        },
+        { headers }
+      );
+      toast.success('Plano de Ação registrado em Documentos em Trânsito');
+    } catch (err) {
+      console.error('Erro ao criar documento em trânsito:', err);
+      // Continua mesmo se falhar - não bloqueia o fluxo de assinatura
+    }
+    
+    // Depois, gerar links de assinatura individuais
     for (const func of selecionados) {
       try {
         const response = await axios.post(

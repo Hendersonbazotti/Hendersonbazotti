@@ -305,6 +305,130 @@ async def criar_documento_de_ata(data: CriarDocumentoDeAtaRequest):
     }
 
 
+# ============================================================
+# CRIAR DOCUMENTO A PARTIR DE PLANO DE AÇÃO
+# ============================================================
+
+class CriarDocumentoDePlanoAcaoRequest(BaseModel):
+    plano_id: str
+    titulo: str
+    setor_id: Optional[str] = None
+    setor_nome: Optional[str] = None
+    empresa_id: Optional[str] = None
+    campanha_id: Optional[str] = None
+    acoes: Optional[List[dict]] = []
+    funcionarios: Optional[List[dict]] = []
+
+
+@router.post("/criar-de-plano-acao")
+async def criar_documento_de_plano_acao(data: CriarDocumentoDePlanoAcaoRequest):
+    """
+    Cria um documento em Documentos em Trânsito a partir de um Plano de Ação.
+    Este documento ficará pendente de assinatura pelos funcionários do setor.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurada")
+    
+    # Verificar se já existe documento para este plano
+    existente = await db.documentos_transito.find_one({
+        "origem_id": data.plano_id,
+        "origem_tipo": "plano_acao"
+    })
+    
+    if existente:
+        return {
+            "message": "Documento já existe para este plano de ação",
+            "documento_id": existente.get("id"),
+            "status": existente.get("status_geral")
+        }
+    
+    agora = datetime.now(timezone.utc).isoformat()
+    doc_id = str(uuid.uuid4())
+    
+    # Criar destinatários a partir dos funcionários
+    destinatarios = []
+    for f in data.funcionarios or []:
+        destinatarios.append({
+            "id": str(uuid.uuid4()),
+            "nome": f.get("nome") or f.get("name") or "Funcionário",
+            "email": f.get("email"),
+            "telefone": f.get("telefone") or f.get("phone"),
+            "cargo": f.get("cargo") or f.get("role"),
+            "status": "pendente",
+            "enviado_em": None,
+            "assinado_em": None
+        })
+    
+    # Gerar nome do arquivo padrão
+    data_doc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    setor_nome = (data.setor_nome or "GERAL").upper().replace(" ", "-")
+    nome_arquivo = f"{data_doc}__PLANO-ACAO__{setor_nome}__{doc_id[:8]}.pdf"
+    
+    # Criar descrição com resumo das ações
+    acoes_resumo = []
+    for acao in (data.acoes or [])[:5]:
+        titulo_acao = acao.get("titulo") or acao.get("name") or acao.get("descricao", "")[:50]
+        acoes_resumo.append(f"• {titulo_acao}")
+    
+    descricao = f"Plano de Ação para {data.setor_nome or 'Setor'}\n" + "\n".join(acoes_resumo)
+    if len(data.acoes or []) > 5:
+        descricao += f"\n... e mais {len(data.acoes) - 5} ações"
+    
+    novo_documento = {
+        "id": doc_id,
+        "titulo": data.titulo,
+        "descricao": descricao,
+        "tipo": "PLANO",
+        "origem_tipo": "plano_acao",
+        "origem_id": data.plano_id,
+        "destinatarios": destinatarios,
+        "status_geral": "pendente",
+        "exige_assinatura": True,
+        "empresa_id": data.empresa_id,
+        "campaign_id": data.campanha_id,
+        "setor_id": data.setor_id,
+        "setor_nome": data.setor_nome,
+        "nome_arquivo": nome_arquivo,
+        "conteudo": {
+            "acoes": data.acoes,
+            "total_acoes": len(data.acoes or []),
+            "funcionarios_notificados": len(destinatarios)
+        },
+        "criado_em": agora,
+        "atualizado_em": agora,
+        "enviado_em": None,
+        "assinado_em": None,
+        "arquivado_em": None,
+        "historico": [{
+            "acao": "criado",
+            "data": agora,
+            "usuario": None,
+            "detalhes": f"Documento criado a partir de Plano de Ação: {data.titulo}"
+        }]
+    }
+    
+    await db.documentos_transito.insert_one(copy.deepcopy(novo_documento))
+    
+    # Atualizar o plano original com referência ao documento
+    if data.plano_id:
+        await db.planos_acao.update_one(
+            {"id": data.plano_id},
+            {"$set": {
+                "documento_transito_id": doc_id,
+                "documento_transito_status": "pendente",
+                "updated_at": agora
+            }}
+        )
+    
+    return {
+        "success": True,
+        "message": "Plano de Ação registrado em Documentos em Trânsito",
+        "documento_id": doc_id,
+        "nome_arquivo": nome_arquivo,
+        "destinatarios_count": len(destinatarios)
+    }
+
+
 @router.put("/{documento_id}")
 async def atualizar_documento(documento_id: str, doc: DocumentoTransitoUpdate):
     """Atualiza um documento (apenas se não estiver assinado/arquivado)."""

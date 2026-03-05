@@ -58,6 +58,30 @@
 - `/app/backend/routes/documentos_transito.py` - Novo endpoint
 - `/app/frontend/src/pages/EmpresaAtasReuniao.jsx` - Integração com Documentos em Trânsito
 
+### CORREÇÃO 4 - Plano de Ação → Documentos em Trânsito
+| Item | Status |
+|------|--------|
+| Endpoint `POST /api/documentos-transito/criar-de-plano-acao` | ✅ |
+| Ao enviar links de assinatura, cria documento em Documentos em Trânsito | ✅ |
+| Nomenclatura padronizada: `AAAA-MM-DD__PLANO-ACAO__SETOR__ID.pdf` | ✅ |
+| Funcionários do setor viram destinatários para assinatura | ✅ |
+| Resumo das ações incluído na descrição do documento | ✅ |
+
+**Arquivos:**
+- `/app/backend/routes/documentos_transito.py` - Novo endpoint
+- `/app/frontend/src/pages/EmpresaPlanoAcao.jsx` - Integração com Documentos em Trânsito
+
+### CORREÇÃO 5 - Certificados de Treinamento → Auto-arquivar em Evidências
+| Item | Status |
+|------|--------|
+| Ao concluir treinamento, certificado é arquivado automaticamente | ✅ |
+| Documento criado na collection `evidencias_documentos` | ✅ |
+| Status "arquivado" e flag `imutavel: true` | ✅ |
+| Nomenclatura: `AAAA-MM-DD__CERTIFICADO-TREINAMENTO__NOME__ID.pdf` | ✅ |
+| Código de validação incluído na observação | ✅ |
+
+**Arquivo:** `/app/backend/routes/treinamentos.py`
+
 ---
 
 ### FEATURE - Página "Meu Cadastro" no Portal do Colaborador
