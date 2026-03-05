@@ -118,13 +118,15 @@ function ReunioesPage() {
       const [meetingsRes, statsRes, sectorsRes, typesRes] = await Promise.all([
         axios.get(`${API}/api/meetings/company/${companyId}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/meetings/company/${companyId}/stats`, { headers }).catch(() => ({ data: { total: 0, by_status: {}, by_type: {} } })),
-        axios.get(`${API}/api/nr1/company/${companyId}/sectors-list`, { headers }).catch(() => ({ data: { sectors: [] } })),
+        axios.get(`${API}/api/nr1/company/${companyId}/departments`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/meetings/types`).catch(() => ({ data: [] }))
       ]);
       
       setMeetings(meetingsRes.data || []);
       setStats(statsRes.data || { total: 0, by_status: {}, by_type: {} });
-      setSectors(sectorsRes.data?.sectors || []);
+      // Departments retorna array diretamente, não objeto com sectors
+      const depts = Array.isArray(sectorsRes.data) ? sectorsRes.data : sectorsRes.data?.sectors || [];
+      setSectors(depts);
       setMeetingTypes(typesRes.data || []);
       setRetryCount(0);
     } catch (error) {
