@@ -818,7 +818,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://documentos-transito.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://evidencias-archive.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 

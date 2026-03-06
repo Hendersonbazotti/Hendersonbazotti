@@ -1,7 +1,18 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
-## 🔑 CREDENCIAIS DE TESTE
+## 🔑 CREDENCIAIS DE TESTE FUNCIONAIS (Atualizado 06/03/2026)
 
+### ⚠️ IMPORTANTE: Selecione o PAINEL CORRETO na página de login!
+
+| PAINEL | EMAIL | SENHA |
+|--------|-------|-------|
+| **Painel Empresa** | `teste.empresa@nr1.social` | `Teste123!` |
+| **Painel Empresa Parceira** | `teste.parceira@nr1.social` | `Teste123!` |
+| **Painel Contabilidade** | `teste.contabilidade@nr1.social` | `Teste123!` |
+| **Painel Representante** | `teste.representante@nr1.social` | `Teste123!` |
+| **Painel Ouvidoria** | `teste.ouvidoria@nr1.social` | `Teste123!` |
+
+### Credenciais Adicionais
 | Role | Email | Password | Panel |
 |---|---|---|---|
 | Company Admin | `hendersonbazotti+nr1@gmail.com` | (ver backend/.env) | Painel Empresa |

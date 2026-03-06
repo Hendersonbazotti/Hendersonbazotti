@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
-// Credenciais de teste (sem o Super Admin)
+// Credenciais de teste FUNCIONAIS - Atualizado 06/03/2026
 const TEST_CREDENTIALS = [
   {
     role: 'Empresa',
@@ -21,25 +21,42 @@ const TEST_CREDENTIALS = [
     borderColor: 'border-teal-500/30',
     textColor: 'text-teal-400',
     description: 'Painel completo da empresa contratante',
-    email: 'empresa@teste.com',
-    password: 'teste123',
+    email: 'teste.empresa@nr1.social',
+    password: 'Teste123!',
     features: ['Dashboard de riscos', 'Gestão de colaboradores', 'Relatórios NR-1', 'Planos de ação'],
     loginUrl: '/login',
-    demoUrl: '/demo/empresa'
+    demoUrl: '/demo/empresa',
+    panelName: 'Painel Empresa'
   },
   {
-    role: 'Parceiro (Contabilidade)',
+    role: 'Empresa Parceira',
+    icon: UserCog,
+    color: 'cyan',
+    bgColor: 'bg-cyan-500/10',
+    borderColor: 'border-cyan-500/30',
+    textColor: 'text-cyan-400',
+    description: 'Painel para Consultorias, SST, RH parceiras',
+    email: 'teste.parceira@nr1.social',
+    password: 'Teste123!',
+    features: ['Indicações', 'Comissões', 'Link de indicação', 'Materiais'],
+    loginUrl: '/login',
+    demoUrl: '/demo/empresa',
+    panelName: 'Painel Empresa Parceira'
+  },
+  {
+    role: 'Contabilidade',
     icon: UserCog,
     color: 'amber',
     bgColor: 'bg-amber-500/10',
     borderColor: 'border-amber-500/30',
     textColor: 'text-amber-400',
     description: 'Painel de parceiro contábil',
-    email: 'contabilidade@teste.com',
-    password: 'teste123',
+    email: 'teste.contabilidade@nr1.social',
+    password: 'Teste123!',
     features: ['Clientes do escritório', 'Relatórios fiscais', 'Documentação'],
     loginUrl: '/login',
-    demoUrl: '/demo/contabilidade'
+    demoUrl: '/demo/contabilidade',
+    panelName: 'Painel Contabilidade'
   },
   {
     role: 'Representante',
@@ -49,11 +66,12 @@ const TEST_CREDENTIALS = [
     borderColor: 'border-blue-500/30',
     textColor: 'text-blue-400',
     description: 'Painel de representante comercial',
-    email: 'representante@teste.com',
-    password: 'teste123',
+    email: 'teste.representante@nr1.social',
+    password: 'Teste123!',
     features: ['Clientes vinculados', 'Comissões', 'Indicações'],
     loginUrl: '/login',
-    demoUrl: '/demo/representante'
+    demoUrl: '/demo/representante',
+    panelName: 'Painel Representante'
   },
   {
     role: 'Portal do Colaborador',
@@ -68,7 +86,8 @@ const TEST_CREDENTIALS = [
     features: ['Telemedicina 24h', 'Responder campanhas', 'Certificados', 'Familiares'],
     loginUrl: '/portal-colaborador',
     demoUrl: '/demo/colaborador',
-    extraInfo: 'Empresa: Teste Empresa | Cidade: Chapecó'
+    extraInfo: 'Empresa: Teste Empresa | Cidade: Chapecó',
+    panelName: 'Portal do Colaborador'
   },
   {
     role: 'Ouvidoria',
@@ -78,11 +97,12 @@ const TEST_CREDENTIALS = [
     borderColor: 'border-rose-500/30',
     textColor: 'text-rose-400',
     description: 'Canal de denúncias anônimas',
-    email: 'ouvidoria@teste.com',
-    password: 'teste123',
+    email: 'teste.ouvidoria@nr1.social',
+    password: 'Teste123!',
     features: ['Denúncias recebidas', 'Gestão de casos', 'Anonimato garantido'],
     loginUrl: '/login',
-    demoUrl: '/demo/ouvidoria'
+    demoUrl: '/demo/ouvidoria',
+    panelName: 'Painel Ouvidoria'
   },
   {
     role: 'Advogado',
@@ -96,7 +116,8 @@ const TEST_CREDENTIALS = [
     password: 'teste123',
     features: ['Casos jurídicos', 'Documentação legal', 'Pareceres'],
     loginUrl: '/login',
-    demoUrl: '/demo/advogado'
+    demoUrl: '/demo/advogado',
+    panelName: 'Painel Advogado'
   }
 ];
 
