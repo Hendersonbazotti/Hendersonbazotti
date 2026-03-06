@@ -1,23 +1,53 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Shield, AlertTriangle, Eye, FileText, Send, Loader2, CheckCircle2,
-  Clock, MessageSquare, Filter, Search, ChevronRight, X, User, Lock
+  Clock, MessageSquare, Filter, Search, ChevronRight, X, User, Lock,
+  Download, Archive, KeyRound, ScrollText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { TutorialButton } from '@/components/Tutorial';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
+// Texto jurídico obrigatório do ouvidor
+const TEXTO_JURIDICO_OUVIDOR = `**DECLARAÇÃO JURÍDICA E ÉTICA DO OUVIDOR - PORTAL COLABORADORES**
+
+Eu, na qualidade de Ouvidor designado, declaro sob as penas da lei (art. 299 CP - Falso Testemunho; Lei 13.460/2017 - Ouvidoria Pública; LGPD - Lei 13.709/2018; CLT art. 482; CF/88 art. 5º, X e XXXIII) que:
+
+1. **Dever de Sigilo Absoluto (LGPD art. 7º e 18):** Manterei absoluta confidencialidade sobre todas as denúncias, relatos, identidades (denunciante/denunciado) e investigações, sob pena de responsabilização civil/penal. Dados pessoais só serão tratados para fins exclusivos desta ouvidoria, com registro de acesso logado.
+
+2. **Procedimento Passo a Passo para Cada Denúncia (Lei 13.460/2017 e Instrução Normativa 01/2021):**
+   a) **Recebimento:** Registrar denúncia anonimamente ou identificada (com consentimento expresso do denunciante - art. 7º LGPD).
+   b) **Análise Inicial (48h):** Avaliar gravidade (assédio, corrupção, fraude, discriminação, etc.). Priorizar urgentes (risco iminente).
+   c) **Investigação Ética e Imparcial (art. 5º CF - Igualdade):** 
+      - Coletar provas (documentos, depoimentos preservando sigilo).
+      - Ouvir partes sem pré-julgamento (presunção de inocência - CF art. 5º LVII).
+      - Prazo: 30 dias prorrogáveis por igual período, com registro motivado.
+   d) **Resumo da Investigação:** Em cada denúncia, preencher campo obrigatório: "Resumo dos Fatos Investigados; Provas Coletadas; Conclusão (comprovada/não comprovada); Recomendações".
+   e) **Encaminhamentos com Base na Conclusão:**
+      - **Transgressão Comprovada (leve):** Instrução verbal/escrita + advertência registrada (CLT art. 2º, §3º; NR-1 Anexo III).
+      - **Grave (comprovações robustas):** Encaminhar relatório completo à Administração Superior para providências disciplinares (suspensão, demissão por justa causa - CLT art. 482), judiciais ou reparação à vítima (indenização moral/material - CC art. 186/927).
+      - **Denúncia Identificada:** Proceder com proteção ao denunciante (não retaliação - Lei 13.608/2018); notificar via email seguro.
+      - **Casos Especiais:** Abuso sexual (notificar MPF imediato - ECA/CP); corrupção (CGU/TCU); discriminação (MPT). Sempre registrar em log auditável.
+   f) **Registro Integral:** Toda ação em log imutável (data/hora/ação/usuário). Arquivar em pasta "Evidências Ouvidoria" após finalização.
+
+3. **Responsabilidades:** Analisar imparcialmente, sem favoritismos. Caso não comprove, arquivar com justificativa. Reparação à vítima quando cabível (ex: danos morais comprovados). Violações sujeitas a remoção do cargo e processos.
+
+Assinalando o checkbox abaixo, concordo e me comprometo juridicamente com todos os termos acima.`;
+
 const STATUS_COLORS = {
   recebida: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
   em_analise: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
   em_apuracao: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
   concluida: 'bg-green-500/20 text-green-400 border-green-500/30',
+  arquivada: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
 };
 
 const URGENCY_COLORS = {
@@ -31,9 +61,28 @@ const STATUS_OPTIONS = [
   { value: 'em_analise', label: 'Em análise' },
   { value: 'em_apuracao', label: 'Em apuração' },
   { value: 'concluida', label: 'Concluída' },
+  { value: 'arquivada', label: 'Arquivada' },
 ];
 
 function DashboardOuvidoria({ token }) {
+  // Autenticação do Ouvidor
+  const [ouvidorAutenticado, setOuvidorAutenticado] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(true);
+  const [showTrocaSenhaModal, setShowTrocaSenhaModal] = useState(false);
+  const [showTermoModal, setShowTermoModal] = useState(false);
+  const [termoAceito, setTermoAceito] = useState(false);
+  
+  // Login form
+  const [loginForm, setLoginForm] = useState({ usuario: '', senha: '' });
+  const [trocaSenhaForm, setTrocaSenhaForm] = useState({ 
+    nova_senha: '', 
+    confirmar_senha: '' 
+  });
+  const [loginLoading, setLoginLoading] = useState(false);
+  
+  // Dados do ouvidor logado
+  const [ouvidorInfo, setOuvidorInfo] = useState(null);
+  
   const [complaints, setComplaints] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,13 +105,120 @@ function DashboardOuvidoria({ token }) {
   // Status update
   const [newStatus, setNewStatus] = useState('');
   const [statusNote, setStatusNote] = useState('');
+  const [resumoInvestigacao, setResumoInvestigacao] = useState('');
   
   const headers = { Authorization: `Bearer ${token}` };
   
+  // Verificar se ouvidor já está autenticado na sessão
   useEffect(() => {
-    fetchComplaints();
-    fetchStats();
-  }, [filters.status, filters.category, filters.urgency]);
+    const ouvidorSession = sessionStorage.getItem('ouvidor_session');
+    if (ouvidorSession) {
+      const session = JSON.parse(ouvidorSession);
+      setOuvidorInfo(session);
+      setOuvidorAutenticado(true);
+      setShowLoginModal(false);
+    }
+  }, []);
+  
+  useEffect(() => {
+    if (ouvidorAutenticado) {
+      fetchComplaints();
+      fetchStats();
+    }
+  }, [filters.status, filters.category, filters.urgency, ouvidorAutenticado]);
+  
+  // Login do ouvidor
+  const handleLoginOuvidor = async () => {
+    if (!loginForm.usuario || !loginForm.senha) {
+      toast.error('Preencha usuário e senha');
+      return;
+    }
+    
+    setLoginLoading(true);
+    try {
+      const res = await axios.post(`${API}/api/ouvidoria/login`, {
+        usuario: loginForm.usuario,
+        senha: loginForm.senha
+      }, { headers });
+      
+      setOuvidorInfo(res.data.ouvidor);
+      
+      // Verificar se precisa trocar senha (primeira vez)
+      if (res.data.deve_trocar_senha) {
+        setShowLoginModal(false);
+        setShowTrocaSenhaModal(true);
+      } else {
+        // Mostrar termo jurídico obrigatório
+        setShowLoginModal(false);
+        setShowTermoModal(true);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Credenciais inválidas');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+  
+  // Trocar senha do ouvidor
+  const handleTrocarSenha = async () => {
+    if (trocaSenhaForm.nova_senha.length < 8) {
+      toast.error('Senha deve ter no mínimo 8 caracteres');
+      return;
+    }
+    
+    if (trocaSenhaForm.nova_senha !== trocaSenhaForm.confirmar_senha) {
+      toast.error('As senhas não conferem');
+      return;
+    }
+    
+    // Validar força da senha
+    const senhaRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!senhaRegex.test(trocaSenhaForm.nova_senha)) {
+      toast.error('Senha deve conter: maiúscula, minúscula, número e caractere especial');
+      return;
+    }
+    
+    setLoginLoading(true);
+    try {
+      await axios.post(`${API}/api/ouvidoria/trocar-senha`, {
+        ouvidor_id: ouvidorInfo.id,
+        nova_senha: trocaSenhaForm.nova_senha
+      }, { headers });
+      
+      toast.success('Senha alterada com sucesso!');
+      setShowTrocaSenhaModal(false);
+      setShowTermoModal(true);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao trocar senha');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+  
+  // Aceitar termo jurídico
+  const handleAceitarTermo = async () => {
+    if (!termoAceito) {
+      toast.error('Você deve aceitar os termos para prosseguir');
+      return;
+    }
+    
+    try {
+      // Registrar aceite do termo
+      await axios.post(`${API}/api/ouvidoria/aceitar-termo`, {
+        ouvidor_id: ouvidorInfo.id,
+        aceite: true
+      }, { headers });
+      
+      // Salvar sessão do ouvidor
+      sessionStorage.setItem('ouvidor_session', JSON.stringify(ouvidorInfo));
+      
+      setOuvidorAutenticado(true);
+      setShowTermoModal(false);
+      toast.success('Bem-vindo(a), Ouvidor(a)!');
+    } catch (error) {
+      toast.error('Erro ao registrar aceite');
+    }
+  };
   
   const fetchComplaints = async () => {
     setLoading(true);
@@ -518,6 +674,162 @@ function DashboardOuvidoria({ token }) {
           </div>
         </div>
       </div>
+
+      {/* Modal de Login do Ouvidor */}
+      <Dialog open={showLoginModal && !ouvidorAutenticado} onOpenChange={setShowLoginModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Shield className="h-5 w-5 text-teal-400" />
+              Acesso Restrito - Ouvidoria
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Área exclusiva para ouvidor(a) autorizado(a) pelo RH
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div>
+              <Label className="text-slate-300">Usuário</Label>
+              <Input
+                value={loginForm.usuario}
+                onChange={(e) => setLoginForm({...loginForm, usuario: e.target.value})}
+                placeholder="Digite seu usuário"
+                className="bg-slate-900 border-slate-600 text-white"
+                data-testid="ouvidor-usuario"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300">Senha</Label>
+              <Input
+                type="password"
+                value={loginForm.senha}
+                onChange={(e) => setLoginForm({...loginForm, senha: e.target.value})}
+                placeholder="Digite sua senha"
+                className="bg-slate-900 border-slate-600 text-white"
+                onKeyDown={(e) => e.key === 'Enter' && handleLoginOuvidor()}
+                data-testid="ouvidor-senha"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              onClick={handleLoginOuvidor}
+              disabled={loginLoading}
+              className="bg-teal-600 hover:bg-teal-700 w-full"
+              data-testid="ouvidor-entrar"
+            >
+              {loginLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Lock className="h-4 w-4 mr-2" />}
+              Entrar na Ouvidoria
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Troca de Senha (Primeira vez) */}
+      <Dialog open={showTrocaSenhaModal} onOpenChange={setShowTrocaSenhaModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-amber-400" />
+              Troca de Senha Obrigatória
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Por segurança, você deve criar uma nova senha no primeiro acesso
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div>
+              <Label className="text-slate-300">Nova Senha</Label>
+              <Input
+                type="password"
+                value={trocaSenhaForm.nova_senha}
+                onChange={(e) => setTrocaSenhaForm({...trocaSenhaForm, nova_senha: e.target.value})}
+                placeholder="Mínimo 8 caracteres"
+                className="bg-slate-900 border-slate-600 text-white"
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                Deve conter: maiúscula, minúscula, número e caractere especial (@$!%*?&)
+              </p>
+            </div>
+            <div>
+              <Label className="text-slate-300">Confirmar Senha</Label>
+              <Input
+                type="password"
+                value={trocaSenhaForm.confirmar_senha}
+                onChange={(e) => setTrocaSenhaForm({...trocaSenhaForm, confirmar_senha: e.target.value})}
+                placeholder="Repita a nova senha"
+                className="bg-slate-900 border-slate-600 text-white"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              onClick={handleTrocarSenha}
+              disabled={loginLoading}
+              className="bg-amber-600 hover:bg-amber-700 w-full"
+            >
+              {loginLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Alterar Senha e Continuar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Termo Jurídico */}
+      <Dialog open={showTermoModal} onOpenChange={() => {}}>
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-3xl max-h-[90vh] overflow-hidden">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <ScrollText className="h-5 w-5 text-red-400" />
+              Declaração Jurídica e Ética - OBRIGATÓRIA
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Leia atentamente todos os termos antes de prosseguir
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="bg-slate-900 rounded-lg p-4 max-h-[50vh] overflow-y-auto border border-slate-700">
+            <pre className="whitespace-pre-wrap text-sm text-slate-300 font-sans leading-relaxed">
+              {TEXTO_JURIDICO_OUVIDOR}
+            </pre>
+          </div>
+          
+          <div className="border-t border-slate-700 pt-4">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={termoAceito}
+                onChange={(e) => setTermoAceito(e.target.checked)}
+                className="mt-1 rounded border-slate-600 bg-slate-900"
+                data-testid="aceitar-termo-ouvidor"
+              />
+              <span className="text-sm text-slate-300">
+                <strong className="text-white">Li e concordo com todos os deveres éticos e legais descritos acima.</strong>
+                <br />
+                <span className="text-slate-500">
+                  Declaro que estou ciente das responsabilidades civis, penais e trabalhistas decorrentes do não cumprimento.
+                </span>
+              </span>
+            </label>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              onClick={handleAceitarTermo}
+              disabled={!termoAceito}
+              className={`w-full ${termoAceito ? 'bg-teal-600 hover:bg-teal-700' : 'bg-slate-600 cursor-not-allowed'}`}
+              data-testid="confirmar-termo-ouvidor"
+            >
+              <Shield className="h-4 w-4 mr-2" />
+              Aceitar Termos e Acessar Ouvidoria
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

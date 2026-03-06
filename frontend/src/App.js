@@ -236,6 +236,15 @@ function PrivateRoute({ children, role }) {
     return children;
   }
   
+  // Support array of roles
+  if (Array.isArray(role) && role.some(r => {
+    if (r === 'empresa') return ['empresa', 'rh', 'admin_empresa'].includes(user.role);
+    if (r === 'admin') return ['admin', 'superadmin', 'super_admin'].includes(user.role);
+    return user.role === r;
+  })) {
+    return children;
+  }
+  
   // Allow ouvidoria role
   if (role === 'ouvidoria' && user.role === 'ouvidoria') {
     return children;
@@ -584,7 +593,7 @@ function App() {
             <Route 
               path="/dashboard/ouvidoria" 
               element={
-                <PrivateRoute role="ouvidoria">
+                <PrivateRoute role={["ouvidoria", "empresa", "admin", "admin_empresa"]}>
                   <DashboardOuvidoriaWrapper />
                 </PrivateRoute>
               } 

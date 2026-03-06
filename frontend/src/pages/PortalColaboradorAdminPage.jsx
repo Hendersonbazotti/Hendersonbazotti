@@ -90,7 +90,9 @@ function PortalColaboradorAdminPage() {
     descricao: '',
     perguntas: [{ texto: '', opcoes: ['', ''], obrigatoria: true }],
     gerar_evidencia: true,
-    anonima: false
+    anonima: false,
+    data_inicio: new Date().toISOString().split('T')[0],
+    data_fim: ''
   });
   
   // Sugestões
@@ -452,7 +454,9 @@ function PortalColaboradorAdminPage() {
           descricao: enqueteForm.descricao,
           perguntas: perguntasValidas,
           gerar_evidencia: enqueteForm.gerar_evidencia,
-          anonima: enqueteForm.anonima
+          anonima: enqueteForm.anonima,
+          data_inicio: enqueteForm.data_inicio || null,
+          data_fim: enqueteForm.data_fim || null
         },
         getAuthHeaders()
       );
@@ -465,7 +469,9 @@ function PortalColaboradorAdminPage() {
         descricao: '',
         perguntas: [{ texto: '', opcoes: ['', ''], obrigatoria: true }],
         gerar_evidencia: true,
-        anonima: false
+        anonima: false,
+        data_inicio: new Date().toISOString().split('T')[0],
+        data_fim: ''
       });
       refreshData();
     } catch (error) {
@@ -1633,6 +1639,30 @@ function PortalColaboradorAdminPage() {
                 placeholder="Contexto adicional sobre a pesquisa"
                 rows={2}
               />
+            </div>
+
+            {/* Datas de vigência */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Data de Início *</Label>
+                <Input
+                  type="date"
+                  value={enqueteForm.data_inicio}
+                  onChange={(e) => setEnqueteForm({...enqueteForm, data_inicio: e.target.value})}
+                  data-testid="data-inicio-enquete"
+                />
+              </div>
+              <div>
+                <Label>Data de Fim (opcional)</Label>
+                <Input
+                  type="date"
+                  value={enqueteForm.data_fim}
+                  onChange={(e) => setEnqueteForm({...enqueteForm, data_fim: e.target.value})}
+                  min={enqueteForm.data_inicio}
+                  data-testid="data-fim-enquete"
+                />
+                <p className="text-xs text-slate-500 mt-1">Deixe em branco para sem prazo</p>
+              </div>
             </div>
 
             {/* Perguntas */}

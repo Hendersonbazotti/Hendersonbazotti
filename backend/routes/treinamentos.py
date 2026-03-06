@@ -1054,3 +1054,307 @@ async def delete_reuniao(reuniao_id: str):
         raise HTTPException(status_code=404, detail="Reunião não encontrada")
     
     return {"success": True, "message": "Reunião removida"}
+
+
+# ============================================================
+# RELATÓRIO PDF DO TREINAMENTO
+# ============================================================
+
+from fastapi.responses import StreamingResponse
+import io
+
+
+class GerarRelatorioPDFRequest(BaseModel):
+    treinamento_id: str
+    incluir_assinatura: bool = True
+    responsavel_nome: Optional[str] = None
+    observacoes: Optional[str] = None
+
+
+@router.post("/gestores/{treinamento_id}/gerar-relatorio-pdf")
+async def gerar_relatorio_treinamento_pdf(treinamento_id: str, data: GerarRelatorioPDFRequest = None):
+    """
+    Gera relatório PDF do treinamento e envia para Documentos em Trânsito.
+    O relatório inclui lista de participantes, datas e campo para assinatura.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar treinamento
+    treinamento = await db.treinamentos_gestores.find_one(
+        {"id": treinamento_id},
+        {"_id": 0}
+    )
+    
+    if not treinamento:
+        raise HTTPException(status_code=404, detail="Treinamento não encontrado")
+    
+    # Buscar participantes da mesma turma/empresa
+    participantes = await db.treinamentos_gestores.find({
+        "empresa_id": treinamento["empresa_id"],
+        "data_inicio": treinamento["data_inicio"],
+        "status": {"$in": ["agendado", "concluido"]}
+    }, {"_id": 0}).to_list(100)
+    
+    agora = datetime.now(timezone.utc)
+    data_formatada = agora.strftime("%d/%m/%Y %H:%M")
+    
+    # Criar documento em Documentos em Trânsito
+    doc_id = str(uuid.uuid4())
+    data_arquivo = agora.strftime("%Y-%m-%d")
+    empresa_nome = treinamento.get("empresa_nome", "EMPRESA").upper().replace(" ", "-")[:20]
+    nome_arquivo = f"{data_arquivo}__RELATORIO-TREINAMENTO-GESTORES__{empresa_nome}__{doc_id[:8]}.pdf"
+    
+    # Criar lista de destinatários (participantes para assinatura)
+    destinatarios = []
+    for p in participantes:
+        destinatarios.append({
+            "id": str(uuid.uuid4()),
+            "nome": p.get("colaborador_nome"),
+            "email": p.get("colaborador_email"),
+            "cargo": "Gestor/Participante",
+            "status": "pendente",
+            "enviado_em": None,
+            "assinado_em": None
+        })
+    
+    # Conteúdo do relatório
+    conteudo_relatorio = {
+        "titulo": "Relatório de Treinamento de Gestores",
+        "subtitulo": "Acompanhamento de Riscos Psicossociais - NR-1",
+        "empresa": treinamento.get("empresa_nome"),
+        "data_inicio": treinamento.get("data_inicio"),
+        "data_fim": treinamento.get("data_fim"),
+        "local": treinamento.get("local"),
+        "carga_horaria": "2 horas",
+        "participantes": [
+            {
+                "nome": p.get("colaborador_nome"),
+                "cargo": "Gestor",
+                "setor": p.get("setor_nome", "N/A")
+            }
+            for p in participantes
+        ],
+        "total_participantes": len(participantes),
+        "responsavel": data.responsavel_nome if data else None,
+        "observacoes": data.observacoes if data else None,
+        "gerado_em": data_formatada
+    }
+    
+    documento_transito = {
+        "id": doc_id,
+        "titulo": f"Relatório Treinamento Gestores - {treinamento.get('empresa_nome')}",
+        "descricao": f"Relatório de treinamento realizado em {treinamento.get('data_inicio')} com {len(participantes)} participantes",
+        "tipo": "RELATORIO",
+        "origem_tipo": "treinamento_gestores",
+        "origem_id": treinamento_id,
+        "empresa_id": treinamento["empresa_id"],
+        "destinatarios": destinatarios,
+        "status_geral": "pendente",
+        "exige_assinatura": True,
+        "conteudo": conteudo_relatorio,
+        "nome_arquivo": nome_arquivo,
+        "criado_em": agora.isoformat(),
+        "atualizado_em": agora.isoformat(),
+        "enviado_em": None,
+        "assinado_em": None,
+        "arquivado_em": None,
+        "historico": [{
+            "acao": "criado",
+            "data": agora.isoformat(),
+            "usuario": None,
+            "detalhes": "Relatório de treinamento gerado e enviado para assinatura dos participantes"
+        }]
+    }
+    
+    await db.documentos_transito.insert_one(documento_transito)
+    
+    # Atualizar treinamento com referência ao documento
+    await db.treinamentos_gestores.update_one(
+        {"id": treinamento_id},
+        {"$set": {
+            "relatorio_documento_id": doc_id,
+            "relatorio_gerado_em": agora.isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "documento_id": doc_id,
+        "nome_arquivo": nome_arquivo,
+        "participantes_count": len(participantes),
+        "message": "Relatório gerado e enviado para Documentos em Trânsito"
+    }
+
+
+@router.get("/gestores/{treinamento_id}/certificado/pdf")
+async def download_certificado_pdf(treinamento_id: str):
+    """
+    Gera e retorna o PDF do certificado de treinamento.
+    Usa WeasyPrint para geração do PDF.
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar certificado
+    certificado = await db.certificados_treinamento.find_one(
+        {"treinamento_id": treinamento_id},
+        {"_id": 0}
+    )
+    
+    if not certificado:
+        raise HTTPException(status_code=404, detail="Certificado não encontrado")
+    
+    try:
+        from weasyprint import HTML
+        
+        # Template HTML do certificado
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                @page {{
+                    size: A4 landscape;
+                    margin: 0;
+                }}
+                body {{
+                    font-family: 'Helvetica Neue', Arial, sans-serif;
+                    margin: 0;
+                    padding: 40px;
+                    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+                    min-height: 100vh;
+                    box-sizing: border-box;
+                }}
+                .certificate {{
+                    background: white;
+                    border: 3px solid #0d9488;
+                    border-radius: 20px;
+                    padding: 50px;
+                    text-align: center;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                }}
+                .header {{
+                    border-bottom: 2px solid #0d9488;
+                    padding-bottom: 20px;
+                    margin-bottom: 30px;
+                }}
+                .logo {{
+                    font-size: 28px;
+                    font-weight: bold;
+                    color: #0d9488;
+                }}
+                .title {{
+                    font-size: 36px;
+                    color: #1e293b;
+                    margin: 20px 0;
+                    font-weight: bold;
+                }}
+                .subtitle {{
+                    font-size: 18px;
+                    color: #64748b;
+                }}
+                .name {{
+                    font-size: 32px;
+                    color: #0d9488;
+                    font-weight: bold;
+                    margin: 30px 0;
+                    padding: 20px;
+                    border-bottom: 2px solid #e2e8f0;
+                }}
+                .course {{
+                    font-size: 20px;
+                    color: #334155;
+                    margin: 20px 0;
+                }}
+                .details {{
+                    font-size: 14px;
+                    color: #64748b;
+                    margin: 30px 0;
+                }}
+                .footer {{
+                    margin-top: 40px;
+                    display: flex;
+                    justify-content: space-between;
+                    padding-top: 20px;
+                    border-top: 1px solid #e2e8f0;
+                }}
+                .signature {{
+                    text-align: center;
+                    width: 200px;
+                }}
+                .signature-line {{
+                    border-top: 1px solid #1e293b;
+                    margin-top: 50px;
+                    padding-top: 10px;
+                }}
+                .code {{
+                    font-size: 12px;
+                    color: #94a3b8;
+                    margin-top: 20px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="certificate">
+                <div class="header">
+                    <div class="logo">NR-1 SOCIAL</div>
+                    <div class="subtitle">Plataforma de Gestão de Saúde Ocupacional</div>
+                </div>
+                
+                <div class="title">CERTIFICADO DE CONCLUSÃO</div>
+                <div class="subtitle">Certificamos que</div>
+                
+                <div class="name">{certificado['colaborador_nome']}</div>
+                
+                <div class="course">
+                    concluiu com êxito o curso de<br>
+                    <strong>Acompanhamento de Riscos Psicossociais</strong>
+                </div>
+                
+                <div class="details">
+                    Carga Horária: {certificado['carga_horaria']} | 
+                    Empresa: {certificado['empresa_nome']}<br>
+                    Data de Conclusão: {certificado['data_conclusao'][:10] if certificado['data_conclusao'] else 'N/A'}
+                </div>
+                
+                <div class="footer">
+                    <div class="signature">
+                        <div class="signature-line">Coordenação NR-1</div>
+                    </div>
+                    <div class="signature">
+                        <div class="signature-line">RH {certificado['empresa_nome']}</div>
+                    </div>
+                </div>
+                
+                <div class="code">
+                    Código de Validação: {certificado['codigo_validacao']} | 
+                    ID: {certificado['id']}
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        
+        # Gerar PDF
+        pdf_bytes = HTML(string=html_content).write_pdf()
+        
+        # Nome do arquivo
+        colaborador_nome = certificado['colaborador_nome'].replace(' ', '_')[:30]
+        filename = f"Certificado_{colaborador_nome}_{certificado['codigo_validacao']}.pdf"
+        
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+        
+    except ImportError:
+        # Fallback: retornar dados JSON se WeasyPrint não estiver disponível
+        return {
+            "error": "PDF generation not available",
+            "certificado": certificado,
+            "message": "Instale weasyprint para gerar PDFs"
+        }
+

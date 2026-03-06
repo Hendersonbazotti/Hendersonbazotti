@@ -505,3 +505,205 @@ async def get_ouvidoria_stats(
         "by_urgency": by_urgency,
         "recent_count": recent_count
     }
+
+
+# ============ OUVIDOR - LOGIN E AUTENTICAÇÃO ============
+
+import hashlib
+import uuid
+
+
+class OuvidorLoginRequest(BaseModel):
+    usuario: str
+    senha: str
+
+
+class TrocarSenhaRequest(BaseModel):
+    ouvidor_id: str
+    nova_senha: str
+
+
+class AceitarTermoRequest(BaseModel):
+    ouvidor_id: str
+    aceite: bool
+
+
+def hash_senha_ouvidor(senha: str) -> str:
+    """Hash da senha do ouvidor usando SHA-256"""
+    return hashlib.sha256(senha.encode()).hexdigest()
+
+
+@router.post("/ouvidoria/login")
+async def login_ouvidor(data: OuvidorLoginRequest):
+    """Login do ouvidor autorizado"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar ouvidor pelo usuário
+    ouvidor = await db.ouvidores.find_one({
+        "usuario": data.usuario.lower(),
+        "ativo": True
+    }, {"_id": 0})
+    
+    if not ouvidor:
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    # Verificar senha
+    senha_hash = hash_senha_ouvidor(data.senha)
+    if ouvidor.get("senha_hash") != senha_hash:
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    # Registrar log de acesso
+    log_entry = {
+        "tipo": "login",
+        "data": datetime.now(timezone.utc).isoformat(),
+        "ip": None  # Pode ser capturado via request
+    }
+    
+    await db.ouvidores.update_one(
+        {"id": ouvidor["id"]},
+        {
+            "$push": {"logs_acesso": log_entry},
+            "$set": {"ultimo_acesso": datetime.now(timezone.utc).isoformat()}
+        }
+    )
+    
+    return {
+        "success": True,
+        "ouvidor": {
+            "id": ouvidor["id"],
+            "nome": ouvidor["nome"],
+            "email": ouvidor.get("email"),
+            "empresa_id": ouvidor.get("empresa_id")
+        },
+        "deve_trocar_senha": ouvidor.get("deve_trocar_senha", False)
+    }
+
+
+@router.post("/ouvidoria/trocar-senha")
+async def trocar_senha_ouvidor(data: TrocarSenhaRequest):
+    """Troca de senha do ouvidor (obrigatório na primeira vez)"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Validar força da senha
+    import re
+    senha_regex = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$'
+    if not re.match(senha_regex, data.nova_senha):
+        raise HTTPException(
+            status_code=400, 
+            detail="Senha deve ter 8+ caracteres, maiúscula, minúscula, número e caractere especial"
+        )
+    
+    nova_senha_hash = hash_senha_ouvidor(data.nova_senha)
+    
+    result = await db.ouvidores.update_one(
+        {"id": data.ouvidor_id},
+        {
+            "$set": {
+                "senha_hash": nova_senha_hash,
+                "deve_trocar_senha": False,
+                "senha_alterada_em": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Ouvidor não encontrado")
+    
+    return {"success": True, "message": "Senha alterada com sucesso"}
+
+
+@router.post("/ouvidoria/aceitar-termo")
+async def aceitar_termo_ouvidor(data: AceitarTermoRequest):
+    """Registra o aceite do termo jurídico pelo ouvidor"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    if not data.aceite:
+        raise HTTPException(status_code=400, detail="O aceite do termo é obrigatório")
+    
+    aceite_registro = {
+        "aceito_em": datetime.now(timezone.utc).isoformat(),
+        "ip": None,  # Pode ser capturado via request
+        "versao_termo": "1.0"
+    }
+    
+    await db.ouvidores.update_one(
+        {"id": data.ouvidor_id},
+        {
+            "$push": {"aceites_termo": aceite_registro},
+            "$set": {"ultimo_aceite_termo": datetime.now(timezone.utc).isoformat()}
+        }
+    )
+    
+    return {"success": True, "message": "Termo aceito e registrado"}
+
+
+# ============ ADMIN RH - AUTORIZAR OUVIDOR ============
+
+class AutorizarOuvidorRequest(BaseModel):
+    nome: str
+    email: str
+    empresa_id: Optional[str] = None
+
+
+@router.post("/ouvidoria/autorizar-ouvidor")
+async def autorizar_ouvidor(data: AutorizarOuvidorRequest, current_user: dict = Depends(get_current_user)):
+    """RH autoriza um novo ouvidor (apenas 1 ativo por empresa)"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Verificar se é RH ou admin
+    if current_user.get("role") not in ["rh", "admin", "admin_empresa"]:
+        raise HTTPException(status_code=403, detail="Apenas RH pode autorizar ouvidores")
+    
+    empresa_id = data.empresa_id or current_user.get("empresa_id") or current_user.get("tenant_id")
+    
+    # Desativar ouvidor anterior (apenas 1 ativo por empresa)
+    await db.ouvidores.update_many(
+        {"empresa_id": empresa_id, "ativo": True},
+        {"$set": {"ativo": False, "desativado_em": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    # Gerar credenciais
+    usuario = data.email.split("@")[0].lower()
+    senha_temp = secrets.token_urlsafe(12)
+    senha_hash = hash_senha_ouvidor(senha_temp)
+    
+    ouvidor = {
+        "id": str(uuid.uuid4()),
+        "nome": data.nome,
+        "email": data.email,
+        "usuario": usuario,
+        "senha_hash": senha_hash,
+        "empresa_id": empresa_id,
+        "ativo": True,
+        "deve_trocar_senha": True,
+        "autorizado_por": current_user.get("id"),
+        "autorizado_em": datetime.now(timezone.utc).isoformat(),
+        "logs_acesso": [],
+        "aceites_termo": []
+    }
+    
+    await db.ouvidores.insert_one(ouvidor)
+    
+    # Retornar dados para envio de email
+    return {
+        "success": True,
+        "ouvidor_id": ouvidor["id"],
+        "usuario": usuario,
+        "senha_temporaria": senha_temp,
+        "email": data.email,
+        "mensagem_email": f"""Assunto: Credenciais Ouvidor - Portal Colaboradores
+
+Prezado(a) {data.nome},
+
+Você foi designado(a) Ouvidor(a). Acesse: [LINK PORTAL]/dashboard/ouvidoria
+Usuário: {usuario}
+Senha Inicial: {senha_temp} (troque na primeira vez).
+
+Atenciosamente,
+RH Portal Colaboradores"""
+    }
+

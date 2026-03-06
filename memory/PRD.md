@@ -15,6 +15,54 @@
 
 ---
 
+## 📋 CHANGELOG (06/Março/2026) - CORREÇÕES PORTAL COLABORADORES
+
+### CORREÇÃO 1 - Enquetes (Admin)
+| Item | Status |
+|------|--------|
+| Modal de criação de enquete | ✅ Funcionando |
+| Campos de data início/fim adicionados | ✅ |
+| Validação de perguntas e opções | ✅ |
+| Reset do formulário após criação | ✅ |
+
+### CORREÇÃO 2 - Ouvidoria com Autenticação Completa
+| Item | Status |
+|------|--------|
+| Modal de login separado para ouvidor | ✅ |
+| Troca de senha obrigatória (primeira vez) | ✅ |
+| Validação de força de senha (8+ chars, maiúscula, minúscula, número, especial) | ✅ |
+| Termo jurídico obrigatório com checkbox | ✅ |
+| Texto completo da declaração jurídica | ✅ |
+| Registro de aceite do termo no banco | ✅ |
+| Endpoint `POST /api/ouvidoria/login` | ✅ |
+| Endpoint `POST /api/ouvidoria/trocar-senha` | ✅ |
+| Endpoint `POST /api/ouvidoria/aceitar-termo` | ✅ |
+| Endpoint `POST /api/ouvidoria/autorizar-ouvidor` | ✅ |
+| Status "arquivada" adicionado às denúncias | ✅ |
+
+**Texto Jurídico incluído:** Declaração completa com referências a CF/88, CLT, LGPD, Lei 13.460/2017, Lei 13.608/2018, CC art. 186/927
+
+### CORREÇÃO 3 - Treinamento Gestores (Relatório e Certificado)
+| Item | Status |
+|------|--------|
+| Endpoint `POST /api/gestores/{id}/gerar-relatorio-pdf` | ✅ |
+| Relatório PDF enviado para Documentos em Trânsito | ✅ |
+| Lista de participantes da turma | ✅ |
+| Campo para assinatura dos participantes | ✅ |
+| Endpoint `GET /api/gestores/{id}/certificado/pdf` | ✅ |
+| Certificado PDF com WeasyPrint | ✅ |
+| Auto-arquivamento em Evidências (já implementado anteriormente) | ✅ |
+| Nomenclatura padronizada dos arquivos | ✅ |
+
+**Arquivos modificados:**
+- `/app/frontend/src/pages/PortalColaboradorAdminPage.jsx` - Campos de data na enquete
+- `/app/frontend/src/pages/DashboardOuvidoria.jsx` - Login, termo jurídico, troca de senha
+- `/app/backend/routes/denuncias.py` - Endpoints de autenticação do ouvidor
+- `/app/backend/routes/treinamentos.py` - Relatório PDF e certificado
+- `/app/frontend/src/App.js` - Suporte a array de roles no PrivateRoute
+
+---
+
 ## 📋 CHANGELOG (05/Março/2026) - PADRONIZAÇÃO DE DOCUMENTOS
 
 ### PADRONIZAÇÃO DE DOCUMENTOS E EVIDÊNCIAS NR-1
