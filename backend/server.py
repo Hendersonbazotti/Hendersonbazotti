@@ -2587,6 +2587,10 @@ app.include_router(nr1_relatorios_router.router)
 from routes.telemedicina_adesao import router as telemedicina_adesao_router
 app.include_router(telemedicina_adesao_router)
 
+# Include Telemedicina Aceites router (BLOCO 12)
+from routes.telemedicina_aceites import router as telemedicina_aceites_router
+app.include_router(telemedicina_aceites_router)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

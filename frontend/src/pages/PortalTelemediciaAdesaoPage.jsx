@@ -4,7 +4,7 @@ import {
   Heart, ArrowLeft, CheckCircle2, AlertCircle, Loader2,
   FileText, User, Shield, ChevronRight, AlertTriangle,
   Clock, PartyPopper, Info, ExternalLink, Send, RefreshCw, XCircle,
-  DollarSign, Users
+  DollarSign, Users, FileCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { NR1Logo } from '@/components/NR1Logo';
-import { PortalCobranca, PortalFamiliares } from '@/components/portal';
+import { PortalCobranca, PortalFamiliares, PortalAceites } from '@/components/portal';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -552,6 +552,21 @@ export default function PortalTelemediciaAdesaoPage() {
                 colaboradorId={colaborador?.id}
                 cenarioCobranca={dadosVerificacao?.cenario_cobranca || 'empresa_paga'}
                 onFamiliarAdicionado={() => toast.success('Familiar adicionado!')}
+              />
+            </div>
+          )}
+
+          {/* BLOCO 12: Seção de Aceites e Termos */}
+          {(status === 'cadastrado_plataforma_medica' || status === 'ativo') && (
+            <div className="mb-6 text-left">
+              <h3 className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
+                <FileCheck className="w-4 h-4" />
+                Aceites e Termos
+              </h3>
+              <PortalAceites 
+                colaboradorId={colaborador?.id}
+                tiposFiltrar={['adesao_telemedicina', 'termos_uso', 'politica_privacidade', 'cobranca_telemedicina']}
+                onAceiteRegistrado={() => toast.success('Aceite registrado!')}
               />
             </div>
           )}

@@ -1,0 +1,122 @@
+{
+  "summary": "BLOCO 12 - Aceites com Trilha de Ciência Testing Complete. All 9 backend endpoints tested (22/22 tests passed - 100%). Frontend PortalAceites component tested successfully with all UI elements working: collapsible section, accordion by category, aceite history, detail modal with hash verification.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_telemedicina_aceites.py",
+    "/app/test_reports/pytest/pytest_telemedicina_aceites.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Backend implementation follows proper patterns with hash verification for document integrity",
+    "MongoDB _id excluded correctly from all responses",
+    "Proper audit trail recorded: IP, user_agent, timestamp, hash_documento, texto_snapshot",
+    "Revogação implemented as soft delete (revogado=true), preserving audit history",
+    "Frontend PortalAceites component well-structured with collapsible sections",
+    "Accordion by category (telemedicina, plataforma, financeiro, comunicacao, treinamento, documento)",
+    "Detail modal shows full audit trail and hash integrity verification",
+    "All interactive elements have proper feedback (toasts, loading states)"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_telemedicina_aceites.py"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "colaborador_email": "teste.colaborador@nr1.social",
+    "colaborador_senha": "Teste123!",
+    "colaborador_id": "74b47f98-1d8b-4939-aa20-a0fe1dab2069",
+    "empresa_id": "7c36d354-cf0c-4a5b-8cb5-428503810b20"
+  },
+  "seed_data_creation": "Test aceites created during tests with tipo 'campanha' and 'documento_interno'. Revoked after testing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "BLOCO 12 Aceites fully functional. Colaborador has 4 mandatory aceites (adesao_telemedicina, termos_uso, politica_privacidade, cobranca_telemedicina) all accepted on v1.0.0. Total 8+ aceites in history including test data. PortalAceites component shows 'Tudo em dia' status when all mandatory aceites are complete.",
+  "verified_features": [
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/tipos",
+      "status": "PASS",
+      "notes": "Returns 9 tipos de aceite with categorias: telemedicina, plataforma, financeiro, comunicacao, treinamento, documento"
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/termo-vigente/{tipo}",
+      "status": "PASS",
+      "notes": "Returns termo text, versao, titulo for tipos with termo padrão. Returns mensagem for tipos without (convocacao, campanha, etc)"
+    },
+    {
+      "feature": "POST /api/portal-colaborador/telemedicina/aceites/registrar",
+      "status": "PASS",
+      "notes": "Registers aceite with full audit trail: IP, user_agent, hash_documento, texto_snapshot, versao_termo"
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/colaborador/{id}",
+      "status": "PASS",
+      "notes": "Lists all aceites with filters (tipo_aceite, categoria, apenas_vigentes). Returns resumo_por_tipo."
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/detalhe/{id}",
+      "status": "PASS",
+      "notes": "Returns full aceite detail with verificacao_integridade showing hash_armazenado, hash_calculado, integridade_ok"
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/ultimo/{colaborador_id}/{tipo}",
+      "status": "PASS",
+      "notes": "Returns último aceite, versao_vigente, versao_aceita, versao_atualizada, precisa_novo_aceite"
+    },
+    {
+      "feature": "POST /api/portal-colaborador/telemedicina/aceites/verificar-obrigatorios",
+      "status": "PASS",
+      "notes": "Verifies mandatory aceites. Returns aceitos, pendentes, bloqueia_fluxo, todos_aceites_ok"
+    },
+    {
+      "feature": "POST /api/portal-colaborador/telemedicina/aceites/revogar/{id}",
+      "status": "PASS",
+      "notes": "Soft delete - sets revogado=true, data_revogacao, motivo_revogacao. Cannot revoke already revoked."
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/aceites/estatisticas/{empresa_id}",
+      "status": "PASS",
+      "notes": "Returns estatisticas_por_tipo with total_aceites and colaboradores_unicos per tipo"
+    },
+    {
+      "feature": "UI: PortalAceites Component",
+      "status": "PASS",
+      "notes": "Collapsible section with 'Tudo em dia' badge when all mandatory aceites complete"
+    },
+    {
+      "feature": "UI: Modal de leitura e aceite de termo",
+      "status": "PASS",
+      "notes": "ScrollArea with termo text, checkboxes for 'li integralmente' and 'aceito e concordo', auditoria warning"
+    },
+    {
+      "feature": "UI: Histórico de aceites com accordion por categoria",
+      "status": "PASS",
+      "notes": "Accordion grouped by: Documento, Comunicacao, Financeiro, Plataforma, Telemedicina with count badges"
+    },
+    {
+      "feature": "UI: Verificação de integridade do documento (hash)",
+      "status": "PASS",
+      "notes": "Detail modal shows 'Integridade verificada' with hash in Trilha de Auditoria section"
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  },
+  "ui_screenshots": [
+    ".screenshots/telemedicina_adesao.png - Adesão page with Aceites e Termos section",
+    ".screenshots/telemedicina_adesao_scroll.png - Scrolled view showing Aceites collapsible",
+    ".screenshots/aceites_section.png - Aceites section with 'Tudo em dia' and history accordion",
+    ".screenshots/telemedicina_expanded.png - Telemedicina category expanded",
+    ".screenshots/detail_modal.png - Detalhes do Aceite modal with audit trail and hash verification"
+  ]
+}
