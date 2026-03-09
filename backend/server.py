@@ -2583,6 +2583,10 @@ app.include_router(documentos_transito_router.router)
 nr1_relatorios_router.set_dependencies(db, get_current_user)
 app.include_router(nr1_relatorios_router.router)
 
+# Include Telemedicina Adesão router
+from routes.telemedicina_adesao import router as telemedicina_adesao_router
+app.include_router(telemedicina_adesao_router)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
