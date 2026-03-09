@@ -1,5 +1,42 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 09 CONCLUÍDO ✅
+
+### BLOCO 09 — Regra de Acessos Seguintes ao Botão "Consultar"
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Identificação de acesso recorrente | Distingue primeiro acesso vs acessos seguintes | ✅ |
+| Acesso direto | Clique abre plataforma sem modal | ✅ |
+| Textos simplificados | Mensagens curtas e diretas | ✅ |
+| Contador de acessos | Mostra "X acessos" na interface | ✅ |
+| Registro de acessos | Endpoint registra cada acesso em background | ✅ |
+| Toast discreto | Feedback rápido "Abrindo plataforma médica..." | ✅ |
+| UX mobile | Design responsivo e fluido | ✅ |
+
+**Diferença entre primeiro acesso e acessos seguintes:**
+| Aspecto | Primeiro Acesso | Acessos Seguintes |
+|---------|-----------------|-------------------|
+| Card | Roxo "Primeiro Acesso" | Verde "Plantão Médico 24h" |
+| Ação | Modal com instruções | Abre direto |
+| Feedback | Toast detalhado | Toast discreto |
+| Subtítulo | "Seu acesso está liberado!" | "Pronto para consultar" |
+| Mensagem | Instruções de credenciais | "Médicos disponíveis agora. Clique para iniciar." |
+
+**Endpoints criados:**
+- `POST /api/portal-colaborador/telemedicina/registrar-acesso/{id}` - Registra acesso recorrente
+
+**Campos adicionados:**
+- `total_acessos` - contador de acessos
+- `ultimo_acesso` - data/hora do último acesso
+- `historico_acessos` - array com registro de cada acesso
+
+**O que NÃO foi implementado (próximos blocos):**
+- Cobrança (BLOCO 10)
+- Familiares (BLOCO 11)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 08 CONCLUÍDO ✅
 
 ### BLOCO 08 — Regra de Primeiro Acesso com Credenciais Enviadas por E-mail

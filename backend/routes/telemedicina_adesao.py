@@ -202,6 +202,12 @@ async def get_status_adesao(colaborador_id: str):
             "credenciais_enviadas": credenciais_enviadas,
             "email_credenciais": solicitacao.get("email_credenciais"),
             "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login")
+        },
+        # BLOCO 09: Informações de acessos recorrentes
+        "acessos": {
+            "total": solicitacao.get("total_acessos", 1 if primeiro_acesso_realizado else 0),
+            "ultimo_acesso": solicitacao.get("ultimo_acesso"),
+            "modo": "recorrente" if primeiro_acesso_realizado else "primeiro_acesso"
         }
     }
 
@@ -283,6 +289,60 @@ async def registrar_primeiro_acesso(solicitacao_id: str):
         "data_primeiro_acesso": now.isoformat(),
         "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login"),
         "instrucoes": "Utilize as credenciais enviadas por e-mail para fazer login na plataforma de telemedicina."
+    }
+
+
+@router.post("/registrar-acesso/{solicitacao_id}")
+async def registrar_acesso(solicitacao_id: str):
+    """
+    BLOCO 09: Registra um acesso recorrente à plataforma médica.
+    Este endpoint é chamado nos acessos seguintes ao primeiro.
+    Útil para métricas e histórico de uso.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") not in ["cadastrado_plataforma_medica", "ativo"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Colaborador ainda não está habilitado para acesso"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    # Incrementar contador de acessos
+    total_acessos = solicitacao.get("total_acessos", 1) + 1
+    
+    # Registrar acesso no histórico de acessos (não no histórico principal)
+    acesso_entry = {
+        "data": now.isoformat(),
+        "tipo": "acesso_recorrente"
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": solicitacao_id},
+        {
+            "$set": {
+                "ultimo_acesso": now.isoformat(),
+                "total_acessos": total_acessos,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico_acessos": acesso_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Acesso registrado",
+        "total_acessos": total_acessos,
+        "ultimo_acesso": now.isoformat()
     }
 
 

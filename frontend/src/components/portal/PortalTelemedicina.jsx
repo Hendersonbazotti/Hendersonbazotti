@@ -121,15 +121,16 @@ const ESTADOS_CONSULTAR = {
     iconBg: 'bg-green-100',
     iconColor: 'text-green-600',
     title: 'Plantão Médico 24h',
-    subtitle: 'Acesso liberado!',
-    message: 'Consulte médicos a qualquer momento, sem filas',
-    buttonText: 'Consultar Agora',
+    subtitle: 'Pronto para consultar',
+    message: 'Médicos disponíveis agora. Clique para iniciar.',
+    buttonText: 'Iniciar Consulta',
     buttonIcon: Play,
     buttonStyle: 'bg-green-600 hover:bg-green-700 shadow-lg',
     buttonEnabled: true,
     buttonAction: 'abrir_consulta',
     showProgress: false,
-    highlight: true
+    highlight: true,
+    isAcessoRecorrente: true
   },
   rejeitado: {
     icon: XCircle,
@@ -158,6 +159,10 @@ export default function PortalTelemedicina({ familiares = [], onCadastrarFamilia
   const [linkPlataforma, setLinkPlataforma] = useState('');
   const [emailCredenciais, setEmailCredenciais] = useState('');
   const [processandoAcesso, setProcessandoAcesso] = useState(false);
+  
+  // BLOCO 09: Estados para acessos recorrentes
+  const [totalAcessos, setTotalAcessos] = useState(0);
+  const [ultimoAcesso, setUltimoAcesso] = useState(null);
 
   useEffect(() => {
     if (colaboradorId) {
@@ -187,6 +192,12 @@ export default function PortalTelemedicina({ familiares = [], onCadastrarFamilia
         if (response.data.primeiro_acesso) {
           setLinkPlataforma(response.data.primeiro_acesso.link_plataforma || '');
           setEmailCredenciais(response.data.primeiro_acesso.email_credenciais || '');
+        }
+        
+        // BLOCO 09: Armazenar dados de acessos recorrentes
+        if (response.data.acessos) {
+          setTotalAcessos(response.data.acessos.total || 0);
+          setUltimoAcesso(response.data.acessos.ultimo_acesso);
         }
       }
     } catch (error) {
@@ -250,13 +261,37 @@ export default function PortalTelemedicina({ familiares = [], onCadastrarFamilia
         setShowPrimeiroAcessoModal(true);
         break;
       case 'abrir_consulta':
-        // Acesso regular (após primeiro acesso já realizado)
-        const link = linkPlataforma || 'https://telemedicina.plataforma.com.br/login';
-        window.open(link, '_blank', 'noopener,noreferrer');
-        toast.success('Plataforma médica aberta em nova aba');
+        // BLOCO 09: Acesso recorrente - mais direto e fluido
+        handleAcessoRecorrente();
         break;
       default:
         break;
+    }
+  };
+
+  // BLOCO 09: Handler para acessos seguintes (recorrentes)
+  const handleAcessoRecorrente = async () => {
+    const link = linkPlataforma || 'https://telemedicina.plataforma.com.br/login';
+    
+    // Abrir plataforma imediatamente para fluidez
+    window.open(link, '_blank', 'noopener,noreferrer');
+    
+    // Feedback rápido e discreto
+    toast.success('Abrindo plataforma médica...', {
+      duration: 2000,
+      icon: '🩺'
+    });
+
+    // Registrar acesso em background (não bloqueia UX)
+    try {
+      if (statusAdesao?.solicitacao_id) {
+        await axios.post(
+          `${API}/api/portal-colaborador/telemedicina/registrar-acesso/${statusAdesao.solicitacao_id}`
+        );
+      }
+    } catch (error) {
+      // Silencioso - não impede o acesso
+      console.log('Registro de acesso:', error.message);
     }
   };
 
@@ -381,6 +416,19 @@ export default function PortalTelemedicina({ familiares = [], onCadastrarFamilia
               </div>
             )}
           </div>
+
+          {/* BLOCO 09: Info de acesso rápido para acessos recorrentes */}
+          {estadoAtual === 'habilitado' && totalAcessos > 0 && (
+            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-100">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                <span className="text-sm text-green-700">Acesso rápido disponível</span>
+              </div>
+              <span className="text-xs text-green-600 font-medium">
+                {totalAcessos} {totalAcessos === 1 ? 'acesso' : 'acessos'}
+              </span>
+            </div>
+          )}
 
           {/* Botão principal */}
           <Button 
