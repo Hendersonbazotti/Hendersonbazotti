@@ -1,5 +1,49 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 10 CONCLUÍDO ✅
+
+### BLOCO 10 — Tratamento dos 3 Cenários de Cobrança da Telemedicina
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Cenário "Empresa Paga" | Card verde com valor corporativo | ✅ |
+| Cenário "Desconto Folha" | Card azul com modal de aceite | ✅ |
+| Cenário "Pagamento Portal" | Card roxo com PIX/Boleto | ✅ |
+| Valores diferenciados | R$ 39,80 (até 500) / R$ 35,80 (acima 500) | ✅ |
+| Composição do valor | R$ 29,90 telemedicina + R$ 9,90 plataforma | ✅ |
+| Aceite obrigatório | Checkbox de termos + checkbox de valor | ✅ |
+| Registro de aceite | ID, data, hora, cenário, status | ✅ |
+| Formas de pagamento | PIX com copia/cola + Boleto | ✅ |
+
+**3 Cenários implementados:**
+
+| Cenário | Quem Paga | Valor | Aceite | Cor |
+|---------|-----------|-------|--------|-----|
+| empresa_paga | Empresa | R$ 0,00 para colaborador | Não | Verde |
+| desconto_folha | Colaborador | R$ 29,90/mês | Sim | Azul |
+| pagamento_portal | Colaborador | R$ 29,90/mês | Sim | Roxo |
+
+**Endpoints criados:**
+- `GET /api/portal-colaborador/telemedicina/cobranca/cenario/{id}` - Retorna cenário aplicável
+- `POST /api/portal-colaborador/telemedicina/cobranca/registrar-aceite` - Registra aceite
+- `GET /api/portal-colaborador/telemedicina/cobranca/pagamentos/{id}` - Dados de PIX/Boleto
+
+**Componente criado:**
+- `/app/frontend/src/components/portal/PortalCobranca.jsx` - Componente modular de cobrança
+
+**Campos adicionados na solicitação:**
+- `cenario_cobranca` - código do cenário
+- `aceite_cobranca_registrado` - boolean
+- `data_aceite_cobranca` - datetime
+- `valor_mensalidade` - float
+- `forma_pagamento` - string
+- `aceites` - array de registros de aceite
+
+**O que NÃO foi implementado (próximos blocos):**
+- Familiares e sua cobrança (BLOCO 11)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 09 CONCLUÍDO ✅
 
 ### BLOCO 09 — Regra de Acessos Seguintes ao Botão "Consultar"

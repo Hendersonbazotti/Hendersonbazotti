@@ -18,6 +18,45 @@ router = APIRouter(prefix="/api/portal-colaborador/telemedicina", tags=["Portal 
 client = MongoClient(os.environ.get("MONGO_URL"))
 db = client[os.environ.get("DB_NAME", "nr1_social")]
 
+# ============ BLOCO 10: CONFIGURAÇÃO DE COBRANÇA ============
+
+# Cenários de cobrança
+CENARIOS_COBRANCA = {
+    "empresa_paga": {
+        "codigo": "empresa_paga",
+        "nome": "Empresa Custeia",
+        "descricao": "O benefício é custeado integralmente pela empresa",
+        "valor_colaborador": 0.0,
+        "valor_empresa_ate_500": 39.80,
+        "valor_empresa_acima_500": 35.80,
+        "composicao": {
+            "telemedicina": 29.90,
+            "plataforma": 9.90
+        },
+        "requer_aceite": False,
+        "forma_pagamento": None
+    },
+    "desconto_folha": {
+        "codigo": "desconto_folha",
+        "nome": "Desconto em Folha",
+        "descricao": "O valor será descontado mensalmente da folha de pagamento",
+        "valor_colaborador": 29.90,
+        "valor_empresa": 0.0,
+        "requer_aceite": True,
+        "forma_pagamento": "desconto_folha"
+    },
+    "pagamento_portal": {
+        "codigo": "pagamento_portal",
+        "nome": "Pagamento no Portal",
+        "descricao": "A mensalidade é paga diretamente pelo colaborador no portal",
+        "valor_colaborador": 29.90,
+        "valor_empresa": 0.0,
+        "requer_aceite": True,
+        "forma_pagamento": "portal",
+        "meios_pagamento": ["pix", "qrcode", "boleto"]
+    }
+}
+
 # Campos obrigatórios para adesão
 CAMPOS_OBRIGATORIOS = [
     "nome_completo",
@@ -208,6 +247,14 @@ async def get_status_adesao(colaborador_id: str):
             "total": solicitacao.get("total_acessos", 1 if primeiro_acesso_realizado else 0),
             "ultimo_acesso": solicitacao.get("ultimo_acesso"),
             "modo": "recorrente" if primeiro_acesso_realizado else "primeiro_acesso"
+        },
+        # BLOCO 10: Informações de cobrança
+        "cobranca": {
+            "cenario": solicitacao.get("cenario_cobranca"),
+            "valor_mensalidade": solicitacao.get("valor_mensalidade", 0.0),
+            "forma_pagamento": solicitacao.get("forma_pagamento"),
+            "aceite_registrado": solicitacao.get("aceite_cobranca_registrado", False),
+            "data_aceite": solicitacao.get("data_aceite_cobranca")
         }
     }
 
@@ -382,6 +429,226 @@ async def get_link_plataforma(colaborador_id: str):
             "A senha foi enviada para seu e-mail pela plataforma médica",
             "Caso não tenha recebido, verifique a caixa de spam ou clique em 'Esqueci minha senha'"
         ]
+    }
+
+
+# ============ BLOCO 10: ENDPOINTS DE COBRANÇA ============
+
+class AceiteCobrancaRequest(BaseModel):
+    colaborador_id: str
+    cenario_cobranca: str  # empresa_paga, desconto_folha, pagamento_portal
+    aceite_termos: bool = False
+    aceite_valor: bool = False
+
+
+@router.get("/cobranca/cenario/{colaborador_id}")
+async def get_cenario_cobranca(colaborador_id: str):
+    """
+    BLOCO 10: Retorna o cenário de cobrança aplicável ao colaborador.
+    O cenário é determinado pela configuração da empresa.
+    """
+    # Buscar colaborador
+    colaborador = db.portal_colaboradores.find_one(
+        {"id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    empresa_id = colaborador.get("empresa_id")
+    
+    # Buscar empresa para determinar cenário
+    empresa = db.empresas.find_one(
+        {"id": empresa_id},
+        {"_id": 0}
+    ) if empresa_id else None
+    
+    # Determinar cenário de cobrança da empresa
+    # Por padrão, se não configurado, usa "empresa_paga"
+    cenario_codigo = "empresa_paga"
+    if empresa:
+        cenario_codigo = empresa.get("cenario_cobranca_telemedicina", "empresa_paga")
+    
+    # Verificar se há solicitação existente com cenário já definido
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if solicitacao and solicitacao.get("cenario_cobranca"):
+        cenario_codigo = solicitacao.get("cenario_cobranca")
+    
+    # Obter configuração do cenário
+    cenario = CENARIOS_COBRANCA.get(cenario_codigo, CENARIOS_COBRANCA["empresa_paga"])
+    
+    # Calcular valor para empresa se aplicável
+    num_funcionarios = empresa.get("num_funcionarios", 0) if empresa else 0
+    valor_empresa = 0.0
+    if cenario_codigo == "empresa_paga":
+        if num_funcionarios > 500:
+            valor_empresa = cenario.get("valor_empresa_acima_500", 35.80)
+        else:
+            valor_empresa = cenario.get("valor_empresa_ate_500", 39.80)
+    
+    # Verificar se já tem aceite registrado
+    aceite_registrado = False
+    data_aceite = None
+    if solicitacao:
+        aceite_registrado = solicitacao.get("aceite_cobranca_registrado", False)
+        data_aceite = solicitacao.get("data_aceite_cobranca")
+    
+    return {
+        "cenario": cenario,
+        "cenario_codigo": cenario_codigo,
+        "empresa_nome": empresa.get("nome") if empresa else None,
+        "num_funcionarios": num_funcionarios,
+        "valor_colaborador": cenario.get("valor_colaborador", 0.0),
+        "valor_empresa": valor_empresa,
+        "requer_aceite": cenario.get("requer_aceite", False),
+        "aceite_registrado": aceite_registrado,
+        "data_aceite": data_aceite,
+        "composicao": cenario.get("composicao"),
+        "meios_pagamento": cenario.get("meios_pagamento", [])
+    }
+
+
+@router.post("/cobranca/registrar-aceite")
+async def registrar_aceite_cobranca(request: AceiteCobrancaRequest):
+    """
+    BLOCO 10: Registra o aceite do colaborador para o cenário de cobrança.
+    Obrigatório para desconto em folha e pagamento no portal.
+    """
+    colaborador_id = request.colaborador_id
+    cenario_codigo = request.cenario_cobranca
+    
+    # Validar cenário
+    if cenario_codigo not in CENARIOS_COBRANCA:
+        raise HTTPException(status_code=400, detail="Cenário de cobrança inválido")
+    
+    cenario = CENARIOS_COBRANCA[cenario_codigo]
+    
+    # Validar aceite se requerido
+    if cenario.get("requer_aceite"):
+        if not request.aceite_termos:
+            raise HTTPException(status_code=400, detail="É necessário aceitar os termos de cobrança")
+        if not request.aceite_valor:
+            raise HTTPException(status_code=400, detail="É necessário confirmar ciência do valor")
+    
+    # Buscar solicitação
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação de adesão não encontrada")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Registrar aceite
+    aceite_registro = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": colaborador_id,
+        "cenario_cobranca": cenario_codigo,
+        "valor_aceito": cenario.get("valor_colaborador", 0.0),
+        "aceite_termos": request.aceite_termos,
+        "aceite_valor": request.aceite_valor,
+        "data_aceite": now.isoformat(),
+        "ip_aceite": None,  # Pode ser preenchido se necessário
+        "tipo_aceite": "cobranca_telemedicina"
+    }
+    
+    # Atualizar solicitação
+    db.telemedicina_adesoes.update_one(
+        {"colaborador_id": colaborador_id},
+        {
+            "$set": {
+                "cenario_cobranca": cenario_codigo,
+                "aceite_cobranca_registrado": True,
+                "data_aceite_cobranca": now.isoformat(),
+                "valor_mensalidade": cenario.get("valor_colaborador", 0.0),
+                "forma_pagamento": cenario.get("forma_pagamento"),
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "aceites": aceite_registro
+            }
+        }
+    )
+    
+    # Registrar no histórico
+    historico_entry = {
+        "data": now.isoformat(),
+        "acao": "aceite_cobranca",
+        "cenario": cenario_codigo,
+        "valor": cenario.get("valor_colaborador", 0.0),
+        "observacao": f"Colaborador aceitou os termos de cobrança - {cenario.get('nome')}"
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"colaborador_id": colaborador_id},
+        {"$push": {"historico": historico_entry}}
+    )
+    
+    return {
+        "success": True,
+        "message": f"Aceite registrado com sucesso para o cenário: {cenario.get('nome')}",
+        "cenario": cenario_codigo,
+        "valor_mensalidade": cenario.get("valor_colaborador", 0.0),
+        "data_aceite": now.isoformat(),
+        "aceite_id": aceite_registro["id"]
+    }
+
+
+@router.get("/cobranca/pagamentos/{colaborador_id}")
+async def get_pagamentos(colaborador_id: str):
+    """
+    BLOCO 10: Retorna informações de pagamento para colaboradores no cenário 'pagamento_portal'.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    cenario = solicitacao.get("cenario_cobranca")
+    if cenario != "pagamento_portal":
+        return {
+            "aplicavel": False,
+            "mensagem": "Este colaborador não está no cenário de pagamento pelo portal"
+        }
+    
+    # Gerar dados de pagamento (simulado)
+    valor = 29.90
+    
+    # Chave PIX (simulada - em produção seria gerada dinamicamente)
+    chave_pix = "telemedicina@nr1.social"
+    
+    # Código PIX copia e cola (simulado)
+    codigo_pix = f"00020126580014br.gov.bcb.pix0136{chave_pix}5204000053039865406{valor:.2f}5802BR5925NR1 SOCIAL TELEMEDICINA6009SAO PAULO62070503***6304"
+    
+    return {
+        "aplicavel": True,
+        "valor": valor,
+        "vencimento": "Todo dia 10",
+        "beneficiario": "NR-1 Social Telemedicina",
+        "pagamento": {
+            "pix": {
+                "chave": chave_pix,
+                "tipo_chave": "email",
+                "codigo_copia_cola": codigo_pix,
+                "qrcode_disponivel": True
+            },
+            "boleto": {
+                "disponivel": True,
+                "instrucoes": "Boleto será gerado após confirmação"
+            }
+        },
+        "historico_pagamentos": solicitacao.get("historico_pagamentos", []),
+        "status_pagamento": solicitacao.get("status_pagamento", "pendente")
     }
 
 

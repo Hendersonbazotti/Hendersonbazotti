@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { 
   Heart, ArrowLeft, CheckCircle2, AlertCircle, Loader2,
   FileText, User, Shield, ChevronRight, AlertTriangle,
-  Clock, PartyPopper, Info, ExternalLink, Send, RefreshCw, XCircle
+  Clock, PartyPopper, Info, ExternalLink, Send, RefreshCw, XCircle,
+  DollarSign
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -13,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { NR1Logo } from '@/components/NR1Logo';
+import { PortalCobranca } from '@/components/portal';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -524,6 +526,20 @@ export default function PortalTelemediciaAdesaoPage() {
             <Icon className="w-4 h-4 mr-2" />
             {config.badge}
           </Badge>
+
+          {/* BLOCO 10: Seção de Cobrança */}
+          {(status === 'cadastrado_plataforma_medica' || status === 'ativo') && (
+            <div className="mb-6 text-left">
+              <h3 className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
+                <DollarSign className="w-4 h-4" />
+                Informações de Cobrança
+              </h3>
+              <PortalCobranca 
+                colaboradorId={colaborador?.id}
+                onAceiteRegistrado={() => toast.success('Aceite registrado!')}
+              />
+            </div>
+          )}
 
           <div className="flex justify-center gap-3">
             <Button 
