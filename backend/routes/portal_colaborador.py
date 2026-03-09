@@ -996,13 +996,21 @@ async def listar_emails_enviados(empresa_id: str):
 
 class AtualizarPerfilRequest(BaseModel):
     nome_completo: Optional[str] = None
+    cpf: Optional[str] = None
     celular: Optional[str] = None
     turno: Optional[str] = None
     data_nascimento: Optional[str] = None
-    endereco: Optional[str] = None
+    # Endereço completo
+    cep: Optional[str] = None
+    rua: Optional[str] = None
+    numero: Optional[str] = None
+    complemento: Optional[str] = None
+    bairro: Optional[str] = None
     cidade_residencia: Optional[str] = None
     estado: Optional[str] = None
-    cep: Optional[str] = None
+    # Campos legados (manter compatibilidade)
+    endereco: Optional[str] = None
+    # Contato de emergência
     contato_emergencia_nome: Optional[str] = None
     contato_emergencia_telefone: Optional[str] = None
     contato_emergencia_parentesco: Optional[str] = None
@@ -1057,20 +1065,33 @@ async def atualizar_meu_cadastro(colaborador_id: str, data: AtualizarPerfilReque
     
     if data.nome_completo:
         update_fields["nome_completo"] = data.nome_completo.strip()
+    if data.cpf:
+        update_fields["cpf"] = data.cpf.strip()
     if data.celular:
         update_fields["celular"] = data.celular.strip()
     if data.turno:
         update_fields["turno"] = data.turno
     if data.data_nascimento:
         update_fields["data_nascimento"] = data.data_nascimento
-    if data.endereco:
-        update_fields["endereco"] = data.endereco.strip()
+    # Endereço
+    if data.cep:
+        update_fields["cep"] = data.cep.strip()
+    if data.rua:
+        update_fields["rua"] = data.rua.strip()
+    if data.numero:
+        update_fields["numero"] = data.numero.strip()
+    if data.complemento is not None:
+        update_fields["complemento"] = data.complemento.strip() if data.complemento else ""
+    if data.bairro:
+        update_fields["bairro"] = data.bairro.strip()
     if data.cidade_residencia:
         update_fields["cidade_residencia"] = data.cidade_residencia.strip()
     if data.estado:
         update_fields["estado"] = data.estado.strip()
-    if data.cep:
-        update_fields["cep"] = data.cep.strip()
+    # Campo legado
+    if data.endereco:
+        update_fields["endereco"] = data.endereco.strip()
+    # Contato de emergência
     if data.contato_emergencia_nome:
         update_fields["contato_emergencia_nome"] = data.contato_emergencia_nome.strip()
     if data.contato_emergencia_telefone:
