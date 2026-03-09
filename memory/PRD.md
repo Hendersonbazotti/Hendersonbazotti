@@ -1,5 +1,69 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 12 CONCLUÍDO ✅
+
+### BLOCO 12 — Aceites com Trilha de Ciência
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Collection telemedicina_aceites | Estrutura completa com trilha de auditoria | ✅ |
+| Listar tipos | GET /aceites/tipos - 9 tipos configurados | ✅ |
+| Termo vigente | GET /aceites/termo-vigente/{tipo} - Textos versionados | ✅ |
+| Registrar aceite | POST /aceites/registrar - Com IP, user_agent, hash | ✅ |
+| Listar aceites | GET /aceites/colaborador/{id} - Com filtros e resumo | ✅ |
+| Detalhe aceite | GET /aceites/detalhe/{id} - Com verificação integridade | ✅ |
+| Último aceite | GET /aceites/ultimo/{id}/{tipo} - Verifica versão vigente | ✅ |
+| Verificar obrigatórios | POST /aceites/verificar-obrigatorios - Pendências | ✅ |
+| Revogar aceite | POST /aceites/revogar/{id} - Soft delete | ✅ |
+| Estatísticas empresa | GET /aceites/estatisticas/{empresa_id} | ✅ |
+| UI PortalAceites | Componente com collapsible e accordion | ✅ |
+| UI Modal termo | ScrollArea, checkboxes de leitura/aceite | ✅ |
+| UI Histórico | Accordion por categoria com badges | ✅ |
+| UI Integridade | Verificação de hash na trilha de auditoria | ✅ |
+
+**Tipos de Aceite Configurados (9):**
+| Tipo | Nome | Categoria | Obrigatório | Bloqueia Fluxo |
+|------|------|-----------|-------------|----------------|
+| adesao_telemedicina | Adesão à Telemedicina | telemedicina | ✅ | ✅ |
+| termos_uso | Termos de Uso | plataforma | ✅ | ✅ |
+| politica_privacidade | Política de Privacidade | plataforma | ✅ | ✅ |
+| cobranca_telemedicina | Aceite de Cobrança | financeiro | ✅ | ✅ |
+| cobranca_familiares | Cobrança de Familiares | financeiro | ✅ | ✅ |
+| convocacao | Ciência de Convocação | comunicacao | ✅ | ❌ |
+| campanha | Ciência de Campanha | comunicacao | ❌ | ❌ |
+| treinamento | Ciência de Treinamento | treinamento | ✅ | ❌ |
+| documento_interno | Documento Interno | documento | ❌ | ❌ |
+
+**Trilha de Auditoria (cada aceite registra):**
+- colaborador_id, colaborador_nome, colaborador_email
+- empresa_id, empresa_nome
+- tipo_aceite, titulo_termo, versao_termo
+- texto_snapshot (texto exato aceito)
+- data_hora_aceite, ip, user_agent, origem
+- hash_documento (SHA-256 para integridade)
+- metadados, referencia_id (para convocações/campanhas)
+- revogado, data_revogacao, motivo_revogacao
+
+**Endpoints criados:**
+- `GET /api/portal-colaborador/telemedicina/aceites/tipos`
+- `GET /api/portal-colaborador/telemedicina/aceites/termo-vigente/{tipo}`
+- `POST /api/portal-colaborador/telemedicina/aceites/registrar`
+- `GET /api/portal-colaborador/telemedicina/aceites/colaborador/{id}`
+- `GET /api/portal-colaborador/telemedicina/aceites/detalhe/{id}`
+- `GET /api/portal-colaborador/telemedicina/aceites/ultimo/{id}/{tipo}`
+- `POST /api/portal-colaborador/telemedicina/aceites/verificar-obrigatorios`
+- `POST /api/portal-colaborador/telemedicina/aceites/revogar/{id}`
+- `GET /api/portal-colaborador/telemedicina/aceites/estatisticas/{empresa_id}`
+
+**Componente criado:**
+- `/app/frontend/src/components/portal/PortalAceites.jsx`
+
+**Testes:**
+- Backend: 100% (22/22 tests) - iteration_68.json
+- Frontend: 100% (todos componentes UI testados)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 11 CONCLUÍDO ✅
 
 ### BLOCO 11 — Familiares e sua Cobrança
@@ -96,7 +160,6 @@
 - `aceites` - array de registros de aceite
 
 **O que NÃO foi implementado (próximos blocos):**
-- Aceites com trilha de ciência (BLOCO 12)
 - Convocações, atas, treinamentos e certificados (BLOCO 13)
 - Campanhas, avaliações, notícias, galeria e espaço social (BLOCO 14)
 - Notificações e comportamento mobile/PWA (BLOCO 15)
@@ -755,8 +818,9 @@
 | iteration_64 | ✅ | Bloco 4 - Portal Admin (Publicações/Enquetes/Sugestões) |
 | iteration_65 | ✅ | Bloco 3.1 - Admin Telemedicina UI |
 | iteration_67 | ✅ | BLOCO 11 - Familiares e Cobrança (100% backend + frontend) |
+| iteration_68 | ✅ | BLOCO 12 - Aceites com Trilha de Ciência (100% - 22/22 tests) |
 
-**Total: 67+ testes PASSED**
+**Total: 68+ testes PASSED**
 
 ---
 
@@ -848,4 +912,4 @@ Todos os blocos da correção REAL vs DEMO foram concluídos!
 ---
 
 **Última Atualização:** 09/03/2026
-**Status:** BLOCO 11 COMPLETO - Familiares e sua Cobrança 100% testado e funcional!
+**Status:** BLOCO 12 COMPLETO - Aceites com Trilha de Ciência 100% testado e funcional!
