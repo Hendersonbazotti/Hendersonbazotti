@@ -1,5 +1,98 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - AJUSTE MOBILE CONCLUÍDO ✅
+
+### Ajuste Mobile - Portal e Telemedicina
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Tela inicial mobile | Dois botões principais: Portal e Telemedicina | ✅ |
+| Detecção automática | Hook useIsMobile para detectar viewport < 768px | ✅ |
+| Botão Portal | Verde/teal, ícone LayoutDashboard, navegação para /mobile | ✅ |
+| Botão Telemedicina | Rosa/pink, ícone Heart, badge "Em atualização" | ✅ |
+| URL provisória | Configuração em CONFIG_TELEMEDICINA para fácil substituição | ✅ |
+| Página Portal Mobile | Tabs horizontais com scroll, bottom navigation | ✅ |
+| Página Telemedicina Mobile | Status de adesão, benefícios, botão acessar/solicitar | ✅ |
+| Área de toque | Botões 44px+ para conforto em touch | ✅ |
+| Espaçamento | Padding adequado para leitura | ✅ |
+| Visual limpo | Dark mode para nav inicial, light mode para conteúdo | ✅ |
+
+**Arquivos criados/modificados:**
+- `PortalMobileNav.jsx` - Navegação inicial mobile
+- `PortalMobileHomePage.jsx` - Página de conteúdo do Portal mobile
+- `PortalTelemedicinaMobilePage.jsx` - Página de Telemedicina mobile
+- `PortalColaboradorHomePage.jsx` - Detecção automática de mobile
+
+**Configuração da URL de Telemedicina (fácil substituição):**
+```javascript
+// Em PortalTelemedicinaMobilePage.jsx
+const CONFIG_TELEMEDICINA = {
+  url_consulta: null,           // URL definitiva quando disponível
+  em_migracao: true,            // Sistema em migração?
+  previsao_retorno: 'Em breve', // Mensagem de previsão
+  mensagem_migracao: '...'      // Mensagem exibida
+};
+```
+
+**Rotas mobile:**
+- `/portal-colaborador` - Login + detecção mobile → PortalMobileNav
+- `/portal-colaborador/mobile` - Conteúdo do Portal (tabs)
+- `/portal-colaborador/telemedicina` - Telemedicina mobile
+
+---
+
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 14 CONCLUÍDO ✅
+
+### BLOCO 14 — Campanhas, Avaliações, Notícias, Galeria e Espaço Social
+
+| Módulo | Descrição | Status |
+|--------|-----------|--------|
+| Campanhas | CRUD, publicar, encerrar, registrar ciência | ✅ |
+| Avaliações | CRUD, publicar, responder, resultado agregado | ✅ |
+| Notícias | CRUD, publicar, arquivar, visualizações | ✅ |
+| Galeria | CRUD álbuns, adicionar/remover mídias, publicar | ✅ |
+| Social | CRUD posts, curtir, comentar, destacar | ✅ |
+| Feed Unificado | Combina campanhas, notícias e posts | ✅ |
+| Dashboard Admin | Estatísticas agregadas | ✅ |
+| UI Integrada | Todos componentes no Portal Home | ✅ |
+
+**Collections criadas:**
+- `campanhas_nr1`
+- `avaliacoes_nr1`
+- `respostas_avaliacoes_nr1`
+- `noticias_nr1`
+- `galerias_nr1`
+- `midias_galeria_nr1`
+- `posts_sociais_nr1`
+- `interacoes_sociais_nr1`
+
+**Endpoints criados (48+ endpoints):**
+- Campanhas: criar, listar empresa/colaborador, detalhe, atualizar, publicar, encerrar, registrar-ciencia
+- Avaliações: criar, listar empresa/colaborador, detalhe, publicar, responder, resultado, encerrar
+- Notícias: criar, listar empresa/colaborador, detalhe, atualizar, publicar, arquivar
+- Galeria: criar, listar empresa, detalhe, adicionar-midia, remover-midia, atualizar, publicar
+- Social: postar, feed, detalhe, curtir, comentar, remover, destacar
+- Agregados: feed-unificado, dashboard-admin
+
+**Componentes criados:**
+- `PortalCampanhasNR1.jsx` - Lista campanhas com ciência pendente
+- `PortalAvaliacoes.jsx` - Wizard de perguntas com 4 tipos
+- `PortalNoticiasNR1.jsx` - Lista com destaques e modal de leitura
+- `PortalGaleriaNR1.jsx` - Grid de álbuns com visualizador de imagens
+- `PortalSocial.jsx` - Feed com curtidas e comentários
+
+**Tipos de pergunta em avaliações:**
+- multipla_escolha, escala (1-5), sim_nao, texto_livre
+
+**Integração com Bloco 12:**
+- Campanhas e notícias podem solicitar ciência via trilha auditável
+
+**Testes:**
+- Backend: 100% (48/48 tests) - iteration_69.json
+- Frontend: 100% - Todos componentes renderizando e funcionais
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 12 CONCLUÍDO ✅
 
 ### BLOCO 12 — Aceites com Trilha de Ciência
@@ -160,8 +253,6 @@
 - `aceites` - array de registros de aceite
 
 **O que NÃO foi implementado (próximos blocos):**
-- Convocações, atas, treinamentos e certificados (BLOCO 13)
-- Campanhas, avaliações, notícias, galeria e espaço social (BLOCO 14)
 - Notificações e comportamento mobile/PWA (BLOCO 15)
 
 ---
@@ -819,8 +910,9 @@
 | iteration_65 | ✅ | Bloco 3.1 - Admin Telemedicina UI |
 | iteration_67 | ✅ | BLOCO 11 - Familiares e Cobrança (100% backend + frontend) |
 | iteration_68 | ✅ | BLOCO 12 - Aceites com Trilha de Ciência (100% - 22/22 tests) |
+| iteration_69 | ✅ | BLOCO 14 - Campanhas, Avaliações, Notícias, Galeria, Social (100% - 48/48 tests) |
 
-**Total: 68+ testes PASSED**
+**Total: 69+ testes PASSED**
 
 ---
 
@@ -912,4 +1004,4 @@ Todos os blocos da correção REAL vs DEMO foram concluídos!
 ---
 
 **Última Atualização:** 09/03/2026
-**Status:** BLOCO 12 COMPLETO - Aceites com Trilha de Ciência 100% testado e funcional!
+**Status:** AJUSTE MOBILE CONCLUÍDO - Portal e Telemedicina com navegação mobile otimizada!

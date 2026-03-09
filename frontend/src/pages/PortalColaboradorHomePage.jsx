@@ -22,8 +22,34 @@ import {
   PortalTelemedicina,
   PortalCertificados,
   PortalGaleria,
-  PortalSidebar
+  PortalSidebar,
+  // BLOCO 14 - NR1 Social Components
+  PortalCampanhasNR1,
+  PortalAvaliacoes,
+  PortalNoticiasNR1,
+  PortalGaleriaNR1,
+  PortalSocial
 } from '@/components/portal';
+
+// Mobile Navigation
+import PortalMobileNav from '@/components/portal/PortalMobileNav';
+
+// Hook para detectar mobile
+const useIsMobile = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  return isMobile;
+};
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -40,6 +66,7 @@ const PARENTESCOS = [
 
 export default function PortalColaboradorHomePage() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [colaborador, setColaborador] = useState(null);
   const [loading, setLoading] = useState(true);
   
@@ -324,7 +351,18 @@ export default function PortalColaboradorHomePage() {
     );
   }
 
-  // ============ RENDER ============
+  // ============ MOBILE RENDER ============
+  
+  if (isMobile) {
+    return (
+      <PortalMobileNav 
+        colaborador={colaborador}
+        onNavigate={(path) => navigate(path)}
+      />
+    );
+  }
+
+  // ============ DESKTOP RENDER ============
   
   return (
     <div className="min-h-screen bg-slate-50" data-testid="portal-colaborador-home">
@@ -353,24 +391,26 @@ export default function PortalColaboradorHomePage() {
         <div className="grid lg:grid-cols-12 gap-6">
           {/* Coluna Principal - 8 colunas */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Campanhas e Avaliações (destaque se houver pendentes) */}
-            <PortalCampanhas 
-              campanhas={campanhas}
-              enquetes={enquetes}
-              onResponderEnquete={handleAbrirEnquete}
-              onResponderCampanha={(camp) => toast.info('Funcionalidade em desenvolvimento')}
+            {/* BLOCO 14: Campanhas NR1 Social */}
+            <PortalCampanhasNR1 colaboradorId={colaborador?.id} />
+
+            {/* BLOCO 14: Avaliacoes */}
+            <PortalAvaliacoes colaboradorId={colaborador?.id} />
+
+            {/* BLOCO 14: Noticias */}
+            <PortalNoticiasNR1 colaboradorId={colaborador?.id} />
+
+            {/* BLOCO 14: Galeria */}
+            <PortalGaleriaNR1 
+              colaboradorId={colaborador?.id} 
+              empresaId={colaborador?.empresa_id}
             />
 
-            {/* Comunicados e Notícias */}
-            <PortalComunicados 
-              publicacoes={publicacoes}
-              onVerMais={handleVerPublicacao}
-            />
-
-            {/* Galeria de Fotos e Eventos */}
-            <PortalGaleria 
-              fotos={[]}
-              eventos={[]}
+            {/* BLOCO 14: Espaco Social */}
+            <PortalSocial 
+              colaboradorId={colaborador?.id}
+              empresaId={colaborador?.empresa_id}
+              colaboradorNome={colaborador?.nome_completo}
             />
           </div>
 

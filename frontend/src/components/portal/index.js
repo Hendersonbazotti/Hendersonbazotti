@@ -13,6 +13,7 @@ export { default as PortalAceites } from './PortalAceites';
 export { default as PortalCertificados } from './PortalCertificados';
 export { default as PortalGaleria } from './PortalGaleria';
 export { default as PortalSidebar } from './PortalSidebar';
+export { default as PortalMobileNav } from './PortalMobileNav';
 
 // BLOCO 14 - NR1 Social Components
 export { default as PortalCampanhasNR1 } from './PortalCampanhasNR1';

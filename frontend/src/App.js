@@ -160,6 +160,8 @@ import WhatsAppButton from './components/WhatsAppButton';
 import CookieBanner from './components/CookieBanner';
 import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
+import PortalMobileHomePage from './pages/PortalMobileHomePage';
+import PortalTelemedicinaMobilePage from './pages/PortalTelemedicinaMobilePage';
 import PortalAlterarSenhaPage from './pages/PortalAlterarSenhaPage';
 import PortalMeuCadastroPage from './pages/PortalMeuCadastroPage';
 import PortalTelemedicinaBeneficiosPage from './pages/PortalTelemedicinaBeneficiosPage';
@@ -338,9 +340,10 @@ function App() {
             <Route path="/conformidade-lgpd" element={<ConformidadeLGPDPage />} />
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
+            <Route path="/portal-colaborador/mobile" element={<PortalMobileHomePage />} />
             <Route path="/portal-colaborador/alterar-senha" element={<PortalAlterarSenhaPage />} />
             <Route path="/portal-colaborador/meu-cadastro" element={<PortalMeuCadastroPage />} />
-            <Route path="/portal-colaborador/telemedicina" element={<PortalTelemedicinaBeneficiosPage />} />
+            <Route path="/portal-colaborador/telemedicina" element={<PortalTelemedicinaMobilePage />} />
             <Route path="/portal-colaborador/telemedicina/adesao" element={<PortalTelemediciaAdesaoPage />} />
             <Route path="/telemedicina-formulario/:empresaId" element={<TelemedicinFormularioPage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
