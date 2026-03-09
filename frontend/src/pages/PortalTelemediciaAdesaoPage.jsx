@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { 
   Heart, ArrowLeft, CheckCircle2, AlertCircle, Loader2,
   FileText, User, Shield, ChevronRight, AlertTriangle,
-  Clock, PartyPopper, Info, ExternalLink
+  Clock, PartyPopper, Info, ExternalLink, Send, RefreshCw, XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -447,53 +447,97 @@ export default function PortalTelemediciaAdesaoPage() {
     </Card>
   );
 
-  const renderJaSolicitado = () => (
-    <Card className="border-blue-200 bg-blue-50">
-      <CardContent className="pt-8 pb-8 text-center">
-        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Clock className="w-8 h-8 text-blue-600" />
-        </div>
-        
-        <h2 className="text-xl font-bold text-blue-800 mb-2">
-          Solicitação em Andamento
-        </h2>
-        
-        <p className="text-blue-700 mb-4">
-          Você já possui uma solicitação de adesão {dadosVerificacao?.status_adesao === 'ativo' ? 'ativa' : 'em análise'}.
-        </p>
+  const renderJaSolicitado = () => {
+    const status = dadosVerificacao?.status_adesao;
+    
+    const statusConfig = {
+      aguardando_rh: {
+        icon: Clock,
+        title: 'Solicitação em Análise',
+        message: 'Sua solicitação está aguardando aprovação do RH.',
+        badge: 'Aguardando RH',
+        color: 'amber'
+      },
+      aprovado_rh: {
+        icon: CheckCircle2,
+        title: 'Aprovado pelo RH',
+        message: 'Sua solicitação foi aprovada pelo RH e está sendo encaminhada.',
+        badge: 'Aprovado RH',
+        color: 'blue'
+      },
+      enviado_admin_geral: {
+        icon: Send,
+        title: 'Em Processamento',
+        message: 'Sua solicitação está sendo processada pelo administrador.',
+        badge: 'Processando',
+        color: 'purple'
+      },
+      processando: {
+        icon: RefreshCw,
+        title: 'Preparando seu Acesso',
+        message: 'Estamos preparando seu acesso à plataforma de telemedicina.',
+        badge: 'Preparando',
+        color: 'cyan'
+      },
+      ativo: {
+        icon: CheckCircle2,
+        title: 'Adesão Ativa!',
+        message: 'Parabéns! Sua adesão está ativa. Você já pode acessar a telemedicina.',
+        badge: 'Ativo',
+        color: 'green'
+      },
+      rejeitado: {
+        icon: XCircle,
+        title: 'Solicitação Não Aprovada',
+        message: 'Infelizmente sua solicitação não foi aprovada. Entre em contato com o RH.',
+        badge: 'Rejeitado',
+        color: 'red'
+      }
+    };
+    
+    const config = statusConfig[status] || statusConfig.aguardando_rh;
+    const Icon = config.icon;
+    
+    return (
+      <Card className={`border-${config.color}-200 bg-${config.color}-50`}>
+        <CardContent className="pt-8 pb-8 text-center">
+          <div className={`w-16 h-16 bg-${config.color}-100 rounded-full flex items-center justify-center mx-auto mb-4`}>
+            <Icon className={`w-8 h-8 text-${config.color}-600`} />
+          </div>
+          
+          <h2 className={`text-xl font-bold text-${config.color}-800 mb-2`}>
+            {config.title}
+          </h2>
+          
+          <p className={`text-${config.color}-700 mb-4 max-w-md mx-auto`}>
+            {config.message}
+          </p>
 
-        <Badge className={`mb-6 py-2 px-4 ${
-          dadosVerificacao?.status_adesao === 'aguardando_rh' 
-            ? 'bg-amber-100 text-amber-800'
-            : dadosVerificacao?.status_adesao === 'ativo'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-blue-100 text-blue-800'
-        }`}>
-          {dadosVerificacao?.status_adesao === 'aguardando_rh' && (
-            <>
-              <Clock className="w-4 h-4 mr-2" />
-              Aguardando aprovação do RH
-            </>
-          )}
-          {dadosVerificacao?.status_adesao === 'ativo' && (
-            <>
-              <CheckCircle2 className="w-4 h-4 mr-2" />
-              Adesão Ativa
-            </>
-          )}
-        </Badge>
+          <Badge className={`mb-6 py-2 px-4 bg-${config.color}-100 text-${config.color}-800`}>
+            <Icon className="w-4 h-4 mr-2" />
+            {config.badge}
+          </Badge>
 
-        <div className="flex justify-center">
-          <Button 
-            variant="outline"
-            onClick={() => navigate('/portal-colaborador/home')}
-          >
-            Voltar ao Portal
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
+          <div className="flex justify-center gap-3">
+            <Button 
+              variant="outline"
+              onClick={() => navigate('/portal-colaborador/home')}
+            >
+              Voltar ao Portal
+            </Button>
+            {status === 'ativo' && (
+              <Button 
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => toast.info('Botão Consultar será liberado no próximo bloco')}
+              >
+                Acessar Telemedicina
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
 
   const renderConteudo = () => {
     switch (estado) {

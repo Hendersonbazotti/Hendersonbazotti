@@ -191,6 +191,8 @@ import AdminEmpresasClientes from './pages/admin/AdminEmpresasClientes';
 import AdminFinanceiroParceiros from './pages/admin/AdminFinanceiroParceiros';
 import AdminCampanhasNR1 from './pages/admin/AdminCampanhasNR1';
 import AdminTelemedicinePage from './pages/admin/AdminTelemedicinePage';
+import TelemedicinaSolicitacoesRHPage from './pages/admin/TelemedicinaSolicitacoesRHPage';
+import TelemedicinaSolicitacoesAdminPage from './pages/admin/TelemedicinaSolicitacoesAdminPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -567,6 +569,30 @@ function App() {
               element={
                 <PrivateRoute role="admin">
                   <AdminTelemedicinePage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/admin/telemedicina/solicitacoes-rh" 
+              element={
+                <PrivateRoute role={["admin", "empresa", "rh"]}>
+                  <TelemedicinaSolicitacoesRHPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/admin/telemedicina/solicitacoes-admin" 
+              element={
+                <PrivateRoute role={["admin", "super_admin"]}>
+                  <TelemedicinaSolicitacoesAdminPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/telemedicina/solicitacoes" 
+              element={
+                <PrivateRoute role={["empresa", "rh"]}>
+                  <TelemedicinaSolicitacoesRHPage />
                 </PrivateRoute>
               } 
             />

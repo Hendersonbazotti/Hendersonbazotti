@@ -157,6 +157,9 @@ def get_status_label(status: str) -> str:
     """Retorna o label amigável do status."""
     labels = {
         "aguardando_rh": "Aguardando aprovação do RH",
+        "aprovado_rh": "Aprovado pelo RH",
+        "enviado_admin_geral": "Enviado ao Administrador",
+        "processando": "Em processamento",
         "aprovado": "Aprovado",
         "ativo": "Ativo - Pronto para consultar",
         "rejeitado": "Solicitação não aprovada",
@@ -277,3 +280,410 @@ async def listar_minhas_solicitacoes(colaborador_id: str):
         "solicitacoes": solicitacoes,
         "total": len(solicitacoes)
     }
+
+
+# =============================================
+# ENDPOINTS ADMINISTRATIVOS - RH
+# =============================================
+
+class AprovarRHRequest(BaseModel):
+    solicitacao_id: str
+    aprovador_nome: Optional[str] = None
+    aprovador_email: Optional[str] = None
+    observacoes: Optional[str] = None
+
+
+class RejeitarRHRequest(BaseModel):
+    solicitacao_id: str
+    motivo: str
+    aprovador_nome: Optional[str] = None
+    aprovador_email: Optional[str] = None
+
+
+@router.get("/admin/rh/solicitacoes")
+async def listar_solicitacoes_rh(
+    empresa_id: Optional[str] = None,
+    status: Optional[str] = None
+):
+    """
+    Lista solicitações de adesão para análise do RH.
+    Pode filtrar por empresa e/ou status.
+    """
+    filtro = {}
+    
+    if empresa_id:
+        filtro["empresa_id"] = empresa_id
+    
+    if status:
+        filtro["status"] = status
+    else:
+        # Por padrão, mostrar apenas aguardando_rh
+        filtro["status"] = "aguardando_rh"
+    
+    solicitacoes = list(db.telemedicina_adesoes.find(
+        filtro,
+        {"_id": 0}
+    ).sort("created_at", -1))
+    
+    # Enriquecer com labels
+    for s in solicitacoes:
+        s["status_label"] = get_status_label(s.get("status"))
+    
+    # Contadores por status
+    contadores = {
+        "aguardando_rh": db.telemedicina_adesoes.count_documents(
+            {"status": "aguardando_rh"} if not empresa_id else {"status": "aguardando_rh", "empresa_id": empresa_id}
+        ),
+        "aprovado_rh": db.telemedicina_adesoes.count_documents(
+            {"status": "aprovado_rh"} if not empresa_id else {"status": "aprovado_rh", "empresa_id": empresa_id}
+        ),
+        "enviado_admin_geral": db.telemedicina_adesoes.count_documents(
+            {"status": "enviado_admin_geral"} if not empresa_id else {"status": "enviado_admin_geral", "empresa_id": empresa_id}
+        ),
+        "ativo": db.telemedicina_adesoes.count_documents(
+            {"status": "ativo"} if not empresa_id else {"status": "ativo", "empresa_id": empresa_id}
+        ),
+        "rejeitado": db.telemedicina_adesoes.count_documents(
+            {"status": "rejeitado"} if not empresa_id else {"status": "rejeitado", "empresa_id": empresa_id}
+        ),
+    }
+    
+    return {
+        "solicitacoes": solicitacoes,
+        "total": len(solicitacoes),
+        "contadores": contadores
+    }
+
+
+@router.get("/admin/rh/solicitacao/{solicitacao_id}")
+async def obter_solicitacao_detalhe(solicitacao_id: str):
+    """
+    Obtém detalhes completos de uma solicitação.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    solicitacao["status_label"] = get_status_label(solicitacao.get("status"))
+    
+    # Buscar dados completos do colaborador
+    colaborador = db.portal_colaboradores.find_one(
+        {"id": solicitacao.get("colaborador_id")},
+        {"_id": 0}
+    )
+    
+    return {
+        "solicitacao": solicitacao,
+        "colaborador": colaborador
+    }
+
+
+@router.post("/admin/rh/aprovar")
+async def aprovar_solicitacao_rh(request: AprovarRHRequest):
+    """
+    RH aprova uma solicitação de adesão.
+    Altera status para 'aprovado_rh' e registra histórico.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": request.solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "aguardando_rh":
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Solicitação não está aguardando aprovação do RH. Status atual: {solicitacao.get('status')}"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    # Criar entrada de histórico
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": "aguardando_rh",
+        "status_novo": "aprovado_rh",
+        "acao": "aprovacao_rh",
+        "responsavel_nome": request.aprovador_nome,
+        "responsavel_email": request.aprovador_email,
+        "observacoes": request.observacoes
+    }
+    
+    # Atualizar solicitação
+    db.telemedicina_adesoes.update_one(
+        {"id": request.solicitacao_id},
+        {
+            "$set": {
+                "status": "aprovado_rh",
+                "aprovado_rh_em": now.isoformat(),
+                "aprovado_rh_por_nome": request.aprovador_nome,
+                "aprovado_rh_por_email": request.aprovador_email,
+                "aprovado_rh_observacoes": request.observacoes,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Solicitação aprovada pelo RH com sucesso!",
+        "solicitacao_id": request.solicitacao_id,
+        "novo_status": "aprovado_rh",
+        "data_aprovacao": now.isoformat()
+    }
+
+
+@router.post("/admin/rh/rejeitar")
+async def rejeitar_solicitacao_rh(request: RejeitarRHRequest):
+    """
+    RH rejeita uma solicitação de adesão.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": request.solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "aguardando_rh":
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Solicitação não está aguardando aprovação do RH. Status atual: {solicitacao.get('status')}"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": "aguardando_rh",
+        "status_novo": "rejeitado",
+        "acao": "rejeicao_rh",
+        "responsavel_nome": request.aprovador_nome,
+        "responsavel_email": request.aprovador_email,
+        "motivo": request.motivo
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": request.solicitacao_id},
+        {
+            "$set": {
+                "status": "rejeitado",
+                "rejeitado_em": now.isoformat(),
+                "rejeitado_por_nome": request.aprovador_nome,
+                "rejeitado_por_email": request.aprovador_email,
+                "motivo_rejeicao": request.motivo,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Solicitação rejeitada.",
+        "solicitacao_id": request.solicitacao_id,
+        "novo_status": "rejeitado"
+    }
+
+
+@router.post("/admin/rh/encaminhar-admin")
+async def encaminhar_para_admin_geral(
+    solicitacao_id: str,
+    responsavel_nome: Optional[str] = None,
+    responsavel_email: Optional[str] = None
+):
+    """
+    RH encaminha solicitação aprovada para o administrador geral.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "aprovado_rh":
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Solicitação precisa estar aprovada pelo RH antes de encaminhar. Status atual: {solicitacao.get('status')}"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": "aprovado_rh",
+        "status_novo": "enviado_admin_geral",
+        "acao": "encaminhamento_admin",
+        "responsavel_nome": responsavel_nome,
+        "responsavel_email": responsavel_email
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": solicitacao_id},
+        {
+            "$set": {
+                "status": "enviado_admin_geral",
+                "enviado_admin_em": now.isoformat(),
+                "enviado_admin_por_nome": responsavel_nome,
+                "enviado_admin_por_email": responsavel_email,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Solicitação encaminhada para o administrador geral!",
+        "solicitacao_id": solicitacao_id,
+        "novo_status": "enviado_admin_geral"
+    }
+
+
+# =============================================
+# ENDPOINTS ADMINISTRATIVOS - ADMIN GERAL
+# =============================================
+
+@router.get("/admin/geral/solicitacoes")
+async def listar_solicitacoes_admin_geral(
+    status: Optional[str] = None
+):
+    """
+    Lista solicitações de adesão para o administrador geral.
+    Por padrão, mostra as enviadas pelo RH (enviado_admin_geral).
+    """
+    filtro = {}
+    
+    if status:
+        filtro["status"] = status
+    else:
+        # Por padrão, mostrar enviadas pelo RH
+        filtro["status"] = "enviado_admin_geral"
+    
+    solicitacoes = list(db.telemedicina_adesoes.find(
+        filtro,
+        {"_id": 0}
+    ).sort("enviado_admin_em", -1))
+    
+    for s in solicitacoes:
+        s["status_label"] = get_status_label(s.get("status"))
+    
+    # Contadores gerais
+    contadores = {
+        "enviado_admin_geral": db.telemedicina_adesoes.count_documents({"status": "enviado_admin_geral"}),
+        "processando": db.telemedicina_adesoes.count_documents({"status": "processando"}),
+        "ativo": db.telemedicina_adesoes.count_documents({"status": "ativo"}),
+        "total_pendentes": db.telemedicina_adesoes.count_documents({
+            "status": {"$in": ["aguardando_rh", "aprovado_rh", "enviado_admin_geral"]}
+        })
+    }
+    
+    return {
+        "solicitacoes": solicitacoes,
+        "total": len(solicitacoes),
+        "contadores": contadores
+    }
+
+
+@router.get("/admin/geral/dashboard")
+async def dashboard_admin_geral():
+    """
+    Dashboard com visão geral de todas as solicitações para o admin.
+    """
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$status",
+                "count": {"$sum": 1}
+            }
+        }
+    ]
+    
+    status_counts = list(db.telemedicina_adesoes.aggregate(pipeline))
+    
+    contadores = {}
+    for item in status_counts:
+        contadores[item["_id"]] = item["count"]
+    
+    # Últimas solicitações pendentes
+    ultimas_pendentes = list(db.telemedicina_adesoes.find(
+        {"status": "enviado_admin_geral"},
+        {"_id": 0, "id": 1, "colaborador_nome": 1, "empresa_nome": 1, "enviado_admin_em": 1}
+    ).sort("enviado_admin_em", -1).limit(10))
+    
+    return {
+        "contadores": contadores,
+        "ultimas_pendentes": ultimas_pendentes,
+        "total_geral": db.telemedicina_adesoes.count_documents({})
+    }
+
+
+@router.post("/admin/geral/marcar-processando/{solicitacao_id}")
+async def marcar_como_processando(
+    solicitacao_id: str,
+    responsavel_nome: Optional[str] = None
+):
+    """
+    Admin marca solicitação como em processamento (preparando integração).
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "enviado_admin_geral":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Solicitação precisa estar enviada ao admin. Status atual: {solicitacao.get('status')}"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": "enviado_admin_geral",
+        "status_novo": "processando",
+        "acao": "inicio_processamento",
+        "responsavel_nome": responsavel_nome
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": solicitacao_id},
+        {
+            "$set": {
+                "status": "processando",
+                "processamento_iniciado_em": now.isoformat(),
+                "processamento_responsavel": responsavel_nome,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Solicitação marcada como em processamento.",
+        "novo_status": "processando"
+    }
+

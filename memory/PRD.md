@@ -1,5 +1,43 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 05 CONCLUÍDO ✅
+
+### BLOCO 05 — Aprovação do RH e Encaminhamento ao Administrador Geral
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Painel RH | Página para RH visualizar e aprovar solicitações de telemedicina | ✅ |
+| Painel Admin Geral | Página para Admin processar solicitações aprovadas pelo RH | ✅ |
+| Fluxo de Status | aguardando_rh → aprovado_rh → enviado_admin_geral → processando → ativo | ✅ |
+| Histórico de Tramitação | Registro completo de cada mudança de status | ✅ |
+| Contadores por Status | Dashboard com métricas em tempo real | ✅ |
+| Filtros e Busca | Filtros por status + busca por nome/email/CPF/empresa | ✅ |
+| Modais de Ação | Aprovar, Rejeitar, Encaminhar, Processar | ✅ |
+| Visualização de Detalhes | Modal com dados completos do colaborador e histórico | ✅ |
+
+**Endpoints criados:**
+- `GET /api/portal-colaborador/telemedicina/admin/rh/solicitacoes` - Lista solicitações para RH
+- `POST /api/portal-colaborador/telemedicina/admin/rh/aprovar` - RH aprova solicitação
+- `POST /api/portal-colaborador/telemedicina/admin/rh/rejeitar` - RH rejeita solicitação
+- `POST /api/portal-colaborador/telemedicina/admin/rh/encaminhar-admin` - RH encaminha ao admin
+- `GET /api/portal-colaborador/telemedicina/admin/geral/solicitacoes` - Lista para admin geral
+- `GET /api/portal-colaborador/telemedicina/admin/geral/dashboard` - Dashboard do admin
+- `POST /api/portal-colaborador/telemedicina/admin/geral/marcar-processando/{id}` - Inicia processamento
+
+**Páginas criadas:**
+- `/app/frontend/src/pages/admin/TelemedicinaSolicitacoesRHPage.jsx`
+- `/app/frontend/src/pages/admin/TelemedicinaSolicitacoesAdminPage.jsx`
+
+**Rotas adicionadas:**
+- `/admin/telemedicina/solicitacoes-rh` (roles: admin, empresa, rh)
+- `/admin/telemedicina/solicitacoes-admin` (roles: admin, super_admin)
+- `/dashboard/empresa/telemedicina/solicitacoes` (roles: empresa, rh)
+
+**Credenciais de admin:**
+- Email: `admin@nr1.social` / Senha: `Teste123!` / Painel: NR-1 SOCIAL
+
+---
+
 ## 🔑 CREDENCIAIS DE TESTE FUNCIONAIS (Atualizado 06/03/2026)
 
 ### ⚠️ IMPORTANTE: Selecione o PAINEL CORRETO na página de login!
