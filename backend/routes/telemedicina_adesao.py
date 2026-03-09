@@ -160,6 +160,7 @@ def get_status_label(status: str) -> str:
         "aprovado_rh": "Aprovado pelo RH",
         "enviado_admin_geral": "Enviado ao Administrador",
         "processando": "Em processamento",
+        "cadastrado_plataforma_medica": "Cadastrado na plataforma médica",
         "aprovado": "Aprovado",
         "ativo": "Ativo - Pronto para consultar",
         "rejeitado": "Solicitação não aprovada",
@@ -584,13 +585,14 @@ async def listar_solicitacoes_admin_geral(
     for s in solicitacoes:
         s["status_label"] = get_status_label(s.get("status"))
     
-    # Contadores gerais
+    # Contadores gerais - incluindo o novo status
     contadores = {
         "enviado_admin_geral": db.telemedicina_adesoes.count_documents({"status": "enviado_admin_geral"}),
         "processando": db.telemedicina_adesoes.count_documents({"status": "processando"}),
+        "cadastrado_plataforma_medica": db.telemedicina_adesoes.count_documents({"status": "cadastrado_plataforma_medica"}),
         "ativo": db.telemedicina_adesoes.count_documents({"status": "ativo"}),
         "total_pendentes": db.telemedicina_adesoes.count_documents({
-            "status": {"$in": ["aguardando_rh", "aprovado_rh", "enviado_admin_geral"]}
+            "status": {"$in": ["aguardando_rh", "aprovado_rh", "enviado_admin_geral", "processando"]}
         })
     }
     
@@ -685,5 +687,78 @@ async def marcar_como_processando(
         "success": True,
         "message": "Solicitação marcada como em processamento.",
         "novo_status": "processando"
+    }
+
+
+class CadastroPlataformaMedicaRequest(BaseModel):
+    """Request para registrar cadastro na plataforma médica."""
+    observacoes: Optional[str] = None
+    codigo_plataforma: Optional[str] = None  # Código/ID gerado pela plataforma médica (se houver)
+
+
+@router.post("/admin/geral/cadastrar-plataforma-medica/{solicitacao_id}")
+async def cadastrar_plataforma_medica(
+    solicitacao_id: str,
+    responsavel_nome: Optional[str] = None,
+    responsavel_email: Optional[str] = None,
+    observacoes: Optional[str] = None,
+    codigo_plataforma: Optional[str] = None
+):
+    """
+    Admin registra que o colaborador foi cadastrado na plataforma médica.
+    Este endpoint marca a conclusão do processamento administrativo.
+    A experiência de acesso do colaborador será tratada em blocos posteriores.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") != "processando":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Solicitação precisa estar em processamento. Status atual: {solicitacao.get('status')}"
+        )
+    
+    now = datetime.now(timezone.utc)
+    
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": "processando",
+        "status_novo": "cadastrado_plataforma_medica",
+        "acao": "cadastro_plataforma_medica",
+        "responsavel_nome": responsavel_nome,
+        "responsavel_email": responsavel_email,
+        "observacoes": observacoes,
+        "codigo_plataforma": codigo_plataforma
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": solicitacao_id},
+        {
+            "$set": {
+                "status": "cadastrado_plataforma_medica",
+                "cadastrado_plataforma_em": now.isoformat(),
+                "cadastrado_plataforma_por_nome": responsavel_nome,
+                "cadastrado_plataforma_por_email": responsavel_email,
+                "cadastro_plataforma_observacoes": observacoes,
+                "codigo_plataforma_medica": codigo_plataforma,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Colaborador cadastrado na plataforma médica com sucesso!",
+        "novo_status": "cadastrado_plataforma_medica",
+        "data_cadastro": now.isoformat(),
+        "proximos_passos": "O colaborador poderá visualizar que seu cadastro foi processado. A experiência de primeiro acesso será habilitada em etapa posterior."
     }
 

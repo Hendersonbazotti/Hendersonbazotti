@@ -1,5 +1,41 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 06 CONCLUÍDO ✅
+
+### BLOCO 06 — Integração com Plataforma Médica e Status de Cadastro Processado
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Status "processando" | Admin pode marcar solicitação como em processamento | ✅ |
+| Status "cadastrado_plataforma_medica" | Admin confirma cadastro na plataforma médica | ✅ |
+| Modal de cadastro | Formulário para registrar código da plataforma e observações | ✅ |
+| Histórico atualizado | Cada mudança registra data, responsável e observações | ✅ |
+| Dashboard atualizado | Novo card "Cadastrados" com contador | ✅ |
+| Filtro "Cadastrados" | Visualizar solicitações cadastradas na plataforma | ✅ |
+| Visão do colaborador | Colaborador vê "Cadastro Processado!" | ✅ |
+
+**Endpoints criados:**
+- `POST /api/portal-colaborador/telemedicina/admin/geral/cadastrar-plataforma-medica/{id}` - Registra cadastro na plataforma
+
+**Campos adicionados no registro:**
+- `cadastrado_plataforma_em` - Data/hora do cadastro
+- `cadastrado_plataforma_por_nome` - Nome do responsável
+- `cadastrado_plataforma_por_email` - Email do responsável
+- `cadastro_plataforma_observacoes` - Observações
+- `codigo_plataforma_medica` - Código/ID gerado pela plataforma
+
+**Fluxo de status do BLOCO 06:**
+- `enviado_admin_geral` → `processando` → `cadastrado_plataforma_medica`
+
+**O que NÃO foi implementado (pertence a blocos futuros):**
+- Botão "Consultar" funcional (BLOCO 07)
+- Primeiro login com credenciais por email (BLOCO 08)
+- Acessos seguintes (BLOCO 09)
+- Cobrança (BLOCO 10)
+- Familiares (BLOCO 11)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 05 CONCLUÍDO ✅
 
 ### BLOCO 05 — Aprovação do RH e Encaminhamento ao Administrador Geral

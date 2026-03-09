@@ -3,7 +3,7 @@ import {
   Heart, Clock, CheckCircle2, Send, Eye, 
   Search, Building2, User, Calendar, Mail,
   Phone, RefreshCw, Loader2, FileText, ArrowRight,
-  Settings, AlertCircle, Play
+  Settings, AlertCircle, Play, Stethoscope, ClipboardCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import {
   DialogHeader, DialogTitle 
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import axios from 'axios';
@@ -30,6 +31,11 @@ const STATUS_CONFIG = {
     label: 'Processando', 
     color: 'bg-cyan-100 text-cyan-800 border-cyan-200',
     icon: RefreshCw
+  },
+  cadastrado_plataforma_medica: { 
+    label: 'Cadastrado', 
+    color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    icon: Stethoscope
   },
   ativo: { 
     label: 'Ativo', 
@@ -49,7 +55,12 @@ export default function TelemedicinaSolicitacoesAdminPage() {
   const [selectedSolicitacao, setSelectedSolicitacao] = useState(null);
   const [showDetalheModal, setShowDetalheModal] = useState(false);
   const [showProcessarModal, setShowProcessarModal] = useState(false);
+  const [showCadastrarPlataformaModal, setShowCadastrarPlataformaModal] = useState(false);
   const [processing, setProcessing] = useState(false);
+  
+  // Form states para cadastro na plataforma
+  const [codigoPlataforma, setCodigoPlataforma] = useState('');
+  const [observacoesCadastro, setObservacoesCadastro] = useState('');
 
   useEffect(() => {
     carregarSolicitacoes();
@@ -90,6 +101,37 @@ export default function TelemedicinaSolicitacoesAdminPage() {
       carregarSolicitacoes();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Erro ao processar solicitação');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleCadastrarPlataformaMedica = async () => {
+    if (!selectedSolicitacao) return;
+    
+    setProcessing(true);
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      await axios.post(
+        `${API}/api/portal-colaborador/telemedicina/admin/geral/cadastrar-plataforma-medica/${selectedSolicitacao.id}`,
+        null,
+        {
+          params: { 
+            responsavel_nome: user.name || 'Admin',
+            responsavel_email: user.email,
+            observacoes: observacoesCadastro || null,
+            codigo_plataforma: codigoPlataforma || null
+          }
+        }
+      );
+      
+      toast.success('Colaborador cadastrado na plataforma médica!');
+      setShowCadastrarPlataformaModal(false);
+      setCodigoPlataforma('');
+      setObservacoesCadastro('');
+      carregarSolicitacoes();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao cadastrar na plataforma');
     } finally {
       setProcessing(false);
     }
@@ -141,8 +183,8 @@ export default function TelemedicinaSolicitacoesAdminPage() {
       </div>
 
       {/* Dashboard Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <Card className="bg-purple-50 border-purple-200">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <Card className="bg-purple-50 border-purple-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFiltroStatus('enviado_admin_geral')}>
           <CardContent className="p-4 text-center">
             <Send className="w-8 h-8 text-purple-600 mx-auto mb-2" />
             <p className="text-3xl font-bold text-purple-700">{contadores.enviado_admin_geral || 0}</p>
@@ -150,7 +192,7 @@ export default function TelemedicinaSolicitacoesAdminPage() {
           </CardContent>
         </Card>
         
-        <Card className="bg-cyan-50 border-cyan-200">
+        <Card className="bg-cyan-50 border-cyan-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFiltroStatus('processando')}>
           <CardContent className="p-4 text-center">
             <RefreshCw className="w-8 h-8 text-cyan-600 mx-auto mb-2" />
             <p className="text-3xl font-bold text-cyan-700">{contadores.processando || 0}</p>
@@ -158,7 +200,15 @@ export default function TelemedicinaSolicitacoesAdminPage() {
           </CardContent>
         </Card>
         
-        <Card className="bg-green-50 border-green-200">
+        <Card className="bg-emerald-50 border-emerald-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFiltroStatus('cadastrado_plataforma_medica')}>
+          <CardContent className="p-4 text-center">
+            <Stethoscope className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+            <p className="text-3xl font-bold text-emerald-700">{contadores.cadastrado_plataforma_medica || 0}</p>
+            <p className="text-sm font-medium text-emerald-600">Cadastrados</p>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-green-50 border-green-200 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFiltroStatus('ativo')}>
           <CardContent className="p-4 text-center">
             <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
             <p className="text-3xl font-bold text-green-700">{contadores.ativo || 0}</p>
@@ -179,10 +229,11 @@ export default function TelemedicinaSolicitacoesAdminPage() {
       <Card className="mb-6">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {[
                 { key: 'enviado_admin_geral', label: 'Pendentes' },
                 { key: 'processando', label: 'Processando' },
+                { key: 'cadastrado_plataforma_medica', label: 'Cadastrados' },
                 { key: 'ativo', label: 'Ativos' }
               ].map(item => (
                 <Button
@@ -294,9 +345,20 @@ export default function TelemedicinaSolicitacoesAdminPage() {
                         )}
                         
                         {sol.status === 'processando' && (
-                          <Badge className="bg-cyan-100 text-cyan-800 animate-pulse">
-                            <RefreshCw className="w-3 h-3 mr-1 animate-spin" />
-                            Em andamento
+                          <Button 
+                            size="sm"
+                            className="bg-emerald-600 hover:bg-emerald-700"
+                            onClick={() => { setSelectedSolicitacao(sol); setShowCadastrarPlataformaModal(true); }}
+                          >
+                            <Stethoscope className="w-4 h-4 mr-1" />
+                            Cadastrar Plataforma
+                          </Button>
+                        )}
+                        
+                        {sol.status === 'cadastrado_plataforma_medica' && (
+                          <Badge className="bg-emerald-100 text-emerald-800">
+                            <ClipboardCheck className="w-3 h-3 mr-1" />
+                            Cadastrado
                           </Badge>
                         )}
                       </div>
@@ -410,7 +472,7 @@ export default function TelemedicinaSolicitacoesAdminPage() {
               <AlertCircle className="w-4 h-4 text-cyan-600" />
               <AlertDescription className="text-cyan-800">
                 Ao iniciar o processamento, você indica que está preparando a integração do colaborador 
-                com a plataforma de telemedicina. O próximo passo será a ativação final.
+                com a plataforma de telemedicina. O próximo passo será o cadastro na plataforma médica.
               </AlertDescription>
             </Alert>
             
@@ -438,6 +500,96 @@ export default function TelemedicinaSolicitacoesAdminPage() {
             >
               {processing && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Iniciar Processamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Cadastrar na Plataforma Médica */}
+      <Dialog open={showCadastrarPlataformaModal} onOpenChange={setShowCadastrarPlataformaModal}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-emerald-700">
+              <Stethoscope className="w-5 h-5" />
+              Cadastrar na Plataforma Médica
+            </DialogTitle>
+            <DialogDescription>
+              Registre que o colaborador foi cadastrado/habilitado na plataforma de telemedicina
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <Alert className="bg-emerald-50 border-emerald-200">
+              <Stethoscope className="w-4 h-4 text-emerald-600" />
+              <AlertDescription className="text-emerald-800">
+                Este registro indica que o colaborador foi efetivamente cadastrado na plataforma médica. 
+                A experiência de primeiro acesso do colaborador será habilitada em etapa posterior.
+              </AlertDescription>
+            </Alert>
+            
+            <div className="p-4 bg-slate-50 rounded-lg space-y-2">
+              <p className="text-sm text-slate-600">
+                <strong>Colaborador:</strong> {selectedSolicitacao?.colaborador_nome}
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>CPF:</strong> {selectedSolicitacao?.colaborador_cpf}
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>E-mail:</strong> {selectedSolicitacao?.colaborador_email}
+              </p>
+              <p className="text-sm text-slate-600">
+                <strong>Empresa:</strong> {selectedSolicitacao?.empresa_nome}
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="codigo_plataforma">Código/ID na Plataforma (opcional)</Label>
+                <Input
+                  id="codigo_plataforma"
+                  placeholder="Ex: USR-12345 ou código gerado pela plataforma"
+                  value={codigoPlataforma}
+                  onChange={(e) => setCodigoPlataforma(e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Informe o identificador gerado pela plataforma médica, se houver.
+                </p>
+              </div>
+              
+              <div>
+                <Label htmlFor="observacoes_cadastro">Observações (opcional)</Label>
+                <Textarea
+                  id="observacoes_cadastro"
+                  placeholder="Observações sobre o cadastro na plataforma..."
+                  value={observacoesCadastro}
+                  onChange={(e) => setObservacoesCadastro(e.target.value)}
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setShowCadastrarPlataformaModal(false);
+                setCodigoPlataforma('');
+                setObservacoesCadastro('');
+              }} 
+              disabled={processing}
+            >
+              Cancelar
+            </Button>
+            <Button 
+              className="bg-emerald-600 hover:bg-emerald-700"
+              onClick={handleCadastrarPlataformaMedica}
+              disabled={processing}
+            >
+              {processing && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+              Confirmar Cadastro
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -474,10 +474,17 @@ export default function PortalTelemediciaAdesaoPage() {
       },
       processando: {
         icon: RefreshCw,
-        title: 'Preparando seu Acesso',
-        message: 'Estamos preparando seu acesso à plataforma de telemedicina.',
+        title: 'Preparando seu Cadastro',
+        message: 'Estamos preparando seu cadastro na plataforma de telemedicina.',
         badge: 'Preparando',
         color: 'cyan'
+      },
+      cadastrado_plataforma_medica: {
+        icon: CheckCircle2,
+        title: 'Cadastro Processado!',
+        message: 'Seu cadastro foi processado na plataforma médica. Em breve você receberá as instruções de acesso.',
+        badge: 'Cadastrado',
+        color: 'emerald'
       },
       ativo: {
         icon: CheckCircle2,
