@@ -291,6 +291,26 @@ export default function PortalColaboradorHomePage() {
     }
   };
 
+  // Verificar se cadastro está completo para telemedicina
+  const verificarCadastroCompleto = () => {
+    if (!colaborador) return false;
+    const camposObrigatorios = [
+      'nome_completo',
+      'cpf',
+      'celular',
+      'data_nascimento',
+      'cep',
+      'rua',
+      'numero',
+      'cidade_residencia',
+      'estado'
+    ];
+    return camposObrigatorios.every(campo => {
+      const valor = colaborador[campo];
+      return valor && String(valor).trim() !== '';
+    });
+  };
+
   // ============ LOADING ============
   
   if (loading) {
@@ -360,6 +380,8 @@ export default function PortalColaboradorHomePage() {
             <PortalTelemedicina 
               familiares={familiares}
               onCadastrarFamiliar={() => setShowFamiliarModal(true)}
+              colaboradorId={colaborador?.id}
+              cadastroCompleto={verificarCadastroCompleto()}
             />
 
             {/* Certificados */}

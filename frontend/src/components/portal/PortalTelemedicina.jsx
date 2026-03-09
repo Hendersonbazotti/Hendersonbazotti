@@ -1,135 +1,388 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   Heart, UserPlus, CheckCircle2, Clock, Users,
-  Phone, ChevronRight, Star, ArrowRight
+  Phone, ChevronRight, Star, ArrowRight, Stethoscope,
+  AlertCircle, XCircle, Loader2, Video, Shield,
+  RefreshCw, FileText, Play
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { toast } from 'sonner';
+import axios from 'axios';
 
-export default function PortalTelemedicina({ familiares = [], onCadastrarFamiliar }) {
+const API = process.env.REACT_APP_BACKEND_URL;
+
+// Configuração dos estados do botão Consultar
+const ESTADOS_CONSULTAR = {
+  nao_solicitado: {
+    icon: Heart,
+    iconBg: 'bg-rose-100',
+    iconColor: 'text-rose-600',
+    title: 'Telemedicina 24h',
+    subtitle: 'Consultas ilimitadas para você e sua família',
+    message: 'Ative agora e tenha acesso a médicos 24 horas por dia',
+    buttonText: 'Conhecer benefício',
+    buttonIcon: ArrowRight,
+    buttonStyle: 'bg-rose-500 hover:bg-rose-600',
+    buttonEnabled: true,
+    buttonAction: 'navigate_beneficio',
+    showProgress: false
+  },
+  cadastro_incompleto: {
+    icon: FileText,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+    title: 'Complete seu cadastro',
+    subtitle: 'Seus dados precisam estar atualizados',
+    message: 'Para aderir à telemedicina, primeiro complete seu cadastro pessoal',
+    buttonText: 'Completar cadastro',
+    buttonIcon: ArrowRight,
+    buttonStyle: 'bg-amber-500 hover:bg-amber-600',
+    buttonEnabled: true,
+    buttonAction: 'navigate_cadastro',
+    showProgress: false
+  },
+  aguardando_rh: {
+    icon: Clock,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+    title: 'Aguardando aprovação',
+    subtitle: 'Sua solicitação está com o RH',
+    message: 'O RH da sua empresa está analisando sua solicitação',
+    buttonText: 'Aguardando RH',
+    buttonIcon: Clock,
+    buttonStyle: 'bg-slate-200 text-slate-500',
+    buttonEnabled: false,
+    buttonAction: null,
+    showProgress: true,
+    progressStep: 1,
+    progressTotal: 3
+  },
+  aprovado_rh: {
+    icon: CheckCircle2,
+    iconBg: 'bg-blue-100',
+    iconColor: 'text-blue-600',
+    title: 'Aprovado pelo RH!',
+    subtitle: 'Aguardando processamento',
+    message: 'Sua solicitação foi aprovada e está sendo encaminhada',
+    buttonText: 'Em encaminhamento',
+    buttonIcon: RefreshCw,
+    buttonStyle: 'bg-slate-200 text-slate-500',
+    buttonEnabled: false,
+    buttonAction: null,
+    showProgress: true,
+    progressStep: 2,
+    progressTotal: 3
+  },
+  em_processamento: {
+    icon: RefreshCw,
+    iconBg: 'bg-cyan-100',
+    iconColor: 'text-cyan-600',
+    title: 'Processando seu acesso',
+    subtitle: 'Quase lá!',
+    message: 'Estamos preparando seu cadastro na plataforma médica',
+    buttonText: 'Processando...',
+    buttonIcon: Loader2,
+    buttonStyle: 'bg-cyan-100 text-cyan-600',
+    buttonEnabled: false,
+    buttonAction: null,
+    showProgress: true,
+    progressStep: 2,
+    progressTotal: 3,
+    animate: true
+  },
+  habilitado: {
+    icon: Stethoscope,
+    iconBg: 'bg-green-100',
+    iconColor: 'text-green-600',
+    title: 'Plantão Médico 24h',
+    subtitle: 'Acesso liberado!',
+    message: 'Consulte médicos a qualquer momento, sem filas',
+    buttonText: 'Consultar Agora',
+    buttonIcon: Play,
+    buttonStyle: 'bg-green-600 hover:bg-green-700 shadow-lg',
+    buttonEnabled: true,
+    buttonAction: 'abrir_consulta',
+    showProgress: false,
+    highlight: true
+  },
+  rejeitado: {
+    icon: XCircle,
+    iconBg: 'bg-red-100',
+    iconColor: 'text-red-600',
+    title: 'Solicitação não aprovada',
+    subtitle: 'Contate o RH',
+    message: 'Sua solicitação não foi aprovada. Entre em contato com o RH para mais informações',
+    buttonText: 'Ver detalhes',
+    buttonIcon: AlertCircle,
+    buttonStyle: 'bg-red-100 text-red-600 hover:bg-red-200',
+    buttonEnabled: true,
+    buttonAction: 'navigate_adesao',
+    showProgress: false
+  }
+};
+
+export default function PortalTelemedicina({ familiares = [], onCadastrarFamiliar, colaboradorId, cadastroCompleto = true }) {
+  const navigate = useNavigate();
+  const [statusAdesao, setStatusAdesao] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [estadoAtual, setEstadoAtual] = useState('nao_solicitado');
+
+  useEffect(() => {
+    if (colaboradorId) {
+      carregarStatusAdesao();
+    } else {
+      setLoading(false);
+    }
+  }, [colaboradorId]);
+
+  const carregarStatusAdesao = async () => {
+    try {
+      const response = await axios.get(`${API}/api/portal-colaborador/telemedicina/status-adesao/${colaboradorId}`);
+      setStatusAdesao(response.data);
+      
+      // Determinar estado atual baseado na resposta
+      if (!response.data.tem_solicitacao) {
+        if (!cadastroCompleto) {
+          setEstadoAtual('cadastro_incompleto');
+        } else {
+          setEstadoAtual('nao_solicitado');
+        }
+      } else {
+        // Usar o estado retornado pelo backend
+        setEstadoAtual(response.data.estado_consultar || 'nao_solicitado');
+      }
+    } catch (error) {
+      console.error('Erro ao carregar status:', error);
+      setEstadoAtual(cadastroCompleto ? 'nao_solicitado' : 'cadastro_incompleto');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleButtonClick = () => {
+    const config = ESTADOS_CONSULTAR[estadoAtual];
+    if (!config || !config.buttonEnabled) return;
+
+    switch (config.buttonAction) {
+      case 'navigate_beneficio':
+        navigate('/portal-colaborador/telemedicina');
+        break;
+      case 'navigate_cadastro':
+        navigate('/portal-colaborador/meu-cadastro');
+        break;
+      case 'navigate_adesao':
+        navigate('/portal-colaborador/telemedicina/adesao');
+        break;
+      case 'abrir_consulta':
+        // BLOCO 07: Botão habilitado, ação será implementada no BLOCO 08/09
+        toast.info('O acesso à consulta será liberado em breve. Aguarde as instruções por e-mail.', {
+          duration: 5000,
+          description: 'Primeiro acesso: você receberá credenciais por e-mail'
+        });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const config = ESTADOS_CONSULTAR[estadoAtual] || ESTADOS_CONSULTAR.nao_solicitado;
+  const Icon = config.icon;
+  const ButtonIcon = config.buttonIcon;
+
   const familiaresAprovados = familiares.filter(f => f.status === 'aprovado');
-  const familiaresPendentes = familiares.filter(f => f.status !== 'aprovado');
+
+  if (loading) {
+    return (
+      <Card className="bg-gradient-to-br from-rose-50 via-pink-50 to-white border-rose-200" data-testid="telemedicina-section">
+        <CardContent className="py-8 flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-rose-500" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
-    <Card className="bg-gradient-to-br from-rose-50 via-pink-50 to-white border-rose-200 overflow-hidden relative" data-testid="telemedicina-section">
+    <Card 
+      className={`overflow-hidden relative transition-all duration-300 ${
+        config.highlight 
+          ? 'bg-gradient-to-br from-green-50 via-emerald-50 to-white border-green-300 shadow-lg shadow-green-100' 
+          : 'bg-gradient-to-br from-rose-50 via-pink-50 to-white border-rose-200'
+      }`}
+      data-testid="telemedicina-section"
+    >
       {/* Decorative element */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-rose-100 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50" />
+      <div className={`absolute top-0 right-0 w-32 h-32 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 ${
+        config.highlight ? 'bg-green-100' : 'bg-rose-100'
+      }`} />
       
       <CardHeader className="pb-2 relative">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <div className="p-2 bg-rose-100 rounded-lg">
-            <Heart className="w-5 h-5 text-rose-600" />
-          </div>
-          Telemedicina 24h
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="relative">
-        {/* CTA Principal */}
-        <Link to="/portal-colaborador/telemedicina" className="block">
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-rose-100 mb-4 hover:shadow-md transition-shadow cursor-pointer group">
-            <div className="flex items-center gap-4">
-              <div className="flex-1">
-                <h4 className="font-semibold text-slate-900 group-hover:text-rose-600 transition-colors">
-                  Consultas ilimitadas para sua família
-                </h4>
-                <p className="text-sm text-slate-600 mt-1">
-                  Médicos disponíveis <strong>24 horas</strong>, 7 dias por semana. 
-                  Sem agendamento, sem filas.
-                </p>
-                <div className="flex flex-wrap gap-2 mt-3">
-                  <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                    <CheckCircle2 className="w-3 h-3 mr-1" />
-                    Ilimitado
-                  </Badge>
-                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                    <Clock className="w-3 h-3 mr-1" />
-                    24 horas
-                  </Badge>
-                  <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
-                    <Phone className="w-3 h-3 mr-1" />
-                    Por vídeo
-                  </Badge>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-rose-500 transition-colors" />
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-lg">
+            <div className={`p-2 ${config.iconBg} rounded-lg`}>
+              <Icon className={`w-5 h-5 ${config.iconColor}`} />
             </div>
+            {config.title}
           </div>
-        </Link>
+          {estadoAtual === 'habilitado' && (
+            <Badge className="bg-green-600 text-white animate-pulse">
+              <CheckCircle2 className="w-3 h-3 mr-1" />
+              Ativo
+            </Badge>
+          )}
+        </CardTitle>
+        <p className="text-sm text-slate-600 ml-11">{config.subtitle}</p>
+      </CardHeader>
 
-        {/* Familiares cadastrados */}
-        {familiares.length > 0 && (
-          <div className="mb-4">
+      <CardContent className="relative space-y-4">
+        {/* Mensagem de status */}
+        <div className={`p-4 rounded-xl border ${
+          config.highlight 
+            ? 'bg-green-50 border-green-200' 
+            : estadoAtual === 'rejeitado' 
+              ? 'bg-red-50 border-red-200'
+              : estadoAtual.includes('aguardando') || estadoAtual.includes('processamento')
+                ? 'bg-amber-50 border-amber-200'
+                : 'bg-white border-slate-200'
+        }`}>
+          <p className={`text-sm ${
+            config.highlight ? 'text-green-700' : 
+            estadoAtual === 'rejeitado' ? 'text-red-700' : 'text-slate-700'
+          }`}>
+            {config.message}
+          </p>
+          
+          {/* Barra de progresso */}
+          {config.showProgress && (
+            <div className="mt-3">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs text-slate-500">Progresso da solicitação</span>
+                <span className="text-xs font-medium text-slate-700">
+                  {config.progressStep}/{config.progressTotal}
+                </span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-2">
+                <div 
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    estadoAtual === 'em_processamento' ? 'bg-cyan-500' : 'bg-amber-500'
+                  }`}
+                  style={{ width: `${(config.progressStep / config.progressTotal) * 100}%` }}
+                />
+              </div>
+              <div className="flex justify-between mt-2 text-xs text-slate-500">
+                <span className={config.progressStep >= 1 ? 'text-green-600 font-medium' : ''}>
+                  Solicitação
+                </span>
+                <span className={config.progressStep >= 2 ? 'text-green-600 font-medium' : ''}>
+                  Aprovação
+                </span>
+                <span className={config.progressStep >= 3 ? 'text-green-600 font-medium' : ''}>
+                  Liberado
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Botão principal - CONSULTAR */}
+        <Button 
+          className={`w-full h-12 text-base font-semibold ${config.buttonStyle} ${
+            config.highlight ? 'ring-2 ring-green-400 ring-offset-2' : ''
+          }`}
+          disabled={!config.buttonEnabled}
+          onClick={handleButtonClick}
+          data-testid="btn-consultar-telemedicina"
+        >
+          {config.animate ? (
+            <ButtonIcon className="w-5 h-5 mr-2 animate-spin" />
+          ) : (
+            <ButtonIcon className="w-5 h-5 mr-2" />
+          )}
+          {config.buttonText}
+          {config.buttonEnabled && config.buttonAction && (
+            <ChevronRight className="w-5 h-5 ml-2" />
+          )}
+        </Button>
+
+        {/* Badges de benefícios - Mostrar apenas quando habilitado ou não solicitado */}
+        {(estadoAtual === 'habilitado' || estadoAtual === 'nao_solicitado') && (
+          <div className="flex flex-wrap gap-2 justify-center">
+            <Badge variant="outline" className="bg-white/80 text-slate-600 border-slate-200">
+              <Video className="w-3 h-3 mr-1" />
+              Por vídeo
+            </Badge>
+            <Badge variant="outline" className="bg-white/80 text-slate-600 border-slate-200">
+              <Clock className="w-3 h-3 mr-1" />
+              24 horas
+            </Badge>
+            <Badge variant="outline" className="bg-white/80 text-slate-600 border-slate-200">
+              <Shield className="w-3 h-3 mr-1" />
+              Ilimitado
+            </Badge>
+          </div>
+        )}
+
+        {/* Familiares cadastrados - Mostrar quando habilitado */}
+        {estadoAtual === 'habilitado' && familiares.length > 0 && (
+          <div className="pt-2 border-t border-slate-200">
             <h5 className="text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
               <Users className="w-4 h-4" />
-              Meus Familiares ({familiares.length})
+              Familiares com acesso ({familiares.length})
             </h5>
             <div className="space-y-2">
-              {familiares.slice(0, 3).map((fam, idx) => (
+              {familiares.slice(0, 2).map((fam, idx) => (
                 <div 
                   key={idx}
-                  className="flex items-center justify-between p-3 bg-white rounded-lg border border-slate-100"
+                  className="flex items-center justify-between p-2 bg-white rounded-lg border border-slate-100"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-rose-100 rounded-full flex items-center justify-center">
-                      <Heart className="w-4 h-4 text-rose-500" />
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-green-100 rounded-full flex items-center justify-center">
+                      <Heart className="w-3 h-3 text-green-600" />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-slate-900">{fam.nome_completo}</p>
                       <p className="text-xs text-slate-500">{fam.parentesco}</p>
                     </div>
                   </div>
-                  <Badge 
-                    variant={fam.status === 'aprovado' ? 'default' : 'secondary'}
-                    className={fam.status === 'aprovado' ? 'bg-green-100 text-green-700' : ''}
-                  >
-                    {fam.status === 'aprovado' ? (
-                      <>
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Ativo
-                      </>
-                    ) : (
-                      <>
-                        <Clock className="w-3 h-3 mr-1" />
-                        Pendente
-                      </>
-                    )}
+                  <Badge className="bg-green-100 text-green-700 text-xs">
+                    Ativo
                   </Badge>
                 </div>
               ))}
             </div>
+            {onCadastrarFamiliar && (
+              <Button 
+                variant="outline"
+                size="sm"
+                className="w-full mt-2 border-green-200 text-green-600 hover:bg-green-50"
+                onClick={onCadastrarFamiliar}
+                data-testid="btn-cadastrar-familiar"
+              >
+                <UserPlus className="w-4 h-4 mr-2" />
+                Cadastrar familiar
+              </Button>
+            )}
           </div>
         )}
 
-        {/* Botões de ação */}
-        <div className="space-y-2">
-          <Link to="/portal-colaborador/telemedicina" className="block">
-            <Button 
-              className="w-full bg-rose-500 hover:bg-rose-600 shadow-md"
-              data-testid="btn-ver-beneficios"
-            >
-              <Heart className="w-4 h-4 mr-2" />
-              Ver benefícios e aderir
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
+        {/* Link para ver todos os detalhes */}
+        {estadoAtual !== 'nao_solicitado' && estadoAtual !== 'cadastro_incompleto' && (
+          <Link 
+            to="/portal-colaborador/telemedicina/adesao" 
+            className="block text-center text-sm text-slate-500 hover:text-slate-700 underline"
+          >
+            Ver detalhes da minha adesão
           </Link>
-          
-          {familiares.length > 0 && (
-            <Button 
-              variant="outline"
-              className="w-full border-rose-200 text-rose-600 hover:bg-rose-50"
-              onClick={onCadastrarFamiliar}
-              data-testid="btn-cadastrar-familiar"
-            >
-              <UserPlus className="w-4 h-4 mr-2" />
-              Cadastrar mais um familiar
-            </Button>
-          )}
-        </div>
-        
-        <p className="text-xs text-center text-slate-500 mt-3">
-          Desconto em folha • Aprovação em até 48h
+        )}
+
+        {/* Rodapé informativo */}
+        <p className="text-xs text-center text-slate-400 pt-2">
+          {estadoAtual === 'habilitado' 
+            ? 'Consultas ilimitadas • Sem agendamento • Atendimento imediato'
+            : 'Desconto em folha • Aprovação em até 48h'}
         </p>
       </CardContent>
     </Card>

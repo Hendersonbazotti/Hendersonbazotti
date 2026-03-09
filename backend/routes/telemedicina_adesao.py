@@ -140,16 +140,50 @@ async def get_status_adesao(colaborador_id: str):
             "pode_solicitar": True
         }
     
+    # Verificar se pode consultar (BLOCO 07)
+    # Regra: RH aprovou E cadastro processado na plataforma
+    status = solicitacao.get("status")
+    pode_consultar = status == "cadastrado_plataforma_medica"
+    
+    # Determinar estado do botão consultar
+    estado_consultar = "nao_disponivel"
+    mensagem_consultar = ""
+    
+    if status == "aguardando_rh":
+        estado_consultar = "aguardando_rh"
+        mensagem_consultar = "Aguardando aprovação do RH"
+    elif status == "aprovado_rh":
+        estado_consultar = "aprovado_rh"
+        mensagem_consultar = "Aprovado pelo RH, aguardando encaminhamento"
+    elif status == "enviado_admin_geral":
+        estado_consultar = "em_processamento"
+        mensagem_consultar = "Em processamento administrativo"
+    elif status == "processando":
+        estado_consultar = "em_processamento"
+        mensagem_consultar = "Preparando seu acesso à plataforma"
+    elif status == "cadastrado_plataforma_medica":
+        estado_consultar = "habilitado"
+        mensagem_consultar = "Acesso liberado! Você pode consultar"
+    elif status == "ativo":
+        estado_consultar = "habilitado"
+        mensagem_consultar = "Acesso ativo. Consulte quando precisar"
+    elif status == "rejeitado":
+        estado_consultar = "rejeitado"
+        mensagem_consultar = "Solicitação não aprovada. Contate o RH"
+    
     return {
         "tem_solicitacao": True,
         "solicitacao_id": solicitacao.get("id"),
-        "status": solicitacao.get("status"),
-        "status_label": get_status_label(solicitacao.get("status")),
+        "status": status,
+        "status_label": get_status_label(status),
         "data_solicitacao": solicitacao.get("created_at"),
-        "data_aprovacao": solicitacao.get("aprovado_em"),
-        "aprovado_por": solicitacao.get("aprovado_por"),
+        "data_aprovacao": solicitacao.get("aprovado_rh_em"),
+        "aprovado_por": solicitacao.get("aprovado_rh_por_nome"),
+        "data_cadastro_plataforma": solicitacao.get("cadastrado_plataforma_em"),
         "pode_solicitar": False,
-        "pode_consultar": solicitacao.get("status") == "ativo"
+        "pode_consultar": pode_consultar,
+        "estado_consultar": estado_consultar,
+        "mensagem_consultar": mensagem_consultar
     }
 
 

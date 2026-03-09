@@ -1,5 +1,44 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 07 CONCLUÍDO ✅
+
+### BLOCO 07 — Regra de Habilitação do Botão "Consultar"
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Componente PortalTelemedicina | Reescrito com lógica completa de estados | ✅ |
+| Estado "não_solicitado" | CTA para conhecer benefício | ✅ |
+| Estado "cadastro_incompleto" | Orientação para completar cadastro | ✅ |
+| Estado "aguardando_rh" | Status pendente com barra de progresso | ✅ |
+| Estado "aprovado_rh" | Em encaminhamento | ✅ |
+| Estado "em_processamento" | Preparando acesso (animado) | ✅ |
+| Estado "habilitado" | Botão CONSULTAR verde e destacado | ✅ |
+| Estado "rejeitado" | Status e orientação | ✅ |
+| Visual premium | Design premium com badge "Ativo" | ✅ |
+| Mobile-friendly | Layout responsivo | ✅ |
+
+**Regra implementada:**
+- Botão "Consultar" habilitado SOMENTE quando:
+  - RH aprovou a adesão (passou por aprovado_rh)
+  - Cadastro processado na plataforma (status = cadastrado_plataforma_medica)
+
+**Backend atualizado:**
+- Endpoint `/api/portal-colaborador/telemedicina/status-adesao/{id}` agora retorna:
+  - `pode_consultar`: boolean
+  - `estado_consultar`: string (nao_solicitado, aguardando_rh, habilitado, etc.)
+  - `mensagem_consultar`: string amigável
+
+**Componente atualizado:**
+- `/app/frontend/src/components/portal/PortalTelemedicina.jsx` - Reescrito com 6 estados visuais
+
+**O que NÃO foi implementado (próximos blocos):**
+- Fluxo de primeiro login com credenciais por e-mail (BLOCO 08)
+- Acessos seguintes (BLOCO 09)
+- Cobrança (BLOCO 10)
+- Familiares (BLOCO 11)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 06 CONCLUÍDO ✅
 
 ### BLOCO 06 — Integração com Plataforma Médica e Status de Cadastro Processado
