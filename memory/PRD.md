@@ -1,5 +1,61 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 11 CONCLUÍDO ✅
+
+### BLOCO 11 — Familiares e sua Cobrança
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Modelo Familiar | Collection `telemedicina_familiares` com campos completos | ✅ |
+| Listar familiares | GET /api/portal-colaborador/telemedicina/familiares/{id} | ✅ |
+| Adicionar familiar | POST /api/portal-colaborador/telemedicina/familiares/adicionar | ✅ |
+| Atualizar familiar | PUT /api/portal-colaborador/telemedicina/familiares/{id} | ✅ |
+| Remover familiar | DELETE /api/portal-colaborador/telemedicina/familiares/{id} (soft delete) | ✅ |
+| Registrar aceite | POST /api/portal-colaborador/telemedicina/familiares/registrar-aceite | ✅ |
+| Cobrança familiares | GET /api/portal-colaborador/telemedicina/familiares/cobranca/{id} | ✅ |
+| Validação parentesco | Lista de parentescos permitidos validada | ✅ |
+| Validação CPF | Impede duplicidade de CPF por colaborador | ✅ |
+| UI Lista familiares | Card com nome, parentesco, data nascimento, status | ✅ |
+| UI Modal adicionar | Formulário com campos obrigatórios e opcionais | ✅ |
+| UI Modal remover | Confirmação antes de remover | ✅ |
+| UI Modal aceite | Checkbox de termos e valor com resumo | ✅ |
+| Integração | PortalFamiliares na PortalTelemediciaAdesaoPage | ✅ |
+
+**Configuração de cobrança:**
+| Aspecto | Valor |
+|---------|-------|
+| Valor por familiar | R$ 19,90/mês |
+| Empresa custeia familiares | Não (sempre pago pelo colaborador) |
+| Forma de cobrança | Desconto em folha ou Portal (depende do cenário do titular) |
+
+**Parentescos permitidos:**
+- Cônjuge
+- Filho(a)
+- Pai/Mãe
+- Enteado(a)
+- Companheiro(a)
+- Outro
+
+**Endpoints criados:**
+- `GET /api/portal-colaborador/telemedicina/familiares/{id}` - Lista familiares com cobrança
+- `POST /api/portal-colaborador/telemedicina/familiares/adicionar` - Adiciona familiar
+- `PUT /api/portal-colaborador/telemedicina/familiares/{id}` - Atualiza familiar
+- `DELETE /api/portal-colaborador/telemedicina/familiares/{id}` - Remove (soft delete)
+- `POST /api/portal-colaborador/telemedicina/familiares/registrar-aceite` - Registra aceite
+- `GET /api/portal-colaborador/telemedicina/familiares/cobranca/{id}` - Resumo de cobrança
+
+**Componente criado:**
+- `/app/frontend/src/components/portal/PortalFamiliares.jsx` - Componente modular
+
+**Collection criada:**
+- `telemedicina_familiares` - Armazena familiares por colaborador
+
+**Testes:**
+- Backend: 100% (13/13 tests) - iteration_67.json
+- Frontend: 100% (todos componentes UI testados)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 10 CONCLUÍDO ✅
 
 ### BLOCO 10 — Tratamento dos 3 Cenários de Cobrança da Telemedicina
@@ -40,7 +96,10 @@
 - `aceites` - array de registros de aceite
 
 **O que NÃO foi implementado (próximos blocos):**
-- Familiares e sua cobrança (BLOCO 11)
+- Aceites com trilha de ciência (BLOCO 12)
+- Convocações, atas, treinamentos e certificados (BLOCO 13)
+- Campanhas, avaliações, notícias, galeria e espaço social (BLOCO 14)
+- Notificações e comportamento mobile/PWA (BLOCO 15)
 
 ---
 
@@ -695,8 +754,9 @@
 | iteration_63 | ✅ | Bloco 3 - Telemedicina Queue |
 | iteration_64 | ✅ | Bloco 4 - Portal Admin (Publicações/Enquetes/Sugestões) |
 | iteration_65 | ✅ | Bloco 3.1 - Admin Telemedicina UI |
+| iteration_67 | ✅ | BLOCO 11 - Familiares e Cobrança (100% backend + frontend) |
 
-**Total: 65+ testes PASSED**
+**Total: 67+ testes PASSED**
 
 ---
 
@@ -787,5 +847,5 @@ Todos os blocos da correção REAL vs DEMO foram concluídos!
 
 ---
 
-**Última Atualização:** 05/03/2026
-**Status:** BLOCO 7 COMPLETO + Cookie Banner Fix - Todos os blocos REAL vs DEMO concluídos!
+**Última Atualização:** 09/03/2026
+**Status:** BLOCO 11 COMPLETO - Familiares e sua Cobrança 100% testado e funcional!
