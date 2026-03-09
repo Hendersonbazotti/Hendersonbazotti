@@ -127,6 +127,7 @@ async def verificar_cadastro_completo(colaborador_id: str):
 async def get_status_adesao(colaborador_id: str):
     """
     Retorna o status atual da adesão do colaborador.
+    Inclui informações sobre primeiro acesso (BLOCO 08).
     """
     solicitacao = db.telemedicina_adesoes.find_one(
         {"colaborador_id": colaborador_id},
@@ -143,7 +144,12 @@ async def get_status_adesao(colaborador_id: str):
     # Verificar se pode consultar (BLOCO 07)
     # Regra: RH aprovou E cadastro processado na plataforma
     status = solicitacao.get("status")
-    pode_consultar = status == "cadastrado_plataforma_medica"
+    pode_consultar = status in ["cadastrado_plataforma_medica", "ativo"]
+    
+    # BLOCO 08: Verificar status de primeiro acesso
+    primeiro_acesso_realizado = solicitacao.get("primeiro_acesso_realizado", False)
+    credenciais_enviadas = solicitacao.get("credenciais_enviadas", False)
+    data_primeiro_acesso = solicitacao.get("data_primeiro_acesso")
     
     # Determinar estado do botão consultar
     estado_consultar = "nao_disponivel"
@@ -162,8 +168,13 @@ async def get_status_adesao(colaborador_id: str):
         estado_consultar = "em_processamento"
         mensagem_consultar = "Preparando seu acesso à plataforma"
     elif status == "cadastrado_plataforma_medica":
-        estado_consultar = "habilitado"
-        mensagem_consultar = "Acesso liberado! Você pode consultar"
+        # BLOCO 08: Diferenciar primeiro acesso vs acesso regular
+        if not primeiro_acesso_realizado:
+            estado_consultar = "primeiro_acesso"
+            mensagem_consultar = "Seu acesso está liberado! Use as credenciais enviadas por e-mail"
+        else:
+            estado_consultar = "habilitado"
+            mensagem_consultar = "Acesso liberado! Você pode consultar"
     elif status == "ativo":
         estado_consultar = "habilitado"
         mensagem_consultar = "Acesso ativo. Consulte quando precisar"
@@ -183,7 +194,15 @@ async def get_status_adesao(colaborador_id: str):
         "pode_solicitar": False,
         "pode_consultar": pode_consultar,
         "estado_consultar": estado_consultar,
-        "mensagem_consultar": mensagem_consultar
+        "mensagem_consultar": mensagem_consultar,
+        # BLOCO 08: Informações de primeiro acesso
+        "primeiro_acesso": {
+            "realizado": primeiro_acesso_realizado,
+            "data": data_primeiro_acesso,
+            "credenciais_enviadas": credenciais_enviadas,
+            "email_credenciais": solicitacao.get("email_credenciais"),
+            "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login")
+        }
     }
 
 
@@ -201,6 +220,109 @@ def get_status_label(status: str) -> str:
         "cancelado": "Cancelado"
     }
     return labels.get(status, status)
+
+
+@router.post("/registrar-primeiro-acesso/{solicitacao_id}")
+async def registrar_primeiro_acesso(solicitacao_id: str):
+    """
+    BLOCO 08: Registra que o colaborador realizou o primeiro acesso à plataforma médica.
+    Este endpoint é chamado quando o colaborador clica em "Consultar" pela primeira vez
+    e é redirecionado para a plataforma médica.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"id": solicitacao_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") not in ["cadastrado_plataforma_medica", "ativo"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Colaborador ainda não está habilitado para acesso"
+        )
+    
+    # Se já realizou primeiro acesso, apenas retornar sucesso
+    if solicitacao.get("primeiro_acesso_realizado"):
+        return {
+            "success": True,
+            "message": "Primeiro acesso já registrado anteriormente",
+            "data_primeiro_acesso": solicitacao.get("data_primeiro_acesso"),
+            "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login")
+        }
+    
+    now = datetime.now(timezone.utc)
+    
+    # Registrar primeiro acesso
+    historico_entry = {
+        "data": now.isoformat(),
+        "status_anterior": solicitacao.get("status"),
+        "status_novo": solicitacao.get("status"),
+        "acao": "primeiro_acesso_realizado",
+        "observacao": "Colaborador acessou a plataforma médica pela primeira vez"
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"id": solicitacao_id},
+        {
+            "$set": {
+                "primeiro_acesso_realizado": True,
+                "data_primeiro_acesso": now.isoformat(),
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "historico": historico_entry
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Primeiro acesso registrado com sucesso!",
+        "data_primeiro_acesso": now.isoformat(),
+        "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login"),
+        "instrucoes": "Utilize as credenciais enviadas por e-mail para fazer login na plataforma de telemedicina."
+    }
+
+
+@router.get("/link-plataforma/{colaborador_id}")
+async def get_link_plataforma(colaborador_id: str):
+    """
+    BLOCO 08: Retorna o link da plataforma médica e informações para acesso.
+    """
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    if solicitacao.get("status") not in ["cadastrado_plataforma_medica", "ativo"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Colaborador ainda não está habilitado para acesso"
+        )
+    
+    # Buscar dados do colaborador para personalizar
+    colaborador = db.portal_colaboradores.find_one(
+        {"id": colaborador_id},
+        {"_id": 0, "nome_completo": 1, "email": 1}
+    )
+    
+    return {
+        "link_plataforma": solicitacao.get("link_plataforma_medica", "https://telemedicina.plataforma.com.br/login"),
+        "primeiro_acesso": not solicitacao.get("primeiro_acesso_realizado", False),
+        "colaborador_nome": colaborador.get("nome_completo") if colaborador else None,
+        "email_credenciais": solicitacao.get("email_credenciais") or (colaborador.get("email") if colaborador else None),
+        "instrucoes_primeiro_acesso": [
+            "Acesse o link da plataforma médica",
+            "Utilize seu e-mail cadastrado como login",
+            "A senha foi enviada para seu e-mail pela plataforma médica",
+            "Caso não tenha recebido, verifique a caixa de spam ou clique em 'Esqueci minha senha'"
+        ]
+    }
 
 
 @router.post("/solicitar-adesao")

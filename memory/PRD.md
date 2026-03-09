@@ -1,5 +1,46 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (09/Março/2026) - BLOCO 08 CONCLUÍDO ✅
+
+### BLOCO 08 — Regra de Primeiro Acesso com Credenciais Enviadas por E-mail
+
+| Item | Descrição | Status |
+|------|-----------|--------|
+| Estado "primeiro_acesso" | Card roxo com badge "Novo" | ✅ |
+| Modal de orientação | 3 passos claros para primeiro acesso | ✅ |
+| Info de credenciais | Exibe e-mail onde credenciais foram enviadas | ✅ |
+| Registro de primeiro acesso | Endpoint registra data/hora do acesso | ✅ |
+| Transição de estado | primeiro_acesso → habilitado após acesso | ✅ |
+| Link para plataforma | Abre em nova aba | ✅ |
+| UX mobile | Design responsivo e claro | ✅ |
+
+**Fluxo implementado:**
+1. Colaborador com status `cadastrado_plataforma_medica` e `primeiro_acesso_realizado: false`
+2. Frontend exibe card roxo "Primeiro Acesso" com badge "Novo"
+3. Ao clicar em "Acessar Plataforma", modal de orientação é exibido
+4. Modal mostra 3 passos e e-mail onde credenciais foram enviadas
+5. Ao clicar em "Acessar Agora", backend registra primeiro acesso
+6. Plataforma médica abre em nova aba
+7. Estado muda para "habilitado" (card verde, acesso direto)
+
+**Endpoints criados:**
+- `POST /api/portal-colaborador/telemedicina/registrar-primeiro-acesso/{id}` - Registra primeiro acesso
+- `GET /api/portal-colaborador/telemedicina/link-plataforma/{colaborador_id}` - Retorna link e instruções
+
+**Campos adicionados:**
+- `primeiro_acesso_realizado` - boolean
+- `data_primeiro_acesso` - datetime
+- `credenciais_enviadas` - boolean
+- `email_credenciais` - string
+- `link_plataforma_medica` - string
+
+**O que NÃO foi implementado (próximos blocos):**
+- Login automático / sessão persistente (BLOCO 09)
+- Cobrança (BLOCO 10)
+- Familiares (BLOCO 11)
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - BLOCO 07 CONCLUÍDO ✅
 
 ### BLOCO 07 — Regra de Habilitação do Botão "Consultar"
