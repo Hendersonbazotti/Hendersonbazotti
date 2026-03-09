@@ -57,6 +57,20 @@ CENARIOS_COBRANCA = {
     }
 }
 
+# BLOCO 11: Configuração de cobrança de familiares
+COBRANCA_FAMILIARES = {
+    "valor_por_familiar": 19.90,
+    "descricao": "Valor mensal por dependente/familiar",
+    "parentescos_permitidos": [
+        "Cônjuge",
+        "Filho(a)",
+        "Pai/Mãe",
+        "Enteado(a)",
+        "Companheiro(a)",
+        "Outro"
+    ]
+}
+
 # Campos obrigatórios para adesão
 CAMPOS_OBRIGATORIOS = [
     "nome_completo",
@@ -649,6 +663,352 @@ async def get_pagamentos(colaborador_id: str):
         },
         "historico_pagamentos": solicitacao.get("historico_pagamentos", []),
         "status_pagamento": solicitacao.get("status_pagamento", "pendente")
+    }
+
+
+# ============ BLOCO 11: ENDPOINTS DE FAMILIARES ============
+
+class FamiliarRequest(BaseModel):
+    colaborador_id: str
+    nome_completo: str
+    cpf: Optional[str] = None
+    data_nascimento: str
+    parentesco: str
+    telefone: Optional[str] = None
+    email: Optional[str] = None
+
+
+class AceiteFamiliaresRequest(BaseModel):
+    colaborador_id: str
+    aceite_termos: bool = False
+    aceite_valor: bool = False
+
+
+@router.get("/familiares/{colaborador_id}")
+async def listar_familiares(colaborador_id: str):
+    """
+    BLOCO 11: Lista todos os familiares vinculados ao colaborador.
+    """
+    familiares = list(db.telemedicina_familiares.find(
+        {"colaborador_id": colaborador_id, "ativo": True},
+        {"_id": 0}
+    ).sort("created_at", -1))
+    
+    # Buscar informações de cobrança
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    cenario_cobranca = solicitacao.get("cenario_cobranca", "empresa_paga") if solicitacao else "empresa_paga"
+    
+    # Calcular valor total dos familiares
+    num_familiares = len(familiares)
+    valor_por_familiar = COBRANCA_FAMILIARES["valor_por_familiar"]
+    valor_total_familiares = num_familiares * valor_por_familiar
+    
+    # Verificar se familiares são custeados pela empresa
+    # Por padrão, familiares NÃO são custeados pela empresa (colaborador paga)
+    empresa_custeia_familiares = False
+    
+    return {
+        "familiares": familiares,
+        "total": num_familiares,
+        "cobranca": {
+            "valor_por_familiar": valor_por_familiar,
+            "valor_total": valor_total_familiares,
+            "cenario": cenario_cobranca,
+            "empresa_custeia_familiares": empresa_custeia_familiares,
+            "forma_pagamento": "desconto_folha" if cenario_cobranca == "desconto_folha" else "portal",
+            "aceite_registrado": solicitacao.get("aceite_familiares_registrado", False) if solicitacao else False,
+            "data_aceite": solicitacao.get("data_aceite_familiares") if solicitacao else None
+        },
+        "parentescos_permitidos": COBRANCA_FAMILIARES["parentescos_permitidos"]
+    }
+
+
+@router.post("/familiares/adicionar")
+async def adicionar_familiar(request: FamiliarRequest):
+    """
+    BLOCO 11: Adiciona um novo familiar ao plano do colaborador.
+    """
+    colaborador_id = request.colaborador_id
+    
+    # Verificar se colaborador existe e tem adesão ativa
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Colaborador não possui adesão à telemedicina")
+    
+    if solicitacao.get("status") not in ["cadastrado_plataforma_medica", "ativo"]:
+        raise HTTPException(status_code=400, detail="Adesão do titular ainda não está ativa")
+    
+    # Validar parentesco
+    if request.parentesco not in COBRANCA_FAMILIARES["parentescos_permitidos"]:
+        raise HTTPException(status_code=400, detail="Parentesco inválido")
+    
+    # Verificar se já existe familiar com mesmo CPF
+    if request.cpf:
+        existente = db.telemedicina_familiares.find_one({
+            "colaborador_id": colaborador_id,
+            "cpf": request.cpf,
+            "ativo": True
+        })
+        if existente:
+            raise HTTPException(status_code=400, detail="Já existe um familiar cadastrado com este CPF")
+    
+    now = datetime.now(timezone.utc)
+    
+    familiar = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": colaborador_id,
+        "nome_completo": request.nome_completo,
+        "cpf": request.cpf,
+        "data_nascimento": request.data_nascimento,
+        "parentesco": request.parentesco,
+        "telefone": request.telefone,
+        "email": request.email,
+        "status": "ativo",
+        "ativo": True,
+        "created_at": now.isoformat(),
+        "updated_at": now.isoformat()
+    }
+    
+    db.telemedicina_familiares.insert_one(familiar)
+    
+    # Registrar no histórico da solicitação
+    db.telemedicina_adesoes.update_one(
+        {"colaborador_id": colaborador_id},
+        {
+            "$push": {
+                "historico": {
+                    "data": now.isoformat(),
+                    "acao": "familiar_adicionado",
+                    "familiar_nome": request.nome_completo,
+                    "parentesco": request.parentesco
+                }
+            },
+            "$set": {"updated_at": now.isoformat()}
+        }
+    )
+    
+    # Remover _id antes de retornar
+    familiar.pop("_id", None)
+    
+    return {
+        "success": True,
+        "message": f"Familiar {request.nome_completo} adicionado com sucesso!",
+        "familiar": familiar,
+        "valor_adicional": COBRANCA_FAMILIARES["valor_por_familiar"]
+    }
+
+
+@router.put("/familiares/{familiar_id}")
+async def atualizar_familiar(familiar_id: str, request: FamiliarRequest):
+    """
+    BLOCO 11: Atualiza dados de um familiar.
+    """
+    familiar = db.telemedicina_familiares.find_one(
+        {"id": familiar_id},
+        {"_id": 0}
+    )
+    
+    if not familiar:
+        raise HTTPException(status_code=404, detail="Familiar não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    
+    db.telemedicina_familiares.update_one(
+        {"id": familiar_id},
+        {
+            "$set": {
+                "nome_completo": request.nome_completo,
+                "cpf": request.cpf,
+                "data_nascimento": request.data_nascimento,
+                "parentesco": request.parentesco,
+                "telefone": request.telefone,
+                "email": request.email,
+                "updated_at": now.isoformat()
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Familiar atualizado com sucesso!"
+    }
+
+
+@router.delete("/familiares/{familiar_id}")
+async def remover_familiar(familiar_id: str):
+    """
+    BLOCO 11: Remove (desativa) um familiar do plano.
+    """
+    familiar = db.telemedicina_familiares.find_one(
+        {"id": familiar_id},
+        {"_id": 0}
+    )
+    
+    if not familiar:
+        raise HTTPException(status_code=404, detail="Familiar não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Soft delete
+    db.telemedicina_familiares.update_one(
+        {"id": familiar_id},
+        {
+            "$set": {
+                "ativo": False,
+                "status": "removido",
+                "data_remocao": now.isoformat(),
+                "updated_at": now.isoformat()
+            }
+        }
+    )
+    
+    # Registrar no histórico
+    db.telemedicina_adesoes.update_one(
+        {"colaborador_id": familiar.get("colaborador_id")},
+        {
+            "$push": {
+                "historico": {
+                    "data": now.isoformat(),
+                    "acao": "familiar_removido",
+                    "familiar_nome": familiar.get("nome_completo"),
+                    "parentesco": familiar.get("parentesco")
+                }
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": f"Familiar {familiar.get('nome_completo')} removido do plano"
+    }
+
+
+@router.post("/familiares/registrar-aceite")
+async def registrar_aceite_familiares(request: AceiteFamiliaresRequest):
+    """
+    BLOCO 11: Registra o aceite do colaborador para cobrança dos familiares.
+    """
+    colaborador_id = request.colaborador_id
+    
+    if not request.aceite_termos or not request.aceite_valor:
+        raise HTTPException(status_code=400, detail="É necessário aceitar todos os termos")
+    
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    if not solicitacao:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    # Contar familiares ativos
+    num_familiares = db.telemedicina_familiares.count_documents({
+        "colaborador_id": colaborador_id,
+        "ativo": True
+    })
+    
+    valor_total = num_familiares * COBRANCA_FAMILIARES["valor_por_familiar"]
+    
+    now = datetime.now(timezone.utc)
+    
+    aceite_registro = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": colaborador_id,
+        "tipo": "aceite_familiares",
+        "num_familiares": num_familiares,
+        "valor_por_familiar": COBRANCA_FAMILIARES["valor_por_familiar"],
+        "valor_total": valor_total,
+        "aceite_termos": request.aceite_termos,
+        "aceite_valor": request.aceite_valor,
+        "data_aceite": now.isoformat()
+    }
+    
+    db.telemedicina_adesoes.update_one(
+        {"colaborador_id": colaborador_id},
+        {
+            "$set": {
+                "aceite_familiares_registrado": True,
+                "data_aceite_familiares": now.isoformat(),
+                "valor_familiares": valor_total,
+                "num_familiares": num_familiares,
+                "updated_at": now.isoformat()
+            },
+            "$push": {
+                "aceites": aceite_registro,
+                "historico": {
+                    "data": now.isoformat(),
+                    "acao": "aceite_familiares",
+                    "num_familiares": num_familiares,
+                    "valor_total": valor_total
+                }
+            }
+        }
+    )
+    
+    return {
+        "success": True,
+        "message": "Aceite dos familiares registrado com sucesso!",
+        "num_familiares": num_familiares,
+        "valor_total": valor_total,
+        "data_aceite": now.isoformat()
+    }
+
+
+@router.get("/familiares/cobranca/{colaborador_id}")
+async def get_cobranca_familiares(colaborador_id: str):
+    """
+    BLOCO 11: Retorna informações detalhadas de cobrança dos familiares.
+    """
+    # Contar familiares
+    familiares = list(db.telemedicina_familiares.find(
+        {"colaborador_id": colaborador_id, "ativo": True},
+        {"_id": 0, "nome_completo": 1, "parentesco": 1}
+    ))
+    
+    num_familiares = len(familiares)
+    valor_por_familiar = COBRANCA_FAMILIARES["valor_por_familiar"]
+    valor_total = num_familiares * valor_por_familiar
+    
+    # Buscar cenário do colaborador
+    solicitacao = db.telemedicina_adesoes.find_one(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    )
+    
+    cenario = solicitacao.get("cenario_cobranca", "empresa_paga") if solicitacao else "empresa_paga"
+    
+    # Determinar forma de cobrança para familiares
+    # Familiares sempre são cobrados do colaborador (não da empresa)
+    forma_cobranca = "desconto_folha" if cenario == "desconto_folha" else "portal"
+    
+    return {
+        "familiares": familiares,
+        "num_familiares": num_familiares,
+        "valor_por_familiar": valor_por_familiar,
+        "valor_total": valor_total,
+        "forma_cobranca": forma_cobranca,
+        "cenario_titular": cenario,
+        "aceite_registrado": solicitacao.get("aceite_familiares_registrado", False) if solicitacao else False,
+        "resumo": {
+            "titular": {
+                "valor": solicitacao.get("valor_mensalidade", 0) if solicitacao else 0,
+                "cenario": cenario
+            },
+            "familiares": {
+                "quantidade": num_familiares,
+                "valor_unitario": valor_por_familiar,
+                "valor_total": valor_total
+            },
+            "total_geral": (solicitacao.get("valor_mensalidade", 0) if solicitacao else 0) + valor_total
+        }
     }
 
 

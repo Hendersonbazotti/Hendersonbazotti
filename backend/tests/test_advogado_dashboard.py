@@ -8,7 +8,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://portal-colaborador-1.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://telemedicina-hub.preview.emergentagent.com').rstrip('/')
 
 # Test advogado credentials
 TEST_ADVOGADO_ID = "e058a22a-6615-48f7-8de5-ab75f19f4cce"

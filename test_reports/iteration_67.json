@@ -1,0 +1,99 @@
+{
+  "summary": "BLOCO 11 - Familiares e Cobrança Testing Complete. All backend endpoints (5) and UI components tested successfully. Backend: 13/13 tests passed (100%). Frontend: All CRUD operations, modals, and integrations working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_telemedicina_familiares.py",
+    "/app/test_reports/pytest/pytest_telemedicina_familiares.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Backend implementation follows proper patterns with soft delete for familiares",
+    "Proper validation of parentesco values against allowed list",
+    "CPF duplicate check implemented correctly for same colaborador",
+    "MongoDB _id excluded correctly from responses",
+    "Frontend PortalFamiliares component well-structured with proper state management",
+    "All interactive elements have proper feedback (toasts, loading states)"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_telemedicina_familiares.py"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "colaborador_email": "teste.colaborador@nr1.social",
+    "colaborador_senha": "Teste123!",
+    "colaborador_id": "74b47f98-1d8b-4939-aa20-a0fe1dab2069"
+  },
+  "seed_data_creation": "Test data created/cleaned during tests. Existing familiar 'Pedro Teste Junior' preserved.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "BLOCO 11 Familiares fully functional. Colaborador with ID 74b47f98-1d8b-4939-aa20-a0fe1dab2069 has status 'cadastrado_plataforma_medica' and has 1 existing familiar (Pedro Teste Junior - Filho(a)). All CRUD operations verified.",
+  "verified_features": [
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/familiares/{colaborador_id}",
+      "status": "PASS",
+      "notes": "Returns familiares list, cobranca info, parentescos_permitidos. Valor por familiar: R$ 19.90"
+    },
+    {
+      "feature": "POST /api/portal-colaborador/telemedicina/familiares/adicionar",
+      "status": "PASS",
+      "notes": "Creates familiar with required fields (nome, parentesco, data_nascimento). Validates parentesco, prevents duplicate CPF."
+    },
+    {
+      "feature": "DELETE /api/portal-colaborador/telemedicina/familiares/{familiar_id}",
+      "status": "PASS",
+      "notes": "Soft delete - sets ativo=false. Familiar removed from list, billing adjusted."
+    },
+    {
+      "feature": "POST /api/portal-colaborador/telemedicina/familiares/registrar-aceite",
+      "status": "PASS",
+      "notes": "Registers acceptance for familiares billing. Requires aceite_termos and aceite_valor both true."
+    },
+    {
+      "feature": "GET /api/portal-colaborador/telemedicina/familiares/cobranca/{colaborador_id}",
+      "status": "PASS",
+      "notes": "Returns detailed billing: valor_por_familiar, valor_total, forma_cobranca, resumo with titular+familiares totals."
+    },
+    {
+      "feature": "UI: Modal de adicionar familiar",
+      "status": "PASS",
+      "notes": "All fields present (nome*, parentesco*, data_nascimento*, CPF, telefone, email). Dropdown for parentesco works. Shows valor adicional R$ 19.90/mês."
+    },
+    {
+      "feature": "UI: Lista de familiares com botão de remover",
+      "status": "PASS",
+      "notes": "Shows nome, parentesco badge, data nascimento, status 'Ativo', delete button (trash icon). Total updated correctly."
+    },
+    {
+      "feature": "UI: Aceite de cobrança dos familiares",
+      "status": "PASS",
+      "notes": "Aceite registrado indicator shows with date. Section hidden when no familiares or cenario empresa_paga."
+    },
+    {
+      "feature": "UI: Integração PortalFamiliares na PortalTelemediciaAdesaoPage",
+      "status": "PASS",
+      "notes": "Component visible when status is 'cadastrado_plataforma_medica' or 'ativo'. Shows under 'Familiares / Dependentes' section header."
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  },
+  "ui_screenshots": [
+    ".screenshots/telemedicina_adesao.png - Adesão page with familiares section visible",
+    ".screenshots/adicionar_modal.png - Add familiar modal with all form fields",
+    ".screenshots/after_submit.png - List updated with 2 familiares, total R$ 39.80/mês",
+    ".screenshots/delete_modal.png - Confirmation modal for removing familiar",
+    ".screenshots/after_delete.png - List back to 1 familiar, total R$ 19.90/mês"
+  ]
+}
