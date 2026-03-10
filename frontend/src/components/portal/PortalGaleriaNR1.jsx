@@ -28,6 +28,8 @@ export default function PortalGaleriaNR1({ colaboradorId, empresaId }) {
   useEffect(() => {
     if (empresaId) {
       carregarGalerias();
+    } else {
+      setLoading(false);
     }
   }, [empresaId]);
 

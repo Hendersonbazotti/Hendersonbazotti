@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, Megaphone, ClipboardList, Newspaper, 
   Image, MessageSquare, Loader2, ChevronRight, Bell,
-  Heart, Settings, LogOut, User
+  Heart, Settings, LogOut, User, Home
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -143,20 +143,20 @@ export default function PortalMobileHomePage() {
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2 safe-area-pb">
         <div className="flex justify-around items-center">
           <NavButton 
+            icon={Home} 
+            label="Início" 
+            onClick={() => navigate('/portal-colaborador/home')}
+          />
+          <NavButton 
             icon={MessageSquare} 
             label="Portal" 
             active={true}
-            onClick={() => {}}
+            onClick={() => setActiveTab('feed')}
           />
           <NavButton 
             icon={Heart} 
             label="Telemedicina" 
             onClick={() => navigate('/portal-colaborador/telemedicina')}
-          />
-          <NavButton 
-            icon={Bell} 
-            label="Alertas" 
-            onClick={() => toast.info('Em breve!')}
           />
           <NavButton 
             icon={User} 

@@ -162,6 +162,7 @@ import PortalColaboradorLoginPage from './pages/PortalColaboradorLoginPage';
 import PortalColaboradorHomePage from './pages/PortalColaboradorHomePage';
 import PortalMobileHomePage from './pages/PortalMobileHomePage';
 import PortalTelemedicinaMobilePage from './pages/PortalTelemedicinaMobilePage';
+import PortalCertificadosPage from './pages/PortalCertificadosPage';
 import PortalAlterarSenhaPage from './pages/PortalAlterarSenhaPage';
 import PortalMeuCadastroPage from './pages/PortalMeuCadastroPage';
 import PortalTelemedicinaBeneficiosPage from './pages/PortalTelemedicinaBeneficiosPage';
@@ -341,6 +342,7 @@ function App() {
             <Route path="/portal-colaborador" element={<PortalColaboradorLoginPage />} />
             <Route path="/portal-colaborador/home" element={<PortalColaboradorHomePage />} />
             <Route path="/portal-colaborador/mobile" element={<PortalMobileHomePage />} />
+            <Route path="/portal-colaborador/certificados" element={<PortalCertificadosPage />} />
             <Route path="/portal-colaborador/alterar-senha" element={<PortalAlterarSenhaPage />} />
             <Route path="/portal-colaborador/meu-cadastro" element={<PortalMeuCadastroPage />} />
             <Route path="/portal-colaborador/telemedicina" element={<PortalTelemedicinaMobilePage />} />

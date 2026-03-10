@@ -1231,3 +1231,25 @@ async def dashboard_admin_social(empresa_id: str):
         "ultimas_campanhas": ultimas_campanhas,
         "ultimas_noticias": ultimas_noticias
     }
+
+
+
+# ============================================================================
+# ENDPOINT DE CERTIFICADOS (para colaborador)
+# ============================================================================
+
+@router.get("/certificados/colaborador/{colaborador_id}")
+async def listar_certificados_colaborador(colaborador_id: str):
+    """
+    Lista certificados de um colaborador.
+    Busca na collection certificados_nr1.
+    """
+    certificados = list(db.certificados_nr1.find(
+        {"colaborador_id": colaborador_id, "revogado": {"$ne": True}},
+        {"_id": 0}
+    ).sort("emitido_em", -1))
+    
+    return {
+        "certificados": certificados,
+        "total": len(certificados)
+    }

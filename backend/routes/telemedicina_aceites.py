@@ -132,8 +132,8 @@ Ao aderir ao plano de telemedicina, o colaborador declara que:
    - Autorizo o compartilhamento de dados necessários com a plataforma de telemedicina.
 
 5. CANCELAMENTO
-   - Compreendo que posso cancelar a adesão a qualquer momento, respeitando o prazo de 30 dias.
-   - O cancelamento deve ser solicitado formalmente pelo portal ou RH.
+   - Compreendo que posso cancelar a adesão respeitando o prazo mínimo de permanência de 12 meses.
+   - Após o período mínimo, o cancelamento deve ser solicitado formalmente pelo portal ou RH.
 
 6. RESPONSABILIDADES
    - A telemedicina não substitui atendimento presencial em casos de emergência.

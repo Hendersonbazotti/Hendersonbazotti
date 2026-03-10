@@ -241,7 +241,9 @@ export default function PortalFamiliares({ colaboradorId, cenarioCobranca, onFam
                             {familiar.data_nascimento && (
                               <span className="flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
-                                {new Date(familiar.data_nascimento).toLocaleDateString('pt-BR')}
+                                {familiar.data_nascimento.match(/^\d{4}-\d{2}-\d{2}$/) 
+                                  ? familiar.data_nascimento.split('-').reverse().join('/')
+                                  : new Date(familiar.data_nascimento).toLocaleDateString('pt-BR')}
                               </span>
                             )}
                           </div>

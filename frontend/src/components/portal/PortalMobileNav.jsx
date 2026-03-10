@@ -110,23 +110,23 @@ export default function PortalMobileNav({ colaborador, onNavigate }) {
         <div className="grid grid-cols-4 gap-3">
           <QuickButton 
             icon={Bell} 
-            label="Notificações" 
-            onClick={() => navigate('/portal-colaborador/notificacoes')}
+            label="Alertas" 
+            onClick={() => navigate('/portal-colaborador/mobile')}
           />
           <QuickButton 
             icon={Users} 
             label="Familiares" 
-            onClick={() => navigate('/portal-colaborador/familiares')}
+            onClick={() => navigate('/portal-colaborador/telemedicina/adesao')}
           />
           <QuickButton 
             icon={FileText} 
-            label="Documentos" 
-            onClick={() => navigate('/portal-colaborador/documentos')}
+            label="Cadastro" 
+            onClick={() => navigate('/portal-colaborador/meu-cadastro')}
           />
           <QuickButton 
             icon={Shield} 
-            label="Privacidade" 
-            onClick={() => navigate('/portal-colaborador/privacidade')}
+            label="Termos" 
+            onClick={() => navigate('/portal-colaborador/telemedicina/adesao')}
           />
         </div>
       </div>

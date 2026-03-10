@@ -281,6 +281,11 @@ export default function PortalMeuCadastroPage() {
   const formatDate = (dateString) => {
     if (!dateString) return '-';
     try {
+      // Para datas no formato YYYY-MM-DD, adicionar T12:00:00 para evitar problemas de timezone
+      if (dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        const [year, month, day] = dateString.split('-');
+        return `${day}/${month}/${year}`;
+      }
       return new Date(dateString).toLocaleDateString('pt-BR');
     } catch {
       return dateString;
