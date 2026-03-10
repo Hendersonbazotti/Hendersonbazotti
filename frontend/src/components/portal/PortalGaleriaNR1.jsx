@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import ShareButtons from '@/components/ShareButtons';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -276,6 +277,17 @@ export default function PortalGaleriaNR1({ colaboradorId, empresaId }) {
                   <p className="text-white/50 text-xs mt-1">
                     {midiaAtual + 1} / {midias.length}
                   </p>
+                  {/* Botões de compartilhamento */}
+                  <div className="mt-3 flex justify-center">
+                    <ShareButtons 
+                      url={midias[midiaAtual].url}
+                      title={`${galeriaAtual?.titulo} - ${midias[midiaAtual].descricao || `Foto ${midiaAtual + 1}`}`}
+                      imageUrl={midias[midiaAtual].url}
+                      variant="icons"
+                      size="md"
+                      className="bg-white/10 rounded-full px-3 py-1"
+                    />
+                  </div>
                 </div>
               </div>
             )}

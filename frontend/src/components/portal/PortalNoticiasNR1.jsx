@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import ShareButtons from '@/components/ShareButtons';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -269,7 +270,15 @@ export default function PortalNoticias({ colaboradorId }) {
             </div>
           </ScrollArea>
 
-          <DialogFooter>
+          <DialogFooter className="flex flex-col sm:flex-row gap-2">
+            <ShareButtons 
+              url={`/portal-colaborador/noticias/${noticiaAtual?.id}`}
+              title={noticiaAtual?.titulo}
+              description={noticiaAtual?.resumo}
+              imageUrl={noticiaAtual?.imagem_capa}
+              variant="buttons"
+              size="sm"
+            />
             <Button variant="outline" onClick={() => setShowDetalhe(false)}>
               Fechar
             </Button>
