@@ -111,7 +111,7 @@ export default function PortalMobileNav({ colaborador, onNavigate }) {
           <QuickButton 
             icon={Bell} 
             label="Alertas" 
-            onClick={() => navigate('/portal-colaborador/mobile')}
+            onClick={() => navigate('/portal-colaborador/notificacoes')}
           />
           <QuickButton 
             icon={Users} 

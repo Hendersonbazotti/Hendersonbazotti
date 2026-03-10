@@ -2,6 +2,7 @@ import '@/App.css';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { useEffect } from 'react';
+import { ConnectionProvider } from './context/ConnectionContext';
 // Public Pages - NR-1 SOCIAL B2B
 import HomePage from './pages/HomePage';
 import TelemedicinFormularioPage from './pages/TelemedicinFormularioPage';
@@ -167,6 +168,7 @@ import PortalAlterarSenhaPage from './pages/PortalAlterarSenhaPage';
 import PortalMeuCadastroPage from './pages/PortalMeuCadastroPage';
 import PortalTelemedicinaBeneficiosPage from './pages/PortalTelemedicinaBeneficiosPage';
 import PortalTelemediciaAdesaoPage from './pages/PortalTelemediciaAdesaoPage';
+import PortalNotificacoesPage from './pages/PortalNotificacoesPage';
 import CredenciaisTestePage from './pages/CredenciaisTestePage';
 import DemoEmpresaPage from './pages/DemoEmpresaPage';
 import DemoContabilidadePage from './pages/DemoContabilidadePage';
@@ -289,8 +291,9 @@ function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <div className="App">
-          <BrowserRouter>
+        <ConnectionProvider>
+          <div className="App">
+            <BrowserRouter>
             <ScrollToTop />
             <Routes>
               {/* NR-1 SOCIAL B2B Public Routes */}
@@ -347,6 +350,7 @@ function App() {
             <Route path="/portal-colaborador/meu-cadastro" element={<PortalMeuCadastroPage />} />
             <Route path="/portal-colaborador/telemedicina" element={<PortalTelemedicinaMobilePage />} />
             <Route path="/portal-colaborador/telemedicina/adesao" element={<PortalTelemediciaAdesaoPage />} />
+            <Route path="/portal-colaborador/notificacoes" element={<PortalNotificacoesPage />} />
             <Route path="/telemedicina-formulario/:empresaId" element={<TelemedicinFormularioPage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
             <Route path="/demo/empresa" element={<DemoEmpresaPage />} />
@@ -1141,6 +1145,7 @@ function App() {
         </BrowserRouter>
         <Toaster position="top-right" richColors />
       </div>
+    </ConnectionProvider>
     </AuthProvider>
     </ErrorBoundary>
   );

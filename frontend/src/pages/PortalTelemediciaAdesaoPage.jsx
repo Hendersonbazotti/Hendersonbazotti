@@ -338,7 +338,7 @@ export default function PortalTelemediciaAdesaoPage() {
             <li>Declaro que as informações fornecidas são verdadeiras.</li>
             <li>Entendo que o benefício será ativado após a aprovação e integração com a plataforma médica.</li>
             <li>Concordo com a política de privacidade e uso de dados pessoais para fins de atendimento médico.</li>
-            <li>Compreendo que posso cancelar a adesão a qualquer momento, respeitando o prazo de 30 dias.</li>
+            <li>Compreendo que posso cancelar a adesão a qualquer momento, respeitando o prazo mínimo de 12 meses de permanência.</li>
           </ul>
         </div>
 

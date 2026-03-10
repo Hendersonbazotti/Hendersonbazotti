@@ -1,89 +1,98 @@
 <analysis>**original_problem_statement:**
-The user is developing NR-1 SOCIAL, a comprehensive HR management platform. The current primary focus is a large, multi-stage project to build out the Portal do Colaborador (Employee Portal). The user has explicitly defined a block-by-block development process, where each block adds a specific piece of functionality.
-
-The overall project for the Portal do Colaborador involves:
-1.  A complete visual and architectural reorganization.
-2.  Implementation of a personal data management area (Meu Cadastro).
-3.  A full feature build-out for a Telemedicina (Telemedicine) benefit, including an informational page, a multi-step adhesion/request flow, and an administrative backend for RH (HR) and General Admin approval.
-
-The user insists on a strict, sequential execution of these blocks, with a specific summary format required upon completion of each one. The project must not be marked as complete until all blocks are delivered.
+The user is developing NR-1 SOCIAL, a comprehensive HR management platform. The project follows a strict block-by-block development process for building the Portal do Colaborador (Employee Portal). The immediate goal is to fix a list of user-reported bugs and then proceed with the final feature blocks.
 
 **PRODUCT REQUIREMENTS:**
--   **Portal do Colaborador**: Implement a modern, scalable, and mobile-friendly employee portal. The implementation is broken down into over 15 distinct, user-defined blocks.
--   **Block-by-Block Execution**: The agent MUST work on one block at a time, as defined by the user. Do not anticipate future steps or finalize the project prematurely.
--   **Telemedicine Flow**: Implement a complete end-to-end flow for employees to request and administrators to approve adhesion to a telemedicine plan. This includes data validation, status tracking, and administrative panels.
--   **Production Readiness**: All features must be robust, with a focus on usability for non-technical users.
+-   **Portal do Colaborador**: Implement a modern, scalable, and mobile-friendly employee portal.
+-   **Block-by-Block Execution**: The agent MUST work on one block at a time, as defined by the user. After completing each block, a specific summary format must be provided.
+-   **Bug Fixes**: A list of critical bugs related to navigation, data persistence, and error handling must be resolved with high priority.
+-   **Mobile-First UI**: Implement a dedicated and intuitive mobile experience.
+-   **Production Readiness**: All features must be robust. The user has expressed concerns about the application's behavior when the backend sleeps in the preview environment, and expects graceful error handling.
 
-**User's preferred language**: Portuguese (pt-BR)
+**User's preferred language**: Portuguese (pt-BR). The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-The application is a full-stack platform using React (frontend), FastAPI (backend), and MongoDB (database).
--   A multi-panel login system is in place, allowing users with different roles (, , , etc.) to access their respective dashboards. The critical login issues that previously blocked the user have been resolved.
--   The Portal do Colaborador has undergone an initial architectural and visual refactoring (Bloco 01).
--   The Meu Cadastro (My Profile) page for employees has been implemented, allowing them to view and edit their personal data, with visual indicators for completion status (Bloco 02).
--   A detailed, premium-looking benefits page for the Telemedicine feature has been created (Bloco 03).
--   The employee-facing workflow for requesting adhesion to the telemedicine plan is complete. It validates profile completeness, requires acceptance of terms, and tracks the request status (Bloco 04).
--   Backend endpoints and frontend pages for the administrative side (RH and Admin Geral) of the telemedicine flow have been created but are pending final verification (Bloco 05).
+The application is a full-stack platform using React, FastAPI, and MongoDB. A multi-panel login system and a role-based access control are in place. The core of the Portal do Colaborador is built, with functionalities for Telemedicine (Blocos 01-12), HR Communications (Blocos 13-14), and a dedicated mobile-first UI. The previous agent implemented Blocos 11 through 14, created a new mobile interface, and started addressing a list of user-reported bugs.
 
 **Last working item**:
--   **Last item agent was working**: Implementing BLOCO 05 — Aprovação do RH e Encaminhamento ao Administrador Geral. The agent created the necessary backend endpoints to list, approve (as RH), and forward (to Admin) telemedicine adhesion requests. Frontend pages for these administrative views ( and ) were also created. The agent was in the process of visually verifying these new pages.
+-   **Last item agent was working**: Addressing the user's concern about errors occurring when the backend sleeps in the preview environment. The agent explained that this is specific to the development environment and will not happen in production. To improve user experience in case of any connection issue, the agent started implementing a global error handling mechanism.
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: N (API endpoints were tested via curl, but frontend visual verification is incomplete).
--   **Which testing method agent to use?**: screenshot tool. The agent needs to log in as an admin user and take screenshots of the  and  pages to verify they render correctly and display the data from the API.
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: both. The frontend needs to be tested to ensure the new error component () is displayed correctly when an API call fails. The backend testing is not directly applicable to this UI-centric error handling task.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: Finalize and Verify Bloco 05 (P0)**
-    -   **Description**: The implementation of the administrative panels for the telemedicine flow is not fully verified. While the backend APIs seem to work, the frontend pages have not been visually confirmed.
-    -   **Attempted fixes**: The agent created the files and tested the backend APIs.
+-   **Issue 1: User-reported bugs from message #245 (P0)**
+    -   **Description**: The user provided a list of bugs found in the application. The previous agent started fixing them, but verification is still needed for all of them. This is the highest priority.
+-   **Issue 2: Cadastro form data is not retained (P1)**
+    -   **Description**: User reported that after filling out the Meu Cadastro form, the information is saved but later the form appears blank again. This is likely related to frontend state management when the API call to fetch data fails on page load (due to the sleeping backend).
+
+**Issues Detail:**
+-   **Issue 1: User-reported bugs from message #245**
+    -   **Attempted fixes**:
+        -   **Notificações page error**: Created  and its route. The link in the mobile nav was updated.
+        -   **Certificado page 404**: Created , its route, and a backend endpoint .
+        -   **Início button on mobile nav**: Logic was added to the  component to handle navigation.
+        -   **Wrong cancellation term**: Corrected the text from 30 dias to 12 meses in the backend file .
+        -   **Date of birth off-by-one error**: Implemented a fix in  and  to handle timezone differences during date formatting.
+        -   **Galeria error**: Added a check for  in .
+        -   **Errors when backend is sleeping**: Started implementing a global Axios error handler and created the  component. This is the **Last working item**.
     -   **Next debug checklist**:
-        1.  Create or identify an admin user with the appropriate role to access the new pages.
-        2.  Log in as the admin user.
-        3.  Use the screenshot tool to navigate to  and verify it lists the requests correctly.
-        4.  Use the screenshot tool to navigate to  and verify its functionality.
-        5.  Test the Aprovar and Encaminhar buttons from the UI.
-    -   **Why fix this issue and what will be achieved with the fix?**: This will complete the user-defined Bloco 05, which is a critical step in the telemedicina feature's administrative workflow.
+        1.  Complete the global Axios interceptor to catch network errors and display the  component.
+        2.  Systematically test every single bug reported by the user in message #245 to confirm the fixes are working and haven't introduced regressions.
+        3.  Test the Meu Cadastro flow to see if the data retention issue is resolved by the new error handling.
+    -   **Why fix this issue and what will be achieved with the fix?**: Resolving these bugs is critical for application stability and usability, directly addressing user feedback and unblocking further development.
     -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
+    -   **Is recurring issue?**: Y (several bugs reported at once)
+    -   **Should Test frontend/backend/both after fix?**: Both.
     -   **Blocked on other issue**: No.
+-   **Issue 2: Cadastro form data is not retained**
+    -   **Attempted fixes**: None directly, but the work on the global error handler is a preliminary step.
+    -   **Next debug checklist**:
+        1.  Reproduce the issue: Log in, fill the Meu Cadastro form, wait for some time (for the preview environment to sleep), and then refresh the page or navigate back to it.
+        2.  Investigate the state management in . Ensure that loading states are handled correctly and that API call failures don't just reset the form to blank. The global error handler should provide a better user experience than a blank form.
+    -   **Why fix this issue and what will be achieved with this?**: This provides a core user experience improvement, ensuring user data feels persistent and safe.
+    -   **Status**: NOT STARTED
+    -   **Is recurring issue?**: Y
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
+    -   **Blocked on other issue**: Issue 1 (Global Error Handler).
 
 **In progress Task List**:
--   **Task 1: Portal do Colaborador Feature Implementation (P0)**
-    -   **Description**: This is the overarching project, being executed in user-defined blocks.
-    -   **Where to resume**: The immediate next step is to complete the verification of Bloco 05 as described in All Pending/In progress Issue list.
-    -   **What will be achieved with this?**: Incremental delivery of the full-featured Portal do Colaborador.
+-   **Task 1: Complete the global Axios error handler (P0)**
+    -   **Description**: Finalize the implementation of a global interceptor for  that will catch network errors (e.g., when the backend is unavailable) and set a global state to display a user-friendly error message () instead of letting the application crash or show blank pages.
+    -   **Where to resume**:
+        -   Create a new file, e.g., .
+        -   In this file, create an axios instance and add a response interceptor.
+        -   The interceptor should check for network errors and update a global state/context.
+        -   Wrap the main  component with a context provider that manages the connection error state.
+        -   Render the  component conditionally in  based on the context's state.
+    -   **What will be achieved with this?**: A much more resilient frontend that provides a better user experience during temporary backend unavailability, directly addressing a key user concern.
     -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
     -   **Blocked on something**: No.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks (Per User's Explicit Plan):**
-    -   **(P0) Bloco 06**: Integração com plataforma médica (Integration with the medical platform).
-    -   **(P0) Bloco 07**: Regra de habilitação do botão “Consultar” (Logic to enable the Consult button).
-    -   **(P0) Bloco 08**: Regra de primeiro acesso com usuário e senha enviados por e-mail (First-time access logic with credentials sent via email).
-    -   **(P0) Bloco 09**: Regra de acessos seguintes (Logic for subsequent access).
-    -   **(P0) Bloco 10**: Tratamento dos 3 cenários de cobrança (Handling the 3 billing scenarios).
-    -   **(P0) Bloco 11**: Familiares e sua cobrança (Dependents and their billing).
-    -   **(P0) Bloco 12**: Aceites com trilha de ciência (Acceptances with audit trails).
-    -   **(P0) Bloco 13**: Convocações, atas, treinamentos e certificados (Summons, minutes, training, and certificates).
-    -   **(P0) Bloco 14**: Campanhas, avaliações, notícias, galeria e espaço social (Campaigns, evaluations, news, gallery, and social space).
-    -   **(P0) Bloco 15**: Notificações e comportamento mobile/PWA (Notifications and mobile/PWA behavior).
-
--   **Future Tasks (From initial handoff):**
+-   **Upcoming Tasks:**
+    -   **(P0) Bloco 15**: Notificações e comportamento mobile/PWA (Notifications and mobile/PWA behavior). This is the next planned feature block after all bugs are resolved and verified.
+-   **Future Tasks (Backlog):**
     -   **(P1) Execute Clube de Indicação Module**: This major feature remains **BLOCKED** by the user.
-    -   **(P2) Implement Real Email/SMS Notifications**: Replace current logging with a production-ready notification service.
-    -   **(P2) Refactor **: Decompose the large component.
+    -   **(P2) Implement Real Email/SMS Notifications**: Replace current in-app notifications with a production-ready notification service.
+    -   **(P2) Refactor Monolithic Files**: Decompose large files like  into smaller, more focused modules.
 
 **Completed work in this session**
--   **User Login Crisis Resolution**: Resolved the critical blocker where the user could not log in with test credentials. Identified the root cause as a workflow issue (selecting the wrong login panel for the user's role) and provided clear, verified credentials and instructions.
--   **Bloco 01: Portal do Colaborador - Reorganização Arquitetural**: Created a new modular, responsive layout for the portal's home page with a modern header, banner, and quick action cards.
--   **Bloco 02: Portal do Colaborador - Área Pessoal/Cadastro**: Implemented the Meu Cadastro page with profile completion status (progress bar), field-level validation, ViaCEP integration, and a mobile-friendly editing interface.
--   **Bloco 03: Portal do Colaborador - Área de Benefícios da Telemedicina**: Created a visually rich, premium marketing page detailing the telemedicine benefits, with a clear call-to-action button to start the adhesion process.
--   **Bloco 04: Portal do Colaborador - Fluxo de Solicitação de Adesão**: Implemented the employee-facing side of the adhesion request, which validates profile completeness, presents terms for acceptance, and creates a request record with the aguardando_rh status.
+-   **Bloco 11 - Familiares e sua cobrança**: Completed and tested the feature for managing dependents in the telemedicine plan.
+-   **Bloco 12 - Aceites com trilha de ciência**: Implemented an auditable acceptance tracking module.
+-   **Bloco 13 - Convocações, Atas, Treinamentos e Certificados**: Implemented modules for HR administrative tasks.
+-   **Bloco 14 - Campanhas, Avaliações, Notícias, Galeria e Espaço Social**: Implemented the internal communication and engagement modules.
+-   **Mobile UI Implementation**: Developed a new, dedicated mobile-first home screen and navigation structure.
+-   **Partial Bug Fixes**: Started implementing fixes for a list of user-reported bugs.
+-   **Login Bug Investigation**: Confirmed that a previously reported login panel bug has already been resolved.
 
 **Earlier issues found/mentioned but not fixed**
--   None.
+-   **Issue 1: Cadastro form data is not retained**
+    -   **Debug checklist**: See Issues Detail section above.
+    -   **Why to solve this issue and what will be achieved with this?**: To prevent user frustration and data loss perception, making the application feel more reliable.
+    -   **Should Test frontend/backend/both after fix?**: Frontend.
+    -   **Is recurring issue?**: Y.
 
 **Known issue recurrence from previous fork**
 -   None.
@@ -92,79 +101,72 @@ The application is a full-stack platform using React (frontend), FastAPI (backen
 
 
 **Key Technical Concepts**
--   **Frontend**: React, , ,  components.
+-   **Frontend**: React, , , , mobile-responsive design, conditional rendering based on device type.
 -   **Backend**: FastAPI, Pydantic.
 -   **Database**: MongoDB.
--   **Authentication**: JWT-based Role-Based Access Control (RBAC). A multi-panel login UI maps to different user roles.
+-   **Error Handling**: Implementing a global  interceptor for graceful network error handling.
+-   **Authentication**: JWT-based Role-Based Access Control (RBAC).
 
 **key DB schema**
--   **users**: 
--   **portal_colaboradores**: 
--   **telemedicina_adesoes**: 
+-   **telemedicina_...**: , , 
+-   **Bloco 13**: , , , 
+-   **Bloco 14**: , , , , 
 
 **changes in tech stack**
 -   None.
 
 **All files of reference**
--   : Contains the core logic for the employee adhesion flow.
--   : The new admin page for HR.
--   : The new admin page for the General Administrator.
--   : Contains all backend logic for the telemedicine adhesion process.
--   : Main router configuration.
+-   : Main entry point for the employee portal, contains mobile detection logic.
+-   : New component for displaying connection errors.
+-   : Where new routes and the global error handler will be integrated.
+-   : File to investigate for the date and data retention bugs.
+-   : Contains the term that was corrected.
+-   User bug report message #245 in the history.
 
 **Areas that need refactoring**:
--   The user login flow, which relies on selecting the correct panel, is not intuitive and could be a source of future friction.
--   The  component is still identified as very large and could be broken down into smaller components.
+-   ****: This file remains a monolith and should be broken down.
+-   **Frontend State Management**: The bug with the Meu Cadastro form disappearing suggests that the frontend state management could be more robust, perhaps by using a state management library or more resilient  patterns.
 
 **key api endpoints**
--   
--   
--   
--   
--   
--   
--   
+-    (new)
+-   All endpoints related to Blocos 13 and 14 are now active.
 
 **Critical Info for New Agent**
--   **FOLLOW THE USER'S PROCESS STRICTLY**. The user has defined a very rigid, block-by-block development workflow. DO NOT finish the project or move to the next block until explicitly instructed. After each block, provide a summary in the user's requested format.
--   The previous agent made a critical error by trying to finalize the project after the first block. This led to a forceful correction from the user. Do not repeat this mistake.
--   The user's initial frustration with login credentials is resolved, but this history highlights the need for extreme clarity and thorough testing of user-facing features.
--   The current task is to finish Bloco 05 by visually verifying the new admin panels.
+-   **Priority 1: Bug Fixes**: The user has provided a clear list of bugs. Your immediate task is to finish implementing the fixes (especially the global error handler) and then thoroughly test *every single item* on that list to ensure they are resolved. Do not move on to new features until these bugs are confirmed fixed.
+-   **Backend Sleeping is Normal (in Preview)**: The user is aware that the backend can sleep in the test environment. The goal is not to prevent this, but to make the frontend handle it gracefully, which is the purpose of the global error handler you are completing.
+-   **Strict Block-by-Block Workflow**: Once the bugs are fixed, remember that the user is extremely strict about the block-by-block process. Complete one block, deliver the summary, and wait for instructions.
 
 **documents and test reports created in this job**
--    (updated)
--    (created and contains working credentials)
+-    (updated after each block completion)
+-   
+-   Test reports from  are in .
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Message 244)**: Provides the detailed prompt for **BLOCO 05 — Aprovação do RH e Encaminhamento ao Administrador Geral**.
-2.  **User (Message 243)**: Provides the detailed prompt for **BLOCO 04 — Fluxo de Solicitação de Adesão à Telemedicina**.
-3.  **User (Message 205)**: Provides the detailed prompt for **BLOCO 03 — Área de Benefícios da Telemedicina + Botão de Adesão**.
-4.  **User (Message 170)**: Provides the detailed prompt for **BLOCO 02 — Área Pessoal / Cadastro do Colaborador**.
-5.  **User (Message 125)**: Forcefully corrects the agent for trying to finish the project prematurely. Establishes the new mandatory **block-by-block** workflow and specifies the required summary format for each block.
-6.  **User (Message 123)**: Signals the start of the Portal do Colaborador work, providing the initial high-level prompt for the architectural refactor.
-7.  **User (Message 78)**: Confirms that clearing the browser cache fixed the login issue and asks for the credentials for the other accounts.
-8.  **User (Message 76)**: States that the provided login link is also not working.
-9.  **User (Message 68)**: Reports that they are using a different preview URL () than the one the agent is working on (), explaining the credential mismatch.
-10. **User (Message 64)**: Reports that the empresa representa login is failing with an invalid email or password error.
+1.  **User (Msg 322)**: Asked if the backend will also sleep in production, expressing concern that users will encounter errors. (PENDING full resolution).
+2.  **User (Msg 245)**: Provided a detailed list of 9 bugs found during testing, including navigation errors, data formatting issues, and problems when the backend is sleeping. (IN PROGRESS).
+3.  **User (Msg 180)**: Requested specific adjustments for the mobile version, focusing on two main buttons (Portal, Telemedicina) and noting that the final Telemedicine link is pending. (Completed).
+4.  **User (Msg 177)**: Informed that credit was added. (Acknowledged).
+5.  **User (Msg 120, 119)**: Provided the definitions for Bloco 14 and Bloco 15. (Completed Bloco 14).
+6.  **User (Msg 117)**: Provided the definition for Bloco 13. (Completed).
+7.  **User (Msg 62)**: Provided the definition for Bloco 12. (Completed).
 
 **Project Health Check:**
--   **Broken**: No. The critical login blocker is resolved.
--   **Mocked**: No. The current implementation uses real backend logic and database collections.
+-   **Broken**: Yes. While many features are implemented, the user-reported bugs (navigation errors, data loss, 404s) mean the application is not in a stable state.
+-   **Mocked**: No.
 
 **3rd Party Integrations**
--   : For PDF generation.
--   : For password hashing.
+-   : PDF generation.
+-   : Password hashing.
 
 **Testing status**
--   **Testing agent used after significant changes**: NO
+-   **Testing agent used after significant changes**: YES (for feature blocks 11-14)
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: []
--   **Known regressions**: None.
+-   **Known regressions**: The list of bugs reported by the user in message #245 constitutes a set of known regressions or issues.
 
 **Credentials to test flow:**
--   Credentials for various roles (, , etc.) and the  role are available in  and have been verified to work on the correct preview environment.
+-   All necessary credentials for , /RH, and  roles are available in .
 -   **Password for all test users**: 
--   **Colaborador test user**: 
 
 **What agent forgot to execute**
--   The agent has not yet visually verified the frontend implementation of BLOCO 05. The API and file creation are done, but the final step of logging in as an admin and screenshotting the new administrative pages is still pending.</analysis>
+-   The agent did not explicitly start working on the Cadastro do colaborador data retention issue reported by the user. While the global error handler is related, the specific problem of the form clearing its data needs a dedicated investigation and fix.</analysis>

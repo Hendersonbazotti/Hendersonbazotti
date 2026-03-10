@@ -10,7 +10,7 @@ from datetime import datetime
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL')
 if not BASE_URL:
-    BASE_URL = "https://telemedicina-hub.preview.emergentagent.com"
+    BASE_URL = "https://nr1-error-handling.preview.emergentagent.com"
 BASE_URL = BASE_URL.rstrip('/')
 
 # Test credentials

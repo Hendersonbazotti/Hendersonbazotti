@@ -68,6 +68,9 @@ export default function PortalFamiliares({ colaboradorId, cenarioCobranca, onFam
       setParentescosPermitidos(response.data.parentescos_permitidos || []);
     } catch (error) {
       console.error('Erro ao carregar familiares:', error);
+      if (error.code === 'ERR_NETWORK' || error.message?.includes('Network')) {
+        toast.error('Sem conexão com o servidor. Tente novamente em alguns segundos.');
+      }
     } finally {
       setLoading(false);
     }
