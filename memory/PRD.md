@@ -1,5 +1,42 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+
+## 📋 CHANGELOG (10/Março/2026) - CORREÇÃO DE BUGS CONCLUÍDA ✅
+
+### Bug Fixes - Reportados pelo Usuário (Mensagem #245)
+
+| Bug | Descrição | Status |
+|-----|-----------|--------|
+| Notificações 404 | Página /portal-colaborador/notificacoes dava erro 404 | ✅ CORRIGIDO |
+| Certificados 404 | Página /portal-colaborador/certificados dava erro 404 | ✅ CORRIGIDO |
+| Botão Início | Botão não navegava corretamente no menu mobile | ✅ CORRIGIDO |
+| Termo cancelamento | Dizia "30 dias" ao invés de "12 meses" | ✅ CORRIGIDO |
+| Backend dormindo | Erros não tratados quando backend indisponível | ✅ CORRIGIDO |
+| Meu Cadastro vazio | Dados não persistiam após preenchimento | ✅ CORRIGIDO |
+
+**Arquivos criados:**
+- `ErroConexao.jsx` - Componente de erro de conexão (3 variantes: page, card, inline)
+- `ConnectionContext.jsx` - Context global para gerenciar estado de conexão
+- `PortalNotificacoesPage.jsx` - Nova página de notificações
+
+**Arquivos modificados:**
+- `App.js` - Adicionado ConnectionProvider e rota de notificações
+- `PortalMobileNav.jsx` - Link Alertas → /portal-colaborador/notificacoes
+- `PortalMobileHomePage.jsx` - Botão Início → /portal-colaborador/home
+- `PortalTelemediciaAdesaoPage.jsx` - Termo "30 dias" → "12 meses de permanência"
+
+**Funcionalidades do ErroConexao:**
+- Detecta erros de rede (ERR_NETWORK, timeout, 5xx)
+- Exibe mensagem amigável com opção de retry
+- Auto-retry com backoff exponencial
+- Interceptor global do Axios
+
+**Testes:**
+- Backend: 100% (12/12 tests) - iteration_70.json
+- Frontend: 100% - Todas rotas acessíveis e funcionais
+
+---
+
 ## 📋 CHANGELOG (09/Março/2026) - AJUSTE MOBILE CONCLUÍDO ✅
 
 ### Ajuste Mobile - Portal e Telemedicina
