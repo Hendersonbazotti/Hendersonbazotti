@@ -126,11 +126,22 @@ function EmpresaSidebar() {
   }, [handleScroll]);
 
   // Handler para clique em item do sidebar
+  // No modo demo (is_demo), permitir navegação mas mostrar feedback em ações
   const handleItemClick = (path, e) => {
-    if (isBlocked || isReadOnly) {
+    // Em modo demo, permitir navegação livre
+    if (user?.is_demo) {
+      // Permitir navegação - não bloquear
+      setSelectedPath(path);
+      sessionStorage.setItem(SIDEBAR_SELECTED_KEY, path);
+      return;
+    }
+    
+    // Para trial expirado ou bloqueado, bloquear navegação
+    if (isBlocked) {
       e.preventDefault();
       return;
     }
+    
     // Atualizar seleção
     setSelectedPath(path);
     sessionStorage.setItem(SIDEBAR_SELECTED_KEY, path);
@@ -151,7 +162,9 @@ function EmpresaSidebar() {
       ? 'hover:bg-slate-800/60 hover:text-white hover:border-l-2 hover:border-slate-500' 
       : '';
     
-    const blockedStyle = (blocked && (isBlocked || isReadOnly)) ? 'opacity-50 cursor-not-allowed' : '';
+    // No modo demo, nunca mostrar como bloqueado (permitir navegação visual livre)
+    const isUserDemo = user?.is_demo === true;
+    const blockedStyle = (blocked && (isBlocked || (isReadOnly && !isUserDemo))) ? 'opacity-50 cursor-not-allowed' : '';
     
     return `${base} ${activeStyle} ${hoverStyle} ${blockedStyle}`;
   };
@@ -160,6 +173,9 @@ function EmpresaSidebar() {
   const renderLink = (to, icon, label, blocked = false, testId, iconColor = 'text-teal-400') => {
     const Icon = icon;
     const isCurrentActive = activeItem === to;
+    const isUserDemo = user?.is_demo === true;
+    // No modo demo, não mostrar cadeado (navegação é livre)
+    const showLock = blocked && (isBlocked || (isReadOnly && !isUserDemo));
     
     return (
       <Link 
@@ -170,7 +186,7 @@ function EmpresaSidebar() {
         ref={isCurrentActive ? activeItemRef : null}
       >
         <Icon className={`h-4 w-4 mr-3 flex-shrink-0 ${iconColor}`} />
-        {(blocked && (isBlocked || isReadOnly)) && <Lock className="h-3 w-3 mr-1 flex-shrink-0" />}
+        {showLock && <Lock className="h-3 w-3 mr-1 flex-shrink-0" />}
         <span className="truncate">{label}</span>
       </Link>
     );
@@ -185,12 +201,23 @@ function EmpresaSidebar() {
         </div>
         
         {/* Trial Badge */}
-        {isTrial && (
+        {isTrial && !user?.is_demo && (
           <div className="mb-4 px-3 py-2 bg-blue-500/20 border border-blue-500/30 rounded-lg">
             <div className="flex items-center gap-2 text-blue-400">
               <Eye className="w-4 h-4" />
               <span className="text-sm font-medium">Modo Visualização</span>
             </div>
+          </div>
+        )}
+        
+        {/* Demo Badge */}
+        {user?.is_demo && (
+          <div className="mb-4 px-3 py-2 bg-teal-500/20 border border-teal-500/30 rounded-lg">
+            <div className="flex items-center gap-2 text-teal-400">
+              <Eye className="w-4 h-4" />
+              <span className="text-sm font-medium">Modo Demonstração</span>
+            </div>
+            <p className="text-xs text-teal-300/70 mt-1">Navegue livremente</p>
           </div>
         )}
       </div>

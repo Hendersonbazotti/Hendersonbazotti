@@ -103,6 +103,15 @@ export function AuthProvider({ children }) {
         const response = await axios.get(`${API}/auth/me`);
         setToken(savedToken);
         setUser(response.data);
+        
+        // Configurar modo demo globalmente
+        try {
+          const { setDemoMode } = await import('@/config/axiosConfig');
+          setDemoMode(response.data?.is_demo === true);
+        } catch (e) {
+          console.warn('[AUTH] Não foi possível configurar modo demo:', e);
+        }
+        
         console.log('[AUTH] Sessão restaurada com sucesso');
       } catch (error) {
         console.error('[AUTH] Falha ao restaurar sessão:', error.message);
@@ -167,6 +176,14 @@ export function AuthProvider({ children }) {
     setupAxiosAuth(access_token);
     setToken(access_token);
     setUser(userData);
+    
+    // Configurar modo demo globalmente
+    try {
+      const { setDemoMode } = await import('@/config/axiosConfig');
+      setDemoMode(userData?.is_demo === true);
+    } catch (e) {
+      console.warn('[AUTH] Não foi possível configurar modo demo:', e);
+    }
     
     console.log(`[AUTH] Login OK. Expira em ${getTokenExpiresIn(access_token)} min`);
     

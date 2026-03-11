@@ -135,6 +135,7 @@ class User(BaseModel):
     tenant_id: Optional[str] = None
     is_active: Optional[bool] = True
     is_trial: Optional[bool] = False
+    is_demo: Optional[bool] = False
     trial_days_left: Optional[int] = None
     trial_expires_at: Optional[str] = None
     allowed_panel: Optional[str] = None

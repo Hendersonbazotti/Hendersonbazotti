@@ -15,6 +15,7 @@ class User(BaseModel):
     tenant_id: Optional[str] = None
     phone: Optional[str] = None
     is_trial: Optional[bool] = False
+    is_demo: Optional[bool] = False
     trial_expires_at: Optional[datetime] = None
     trial_days_left: Optional[int] = None
     allowed_panel: Optional[str] = None

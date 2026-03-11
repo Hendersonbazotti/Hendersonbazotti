@@ -201,6 +201,8 @@ import TelemedicinaSolicitacoesRHPage from './pages/admin/TelemedicinaSolicitaco
 import TelemedicinaSolicitacoesAdminPage from './pages/admin/TelemedicinaSolicitacoesAdminPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { DemoModeProvider } from './context/DemoModeContext';
+import { DemoModeWrapper } from './components/demo';
 
 // ScrollToTop component - Scrolls to top on route change
 function ScrollToTop() {
@@ -292,11 +294,13 @@ function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <ConnectionProvider>
-          <div className="App">
-            <BrowserRouter>
-            <ScrollToTop />
-            <Routes>
+        <DemoModeProvider>
+          <ConnectionProvider>
+            <DemoModeWrapper>
+              <div className="App">
+                <BrowserRouter>
+                <ScrollToTop />
+                <Routes>
               {/* NR-1 SOCIAL B2B Public Routes */}
               <Route path="/" element={<Navigate to="/empresas" replace />} />
               <Route path="/empresas" element={<EmpresasPageB2B />} />
@@ -1147,7 +1151,9 @@ function App() {
         </BrowserRouter>
         <Toaster position="top-right" richColors />
       </div>
+    </DemoModeWrapper>
     </ConnectionProvider>
+    </DemoModeProvider>
     </AuthProvider>
     </ErrorBoundary>
   );

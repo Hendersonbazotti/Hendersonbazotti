@@ -5,7 +5,7 @@ Migrado do server.py para modularização
 
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 import uuid
@@ -693,3 +693,133 @@ async def seed_historical_campaigns(company_id: str):
         "campaigns": created_campaigns
     }
 
+
+
+# ============ DEMO LEADS - Captação de Leads no Modo Demo ============
+
+class DemoLeadCreate(BaseModel):
+    """Lead capturado no modo demonstração"""
+    nome: str
+    cargo: Optional[str] = None
+    email: EmailStr
+    whatsapp: str
+    cidade: Optional[str] = None
+    estado: Optional[str] = None
+    num_funcionarios: Optional[str] = None
+    source: Optional[str] = "demo_capture_card"
+
+
+class DemoLeadResponse(BaseModel):
+    """Resposta de criação de lead"""
+    id: str
+    message: str
+
+
+@router.post("/leads", response_model=DemoLeadResponse)
+async def create_demo_lead(lead: DemoLeadCreate):
+    """
+    Salva um lead capturado durante a demonstração (endpoint público)
+    """
+    lead_id = str(uuid.uuid4())
+    
+    lead_doc = {
+        "id": lead_id,
+        "nome": lead.nome,
+        "cargo": lead.cargo,
+        "email": lead.email,
+        "whatsapp": lead.whatsapp,
+        "cidade": lead.cidade,
+        "estado": lead.estado,
+        "num_funcionarios": lead.num_funcionarios,
+        "source": lead.source,
+        "status": "novo",
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc)
+    }
+    
+    await deps.db.demo_leads.insert_one(lead_doc)
+    logger.info(f"Demo lead criado: {lead.email}")
+    
+    return DemoLeadResponse(
+        id=lead_id,
+        message="Lead registrado com sucesso"
+    )
+
+
+@router.get("/leads")
+async def list_demo_leads(
+    skip: int = 0, 
+    limit: int = 50,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """
+    Lista leads capturados (apenas para admin)
+    """
+    user = await _get_user(credentials)
+    if user.get("role") not in ["admin"]:
+        raise HTTPException(status_code=403, detail="Apenas admin pode listar leads")
+    
+    cursor = deps.db.demo_leads.find(
+        {}, 
+        {"_id": 0}
+    ).sort("created_at", -1).skip(skip).limit(limit)
+    
+    leads = await cursor.to_list(length=limit)
+    total = await deps.db.demo_leads.count_documents({})
+    
+    return {
+        "leads": leads,
+        "total": total,
+        "skip": skip,
+        "limit": limit
+    }
+
+
+@router.get("/stats/dashboard")
+async def get_demo_dashboard_stats():
+    """
+    Retorna estatísticas fictícias para o dashboard demo (público)
+    """
+    return {
+        "total_colaboradores": 160,
+        "setores": 10,
+        "campanhas_ativas": 3,
+        "campanhas_finalizadas": 12,
+        "evidencias_geradas": 847,
+        "treinamentos_concluidos": 45,
+        "reunioes_realizadas": 28,
+        "documentos_assinados": 523,
+        "taxa_participacao": 94.5,
+        "indice_satisfacao": 4.2,
+        "riscos_identificados": 15,
+        "acoes_implementadas": 42
+    }
+
+
+# ============ DEMO COMPANY INFO - Endpoint público ============
+
+DEMO_EMPRESA_NAVEGACAO = "demo-empresa-001"  # ID da empresa para navegação demo
+
+@router.get("/public/company-info")
+async def get_demo_company_public_info():
+    """
+    Retorna informações da empresa demo para exibição pública
+    """
+    # Buscar empresa demo
+    demo_company = await deps.db.empresas.find_one(
+        {"is_demo": True},
+        {"_id": 0, "name": 1, "razao_social": 1, "cnpj": 1, "cidade": 1, "estado": 1}
+    )
+    
+    if not demo_company:
+        return {
+            "name": "Tech Solutions Brasil Ltda",
+            "razao_social": "Tech Solutions Brasil Ltda",
+            "cnpj": "12.345.678/0001-90",
+            "cidade": "São Paulo",
+            "estado": "SP",
+            "is_demo": True
+        }
+    
+    demo_company["is_demo"] = True
+    return demo_company

@@ -1,6 +1,72 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (11/Março/2026) - MODO DEMONSTRAÇÃO COMPLETO ✅
+
+### Funcionalidade Implementada:
+**Modo Demonstração Navegável para Clientes Indicados**
+
+Um ambiente demonstrativo completo que permite aos clientes indicados navegar pela plataforma sem risco de modificar dados.
+
+### Componentes Implementados:
+
+1. **Badge "Modo Demonstração"**
+   - Exibido no sidebar quando usuário demo está logado
+   - Texto: "Modo Demonstração - Navegue livremente"
+
+2. **Navegação Livre**
+   - Todas as páginas do sidebar são navegáveis
+   - Sem cadeados ou restrições visuais
+   - UX fluida e profissional
+
+3. **Bloqueio de Ações**
+   - Interceptor global no axios bloqueia requisições POST/PUT/DELETE
+   - Toast elegante: "Ação bloqueada no modo demonstração"
+   - Formulários funcionam visualmente mas não enviam dados
+
+4. **Card de Captação Flutuante**
+   - Aparece após 30 segundos de navegação
+   - Campos: Nome, Cargo, E-mail, WhatsApp, Cidade, Estado, Nº funcionários
+   - Leads salvos em collection `demo_leads`
+   - Pode ser fechado, reaparece após 5 minutos
+
+5. **Barra Informativa Institucional**
+   - Fixa na parte inferior
+   - Texto institucional sobre a plataforma
+   - Expansível com mais detalhes
+
+6. **Empresa Demo Populada**
+   - 160 colaboradores fictícios
+   - 10 setores, 10 cargos
+   - 5 campanhas (ativas, finalizadas, agendadas)
+   - 6 notícias
+   - 10 treinamentos
+   - 6 reuniões
+   - 7 evidências
+   - 5 certificados
+
+### Credenciais de Acesso Demo:
+- **Email**: `demo@nr1.social`
+- **Senha**: `Demo123!`
+- **Empresa**: Tech Solutions Brasil Ltda
+
+### Arquivos Criados/Modificados:
+- `/app/frontend/src/context/DemoModeContext.jsx` - Context de modo demo
+- `/app/frontend/src/config/axiosConfig.js` - Interceptor global
+- `/app/frontend/src/components/demo/` - Componentes demo (7 arquivos)
+- `/app/frontend/src/hooks/useDemoAction.js` - Hook utilitário
+- `/app/backend/scripts/seed_demo_company.py` - Script de população
+- `/app/backend/routes/demo_mode.py` - Endpoints de leads
+
+### Status:
+- ✅ Implementado
+- ✅ Testado via screenshot
+- ✅ Bloqueio de ações funcionando
+- ✅ Card de captação funcionando
+- ✅ Dados populados
+
+---
+
 ## 📋 CHANGELOG (11/Março/2026) - CONTEÚDO DASHBOARD EMPRESA ✅
 
 ### Tarefa Concluída:
