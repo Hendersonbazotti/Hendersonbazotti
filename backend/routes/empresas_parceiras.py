@@ -1058,6 +1058,42 @@ async def get_link_referencia(parceiro: dict = Depends(get_current_parceiro)):
     }
 
 
+@router.get("/apresentacao/{codigo}")
+async def get_apresentacao_parceiro(codigo: str):
+    """
+    Endpoint PÚBLICO para exibir a página de apresentação do parceiro.
+    Não requer autenticação - usado para compartilhamento via WhatsApp.
+    """
+    # Buscar parceiro pelo referral_code
+    parceiro = await db.empresas_parceiras.find_one(
+        {"referral_code": codigo, "status": "aprovado"},
+        {"_id": 0, "nome_empresa": 1, "id": 1, "pdf_apresentacao_url": 1, "referral_code": 1}
+    )
+    
+    if not parceiro:
+        # Tentar buscar por código de indicação
+        indicacao = await db.parceiro_indicacoes.find_one({"code": codigo}, {"_id": 0})
+        if indicacao:
+            parceiro = await db.empresas_parceiras.find_one(
+                {"id": indicacao.get("parceiro_id"), "status": "aprovado"},
+                {"_id": 0, "nome_empresa": 1, "id": 1, "pdf_apresentacao_url": 1, "referral_code": 1}
+            )
+    
+    if not parceiro:
+        raise HTTPException(status_code=404, detail="Parceiro não encontrado ou não está ativo")
+    
+    # Determinar URL do PDF
+    pdf_url = parceiro.get("pdf_apresentacao_url") or "/api/pdfs/nr1_social_apresentacao.pdf"
+    
+    return {
+        "parceiro": {
+            "nome_empresa": parceiro.get("nome_empresa"),
+            "referral_code": parceiro.get("referral_code")
+        },
+        "pdf_url": pdf_url
+    }
+
+
 @router.get("/dashboard/pdf-apresentacao")
 async def get_pdf_apresentacao(parceiro: dict = Depends(get_current_parceiro)):
     """Retorna o link para o PDF de apresentação do parceiro (personalizado ou padrão)."""

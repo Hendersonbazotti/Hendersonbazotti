@@ -189,6 +189,7 @@ import CadastroParceiroPage from './pages/CadastroParceiroPage';
 import AdminEmpresasParceirasPage from './pages/AdminEmpresasParceirasPage';
 import AdminNotificacoesPage from './pages/AdminNotificacoesPage';
 import DashboardParceiro from './pages/DashboardParceiro';
+import ApresentacaoParceiro from './pages/ApresentacaoParceiro';
 import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
 import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
 import AdminRepresentantesPage from './pages/AdminRepresentantesPage';
@@ -319,6 +320,7 @@ function App() {
             <Route path="/registrar" element={<RegistrarEmpresaSelfService />} />
             <Route path="/empresa/cadastro" element={<RegistrarEmpresaSelfService />} />
             <Route path="/parceiro/cadastro" element={<CriarContaPage />} />
+            <Route path="/apresentacao/:codigo" element={<ApresentacaoParceiro />} />
             <Route path="/representante/cadastro" element={<CriarContaPage />} />
             <Route path="/ajuda" element={<CentralAjuda />} />
             <Route path="/guia-colaborador" element={<GuiaColaboradorPage />} />
