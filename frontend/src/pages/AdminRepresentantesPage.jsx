@@ -249,15 +249,15 @@ function AdminRepresentantesPage() {
               </div>
             ) : filteredRepresentantes.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[900px]">
                   <thead className="bg-slate-900/50">
                     <tr>
-                      <th className="text-left p-4 text-slate-400 font-medium">Representante</th>
-                      <th className="text-left p-4 text-slate-400 font-medium">Localização</th>
-                      <th className="text-left p-4 text-slate-400 font-medium">Contato</th>
-                      <th className="text-left p-4 text-slate-400 font-medium">Status</th>
-                      <th className="text-left p-4 text-slate-400 font-medium">Data</th>
-                      <th className="text-right p-4 text-slate-400 font-medium">Ações</th>
+                      <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Representante</th>
+                      <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Localização</th>
+                      <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Contato</th>
+                      <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Status</th>
+                      <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Data</th>
+                      <th className="text-right p-4 text-slate-400 font-medium whitespace-nowrap">Ações</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-700">
@@ -291,7 +291,7 @@ function AdminRepresentantesPage() {
                         <td className="p-4 text-sm text-slate-400">
                           {new Date(rep.created_at).toLocaleDateString('pt-BR')}
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="p-4 text-right whitespace-nowrap">
                           <div className="flex justify-end gap-2">
                             <Button
                               size="sm"
