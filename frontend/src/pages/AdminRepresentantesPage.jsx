@@ -48,7 +48,13 @@ function AdminRepresentantesPage() {
   const fetchRepresentantes = async () => {
     try {
       setLoading(true);
-      const statusFilter = activeTab === 'todos' ? '' : activeTab;
+      // Converter nome da tab para status do banco (pendentes -> pendente)
+      let statusFilter = '';
+      if (activeTab === 'pendentes') statusFilter = 'pendente';
+      else if (activeTab === 'aprovado') statusFilter = 'aprovado';
+      else if (activeTab === 'rejeitado') statusFilter = 'rejeitado';
+      // 'todos' não passa filtro
+      
       const res = await axios.get(`${API}/representantes/admin/list`, {
         params: { status: statusFilter || undefined },
         headers: { Authorization: `Bearer ${token}` }
@@ -122,6 +128,18 @@ function AdminRepresentantesPage() {
   };
 
   const filteredRepresentantes = representantes.filter(rep => {
+    // Filtrar por tab/status
+    if (activeTab !== 'todos') {
+      // Notas: 
+      // - activeTab='pendentes' (plural) mas status='pendente' (singular)
+      // - activeTab='aprovado'/'rejeitado' (singular) = status
+      // - status 'ativo' também é considerado aprovado
+      if (activeTab === 'pendentes' && rep.status !== 'pendente') return false;
+      if (activeTab === 'aprovado' && rep.status !== 'aprovado' && rep.status !== 'ativo') return false;
+      if (activeTab === 'rejeitado' && rep.status !== 'rejeitado') return false;
+    }
+    
+    // Filtrar por termo de busca
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
     return (
@@ -352,9 +370,9 @@ function AdminRepresentantesPage() {
 
       {/* Modal: Detalhes */}
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
+        <DialogContent className="bg-slate-800 border-slate-700 max-w-lg text-white">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-white">
               <Users className="h-5 w-5 text-indigo-400" />
               Detalhes do Representante
             </DialogTitle>
@@ -364,43 +382,43 @@ function AdminRepresentantesPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-slate-400">Nome</p>
-                  <p className="font-medium">{selectedRepresentante.nome}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.nome}</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-400">CPF</p>
-                  <p className="font-medium">{selectedRepresentante.cpf}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.cpf}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-slate-400">Email</p>
-                  <p className="font-medium">{selectedRepresentante.email}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.email}</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-400">Telefone</p>
-                  <p className="font-medium">{selectedRepresentante.telefone}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.telefone}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-slate-400">Cidade</p>
-                  <p className="font-medium">{selectedRepresentante.cidade}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.cidade}</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-400">Estado</p>
-                  <p className="font-medium">{selectedRepresentante.estado}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.estado}</p>
                 </div>
               </div>
               {selectedRepresentante.experiencia_vendas && (
                 <div>
                   <p className="text-sm text-slate-400">Experiência em Vendas</p>
-                  <p className="font-medium">{selectedRepresentante.experiencia_vendas}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.experiencia_vendas}</p>
                 </div>
               )}
               {selectedRepresentante.como_conheceu && (
                 <div>
                   <p className="text-sm text-slate-400">Como conheceu</p>
-                  <p className="font-medium">{selectedRepresentante.como_conheceu}</p>
+                  <p className="font-medium text-white">{selectedRepresentante.como_conheceu}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-4">
@@ -410,11 +428,39 @@ function AdminRepresentantesPage() {
                 </div>
                 <div>
                   <p className="text-sm text-slate-400">Data do Cadastro</p>
-                  <p className="font-medium">
+                  <p className="font-medium text-white">
                     {new Date(selectedRepresentante.created_at).toLocaleDateString('pt-BR')}
                   </p>
                 </div>
               </div>
+              
+              {/* Botões de ação no modal quando pendente */}
+              {selectedRepresentante.status === 'pendente' && (
+                <div className="flex gap-3 pt-4 border-t border-slate-700">
+                  <Button
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                    onClick={() => {
+                      setShowDetailModal(false);
+                      setShowApproveModal(true);
+                    }}
+                  >
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Aprovar
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    className="flex-1"
+                    onClick={() => {
+                      setShowDetailModal(false);
+                      setShowRejectModal(true);
+                    }}
+                  >
+                    <XCircle className="h-4 w-4 mr-2" />
+                    Rejeitar
+                  </Button>
+                </div>
+              )}
+              
               {selectedRepresentante.motivo_rejeicao && (
                 <div className="bg-red-500/10 border border-red-500/30 p-3 rounded-lg">
                   <p className="text-sm text-red-400">Motivo da Rejeição:</p>
@@ -424,32 +470,7 @@ function AdminRepresentantesPage() {
             </div>
           )}
           <DialogFooter>
-            {selectedRepresentante?.status === 'pendente' && (
-              <>
-                <Button 
-                  onClick={() => {
-                    setShowDetailModal(false);
-                    setShowRejectModal(true);
-                  }} 
-                  variant="outline" 
-                  className="border-red-500 text-red-400 hover:bg-red-500/20"
-                >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Rejeitar
-                </Button>
-                <Button 
-                  onClick={() => {
-                    setShowDetailModal(false);
-                    setShowApproveModal(true);
-                  }} 
-                  className="bg-green-600 hover:bg-green-700"
-                >
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Aprovar
-                </Button>
-              </>
-            )}
-            <Button onClick={() => setShowDetailModal(false)} variant="outline" className="border-slate-600">
+            <Button onClick={() => setShowDetailModal(false)} variant="outline" className="border-slate-600 text-white">
               Fechar
             </Button>
           </DialogFooter>

@@ -1,6 +1,46 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (11/Março/2026) - CORREÇÕES DE BUGS CRÍTICOS ✅
+
+### Bugs Corrigidos:
+
+1. **Setores Duplicando ao "Selecionar Todos"**
+   - Arquivo: `/app/frontend/src/pages/EmpresaConfiguracoes.js`
+   - Correção: Limpeza da seleção após adicionar + validação de nomes case-insensitive
+
+2. **Dropdowns de Setor/Turno/Cargo não Abriam**
+   - Problema: Empresa de teste não tinha setores/turnos cadastrados
+   - Solução: Populamos 10 setores, 5 turnos e 10 cargos na empresa teste
+
+3. **Pesquisa Pública - Caixa de Seleção não Abria**
+   - Arquivo: `/app/frontend/src/pages/ResponderCampanha.js`
+   - Correção: Adicionado `z-index: 9999` e `bg-white` nos SelectContent
+
+4. **Admin Representantes - Filtro por Tab não Funcionava**
+   - Arquivo: `/app/frontend/src/pages/AdminRepresentantesPage.jsx`
+   - Correção: Implementado filtro por status (pendentes/aprovado/todos)
+
+5. **Admin Representantes - Texto Preto no Modal**
+   - Arquivo: `/app/frontend/src/pages/AdminRepresentantesPage.jsx`
+   - Correção: Adicionado `text-white` em todos os parágrafos do modal
+
+6. **Admin Representantes - Botões de Aprovar no Modal**
+   - Adicionados botões "Aprovar" e "Rejeitar" dentro do modal de detalhes
+
+7. **Reunião - Botão para Arquivar Ata em Evidências**
+   - Arquivo: `/app/frontend/src/pages/ReuniaoDetalhePage.jsx`
+   - Adicionado botão "Arquivar Ata em Evidências" quando todas assinaturas completas
+
+8. **Admin Empresas Parceiras - Scroll Horizontal**
+   - Arquivo: `/app/frontend/src/pages/AdminEmpresasParceirasPage.jsx`
+   - Correção: Adicionado `overflow-x-auto` e `min-w-[900px]`
+
+9. **Admin Empresas Parceiras - Botão Ativar/Desativar**
+   - Adicionado botão com ícone Power para ativar/desativar empresas aprovadas
+
+---
+
 ## 📋 CHANGELOG (11/Março/2026) - MODO DEMONSTRAÇÃO COMPLETO ✅
 
 ### Funcionalidade Implementada:

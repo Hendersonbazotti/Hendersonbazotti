@@ -618,6 +618,54 @@ function ReuniaoDetalhePage() {
                         </div>
                       ))}
                     </div>
+                    
+                    {/* Botão para arquivar quando todas as assinaturas estiverem completas */}
+                    {minute.status === 'in_signature' && minute.participants?.every(p => 
+                      !p.signature_required || p.signature_status === 'signed'
+                    ) && (
+                      <div className="mt-4 pt-4 border-t">
+                        <Button 
+                          className="w-full bg-green-600 hover:bg-green-700"
+                          onClick={async () => {
+                            try {
+                              await axios.post(
+                                `${API}/api/minutes/company/${companyId}/${minute.id}/archive`,
+                                {},
+                                { headers: { Authorization: `Bearer ${token}` } }
+                              );
+                              toast.success('Ata arquivada em evidências!');
+                              fetchMeeting();
+                            } catch (error) {
+                              toast.error(error.response?.data?.detail || 'Erro ao arquivar ata');
+                            }
+                          }}
+                        >
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Arquivar Ata em Evidências
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {/* Download PDF */}
+                    {minute.status === 'archived' && (
+                      <div className="mt-4 pt-4 border-t flex gap-3">
+                        <Button 
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => window.open(`${API}/api/minutes/company/${companyId}/${minute.id}/pdf?token=${token}`, '_blank')}
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          Baixar Ata PDF
+                        </Button>
+                        <Button 
+                          className="flex-1 bg-teal-600 hover:bg-teal-700"
+                          onClick={() => navigate('/dashboard/empresa/evidencias')}
+                        >
+                          <Eye className="h-4 w-4 mr-2" />
+                          Ver em Evidências
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </>

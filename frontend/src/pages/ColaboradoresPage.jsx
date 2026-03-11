@@ -1598,12 +1598,18 @@ function ColaboradoresPage() {
                       onValueChange={(v) => setFormData({ ...formData, turno: v })}
                     >
                       <SelectTrigger className="flex-1" data-testid="input-turno">
-                        <SelectValue placeholder="Selecione o turno" />
+                        <SelectValue placeholder={shifts.length === 0 ? "Nenhum turno cadastrado" : "Selecione o turno"} />
                       </SelectTrigger>
                       <SelectContent>
-                        {shifts.map((s, idx) => (
-                          <SelectItem key={s.id || idx} value={s.id || s.name}>{s.name}</SelectItem>
-                        ))}
+                        {shifts.length === 0 ? (
+                          <div className="p-2 text-sm text-slate-500">
+                            Nenhum turno cadastrado. Clique em + para adicionar.
+                          </div>
+                        ) : (
+                          shifts.map((s, idx) => (
+                            <SelectItem key={s.id || `shift-${idx}`} value={s.id || s.name}>{s.name}</SelectItem>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <Button 
@@ -1622,19 +1628,40 @@ function ColaboradoresPage() {
                 {/* Cargo Dropdown */}
                 <div>
                   <Label>Cargo</Label>
-                  <Select 
-                    value={formData.cargo} 
-                    onValueChange={(v) => setFormData({ ...formData, cargo: v })}
-                  >
-                    <SelectTrigger data-testid="input-cargo">
-                      <SelectValue placeholder="Selecione o cargo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cargos.map((c, idx) => (
-                        <SelectItem key={c.id || idx} value={c.id || c.name}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex gap-2">
+                    <Select 
+                      value={formData.cargo} 
+                      onValueChange={(v) => setFormData({ ...formData, cargo: v })}
+                    >
+                      <SelectTrigger className="flex-1" data-testid="input-cargo">
+                        <SelectValue placeholder={cargos.length === 0 ? "Nenhum cargo cadastrado" : "Selecione o cargo"} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cargos.length === 0 ? (
+                          <div className="p-2 text-sm text-slate-500">
+                            Nenhum cargo cadastrado. Cadastre em Configurações.
+                          </div>
+                        ) : (
+                          cargos.map((c, idx) => (
+                            <SelectItem key={c.id || `cargo-${idx}`} value={c.id || c.name}>{c.name}</SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="icon"
+                      onClick={() => {
+                        // Abrir modal de adicionar cargo
+                        toast.info('Para adicionar cargos, vá em Configurações da Empresa');
+                      }}
+                      title="Adicionar novo cargo"
+                      data-testid="add-cargo-btn"
+                    >
+                      <PlusCircle className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
                 
                 {/* Data de Admissão */}

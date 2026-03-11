@@ -433,15 +433,19 @@ function ResponderCampanha() {
               <div>
                 <Label className="text-slate-700 mb-2 block">Seu Setor *</Label>
                 <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                  <SelectTrigger data-testid="select-department">
-                    <SelectValue placeholder="Selecione seu setor" />
+                  <SelectTrigger data-testid="select-department" className="bg-white">
+                    <SelectValue placeholder={departments.length === 0 ? "Carregando setores..." : "Selecione seu setor"} />
                   </SelectTrigger>
-                  <SelectContent>
-                    {departments.map(dept => (
-                      <SelectItem key={dept.id} value={dept.id}>
-                        {dept.name}
-                      </SelectItem>
-                    ))}
+                  <SelectContent className="z-[9999] bg-white">
+                    {departments.length === 0 ? (
+                      <div className="p-2 text-sm text-slate-500">Nenhum setor disponível</div>
+                    ) : (
+                      departments.map(dept => (
+                        <SelectItem key={dept.id} value={dept.id}>
+                          {dept.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -449,15 +453,19 @@ function ResponderCampanha() {
               <div>
                 <Label className="text-slate-700 mb-2 block">Seu Turno *</Label>
                 <Select value={selectedShift} onValueChange={setSelectedShift}>
-                  <SelectTrigger data-testid="select-shift">
-                    <SelectValue placeholder="Selecione seu turno" />
+                  <SelectTrigger data-testid="select-shift" className="bg-white">
+                    <SelectValue placeholder={shifts.length === 0 ? "Carregando turnos..." : "Selecione seu turno"} />
                   </SelectTrigger>
-                  <SelectContent>
-                    {shifts.map(shift => (
-                      <SelectItem key={shift.id} value={shift.id}>
-                        {shift.name}
-                      </SelectItem>
-                    ))}
+                  <SelectContent className="z-[9999] bg-white">
+                    {shifts.length === 0 ? (
+                      <div className="p-2 text-sm text-slate-500">Nenhum turno disponível</div>
+                    ) : (
+                      shifts.map(shift => (
+                        <SelectItem key={shift.id} value={shift.id}>
+                          {shift.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -466,10 +474,10 @@ function ResponderCampanha() {
                 <div>
                   <Label className="text-slate-700 mb-2 block">Seu Cargo *</Label>
                   <Select value={selectedRole} onValueChange={setSelectedRole}>
-                    <SelectTrigger data-testid="select-role">
+                    <SelectTrigger data-testid="select-role" className="bg-white">
                       <SelectValue placeholder="Selecione seu cargo" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="z-[9999] bg-white">
                       {roles.map(role => (
                         <SelectItem key={role.id} value={role.id}>
                           {role.name}

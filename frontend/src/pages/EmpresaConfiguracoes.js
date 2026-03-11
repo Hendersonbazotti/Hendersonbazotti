@@ -277,15 +277,16 @@ function EmpresaConfiguracoes() {
       return;
     }
 
-    const existingNames = structure.departments.map(d => d.name.toLowerCase());
+    const existingNames = structure.departments.map(d => d.name.toLowerCase().trim());
     const sectorsToAdd = SETORES_PREDEFINIDOS.filter(s => 
       selectedPredefinedSectors.includes(s.id) && 
-      !existingNames.some(name => name === s.name.toLowerCase())
+      !existingNames.includes(s.name.toLowerCase().trim())
     );
 
     if (sectorsToAdd.length === 0) {
       toast.info('Todos os setores selecionados já existem');
       setShowSectorModal(false);
+      setSelectedPredefinedSectors([]); // Limpar seleção
       return;
     }
 
@@ -301,6 +302,7 @@ function EmpresaConfiguracoes() {
       
       toast.success(`${sectorsToAdd.length} setor(es) adicionado(s)!`);
       setShowSectorModal(false);
+      setSelectedPredefinedSectors([]); // Limpar seleção após adicionar
       fetchStructure(companyId);
     } catch (error) {
       console.error('Error adding sectors:', error);
