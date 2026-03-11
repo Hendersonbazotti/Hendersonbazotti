@@ -130,8 +130,8 @@ function DashboardParceiro() {
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('Arquivo muito grande. Máximo 10MB');
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('Arquivo muito grande. Máximo 20MB');
       return;
     }
 
@@ -1003,7 +1003,7 @@ function DashboardParceiro() {
                       )}
                     </div>
                     <p className="text-xs text-slate-500 mt-2">
-                      Formato: PDF • Tamanho máximo: 10MB
+                      Formato: PDF • Tamanho máximo: 20MB
                     </p>
                   </div>
                 </CardContent>

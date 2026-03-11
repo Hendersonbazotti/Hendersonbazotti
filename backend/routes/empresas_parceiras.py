@@ -1093,10 +1093,10 @@ async def upload_pdf_apresentacao(
     if not file.filename.lower().endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Apenas arquivos PDF são permitidos")
     
-    # Validar tamanho (max 10MB)
+    # Validar tamanho (max 20MB)
     content = await file.read()
-    if len(content) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Arquivo muito grande. Máximo 10MB")
+    if len(content) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Arquivo muito grande. Máximo 20MB")
     
     # Criar diretório se não existir
     upload_dir = "/app/backend/static/pdfs/parceiros"
