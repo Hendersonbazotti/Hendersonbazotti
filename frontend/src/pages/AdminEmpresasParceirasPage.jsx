@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import AdminSidebar from '@/components/AdminSidebar';
 import { 
   Building2, Check, X, Eye, Clock, CheckCircle, XCircle, 
-  Search, Filter, RefreshCw, MapPin, Mail, Phone, Globe
+  Search, Filter, RefreshCw, MapPin, Mail, Phone, Globe, Power
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,6 +78,25 @@ function AdminEmpresasParceirasPage() {
     } catch (error) {
       console.error('Erro ao aprovar:', error);
       toast.error('Erro ao aprovar parceiro: ' + (error.response?.data?.detail || error.message));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleToggleAtivo = async (parceiro) => {
+    setActionLoading(true);
+    try {
+      const response = await axios.put(`${API}/empresas-parceiras/admin/${parceiro.id}/toggle-ativo`, 
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      const novoStatus = response.data.ativo;
+      toast.success(`${parceiro.nome_empresa} ${novoStatus ? 'ativada' : 'desativada'} com sucesso!`);
+      fetchParceiros();
+    } catch (error) {
+      console.error('Erro ao alterar status:', error);
+      toast.error('Erro ao alterar status: ' + (error.response?.data?.detail || error.message));
     } finally {
       setActionLoading(false);
     }
@@ -234,7 +253,7 @@ function AdminEmpresasParceirasPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-slate-800 rounded-xl overflow-hidden">
+      <div className="bg-slate-800 rounded-xl overflow-x-auto">
         {loading ? (
           <div className="p-8 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto"></div>
@@ -246,15 +265,15 @@ function AdminEmpresasParceirasPage() {
             <p className="text-slate-400">Nenhum parceiro encontrado</p>
           </div>
         ) : (
-          <table className="w-full">
+          <table className="w-full min-w-[900px]">
             <thead className="bg-slate-900/50">
               <tr>
-                <th className="text-left p-4 text-slate-400 font-medium">Empresa</th>
-                <th className="text-left p-4 text-slate-400 font-medium">Localização</th>
-                <th className="text-left p-4 text-slate-400 font-medium">Serviços</th>
-                <th className="text-left p-4 text-slate-400 font-medium">Status</th>
-                <th className="text-left p-4 text-slate-400 font-medium">Cadastro</th>
-                <th className="text-right p-4 text-slate-400 font-medium">Ações</th>
+                <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Empresa</th>
+                <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Localização</th>
+                <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Serviços</th>
+                <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Status</th>
+                <th className="text-left p-4 text-slate-400 font-medium whitespace-nowrap">Cadastro</th>
+                <th className="text-right p-4 text-slate-400 font-medium whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700">
@@ -285,12 +304,13 @@ function AdminEmpresasParceirasPage() {
                     {new Date(parceiro.created_at).toLocaleDateString('pt-BR')}
                   </td>
                   <td className="p-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                       <Button 
                         size="sm" 
                         variant="ghost" 
                         onClick={() => { setSelectedParceiro(parceiro); setShowDetailModal(true); }}
                         data-testid={`view-${parceiro.id}`}
+                        title="Ver detalhes"
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
@@ -301,6 +321,7 @@ function AdminEmpresasParceirasPage() {
                             className="bg-green-600 hover:bg-green-700"
                             onClick={() => handleApprove(parceiro)}
                             data-testid={`approve-${parceiro.id}`}
+                            title="Aprovar"
                           >
                             <Check className="h-4 w-4" />
                           </Button>
@@ -309,10 +330,24 @@ function AdminEmpresasParceirasPage() {
                             className="bg-red-600 hover:bg-red-700"
                             onClick={() => { setSelectedParceiro(parceiro); setShowRejectModal(true); }}
                             data-testid={`reject-${parceiro.id}`}
+                            title="Arquivar"
                           >
                             <X className="h-4 w-4" />
                           </Button>
                         </>
+                      )}
+                      {(parceiro.status === 'aprovado' || parceiro.status === 'ativo') && (
+                        <Button 
+                          size="sm" 
+                          className={parceiro.ativo !== false ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-600 hover:bg-green-700'}
+                          onClick={() => handleToggleAtivo(parceiro)}
+                          disabled={actionLoading}
+                          data-testid={`toggle-${parceiro.id}`}
+                          title={parceiro.ativo !== false ? 'Desativar parceiro' : 'Ativar parceiro'}
+                        >
+                          <Power className="h-4 w-4" />
+                          <span className="ml-1 text-xs">{parceiro.ativo !== false ? 'Desativar' : 'Ativar'}</span>
+                        </Button>
                       )}
                     </div>
                   </td>
