@@ -651,10 +651,18 @@ async def get_plano_campanha(empresa_id: str, campaign_id: str):
     if db is None:
         return {"planos_por_setor": {}}
     
+    # Buscar em planos_acao (collection padrão)
     planos = await db.planos_acao.find(
         {"empresa_id": empresa_id, "campaign_id": campaign_id},
         {"_id": 0}
     ).to_list(100)
+    
+    # Se não encontrar, buscar em planos_acao_nr1 (usado pelo demo seed)
+    if not planos:
+        planos = await db.planos_acao_nr1.find(
+            {"empresa_id": empresa_id, "campaign_id": campaign_id},
+            {"_id": 0}
+        ).to_list(100)
     
     # Organizar por setor
     planos_por_setor = {}

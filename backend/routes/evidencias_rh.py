@@ -1353,7 +1353,19 @@ async def get_high_risk_sectors(
     config = await deps.db.telepsico_configs.find_one({"tenant_id": tenant_id}, {"_id": 0})
     threshold = config.get("risk_threshold", "alto") if config else "alto"
     
-    # Build query for campaigns (rounds)
+    high_risk_sectors = []
+    
+    # First, try to get from high_risk_sectors collection (populated by demo seed or other sources)
+    hr_query = {"company_id": tenant_id}
+    if round_id:
+        hr_query["round_id"] = round_id
+    
+    cached_sectors = await deps.db.high_risk_sectors.find(hr_query, {"_id": 0}).to_list(100)
+    
+    if cached_sectors:
+        return cached_sectors
+    
+    # Fallback: Build query for campaigns (rounds) from survey_campaigns
     campaign_query = {"tenant_id": tenant_id, "status": "closed"}
     if round_id:
         campaign_query["id"] = round_id
@@ -1361,7 +1373,12 @@ async def get_high_risk_sectors(
     # Get closed campaigns
     campaigns = await deps.db.survey_campaigns.find(campaign_query, {"_id": 0}).sort("end_date", -1).to_list(10)
     
-    high_risk_sectors = []
+    # Also try nr1_campaigns
+    if not campaigns:
+        nr1_query = {"company_id": tenant_id, "status": {"$in": ["closed", "encerrada"]}}
+        if round_id:
+            nr1_query["id"] = round_id
+        campaigns = await deps.db.nr1_campaigns.find(nr1_query, {"_id": 0}).sort("end_date", -1).to_list(10)
     
     for campaign in campaigns:
         # Get responses grouped by sector
@@ -2435,7 +2452,7 @@ async def generate_ata_qrcode(ata_id: str, current_user: dict = Depends(get_curr
         raise HTTPException(status_code=404, detail="Ata não encontrada")
     
     # Generate check-in URL
-    base_url = os.environ.get("APP_URL", "https://nr1-social-test.preview.emergentagent.com")
+    base_url = os.environ.get("APP_URL", "https://demo-reports-sales.preview.emergentagent.com")
     checkin_url = f"{base_url}/checkin/{ata_id}"
     
     # Generate QR code

@@ -572,6 +572,425 @@ async def criar_certificados(db):
     print(f"✅ {len(certificados_data)} certificados criados")
 
 
+# ============ NOVA SEÇÃO: CAMPANHAS NR-1 COM DADOS COMPLETOS ============
+
+NR1_CAMPAIGN_ID = "nr1-camp-demo-001"
+
+async def criar_campanha_nr1_completa(db, setores_ids, colaboradores):
+    """
+    Cria uma campanha NR-1 completa com:
+    - Campanha finalizada
+    - Respostas de colaboradores
+    - Resultados por setor calculados
+    - Resultado geral da empresa
+    """
+    now = datetime.now(timezone.utc)
+    
+    # 1. Criar a campanha NR-1
+    campanha = {
+        "id": NR1_CAMPAIGN_ID,
+        "company_id": DEMO_COMPANY_ID,
+        "tenant_id": DEMO_COMPANY_ID,
+        "name": "Avaliação de Riscos Psicossociais NR-1 - 2025",
+        "description": "Avaliação anual de riscos psicossociais conforme NR-1",
+        "status": "closed",  # encerrada
+        "type": "avaliacao_nr1",
+        "start_date": (now - timedelta(days=45)).isoformat(),
+        "end_date": (now - timedelta(days=15)).isoformat(),
+        "total_employees": 160,
+        "total_responses": 142,
+        "participation_rate": 88.75,
+        "is_demo": True,
+        "created_at": (now - timedelta(days=50)).isoformat(),
+        "updated_at": (now - timedelta(days=15)).isoformat()
+    }
+    
+    await db.nr1_campaigns.update_one(
+        {"id": NR1_CAMPAIGN_ID},
+        {"$set": campanha},
+        upsert=True
+    )
+    print(f"✅ Campanha NR-1 criada: {campanha['name']}")
+    
+    # 2. Criar respostas para cada colaborador (142 de 160)
+    # As 15 perguntas padrão do questionário NR-1 (escala 1-5)
+    respondentes = random.sample(colaboradores, 142)
+    
+    for colab in respondentes:
+        # Gerar respostas baseadas no setor (alguns setores terão risco maior)
+        setor_id = colab.get("setor_id", "")
+        
+        # Setores com maior risco (simular problemas)
+        if "setor-demo-001" in setor_id or "setor-demo-004" in setor_id:  # Produção e Logística
+            base_score = random.uniform(3.0, 4.5)  # Risco alto
+        elif "setor-demo-003" in setor_id or "setor-demo-009" in setor_id:  # Administrativo e Manutenção
+            base_score = random.uniform(2.5, 3.8)  # Risco médio
+        else:
+            base_score = random.uniform(1.5, 3.0)  # Risco baixo
+        
+        # Gerar respostas para as 15 perguntas
+        answers = {}
+        total_score = 0
+        for q in range(1, 16):
+            # Adicionar variação aleatória
+            score = max(1, min(5, int(base_score + random.uniform(-1.5, 1.5))))
+            answers[f"q{q}"] = score
+            total_score += score
+        
+        resposta = {
+            "id": f"resp-demo-{colab['id']}",
+            "campaign_id": NR1_CAMPAIGN_ID,
+            "company_id": DEMO_COMPANY_ID,
+            "employee_id": colab["id"],
+            "department_id": colab.get("setor_id"),
+            "setor": colab.get("setor_id"),
+            "answers": answers,
+            "total_score": total_score,
+            "risk_level": "high" if total_score > 50 else "medium" if total_score > 35 else "low",
+            "submitted_at": (now - timedelta(days=random.randint(15, 40))).isoformat(),
+            "is_demo": True,
+            "created_at": (now - timedelta(days=random.randint(15, 40))).isoformat()
+        }
+        
+        await db.nr1_responses.update_one(
+            {"id": resposta["id"]},
+            {"$set": resposta},
+            upsert=True
+        )
+    
+    print(f"✅ {len(respondentes)} respostas NR-1 criadas")
+    
+    # 3. Calcular e criar resultados por setor
+    setor_results = []
+    setor_names = {
+        "setor-demo-001": "Produção",
+        "setor-demo-002": "Comercial",
+        "setor-demo-003": "Administrativo",
+        "setor-demo-004": "Logística",
+        "setor-demo-005": "Financeiro",
+        "setor-demo-006": "Recursos Humanos",
+        "setor-demo-007": "Tecnologia da Informação",
+        "setor-demo-008": "Qualidade",
+        "setor-demo-009": "Manutenção",
+        "setor-demo-010": "Atendimento ao Cliente"
+    }
+    
+    for setor_id in setores_ids:
+        # Contar colaboradores e respostas do setor
+        colabs_setor = [c for c in colaboradores if c.get("setor_id") == setor_id]
+        resps_setor = [c for c in respondentes if c.get("setor_id") == setor_id]
+        
+        total_setor = len(colabs_setor)
+        resp_setor = len(resps_setor)
+        
+        # Verificar regra de anonimato (mínimo 5 respostas)
+        if resp_setor >= 5:
+            # Calcular score médio do setor
+            if setor_id in ["setor-demo-001", "setor-demo-004"]:
+                score = random.uniform(65, 82)
+                faixa = "alto"
+                fatores = [
+                    "Sobrecarga de trabalho elevada",
+                    "Pressão por metas",
+                    "Jornada excessiva"
+                ]
+            elif setor_id in ["setor-demo-003", "setor-demo-009"]:
+                score = random.uniform(45, 64)
+                faixa = "médio"
+                fatores = [
+                    "Falta de autonomia",
+                    "Comunicação deficiente"
+                ]
+            else:
+                score = random.uniform(20, 44)
+                faixa = "baixo"
+                fatores = []
+            
+            anonimato_ok = True
+            motivo = None
+        else:
+            score = None
+            faixa = None
+            fatores = []
+            anonimato_ok = False
+            motivo = "Setor com menos de 5 respostas não entra no relatório por anonimato"
+        
+        result = {
+            "id": f"sr-demo-{setor_id}",
+            "campaign_id": NR1_CAMPAIGN_ID,
+            "empresa_id": DEMO_COMPANY_ID,
+            "setor_id": setor_id,
+            "setor_nome": setor_names.get(setor_id, setor_id),
+            "total_colaboradores_setor": total_setor,
+            "total_respondentes_setor": resp_setor,
+            "taxa_participacao_setor": round((resp_setor / total_setor * 100) if total_setor > 0 else 0, 1),
+            "score_setor": round(score, 1) if score else None,
+            "faixa_risco_setor": faixa,
+            "fatores_criticos": fatores,
+            "anonimato_ok": anonimato_ok,
+            "motivo_anonimato": motivo,
+            "is_demo": True,
+            "created_at": (now - timedelta(days=14)).isoformat()
+        }
+        
+        await db.nr1_sector_results.update_one(
+            {"id": result["id"]},
+            {"$set": result},
+            upsert=True
+        )
+        setor_results.append(result)
+    
+    print(f"✅ {len(setor_results)} resultados de setor criados")
+    
+    # 4. Criar resultado consolidado da empresa
+    setores_com_anonimato = [s for s in setor_results if s["anonimato_ok"]]
+    scores_validos = [s["score_setor"] for s in setores_com_anonimato if s["score_setor"]]
+    
+    media_empresa = sum(scores_validos) / len(scores_validos) if scores_validos else 0
+    
+    company_result = {
+        "id": f"cr-demo-{DEMO_COMPANY_ID}",
+        "campaign_id": NR1_CAMPAIGN_ID,
+        "empresa_id": DEMO_COMPANY_ID,
+        "media_risco_empresa": round(media_empresa, 1),
+        "faixa_risco_empresa": "alto" if media_empresa >= 60 else "médio" if media_empresa >= 40 else "baixo",
+        "total_setores": len(setor_results),
+        "setores_com_anonimato_ok": len(setores_com_anonimato),
+        "setores_insuficientes_anonimato": len(setor_results) - len(setores_com_anonimato),
+        "setores_alto_risco": len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "alto"]),
+        "setores_medio_risco": len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "médio"]),
+        "setores_baixo_risco": len([s for s in setores_com_anonimato if s["faixa_risco_setor"] == "baixo"]),
+        "taxa_participacao_geral": 88.75,
+        "min_respostas_anonimato": 5,
+        "is_demo": True,
+        "created_at": (now - timedelta(days=14)).isoformat()
+    }
+    
+    await db.nr1_company_results.update_one(
+        {"id": company_result["id"]},
+        {"$set": company_result},
+        upsert=True
+    )
+    print(f"✅ Resultado consolidado da empresa criado (Risco: {company_result['faixa_risco_empresa']})")
+    
+    return campanha
+
+
+async def criar_high_risk_sectors(db, setores_ids):
+    """
+    Cria registros de setores de alto risco para a página de Setores de Risco
+    """
+    now = datetime.now(timezone.utc)
+    
+    high_risk_data = [
+        {
+            "setor_id": "setor-demo-001",
+            "setor_name": "Produção",
+            "risk_level": "critico",
+            "risk_score": 78,
+            "employee_count": 25,
+            "response_count": 22
+        },
+        {
+            "setor_id": "setor-demo-004",
+            "setor_name": "Logística",
+            "risk_level": "alto",
+            "risk_score": 68,
+            "employee_count": 18,
+            "response_count": 16
+        },
+        {
+            "setor_id": "setor-demo-009",
+            "setor_name": "Manutenção",
+            "risk_level": "alto",
+            "risk_score": 62,
+            "employee_count": 12,
+            "response_count": 10
+        }
+    ]
+    
+    for item in high_risk_data:
+        doc = {
+            "id": f"hrs-demo-{item['setor_id']}",
+            "sector_id": item["setor_id"],
+            "sector_name": item["setor_name"],
+            "company_id": DEMO_COMPANY_ID,
+            "round_id": NR1_CAMPAIGN_ID,
+            "round_name": "Avaliação NR-1 2025",
+            "risk_level": item["risk_level"],
+            "risk_score": item["risk_score"],
+            "employee_count": item["employee_count"],
+            "response_count": item["response_count"],
+            "has_preventive_plan": random.choice([True, False]),
+            "preventive_plan_id": f"plan-demo-{item['setor_id']}" if random.choice([True, False]) else None,
+            "is_demo": True,
+            "created_at": (now - timedelta(days=14)).isoformat()
+        }
+        
+        await db.high_risk_sectors.update_one(
+            {"id": doc["id"]},
+            {"$set": doc},
+            upsert=True
+        )
+    
+    print(f"✅ {len(high_risk_data)} setores de alto risco criados")
+
+
+async def criar_planos_acao(db, setores_ids):
+    """
+    Cria planos de ação para os setores de alto risco
+    """
+    now = datetime.now(timezone.utc)
+    
+    planos = [
+        {
+            "setor_id": "setor-demo-001",
+            "setor_name": "Produção",
+            "nivel_risco": "alto",
+            "acoes": [
+                {"id": "acao_001", "titulo": "Rodízio de Tarefas", "status": "em_andamento"},
+                {"id": "acao_002", "titulo": "Ginástica Laboral", "status": "concluida"},
+                {"id": "acao_003", "titulo": "Reunião de Feedback", "status": "pendente"}
+            ]
+        },
+        {
+            "setor_id": "setor-demo-004",
+            "setor_name": "Logística",
+            "nivel_risco": "alto",
+            "acoes": [
+                {"id": "acao_004", "titulo": "Otimização de Rotas", "status": "concluida"},
+                {"id": "acao_005", "titulo": "Treinamento de Ergonomia", "status": "em_andamento"}
+            ]
+        },
+        {
+            "setor_id": "setor-demo-009",
+            "setor_name": "Manutenção",
+            "nivel_risco": "moderado",
+            "acoes": [
+                {"id": "acao_006", "titulo": "Check-list de Segurança", "status": "concluida"},
+                {"id": "acao_007", "titulo": "Pausas Programadas", "status": "pendente"}
+            ]
+        }
+    ]
+    
+    for plano in planos:
+        plano_id = f"plano-demo-{plano['setor_id']}"
+        doc = {
+            "id": plano_id,
+            "empresa_id": DEMO_COMPANY_ID,
+            "campaign_id": NR1_CAMPAIGN_ID,
+            "setor_id": plano["setor_id"],
+            "setor_name": plano["setor_name"],
+            "nivel_risco": plano["nivel_risco"],
+            "acoes": plano["acoes"],
+            "status": "ativo",
+            "is_demo": True,
+            "created_at": (now - timedelta(days=10)).isoformat(),
+            "updated_at": now.isoformat()
+        }
+        
+        await db.planos_acao_nr1.update_one(
+            {"id": plano_id},
+            {"$set": doc},
+            upsert=True
+        )
+    
+    print(f"✅ {len(planos)} planos de ação criados")
+
+
+async def criar_evidencias_documentos(db):
+    """
+    Cria documentos de evidência para a Central de Evidências
+    """
+    now = datetime.now(timezone.utc)
+    
+    documentos = [
+        {
+            "type": "ata",
+            "title": "Ata de Reunião - Comitê NR-1 Janeiro/2025",
+            "description": "Reunião mensal do comitê de segurança do trabalho",
+            "status": "signed",
+            "required_signatures": 5,
+            "completed_signatures": 5
+        },
+        {
+            "type": "plano_acao",
+            "title": "Plano de Ação - Setor Produção",
+            "description": "Plano de mitigação de riscos psicossociais",
+            "status": "signed",
+            "required_signatures": 3,
+            "completed_signatures": 3
+        },
+        {
+            "type": "relatorio",
+            "title": "Relatório de Risco Psicossocial - Q4/2024",
+            "description": "Análise completa dos riscos identificados",
+            "status": "signed",
+            "required_signatures": 2,
+            "completed_signatures": 2
+        },
+        {
+            "type": "politica",
+            "title": "Política de Prevenção ao Assédio",
+            "description": "Política institucional atualizada",
+            "status": "signed",
+            "required_signatures": 1,
+            "completed_signatures": 1
+        },
+        {
+            "type": "lista_presenca",
+            "title": "Lista de Presença - Treinamento NR-1 Gestores",
+            "description": "Participantes do treinamento obrigatório",
+            "status": "signed",
+            "required_signatures": 15,
+            "completed_signatures": 15
+        },
+        {
+            "type": "evidencia_campanha",
+            "title": "Ciência da Campanha Janeiro Branco",
+            "description": "Registro de ciência dos colaboradores",
+            "status": "partially_signed",
+            "required_signatures": 160,
+            "completed_signatures": 142
+        },
+        {
+            "type": "dossie",
+            "title": "Dossiê Completo - Avaliação NR-1 2025",
+            "description": "Compilação de todas as evidências da avaliação",
+            "status": "draft",
+            "required_signatures": 0,
+            "completed_signatures": 0
+        }
+    ]
+    
+    for i, doc in enumerate(documentos):
+        doc_id = f"evid-demo-{i+1:03d}"
+        evidence = {
+            "id": doc_id,
+            "empresa_id": DEMO_COMPANY_ID,
+            "type": doc["type"],
+            "title": doc["title"],
+            "description": doc["description"],
+            "content": f"<p>Conteúdo do documento: {doc['title']}</p>",
+            "status": doc["status"],
+            "version": 1,
+            "required_signatures": doc["required_signatures"],
+            "completed_signatures": doc["completed_signatures"],
+            "tags": ["NR-1", "2025", doc["type"]],
+            "is_demo": True,
+            "created_at": (now - timedelta(days=random.randint(5, 60))).isoformat(),
+            "updated_at": now.isoformat()
+        }
+        
+        await db.evidencias_nr1_documentos.update_one(
+            {"id": doc_id},
+            {"$set": evidence},
+            upsert=True
+        )
+    
+    print(f"✅ {len(documentos)} documentos de evidência criados")
+
+
 # ============ FUNÇÃO PRINCIPAL ============
 
 async def popular_empresa_demo():
@@ -591,7 +1010,7 @@ async def popular_empresa_demo():
         cargos_ids = await criar_cargos(db)
         
         # Criar pessoas
-        await criar_colaboradores(db, setores_ids, cargos_ids)
+        colaboradores = await criar_colaboradores(db, setores_ids, cargos_ids)
         await criar_gestores(db, setores_ids)
         
         # Criar conteúdo
@@ -603,6 +1022,16 @@ async def popular_empresa_demo():
         await criar_notificacoes_portal(db)
         await criar_certificados(db)
         
+        # ============ DADOS NR-1 PARA RELATÓRIOS ============
+        print("\n" + "-"*40)
+        print("📊 CRIANDO DADOS NR-1 PARA RELATÓRIOS")
+        print("-"*40)
+        
+        await criar_campanha_nr1_completa(db, setores_ids, colaboradores)
+        await criar_high_risk_sectors(db, setores_ids)
+        await criar_planos_acao(db, setores_ids)
+        await criar_evidencias_documentos(db)
+        
         print("\n" + "="*60)
         print("✅ EMPRESA DEMO POPULADA COM SUCESSO!")
         print("="*60)
@@ -610,9 +1039,16 @@ async def popular_empresa_demo():
         print(f"🔑 Senha: Demo123!")
         print(f"🏢 Empresa: {DEMO_COMPANY_NAME}")
         print("\n")
+        print("📑 RELATÓRIOS DISPONÍVEIS:")
+        print("  - Setores de Risco (/dashboard/empresa/relatorios/setores-de-risco)")
+        print("  - Plano de Ação NR-1 (/dashboard/empresa/plano-de-acao-nr1)")
+        print("  - Central de Evidências (/dashboard/empresa/central-evidencias)")
+        print("\n")
         
     except Exception as e:
         print(f"\n❌ Erro: {e}")
+        import traceback
+        traceback.print_exc()
         raise
     finally:
         client.close()

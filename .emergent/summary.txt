@@ -1,172 +1,199 @@
 <analysis>**original_problem_statement:**
-The user is developing NR-1 SOCIAL, a comprehensive HR management platform. The project follows a strict block-by-block development process for building the Portal do Colaborador (Employee Portal). The immediate goal is to fix a list of user-reported bugs and then proceed with the final feature blocks.
+The user initially requested to add a block of informational text to the client company's main dashboard. After completing this, the user provided a very detailed and extensive set of requirements to build a comprehensive, navigable, read-only Demonstration Mode for the platform. This mode is intended for prospective clients to explore the application's features using a pre-populated, realistic test company, without being able to make any changes. The experience should include lead-capture components.
+
+Following the implementation of the Demo Mode, the user provided a large list of 13 distinct bug reports and feature requests, with the highest priority being the ability to generate key reports (Risk Reports, Action Plans, Evidence Trails) for the demo company to facilitate sales presentations.
 
 **PRODUCT REQUIREMENTS:**
--   **Portal do Colaborador**: Implement a modern, scalable, and mobile-friendly employee portal.
--   **Block-by-Block Execution**: The agent MUST work on one block at a time, as defined by the user. After completing each block, a specific summary format must be provided.
--   **Bug Fixes**: A list of critical bugs related to navigation, data persistence, and error handling must be resolved with high priority.
--   **Mobile-First UI**: Implement a dedicated and intuitive mobile experience.
--   **Production Readiness**: All features must be robust. The user has expressed concerns about the application's behavior when the backend sleeps in the preview environment, and expects graceful error handling.
+-   **Demonstration Mode**: A fully-featured, read-only mode for a specific test company.
+    -   Must allow full navigation of the sidebar and pages.
+    -   Must block all write actions (create, edit, delete, upload, etc.).
+    -   Must be populated with rich, realistic data to showcase the platform's capabilities.
+    -   Should include elegant lead-capture mechanisms (floating card, info bar).
+-   **Report Generation for Demo**: The highest priority is to ensure that the demo company can generate critical reports like Risk Analysis, Action Plans, and Evidence Trails.
+-   **Bug Fixes**: Address a comprehensive list of UI/UX bugs and functional issues across the admin and company portals.
 
 **User's preferred language**: Portuguese (pt-BR). The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-The application is a full-stack platform using React, FastAPI, and MongoDB. A multi-panel login system and a role-based access control are in place. The core of the Portal do Colaborador is built, with functionalities for Telemedicine (Blocos 01-12), HR Communications (Blocos 13-14), and a dedicated mobile-first UI. The previous agent implemented Blocos 11 through 14, created a new mobile interface, and started addressing a list of user-reported bugs.
+The application is a stable full-stack HR platform (React, FastAPI, MongoDB). The core work in this session was the successful implementation of the Demo Mode.
+
+-   **Demo Mode Infrastructure**:
+    -   A dedicated demo user () with an  flag in their JWT.
+    -   A React Context () and a global Axios interceptor that blocks , , , and  requests when  is true, showing a toast notification.
+    -   A data seeding script () that populates a test company (Tech Solutions Brasil Ltda) with extensive data (160 collaborators, sectors, roles, etc.).
+    -   UI components for lead capture () and branding ().
+-   **Bug Fixes**: Several bugs from the user's list have been fixed, including table scroll issues, broken filters, and incorrect UI elements in the admin panel.
 
 **Last working item**:
--   **Last item agent was working**: Addressing the user's concern about errors occurring when the backend sleeps in the preview environment. The agent explained that this is specific to the development environment and will not happen in production. To improve user experience in case of any connection issue, the agent started implementing a global error handling mechanism.
+-   **Last item agent was working**: The agent was working through a long list of bugs provided by the user (message #344). The last action was investigating the main priority: making the report generation pages functional. The agent confirmed the pages exist but are empty because the demo company lacks the necessary evaluation/campaign data. The user's last message was continuar (continue). The immediate next step is to solve the data dependency for the reports.
 -   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: both. The frontend needs to be tested to ensure the new error component () is displayed correctly when an API call fails. The backend testing is not directly applicable to this UI-centric error handling task.
+-   **Agent Testing Done**: N (for the overall task, but yes for individual bug fixes)
+-   **Which testing method agent to use?**: backend testing agent. The agent needs to create a script to seed the database with evaluation and campaign data for the demo company. Then, use the screenshot tool to verify that the report pages (, , ) are populated with data.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: User-reported bugs from message #245 (P0)**
-    -   **Description**: The user provided a list of bugs found in the application. The previous agent started fixing them, but verification is still needed for all of them. This is the highest priority.
--   **Issue 2: Cadastro form data is not retained (P1)**
-    -   **Description**: User reported that after filling out the Meu Cadastro form, the information is saved but later the form appears blank again. This is likely related to frontend state management when the API call to fetch data fails on page load (due to the sleeping backend).
+This list is derived from the user's message #344. The highest priority is enabling the reports.
+
+-   **Issue 1: Reports are empty for Demo Company (P0 - HIGHEST PRIORITY)**
+-   **Issue 2: Error on saving a new collaborator (P1)**
+-   **Issue 3: Dossier PDF from campaign archives is empty (P1)**
+-   **Issue 4: Meeting minutes ('ata') flow is incomplete (P1)**
+-   **Issue 5: Admin Portal: Items stuck in pendente status (P2)**
+-   **Issue 6: Policies & Comunicados: Relatórios button gives an error (P2)**
+-   **Issue 7: Invite link for new user is not handled correctly (P2)**
+-   **Issue 8: Company settings: cargos (roles) needs a selection box like setores (P3)**
+-   **Issue 9: Company settings: Add more segments to Empresas Parceiras (P3)**
+-   **Issue 10: Campaign evaluation: Cannot select turnos (shifts) (P3)**
 
 **Issues Detail:**
--   **Issue 1: User-reported bugs from message #245**
-    -   **Attempted fixes**:
-        -   **Notificações page error**: Created  and its route. The link in the mobile nav was updated.
-        -   **Certificado page 404**: Created , its route, and a backend endpoint .
-        -   **Início button on mobile nav**: Logic was added to the  component to handle navigation.
-        -   **Wrong cancellation term**: Corrected the text from 30 dias to 12 meses in the backend file .
-        -   **Date of birth off-by-one error**: Implemented a fix in  and  to handle timezone differences during date formatting.
-        -   **Galeria error**: Added a check for  in .
-        -   **Errors when backend is sleeping**: Started implementing a global Axios error handler and created the  component. This is the **Last working item**.
+-   **Issue 1: Reports are empty for Demo Company (P0)**
+    -   **Attempted fixes**: The agent identified that the pages for Risk Reports, Action Plans, and Evidence Trails exist but are empty because the demo company has no completed assessment campaigns.
     -   **Next debug checklist**:
-        1.  Complete the global Axios interceptor to catch network errors and display the  component.
-        2.  Systematically test every single bug reported by the user in message #245 to confirm the fixes are working and haven't introduced regressions.
-        3.  Test the Meu Cadastro flow to see if the data retention issue is resolved by the new error handling.
-    -   **Why fix this issue and what will be achieved with the fix?**: Resolving these bugs is critical for application stability and usability, directly addressing user feedback and unblocking further development.
+        1.  Analyze the backend logic for generating these reports to understand the exact data dependencies (e.g., completed surveys, risk scores).
+        2.  Enhance the  script to create and complete a mock Avaliação de Riscos campaign for the demo company. This should include creating survey responses for multiple employees across different sectors.
+        3.  Ensure the seeded data generates varied risk levels (critical, high, medium) to properly showcase the reports.
+        4.  Verify by logging in as the demo user and navigating to the report pages.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is the user's top priority. Fixing it will make the Demo Mode fully effective as a sales tool, which is the ultimate goal.
     -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: Y (several bugs reported at once)
     -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on other issue**: No.
--   **Issue 2: Cadastro form data is not retained**
-    -   **Attempted fixes**: None directly, but the work on the global error handler is a preliminary step.
+-   **Issue 2: Error on saving a new collaborator (P1)**
+    -   **Attempted fixes**: The agent fixed the related issue of sector/shift dropdowns being empty. It was suspected the save error was due to these required fields being blank.
     -   **Next debug checklist**:
-        1.  Reproduce the issue: Log in, fill the Meu Cadastro form, wait for some time (for the preview environment to sleep), and then refresh the page or navigate back to it.
-        2.  Investigate the state management in . Ensure that loading states are handled correctly and that API call failures don't just reset the form to blank. The global error handler should provide a better user experience than a blank form.
-    -   **Why fix this issue and what will be achieved with this?**: This provides a core user experience improvement, ensuring user data feels persistent and safe.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: Y
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Blocked on other issue**: Issue 1 (Global Error Handler).
+        1.  Log in as a standard company user (not demo user).
+        2.  Go to Gestão de Colaboradores and attempt to add a new employee, filling all fields.
+        3.  If the error persists, check the browser's network tab for the exact API error response from .
+        4.  Inspect the backend logs for validation errors or database exceptions.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical bug in the core functionality of the application.
+    -   **Status**: TESTING PENDING
+    -   **Should Test frontend/backend/both after fix?**: Both.
+-   **Issue 3: Dossier PDF from campaign archives is empty (P1)**
+    -   **Attempted fixes**: Agent investigated and found the backend endpoint  exists. The problem is likely a lack of associated documents/evidence in the seeded campaign data.
+    -   **Next debug checklist**: This is related to Issue #1. When seeding the mock campaign data, also create and associate mock evidence documents (e.g., signed attendance lists, policy acknowledgments) with it.
+    -   **Status**: BLOCKED (on Issue #1)
+-   **Issue 4: Meeting minutes ('ata') flow is incomplete (P1)**
+    -   **Attempted fixes**: The agent identified the backend logic and added a frontend button (Arquivar em Evidências) that appears after a meeting is completed and the minutes are signed.
+    -   **Next debug checklist**:
+        1.  As a company user, create a meeting, add participants, and mark it as completed.
+        2.  Simulate participant signatures (if this logic exists, otherwise assume it's done).
+        3.  Verify the Gerar Ata and Arquivar em Evidências buttons appear and function correctly.
+    -   **Status**: USER VERIFICATION PENDING
+-   **Issue 5 to 10**: These are lower priority and have not been investigated yet. The next agent should follow the user's list from message #344 to address them after the P0/P1 issues are resolved.
 
 **In progress Task List**:
--   **Task 1: Complete the global Axios error handler (P0)**
-    -   **Description**: Finalize the implementation of a global interceptor for  that will catch network errors (e.g., when the backend is unavailable) and set a global state to display a user-friendly error message () instead of letting the application crash or show blank pages.
-    -   **Where to resume**:
-        -   Create a new file, e.g., .
-        -   In this file, create an axios instance and add a response interceptor.
-        -   The interceptor should check for network errors and update a global state/context.
-        -   Wrap the main  component with a context provider that manages the connection error state.
-        -   Render the  component conditionally in  based on the context's state.
-    -   **What will be achieved with this?**: A much more resilient frontend that provides a better user experience during temporary backend unavailability, directly addressing a key user concern.
+-   **Task 1: Complete User's Bug/Feature List (P0)**
+    -   **Description**: Work through the prioritized list of issues provided by the user in message #344, starting with enabling report generation.
+    -   **Where to resume**: Start with Issue 1: Reports are empty for Demo Company.
+    -   **What will be achieved with this?**: This will fulfill the user's primary goal of having a functional and impressive demo environment for sales presentations.
     -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Blocked on something**: No.
+    -   **Should Test frontend/backend/both after fix?**: Both.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **(P0) Bloco 15**: Notificações e comportamento mobile/PWA (Notifications and mobile/PWA behavior). This is the next planned feature block after all bugs are resolved and verified.
+    -   **(P1) Bloco 15**: Notificações e comportamento mobile/PWA.
+    -   **(P2)** Implement the remaining items from the user's bug list (Issues 8, 9, 10).
 -   **Future Tasks (Backlog):**
-    -   **(P1) Execute Clube de Indicação Module**: This major feature remains **BLOCKED** by the user.
-    -   **(P2) Implement Real Email/SMS Notifications**: Replace current in-app notifications with a production-ready notification service.
-    -   **(P2) Refactor Monolithic Files**: Decompose large files like  into smaller, more focused modules.
+    -   **(P1) Execute Clube de Indicação Module**: BLOCKED by the user.
+    -   **(P2) Implement Real Email/SMS Notifications**: Replace in-app notifications with a service like SendGrid or Twilio.
+    -   **(P2) Refactor Monolithic Files**: Decompose large files like  and  (2000+ lines).
 
 **Completed work in this session**
--   **Bloco 11 - Familiares e sua cobrança**: Completed and tested the feature for managing dependents in the telemedicine plan.
--   **Bloco 12 - Aceites com trilha de ciência**: Implemented an auditable acceptance tracking module.
--   **Bloco 13 - Convocações, Atas, Treinamentos e Certificados**: Implemented modules for HR administrative tasks.
--   **Bloco 14 - Campanhas, Avaliações, Notícias, Galeria e Espaço Social**: Implemented the internal communication and engagement modules.
--   **Mobile UI Implementation**: Developed a new, dedicated mobile-first home screen and navigation structure.
--   **Partial Bug Fixes**: Started implementing fixes for a list of user-reported bugs.
--   **Login Bug Investigation**: Confirmed that a previously reported login panel bug has already been resolved.
-
-**Earlier issues found/mentioned but not fixed**
--   **Issue 1: Cadastro form data is not retained**
-    -   **Debug checklist**: See Issues Detail section above.
-    -   **Why to solve this issue and what will be achieved with this?**: To prevent user frustration and data loss perception, making the application feel more reliable.
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Is recurring issue?**: Y.
-
-**Known issue recurrence from previous fork**
--   None.
+-   **Feature: Comprehensive Demo Mode**:
+    -   Implemented a read-only navigation mode for a specific demo user.
+    -   Blocked all write actions (, , , etc.) via a global Axios interceptor.
+    -   Created a data seeding script () to populate the demo environment with realistic data.
+    -   Enabled sidebar navigation that was previously blocked for read-only users.
+    -   Added lead capture form () and a persistent info bar ().
+    -   Added a Modo Demonstração badge in the UI for clarity.
+-   **Feature: Added Informational Content**: Populated the main client company dashboard () with user-provided text.
+-   **UI Fix: Horizontal Scroll on Admin Tables**:
+    -   Fixed the  page by adding .
+    -   Fixed the  page similarly.
+-   **Feature: Partner Activation Toggle**: Added a button to activate/deactivate partner companies on the admin page.
+-   **Bug Fixes**:
+    -   **Representantes Admin Page**: Fixed an issue where the Pendentes tab would show no results due to a filter mismatch ('pendentes' vs 'pendente').
+    -   **Configurações de Setores**: Fixed a bug where clicking Selecionar Todos multiple times would duplicate entries.
+    -   **Cadastro Colaborador / Responder Pesquisa**: Fixed an issue where dropdowns for 'Setor' and 'Turno' would not open or were empty due to missing data for the test company and z-index issues.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend**: React, , , , mobile-responsive design, conditional rendering based on device type.
--   **Backend**: FastAPI, Pydantic.
--   **Database**: MongoDB.
--   **Error Handling**: Implementing a global  interceptor for graceful network error handling.
--   **Authentication**: JWT-based Role-Based Access Control (RBAC).
+-   **Global Axios Interceptors**: A  was implemented in  to intercept and cancel outgoing write requests (, , etc.) if the user is in demo mode, providing a centralized way to enforce read-only behavior.
+-   **React Context for Global State**: A new  was created to provide the  status to any component in the app, which controls the visibility of demo-specific UI and behavior.
+-   **Data Seeding**: Extensive use of a Python script with the  library to create a large, realistic dataset for the demo company, making the demonstration much more compelling.
+-   **JWT Custom Claims**: The  boolean flag is added as a custom claim to the user's JWT upon login, which is then used by the frontend to activate the demo mode.
 
 **key DB schema**
--   **telemedicina_...**: , , 
--   **Bloco 13**: , , , 
--   **Bloco 14**: , , , , 
+-   **users**: Added  (defaults to ).
+-   **demo_leads**: New collection to store submissions from the demo mode's lead capture form. Schema: .
 
 **changes in tech stack**
 -   None.
 
 **All files of reference**
--   : Main entry point for the employee portal, contains mobile detection logic.
--   : New component for displaying connection errors.
--   : Where new routes and the global error handler will be integrated.
--   : File to investigate for the date and data retention bugs.
--   : Contains the term that was corrected.
--   User bug report message #245 in the history.
+-   : **Critical file** containing the global request interceptor for demo mode.
+-   : Manages the global state for demo mode.
+-   : Script that creates the entire demo environment. Key to solving the report generation issue.
+-   : File where the tab filtering logic was fixed.
+-   : File where the horizontal scroll and toggle button were added.
+-   User's bug list is in **Chat Message #344**.
 
 **Areas that need refactoring**:
--   ****: This file remains a monolith and should be broken down.
--   **Frontend State Management**: The bug with the Meu Cadastro form disappearing suggests that the frontend state management could be more robust, perhaps by using a state management library or more resilient  patterns.
+-   : This file is over 2000 lines long and handles a lot of state and logic. It should be broken down into smaller components and hooks.
+-   : This large backend file could still benefit from being broken down into smaller, more manageable modules.
 
 **key api endpoints**
--    (new)
--   All endpoints related to Blocos 13 and 14 are now active.
+-   : (NEW) Saves a new lead captured from the demo mode floating card.
+-   : (MODIFIED) Now returns an  flag in the user data if the user is a demo user.
+-   : (NEW) Toggles the  status of a partner company.
 
 **Critical Info for New Agent**
--   **Priority 1: Bug Fixes**: The user has provided a clear list of bugs. Your immediate task is to finish implementing the fixes (especially the global error handler) and then thoroughly test *every single item* on that list to ensure they are resolved. Do not move on to new features until these bugs are confirmed fixed.
--   **Backend Sleeping is Normal (in Preview)**: The user is aware that the backend can sleep in the test environment. The goal is not to prevent this, but to make the frontend handle it gracefully, which is the purpose of the global error handler you are completing.
--   **Strict Block-by-Block Workflow**: Once the bugs are fixed, remember that the user is extremely strict about the block-by-block process. Complete one block, deliver the summary, and wait for instructions.
+-   **Your #1 Priority**: Make the reports (Risk, Action Plan, Evidence Trail) functional for the demo user. This is not a UI bug; it requires seeding the database with mock evaluation/campaign data. Your main focus should be on enhancing the  script.
+-   **Understand Demo Mode**: The read-only functionality is handled by a global Axios interceptor in . Do not try to disable buttons one by one; the interceptor is the source of truth for blocking actions.
+-   **Follow the Bug List**: After fixing the reports, continue down the prioritized list of issues from message #344. The user expects all of them to be resolved.
 
 **documents and test reports created in this job**
--    (updated after each block completion)
--   
--   Test reports from  are in .
+-    (Updated)
+-    (New)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Msg 322)**: Asked if the backend will also sleep in production, expressing concern that users will encounter errors. (PENDING full resolution).
-2.  **User (Msg 245)**: Provided a detailed list of 9 bugs found during testing, including navigation errors, data formatting issues, and problems when the backend is sleeping. (IN PROGRESS).
-3.  **User (Msg 180)**: Requested specific adjustments for the mobile version, focusing on two main buttons (Portal, Telemedicina) and noting that the final Telemedicine link is pending. (Completed).
-4.  **User (Msg 177)**: Informed that credit was added. (Acknowledged).
-5.  **User (Msg 120, 119)**: Provided the definitions for Bloco 14 and Bloco 15. (Completed Bloco 14).
-6.  **User (Msg 117)**: Provided the definition for Bloco 13. (Completed).
-7.  **User (Msg 62)**: Provided the definition for Bloco 12. (Completed).
+1.  **User**: (Message #523) continuar (Continue). *Status: Pending. This is the green light to continue working on the bug list.*
+2.  **User**: (Message #481) Populated data for test company.
+3.  **User**: (Message #376) adicionado credito (credit added).
+4.  **User**: (Message #347) Confirmed priorities: 1 sim 2 escolha uma empresa teste 3 claro qye sao prioridade maxima é o auge do processo (1 yes, 2 choose a test company, 3 of course they are maximum priority it's the peak of the process). *Status: Actioned. Agent is working on this.*
+5.  **User**: (Message #344) Provided a long, detailed list of 13 bugs and feature requests, emphasizing the need to generate reports for a presentation. *Status: In Progress.*
+6.  **User**: (Message #328) Reported a missing horizontal scrollbar on the  page. *Status: Completed.*
+7.  **User**: (Message #284) Reported a missing horizontal scrollbar on the Empresas Parceiras admin page to access action buttons. *Status: Completed.*
+8.  **User**: (Message #283) No message content.
+9.  **User**: (Message #53) sim (yes). *Status: Completed.*
+10. **User**: (Message #50) Provided the detailed prompt to create the entire Demo Mode. *Status: Completed.*
 
 **Project Health Check:**
--   **Broken**: Yes. While many features are implemented, the user-reported bugs (navigation errors, data loss, 404s) mean the application is not in a stable state.
--   **Mocked**: No.
+-   **Broken**: No. The application is stable. The primary broken functionality (empty reports) is due to a lack of specific data in the demo environment, which is the current task to resolve.
+-   **Mocked**: Yes, the entire Demo Mode relies on a large set of realistic but mocked data generated by a Python script.
 
 **3rd Party Integrations**
--   : PDF generation.
+-   : Used for PDF generation.
 -   : Password hashing.
+-   : Used in the new data seeding script.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES (for feature blocks 11-14)
+-   **Testing agent used after significant changes**: NO. The agent performed extensive manual testing via screenshots for the Demo Mode and bug fixes.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: []
--   **Known regressions**: The list of bugs reported by the user in message #245 constitutes a set of known regressions or issues.
+-   **Known regressions**: None.
 
 **Credentials to test flow:**
--   All necessary credentials for , /RH, and  roles are available in .
--   **Password for all test users**: 
+-   **Demo User**:
+    -   Email: 
+    -   Password: 
+-   **Admin & Regular Company Users**: Credentials are in .
+-   **Password for all other test users**: 
 
 **What agent forgot to execute**
--   The agent did not explicitly start working on the Cadastro do colaborador data retention issue reported by the user. While the global error handler is related, the specific problem of the form clearing its data needs a dedicated investigation and fix.</analysis>
+The agent has not yet addressed all items from the user's comprehensive bug list in message #344. The unaddressed items are:
+-   Adding a cargos (roles) selection box similar to setores.
+-   Adding more segments to Empresas Parceiras.
+-   Fixing the inability to select turnos in a campaign evaluation.
+-   Fixing the workflow for pendente items in the admin's view of the employee portal.
+-   Correctly handling the invitation link for a new user.</analysis>
