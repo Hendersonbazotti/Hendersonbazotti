@@ -1,6 +1,48 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (11/Março/2026) - CONTEÚDO DASHBOARD EMPRESA ✅
+
+### Tarefa Concluída:
+**Adicionado conteúdo informativo completo ao Dashboard da Empresa Cliente**
+
+O dashboard principal da empresa (`/dashboard/empresa`) foi preenchido com o texto institucional completo sobre a plataforma NR-1 Social, substituindo a página em branco anterior.
+
+### Conteúdo Implementado:
+
+1. **Header com Saudação**
+   - "Olá, [nome]!" personalizado
+   - Logo NR-1 Social
+   - Nome da empresa
+
+2. **Card Principal com Título**
+   - "Plataforma inteligente, automatizada e preparada para a realidade da NR-1"
+   - Gradiente teal profissional
+
+3. **Seções Informativas:**
+   - **Introdução**: Sobre evidências fiscais, trabalhistas, administrativas e jurídicas
+   - **Governança e Compliance**: Rastreabilidade e planos de ação
+   - **Portal do Colaborador**: Comunicação individualizada e documentada
+   - **Simplicidade**: Operação prática com poucos cliques
+   - **Trilha de Capacitação**: 10 vídeos de 30 min para treinamento de gestores
+   - **Evidências Assinadas**: Assinatura digital e armazenamento por anos
+   - **Call to Action**: "NR-1 Social existe para..." com ícone de foguete
+
+4. **Cards de Acesso Rápido:**
+   - Campanhas (ícone clipboard, link para `/dashboard/empresa/campanhas`)
+   - Evidências (ícone shield, link para `/dashboard/empresa/evidencias`)
+   - Colaboradores (ícone users, link para `/dashboard/empresa/colaboradores`)
+
+### Arquivo Modificado:
+- `/app/frontend/src/pages/DashboardEmpresa.js`
+
+### Status:
+- ✅ Implementado
+- ✅ Testado via screenshot
+- ✅ Lint passou sem erros
+
+---
+
 ## 📋 CHANGELOG (11/Março/2026) - PAINEL EMPRESA PARCEIRA CORRIGIDO ✅
 
 ### Bugs Corrigidos:

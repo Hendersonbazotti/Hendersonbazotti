@@ -8,7 +8,7 @@ import os
 import uuid
 from datetime import datetime
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://nr1-error-handling.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://nr1-social-test.preview.emergentagent.com').rstrip('/')
 
 # Test credentials
 EMPRESA_ADMIN = {

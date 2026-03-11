@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   FileText, Gift, CheckCircle, ArrowRight, Building2, 
-  Users, Shield, Clock, Phone, Loader2, Download, ExternalLink
+  Users, Shield, Clock, Phone, Loader2, Download, ExternalLink,
+  Eye, Clipboard, Award, Lock, Play, BarChart3
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +21,7 @@ export default function ApresentacaoParceiro() {
   const [parceiroInfo, setParceiroInfo] = useState(null);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [error, setError] = useState(null);
+  const [showPdf, setShowPdf] = useState(false);
 
   useEffect(() => {
     const fetchParceiroInfo = async () => {
@@ -119,78 +121,119 @@ export default function ApresentacaoParceiro() {
         </div>
       </div>
 
-      {/* Conteúdo principal */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      {/* Hero Section */}
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
+            Cuide dos seus colaboradores.<br />
+            <span className="text-teal-400">Proteja sua empresa.</span>
+          </h1>
+          <p className="text-lg md:text-xl text-slate-300 max-w-3xl mx-auto">
+            Plataforma inteligente, automatizada e preparada para a realidade da NR-1
+          </p>
+        </div>
+
+        {/* CTA Principal */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+          <Button 
+            onClick={handleCadastrar}
+            size="lg"
+            className="bg-teal-600 hover:bg-teal-700 h-14 px-8 text-lg"
+          >
+            <Gift className="w-5 h-5 mr-2" />
+            Cadastrar Minha Empresa Grátis
+            <ArrowRight className="w-5 h-5 ml-2" />
+          </Button>
+          {pdfUrl && (
+            <Button 
+              onClick={handleDownloadPdf}
+              size="lg"
+              variant="outline"
+              className="border-slate-600 h-14 px-8 text-lg"
+            >
+              <FileText className="w-5 h-5 mr-2" />
+              Ver PDF Completo
+            </Button>
+          )}
+        </div>
+
+        {/* Conteúdo Principal */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-          {/* PDF Viewer - Coluna maior */}
-          <div className="lg:col-span-2">
-            <Card className="bg-slate-800 border-slate-700 overflow-hidden">
-              <div className="bg-slate-700/50 px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-teal-400" />
-                  <span className="font-medium text-white">Apresentação NR-1 SOCIAL</span>
+          {/* Coluna de texto - maior */}
+          <div className="lg:col-span-2 space-y-8">
+            
+            {/* Sobre a plataforma */}
+            <Card className="bg-slate-800/50 border-slate-700">
+              <CardContent className="pt-6">
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Shield className="w-6 h-6 text-teal-400" />
+                  Sobre a Plataforma
+                </h2>
+                <div className="prose prose-invert max-w-none">
+                  <p className="text-slate-300 leading-relaxed mb-4">
+                    A plataforma foi desenvolvida para operar de forma ampla, integrada e automatizada, em conformidade com a NR-1, reunindo recursos que ajudam a empresa a gerar <strong className="text-teal-400">evidências fiscais, trabalhistas, administrativas e jurídicas</strong>, ao mesmo tempo em que identifica, acompanha e contribui para o tratamento de fatores físicos, emocionais, comportamentais e psicossociais no ambiente corporativo.
+                  </p>
+                  <p className="text-slate-300 leading-relaxed mb-4">
+                    Mais do que centralizar processos, a solução fortalece a <strong className="text-teal-400">governança, o compliance, a rastreabilidade das ações</strong> e a construção de planos de ação personalizados, com trilhas de evidência organizadas e interligadas entre administração, gestores, RH e colaboradores.
+                  </p>
+                  <p className="text-slate-300 leading-relaxed">
+                    Tudo isso ocorre por meio do <strong className="text-teal-400">Portal do Colaborador</strong>, onde cada usuário possui seu próprio acesso e onde a comunicação pode ser conduzida de forma individualizada, segura e documentada.
+                  </p>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={handleDownloadPdf}
-                  className="text-slate-300 hover:text-white"
-                >
-                  <Download className="w-4 h-4 mr-1" />
-                  Baixar PDF
-                </Button>
-              </div>
-              
-              {/* PDF Embed */}
-              <div className="aspect-[4/3] bg-slate-900 relative">
-                {pdfUrl ? (
-                  <>
-                    <iframe
-                      src={`${API}${pdfUrl}#toolbar=0&navpanes=0`}
-                      className="w-full h-full"
-                      title="Apresentação NR-1 SOCIAL"
-                    />
-                    {/* Fallback overlay para casos onde o iframe não renderiza */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 opacity-0 hover:opacity-100 transition-opacity">
-                      <div className="text-center">
-                        <FileText className="w-16 h-16 text-teal-400 mx-auto mb-4" />
-                        <p className="text-white mb-4">Clique para visualizar o PDF</p>
-                        <Button 
-                          onClick={handleDownloadPdf}
-                          className="bg-teal-600 hover:bg-teal-700"
-                        >
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Abrir PDF
-                        </Button>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-500">
-                    <p>PDF não disponível</p>
-                  </div>
-                )}
-              </div>
-              
-              {/* Botão abaixo do PDF em mobile */}
-              <div className="p-4 lg:hidden">
-                <Button 
-                  onClick={handleCadastrar}
-                  className="w-full bg-teal-600 hover:bg-teal-700 h-14 text-lg"
-                >
-                  <Gift className="w-5 h-5 mr-2" />
-                  Cadastrar Minha Empresa Grátis
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-              </div>
+              </CardContent>
             </Card>
+
+            {/* Simplicidade */}
+            <Card className="bg-slate-800/50 border-slate-700">
+              <CardContent className="pt-6">
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <BarChart3 className="w-6 h-6 text-teal-400" />
+                  Simples e Prático
+                </h2>
+                <p className="text-slate-300 leading-relaxed mb-4">
+                  Embora a plataforma ofereça um conjunto robusto de funcionalidades, sua operação foi pensada para ser <strong className="text-teal-400">simples e prática</strong>. A execução de campanhas, avaliações e jornadas de acompanhamento pode ser realizada com poucos cliques, do início ao fim, sem a necessidade de redigir textos manualmente, imprimir documentos, organizar controles paralelos ou elaborar planos de ação do zero.
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Capacitação */}
+            <Card className="bg-slate-800/50 border-slate-700">
+              <CardContent className="pt-6">
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Play className="w-6 h-6 text-teal-400" />
+                  Trilha de Capacitação
+                </h2>
+                <p className="text-slate-300 leading-relaxed mb-4">
+                  O sistema também conta com uma trilha estruturada de capacitação, incluindo <strong className="text-teal-400">10 vídeos de aproximadamente 30 minutos cada</strong>, desenvolvidos para o treinamento comportamental de gestores, com emissão de certificado de execução. Dessa forma, a empresa não apenas executa ações, mas também registra formalmente a realização de cada etapa.
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Evidências */}
+            <Card className="bg-gradient-to-r from-teal-900/50 to-emerald-900/50 border-teal-500/30">
+              <CardContent className="pt-6">
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Lock className="w-6 h-6 text-teal-400" />
+                  Evidências Assinadas Digitalmente
+                </h2>
+                <p className="text-slate-300 leading-relaxed mb-4">
+                  Outro diferencial essencial é que toda atividade passível de comprovação pode ser convertida em <strong className="text-teal-400">evidência assinada digitalmente</strong> por gestores e colaboradores dentro do próprio portal. Aqui, não se trabalha apenas com declarações de que algo foi realizado: apresentam-se as evidências assinadas, organizadas e armazenadas por anos, conforme a natureza e a exigência documental de cada processo.
+                </p>
+                <div className="bg-teal-500/20 rounded-lg p-4 mt-4">
+                  <p className="text-teal-100 text-sm italic">
+                    "A NR-1 Social existe para realizar todas essas etapas de forma integrada, inteligente e prática, facilitando a vida de todos os envolvidos e trazendo a tranquilidade de poder comprovar qualquer ação com apenas um clique."
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
           </div>
 
           {/* Sidebar - CTA e benefícios */}
           <div className="space-y-6">
             {/* Card CTA principal */}
-            <Card className="bg-gradient-to-br from-teal-600 to-emerald-600 border-0 overflow-hidden">
+            <Card className="bg-gradient-to-br from-teal-600 to-emerald-600 border-0 overflow-hidden sticky top-24">
               <CardContent className="pt-6">
                 <div className="text-center mb-6">
                   <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -226,16 +269,18 @@ export default function ApresentacaoParceiro() {
               </CardContent>
             </Card>
 
-            {/* Benefícios */}
+            {/* Diferenciais */}
             <Card className="bg-slate-800 border-slate-700">
               <CardContent className="pt-6">
-                <h3 className="font-semibold text-white mb-4">O que você terá acesso:</h3>
+                <h3 className="font-semibold text-white mb-4">Principais Recursos:</h3>
                 <ul className="space-y-4">
                   {[
                     { icon: Shield, title: 'Conformidade NR-1', desc: 'Gestão completa de riscos psicossociais' },
-                    { icon: Users, title: 'Portal do Colaborador', desc: 'Comunicação interna e engajamento' },
+                    { icon: Users, title: 'Portal do Colaborador', desc: 'Comunicação individualizada e segura' },
                     { icon: Phone, title: 'Telemedicina 24h', desc: 'Consultas médicas para sua equipe' },
-                    { icon: Clock, title: 'Suporte dedicado', desc: 'Atendimento personalizado' },
+                    { icon: Award, title: 'Certificados', desc: 'Emissão automática de certificados' },
+                    { icon: Clipboard, title: 'Evidências Digitais', desc: 'Assinaturas e comprovações' },
+                    { icon: Clock, title: 'Suporte Dedicado', desc: 'Atendimento personalizado' },
                   ].map((item, i) => (
                     <li key={i} className="flex items-start gap-3">
                       <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -250,6 +295,22 @@ export default function ApresentacaoParceiro() {
                 </ul>
               </CardContent>
             </Card>
+
+            {/* PDF Download */}
+            {pdfUrl && (
+              <Card className="bg-slate-800/50 border-slate-700">
+                <CardContent className="py-4">
+                  <Button 
+                    onClick={handleDownloadPdf}
+                    variant="outline"
+                    className="w-full border-slate-600"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Baixar Apresentação em PDF
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Indicado por */}
             {parceiroInfo && (

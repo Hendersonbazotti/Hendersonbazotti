@@ -331,27 +331,168 @@ function DashboardEmpresa() {
           </div>
         )}
 
-        {/* HOME INSTITUCIONAL - PROMPT A */}
-        <div className="flex flex-col items-center justify-center min-h-[70vh]" data-testid="home-institucional">
-          {/* Logo NR-1 SOCIAL */}
-          <div className="mb-8">
-            <NR1Logo size="xl" />
+        {/* HOME INSTITUCIONAL - CONTEÚDO INFORMATIVO */}
+        <div className="max-w-4xl mx-auto" data-testid="home-institucional">
+          {/* Header com Logo e Saudação */}
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">
+                Olá, {user?.name?.split(' ')[0]}!
+              </h1>
+              <p className="text-slate-500">{empresa?.name}</p>
+            </div>
+            <NR1Logo size="md" />
           </div>
-          
-          {/* Headline Principal */}
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 text-center mb-4">
-            Cuide dos seus colaboradores.
-          </h1>
-          
-          {/* Subheadline */}
-          <p className="text-2xl md:text-3xl text-teal-600 font-semibold text-center mb-12">
-            Proteja sua empresa.
-          </p>
-          
-          {/* Saudação discreta */}
-          <div className="text-center text-slate-500 mt-8">
-            <p className="text-lg">Olá, {user?.name?.split(' ')[0]}!</p>
-            <p className="text-sm">{empresa?.name}</p>
+
+          {/* Card Principal com Conteúdo Informativo */}
+          <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
+            {/* Header do Card */}
+            <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-8 py-6">
+              <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-3">
+                <Shield className="h-7 w-7" />
+                Plataforma inteligente, automatizada e preparada para a realidade da NR-1
+              </h2>
+            </div>
+
+            {/* Conteúdo */}
+            <div className="px-8 py-6 space-y-6">
+              {/* Seção 1 - Introdução */}
+              <div className="prose prose-slate max-w-none">
+                <p className="text-slate-700 leading-relaxed text-base">
+                  A plataforma foi desenvolvida para operar de forma ampla, integrada e automatizada, em conformidade com a NR-1, reunindo recursos que ajudam a empresa a gerar <strong className="text-teal-700">evidências fiscais, trabalhistas, administrativas e jurídicas</strong>, ao mesmo tempo em que identifica, acompanha e contribui para o tratamento de fatores físicos, emocionais, comportamentais e psicossociais no ambiente corporativo.
+                </p>
+              </div>
+
+              {/* Seção 2 - Governança */}
+              <div className="bg-slate-50 rounded-xl p-5 border-l-4 border-teal-500">
+                <div className="flex items-start gap-3">
+                  <div className="bg-teal-100 p-2 rounded-lg">
+                    <Handshake className="h-5 w-5 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 mb-2">Governança e Compliance</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">
+                      Mais do que centralizar processos, a solução fortalece a governança, o compliance, a rastreabilidade das ações e a construção de planos de ação personalizados, com trilhas de evidência organizadas e interligadas entre administração, gestores, RH e colaboradores.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Seção 3 - Portal do Colaborador */}
+              <div className="bg-blue-50 rounded-xl p-5 border-l-4 border-blue-500">
+                <div className="flex items-start gap-3">
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <Users className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 mb-2">Portal do Colaborador</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">
+                      Tudo isso ocorre por meio do Portal do Colaborador, onde cada usuário possui seu próprio acesso e onde a comunicação pode ser conduzida de forma <strong>individualizada, segura e documentada</strong>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Seção 4 - Simplicidade */}
+              <div className="prose prose-slate max-w-none">
+                <p className="text-slate-700 leading-relaxed text-base">
+                  Embora a plataforma ofereça um conjunto robusto de funcionalidades, sua operação foi pensada para ser <strong className="text-teal-700">simples e prática</strong>. A execução de campanhas, avaliações e jornadas de acompanhamento pode ser realizada com poucos cliques, do início ao fim, sem a necessidade de redigir textos manualmente, imprimir documentos, organizar controles paralelos ou elaborar planos de ação do zero.
+                </p>
+              </div>
+
+              {/* Seção 5 - Capacitação */}
+              <div className="bg-amber-50 rounded-xl p-5 border-l-4 border-amber-500">
+                <div className="flex items-start gap-3">
+                  <div className="bg-amber-100 p-2 rounded-lg">
+                    <GraduationCap className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 mb-2">Trilha de Capacitação</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">
+                      O sistema conta com uma trilha estruturada de capacitação, incluindo <strong>10 vídeos de aproximadamente 30 minutos cada</strong>, desenvolvidos para o treinamento comportamental de gestores, com emissão de certificado de execução. Dessa forma, a empresa não apenas executa ações, mas também registra formalmente a realização de cada etapa.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Seção 6 - Evidências Assinadas */}
+              <div className="bg-green-50 rounded-xl p-5 border-l-4 border-green-500">
+                <div className="flex items-start gap-3">
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <FileText className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 mb-2">Evidências Assinadas Digitalmente</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">
+                      Outro diferencial essencial é que toda atividade passível de comprovação pode ser convertida em evidência assinada digitalmente por gestores e colaboradores dentro do próprio portal. Aqui, não se trabalha apenas com declarações de que algo foi realizado: <strong>apresentam-se as evidências assinadas, organizadas e armazenadas por anos</strong>, conforme a natureza e a exigência documental de cada processo.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Seção Final - Call to Action */}
+              <div className="bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl p-6 mt-6">
+                <div className="flex items-center gap-4">
+                  <div className="bg-teal-600 p-3 rounded-full">
+                    <Rocket className="h-6 w-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-slate-900 text-lg mb-1">NR-1 Social</h3>
+                    <p className="text-slate-700 text-sm leading-relaxed">
+                      Existe para realizar todas essas etapas de forma integrada, inteligente e prática, facilitando a vida de todos os envolvidos e trazendo a <strong className="text-teal-700">tranquilidade de poder comprovar qualquer ação com apenas um clique</strong>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Cards de Acesso Rápido */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+            <Link 
+              to="/dashboard/empresa/campanhas"
+              className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 hover:shadow-md hover:border-teal-200 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="bg-teal-100 p-2 rounded-lg group-hover:bg-teal-200 transition-colors">
+                  <ClipboardList className="h-5 w-5 text-teal-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-slate-900">Campanhas</h4>
+                  <p className="text-xs text-slate-500">Gerir avaliações e jornadas</p>
+                </div>
+              </div>
+            </Link>
+
+            <Link 
+              to="/dashboard/empresa/evidencias"
+              className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 hover:shadow-md hover:border-green-200 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="bg-green-100 p-2 rounded-lg group-hover:bg-green-200 transition-colors">
+                  <Shield className="h-5 w-5 text-green-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-slate-900">Evidências</h4>
+                  <p className="text-xs text-slate-500">Central de documentos</p>
+                </div>
+              </div>
+            </Link>
+
+            <Link 
+              to="/dashboard/empresa/colaboradores"
+              className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 hover:shadow-md hover:border-blue-200 transition-all group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="bg-blue-100 p-2 rounded-lg group-hover:bg-blue-200 transition-colors">
+                  <Users className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-slate-900">Colaboradores</h4>
+                  <p className="text-xs text-slate-500">Gerir equipe</p>
+                </div>
+              </div>
+            </Link>
           </div>
         </div>
         </div>
