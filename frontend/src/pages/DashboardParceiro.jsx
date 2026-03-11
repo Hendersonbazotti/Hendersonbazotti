@@ -937,7 +937,7 @@ function DashboardParceiro() {
                   {/* Botões de ação */}
                   <div className="flex gap-2">
                     <a 
-                      href={`${API}${pdfInfo?.pdf_url || '/pdfs/nr1_social_apresentacao.pdf'}`}
+                      href={`${process.env.REACT_APP_BACKEND_URL}${pdfInfo?.pdf_url || '/api/pdfs/nr1_social_apresentacao.pdf'}`}
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="flex-1"
@@ -948,7 +948,7 @@ function DashboardParceiro() {
                       </Button>
                     </a>
                     <a 
-                      href={`${API}${pdfInfo?.pdf_url || '/pdfs/nr1_social_apresentacao.pdf'}`}
+                      href={`${process.env.REACT_APP_BACKEND_URL}${pdfInfo?.pdf_url || '/api/pdfs/nr1_social_apresentacao.pdf'}`}
                       download
                       className="flex-1"
                     >
