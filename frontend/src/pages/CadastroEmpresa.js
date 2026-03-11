@@ -29,13 +29,15 @@ function CadastroEmpresa() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
-  const [origemInfo, setOrigemInfo] = useState({ rep: null, cont: null });
+  const [origemInfo, setOrigemInfo] = useState({ rep: null, cont: null, parceiro: null });
   
   // Capturar parâmetros de origem da URL (suporta tanto IDs quanto ref_codes)
   const rep_id = searchParams.get('rep_id') || searchParams.get('rep') || '';
   const cont_id = searchParams.get('cont_id') || searchParams.get('cont') || '';
   const rep_ref = searchParams.get('rep_ref') || '';
   const cont_ref = searchParams.get('cont_ref') || '';
+  // Suporte ao código de parceiro (ref ou parceiro)
+  const parceiro_ref = searchParams.get('ref') || searchParams.get('parceiro') || '';
   
   const [formData, setFormData] = useState({
     // Dados da empresa
@@ -52,16 +54,17 @@ function CadastroEmpresa() {
     password: '',
     // Rastreio
     rep_id: rep_id,
-    cont_id: cont_id
+    cont_id: cont_id,
+    parceiro_ref: parceiro_ref
   });
 
-  // Buscar informações da origem (rep e/ou contabilidade)
+  // Buscar informações da origem (rep e/ou contabilidade e/ou parceiro)
   useEffect(() => {
     const fetchOrigemInfo = async () => {
       try {
-        if (rep_id || cont_id || rep_ref || cont_ref) {
+        if (rep_id || cont_id || rep_ref || cont_ref || parceiro_ref) {
           const response = await axios.get(`${API}/origem-info`, {
-            params: { rep_id, cont_id, rep_ref, cont_ref }
+            params: { rep_id, cont_id, rep_ref, cont_ref, parceiro_ref }
           });
           setOrigemInfo(response.data);
           
@@ -71,6 +74,10 @@ function CadastroEmpresa() {
           }
           if (response.data.rep?.id && !rep_id) {
             setFormData(prev => ({ ...prev, rep_id: response.data.rep.id }));
+          }
+          // Parceiro
+          if (response.data.parceiro?.id) {
+            setFormData(prev => ({ ...prev, parceiro_id: response.data.parceiro.id }));
           }
         }
       } catch (error) {
@@ -133,8 +140,33 @@ function CadastroEmpresa() {
       </nav>
 
       <div className="max-w-4xl mx-auto px-4 py-12">
-        {/* Rastreio Badge */}
-        {(rep_id || cont_id || rep_ref || cont_ref || origemInfo.cont || origemInfo.rep) && (
+        {/* Banner de 14 dias grátis - Quando vier de parceiro */}
+        {(parceiro_ref || origemInfo.parceiro) && (
+          <div className="bg-gradient-to-r from-teal-500 to-emerald-500 rounded-xl p-6 mb-8 text-white shadow-lg" data-testid="banner-trial">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
+                    🎁 OFERTA ESPECIAL
+                  </span>
+                </div>
+                <h2 className="text-2xl font-bold mb-1">14 dias grátis para sua empresa!</h2>
+                <p className="text-teal-50">
+                  Você foi indicado por <strong>{origemInfo.parceiro?.name || 'um parceiro autorizado'}</strong>.
+                  Comece agora sem cartão de crédito!
+                </p>
+              </div>
+              <div className="bg-white/10 backdrop-blur rounded-lg p-4 text-center">
+                <p className="text-xs uppercase tracking-wide text-teal-100">Trial</p>
+                <p className="text-3xl font-bold">14</p>
+                <p className="text-sm text-teal-100">dias grátis</p>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Rastreio Badge - outros rastreios */}
+        {!parceiro_ref && !origemInfo.parceiro && (rep_id || cont_id || rep_ref || cont_ref || origemInfo.cont || origemInfo.rep) && (
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-8 flex items-center gap-3" data-testid="rastreio-badge">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
             <div>

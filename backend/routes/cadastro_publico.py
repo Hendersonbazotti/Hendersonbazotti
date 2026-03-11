@@ -45,6 +45,8 @@ class CadastroEmpresaPublico(BaseModel):
     rep_id: Optional[str] = None
     cont_id: Optional[str] = None
     advogado_ref: Optional[str] = None  # Código de indicação do advogado
+    parceiro_ref: Optional[str] = None  # Código de indicação do parceiro
+    parceiro_id: Optional[str] = None   # ID do parceiro (se resolvido)
 
 class ContactForm(BaseModel):
     name: str
@@ -63,11 +65,41 @@ async def get_origem_info(
     cont_id: Optional[str] = None,
     rep_ref: Optional[str] = None,
     cont_ref: Optional[str] = None,
-    advogado_ref: Optional[str] = None
+    advogado_ref: Optional[str] = None,
+    parceiro_ref: Optional[str] = None
 ):
-    """Busca informações de origem (representante e/ou contabilidade) para exibir no cadastro.
+    """Busca informações de origem (representante e/ou contabilidade e/ou parceiro) para exibir no cadastro.
     Suporta tanto IDs diretos quanto ref_codes curtos."""
-    result = {"rep": None, "cont": None, "advogado": None}
+    result = {"rep": None, "cont": None, "advogado": None, "parceiro": None}
+    
+    # Resolver código de indicação do parceiro
+    if parceiro_ref:
+        # Primeiro tenta buscar na coleção de indicações (indicação específica)
+        indicacao = await deps.db.parceiro_indicacoes.find_one({"code": parceiro_ref}, {"_id": 0})
+        if indicacao:
+            parceiro = await deps.db.empresas_parceiras.find_one(
+                {"id": indicacao.get("parceiro_id")},
+                {"_id": 0, "nome_empresa": 1, "id": 1}
+            )
+            if parceiro:
+                result["parceiro"] = {
+                    "id": parceiro["id"],
+                    "name": parceiro["nome_empresa"],
+                    "indicacao_id": indicacao.get("id"),
+                    "codigo": parceiro_ref
+                }
+        else:
+            # Se não for uma indicação, tenta buscar pelo referral_code do parceiro
+            parceiro = await deps.db.empresas_parceiras.find_one(
+                {"referral_code": parceiro_ref, "status": "aprovado"},
+                {"_id": 0, "nome_empresa": 1, "id": 1}
+            )
+            if parceiro:
+                result["parceiro"] = {
+                    "id": parceiro["id"],
+                    "name": parceiro["nome_empresa"],
+                    "codigo": parceiro_ref
+                }
     
     # Resolver código de indicação do advogado
     if advogado_ref:
@@ -166,6 +198,28 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         if referral:
             valid_advogado_id = referral.get("advogado_id")
     
+    # Validar indicação de parceiro
+    valid_parceiro_id = None
+    indicacao_id = None
+    
+    if dados.parceiro_id:
+        parceiro = await deps.db.empresas_parceiras.find_one({"id": dados.parceiro_id, "status": "aprovado"})
+        if parceiro:
+            valid_parceiro_id = dados.parceiro_id
+    elif dados.parceiro_ref:
+        # Primeiro tenta buscar como código de indicação específica
+        indicacao = await deps.db.parceiro_indicacoes.find_one({"code": dados.parceiro_ref}, {"_id": 0})
+        if indicacao:
+            parceiro = await deps.db.empresas_parceiras.find_one({"id": indicacao.get("parceiro_id"), "status": "aprovado"})
+            if parceiro:
+                valid_parceiro_id = parceiro["id"]
+                indicacao_id = indicacao.get("id")
+        else:
+            # Tenta buscar pelo referral_code do parceiro
+            parceiro = await deps.db.empresas_parceiras.find_one({"referral_code": dados.parceiro_ref, "status": "aprovado"})
+            if parceiro:
+                valid_parceiro_id = parceiro["id"]
+    
     # Determinar faixa de funcionários e plano
     employees_num = int(dados.employees_count.split("-")[0].replace("+", "").strip())
     
@@ -198,7 +252,10 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
             "rep_id": valid_rep_id,
             "cont_id": valid_cont_id,
             "advogado_id": valid_advogado_id,
-            "advogado_ref": dados.advogado_ref if valid_advogado_id else None
+            "advogado_ref": dados.advogado_ref if valid_advogado_id else None,
+            "parceiro_id": valid_parceiro_id,
+            "parceiro_ref": dados.parceiro_ref if valid_parceiro_id else None,
+            "indicacao_id": indicacao_id
         },
         "setup_completed": False,
         "setores": [],
@@ -236,6 +293,7 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
             "origem_rep": valid_rep_id,
             "origem_cont": valid_cont_id,
             "origem_advogado": valid_advogado_id,
+            "origem_parceiro": valid_parceiro_id,
             "plano": plano_info["name"]
         }
     })
@@ -268,15 +326,62 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
             "created_at": datetime.now(timezone.utc).isoformat()
         })
     
+    # Se veio de indicação de parceiro, atualizar indicação e contadores
+    if valid_parceiro_id:
+        # Atualizar indicação específica se existir
+        if indicacao_id:
+            await deps.db.parceiro_indicacoes.update_one(
+                {"id": indicacao_id},
+                {"$set": {
+                    "status": "cadastrado",
+                    "empresa_cadastrada_id": empresa_id,
+                    "cadastrado_em": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+        
+        # Incrementar contagem de convertidos do parceiro
+        await deps.db.empresas_parceiras.update_one(
+            {"id": valid_parceiro_id},
+            {"$inc": {"total_convertidos": 1}}
+        )
+        
+        # Atualizar a empresa com o ID do parceiro indicador
+        await deps.db.empresas.update_one(
+            {"id": empresa_id},
+            {"$set": {"parceiro_indicador_id": valid_parceiro_id}}
+        )
+        
+        # Buscar nome do parceiro
+        parceiro = await deps.db.empresas_parceiras.find_one({"id": valid_parceiro_id}, {"_id": 0, "nome_empresa": 1})
+        parceiro_nome = parceiro.get("nome_empresa") if parceiro else "Parceiro"
+        
+        # Criar notificação para o admin
+        await deps.db.admin_notifications.insert_one({
+            "id": str(uuid.uuid4()),
+            "type": "parceiro_referral",
+            "title": "Nova Empresa via Indicação de Parceiro",
+            "message": f"A empresa {dados.company_name} foi cadastrada via indicação do parceiro {parceiro_nome}",
+            "data": {
+                "empresa_id": empresa_id,
+                "parceiro_id": valid_parceiro_id,
+                "indicacao_id": indicacao_id
+            },
+            "read": False,
+            "priority": "high",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+    
     return {
         "message": "Empresa cadastrada com sucesso",
         "empresa_id": empresa_id,
         "user_id": user_id,
         "plano": plano_info['name'],
+        "trial_days": 14 if valid_parceiro_id else 0,
         "origem": {
             "rep_id": valid_rep_id,
             "cont_id": valid_cont_id,
-            "advogado_id": valid_advogado_id
+            "advogado_id": valid_advogado_id,
+            "parceiro_id": valid_parceiro_id
         }
     }
 

@@ -1,9 +1,9 @@
-import React, { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Building2, Users, CreditCard, Loader2, ArrowRight, 
   FileText, Calculator, Shield, Clock, Phone, CheckCircle2,
-  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle, BookOpen, Play
+  Eye, EyeOff, MessageCircle, Download, Printer, AlertTriangle, BookOpen, Play, Gift
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -74,6 +74,7 @@ const validatePassword = (password) => {
 
 function RegistrarEmpresaSelfService() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const contractRef = useRef(null);
   const [step, setStep] = useState(1); // 1: cadastro, 2: contrato, 3: documento final
   const [loading, setLoading] = useState(false);
@@ -81,6 +82,29 @@ function RegistrarEmpresaSelfService() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [contractAccepted, setContractAccepted] = useState(false);
   const [registrationData, setRegistrationData] = useState(null);
+  
+  // Suporte a parceiro
+  const parceiro_ref = searchParams.get('ref') || searchParams.get('parceiro') || '';
+  const [parceiroInfo, setParceiroInfo] = useState(null);
+  
+  // Buscar informações do parceiro
+  useEffect(() => {
+    const fetchParceiroInfo = async () => {
+      if (parceiro_ref) {
+        try {
+          const response = await axios.get(`${API}/api/origem-info`, {
+            params: { parceiro_ref }
+          });
+          if (response.data.parceiro) {
+            setParceiroInfo(response.data.parceiro);
+          }
+        } catch (error) {
+          console.error('Error fetching parceiro info:', error);
+        }
+      }
+    };
+    fetchParceiroInfo();
+  }, [parceiro_ref]);
   
   const [formData, setFormData] = useState({
     cnpj: '',
@@ -214,7 +238,10 @@ function RegistrarEmpresaSelfService() {
         valor_setup: ACTIVATION_FEE,
         aceite_contrato: true,
         aceite_lgpd: true,
-        senha: formData.senha
+        senha: formData.senha,
+        // Rastreio de parceiro
+        parceiro_ref: parceiro_ref || null,
+        parceiro_id: parceiroInfo?.id || null
       });
 
       setRegistrationData(response.data);
@@ -239,6 +266,32 @@ function RegistrarEmpresaSelfService() {
   // ============ STEP 1: Registration Form ============
   const renderStep1 = () => (
     <div className="space-y-6">
+      {/* Banner de 14 dias grátis - Quando vier de parceiro */}
+      {parceiroInfo && (
+        <div className="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-xl p-5 text-white shadow-xl animate-fadeIn" data-testid="banner-trial-parceiro">
+          <div className="flex items-center gap-4">
+            <div className="bg-white/20 backdrop-blur rounded-full p-3 flex-shrink-0">
+              <Gift className="w-8 h-8" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded text-xs font-bold">
+                  OFERTA ESPECIAL
+                </span>
+              </div>
+              <h3 className="text-lg font-bold">14 dias grátis para sua empresa!</h3>
+              <p className="text-sm text-teal-100">
+                Indicado por <strong>{parceiroInfo.name}</strong> • Sem cartão de crédito
+              </p>
+            </div>
+            <div className="bg-white/10 rounded-lg px-4 py-2 text-center flex-shrink-0">
+              <span className="text-3xl font-bold">14</span>
+              <p className="text-xs text-teal-100">dias grátis</p>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="text-center mb-8">
         <div className="w-16 h-16 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <Building2 className="w-8 h-8 text-teal-400" />

@@ -1,6 +1,51 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (11/Março/2026) - PAINEL EMPRESA PARCEIRA CORRIGIDO ✅
+
+### Bugs Corrigidos:
+
+| Bug | Descrição | Status |
+|-----|-----------|--------|
+| Link `parceiro=undefined` | Link de indicação mostrava undefined | ✅ CORRIGIDO |
+| Link WhatsApp | Não funcionava corretamente | ✅ CORRIGIDO |
+| Modal Nova Indicação | Dava erro ao criar | ✅ TESTADO E FUNCIONANDO |
+| Página de cadastro via parceiro | 404 e sem banner de trial | ✅ CORRIGIDO |
+
+### Funcionalidades Implementadas:
+
+1. **Link de Indicação Corrigido**
+   - Agora usa `/empresa/cadastro?parceiro={referral_code}`
+   - Exibe código do parceiro: `DRNUUTX-KA`
+   - Mostra mensagem "14 dias grátis sem cartão"
+
+2. **Botão WhatsApp Funcional**
+   - Abre WhatsApp com mensagem pré-formatada
+   - Inclui nome da empresa parceira e link de cadastro
+
+3. **Banner de 14 Dias Grátis**
+   - Aparece na página de cadastro quando vem de parceiro
+   - Mostra nome do parceiro indicador
+   - Design visual atraente com contador de dias
+
+4. **Rastreamento de Indicações**
+   - Backend atualizado para processar `parceiro_ref`
+   - Empresa cadastrada é vinculada ao parceiro
+   - Status da indicação muda para "cadastrado"
+   - Contador de convertidos incrementado
+
+### Arquivos Modificados:
+- `DashboardParceiro.jsx` - Link corrigido, botão WhatsApp adicionado
+- `RegistrarEmpresaSelfService.js` - Banner de 14 dias e suporte a parceiro
+- `cadastro_publico.py` - Endpoint origem-info e rastreamento de parceiro
+
+### Dados Bancários:
+- Modal funcional com campos: Banco, Agência, Conta, Tipo de Conta
+- Nome do Titular, CPF/CNPJ
+- Chave PIX (5 tipos: CPF, CNPJ, E-mail, Telefone, Chave Aleatória)
+
+---
+
 ## 📋 CHANGELOG (10/Março/2026) - POPULAÇÃO DO PORTAL CONCLUÍDA ✅
 
 ### Conteúdo Realista Criado no Portal
