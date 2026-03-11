@@ -7,13 +7,14 @@ Rotas para gerenciamento de Empresas Parceiras
 - Sistema de comissões (25% de R$29,90/funcionário)
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 import uuid
 import secrets
+import os
 
 router = APIRouter(prefix="/api/empresas-parceiras", tags=["empresas-parceiras"])
 security = HTTPBearer()
@@ -1058,11 +1059,106 @@ async def get_link_referencia(parceiro: dict = Depends(get_current_parceiro)):
 
 
 @router.get("/dashboard/pdf-apresentacao")
-async def get_pdf_apresentacao():
-    """Retorna o link para o PDF de apresentação para clientes."""
+async def get_pdf_apresentacao(parceiro: dict = Depends(get_current_parceiro)):
+    """Retorna o link para o PDF de apresentação do parceiro (personalizado ou padrão)."""
+    # Verificar se o parceiro tem PDF personalizado
+    pdf_personalizado = parceiro.get("pdf_apresentacao_url")
+    
+    if pdf_personalizado:
+        return {
+            "pdf_url": pdf_personalizado,
+            "nome": parceiro.get("pdf_apresentacao_nome", "PDF Personalizado"),
+            "personalizado": True,
+            "uploaded_at": parceiro.get("pdf_uploaded_at")
+        }
+    
+    # Retornar PDF padrão
     return {
         "pdf_url": "/api/pdfs/nr1_social_apresentacao.pdf",
-        "nome": "NR-1 SOCIAL - Apresentação para Empresas"
+        "nome": "NR-1 SOCIAL - Apresentação para Empresas",
+        "personalizado": False
+    }
+
+
+@router.post("/dashboard/pdf-apresentacao/upload")
+async def upload_pdf_apresentacao(
+    file: UploadFile = File(...),
+    parceiro: dict = Depends(get_current_parceiro)
+):
+    """
+    Faz upload de um PDF de apresentação personalizado para o parceiro.
+    O PDF será usado nos emails de indicação e link de compartilhamento.
+    """
+    # Validar tipo de arquivo
+    if not file.filename.lower().endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Apenas arquivos PDF são permitidos")
+    
+    # Validar tamanho (max 10MB)
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Arquivo muito grande. Máximo 10MB")
+    
+    # Criar diretório se não existir
+    upload_dir = "/app/backend/static/pdfs/parceiros"
+    os.makedirs(upload_dir, exist_ok=True)
+    
+    # Gerar nome único para o arquivo
+    parceiro_id = parceiro["id"]
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    safe_filename = f"parceiro_{parceiro_id}_{timestamp}.pdf"
+    file_path = os.path.join(upload_dir, safe_filename)
+    
+    # Salvar arquivo
+    with open(file_path, "wb") as f:
+        f.write(content)
+    
+    # URL pública do PDF
+    pdf_url = f"/api/pdfs/parceiros/{safe_filename}"
+    
+    # Atualizar parceiro no banco de dados
+    await db.empresas_parceiras.update_one(
+        {"id": parceiro_id},
+        {"$set": {
+            "pdf_apresentacao_url": pdf_url,
+            "pdf_apresentacao_nome": file.filename,
+            "pdf_uploaded_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "PDF enviado com sucesso",
+        "pdf_url": pdf_url,
+        "nome": file.filename
+    }
+
+
+@router.delete("/dashboard/pdf-apresentacao")
+async def delete_pdf_apresentacao(parceiro: dict = Depends(get_current_parceiro)):
+    """Remove o PDF personalizado e volta a usar o padrão."""
+    parceiro_id = parceiro["id"]
+    
+    # Remover arquivo se existir
+    pdf_url = parceiro.get("pdf_apresentacao_url")
+    if pdf_url and "parceiros" in pdf_url:
+        filename = pdf_url.split("/")[-1]
+        file_path = f"/app/backend/static/pdfs/parceiros/{filename}"
+        if os.path.exists(file_path):
+            os.remove(file_path)
+    
+    # Atualizar parceiro
+    await db.empresas_parceiras.update_one(
+        {"id": parceiro_id},
+        {"$unset": {
+            "pdf_apresentacao_url": "",
+            "pdf_apresentacao_nome": "",
+            "pdf_uploaded_at": ""
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "PDF removido. Usando apresentação padrão."
     }
 
 

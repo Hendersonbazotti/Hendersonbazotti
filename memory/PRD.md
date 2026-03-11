@@ -34,10 +34,20 @@
    - Status da indicação muda para "cadastrado"
    - Contador de convertidos incrementado
 
+5. **Upload de PDF de Apresentação Personalizado** ✅ NOVO
+   - Parceiro pode fazer upload de seu próprio PDF
+   - Formato: PDF, tamanho máximo: 10MB
+   - Botão "Enviar PDF" na aba Materiais
+   - Opção de remover PDF e voltar ao padrão
+   - Status visual indicando se está usando PDF personalizado ou padrão
+   - Endpoints: GET/POST/DELETE `/api/empresas-parceiras/dashboard/pdf-apresentacao`
+
 ### Arquivos Modificados:
-- `DashboardParceiro.jsx` - Link corrigido, botão WhatsApp adicionado
+- `DashboardParceiro.jsx` - Link corrigido, botão WhatsApp, upload PDF
 - `RegistrarEmpresaSelfService.js` - Banner de 14 dias e suporte a parceiro
 - `cadastro_publico.py` - Endpoint origem-info e rastreamento de parceiro
+- `empresas_parceiras.py` - Endpoints de upload/download/delete PDF
+- `server.py` - Rota para servir PDFs de parceiros
 
 ### Dados Bancários:
 - Modal funcional com campos: Banco, Agência, Conta, Tipo de Conta

@@ -2322,6 +2322,19 @@ async def download_pdf(pdf_name: str):
         filename=pdf_name
     )
 
+
+@api_router.get("/pdfs/parceiros/{pdf_name}")
+async def download_pdf_parceiro(pdf_name: str):
+    """Download PDF files de parceiros"""
+    pdf_path = Path(f"static/pdfs/parceiros/{pdf_name}")
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="PDF não encontrado")
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        filename=pdf_name
+    )
+
 app.include_router(api_router)
 
 # CORS configurado para produção - NÃO usar "*" em produção
