@@ -967,30 +967,35 @@ function DashboardParceiro() {
                     <div className="flex gap-2">
                       <input
                         type="file"
-                        accept=".pdf"
+                        accept=".pdf,application/pdf"
                         onChange={handleUploadPdf}
                         ref={pdfInputRef}
                         className="hidden"
                         id="pdf-upload"
                       />
-                      <Button
-                        variant="outline"
-                        className="flex-1 border-slate-600"
-                        onClick={() => pdfInputRef.current?.click()}
-                        disabled={uploadingPdf}
-                      >
-                        {uploadingPdf ? (
-                          <>
-                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            Enviando...
-                          </>
-                        ) : (
-                          <>
-                            <Upload className="h-4 w-4 mr-2" />
-                            Enviar PDF
-                          </>
-                        )}
-                      </Button>
+                      <label htmlFor="pdf-upload" className="flex-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full border-slate-600 cursor-pointer"
+                          disabled={uploadingPdf}
+                          asChild
+                        >
+                          <span>
+                            {uploadingPdf ? (
+                              <>
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                Enviando...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="h-4 w-4 mr-2" />
+                                Selecionar PDF
+                              </>
+                            )}
+                          </span>
+                        </Button>
+                      </label>
                       {pdfInfo?.personalizado && (
                         <Button
                           variant="outline"
