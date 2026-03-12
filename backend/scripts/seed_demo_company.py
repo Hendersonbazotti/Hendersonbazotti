@@ -401,6 +401,107 @@ async def criar_noticias(db):
     print(f"✅ {len(noticias_data)} notícias criadas")
 
 
+async def criar_politicas(db):
+    """Cria políticas e comunicados de exemplo"""
+    now = datetime.now(timezone.utc)
+    
+    politicas_data = [
+        {
+            "title": "Política de Prevenção ao Assédio",
+            "policy_type": "policy",
+            "description": "Política institucional para prevenção de assédio moral e sexual no ambiente de trabalho",
+            "status": "published",
+            "requires_ack": True,
+            "ack_count": 142
+        },
+        {
+            "title": "Código de Conduta Ética",
+            "policy_type": "policy",
+            "description": "Diretrizes de conduta ética para todos os colaboradores",
+            "status": "published",
+            "requires_ack": True,
+            "ack_count": 158
+        },
+        {
+            "title": "Comunicado: Janeiro Branco 2025",
+            "policy_type": "notice",
+            "description": "Campanha de conscientização sobre saúde mental",
+            "status": "published",
+            "requires_ack": True,
+            "ack_count": 145
+        },
+        {
+            "title": "Política de Home Office",
+            "policy_type": "policy",
+            "description": "Regras e diretrizes para trabalho remoto",
+            "status": "published",
+            "requires_ack": True,
+            "ack_count": 89
+        },
+        {
+            "title": "Regulamento Interno de TI",
+            "policy_type": "policy",
+            "description": "Normas para uso de recursos de tecnologia",
+            "status": "draft",
+            "requires_ack": False,
+            "ack_count": 0
+        }
+    ]
+    
+    for i, pol in enumerate(politicas_data):
+        policy_id = f"policy-demo-{i+1:03d}"
+        doc = {
+            "id": policy_id,
+            "tenant_id": DEMO_COMPANY_ID,
+            "empresa_id": DEMO_COMPANY_ID,
+            "title": pol["title"],
+            "policy_type": pol["policy_type"],
+            "description": pol["description"],
+            "content": f"<h2>{pol['title']}</h2><p>Este documento estabelece as diretrizes e normas referentes a {pol['title'].lower()}.</p>",
+            "status": pol["status"],
+            "requires_ack": pol["requires_ack"],
+            "ack_deadline_days": 7,
+            "is_demo": True,
+            "created_at": (now - timedelta(days=random.randint(30, 90))).isoformat(),
+            "published_at": (now - timedelta(days=random.randint(10, 30))).isoformat() if pol["status"] == "published" else None,
+            "updated_at": now.isoformat()
+        }
+        
+        await db.policies.update_one(
+            {"id": policy_id},
+            {"$set": doc},
+            upsert=True
+        )
+        
+        # Criar aceites para políticas publicadas
+        if pol["status"] == "published" and pol["requires_ack"]:
+            colaboradores = await db.colaboradores.find(
+                {"empresa_id": DEMO_COMPANY_ID},
+                {"_id": 0, "id": 1, "nome": 1}
+            ).to_list(160)
+            
+            for j, colab in enumerate(colaboradores[:pol["ack_count"]]):
+                ack_id = f"ack-{policy_id}-{colab['id']}"
+                ack_doc = {
+                    "id": ack_id,
+                    "policy_id": policy_id,
+                    "employee_id": colab["id"],
+                    "employee_name": colab["nome"],
+                    "tenant_id": DEMO_COMPANY_ID,
+                    "status": "acknowledged",
+                    "acknowledged_at": (now - timedelta(days=random.randint(1, 20))).isoformat(),
+                    "is_demo": True,
+                    "created_at": now.isoformat()
+                }
+                await db.policy_acks.update_one(
+                    {"id": ack_id},
+                    {"$set": ack_doc},
+                    upsert=True
+                )
+    
+    print(f"✅ {len(politicas_data)} políticas criadas")
+
+
 async def criar_treinamentos(db):
     """Cria treinamentos de exemplo"""
     treinamentos_data = [
@@ -968,6 +1069,8 @@ async def criar_evidencias_documentos(db):
         evidence = {
             "id": doc_id,
             "empresa_id": DEMO_COMPANY_ID,
+            "company_id": DEMO_COMPANY_ID,  # Para compatibilidade com endpoint de dossiê
+            "campaign_id": NR1_CAMPAIGN_ID,  # Para o endpoint de dossiê da campanha
             "type": doc["type"],
             "title": doc["title"],
             "description": doc["description"],
@@ -982,7 +1085,15 @@ async def criar_evidencias_documentos(db):
             "updated_at": now.isoformat()
         }
         
+        # Salvar em ambas collections para compatibilidade
         await db.evidencias_nr1_documentos.update_one(
+            {"id": doc_id},
+            {"$set": evidence},
+            upsert=True
+        )
+        
+        # Também salvar em evidencias_documentos (para endpoint de dossiê)
+        await db.evidencias_documentos.update_one(
             {"id": doc_id},
             {"$set": evidence},
             upsert=True
@@ -1016,6 +1127,7 @@ async def popular_empresa_demo():
         # Criar conteúdo
         await criar_campanhas(db)
         await criar_noticias(db)
+        await criar_politicas(db)
         await criar_treinamentos(db)
         await criar_reunioes(db)
         await criar_evidencias(db)

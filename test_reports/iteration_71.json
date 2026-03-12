@@ -1,0 +1,105 @@
+{
+  "summary": "Demo Mode Testing Complete - Iteration 71: All core demo mode features working correctly. Login as demo user, Setores de Risco (3 sectors with alto/crítico risk), Plano de Ação with campaign selector and actions per sector, Central de Evidências (7 documents), Políticas e Comunicados (5+ policies with Relatório button). Demo mode write blocking via axios interceptor confirmed working with toast notifications.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/policies/{id}/ack-report",
+        "issue": "Returns 'Acesso restrito' - Demo user may lack auditor role for viewing policy acknowledgment reports",
+        "priority": "LOW"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_demo_mode_iteration71.py",
+    "/app/test_reports/pytest/pytest_demo_mode_iteration71.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The policy ack-report endpoint requires auditor role which demo user might not have - this is expected behavior for security"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_demo_mode_iteration71.py"
+  ],
+  "success_rate": {
+    "backend": "100% (13/13 tests passed)",
+    "frontend": "100% - All pages load correctly with demo data"
+  },
+  "test_credentials": {
+    "demo_email": "demo@nr1.social",
+    "demo_password": "Demo123!",
+    "company_id": "demo-empresa-001",
+    "campaign_id": "nr1-camp-demo-001"
+  },
+  "seed_data_creation": "Demo seed script executed: /app/backend/scripts/seed_demo_company.py - Creates company, users, 160 collaborators, campaigns, policies, evidences, high-risk sectors, action plans",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Demo mode fully functional. Key URLs tested: /login (demo@nr1.social/Demo123!), /dashboard/empresa/setores-risco (3 high risk sectors), /dashboard/empresa/plano-acao (campaign selector with actions), /dashboard/empresa/evidencias (7 documents), /dashboard/empresa/politicas (5+ policies with Relatório buttons). Write blocking confirmed via axios interceptor - POST/PUT/DELETE blocked with toast notification 'Ação bloqueada no modo demonstração'.",
+  "verified_features": [
+    {
+      "feature": "Demo User Login",
+      "status": "PASS",
+      "notes": "demo@nr1.social / Demo123! - Login successful, redirects to /dashboard/empresa"
+    },
+    {
+      "feature": "Modo Demonstração Badge",
+      "status": "PASS",
+      "notes": "Badge displayed in sidebar showing 'Modo Demonstração - Navegue livremente'"
+    },
+    {
+      "feature": "Setores de Risco Page",
+      "status": "PASS",
+      "notes": "Shows 3 setores: Produção (Crítico/78), Logística (Alto/68), Manutenção (Alto/62). 'Criar Plano Preventivo' buttons visible."
+    },
+    {
+      "feature": "Plano de Ação Page",
+      "status": "PASS",
+      "notes": "Campaign selector works. Shows Produção sector with 3 actions: Rodízio de Tarefas (Em Andamento), Ginástica Laboral (Concluída), Reunião de Feedback (Pendente)"
+    },
+    {
+      "feature": "Central de Evidências Page",
+      "status": "PASS",
+      "notes": "Shows 7 documents with various types (Plano de Ação, Ata de Reunião, Relatório, etc). Stats cards show Total:7, Rascunhos:1, Aguardando:1, Assinados:5"
+    },
+    {
+      "feature": "Políticas e Comunicados Page",
+      "status": "PASS",
+      "notes": "Shows 6 policies (5 seeded + 1 test). 4 published with 'Relatório' buttons. Taxa de Aceite displayed (89/89, 142/142, etc)"
+    },
+    {
+      "feature": "Demo Mode Write Blocking",
+      "status": "PASS",
+      "notes": "POST request to /api/policies/create blocked by axios interceptor. Console: '[AXIOS] Blocked demo request'. Toast: 'Ação bloqueada no modo demonstração'"
+    },
+    {
+      "feature": "Backend API: /api/nr1/high-risk-sectors",
+      "status": "PASS",
+      "notes": "Returns 3 high-risk sectors with correct risk levels"
+    },
+    {
+      "feature": "Backend API: /api/evidencias-nr1/documentos/{company_id}",
+      "status": "PASS",
+      "notes": "Returns 7 documents for demo company"
+    },
+    {
+      "feature": "Backend API: /api/policies/list",
+      "status": "PASS",
+      "notes": "Returns 5+ policies including published ones with requires_ack"
+    },
+    {
+      "feature": "Backend API: /api/nr1/plano-acao/{company}/{campaign}",
+      "status": "PASS",
+      "notes": "Returns action plans per sector for the campaign"
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": [],
+    "note": "Data is seeded via seed_demo_company.py script, not from production. All APIs return real data from MongoDB."
+  }
+}
