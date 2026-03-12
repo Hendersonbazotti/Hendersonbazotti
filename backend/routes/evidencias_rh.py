@@ -396,7 +396,7 @@ async def get_policy_ack_report(
 ):
     """Get acknowledgment report for a policy"""
     user = await _get_user(credentials)
-    if user.get("role") not in ["admin", "rh", "empresa_admin", "auditor_readonly"]:
+    if user.get("role") not in ["admin", "rh", "empresa_admin", "empresa", "auditor_readonly"]:
         raise HTTPException(status_code=403, detail="Acesso restrito")
     
     tenant_id = user.get("tenant_id") or user.get("empresa_id")

@@ -1,6 +1,55 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (11/Março/2026) - RELATÓRIOS E DADOS NR-1 PARA DEMO ✅
+
+### Funcionalidade Implementada:
+**Dados NR-1 Completos para Empresa Demo - Relatórios Funcionais**
+
+Adicionados dados completos de campanhas NR-1 com avaliações e respostas para que os relatórios funcionem na demonstração.
+
+### O que foi implementado:
+
+1. **Campanha NR-1 Completa**
+   - Campanha "Avaliação de Riscos Psicossociais NR-1 - 2025"
+   - 142 respostas de colaboradores (de 160)
+   - Taxa de participação: 88.75%
+
+2. **Setores de Risco Identificados**
+   - Produção: Risco **Crítico** (Score 78)
+   - Logística: Risco **Alto** (Score 68)
+   - Manutenção: Risco **Alto** (Score 62)
+
+3. **Planos de Ação por Setor**
+   - Produção: 3 ações (Rodízio de Tarefas, Ginástica Laboral, Reunião de Feedback)
+   - Logística: 2 ações (Otimização de Rotas, Treinamento de Ergonomia)
+   - Manutenção: 2 ações (Check-list de Segurança, Pausas Programadas)
+
+4. **Central de Evidências**
+   - 7 documentos com status variados (Assinados, Rascunho, Parcialmente Assinado)
+   - Tipos: Ata de Reunião, Plano de Ação, Relatório, Política, Lista de Presença, Dossiê
+
+5. **Políticas e Comunicados**
+   - 5 políticas criadas (4 publicadas, 1 rascunho)
+   - Aceites registrados para políticas publicadas
+   - Botão "Relatório" funcionando com taxa de aceite
+
+6. **Dossiê PDF de Campanha**
+   - Endpoint funcionando: `/api/arquivo-campanhas/{company}/campanha/{campaign}/dossie/pdf`
+   - Gera PDF com sumário e todos os documentos
+
+### Arquivos Modificados:
+- `/app/backend/scripts/seed_demo_company.py` - Adicionadas funções de seed NR-1
+- `/app/backend/routes/evidencias_rh.py` - Endpoint high-risk-sectors com fallback
+- `/app/backend/routes/biblioteca_acoes.py` - Endpoint plano-acao com collection alternativa
+- `/app/backend/routes/central_evidencias.py` - Endpoint documentos com collection alternativa
+
+### Verificado pelo Testing Agent (Iteration 71):
+- Backend: 100% (13/13 testes passaram)
+- Frontend: 100% - Todas páginas carregam corretamente
+
+---
+
 ## 📋 CHANGELOG (11/Março/2026) - CORREÇÕES DE BUGS CRÍTICOS ✅
 
 ### Bugs Corrigidos:
