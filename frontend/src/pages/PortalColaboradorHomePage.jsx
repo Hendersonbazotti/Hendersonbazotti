@@ -28,7 +28,9 @@ import {
   PortalAvaliacoes,
   PortalNoticiasNR1,
   PortalGaleriaNR1,
-  PortalSocial
+  PortalSocial,
+  // Avaliação NR-1 Psicossocial
+  PortalAvaliacaoNR1
 } from '@/components/portal';
 
 // Mobile Navigation
@@ -391,6 +393,13 @@ export default function PortalColaboradorHomePage() {
         <div className="grid lg:grid-cols-12 gap-6">
           {/* Coluna Principal - 8 colunas */}
           <div className="lg:col-span-8 space-y-6">
+            {/* AVALIAÇÃO NR-1 PSICOSSOCIAL - PRIORIDADE */}
+            <PortalAvaliacaoNR1 
+              colaboradorId={colaborador?.id}
+              empresaId={colaborador?.empresa_id}
+              setorId={colaborador?.setor}
+            />
+
             {/* BLOCO 14: Campanhas NR1 Social */}
             <PortalCampanhasNR1 colaboradorId={colaborador?.id} />
 

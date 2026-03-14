@@ -21,3 +21,6 @@ export { default as PortalAvaliacoes } from './PortalAvaliacoes';
 export { default as PortalNoticiasNR1 } from './PortalNoticiasNR1';
 export { default as PortalGaleriaNR1 } from './PortalGaleriaNR1';
 export { default as PortalSocial } from './PortalSocial';
+
+// Avaliação NR-1 Psicossocial (Questionário de Riscos)
+export { default as PortalAvaliacaoNR1 } from './PortalAvaliacaoNR1';

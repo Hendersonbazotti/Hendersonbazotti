@@ -6,7 +6,7 @@ Rotas do Portal do Colaborador
 - Canal de denúncias
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
@@ -297,6 +297,124 @@ async def get_campanhas(empresa_id: str):
         })
     
     return result
+
+
+# ============ ENDPOINTS PARA AVALIAÇÕES NR-1 NO PORTAL ============
+
+@router.get("/avaliacoes-nr1/{empresa_id}")
+async def get_avaliacoes_nr1(empresa_id: str):
+    """Buscar avaliações NR-1 ativas da empresa"""
+    if db is None:
+        return {"avaliacoes": []}
+    
+    # Buscar campanhas NR-1 ativas
+    campanhas = await db.nr1_campaigns.find(
+        {
+            "company_id": empresa_id, 
+            "status": {"$in": ["active", "ativa", "scheduled"]}
+        },
+        {"_id": 0}
+    ).to_list(20)
+    
+    avaliacoes = []
+    for c in campanhas:
+        avaliacoes.append({
+            "id": c.get("id"),
+            "name": c.get("name", "Avaliação NR-1"),
+            "start_date": c.get("start_date"),
+            "end_date": c.get("end_date"),
+            "is_anonymous": c.get("is_anonymous", True),
+            "status": c.get("status")
+        })
+    
+    return {"avaliacoes": avaliacoes}
+
+
+@router.get("/avaliacoes-nr1/{campanha_id}/verificar/{colaborador_id}")
+async def verificar_resposta_nr1(campanha_id: str, colaborador_id: str):
+    """Verificar se o colaborador já respondeu a avaliação"""
+    if db is None:
+        return {"respondeu": False}
+    
+    resposta = await db.nr1_responses.find_one({
+        "campaign_id": campanha_id,
+        "employee_id": colaborador_id
+    })
+    
+    return {"respondeu": resposta is not None}
+
+
+@router.post("/avaliacoes-nr1/{campanha_id}/responder")
+async def responder_avaliacao_nr1(campanha_id: str, request: Request):
+    """Registrar resposta do colaborador na avaliação NR-1"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    data = await request.json()
+    colaborador_id = data.get("colaborador_id")
+    empresa_id = data.get("empresa_id")
+    setor_id = data.get("setor_id")
+    respostas = data.get("respostas", {})
+    
+    if not colaborador_id:
+        raise HTTPException(status_code=400, detail="colaborador_id é obrigatório")
+    
+    if len(respostas) < 15:
+        raise HTTPException(status_code=400, detail="Todas as 15 perguntas devem ser respondidas")
+    
+    # Verificar se já respondeu
+    existing = await db.nr1_responses.find_one({
+        "campaign_id": campanha_id,
+        "employee_id": colaborador_id
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Você já respondeu esta avaliação")
+    
+    # Calcular scores
+    total_score = sum(respostas.values())
+    average_score = total_score / 15
+    
+    # Classificar risco
+    if average_score >= 3.5:
+        risk_level = "alto"
+    elif average_score >= 2.5:
+        risk_level = "medio"
+    else:
+        risk_level = "baixo"
+    
+    # Buscar nome do setor
+    setor = await db.nr1_departments.find_one({"id": setor_id}, {"_id": 0, "name": 1})
+    setor_nome = setor.get("name") if setor else None
+    
+    # Criar registro de resposta
+    resposta = {
+        "id": str(uuid.uuid4()),
+        "campaign_id": campanha_id,
+        "company_id": empresa_id,
+        "tenant_id": empresa_id,
+        "employee_id": colaborador_id,
+        "department_id": setor_id,
+        "setor_id": setor_id,
+        "setor_nome": setor_nome,
+        "answers": respostas,
+        "total_score": total_score,
+        "average_score": round(average_score, 2),
+        "risk_level": risk_level,
+        "is_anonymous": True,
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.nr1_responses.insert_one(resposta)
+    
+    # Atualizar contagem na campanha
+    await db.nr1_campaigns.update_one(
+        {"id": campanha_id},
+        {"$inc": {"responses_count": 1}}
+    )
+    
+    return {"success": True, "message": "Resposta registrada com sucesso"}
+
 
 @router.get("/familiares/{colaborador_id}")
 async def get_familiares(colaborador_id: str):
