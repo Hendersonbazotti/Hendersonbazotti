@@ -197,9 +197,40 @@ async def gerar_convite_colaborador(
         }}
     )
     
-    # Buscar empresa para o nome
+    # Buscar empresa para o nome e cidade
     empresa = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
     empresa_nome = empresa.get("name", "NR-1 SOCIAL") if empresa else "NR-1 SOCIAL"
+    empresa_cidade = empresa.get("city", empresa.get("cidade", "")) if empresa else ""
+    
+    # IMPORTANTE: Criar/atualizar registro no portal_colaboradores para o login funcionar
+    import hashlib
+    portal_senha_hash = hashlib.sha256(temp_password.encode()).hexdigest()
+    
+    portal_data = {
+        "id": colaborador_id,
+        "nome_completo": colaborador.get("nome"),
+        "email": colaborador.get("email", "").lower(),
+        "empresa": empresa_nome,
+        "cidade": empresa_cidade,
+        "empresa_id": empresa_id,
+        "turno": colaborador.get("turno_id"),
+        "setor": colaborador.get("setor_nome", colaborador.get("setor_id")),
+        "cpf": colaborador.get("cpf"),
+        "celular": colaborador.get("telefone"),
+        "senha_hash": portal_senha_hash,
+        "status": "aprovado",  # Auto-aprovado pois foi convidado pelo RH
+        "deve_trocar_senha": True,
+        "must_change_password": True,
+        "convite_gerado": True,
+        "convite_gerado_em": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.portal_colaboradores.update_one(
+        {"email": colaborador.get("email", "").lower()},
+        {"$set": portal_data},
+        upsert=True
+    )
     
     # Montar texto do convite
     portal_url = "https://demo-reports-sales.preview.emergentagent.com/portal-colaborador"
