@@ -266,7 +266,7 @@ function RegistrarEmpresaSelfService() {
   // ============ STEP 1: Registration Form ============
   const renderStep1 = () => (
     <div className="space-y-6">
-      {/* Banner de 14 dias grátis - Quando vier de parceiro */}
+      {/* Banner de 7 dias grátis - Quando vier de parceiro */}
       {parceiroInfo && (
         <div className="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-xl p-5 text-white shadow-xl animate-fadeIn" data-testid="banner-trial-parceiro">
           <div className="flex items-center gap-4">
@@ -279,7 +279,7 @@ function RegistrarEmpresaSelfService() {
                   OFERTA ESPECIAL
                 </span>
               </div>
-              <h3 className="text-lg font-bold">14 dias grátis para sua empresa!</h3>
+              <h3 className="text-lg font-bold">7 dias grátis para sua empresa!</h3>
               <p className="text-sm text-teal-100">
                 Indicado por <strong>{parceiroInfo.name}</strong> • Sem cartão de crédito
               </p>

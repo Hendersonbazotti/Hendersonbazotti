@@ -190,7 +190,7 @@ def create_pdf_empresas_indicadas(output_path):
     
     story.append(Spacer(1, 0.5*cm))
     story.append(Paragraph(
-        "<b>R$ 29,90 por colaborador/mês</b> | <b>14 dias de teste grátis</b>",
+        "<b>R$ 39,90 por colaborador/mês</b> | <b>7 dias de teste grátis</b>",
         styles['Highlight']
     ))
     
@@ -338,7 +338,7 @@ def create_pdf_empresas_indicadas(output_path):
     ))
     
     story.append(Paragraph(
-        "Experimente a plataforma completa por 14 dias, sem compromisso. "
+        "Experimente a plataforma completa por 7 dias, sem compromisso. "
         "Não é necessário cartão de crédito para começar.",
         styles['BodyTextCustom']
     ))
@@ -534,7 +534,7 @@ def create_pdf_parceiros(output_path):
         "• <b>Psicólogos especializados</b> - 2 sessões mensais incluídas",
         "• <b>Conformidade NR-1</b> - campanhas automatizadas de avaliação",
         "• <b>Documentação completa</b> - evidências prontas para fiscalização",
-        "• <b>14 dias grátis</b> - período de teste sem compromisso"
+        "• <b>7 dias grátis</b> - período de teste sem compromisso"
     ]
     
     for benefit in cliente_benefits:

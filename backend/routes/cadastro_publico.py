@@ -376,7 +376,7 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "empresa_id": empresa_id,
         "user_id": user_id,
         "plano": plano_info['name'],
-        "trial_days": 14 if valid_parceiro_id else 0,
+        "trial_days": 7 if valid_parceiro_id else 0,
         "origem": {
             "rep_id": valid_rep_id,
             "cont_id": valid_cont_id,

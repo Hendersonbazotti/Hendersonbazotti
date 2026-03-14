@@ -116,7 +116,7 @@ export default function ApresentacaoParceiro() {
         <div className="max-w-6xl mx-auto px-4 text-center">
           <p className="text-white text-sm md:text-base">
             🎁 Você foi indicado por <strong>{parceiroInfo?.nome_empresa || 'um parceiro autorizado'}</strong> 
-            {' '} — Cadastre-se e ganhe <strong>14 dias grátis</strong>!
+            {' '} — Cadastre-se e ganhe <strong>7 dias grátis</strong>!
           </p>
         </div>
       </div>

@@ -140,7 +140,7 @@ function CadastroEmpresa() {
       </nav>
 
       <div className="max-w-4xl mx-auto px-4 py-12">
-        {/* Banner de 14 dias grátis - Quando vier de parceiro */}
+        {/* Banner de 7 dias grátis - Quando vier de parceiro */}
         {(parceiro_ref || origemInfo.parceiro) && (
           <div className="bg-gradient-to-r from-teal-500 to-emerald-500 rounded-xl p-6 mb-8 text-white shadow-lg" data-testid="banner-trial">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -150,7 +150,7 @@ function CadastroEmpresa() {
                     🎁 OFERTA ESPECIAL
                   </span>
                 </div>
-                <h2 className="text-2xl font-bold mb-1">14 dias grátis para sua empresa!</h2>
+                <h2 className="text-2xl font-bold mb-1">7 dias grátis para sua empresa!</h2>
                 <p className="text-teal-50">
                   Você foi indicado por <strong>{origemInfo.parceiro?.name || 'um parceiro autorizado'}</strong>.
                   Comece agora sem cartão de crédito!

@@ -7,7 +7,8 @@ import {
   Building2, Users, DollarSign, Link2, Mail, Send, Download, Copy,
   TrendingUp, Clock, CheckCircle, XCircle, AlertCircle, Wallet,
   Plus, Eye, RefreshCw, Loader2, ExternalLink, FileText,
-  CreditCard, Building, Phone, User, Bell, UserPlus, Upload, Trash2
+  CreditCard, Building, Phone, User, Bell, UserPlus, Upload, Trash2,
+  BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -355,7 +356,7 @@ function DashboardParceiro() {
   // Link para WhatsApp com mensagem pré-formatada - agora aponta para a página de apresentação
   const mensagemWhatsApp = encodeURIComponent(
     `Olá! ${parceiro?.nome_empresa || 'Empresa Parceira'} está te indicando para conhecer a plataforma NR-1 SOCIAL.\n\n` +
-    `📄 Veja a apresentação completa e cadastre-se com 14 dias GRÁTIS:\n${linkApresentacao}\n\n` +
+    `📄 Veja a apresentação completa e cadastre-se com 7 dias GRÁTIS:\n${linkApresentacao}\n\n` +
     `Qualquer dúvida, estou à disposição!`
   );
   const linkWhatsApp = `https://api.whatsapp.com/send?text=${mensagemWhatsApp}`;
@@ -375,6 +376,13 @@ function DashboardParceiro() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            {/* Guia do Parceiro */}
+            <Link to="/dashboard/parceiro/guia">
+              <Button variant="outline" size="sm" className="border-teal-500/50 text-teal-400 hover:bg-teal-500/20" data-testid="btn-guia">
+                <BookOpen className="h-4 w-4 mr-2" />
+                Guia
+              </Button>
+            </Link>
             {/* Notificações */}
             <Popover open={showNotificacoes} onOpenChange={setShowNotificacoes}>
               <PopoverTrigger asChild>
@@ -535,7 +543,7 @@ function DashboardParceiro() {
             <div className="mt-4 pt-4 border-t border-emerald-500/20">
               <div>
                 <p className="text-emerald-300/70">Modelo de Comissão</p>
-                <p className="text-emerald-300 font-medium">25% fixo sobre R$ 29,90/funcionário/mês</p>
+                <p className="text-emerald-300 font-medium">25% fixo sobre R$ 39,90/funcionário/mês</p>
               </div>
             </div>
           </CardContent>
@@ -630,7 +638,7 @@ function DashboardParceiro() {
               <div className="text-xs text-slate-500 flex items-center gap-2">
                 <span className="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded">Código: {referralCode}</span>
                 <span>•</span>
-                <span>14 dias grátis para empresas indicadas</span>
+                <span>7 dias grátis para empresas indicadas</span>
               </div>
             </div>
           </CardContent>
@@ -690,7 +698,7 @@ function DashboardParceiro() {
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="text-lg">Resumo de Comissões</CardTitle>
-                    <CardDescription>25% de R$29,90 por funcionário/mês</CardDescription>
+                    <CardDescription>25% de R$39,90 por funcionário/mês</CardDescription>
                   </div>
                   <Button onClick={() => setShowDadosBancarios(true)} size="sm" variant="outline" className="border-slate-600">
                     <Wallet className="h-4 w-4 mr-1" />
@@ -884,8 +892,8 @@ function DashboardParceiro() {
                     <div>
                       <h4 className="font-semibold text-teal-300 mb-2">Como funciona sua comissão?</h4>
                       <p className="text-sm text-slate-300">
-                        Você recebe <span className="font-bold text-teal-400">25% de R$29,90</span> por cada funcionário ativo 
-                        nas empresas que você indicou. Isso significa <span className="font-bold text-teal-400">R$7,48</span> por 
+                        Você recebe <span className="font-bold text-teal-400">25% de R$39,90</span> por cada funcionário ativo 
+                        nas empresas que você indicou. Isso significa <span className="font-bold text-teal-400">R$9,97</span> por 
                         funcionário por mês, creditado automaticamente enquanto a empresa permanecer ativa!
                       </p>
                     </div>
@@ -1096,7 +1104,7 @@ function DashboardParceiro() {
                       <p className="font-medium text-slate-300 mb-1">Preview da mensagem:</p>
                       <p>
                         "Olá! {parceiro?.nome_empresa} está te indicando para conhecer a plataforma NR-1 SOCIAL.
-                        Cadastre sua empresa pelo link e ganhe 14 dias grátis!"
+                        Cadastre sua empresa pelo link e ganhe 7 dias grátis!"
                       </p>
                     </div>
                   </div>

@@ -189,6 +189,7 @@ import CadastroParceiroPage from './pages/CadastroParceiroPage';
 import AdminEmpresasParceirasPage from './pages/AdminEmpresasParceirasPage';
 import AdminNotificacoesPage from './pages/AdminNotificacoesPage';
 import DashboardParceiro from './pages/DashboardParceiro';
+import GuiaParceiroPage from './pages/GuiaParceiroPage';
 import ApresentacaoParceiro from './pages/ApresentacaoParceiro';
 import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
 import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
@@ -658,6 +659,15 @@ function App() {
               element={
                 <PrivateRoute role="empresa_parceira">
                   <DashboardParceiro />
+                </PrivateRoute>
+              } 
+            />
+            {/* Guia do Parceiro */}
+            <Route 
+              path="/dashboard/parceiro/guia" 
+              element={
+                <PrivateRoute role="empresa_parceira">
+                  <GuiaParceiroPage />
                 </PrivateRoute>
               } 
             />

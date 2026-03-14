@@ -1861,7 +1861,7 @@ async def send_referral_email_with_pdf(
                 <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0;">
                     <p style="color: #92400E; margin: 0; font-size: 14px;">
                         <strong>🎁 OFERTA ESPECIAL:</strong> Por ter sido indicado por {parceiro_nome}, 
-                        sua empresa tem direito a <strong>14 dias grátis</strong> para testar a plataforma!
+                        sua empresa tem direito a <strong>7 dias grátis</strong> para testar a plataforma!
                     </p>
                 </div>
                 
@@ -1898,9 +1898,9 @@ Por que NR-1 SOCIAL?
 ✅ Telemedicina 24h para todos os colaboradores
 ✅ Avaliações de Saúde Mental com relatórios completos
 ✅ Canal de Denúncias anônimo e seguro
-✅ Preço acessível: R$29,90/colaborador/mês
+✅ Preço acessível: R$39,90/colaborador/mês
 
-🎁 OFERTA ESPECIAL: Por ter sido indicado por {parceiro_nome}, sua empresa tem direito a 14 dias grátis!
+🎁 OFERTA ESPECIAL: Por ter sido indicado por {parceiro_nome}, sua empresa tem direito a 7 dias grátis!
 
 Acesse: {link_completo}
 

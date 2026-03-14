@@ -375,7 +375,7 @@ def generate_invoice_items(
     
     return items
 
-def create_trial_subscription(tenant_id: str, trial_days: int = 14) -> dict:
+def create_trial_subscription(tenant_id: str, trial_days: int = 7) -> dict:
     """Create a new trial subscription"""
     now = datetime.now(timezone.utc)
     trial_end = now + timedelta(days=trial_days)
