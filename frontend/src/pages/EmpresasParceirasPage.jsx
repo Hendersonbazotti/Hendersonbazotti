@@ -61,7 +61,14 @@ function EmpresasParceirasPage() {
               'Seguros Empresariais',
               'Medicina Ocupacional',
               'Engenheiros Segurança do Trabalho',
-              'Profissionais Autônomos de Consultoria'
+              'Profissionais Autônomos de Consultoria',
+              'Contabilidade e Assessoria Contábil',
+              'Advocacia Trabalhista',
+              'Recursos Humanos e DP',
+              'Tecnologia e Software',
+              'Bem-estar e Saúde Mental',
+              'Nutrição e Ergonomia',
+              'Psicologia Organizacional'
             ].map((segmento, index) => (
               <span 
                 key={index}

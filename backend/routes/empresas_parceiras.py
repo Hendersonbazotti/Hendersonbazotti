@@ -35,9 +35,15 @@ SEGMENTOS_PARCEIROS = [
     {"id": "treinamento_corporativo", "nome": "Treinamento Corporativo"},
     {"id": "seguros_empresariais", "nome": "Seguros Empresariais"},
     {"id": "medicina_ocupacional", "nome": "Medicina Ocupacional"},
-    {"id": "contabilidade", "nome": "Contabilidade"},
+    {"id": "contabilidade", "nome": "Contabilidade e Assessoria Contábil"},
     {"id": "engenheiro_seguranca", "nome": "Engenheiros de Segurança do Trabalho"},
     {"id": "profissional_autonomo", "nome": "Profissionais Autônomos de Consultoria"},
+    {"id": "advocacia_trabalhista", "nome": "Advocacia Trabalhista"},
+    {"id": "recursos_humanos", "nome": "Recursos Humanos e DP"},
+    {"id": "tecnologia_software", "nome": "Tecnologia e Software"},
+    {"id": "saude_mental", "nome": "Bem-estar e Saúde Mental"},
+    {"id": "nutricao_ergonomia", "nome": "Nutrição e Ergonomia"},
+    {"id": "psicologia_organizacional", "nome": "Psicologia Organizacional"},
 ]
 
 # Limite de parceiros por cidade/segmento

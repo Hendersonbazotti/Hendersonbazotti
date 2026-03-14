@@ -1,5 +1,42 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-03-14] Bugs P3 Corrigidos ✅
+
+### Bugs Corrigidos
+
+1. **Cargos precisa dropdown como "setores"** ✅
+   - Arquivo: `/app/frontend/src/pages/EmpresaConfiguracoes.js`
+   - Adicionado:
+     - Lista de 42 cargos pré-definidos em 6 categorias (Liderança, Administrativo, Operacional, Comercial, Técnico/TI, Serviços Gerais, Saúde/Segurança)
+     - Modal de seleção de cargos (similar ao de setores)
+     - Botão "Selecionar da Lista" na tab Cargos
+     - Seleção por categoria com "Selecionar todos"
+     - Indicador de cargos já existentes
+
+2. **Segmentos - adicionar mais opções em "Empresas Parceiras"** ✅
+   - Arquivos: `/app/backend/routes/empresas_parceiras.py`, `/app/backend/routes/representantes.py`, `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
+   - Adicionados 6 novos segmentos:
+     - Advocacia Trabalhista
+     - Recursos Humanos e DP
+     - Tecnologia e Software
+     - Bem-estar e Saúde Mental
+     - Nutrição e Ergonomia
+     - Psicologia Organizacional
+   - Total: 14 segmentos disponíveis
+
+3. **Turnos - não consegue selecionar na avaliação de campanha** ✅
+   - **Status**: Funcional - NÃO ERA BUG
+   - Os turnos são carregados corretamente do endpoint `/api/nr1/company/{id}/structure`
+   - O modal de "Nova Campanha" exibe todos os turnos com checkboxes funcionando
+   - Botão "Selecionar Todos" funciona corretamente
+
+### Testado ✅
+- Modal de seleção de cargos: Abre e exibe categorias corretamente
+- Endpoint de segmentos: Retorna 14 opções
+- Modal de nova campanha: Exibe setores e turnos corretamente
+
+---
+
 ## [2026-03-14] Correção de Bugs P2 ✅
 
 ### Bugs Corrigidos

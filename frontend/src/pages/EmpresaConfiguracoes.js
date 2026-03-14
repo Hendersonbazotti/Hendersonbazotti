@@ -103,11 +103,78 @@ const SETORES_POR_CATEGORIA = SETORES_PREDEFINIDOS.reduce((acc, setor) => {
   return acc;
 }, {});
 
+// Lista de cargos pré-definidos para seleção rápida
+const CARGOS_PREDEFINIDOS = [
+  // Liderança
+  { id: 'diretor', name: 'Diretor(a)', category: 'Liderança' },
+  { id: 'gerente', name: 'Gerente', category: 'Liderança' },
+  { id: 'coordenador', name: 'Coordenador(a)', category: 'Liderança' },
+  { id: 'supervisor', name: 'Supervisor(a)', category: 'Liderança' },
+  { id: 'lider_equipe', name: 'Líder de Equipe', category: 'Liderança' },
+  { id: 'encarregado', name: 'Encarregado(a)', category: 'Liderança' },
+  
+  // Administrativo
+  { id: 'analista', name: 'Analista', category: 'Administrativo' },
+  { id: 'assistente', name: 'Assistente', category: 'Administrativo' },
+  { id: 'auxiliar', name: 'Auxiliar', category: 'Administrativo' },
+  { id: 'recepcionista', name: 'Recepcionista', category: 'Administrativo' },
+  { id: 'secretaria', name: 'Secretária', category: 'Administrativo' },
+  { id: 'contador', name: 'Contador(a)', category: 'Administrativo' },
+  { id: 'advogado', name: 'Advogado(a)', category: 'Administrativo' },
+  
+  // Operacional
+  { id: 'operador', name: 'Operador(a)', category: 'Operacional' },
+  { id: 'tecnico', name: 'Técnico(a)', category: 'Operacional' },
+  { id: 'mecanico', name: 'Mecânico(a)', category: 'Operacional' },
+  { id: 'eletricista', name: 'Eletricista', category: 'Operacional' },
+  { id: 'motorista', name: 'Motorista', category: 'Operacional' },
+  { id: 'ajudante', name: 'Ajudante', category: 'Operacional' },
+  { id: 'montador', name: 'Montador(a)', category: 'Operacional' },
+  { id: 'soldador', name: 'Soldador(a)', category: 'Operacional' },
+  
+  // Comercial
+  { id: 'vendedor', name: 'Vendedor(a)', category: 'Comercial' },
+  { id: 'representante', name: 'Representante Comercial', category: 'Comercial' },
+  { id: 'consultor', name: 'Consultor(a)', category: 'Comercial' },
+  { id: 'atendente', name: 'Atendente', category: 'Comercial' },
+  { id: 'promotor', name: 'Promotor(a)', category: 'Comercial' },
+  
+  // Técnico/TI
+  { id: 'desenvolvedor', name: 'Desenvolvedor(a)', category: 'Técnico/TI' },
+  { id: 'programador', name: 'Programador(a)', category: 'Técnico/TI' },
+  { id: 'suporte_ti', name: 'Suporte de TI', category: 'Técnico/TI' },
+  { id: 'engenheiro', name: 'Engenheiro(a)', category: 'Técnico/TI' },
+  { id: 'arquiteto', name: 'Arquiteto(a)', category: 'Técnico/TI' },
+  
+  // Serviços Gerais
+  { id: 'porteiro', name: 'Porteiro', category: 'Serviços Gerais' },
+  { id: 'vigilante', name: 'Vigilante', category: 'Serviços Gerais' },
+  { id: 'zelador', name: 'Zelador(a)', category: 'Serviços Gerais' },
+  { id: 'auxiliar_limpeza', name: 'Auxiliar de Limpeza', category: 'Serviços Gerais' },
+  { id: 'copeiro', name: 'Copeiro(a)', category: 'Serviços Gerais' },
+  
+  // Saúde/Segurança
+  { id: 'tecnico_seguranca', name: 'Técnico de Segurança do Trabalho', category: 'Saúde/Segurança' },
+  { id: 'enfermeiro', name: 'Enfermeiro(a) do Trabalho', category: 'Saúde/Segurança' },
+  { id: 'medico_trabalho', name: 'Médico(a) do Trabalho', category: 'Saúde/Segurança' },
+];
+
+// Agrupar cargos por categoria
+const CARGOS_POR_CATEGORIA = CARGOS_PREDEFINIDOS.reduce((acc, cargo) => {
+  if (!acc[cargo.category]) {
+    acc[cargo.category] = [];
+  }
+  acc[cargo.category].push(cargo);
+  return acc;
+}, {});
+
 function EmpresaConfiguracoes() {
   const { user, token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [showSectorModal, setShowSectorModal] = useState(false);
+  const [showRoleModal, setShowRoleModal] = useState(false);
   const [selectedPredefinedSectors, setSelectedPredefinedSectors] = useState([]);
+  const [selectedPredefinedRoles, setSelectedPredefinedRoles] = useState([]);
   const [structure, setStructure] = useState({
     departments: [],
     shifts: [],
@@ -307,6 +374,76 @@ function EmpresaConfiguracoes() {
     } catch (error) {
       console.error('Error adding sectors:', error);
       toast.error('Erro ao adicionar setores');
+    }
+  };
+
+  // === FUNÇÕES PARA MODAL DE CARGOS ===
+  const openRoleModal = () => {
+    // Marcar cargos que já existem
+    const existingNames = structure.roles.map(r => r.name.toLowerCase());
+    const alreadySelected = CARGOS_PREDEFINIDOS.filter(c => 
+      existingNames.some(name => 
+        name.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(name)
+      )
+    ).map(c => c.id);
+    setSelectedPredefinedRoles(alreadySelected);
+    setShowRoleModal(true);
+  };
+
+  const togglePredefinedRole = (roleId) => {
+    setSelectedPredefinedRoles(prev => 
+      prev.includes(roleId) 
+        ? prev.filter(id => id !== roleId)
+        : [...prev, roleId]
+    );
+  };
+
+  const selectAllRolesInCategory = (category) => {
+    const categoryIds = CARGOS_POR_CATEGORIA[category].map(c => c.id);
+    const allSelected = categoryIds.every(id => selectedPredefinedRoles.includes(id));
+    
+    if (allSelected) {
+      setSelectedPredefinedRoles(prev => prev.filter(id => !categoryIds.includes(id)));
+    } else {
+      setSelectedPredefinedRoles(prev => [...new Set([...prev, ...categoryIds])]);
+    }
+  };
+
+  const addPredefinedRoles = async () => {
+    if (selectedPredefinedRoles.length === 0) {
+      toast.error('Selecione pelo menos um cargo');
+      return;
+    }
+
+    const existingNames = structure.roles.map(r => r.name.toLowerCase().trim());
+    const rolesToAdd = CARGOS_PREDEFINIDOS.filter(c => 
+      selectedPredefinedRoles.includes(c.id) && 
+      !existingNames.includes(c.name.toLowerCase().trim())
+    );
+
+    if (rolesToAdd.length === 0) {
+      toast.info('Todos os cargos selecionados já existem');
+      setShowRoleModal(false);
+      setSelectedPredefinedRoles([]);
+      return;
+    }
+
+    try {
+      for (const role of rolesToAdd) {
+        await axios.post(
+          `${API}/api/nr1/company/${companyId}/roles`,
+          { name: role.name, employee_count: 0 },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      }
+      
+      toast.success(`${rolesToAdd.length} cargo(s) adicionado(s)!`);
+      setShowRoleModal(false);
+      setSelectedPredefinedRoles([]);
+      fetchStructure(companyId);
+    } catch (error) {
+      console.error('Error adding roles:', error);
+      toast.error('Erro ao adicionar cargos');
     }
   };
 
@@ -513,6 +650,18 @@ function EmpresaConfiguracoes() {
                   onClick={openSectorModal}
                   className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700"
                   data-testid="select-sectors-btn"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Selecionar da Lista
+                </Button>
+              )}
+              {type === 'role' && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={openRoleModal}
+                  className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700"
+                  data-testid="select-roles-btn"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Selecionar da Lista
@@ -1070,6 +1219,129 @@ function EmpresaConfiguracoes() {
                 className="bg-teal-600 hover:bg-teal-700"
                 disabled={selectedPredefinedSectors.length === 0}
                 data-testid="add-selected-sectors-btn"
+              >
+                <Check className="w-4 h-4 mr-2" />
+                Adicionar Selecionados
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Seleção de Cargos */}
+      <Dialog open={showRoleModal} onOpenChange={setShowRoleModal}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-teal-600" />
+              Selecionar Cargos da Empresa
+            </DialogTitle>
+            <DialogDescription>
+              Marque os cargos que existem na sua empresa. Você pode selecionar por categoria ou individualmente.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4 space-y-6">
+            {/* Info */}
+            <Alert className="bg-blue-50 border-blue-200">
+              <Info className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800">
+                Cargos já cadastrados serão ignorados. Você pode adicionar cargos personalizados depois usando o campo "Nome do cargo".
+              </AlertDescription>
+            </Alert>
+            
+            {/* Cargos por categoria */}
+            {Object.entries(CARGOS_POR_CATEGORIA).map(([category, roles]) => {
+              const allSelected = roles.every(r => selectedPredefinedRoles.includes(r.id));
+              const someSelected = roles.some(r => selectedPredefinedRoles.includes(r.id));
+              
+              return (
+                <div key={category} className="space-y-3">
+                  <div className="flex items-center justify-between border-b pb-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`role-category-${category}`}
+                        checked={allSelected}
+                        onCheckedChange={() => selectAllRolesInCategory(category)}
+                        className={someSelected && !allSelected ? 'opacity-50' : ''}
+                      />
+                      <label 
+                        htmlFor={`role-category-${category}`}
+                        className="font-semibold text-slate-700 cursor-pointer"
+                      >
+                        {category}
+                      </label>
+                      <span className="text-xs text-slate-500">
+                        ({roles.filter(r => selectedPredefinedRoles.includes(r.id)).length}/{roles.length})
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => selectAllRolesInCategory(category)}
+                      className="text-teal-600 hover:text-teal-700 text-xs"
+                    >
+                      {allSelected ? 'Desmarcar todos' : 'Selecionar todos'}
+                    </Button>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 pl-6">
+                    {roles.map(role => {
+                      const isSelected = selectedPredefinedRoles.includes(role.id);
+                      const alreadyExists = structure.roles.some(r => 
+                        r.name.toLowerCase() === role.name.toLowerCase()
+                      );
+                      
+                      return (
+                        <div 
+                          key={role.id} 
+                          className={`flex items-center gap-2 p-2 rounded-lg transition-colors ${
+                            alreadyExists 
+                              ? 'bg-slate-100 opacity-50' 
+                              : isSelected 
+                                ? 'bg-teal-50 border border-teal-200' 
+                                : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <Checkbox
+                            id={role.id}
+                            checked={isSelected}
+                            onCheckedChange={() => togglePredefinedRole(role.id)}
+                            disabled={alreadyExists}
+                          />
+                          <label 
+                            htmlFor={role.id}
+                            className={`text-sm cursor-pointer flex-1 ${
+                              alreadyExists ? 'line-through text-slate-400' : ''
+                            }`}
+                          >
+                            {role.name}
+                            {alreadyExists && (
+                              <span className="ml-2 text-xs text-green-600">(já existe)</span>
+                            )}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <DialogFooter className="flex items-center justify-between border-t pt-4">
+            <div className="text-sm text-slate-600">
+              <span className="font-medium text-teal-600">{selectedPredefinedRoles.length}</span> cargo(s) selecionado(s)
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setShowRoleModal(false)}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={addPredefinedRoles}
+                className="bg-teal-600 hover:bg-teal-700"
+                disabled={selectedPredefinedRoles.length === 0}
+                data-testid="add-selected-roles-btn"
               >
                 <Check className="w-4 h-4 mr-2" />
                 Adicionar Selecionados
