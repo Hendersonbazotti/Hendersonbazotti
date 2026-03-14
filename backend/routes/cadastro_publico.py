@@ -260,7 +260,12 @@ async def cadastro_empresa_publico(dados: CadastroEmpresaPublico):
         "setup_completed": False,
         "setores": [],
         "turnos": [],
-        "cargos": []
+        "cargos": [],
+        # Trial flags para empresas indicadas por parceiros
+        "trial_ativo": True if valid_parceiro_id else False,
+        "indicada_por_parceiro": True if valid_parceiro_id else False,
+        "parceiro_id": valid_parceiro_id,
+        "trial_start_date": datetime.now(timezone.utc).isoformat() if valid_parceiro_id else None
     }
     await deps.db.empresas.insert_one(empresa_doc)
     

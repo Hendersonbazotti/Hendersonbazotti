@@ -1,6 +1,66 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (14/Março/2026) - MÓDULO EMPRESAS PARCEIRAS V2.0 ✅
+
+### Funcionalidades Implementadas:
+
+#### 1. **Trial Pipeline Completo**
+Sistema automatizado para gerenciar o ciclo de vida de empresas indicadas por parceiros.
+
+- **Visualização do Pipeline**: Página `/admin/trial-pipeline` com colunas:
+  - Trial - Dia 1-2 (Cadastro)
+  - Trial - Dia 3-6 (Testando)
+  - Trial - Dia 7 (Aviso de bloqueio)
+  - Trial - Dia 8-9 (Último prazo)
+  - Trial - Dia 10+ (Bloqueado)
+  - Dia 12+ (Excluir)
+  - Ativado (Conversão)
+
+- **Automação via Cron Job**: Scheduler APScheduler executando diariamente às 06:00
+  - Dia 7: Marca empresa para aviso de término
+  - Dia 10: Bloqueia acesso (usuários e empresa)
+  - Dia 12+: Exclui empresa e todos os dados relacionados
+
+- **Endpoints Criados**:
+  - `GET /api/crm/trial-pipeline` - Visualiza pipeline por estágios
+  - `POST /api/crm/trial-pipeline/processar-automatico` - Processa ciclo de vida
+  - `GET /api/crm/trial-pipeline/stats` - Estatísticas do pipeline
+  - `GET /api/crm/trial-pipeline/logs` - Logs de automação
+  - `POST /api/crm/trial-pipeline/ativar/{empresa_id}` - Ativa empresa após pagamento
+
+#### 2. **Dados Bancários para Parceiros**
+Modal completo para parceiros cadastrarem dados de recebimento de comissões.
+
+- Campos: Banco, Agência, Conta, Tipo de Conta, Titular, CPF/CNPJ
+- Chave PIX: Tipo (CPF/CNPJ/Email/Telefone/Aleatória) + Valor
+- Endpoint: `PUT /api/empresas-parceiras/dashboard/dados-bancarios`
+
+#### 3. **Empresa Trial com Flags Automáticas**
+Empresas cadastradas via link de parceiro recebem automaticamente:
+- `trial_ativo: true`
+- `indicada_por_parceiro: true`
+- `parceiro_id`: ID do parceiro que indicou
+- `trial_start_date`: Data de início do trial
+
+### Arquivos Modificados/Criados:
+- `/app/backend/routes/crm.py` - Endpoints do Trial Pipeline
+- `/app/backend/scheduler.py` - **NOVO** - Scheduler APScheduler
+- `/app/backend/server.py` - Integração do scheduler
+- `/app/backend/routes/cadastro_publico.py` - Flags de trial na criação
+- `/app/frontend/src/pages/TrialPipelinePage.jsx` - Página do pipeline
+- `/app/frontend/src/components/AdminSidebar.jsx` - Link para Trial Pipeline
+- `/app/frontend/src/App.js` - Rota para `/admin/trial-pipeline`
+
+### Dados de Teste Criados:
+- **Parceiro**: Consultoria Teste Trial (`teste.trial@consultoriasst.com.br` / `Teste@123`)
+- **Empresa Trial**: Empresa Trial Teste (25 funcionários, indicada pelo parceiro)
+
+### Credenciais de Admin:
+- `admin@nr1.social` / `Admin@2026`
+
+---
+
 ## 📋 CHANGELOG (11/Março/2026) - RELATÓRIOS E DADOS NR-1 PARA DEMO ✅
 
 ### Funcionalidade Implementada:

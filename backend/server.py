@@ -2395,7 +2395,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://coop-lar-e2e.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://empresa-parceira.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function - migrado para routes/
@@ -2607,6 +2607,27 @@ app.include_router(telemedicina_aceites_router)
 # Include NR1 Social router (BLOCO 14)
 from routes.nr1_social_bloco14 import router as nr1_social_router
 app.include_router(nr1_social_router)
+
+
+# ==================== SCHEDULER SETUP ====================
+from scheduler import iniciar_scheduler, parar_scheduler
+
+@app.on_event("startup")
+async def startup_scheduler():
+    """Inicia o scheduler de tarefas automatizadas."""
+    import logging
+    logger = logging.getLogger(__name__)
+    try:
+        iniciar_scheduler()
+        logger.info("[Startup] Scheduler de automação iniciado")
+    except Exception as e:
+        logger.error(f"[Startup] Erro ao iniciar scheduler: {str(e)}")
+
+
+@app.on_event("shutdown")
+async def shutdown_scheduler():
+    """Para o scheduler."""
+    parar_scheduler()
 
 
 @app.on_event("shutdown")

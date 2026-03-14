@@ -944,7 +944,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://coop-lar-e2e.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://empresa-parceira.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 

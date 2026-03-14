@@ -5,7 +5,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://coop-lar-e2e.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://empresa-parceira.preview.emergentagent.com')
 
 # Test credentials
 TEST_EMAIL = "hendersonbazotti+nr1@gmail.com"

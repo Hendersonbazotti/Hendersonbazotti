@@ -190,6 +190,7 @@ import AdminEmpresasParceirasPage from './pages/AdminEmpresasParceirasPage';
 import AdminNotificacoesPage from './pages/AdminNotificacoesPage';
 import DashboardParceiro from './pages/DashboardParceiro';
 import GuiaParceiroPage from './pages/GuiaParceiroPage';
+import TrialPipelinePage from './pages/TrialPipelinePage';
 import ApresentacaoParceiro from './pages/ApresentacaoParceiro';
 import CadastroRepresentantePage from './pages/CadastroRepresentantePage';
 import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
@@ -535,6 +536,15 @@ function App() {
               element={
                 <PrivateRoute role="admin">
                   <AdminEmpresasParceirasPage />
+                </PrivateRoute>
+              } 
+            />
+            {/* Trial Pipeline */}
+            <Route 
+              path="/admin/trial-pipeline" 
+              element={
+                <PrivateRoute role="admin">
+                  <TrialPipelinePage />
                 </PrivateRoute>
               } 
             />

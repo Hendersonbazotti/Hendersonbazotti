@@ -89,20 +89,43 @@ class DadosBancariosUpdate(BaseModel):
 
 # 8 Segmentos de Parceiros (mesmo da Empresas Parceiras)
 SEGMENTOS_PARCEIROS = [
+    # Consultorias e Serviços Técnicos
     {"id": "consultoria_sst", "nome": "Consultoria de SST"},
+    {"id": "empresa_sst", "nome": "Empresa SST"},
     {"id": "consultoria_rh", "nome": "Consultoria de RH"},
-    {"id": "treinamento_corporativo", "nome": "Treinamento Corporativo"},
-    {"id": "seguros_empresariais", "nome": "Seguros Empresariais"},
-    {"id": "medicina_ocupacional", "nome": "Medicina Ocupacional"},
-    {"id": "contabilidade", "nome": "Contabilidade e Assessoria Contábil"},
+    {"id": "consultoria_iso", "nome": "Consultoria ISO"},
+    {"id": "sesmt", "nome": "SESMT"},
+    
+    # Profissionais e Engenharia
     {"id": "engenheiro_seguranca", "nome": "Engenheiros de Segurança do Trabalho"},
-    {"id": "profissional_autonomo", "nome": "Profissionais Autônomos de Consultoria"},
+    {"id": "medicina_ocupacional", "nome": "Medicina Ocupacional"},
+    
+    # Jurídico e Seguros
     {"id": "advocacia_trabalhista", "nome": "Advocacia Trabalhista"},
+    {"id": "corretora_seguros", "nome": "Corretora de Seguro Empresarial"},
+    {"id": "seguros_empresariais", "nome": "Seguros Empresariais"},
+    
+    # Associações e Sindicatos
+    {"id": "associacao_comercial", "nome": "Associação Comercial e Empresarial"},
+    {"id": "sindicato_empresarial", "nome": "Sindicato Empresarial"},
+    {"id": "sindicato_patronal", "nome": "Sindicato Patronal"},
+    
+    # Redes e Cooperativas
+    {"id": "franqueadora", "nome": "Franqueadora"},
+    {"id": "redes", "nome": "Redes"},
+    {"id": "cooperativa_pme", "nome": "Cooperativa PME"},
+    
+    # Comercial e Representantes
+    {"id": "consultores_comerciais", "nome": "Consultores Comerciais"},
+    {"id": "representantes_b2b", "nome": "Representantes B2B"},
+    {"id": "profissional_autonomo", "nome": "Profissionais Autônomos de Consultoria"},
+    
+    # Outros
+    {"id": "contabilidade", "nome": "Contabilidade e Assessoria Contábil"},
+    {"id": "treinamento_corporativo", "nome": "Treinamento Corporativo"},
     {"id": "recursos_humanos", "nome": "Recursos Humanos e DP"},
     {"id": "tecnologia_software", "nome": "Tecnologia e Software"},
     {"id": "saude_mental", "nome": "Bem-estar e Saúde Mental"},
-    {"id": "nutricao_ergonomia", "nome": "Nutrição e Ergonomia"},
-    {"id": "psicologia_organizacional", "nome": "Psicologia Organizacional"},
 ]
 
 

@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Scale, Stethoscope
+  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -111,6 +111,15 @@ function AdminSidebar({ badges: propBadges }) {
                 {badges.parceiros_pendentes}
               </span>
             )}
+          </Link>
+          <Link 
+            to="/admin/trial-pipeline" 
+            className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/trial-pipeline') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
+          >
+            <span>
+              <Clock className="h-4 w-4 inline mr-2" />
+              Trial Pipeline
+            </span>
           </Link>
           <Link 
             to="/admin/representantes" 
