@@ -467,11 +467,19 @@ async def enviar_denuncia(data: DenunciaRequest):
     denuncia = {
         "id": str(uuid.uuid4()),
         "tipo": data.tipo,
+        "complaint_type": data.tipo,  # Para compatibilidade com ouvidoria
+        "category": data.tipo,  # Para compatibilidade com ouvidoria
         "descricao": data.descricao,
+        "description": data.descricao,  # Para compatibilidade com ouvidoria
         "anonima": data.anonima,
+        "is_anonymous": data.anonima,  # Para compatibilidade com ouvidoria
         "colaborador_id": data.colaborador_id if not data.anonima else None,
         "empresa_id": data.empresa_id,
-        "status": "nova",
+        "tenant_id": data.empresa_id,  # Para o endpoint da ouvidoria
+        "status": "recebida",
+        "urgency": "media",  # Urgência padrão
+        "sector": "geral",  # Setor padrão
+        "protocol": f"DEN{datetime.now().strftime('%Y%m%d%H%M%S')}{str(uuid.uuid4())[:4].upper()}",
         "created_at": datetime.now(timezone.utc),
         "origem": "portal_colaborador"
     }
@@ -936,7 +944,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://demo-reports-sales.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://coop-lar-e2e.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 

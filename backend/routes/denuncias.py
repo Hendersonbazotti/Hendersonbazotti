@@ -71,6 +71,8 @@ async def get_next_complaint_sequence(tenant_id: str) -> int:
 
 async def log_complaint_audit(complaint_id: str, action: str, user_id: str = None, user_email: str = None, details: str = None):
     """Log an audit entry for a complaint"""
+    from bson import ObjectId
+    
     entry = {
         "id": secrets.token_hex(16),
         "action": action,
@@ -79,10 +81,24 @@ async def log_complaint_audit(complaint_id: str, action: str, user_id: str = Non
         "details": details,
         "created_at": datetime.now(timezone.utc)
     }
-    await db.complaints.update_one(
-        {"_id": complaint_id},
-        {"$push": {"audit_log": entry}}
-    )
+    
+    # Try ObjectId first, then string id
+    try:
+        if ObjectId.is_valid(complaint_id):
+            await db.complaints.update_one(
+                {"_id": ObjectId(complaint_id)},
+                {"$push": {"audit_log": entry}}
+            )
+        else:
+            await db.complaints.update_one(
+                {"id": complaint_id},
+                {"$push": {"audit_log": entry}}
+            )
+    except:
+        await db.complaints.update_one(
+            {"id": complaint_id},
+            {"$push": {"audit_log": entry}}
+        )
 
 
 # ============ PUBLIC ENDPOINTS ============
@@ -297,24 +313,41 @@ async def list_complaints(
     complaints = await db.complaints.find(query).sort("created_at", -1).to_list(500)
     
     for c in complaints[:1]:
-        await log_complaint_audit(c["_id"], "visualizou_lista", user.get("id"), user.get("email"))
+        if "_id" in c:
+            await log_complaint_audit(str(c["_id"]), "visualizou_lista", user.get("id"), user.get("email"))
     
-    return [
-        {
-            "id": c["_id"],
-            "protocol": c["protocol"],
-            "complaint_type": c["complaint_type"],
-            "category": c["category"],
-            "category_label": CATEGORY_LABELS.get(ComplaintCategory(c["category"]), c["category"]),
-            "sector": c["sector"],
-            "urgency": c["urgency"],
-            "status": c["status"],
-            "status_label": STATUS_LABELS.get(ComplaintStatus(c["status"]), c["status"]),
-            "created_at": c["created_at"],
-            "has_unread_supplements": c.get("has_unread_supplements", False)
-        }
-        for c in complaints
-    ]
+    result = []
+    for c in complaints:
+        complaint_type = c.get("complaint_type", c.get("tipo", "anonimo"))
+        category = c.get("category", c.get("tipo", "outros"))
+        
+        # Tentar obter labels com fallback
+        try:
+            category_label = CATEGORY_LABELS.get(ComplaintCategory(category), category)
+        except:
+            category_label = category
+            
+        try:
+            status_label = STATUS_LABELS.get(ComplaintStatus(c["status"]), c["status"])
+        except:
+            status_label = c["status"]
+        
+        result.append({
+            "id": str(c.get("_id", c.get("id", ""))),
+            "protocol": c.get("protocol", ""),
+            "complaint_type": complaint_type,
+            "category": category,
+            "category_label": category_label,
+            "sector": c.get("sector", "geral"),
+            "urgency": c.get("urgency", "media"),
+            "status": c.get("status", "recebida"),
+            "status_label": status_label,
+            "created_at": c.get("created_at"),
+            "has_unread_supplements": c.get("has_unread_supplements", False),
+            "description": c.get("description", c.get("descricao", ""))
+        })
+    
+    return result
 
 
 @router.get("/ouvidoria/complaints/{complaint_id}")
@@ -323,43 +356,84 @@ async def get_complaint_detail(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Get full complaint detail - OUVIDORIA only"""
+    from bson import ObjectId
+    
     user = await get_current_user(credentials)
     
     if user.get("role") != "ouvidoria":
         raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
     
-    complaint = await db.complaints.find_one({"_id": complaint_id})
+    # Try to find by _id (ObjectId) first, then by id field (string)
+    complaint = None
+    try:
+        if ObjectId.is_valid(complaint_id):
+            complaint = await db.complaints.find_one({"_id": ObjectId(complaint_id)})
+    except:
+        pass
+    
+    if not complaint:
+        complaint = await db.complaints.find_one({"id": complaint_id})
+    
     if not complaint:
         raise HTTPException(status_code=404, detail="Denúncia não encontrada")
     
     if complaint.get("tenant_id") != user.get("tenant_id"):
         raise HTTPException(status_code=403, detail="Acesso negado")
     
-    await log_complaint_audit(complaint_id, "visualizou", user.get("id"), user.get("email"))
+    # Get complaint_id as string for audit
+    cid = str(complaint.get("_id", complaint_id))
+    await log_complaint_audit(cid, "visualizou", user.get("id"), user.get("email"))
     
-    await db.complaints.update_one(
-        {"_id": complaint_id},
-        {"$set": {"has_unread_supplements": False}}
-    )
+    # Update using the same query pattern
+    try:
+        if ObjectId.is_valid(complaint_id):
+            await db.complaints.update_one(
+                {"_id": ObjectId(complaint_id)},
+                {"$set": {"has_unread_supplements": False}}
+            )
+        else:
+            await db.complaints.update_one(
+                {"id": complaint_id},
+                {"$set": {"has_unread_supplements": False}}
+            )
+    except:
+        pass
     
-    description = decrypt_sensitive_data(complaint.get("description_encrypted", ""))
-    involved = decrypt_sensitive_data(complaint.get("involved_parties_encrypted", "")) if complaint.get("involved_parties_encrypted") else None
+    # Get description - handle both encrypted and plain text
+    description = complaint.get("description") or complaint.get("descricao", "")
+    if complaint.get("description_encrypted"):
+        description = decrypt_sensitive_data(complaint.get("description_encrypted", ""))
+    
+    involved = None
+    if complaint.get("involved_parties_encrypted"):
+        involved = decrypt_sensitive_data(complaint.get("involved_parties_encrypted", ""))
+    
+    # Safe category/status labels with fallback
+    try:
+        category_label = CATEGORY_LABELS.get(ComplaintCategory(complaint.get("category", "outros")), complaint.get("category", "outros"))
+    except:
+        category_label = complaint.get("category", "outros")
+    
+    try:
+        status_label = STATUS_LABELS.get(ComplaintStatus(complaint.get("status", "recebida")), complaint.get("status", "recebida"))
+    except:
+        status_label = complaint.get("status", "recebida")
     
     return {
-        "id": complaint["_id"],
-        "protocol": complaint["protocol"],
-        "tenant_id": complaint["tenant_id"],
-        "complaint_type": complaint["complaint_type"],
-        "category": complaint["category"],
-        "category_label": CATEGORY_LABELS.get(ComplaintCategory(complaint["category"]), complaint["category"]),
-        "sector": complaint["sector"],
+        "id": str(complaint.get("_id", complaint.get("id", ""))),
+        "protocol": complaint.get("protocol", ""),
+        "tenant_id": complaint.get("tenant_id", ""),
+        "complaint_type": complaint.get("complaint_type", complaint.get("tipo", "anonimo")),
+        "category": complaint.get("category", "outros"),
+        "category_label": category_label,
+        "sector": complaint.get("sector", "geral"),
         "description": description,
         "incident_date": complaint.get("incident_date"),
         "incident_date_unknown": complaint.get("incident_date_unknown", False),
-        "urgency": complaint["urgency"],
+        "urgency": complaint.get("urgency", "media"),
         "involved_parties": involved,
-        "status": complaint["status"],
-        "status_label": STATUS_LABELS.get(ComplaintStatus(complaint["status"]), complaint["status"]),
+        "status": complaint.get("status", "recebida"),
+        "status_label": status_label,
         "name": complaint.get("name"),
         "email": complaint.get("email"),
         "phone": complaint.get("phone"),
@@ -367,7 +441,7 @@ async def get_complaint_detail(
         "attachments": complaint.get("attachments", []),
         "messages": complaint.get("messages", []),
         "audit_log": complaint.get("audit_log", []),
-        "created_at": complaint["created_at"],
+        "created_at": complaint.get("created_at"),
         "updated_at": complaint.get("updated_at")
     }
 
@@ -379,19 +453,34 @@ async def update_complaint_status(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Update complaint status - OUVIDORIA only"""
+    from bson import ObjectId
+    
     user = await get_current_user(credentials)
     
     if user.get("role") != "ouvidoria":
         raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
     
-    complaint = await db.complaints.find_one({"_id": complaint_id})
+    # Find complaint by ObjectId or string id
+    complaint = None
+    query_filter = None
+    try:
+        if ObjectId.is_valid(complaint_id):
+            query_filter = {"_id": ObjectId(complaint_id)}
+            complaint = await db.complaints.find_one(query_filter)
+    except:
+        pass
+    
+    if not complaint:
+        query_filter = {"id": complaint_id}
+        complaint = await db.complaints.find_one(query_filter)
+    
     if not complaint:
         raise HTTPException(status_code=404, detail="Denúncia não encontrada")
     
     if complaint.get("tenant_id") != user.get("tenant_id"):
         raise HTTPException(status_code=403, detail="Acesso negado")
     
-    old_status = complaint["status"]
+    old_status = complaint.get("status", "recebida")
     new_status = data.status.value
     
     update_data = {
@@ -399,7 +488,7 @@ async def update_complaint_status(
         "updated_at": datetime.now(timezone.utc)
     }
     
-    await db.complaints.update_one({"_id": complaint_id}, {"$set": update_data})
+    await db.complaints.update_one(query_filter, {"$set": update_data})
     
     await log_complaint_audit(
         complaint_id, 
@@ -419,12 +508,27 @@ async def add_complaint_message(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """Add a message or internal note to complaint - OUVIDORIA only"""
+    from bson import ObjectId
+    
     user = await get_current_user(credentials)
     
     if user.get("role") != "ouvidoria":
         raise HTTPException(status_code=403, detail="Acesso restrito à Ouvidoria")
     
-    complaint = await db.complaints.find_one({"_id": complaint_id})
+    # Find complaint by ObjectId or string id
+    complaint = None
+    query_filter = None
+    try:
+        if ObjectId.is_valid(complaint_id):
+            query_filter = {"_id": ObjectId(complaint_id)}
+            complaint = await db.complaints.find_one(query_filter)
+    except:
+        pass
+    
+    if not complaint:
+        query_filter = {"id": complaint_id}
+        complaint = await db.complaints.find_one(query_filter)
+    
     if not complaint:
         raise HTTPException(status_code=404, detail="Denúncia não encontrada")
     
@@ -442,7 +546,7 @@ async def add_complaint_message(
     }
     
     await db.complaints.update_one(
-        {"_id": complaint_id},
+        query_filter,
         {
             "$push": {"messages": message},
             "$set": {"updated_at": datetime.now(timezone.utc)}

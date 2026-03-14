@@ -1,5 +1,49 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-03-14] Painel da Ouvidoria - CORRIGIDO ✅
+
+### Bug Corrigido
+**Erro 500 ao carregar denúncias no Painel da Ouvidoria**
+
+O endpoint `/api/ouvidoria/complaints/{id}` falhava ao tentar serializar o `ObjectId` do MongoDB para JSON, causando erro 500 quando o ouvidor tentava ver detalhes de uma denúncia.
+
+### Correções Aplicadas
+
+1. **Conversão de ObjectId** (`/app/backend/routes/denuncias.py`)
+   - Endpoint `GET /api/ouvidoria/complaints/{id}`: Busca flexível por `_id` (ObjectId) ou `id` (string)
+   - Serialização correta: `str(complaint.get("_id"))` no retorno JSON
+   - Tratamento de campos ausentes com valores default
+
+2. **Endpoints de Status e Mensagem**
+   - `PUT /api/ouvidoria/complaints/{id}/status`: Mesma correção de busca
+   - `POST /api/ouvidoria/complaints/{id}/message`: Mesma correção de busca
+
+3. **Função de Audit Log**
+   - `log_complaint_audit()`: Agora suporta busca por ObjectId ou string
+
+4. **Ouvidor da Cooperativa Lar**
+   - Senha do usuário corrigida para `Lar@coop2026`
+   - Criado registro na collection `ouvidores` com usuario `ouvidor.coop`
+
+### Testado ✅
+- API: Lista de denúncias retorna corretamente
+- API: Detalhes da denúncia retorna JSON válido
+- API: Atualização de status funciona
+- API: Adição de mensagem funciona
+- Frontend: Dashboard carrega estatísticas
+- Frontend: Lista de denúncias exibida
+- Frontend: Detalhes da denúncia visíveis
+- Frontend: Fluxo de login duplo (sistema + ouvidor) funcionando
+
+### Credenciais de Teste
+- **Login Sistema**: `ouvidor@cooperativalar.com.br` / `Lar@coop2026`
+- **Login Ouvidor**: `ouvidor.coop` / `Lar@coop2026`
+
+---
+
+
+# NR-1 SOCIAL - CHANGELOG
+
 ## [2026-02-14] Dashboard do Advogado - COMPLETO ✅
 
 ### Implementado
