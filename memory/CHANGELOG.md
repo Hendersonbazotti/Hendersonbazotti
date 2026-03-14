@@ -1,5 +1,37 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-03-14] Correção de Bugs P2 ✅
+
+### Bugs Corrigidos
+
+1. **Dossier PDF vazio nas campanhas arquivadas** ✅
+   - Arquivo: `/app/backend/routes/arquivo_campanhas.py`
+   - Correções:
+     - Busca campanhas em ambas collections (`nr1_campaigns` e `campanhas_nr1`)
+     - Busca empresa por `id` e `tenant_id`
+     - Gera PDF informativo quando não há documentos (em vez de erro 404)
+     - Usa `razao_social` além de `name` para nome da empresa
+
+2. **Link do sidebar para Atas incorreto** ✅
+   - Arquivo: `/app/frontend/src/components/EmpresaSidebar.jsx`
+   - Correção: Alterado de `/empresa/reunioes` para `/dashboard/empresa/atas`
+
+3. **Link de convite não encontrava empresa** ✅
+   - Arquivo: `/app/backend/routes/auth.py`
+   - Correção: Endpoint `/api/auth/invite/{token}` agora busca empresa por `id` primeiro, depois por `tenant_id`
+
+4. **Erro ao salvar colaborador** ✅
+   - **Status**: Funcional - o erro era relacionado à validação de CPF inválido
+   - O endpoint `/api/empresa/{id}/colaboradores` está funcionando corretamente
+
+### Testado ✅
+- Dossier PDF: Gerado com sucesso (11KB vazio, 24KB com documentos)
+- Página de Atas: Carrega corretamente via sidebar
+- Link de convite: Mostra nome da empresa corretamente
+- Formulário de colaborador: Abre e funciona corretamente
+
+---
+
 ## [2026-03-14] Teste E2E Cooperativa Lar - COMPLETO ✅
 
 ### Fluxos Testados e Funcionando

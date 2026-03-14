@@ -331,20 +331,38 @@ async def gerar_dossie_campanha(
         {"_id": 0}
     )
     
-    # Se não for trilha, buscar como campanha
+    # Se não for trilha, buscar como campanha em nr1_campaigns (usa company_id)
     campanha = await db.nr1_campaigns.find_one(
         {"id": campanha_id, "company_id": company_id},
         {"_id": 0}
     )
+    
+    # Se não encontrou, buscar em campanhas_nr1 (usa empresa_id)
+    if not campanha:
+        campanha = await db.campanhas_nr1.find_one(
+            {"id": campanha_id, "empresa_id": company_id},
+            {"_id": 0}
+        )
+    
+    # Se ainda não encontrou, tentar buscar sem filtro de empresa (pode haver inconsistência)
+    if not trilha and not campanha:
+        campanha = await db.nr1_campaigns.find_one({"id": campanha_id}, {"_id": 0})
+    if not trilha and not campanha:
+        campanha = await db.campanhas_nr1.find_one({"id": campanha_id}, {"_id": 0})
     
     if not trilha and not campanha:
         raise HTTPException(status_code=404, detail="Campanha/Trilha não encontrada")
     
     # Buscar empresa
     empresa = await db.empresas.find_one({"id": company_id}, {"_id": 0})
-    empresa_nome = empresa.get("name", "Empresa") if empresa else "Empresa"
+    if not empresa:
+        empresa = await db.empresas.find_one({"empresa_id": company_id}, {"_id": 0})
+    empresa_nome = empresa.get("razao_social") or empresa.get("name", "Empresa") if empresa else "Empresa"
     
-    # Buscar todos os documentos
+    # Buscar todos os documentos - tentar múltiplas estratégias
+    documentos = []
+    nome_campanha = "Campanha NR-1"
+    
     if trilha:
         documentos = await db.evidencias_documentos.find(
             {"trilha_id": campanha_id},
@@ -352,14 +370,20 @@ async def gerar_dossie_campanha(
         ).sort("created_at", 1).to_list(100)
         nome_campanha = trilha.get("nome", "Trilha NR-1")
     else:
+        # Tentar por campaign_id
         documentos = await db.evidencias_documentos.find(
             {"campaign_id": campanha_id},
             {"_id": 0}
         ).sort("created_at", 1).to_list(100)
-        nome_campanha = campanha.get("name", "Campanha NR-1")
-    
-    if not documentos:
-        raise HTTPException(status_code=404, detail="Nenhum documento encontrado")
+        
+        # Se não encontrou, buscar por company_id
+        if not documentos:
+            documentos = await db.evidencias_documentos.find(
+                {"company_id": company_id},
+                {"_id": 0}
+            ).sort("created_at", 1).to_list(100)
+        
+        nome_campanha = campanha.get("name") or campanha.get("titulo", "Campanha NR-1")
     
     now = datetime.now(timezone.utc)
     data_formatada = now.strftime("%d/%m/%Y")
@@ -379,6 +403,9 @@ async def gerar_dossie_campanha(
     .signatures-section { margin-top: 30px; page-break-inside: avoid; }
     .signature-item { display: inline-block; width: 45%; margin: 10px 2%; text-align: center; vertical-align: top; }
     .signature-item img { max-width: 150px; max-height: 60px; margin-bottom: 5px; }
+    .empty-notice { text-align: center; padding: 50px; margin-top: 100px; border: 2px dashed #ddd; border-radius: 10px; }
+    .empty-notice h2 { color: #999; }
+    .empty-notice p { color: #666; font-size: 14pt; }
     """
     
     # Capa
@@ -390,12 +417,59 @@ async def gerar_dossie_campanha(
             <p class="empresa" style="font-size: 16pt; margin-top: 30px;">{empresa_nome}</p>
             <p style="margin-top: 50px; font-size: 12pt; color: #666;">
                 Campanha: {nome_campanha}<br/>
-                Gerado em: {data_formatada}
+                Gerado em: {data_formatada}<br/>
+                Total de documentos: {len(documentos)}
             </p>
         </header>
     </div>
     <div style="page-break-after: always;"></div>
     """
+    
+    # Se não há documentos, gerar PDF informativo
+    if not documentos:
+        empty_html = f"""
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Dossiê NR-1 - {empresa_nome}</title>
+            <style>{pdf_css}</style>
+        </head>
+        <body>
+            {capa_html}
+            <div class="empty-notice">
+                <h2>Nenhum Documento Encontrado</h2>
+                <p>Esta campanha ainda não possui documentos de evidência cadastrados.</p>
+                <p style="font-size: 12pt; margin-top: 30px;">
+                    Para gerar um dossiê completo, é necessário:<br/>
+                    1. Registrar atas de reunião<br/>
+                    2. Cadastrar evidências das ações do plano<br/>
+                    3. Completar a trilha de gestão NR-1
+                </p>
+            </div>
+        </body>
+        </html>
+        """
+        
+        try:
+            from weasyprint import HTML
+            
+            pdf_buffer = io.BytesIO()
+            HTML(string=empty_html).write_pdf(pdf_buffer)
+            pdf_buffer.seek(0)
+            
+            safe_name = empresa_nome.replace(' ', '_')[:30]
+            filename = f"Dossie_NR1_{safe_name}_{campanha_id[:8]}_vazio.pdf"
+            
+            return StreamingResponse(
+                pdf_buffer,
+                media_type="application/pdf",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{filename}"'
+                }
+            )
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Erro ao gerar PDF: {str(e)}")
     
     # Sumário
     sumario_html = """

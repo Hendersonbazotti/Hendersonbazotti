@@ -581,8 +581,12 @@ async def get_invite_details(token: str):
         if datetime.now(timezone.utc) > expires_at:
             raise HTTPException(status_code=400, detail="Convite expirado")
     
-    company = await db.empresas.find_one({"tenant_id": invite.get("empresa_id")}, {"_id": 0})
-    company_name = company.get("name", "Empresa") if company else "Empresa"
+    empresa_id = invite.get("empresa_id")
+    # Try to find company by id first, then by tenant_id
+    company = await db.empresas.find_one({"id": empresa_id}, {"_id": 0})
+    if not company:
+        company = await db.empresas.find_one({"tenant_id": empresa_id}, {"_id": 0})
+    company_name = company.get("razao_social") or company.get("name", "Empresa") if company else "Empresa"
     
     return {
         "email": invite.get("email"),

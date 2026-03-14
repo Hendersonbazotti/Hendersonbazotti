@@ -28,7 +28,7 @@ const SIDEBAR_ROUTES = [
   '/dashboard/empresa/arquivo-campanhas',
   '/dashboard/empresa/evidencias',
   '/dashboard/empresa/politicas',
-  '/empresa/reunioes',
+  '/dashboard/empresa/atas',
   '/empresa/financeiro',
 ];
 
@@ -264,8 +264,8 @@ function EmpresaSidebar() {
           {/* ===== 13. POLÍTICAS E COMUNICADOS (INTOCADA) ===== */}
           {renderLink('/dashboard/empresa/politicas', FileText, 'Políticas e Comunicados', true, 'sidebar-politicas', 'text-teal-400')}
 
-          {/* ===== 14. REUNIÕES E ATAS (INTOCADA) ===== */}
-          {renderLink('/empresa/reunioes', Calendar, 'Reuniões e Atas', true, 'sidebar-reunioes', 'text-teal-400')}
+          {/* ===== 14. REUNIÕES E ATAS ===== */}
+          {renderLink('/dashboard/empresa/atas', Calendar, 'Reuniões e Atas', true, 'sidebar-reunioes', 'text-teal-400')}
 
           {/* ===== 15. FINANCEIRO (INTOCADA) ===== */}
           {renderLink('/empresa/financeiro', CreditCard, 'Financeiro', false, 'sidebar-financeiro', 'text-teal-400')}
