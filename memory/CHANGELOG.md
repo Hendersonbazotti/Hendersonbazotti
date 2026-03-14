@@ -1,5 +1,50 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-03-14] Teste E2E Cooperativa Lar - COMPLETO ✅
+
+### Fluxos Testados e Funcionando
+
+1. **Painel da Ouvidoria** ✅
+   - Bug do ObjectId corrigido
+   - Login duplo (sistema + ouvidor) funcional
+   - Lista, detalhes, status e mensagens funcionando
+   - Denúncia de teste visível e com detalhes completos
+
+2. **Caixa de Sugestões** ✅
+   - Colaborador envia sugestão via API: FUNCIONAL
+   - RH visualiza sugestões no Portal Colaborador Admin: FUNCIONAL
+   - Tab "Sugestões" mostra sugestão com status "Nova"
+   - Botão "Responder" disponível
+
+3. **Plano de Ação NR-1** ✅
+   - Página carrega corretamente com todas as instruções
+   - Campanha NR-1 vinculada (Março 2026)
+   - Setor "Produção" com risco alto exibido
+   - 4 ações listadas com status "Pendente"
+   - Botão "Coletar Assinaturas via WhatsApp" disponível
+   - Botão "Registrar Evidência" disponível
+   - Sistema de assinatura digital já implementado
+
+4. **Documentos em Trânsito** ✅
+   - Página carrega com estatísticas (3 arquivados)
+   - Lista de documentos exibida corretamente:
+     - Plano de Ação - Setor Comercial
+     - Ata de Reunião de Teste
+     - Ata de Abertura - Avaliação NR-1 2026
+   - Filtros de busca e status funcionando
+
+### Credenciais de Teste Atualizadas
+- **Admin/RH**: `rh.assistente@cooperativalar.com.br` / `Lar@coop2026`
+- **Ouvidor Sistema**: `ouvidor@cooperativalar.com.br` / `Lar@coop2026`
+- **Ouvidor Panel**: `ouvidor.coop` / `Lar@coop2026`
+- **Colaborador**: `carla.soares1@cooperativalar.com.br`
+
+### Empresa de Teste
+- **Nome**: Cooperativa Agroindustrial Lar
+- **ID**: 4dd9d5be-d5c2-4b95-a676-b29891fb0470
+
+---
+
 ## [2026-03-14] Painel da Ouvidoria - CORRIGIDO ✅
 
 ### Bug Corrigido
