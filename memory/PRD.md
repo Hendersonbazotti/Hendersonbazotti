@@ -43,6 +43,26 @@ Empresas cadastradas via link de parceiro recebem automaticamente:
 - `parceiro_id`: ID do parceiro que indicou
 - `trial_start_date`: Data de início do trial
 
+#### 4. **Fluxo de Assinatura do Plano de Ação** (P1 - Verificado)
+Sistema completo de assinatura digital para planos de ação NR-1.
+
+- **Frontend** (`EmpresaPlanoAcao.jsx`):
+  - Botão "Coletar Assinaturas via WhatsApp" em cada plano
+  - Modal para selecionar funcionários com checkboxes
+  - Geração de links únicos de assinatura
+  - Botões para copiar link e abrir WhatsApp direto
+
+- **Backend**:
+  - `POST /api/assinaturas/solicitar` - Cria solicitação e gera link
+  - `POST /api/assinaturas/solicitar-lote` - Para múltiplos funcionários
+  - `POST /api/documentos-transito/criar-de-plano-acao` - Registra documento
+
+- **Página Pública** (`/assinar/{token}`):
+  - Mostra documento a ser assinado
+  - Área para desenhar assinatura com dedo/caneta
+  - Campo para confirmar nome
+  - Aceite de termos
+
 ### Arquivos Modificados/Criados:
 - `/app/backend/routes/crm.py` - Endpoints do Trial Pipeline
 - `/app/backend/scheduler.py` - **NOVO** - Scheduler APScheduler
