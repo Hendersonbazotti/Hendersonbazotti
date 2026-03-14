@@ -107,10 +107,21 @@ class SurveySubmission(BaseModel):
 # ============ HELPERS ============
 
 def calcular_classificacao(pontuacao: int) -> str:
-    """Classifica o risco baseado na pontuação"""
-    if pontuacao <= 15:
+    """Classifica o risco baseado na pontuação
+    
+    Escala: 15 perguntas, cada uma de 1-5 pontos
+    - Mínimo: 15 (1x15)
+    - Máximo: 75 (5x15)
+    - Média ideal: 45 (3x15)
+    
+    Classificação:
+    - Baixo: 15-34 (média < 2.3)
+    - Médio: 35-52 (média 2.3-3.5)
+    - Alto: 53-75 (média > 3.5)
+    """
+    if pontuacao <= 34:
         return "baixo"
-    elif pontuacao <= 30:
+    elif pontuacao <= 52:
         return "medio"
     else:
         return "alto"
