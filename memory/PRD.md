@@ -1,6 +1,83 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
 
+## 📋 CHANGELOG (15/Março/2026) - FLUXO DE ASSINATURA DO PLANO DE AÇÃO V2.0 ✅
+
+### Funcionalidades Implementadas:
+
+#### 1. **Sistema de Assinatura em Duas Etapas**
+Fluxo completo de assinatura digital para planos de ação NR-1 seguindo a especificação do usuário.
+
+**Etapa 1 - Assinatura do Responsável do Setor:**
+- Responsável do setor recebe notificação de documento para assinar
+- Ao assinar, confirma que as ações foram executadas no setor
+- Documento é automaticamente distribuído para colaboradores do setor
+
+**Etapa 2 - Confirmação dos Colaboradores:**
+- Todos os colaboradores do setor recebem o documento com assinatura do responsável
+- Cada colaborador confirma participação: SIM ou NÃO
+- Prazo de 10 dias para assinatura com countdown visível
+- Documentos expirados permanecem com status "Expirado" na fila
+
+#### 2. **Página Hierárquica "Documentos em Trânsito"**
+Nova visualização organizada para RH acompanhar status de assinaturas.
+
+- **Rota**: `/dashboard/empresa/documentos-transito-hierarquico`
+- **Organização**: Campanha → Setor → Documentos individuais
+- **Stats Cards**: Total, Aguardando Responsável, Aguardando Colaboradores, Concluídos, Expirados
+- **Abas**: Visão Hierárquica e Lista Completa
+- **Ações**: Visualizar detalhes, Reenviar notificação, Arquivar
+
+#### 3. **Componente Portal do Colaborador - Documentos Pendentes**
+Novo componente para colaboradores verem e assinarem documentos pendentes.
+
+- **Componente**: `PortalDocumentosPendentes.jsx`
+- **Localização**: Exibido após Quick Actions no Portal do Colaborador
+- **Funcionalidades**:
+  - Distingue entre documentos para Responsável e Colaborador
+  - Modal de assinatura com opções SIM/NÃO
+  - Campo de observação quando seleciona NÃO
+  - Countdown de prazo visível
+
+#### 4. **Endpoints de API Criados/Modificados**
+
+**Backend - plano_acao_inteligente.py:**
+- `GET /api/plano-acao-inteligente/documentos/hierarquico/{empresa_id}` - Visualização hierárquica
+- `POST /api/plano-acao-inteligente/documentos/{id}/assinar-responsavel` - Assinatura do responsável
+- `POST /api/plano-acao-inteligente/documentos/{id}/assinar-colaborador` - Confirmação do colaborador
+- `POST /api/plano-acao-inteligente/documentos/{id}/arquivar` - Arquivar na biblioteca de evidências
+- `POST /api/plano-acao-inteligente/documentos/{id}/reenviar-notificacao` - Reenviar lembretes
+
+**Backend - portal_colaborador.py:**
+- `GET /api/portal-colaborador/documentos-pendentes/{colaborador_id}` - Documentos pendentes de assinatura
+
+### Arquivos Criados:
+- `/app/frontend/src/pages/DocumentosTransitoHierarquicoPage.jsx`
+- `/app/frontend/src/components/portal/PortalDocumentosPendentes.jsx`
+
+### Arquivos Modificados:
+- `/app/backend/routes/plano_acao_inteligente.py` - Novos endpoints
+- `/app/backend/routes/portal_colaborador.py` - Endpoint documentos-pendentes
+- `/app/frontend/src/pages/PortalColaboradorHomePage.jsx` - Integração do componente
+- `/app/frontend/src/App.js` - Nova rota hierárquica
+
+### Collections MongoDB:
+- `documentos_plano_acao` - Documento principal do plano de ação
+- `documentos_plano_acao_colaboradores` - Documento individual por colaborador
+- `portal_notificacoes` - Notificações de documentos pendentes
+- `biblioteca_evidencias` - Documentos arquivados
+
+### Testes Realizados:
+- ✅ Todos os 15 testes passaram (100%)
+- ✅ Backend: APIs funcionando corretamente
+- ✅ Frontend: Páginas carregando corretamente
+
+### Notas:
+- **Email MOCKADO**: Notificações de email simuladas via console.log
+- **Próximo**: Integrar com serviço real de email (SendGrid/Zenvia)
+
+---
+
 ## 📋 CHANGELOG (14/Março/2026) - MÓDULO EMPRESAS PARCEIRAS V2.0 ✅
 
 ### Funcionalidades Implementadas:
