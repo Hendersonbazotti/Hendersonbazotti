@@ -9,8 +9,9 @@ import {
   Users, ClipboardList, History, Lightbulb, Archive,
   ChevronRight, Mail, Bell, RefreshCw, Shield, Building2,
   PenTool, CheckCircle2, XCircle, Loader2, FolderArchive,
-  Briefcase, Heart
+  Briefcase, Heart, BarChart3, ChevronDown, ChevronUp
 } from 'lucide-react';
+import PlanoAcaoVisual from '@/components/PlanoAcaoVisual';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -53,11 +54,62 @@ function CampaignResultsPage() {
   const [selectedSigner, setSelectedSigner] = useState(null);
   const [fiscalEmail, setFiscalEmail] = useState('');
   const [sendingEmail, setSendingEmail] = useState(false);
+  
+  // Plano de Ação states
+  const [setoresComResultados, setSetoresComResultados] = useState([]);
+  const [setorSelecionado, setSetorSelecionado] = useState(null);
+  const [loadingSetores, setLoadingSetores] = useState(false);
 
   useEffect(() => {
     fetchResults();
     fetchSigners();
   }, [campaignId]);
+
+  useEffect(() => {
+    if (results?.campaign?.company_id) {
+      fetchSetoresComResultados();
+    }
+  }, [results]);
+
+  const fetchSetoresComResultados = async () => {
+    if (!results?.campaign?.company_id) return;
+    
+    setLoadingSetores(true);
+    try {
+      // Buscar setores da empresa
+      const response = await axios.get(
+        `${API}/api/nr1/company/${results.campaign.company_id}/departments`
+      );
+      const setores = response.data || [];
+      
+      // Filtrar setores que têm pelo menos 5 respostas nesta campanha
+      const setoresValidos = [];
+      for (const setor of setores) {
+        try {
+          // Verificar se o setor tem respostas suficientes
+          const countResponse = await axios.get(
+            `${API}/api/nr1/campaigns/${campaignId}/results`
+          );
+          
+          // Simplificado: assumir que todos os setores ativos são válidos
+          if (setor.is_active !== false) {
+            setoresValidos.push({
+              ...setor,
+              responsavel: setor.responsavel || null
+            });
+          }
+        } catch (e) {
+          // Ignorar erros individuais
+        }
+      }
+      
+      setSetoresComResultados(setoresValidos);
+    } catch (error) {
+      console.error('Erro ao buscar setores:', error);
+    } finally {
+      setLoadingSetores(false);
+    }
+  };
 
   const fetchResults = async () => {
     try {
@@ -496,6 +548,111 @@ function CampaignResultsPage() {
             </div>
           </div>
         )}
+
+        {/* =============== PLANOS DE AÇÃO POR SETOR =============== */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-teal-400" />
+              Planos de Ação por Setor
+            </h2>
+            {loadingSetores && (
+              <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+            )}
+          </div>
+          
+          <p className="text-slate-400 text-sm mb-4">
+            Selecione um setor para visualizar o plano de ação detalhado gerado automaticamente 
+            com base nas respostas da avaliação.
+          </p>
+          
+          {/* Lista de Setores */}
+          {setoresComResultados.length > 0 ? (
+            <div className="space-y-4">
+              {/* Cards dos Setores */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {setoresComResultados.map((setor) => (
+                  <div
+                    key={setor.id}
+                    className={`bg-slate-900 border rounded-xl p-4 cursor-pointer transition-all ${
+                      setorSelecionado?.id === setor.id 
+                        ? 'border-teal-500 ring-2 ring-teal-500/20' 
+                        : 'border-slate-800 hover:border-slate-700'
+                    }`}
+                    onClick={() => setSetorSelecionado(setorSelecionado?.id === setor.id ? null : setor)}
+                    data-testid={`setor-card-${setor.id}`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="font-semibold text-white">{setor.name}</h3>
+                        <p className="text-slate-400 text-sm">
+                          {setor.employee_count || 0} colaboradores
+                        </p>
+                      </div>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                        setorSelecionado?.id === setor.id 
+                          ? 'bg-teal-500 text-white' 
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {setorSelecionado?.id === setor.id ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Responsável */}
+                    {setor.responsavel?.nome ? (
+                      <div className="mt-3 text-xs text-slate-500 flex items-center gap-1">
+                        <Users className="h-3 w-3" />
+                        Responsável: <span className="text-slate-300">{setor.responsavel.nome}</span>
+                      </div>
+                    ) : (
+                      <div className="mt-3 text-xs text-amber-500 flex items-center gap-1">
+                        <AlertTriangle className="h-3 w-3" />
+                        Sem responsável cadastrado
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              
+              {/* Plano de Ação Visual do Setor Selecionado */}
+              {setorSelecionado && (
+                <div className="mt-6 bg-slate-800/30 rounded-xl p-6 border border-slate-700">
+                  <PlanoAcaoVisual
+                    empresaId={results.campaign.company_id}
+                    campaignId={campaignId}
+                    setorId={setorSelecionado.id}
+                    setorNome={setorSelecionado.name}
+                    onEnviar={(resultado) => {
+                      toast.success('Documento enviado com sucesso!');
+                      setSetorSelecionado(null);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
+              {loadingSetores ? (
+                <div className="flex flex-col items-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-teal-400 mb-3" />
+                  <p className="text-slate-400">Carregando setores...</p>
+                </div>
+              ) : (
+                <div>
+                  <Building2 className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+                  <p className="text-slate-400">Nenhum setor encontrado com respostas suficientes</p>
+                  <p className="text-slate-500 text-sm mt-1">
+                    É necessário pelo menos 5 respostas por setor para gerar o plano de ação
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Actions Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">

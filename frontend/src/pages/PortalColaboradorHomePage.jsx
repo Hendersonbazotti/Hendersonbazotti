@@ -33,6 +33,9 @@ import {
   PortalAvaliacaoNR1
 } from '@/components/portal';
 
+// Documentos Pendentes de Assinatura
+import PortalDocumentosPendentes from '@/components/portal/PortalDocumentosPendentes';
+
 // Mobile Navigation
 import PortalMobileNav from '@/components/portal/PortalMobileNav';
 
@@ -387,6 +390,15 @@ export default function PortalColaboradorHomePage() {
         {/* Quick Actions */}
         <section className="mb-8">
           <PortalQuickActions onAction={handleQuickAction} />
+        </section>
+
+        {/* DOCUMENTOS PENDENTES DE ASSINATURA - PRIORIDADE ALTA */}
+        <section className="mb-6">
+          <PortalDocumentosPendentes 
+            colaboradorId={colaborador?.id}
+            colaboradorEmail={colaborador?.email}
+            colaboradorCpf={colaborador?.cpf}
+          />
         </section>
 
         {/* Main Grid - 3 colunas */}

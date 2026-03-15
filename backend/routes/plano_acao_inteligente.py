@@ -506,9 +506,13 @@ async def criar_documento_plano_acao(
         # Responsáveis
         "responsavel_setor": responsavel_setor,
         "responsavel_acao": data.responsavel_acao,
+        "responsavel_email": responsavel_setor.get("email", "").lower() if responsavel_setor.get("email") else None,
+        "responsavel_cpf": responsavel_setor.get("cpf", "").replace(".", "").replace("-", "") if responsavel_setor.get("cpf") else None,
         
-        # Status e prazos
+        # Status e prazos (etapa usado para fluxo, status para estado)
+        "etapa": "aguardando_responsavel",  # aguardando_responsavel, aguardando_colaboradores, concluido
         "status": "aguardando_responsavel",  # aguardando_responsavel, assinado_responsavel, enviado_colaboradores, concluido
+        "prazo_responsavel": prazo_assinatura.isoformat(),
         "prazo_assinatura": prazo_assinatura.isoformat(),
         "assinatura_responsavel": None,
         
@@ -641,7 +645,7 @@ async def assinar_como_responsavel(
     if not documento:
         raise HTTPException(status_code=404, detail="Documento não encontrado")
     
-    if documento.get("status") != "aguardando_responsavel":
+    if documento.get("status") != "aguardando_responsavel" and documento.get("etapa") != "aguardando_responsavel":
         raise HTTPException(status_code=400, detail="Documento já foi assinado ou não está aguardando assinatura")
     
     now = datetime.now(timezone.utc)
@@ -655,24 +659,36 @@ async def assinar_como_responsavel(
         "confirmacao": "Confirmo que as ações descritas neste plano foram executadas"
     }
     
-    # Atualizar documento
+    # Atualizar documento - etapa vai para aguardando_colaboradores
     await db.documentos_plano_acao.update_one(
         {"id": documento_id},
         {"$set": {
             "status": "assinado_responsavel",
+            "etapa": "aguardando_colaboradores",
             "assinatura_responsavel": assinatura,
             "updated_at": now.isoformat()
         }}
     )
     
     # Agora enviar para todos os colaboradores do setor
-    colaboradores = await db.employees.find({
+    # Buscar primeiro na collection portal_colaboradores
+    colaboradores = await db.portal_colaboradores.find({
         "empresa_id": documento["empresa_id"],
         "$or": [
             {"setor_id": documento["setor_id"]},
             {"department_id": documento["setor_id"]}
         ]
     }, {"_id": 0}).to_list(500)
+    
+    # Se não encontrou, buscar na collection employees
+    if not colaboradores:
+        colaboradores = await db.employees.find({
+            "empresa_id": documento["empresa_id"],
+            "$or": [
+                {"setor_id": documento["setor_id"]},
+                {"department_id": documento["setor_id"]}
+            ]
+        }, {"_id": 0}).to_list(500)
     
     documentos_enviados = 0
     prazo_colaboradores = now + timedelta(days=10)
@@ -682,6 +698,7 @@ async def assinar_como_responsavel(
         doc_colaborador_id = str(uuid.uuid4())
         doc_colaborador = {
             "id": doc_colaborador_id,
+            "documento_id": documento_id,  # Referência ao documento principal
             "documento_pai_id": documento_id,
             "tipo": "plano_acao_colaborador",
             "empresa_id": documento["empresa_id"],
@@ -709,7 +726,7 @@ async def assinar_como_responsavel(
             "observacao": None,
             
             # Status e prazos
-            "status": "aguardando_colaborador",
+            "status": "pendente",  # pendente, assinado, expirado
             "prazo_assinatura": prazo_colaboradores.isoformat(),
             "created_at": now.isoformat()
         }
@@ -758,11 +775,14 @@ async def assinar_como_responsavel(
     }
 
 
+class AssinaturaColaboradorRequest(BaseModel):
+    participou: bool
+    observacao: Optional[str] = None
+
 @router.post("/documentos/{documento_id}/assinar-colaborador")
 async def assinar_como_colaborador(
     documento_id: str,
-    participou: bool,
-    observacao: Optional[str] = None,
+    data: AssinaturaColaboradorRequest,
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """
@@ -775,10 +795,12 @@ async def assinar_como_colaborador(
     if not documento:
         raise HTTPException(status_code=404, detail="Documento não encontrado")
     
-    if documento.get("status") != "aguardando_colaborador":
+    if documento.get("status") not in ["aguardando_colaborador", "pendente"]:
         raise HTTPException(status_code=400, detail="Documento já foi assinado")
     
     now = datetime.now(timezone.utc)
+    participou = data.participou
+    observacao = data.observacao
     
     # Registrar assinatura do colaborador
     assinatura = {
@@ -829,5 +851,216 @@ async def assinar_como_colaborador(
         "success": True,
         "message": "Documento assinado com sucesso",
         "participou": participou
+    }
+
+
+
+@router.get("/documentos/hierarquico/{empresa_id}")
+async def listar_documentos_hierarquico(
+    empresa_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """
+    Lista documentos em trânsito de forma hierárquica
+    Campanha → Setor → Documentos
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Buscar todos os documentos de plano de ação da empresa
+    documentos = await db.documentos_plano_acao.find(
+        {"empresa_id": empresa_id},
+        {"_id": 0}
+    ).to_list(500)
+    
+    # Organizar por campanha e setor
+    campanhas_map = {}
+    
+    for doc in documentos:
+        campaign_id = doc.get("campaign_id", "sem_campanha")
+        campanha_nome = doc.get("campanha_nome", "Campanha")
+        setor_id = doc.get("setor_id", "sem_setor")
+        setor_nome = doc.get("setor_nome", "Setor")
+        
+        # Criar campanha se não existe
+        if campaign_id not in campanhas_map:
+            campanhas_map[campaign_id] = {
+                "id": campaign_id,
+                "nome": campanha_nome,
+                "created_at": doc.get("created_at"),
+                "setores": {}
+            }
+        
+        # Criar setor se não existe
+        if setor_id not in campanhas_map[campaign_id]["setores"]:
+            campanhas_map[campaign_id]["setores"][setor_id] = {
+                "id": setor_id,
+                "nome": setor_nome,
+                "documentos": []
+            }
+        
+        # Calcular dias restantes
+        dias_restantes = None
+        if doc.get("prazo_responsavel") or doc.get("prazo_assinatura"):
+            prazo_str = doc.get("prazo_responsavel") or doc.get("prazo_assinatura")
+            try:
+                prazo = datetime.fromisoformat(prazo_str.replace('Z', '+00:00'))
+                dias_restantes = (prazo - now).days
+            except Exception:
+                pass
+        
+        # Buscar contagem de colaboradores que assinaram
+        total_colaboradores = 0
+        assinados_colaboradores = 0
+        
+        if doc.get("etapa") == "aguardando_colaboradores":
+            docs_colaboradores = await db.documentos_plano_acao_colaboradores.find(
+                {"documento_id": doc["id"]},
+                {"_id": 0, "status": 1, "participou": 1, "colaborador_nome": 1}
+            ).to_list(500)
+            
+            total_colaboradores = len(docs_colaboradores)
+            assinados_colaboradores = len([d for d in docs_colaboradores if d.get("status") == "assinado"])
+        
+        # Adicionar documento ao setor
+        campanhas_map[campaign_id]["setores"][setor_id]["documentos"].append({
+            "id": doc.get("id"),
+            "titulo": doc.get("titulo", f"Plano de Ação - {setor_nome}"),
+            "etapa": doc.get("etapa", doc.get("status")),
+            "status": doc.get("status"),
+            "risco_geral": doc.get("risco_geral"),
+            "acoes_recomendadas": doc.get("acoes_recomendadas", []),
+            "responsavel_setor": doc.get("responsavel_setor"),
+            "assinatura_responsavel": doc.get("assinatura_responsavel"),
+            "prazo_assinatura": doc.get("prazo_responsavel") or doc.get("prazo_assinatura"),
+            "dias_restantes": dias_restantes,
+            "expirado": dias_restantes is not None and dias_restantes < 0,
+            "total_colaboradores": total_colaboradores,
+            "assinados_colaboradores": assinados_colaboradores,
+            "created_at": doc.get("created_at")
+        })
+    
+    # Converter para lista
+    campanhas_lista = []
+    for camp_id, camp_data in campanhas_map.items():
+        setores_lista = []
+        for setor_id, setor_data in camp_data["setores"].items():
+            setores_lista.append(setor_data)
+        
+        campanhas_lista.append({
+            "id": camp_data["id"],
+            "nome": camp_data["nome"],
+            "created_at": camp_data["created_at"],
+            "setores": setores_lista
+        })
+    
+    # Ordenar por data
+    campanhas_lista.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    
+    return {"campanhas": campanhas_lista}
+
+
+@router.post("/documentos/{documento_id}/arquivar")
+async def arquivar_documento(
+    documento_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """
+    Arquiva um documento concluído na biblioteca de evidências
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    documento = await db.documentos_plano_acao.find_one({"id": documento_id}, {"_id": 0})
+    if not documento:
+        raise HTTPException(status_code=404, detail="Documento não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Buscar todos os documentos de colaboradores
+    docs_colaboradores = await db.documentos_plano_acao_colaboradores.find(
+        {"documento_id": documento_id},
+        {"_id": 0}
+    ).to_list(500)
+    
+    # Criar registro na biblioteca de evidências
+    evidencia = {
+        "id": str(uuid.uuid4()),
+        "tipo": "plano_acao_arquivado",
+        "empresa_id": documento["empresa_id"],
+        "campaign_id": documento["campaign_id"],
+        "setor_id": documento["setor_id"],
+        "setor_nome": documento["setor_nome"],
+        "campanha_nome": documento.get("campanha_nome"),
+        "titulo": documento.get("titulo", f"Plano de Ação - {documento['setor_nome']}"),
+        "documento_original": documento,
+        "assinaturas_colaboradores": docs_colaboradores,
+        "total_colaboradores": len(docs_colaboradores),
+        "confirmaram_participacao": len([d for d in docs_colaboradores if d.get("participou") is True]),
+        "nao_confirmaram": len([d for d in docs_colaboradores if d.get("participou") is False]),
+        "pendentes_expirados": len([d for d in docs_colaboradores if d.get("status") not in ["assinado"]]),
+        "arquivado_em": now.isoformat(),
+        "created_at": documento.get("created_at")
+    }
+    
+    await db.biblioteca_evidencias.insert_one(evidencia)
+    
+    # Atualizar status do documento
+    await db.documentos_plano_acao.update_one(
+        {"id": documento_id},
+        {"$set": {
+            "etapa": "arquivado",
+            "status": "arquivado",
+            "arquivado_em": now.isoformat()
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": "Documento arquivado na biblioteca de evidências",
+        "evidencia_id": evidencia["id"]
+    }
+
+
+@router.post("/documentos/{documento_id}/reenviar-notificacao")
+async def reenviar_notificacao(
+    documento_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """
+    Reenvia notificação para pendentes
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    documento = await db.documentos_plano_acao.find_one({"id": documento_id}, {"_id": 0})
+    if not documento:
+        raise HTTPException(status_code=404, detail="Documento não encontrado")
+    
+    notificacoes_enviadas = 0
+    
+    if documento.get("etapa") == "aguardando_responsavel":
+        # Reenviar para responsável
+        responsavel = documento.get("responsavel_setor", {})
+        print(f"[EMAIL SIMULADO] Reenviado para {responsavel.get('email')}: Lembrete - Plano de Ação aguardando assinatura")
+        notificacoes_enviadas = 1
+        
+    elif documento.get("etapa") == "aguardando_colaboradores":
+        # Reenviar para colaboradores pendentes
+        docs_pendentes = await db.documentos_plano_acao_colaboradores.find(
+            {"documento_id": documento_id, "status": "pendente"},
+            {"_id": 0}
+        ).to_list(500)
+        
+        for doc_colab in docs_pendentes:
+            print(f"[EMAIL SIMULADO] Reenviado para {doc_colab.get('colaborador_email')}: Lembrete - Confirme sua participação")
+            notificacoes_enviadas += 1
+    
+    return {
+        "success": True,
+        "message": f"Notificações reenviadas: {notificacoes_enviadas}",
+        "total": notificacoes_enviadas
     }
 

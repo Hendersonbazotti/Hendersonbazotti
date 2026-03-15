@@ -152,6 +152,7 @@ import GestaoUsuariosPage from './pages/GestaoUsuariosPage';
 import PortalColaboradorAdminPage from './pages/PortalColaboradorAdminPage';
 import MetodologiaEmpresaPage from './pages/MetodologiaEmpresaPage';
 import DocumentosTransitoPage from './pages/DocumentosTransitoPage';
+import DocumentosTransitoHierarquicoPage from './pages/DocumentosTransitoHierarquicoPage';
 import DashboardTempoRealPage from './pages/DashboardTempoRealPage';
 import DemonstracaoGeralPage from './pages/DemonstracaoGeralPage';
 import PoliticaPrivacidadePage from './pages/PoliticaPrivacidadePage';
@@ -800,6 +801,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <DocumentosTransitoPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/documentos-transito-hierarquico" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DocumentosTransitoHierarquicoPage />
                 </PrivateRoute>
               } 
             />

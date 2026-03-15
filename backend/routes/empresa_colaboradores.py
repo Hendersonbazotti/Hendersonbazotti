@@ -233,7 +233,7 @@ async def gerar_convite_colaborador(
     )
     
     # Montar texto do convite
-    portal_url = "https://empresa-parceira.preview.emergentagent.com/portal-colaborador"
+    portal_url = "https://action-plan-audit.preview.emergentagent.com/portal-colaborador"
     
     convite_texto = f"""🏢 {empresa_nome} - Portal do Colaborador
 

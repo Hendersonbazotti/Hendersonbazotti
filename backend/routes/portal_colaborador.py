@@ -944,7 +944,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://empresa-parceira.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://action-plan-audit.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 
@@ -1265,3 +1265,90 @@ async def atualizar_foto_perfil(colaborador_id: str, data: dict):
     
     return {"success": True, "message": "Foto atualizada com sucesso!"}
 
+
+
+# ============ ENDPOINTS DE DOCUMENTOS PENDENTES PARA ASSINATURA ============
+
+@router.get("/documentos-pendentes/{colaborador_id}")
+async def get_documentos_pendentes(colaborador_id: str):
+    """
+    Buscar documentos pendentes de assinatura para o colaborador.
+    
+    Tipos de documentos:
+    1. Documentos onde o colaborador é responsável do setor (tipo_assinatura = 'responsavel')
+    2. Documentos onde o colaborador precisa confirmar participação (tipo_assinatura = 'colaborador')
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    # Buscar dados do colaborador
+    colaborador = await db.portal_colaboradores.find_one({"id": colaborador_id}, {"_id": 0})
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    colaborador_cpf = colaborador.get("cpf", "").replace(".", "").replace("-", "")
+    colaborador_email = colaborador.get("email", "").lower()
+    setor_id = colaborador.get("setor_id") or colaborador.get("department_id")
+    empresa_id = colaborador.get("empresa_id")
+    
+    documentos_pendentes = []
+    
+    # 1. Buscar documentos onde o colaborador é RESPONSÁVEL do setor
+    # (Etapa: aguardando_responsavel)
+    docs_responsavel = await db.documentos_plano_acao.find({
+        "empresa_id": empresa_id,
+        "etapa": "aguardando_responsavel",
+        "$or": [
+            {"responsavel_cpf": colaborador_cpf},
+            {"responsavel_email": colaborador_email}
+        ]
+    }, {"_id": 0}).to_list(50)
+    
+    for doc in docs_responsavel:
+        documentos_pendentes.append({
+            "id": doc.get("id"),
+            "titulo": doc.get("titulo", "Plano de Ação"),
+            "tipo": "plano_acao",
+            "tipo_assinatura": "responsavel",
+            "setor_nome": doc.get("setor_nome"),
+            "campanha_nome": doc.get("campanha_nome"),
+            "prazo_assinatura": doc.get("prazo_responsavel"),
+            "risco_geral": doc.get("risco_geral"),
+            "acoes_recomendadas": doc.get("acoes_recomendadas", []),
+            "created_at": doc.get("created_at")
+        })
+    
+    # 2. Buscar documentos onde o colaborador precisa CONFIRMAR participação
+    # (Na collection documentos_plano_acao_colaboradores)
+    docs_colaborador = await db.documentos_plano_acao_colaboradores.find({
+        "colaborador_id": colaborador_id,
+        "status": "pendente"
+    }, {"_id": 0}).to_list(50)
+    
+    for doc_colab in docs_colaborador:
+        # Buscar dados do documento principal
+        doc_principal = await db.documentos_plano_acao.find_one(
+            {"id": doc_colab.get("documento_id")},
+            {"_id": 0}
+        )
+        
+        if doc_principal and doc_principal.get("etapa") == "aguardando_colaboradores":
+            documentos_pendentes.append({
+                "id": doc_colab.get("id"),
+                "documento_id": doc_colab.get("documento_id"),
+                "titulo": doc_principal.get("titulo", "Plano de Ação"),
+                "tipo": "plano_acao",
+                "tipo_assinatura": "colaborador",
+                "setor_nome": doc_principal.get("setor_nome"),
+                "campanha_nome": doc_principal.get("campanha_nome"),
+                "prazo_assinatura": doc_colab.get("prazo_assinatura"),
+                "risco_geral": doc_principal.get("risco_geral"),
+                "acoes_recomendadas": doc_principal.get("acoes_recomendadas", []),
+                "assinatura_responsavel": doc_principal.get("assinatura_responsavel"),
+                "created_at": doc_colab.get("created_at")
+            })
+    
+    # Ordenar por data de criação (mais recente primeiro)
+    documentos_pendentes.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    
+    return {"documentos": documentos_pendentes}
