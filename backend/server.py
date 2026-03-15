@@ -158,6 +158,7 @@ from routes import asaas as asaas_router
 from routes import admin_expanded as admin_expanded_router
 from routes import payouts as payouts_router
 from routes import tenant_rbac as tenant_rbac_router
+from routes import plano_acao_inteligente as plano_acao_inteligente_router
 from routes import colaborador_portal as colaborador_portal_router
 from routes import addendums_public as addendums_public_router
 from routes import billing as billing_v2_router
@@ -2092,6 +2093,10 @@ api_router.include_router(cadastro_publico_router.router)
 # RH Features Router (Bank Data + Family Requests)
 rh_features_router.set_dependencies(db, get_current_user)
 api_router.include_router(rh_features_router.router)
+
+# Plano de Ação Inteligente (baseado em regras)
+plano_acao_inteligente_router.set_dependencies(db, get_current_user)
+api_router.include_router(plano_acao_inteligente_router.router)
 
 # Advogado Router
 advogado_router.set_dependencies(db, get_current_user)
