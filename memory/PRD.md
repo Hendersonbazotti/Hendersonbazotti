@@ -1,5 +1,35 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (15/Março/2026) - CORREÇÕES FINAIS E TESTES COMPLETOS ✅
+
+### Correções Implementadas:
+1. **Endpoint de Resultados da Campanha** (`/api/nr1/campaigns/{id}/results`)
+   - Agora retorna `by_department_shift` com estrutura completa para ranking
+   - Inclui: department_name, shift_name, count, risk_level, avg_percentage, distribution_percent
+   - Ordenação por risco (alto → médio → baixo)
+   - Adicionado `company_aggregate.sufficient` para verificar mínimo de respostas
+
+2. **Formato das Respostas no Banco**
+   - Corrigido para usar formato `answers: {q1: valor, q2: valor...}` 
+   - Compatível com o endpoint de geração de plano de ação
+
+3. **Nova Rota para Plano de Ação por Setor**
+   - Adicionada rota `/empresa/nr1/plano-acao/{campaignId}/department/{departmentId}`
+   - Auto-seleção do setor quando navega via URL
+
+### Testes Realizados (iteration_74):
+- **Backend**: 100% (13/13 testes passaram)
+- **Frontend**: 100% - Todos os componentes funcionais
+
+### Features Verificadas pelo Testing Agent:
+✅ Login RH (rh@cooperativa-exemplo.com.br / Rh@2026!)
+✅ Página de resultados com ranking por setor
+✅ Plano de Ação Visual com dimensões críticas e ações
+✅ Botão "Enviar para Responsável Assinar" visível
+✅ Seção de assinaturas funcionando
+
+---
+
 ## 📋 CHANGELOG (15/Março/2026) - EMPRESA DE TESTE LIMPA + FLUXO DE ASSINATURA ✅
 
 ### Limpeza do Banco de Dados
