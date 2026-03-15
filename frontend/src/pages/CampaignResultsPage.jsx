@@ -35,7 +35,7 @@ const DOCUMENT_COLORS = {
 };
 
 function CampaignResultsPage() {
-  const { campaignId } = useParams();
+  const { campaignId, departmentId } = useParams();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [results, setResults] = useState(null);
@@ -104,6 +104,14 @@ function CampaignResultsPage() {
       }
       
       setSetoresComResultados(setoresValidos);
+      
+      // Se veio com departmentId na URL, auto-selecionar o setor
+      if (departmentId) {
+        const setorEncontrado = setoresValidos.find(s => s.id === departmentId);
+        if (setorEncontrado) {
+          setSetorSelecionado(setorEncontrado);
+        }
+      }
     } catch (error) {
       console.error('Erro ao buscar setores:', error);
     } finally {

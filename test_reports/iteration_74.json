@@ -1,0 +1,89 @@
+{
+  "summary": "NR-1 Plano de Ação two-step signature flow tested. All features working correctly. Backend: 13/13 tests passed. Frontend: Login, campaign results page, ranking by sector, plano de ação visual with dimensões críticas and ações recomendadas - all functional. 'Enviar para Responsável Assinar' button visible and accessible.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "CampaignResultsPage", "issues": ["Some console 404 errors for resources (not affecting functionality)", "Cookie consent modal keeps reappearing on navigation"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_nr1_plano_acao.py",
+    "/app/test_reports/pytest/pytest_nr1_plano_acao.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CampaignResultsPage.jsx: Correctly displays by_department_shift ranking sorted by risk level",
+    "PlanoAcaoVisual.jsx: Proper implementation with RiskIndicator, RiskBarChart components",
+    "plano_acao_inteligente.py: Correct dimension-to-action mapping using DIMENSAO_PARA_CATEGORIA",
+    "nr1_campaigns.py: Results endpoint returns properly structured by_department_shift array",
+    "Email notifications are MOCKED via console.log (not actual emails)"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_nr1_plano_acao.py"
+  ],
+  "success_rate": {
+    "backend": "100% (13/13 tests passed)",
+    "frontend": "100% - All UI components functional"
+  },
+  "test_credentials": {
+    "rh_email": "rh@cooperativa-exemplo.com.br",
+    "rh_password": "Rh@2026!",
+    "empresa_id": "ce72ab50-8ba5-44e2-8a89-9ee1014c8413",
+    "campaign_id": "fa0e0d38-75a4-4bd8-be32-35dbfcd05083"
+  },
+  "seed_data_creation": "No new seed data created. Existing data: 50 responses, 3 departments (Produção, Logística, Administrativo) with responsáveis configured",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "NR-1 Plano de Ação features fully tested. Key endpoints: GET /api/nr1/campaigns/{id}/results (returns by_department_shift with ranking), GET /api/plano-acao-inteligente/gerar/{empresa}/{campaign}/{setor} (generates action plan). Frontend: /dashboard/empresa/campanhas/{id}/resultados shows PlanoAcaoVisual component when sector is clicked.",
+  "verified_features": [
+    {
+      "feature": "RH Login",
+      "status": "PASS",
+      "credentials": "rh@cooperativa-exemplo.com.br / Rh@2026!",
+      "notes": "Successfully logs in to Painel Empresa"
+    },
+    {
+      "feature": "Campaign Results by_department_shift",
+      "status": "PASS",
+      "endpoint": "GET /api/nr1/campaigns/{id}/results",
+      "notes": "Returns 3 departments (Produção, Logística, Administrativo) with correct structure: department_id, department_name, shift_id, shift_name, count, sufficient, average, avg_percentage, risk_level, distribution, distribution_percent"
+    },
+    {
+      "feature": "Campaign Results Ranking",
+      "status": "PASS",
+      "notes": "Departments sorted by risk: Produção (high, 60.1%), Logística (low, 39.9%), Administrativo (low, 24.7%)"
+    },
+    {
+      "feature": "Plano de Ação Inteligente Endpoint",
+      "status": "PASS",
+      "endpoint": "GET /api/plano-acao-inteligente/gerar/{empresa}/{campaign}/{setor}",
+      "notes": "Returns risco_geral (nivel, score_geral, prazo_reavaliacao_dias), dimensoes_analisadas, dimensoes_criticas, acoes_recomendadas"
+    },
+    {
+      "feature": "PlanoAcaoVisual Component",
+      "status": "PASS",
+      "notes": "Displays: Painel Visual do Setor (RISCO MÉDIO, Score: 1.33, 25 respostas), Distribution chart, Responsável info, Dimensões que Requerem Atenção (Carga de Trabalho Score: 3.06, Saúde Mental Score: 3.00), Ações Recomendadas (4 actions with prazo)"
+    },
+    {
+      "feature": "Enviar para Responsável Assinar Button",
+      "status": "PASS",
+      "selector": "[data-testid='btn-enviar-plano']",
+      "notes": "Button visible and accessible in the PlanoAcaoVisual component"
+    },
+    {
+      "feature": "Assinaturas Section",
+      "status": "PASS",
+      "notes": "Shows two signature boxes: 'Responsável pelo Setor' (date/hora fields) and 'Colaborador' (SIM/NÃO checkboxes)"
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": true,
+    "mocked_apis_list": ["Email notifications (console.log in backend)"],
+    "note": "Email sending is simulated via console.log. In production, actual emails should be sent via SMTP."
+  }
+}

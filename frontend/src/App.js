@@ -971,6 +971,14 @@ function App() {
               } 
             />
             <Route 
+              path="/empresa/nr1/plano-acao/:campaignId/department/:departmentId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <CampaignResultsPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/empresa/armazenamento" 
               element={
                 <PrivateRoute role="empresa">

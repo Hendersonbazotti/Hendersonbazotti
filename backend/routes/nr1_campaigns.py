@@ -466,15 +466,90 @@ async def get_campaign_results(campaign_id: str, current_user: dict = Depends(ge
     by_department = {}
     for r in responses:
         dept_id = r.get("department_id", "unknown")
-        if dept_id not in by_department:
-            by_department[dept_id] = {"scores": [], "count": 0}
-        by_department[dept_id]["scores"].append(r["total_score"])
-        by_department[dept_id]["count"] += 1
+        shift_id = r.get("shift_id", "unknown")
+        key = f"{dept_id}_{shift_id}"
+        
+        if key not in by_department:
+            by_department[key] = {
+                "department_id": dept_id,
+                "shift_id": shift_id,
+                "scores": [], 
+                "count": 0,
+                "classifications": {"baixo": 0, "medio": 0, "alto": 0}
+            }
+        by_department[key]["scores"].append(r["total_score"])
+        by_department[key]["count"] += 1
+        classification = r.get("classification", "medio")
+        by_department[key]["classifications"][classification] += 1
     
-    for dept_id, data in by_department.items():
-        data["average"] = round(sum(data["scores"]) / len(data["scores"]), 1)
-        data["classification"] = calcular_classificacao(int(data["average"]))
-        del data["scores"]
+    # Buscar nomes dos setores e turnos
+    dept_names = {}
+    shift_names = {}
+    
+    dept_ids = list(set([d["department_id"] for d in by_department.values()]))
+    shift_ids = list(set([d["shift_id"] for d in by_department.values()]))
+    
+    for dept_id in dept_ids:
+        dept = await db.nr1_departments.find_one({"id": dept_id}, {"_id": 0, "name": 1})
+        dept_names[dept_id] = dept.get("name", "Setor") if dept else "Setor"
+    
+    for shift_id in shift_ids:
+        shift = await db.nr1_shifts.find_one({"id": shift_id}, {"_id": 0, "name": 1})
+        shift_names[shift_id] = shift.get("name", "Turno") if shift else "Turno"
+    
+    # Criar array formatado para o frontend
+    by_department_shift = []
+    for key, data in by_department.items():
+        avg_score = round(sum(data["scores"]) / len(data["scores"]), 1)
+        avg_pct = round(avg_score / 135 * 100, 1)
+        
+        # Determinar risk_level
+        if avg_pct >= 60:
+            risk_level = "high"
+        elif avg_pct >= 40:
+            risk_level = "medium"
+        else:
+            risk_level = "low"
+        
+        by_department_shift.append({
+            "department_id": data["department_id"],
+            "department_name": dept_names.get(data["department_id"], "Setor"),
+            "shift_id": data["shift_id"],
+            "shift_name": shift_names.get(data["shift_id"], "Turno"),
+            "count": data["count"],
+            "sufficient": data["count"] >= 5,
+            "average": avg_score,
+            "avg_percentage": avg_pct,
+            "risk_level": risk_level,
+            "distribution": data["classifications"],
+            "distribution_percent": {
+                "low": round((data["classifications"]["baixo"] / data["count"]) * 100, 1) if data["count"] > 0 else 0,
+                "medium": round((data["classifications"]["medio"] / data["count"]) * 100, 1) if data["count"] > 0 else 0,
+                "high": round((data["classifications"]["alto"] / data["count"]) * 100, 1) if data["count"] > 0 else 0
+            }
+        })
+    
+    # Ordenar por risco (alto primeiro)
+    risk_order = {"high": 0, "medium": 1, "low": 2}
+    by_department_shift.sort(key=lambda x: (risk_order.get(x["risk_level"], 1), -x["avg_percentage"]))
+    
+    # Calcular company_aggregate para compatibilidade com o frontend
+    avg_percentage = round((sum(scores) / total) / 135 * 100, 1) if total > 0 else 0
+    
+    # Determinar risk_level baseado na média
+    if avg_percentage >= 60:
+        company_risk_level = "high"
+    elif avg_percentage >= 40:
+        company_risk_level = "medium"
+    else:
+        company_risk_level = "low"
+    
+    # Distribuição em porcentagem
+    distribution_percent = {
+        "low": round((classifications["baixo"] / total) * 100, 1) if total > 0 else 0,
+        "medium": round((classifications["medio"] / total) * 100, 1) if total > 0 else 0,
+        "high": round((classifications["alto"] / total) * 100, 1) if total > 0 else 0
+    }
     
     return {
         "campaign": campaign,
@@ -486,8 +561,16 @@ async def get_campaign_results(campaign_id: str, current_user: dict = Depends(ge
             "classifications": classifications,
             "risk_percentage": round((classifications["alto"] / total) * 100, 1)
         },
+        "company_aggregate": {
+            "sufficient": total >= 5,  # Mínimo de 5 respostas para ser suficiente
+            "avg_percentage": avg_percentage,
+            "risk_level": company_risk_level,
+            "distribution_percent": distribution_percent,
+            "total": total
+        },
         "by_dimension": dimension_scores,
-        "by_department": by_department
+        "by_department_shift": by_department_shift,
+        "groups_analyzed": len(by_department_shift)
     }
 
 
