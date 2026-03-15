@@ -1,5 +1,30 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (15/Março/2026) - EMPRESA DE TESTE LIMPA + FLUXO DE ASSINATURA ✅
+
+### Limpeza do Banco de Dados
+- Todas as empresas de teste antigas foram excluídas
+- Banco limpo para evitar conflitos com versões antigas
+
+### Nova Empresa de Teste Criada:
+
+**Script**: `/app/backend/scripts/seed_empresa_teste_assinatura.py`
+
+**Credenciais:**
+- **Admin Plataforma**: admin@nr1.social / Admin@2026 (Painel: NR-1 SOCIAL)
+- **Empresa (RH)**: rh@cooperativa-exemplo.com.br / Rh@2026! (Painel: Painel Empresa)
+- **Colaboradores (Portal)**:
+  - carlos.silva@cooperativa-exemplo.com.br (Responsável Produção)
+  - maria.santos@cooperativa-exemplo.com.br (Responsável Administrativo)
+  - joao.oliveira@cooperativa-exemplo.com.br (Responsável Logística)
+  - Senha para todos: Colab@2026
+
+**Dados de teste inclusos:**
+- 3 setores (Produção, Administrativo, Logística) com responsáveis configurados
+- 1 campanha NR-1 ativa com 50 respostas simuladas
+- 12 colaboradores no portal
+
+---
 
 ## 📋 CHANGELOG (15/Março/2026) - FLUXO DE ASSINATURA DO PLANO DE AÇÃO V2.0 ✅
 
