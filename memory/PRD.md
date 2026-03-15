@@ -1,5 +1,52 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (15/Março/2026) - BIBLIOTECA DE EVIDÊNCIAS COMPLETA ✅
+
+### Biblioteca de Evidências - Frontend Implementado
+**Rota**: `/dashboard/empresa/biblioteca-evidencias`
+
+**Funcionalidades:**
+- ✅ Header com título e botão "Atualizar"
+- ✅ 3 Stats Cards: Campanhas, Documentos, Dossiês
+- ✅ Campo de busca por campanha
+- ✅ Lista de campanhas com collapsible
+- ✅ Botão "Gerar Dossiê" / "Atualizar Dossiê"
+- ✅ Botão "Ver Trilha" abre modal com timeline
+- ✅ Lista de documentos arquivados por campanha
+
+**Trilha de Evidências:**
+- Timeline visual com eventos cronológicos
+- Tipos de eventos: campaign_created, action_plan_generated, document_sent_to_responsible, responsible_signed, document_sent_to_collaborators, collaborator_confirmed, document_archived, dossier_generated
+- Ícones coloridos por tipo de evento
+- Timestamp em formato brasileiro
+
+**Dossiê de Evidências:**
+- Resumo executivo com estatísticas (setores, colaboradores, taxa de confirmação)
+- Lista completa de assinaturas (responsáveis e colaboradores)
+- Metadados (data de geração, total de eventos)
+
+### Bug Fix: Login Admin Auto-Switch
+**Problema**: Admin recebia erro se não clicasse na aba "NR-1 SOCIAL" antes de fazer login
+**Solução**: Implementada detecção automática de email @nr1.social que auto-seleciona o painel NR-1 SOCIAL
+**Arquivo**: `/app/frontend/src/pages/Login.js`
+
+### Bug Fix: MongoDB ObjectId Serialization
+**Problema**: Erro de serialização ao gerar dossiê
+**Solução**: Removido campo _id antes de retornar resposta
+**Arquivo**: `/app/backend/routes/biblioteca_evidencias.py`
+
+### Testes (iteration_75)
+- **Backend**: 11/11 testes passaram (100%)
+- **Frontend**: Todas as features funcionando (100%)
+
+### Dados de Teste Criados
+- Script: `/app/backend/scripts/populate_biblioteca_evidencias.py`
+- 3 evidências arquivadas (Produção, Administrativo, Logística)
+- 33 eventos na trilha de evidências
+- 50 assinaturas totais
+
+---
+
 ## 📋 CHANGELOG (15/Março/2026) - TEMA ESCURO + DOCUMENTOS AUTO-GERADOS ✅
 
 ### 1. Tema Escuro na Página de Resultados
