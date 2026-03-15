@@ -21,9 +21,16 @@ def set_database(database):
 
 # ============ MODELS ============
 
+class ResponsavelSetor(BaseModel):
+    nome: str
+    cpf: Optional[str] = None
+    email: Optional[str] = None
+    colaborador_id: Optional[str] = None  # ID do colaborador se vinculado
+
 class DepartmentCreate(BaseModel):
     name: str
     employee_count: int = 0
+    responsavel: Optional[ResponsavelSetor] = None
 
 class ShiftCreate(BaseModel):
     name: str
@@ -173,6 +180,7 @@ async def create_department(company_id: str, data: DepartmentCreate):
         "company_id": company_id,
         "name": data.name,
         "employee_count": data.employee_count,
+        "responsavel": data.responsavel.model_dump() if data.responsavel else None,
         "is_active": True,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
@@ -186,13 +194,19 @@ async def update_department(company_id: str, dept_id: str, data: DepartmentCreat
     if db is None:
         raise HTTPException(status_code=500, detail="Database não configurado")
     
+    update_data = {
+        "name": data.name,
+        "employee_count": data.employee_count,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Incluir responsável se fornecido
+    if data.responsavel:
+        update_data["responsavel"] = data.responsavel.model_dump()
+    
     await db.nr1_departments.update_one(
         {"id": dept_id, "company_id": company_id},
-        {"$set": {
-            "name": data.name,
-            "employee_count": data.employee_count,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }}
+        {"$set": update_data}
     )
     
     dept = await db.nr1_departments.find_one({"id": dept_id}, {"_id": 0})

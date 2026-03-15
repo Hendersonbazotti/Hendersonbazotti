@@ -191,7 +191,7 @@ function EmpresaConfiguracoes() {
   });
   const [companyId, setCompanyId] = useState(null);
   const [editModal, setEditModal] = useState({ open: false, type: '', item: null });
-  const [editData, setEditData] = useState({ name: '', employee_count: '' });
+  const [editData, setEditData] = useState({ name: '', employee_count: '', responsavel: { nome: '', cpf: '', email: '' } });
   const [importModal, setImportModal] = useState({ open: false, type: '' });
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef(null);
@@ -509,7 +509,11 @@ function EmpresaConfiguracoes() {
 
   const openEditModal = (type, item) => {
     setEditModal({ open: true, type, item });
-    setEditData({ name: item.name, employee_count: item.employee_count || '' });
+    setEditData({ 
+      name: item.name, 
+      employee_count: item.employee_count || '',
+      responsavel: item.responsavel || { nome: '', cpf: '', email: '' }
+    });
   };
 
   const saveEdit = async () => {
@@ -522,6 +526,11 @@ function EmpresaConfiguracoes() {
       const payload = { name: editData.name };
       if (editModal.type !== 'unit') {
         payload.employee_count = parseInt(editData.employee_count) || 0;
+      }
+      
+      // Adicionar responsável se for departamento
+      if (editModal.type === 'department' && editData.responsavel?.nome) {
+        payload.responsavel = editData.responsavel;
       }
       
       await axios.put(
@@ -712,12 +721,28 @@ function EmpresaConfiguracoes() {
                   const dynamicCount = getDynamicCount(item);
                   return (
                     <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <span className="font-medium">{item.name}</span>
-                        {showEmployeeCount && (
-                          <span className="text-sm text-teal-600 bg-teal-100 px-2 py-0.5 rounded font-medium">
-                            {dynamicCount} colaborador{dynamicCount !== 1 ? 'es' : ''}
-                          </span>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <span className="font-medium">{item.name}</span>
+                          {showEmployeeCount && (
+                            <span className="text-sm text-teal-600 bg-teal-100 px-2 py-0.5 rounded font-medium">
+                              {dynamicCount} colaborador{dynamicCount !== 1 ? 'es' : ''}
+                            </span>
+                          )}
+                        </div>
+                        {/* Mostrar responsável se for departamento */}
+                        {type === 'department' && item.responsavel?.nome && (
+                          <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                            <Users className="w-3 h-3" />
+                            Responsável: <span className="font-medium text-slate-700">{item.responsavel.nome}</span>
+                            {item.responsavel.cpf && <span className="text-slate-400">({item.responsavel.cpf})</span>}
+                          </div>
+                        )}
+                        {type === 'department' && !item.responsavel?.nome && (
+                          <div className="text-xs text-amber-600 mt-1 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3" />
+                            Sem responsável definido - clique em editar para adicionar
+                          </div>
                         )}
                       </div>
                       <div className="flex items-center gap-1">
@@ -996,7 +1021,7 @@ function EmpresaConfiguracoes() {
 
       {/* Edit Modal */}
       <Dialog open={editModal.open} onOpenChange={(open) => !open && setEditModal({ open: false, type: '', item: null })}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Editar {editModal.type === 'department' ? 'Setor' : editModal.type === 'shift' ? 'Turno' : editModal.type === 'role' ? 'Cargo' : editModal.type === 'team' ? 'Equipe' : 'Unidade'}</DialogTitle>
             <DialogDescription>
@@ -1028,6 +1053,63 @@ function EmpresaConfiguracoes() {
                 <p className="text-xs text-slate-500 mt-1">
                   Informe quantos colaboradores pertencem a este grupo
                 </p>
+              </div>
+            )}
+            
+            {/* Campos de Responsável - apenas para departamentos/setores */}
+            {editModal.type === 'department' && (
+              <div className="border-t pt-4 mt-4">
+                <Label className="text-base font-semibold text-slate-700 flex items-center gap-2 mb-3">
+                  <Users className="w-4 h-4" />
+                  Responsável pelo Setor
+                </Label>
+                <p className="text-xs text-slate-500 mb-3">
+                  Informe quem é o gestor/líder responsável por este setor. Esta pessoa receberá os planos de ação para assinatura.
+                </p>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="responsavel-nome">Nome Completo</Label>
+                    <Input
+                      id="responsavel-nome"
+                      value={editData.responsavel?.nome || ''}
+                      onChange={(e) => setEditData({ 
+                        ...editData, 
+                        responsavel: { ...editData.responsavel, nome: e.target.value }
+                      })}
+                      placeholder="Ex: João da Silva"
+                      data-testid="edit-responsavel-nome"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="responsavel-cpf">CPF</Label>
+                      <Input
+                        id="responsavel-cpf"
+                        value={editData.responsavel?.cpf || ''}
+                        onChange={(e) => setEditData({ 
+                          ...editData, 
+                          responsavel: { ...editData.responsavel, cpf: e.target.value }
+                        })}
+                        placeholder="000.000.000-00"
+                        data-testid="edit-responsavel-cpf"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="responsavel-email">Email</Label>
+                      <Input
+                        id="responsavel-email"
+                        type="email"
+                        value={editData.responsavel?.email || ''}
+                        onChange={(e) => setEditData({ 
+                          ...editData, 
+                          responsavel: { ...editData.responsavel, email: e.target.value }
+                        })}
+                        placeholder="email@empresa.com"
+                        data-testid="edit-responsavel-email"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>
