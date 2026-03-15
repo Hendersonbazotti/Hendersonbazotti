@@ -1,5 +1,76 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (15/Março/2026) - NOVA LÓGICA DE REPRESENTANTES ✅
+
+### Regra de Comissão Atualizada
+**Antes**: Representantes indicavam parceiros e ganhavam % sobre parceiros que indicassem empresas
+**Agora**: Representantes indicam empresas diretamente e ganham 25% recorrente
+
+### Nova Lógica:
+- **Comissão**: 25% sobre R$39,70 por funcionário/mês
+- **Recorrência**: Todo mês enquanto empresa estiver ativa
+- **Pagamento**: Via PIX todo dia 10
+
+### Dashboard do Representante Reformulado
+**Rota**: `/dashboard/representante`
+**Arquivo**: `/app/frontend/src/pages/DashboardRepresentanteNovo.jsx`
+
+**Stats Cards:**
+- Empresas Indicadas (total)
+- Empresas Ativas (convertidas)
+- A Receber (pendente confirmação admin)
+- Confirmado (será pago no dia 10)
+
+**Tabs:**
+- Visão Geral - Resumo com indicações recentes e comissões
+- Pendentes - Lista de empresas indicadas aguardando ativação
+- Ativas - Lista de empresas gerando comissão (com detalhes)
+- Comissões - Histórico e dados bancários
+
+**Funcionalidades:**
+- Link de indicação único com código de rastreamento
+- Modal "Nova Indicação de Empresa"
+- Modal "Dados Bancários / PIX"
+- Notificações em tempo real
+- Explicação clara de como funciona a comissão
+
+### Backend de Representantes (novo)
+**Arquivo**: `/app/backend/routes/representantes_empresas.py`
+
+**Endpoints:**
+- `GET /api/representantes-empresas/dashboard/{id}` - Dashboard completo
+- `POST /api/representantes-empresas/indicar-empresa/{id}` - Criar indicação
+- `PUT /api/representantes-empresas/dados-bancarios/{id}` - Atualizar PIX
+- `GET /api/representantes-empresas/notificacoes/{id}` - Listar notificações
+- `GET /api/representantes-empresas/admin/empresas-ativas` - Admin: listar empresas
+- `POST /api/representantes-empresas/admin/confirmar-pagamento/{id}` - Admin: dar baixa
+- `POST /api/representantes-empresas/webhook/empresa-ativada` - Webhook ativação
+
+### Painel Financeiro Admin (novo)
+**Rota**: `/admin/financeiro-representantes`
+**Arquivo**: `/app/frontend/src/pages/AdminGestaoFinanceiraRepresentantes.jsx`
+
+**Funcionalidades:**
+- Lista empresas ativas agrupadas por representante
+- Mostra valor a receber vs confirmado por representante
+- Botão "Confirmar Pagamento" (dar baixa)
+- Botão "Desfazer Confirmação"
+- Busca por representante ou empresa
+
+### Fluxo Completo Testado:
+1. ✅ Representante indica empresa → Status "Enviado"
+2. ✅ Empresa se cadastra e ativa → Status "Ativo", comissão calculada
+3. ✅ Admin dá baixa no pagamento → Status "Confirmado"
+4. ✅ Representante vê valor confirmado e recebe notificação
+5. ✅ Dono deposita via PIX no dia 10
+
+### Bug Fix: Textos Pretos no Modal
+**Problema**: Labels e textos estavam pretos no tema escuro
+**Solução**: Adicionado `className="text-white"` em todos os Labels
+**Arquivos afetados**: `DashboardRepresentanteNovo.jsx`
+
+---
+
 ## 📋 CHANGELOG (15/Março/2026) - BIBLIOTECA DE EVIDÊNCIAS COMPLETA ✅
 
 ### Biblioteca de Evidências - Frontend Implementado
