@@ -1,5 +1,36 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (15/Março/2026) - TEMA ESCURO + DOCUMENTOS AUTO-GERADOS ✅
+
+### 1. Tema Escuro na Página de Resultados
+- Página `/empresa/nr1/resultados/{campaignId}` atualizada para tema escuro (dark theme)
+- Consistente com o restante do sistema
+- Cores: fundo slate-900, cards slate-800, textos white/slate-400
+
+### 2. Documentos da Campanha - Reduzidos e Auto-Gerados
+**Removidos:**
+- ❌ Dossiê de Evidências
+- ❌ Trilha de Evidências
+
+**Mantidos (agora 4 documentos):**
+- ✅ Relatório de Risco Psicossocial
+- ✅ Relatório de Plano de Ação (vai para assinatura)
+- ✅ Ata de Reunião
+- ✅ Relatório de Recomendações
+
+**Auto-geração:**
+- Documentos são gerados automaticamente quando a página é carregada
+- Status mostrado como "Gerado" em cada card
+- Cada documento tem botões: Download, Assinar, Enviar
+
+### 3. Fluxo de Evidências (conforme definido)
+```
+Plano de Ação Gerado → Assinatura Responsável → Assinatura Colaboradores
+    → Documentos em Trânsito → Biblioteca de Evidências
+```
+
+---
+
 ## 📋 CHANGELOG (15/Março/2026) - CORREÇÕES FINAIS E TESTES COMPLETOS ✅
 
 ### Correções Implementadas:

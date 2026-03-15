@@ -53,43 +53,37 @@ class ResponsibleSignerModel(BaseModel):
 
 
 # ============ DOCUMENTOS DISPONÍVEIS ============
+# NOTA: Removidos "evidence_dossier" e "evidence_trail" pois as evidências 
+# são os documentos assinados que vão para Biblioteca de Evidências
 
 DOCUMENT_TYPES = {
     "risk_report": {
         "name": "Relatório de Risco Psicossocial",
-        "description": "Análise completa dos riscos identificados na campanha",
+        "description": "Análise completa dos riscos identificados com gráficos e dimensões críticas",
         "icon": "AlertTriangle",
-        "color": "red"
-    },
-    "evidence_dossier": {
-        "name": "Dossiê de Evidências",
-        "description": "Compilação de todas as evidências coletadas",
-        "icon": "FileText",
-        "color": "blue"
+        "color": "red",
+        "requires_signature": True
     },
     "action_plan": {
         "name": "Relatório de Plano de Ação",
-        "description": "Ações definidas para mitigação de riscos",
+        "description": "Ações definidas para mitigação de riscos por setor - vai para assinatura",
         "icon": "ClipboardList",
-        "color": "green"
+        "color": "green",
+        "requires_signature": True
     },
     "meeting_minutes": {
         "name": "Ata de Reunião",
-        "description": "Registro oficial da reunião de análise",
+        "description": "Registro oficial da reunião de análise e deliberações",
         "icon": "Users",
-        "color": "purple"
-    },
-    "evidence_trail": {
-        "name": "Trilha de Evidências",
-        "description": "Log completo de todas as ações e eventos",
-        "icon": "History",
-        "color": "amber"
+        "color": "purple",
+        "requires_signature": True
     },
     "recommendations": {
         "name": "Relatório de Recomendações",
         "description": "Sugestões de ações preventivas incluindo telemedicina",
         "icon": "Lightbulb",
-        "color": "teal"
+        "color": "teal",
+        "requires_signature": False
     }
 }
 
@@ -107,6 +101,33 @@ async def get_campaign_results(campaign_id: str, user_id: Optional[str] = None):
     tenant_id = campaign.get("company_id") or campaign.get("tenant_id")
     
     empresa = await db.empresas.find_one({"id": tenant_id}, {"_id": 0})
+    
+    # AUTO-GERAR DOCUMENTOS se ainda não existem
+    # Isso garante que os documentos estejam sempre disponíveis quando a página é carregada
+    now = datetime.now(timezone.utc)
+    documents_auto_generated = False
+    
+    for doc_type in DOCUMENT_TYPES.keys():
+        existing = await db.campaign_documents.find_one({
+            "campaign_id": campaign_id,
+            "document_type": doc_type
+        })
+        
+        if not existing:
+            documents_auto_generated = True
+            await db.campaign_documents.insert_one({
+                "id": str(uuid.uuid4()),
+                "campaign_id": campaign_id,
+                "tenant_id": tenant_id,
+                "document_type": doc_type,
+                "generated_at": now.isoformat(),
+                "version": 1,
+                "generated_by": "auto",
+                "signed": False,
+                "sent_for_signature": False,
+                "returned": False,
+                "auto_generated": True
+            })
     
     # Buscar documentos existentes para esta campanha
     documents_status = {}
@@ -147,9 +168,9 @@ async def get_campaign_results(campaign_id: str, user_id: Optional[str] = None):
     }, {"_id": 0}).to_list(10000)
     
     total_responses = len(responses)
-    high_risk = len([r for r in responses if r.get("risk_level") == "high"])
-    medium_risk = len([r for r in responses if r.get("risk_level") == "medium"])
-    low_risk = len([r for r in responses if r.get("risk_level") == "low"])
+    high_risk = len([r for r in responses if r.get("risk_level") == "high" or r.get("classification") == "alto"])
+    medium_risk = len([r for r in responses if r.get("risk_level") == "medium" or r.get("classification") == "medio"])
+    low_risk = len([r for r in responses if r.get("risk_level") == "low" or r.get("classification") == "baixo"])
     
     return {
         "campaign": campaign,
@@ -168,6 +189,7 @@ async def get_campaign_results(campaign_id: str, user_id: Optional[str] = None):
             "low_risk": low_risk,
             "participation_rate": campaign.get("participation_rate", 0)
         },
+        "documents_auto_generated": documents_auto_generated,
         "cycle_complete": all(doc.get("signed") for doc in documents_status.values() if doc.get("generated"))
     }
 

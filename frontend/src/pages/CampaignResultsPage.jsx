@@ -930,12 +930,11 @@ function CampaignResultsPage() {
 }
 
 // Document types mapping for display
+// NOTA: Removidos "evidence_dossier" e "evidence_trail" - evidências são os documentos assinados
 const DOCUMENT_TYPES = {
   risk_report: { name: "Relatório de Risco Psicossocial" },
-  evidence_dossier: { name: "Dossiê de Evidências" },
   action_plan: { name: "Relatório de Plano de Ação" },
   meeting_minutes: { name: "Ata de Reunião" },
-  evidence_trail: { name: "Trilha de Evidências" },
   recommendations: { name: "Relatório de Recomendações" }
 };
 
