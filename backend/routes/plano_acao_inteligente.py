@@ -12,6 +12,16 @@ from typing import List, Dict, Optional
 from datetime import datetime, timezone, timedelta
 import uuid
 
+# Import evidence trail service
+from services.evidence_trail import (
+    log_action_plan_generated,
+    log_document_sent_to_responsible,
+    log_responsible_signed,
+    log_document_sent_to_collaborators,
+    log_collaborator_confirmed,
+    log_document_archived
+)
+
 router = APIRouter(prefix="/plano-acao-inteligente", tags=["plano-acao-inteligente"])
 security = HTTPBearer()
 
@@ -589,6 +599,30 @@ Equipe NR-1 Social
     # Log da ação
     print(f"[EMAIL SIMULADO] Enviado para {responsavel_setor.get('email')}: Plano de Ação {data.setor_nome}")
     
+    # Registrar na Trilha de Evidências
+    try:
+        await log_action_plan_generated(
+            db=db,
+            campaign_id=data.campaign_id,
+            empresa_id=data.empresa_id,
+            setor_id=data.setor_id,
+            setor_nome=data.setor_nome,
+            risk_level=data.risco_geral.get("nivel", "medio") if data.risco_geral else "medio"
+        )
+        
+        await log_document_sent_to_responsible(
+            db=db,
+            campaign_id=data.campaign_id,
+            empresa_id=data.empresa_id,
+            setor_id=data.setor_id,
+            setor_nome=data.setor_nome,
+            responsible_name=responsavel_setor.get("nome"),
+            responsible_email=responsavel_setor.get("email"),
+            document_id=documento_id
+        )
+    except Exception as e:
+        print(f"[TRILHA] Erro ao registrar evento: {e}")
+    
     return {
         "success": True,
         "documento_id": documento_id,
@@ -767,6 +801,30 @@ async def assinar_como_responsavel(
         }}
     )
     
+    # Registrar na Trilha de Evidências
+    try:
+        await log_responsible_signed(
+            db=db,
+            campaign_id=documento.get("campaign_id"),
+            empresa_id=documento.get("empresa_id"),
+            setor_id=documento.get("setor_id"),
+            setor_nome=documento.get("setor_nome"),
+            responsible_name=assinatura.get("nome"),
+            document_id=documento_id
+        )
+        
+        await log_document_sent_to_collaborators(
+            db=db,
+            campaign_id=documento.get("campaign_id"),
+            empresa_id=documento.get("empresa_id"),
+            setor_id=documento.get("setor_id"),
+            setor_nome=documento.get("setor_nome"),
+            collaborator_count=documentos_enviados,
+            document_id=documento_id
+        )
+    except Exception as e:
+        print(f"[TRILHA] Erro ao registrar evento: {e}")
+    
     return {
         "success": True,
         "message": f"Documento assinado e enviado para {documentos_enviados} colaboradores",
@@ -846,6 +904,21 @@ async def assinar_como_colaborador(
     }
     
     await db.documentos_em_transito.insert_one(doc_transito)
+    
+    # Registrar na Trilha de Evidências
+    try:
+        await log_collaborator_confirmed(
+            db=db,
+            campaign_id=documento.get("campaign_id"),
+            empresa_id=documento.get("empresa_id"),
+            setor_id=documento.get("setor_id"),
+            setor_nome=documento.get("setor_nome"),
+            collaborator_name=documento.get("colaborador_nome"),
+            participated=participou,
+            document_id=documento_id
+        )
+    except Exception as e:
+        print(f"[TRILHA] Erro ao registrar evento: {e}")
     
     return {
         "success": True,
@@ -1016,6 +1089,20 @@ async def arquivar_documento(
             "arquivado_em": now.isoformat()
         }}
     )
+    
+    # Registrar na Trilha de Evidências
+    try:
+        await log_document_archived(
+            db=db,
+            campaign_id=documento.get("campaign_id"),
+            empresa_id=documento.get("empresa_id"),
+            setor_id=documento.get("setor_id"),
+            setor_nome=documento.get("setor_nome"),
+            document_id=documento_id,
+            archive_id=evidencia["id"]
+        )
+    except Exception as e:
+        print(f"[TRILHA] Erro ao registrar evento: {e}")
     
     return {
         "success": True,

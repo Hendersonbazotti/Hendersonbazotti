@@ -196,6 +196,7 @@ from routes import biblioteca_evidencias_templates as biblioteca_evidencias_temp
 from routes import sector_risk_results as sector_risk_results_router
 from routes import documentos_transito as documentos_transito_router
 from routes import nr1_relatorios as nr1_relatorios_router
+from routes import biblioteca_evidencias as biblioteca_evidencias_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
@@ -2400,7 +2401,7 @@ async def email_sequence_scheduler():
                         continue
                     
                     # Mark as sent (email sending happens via send_email which logs to DB)
-                    app_url = os.environ.get('APP_URL', 'https://action-plan-audit.preview.emergentagent.com')
+                    app_url = os.environ.get('APP_URL', 'https://action-plan-flow-1.preview.emergentagent.com')
                     download_url = f"{app_url}/api/public/planner-pdf"
                     
                     # Import template function - migrado para routes/
@@ -2612,6 +2613,9 @@ app.include_router(telemedicina_aceites_router)
 # Include NR1 Social router (BLOCO 14)
 from routes.nr1_social_bloco14 import router as nr1_social_router
 app.include_router(nr1_social_router)
+
+# Include Biblioteca de Evidências router
+app.include_router(biblioteca_evidencias_router.router, prefix="/api")
 
 
 # ==================== SCHEDULER SETUP ====================

@@ -20,6 +20,17 @@ function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  // Auto-detect panel type based on email domain
+  const handleEmailChange = (e) => {
+    const newEmail = e.target.value;
+    setEmail(newEmail);
+    
+    // Auto-switch to admin panel for admin emails
+    if (newEmail.endsWith('@nr1.social') && activeTab !== 'admin') {
+      setActiveTab('admin');
+    }
+  };
+
   const tabs = [
     { 
       id: 'admin', 
@@ -235,7 +246,7 @@ function Login() {
                       id="email"
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={handleEmailChange}
                       required
                       placeholder="seu@email.com"
                       className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
