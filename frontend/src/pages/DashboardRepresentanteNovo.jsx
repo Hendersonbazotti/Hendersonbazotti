@@ -205,7 +205,17 @@ function DashboardRepresentanteNovo() {
       fetchDashboard();
     } catch (error) {
       console.error('Erro ao criar indicação:', error);
-      toast.error(error.response?.data?.detail || 'Erro ao criar indicação');
+      const detail = error.response?.data?.detail;
+      let errorMsg = 'Erro ao criar indicação';
+      if (typeof detail === 'string') {
+        errorMsg = detail;
+      } else if (Array.isArray(detail)) {
+        // Pydantic validation errors
+        errorMsg = detail.map(e => e.msg || e.message || String(e)).join(', ');
+      } else if (detail?.msg) {
+        errorMsg = detail.msg;
+      }
+      toast.error(errorMsg);
     } finally {
       setActionLoading(false);
     }
@@ -227,7 +237,16 @@ function DashboardRepresentanteNovo() {
       fetchDashboard();
     } catch (error) {
       console.error('Erro ao salvar dados bancários:', error);
-      toast.error(error.response?.data?.detail || 'Erro ao salvar dados bancários');
+      const detail = error.response?.data?.detail;
+      let errorMsg = 'Erro ao salvar dados bancários';
+      if (typeof detail === 'string') {
+        errorMsg = detail;
+      } else if (Array.isArray(detail)) {
+        errorMsg = detail.map(e => e.msg || e.message || String(e)).join(', ');
+      } else if (detail?.msg) {
+        errorMsg = detail.msg;
+      }
+      toast.error(errorMsg);
     } finally {
       setActionLoading(false);
     }
@@ -277,7 +296,16 @@ function DashboardRepresentanteNovo() {
       fetchDashboard();
     } catch (error) {
       console.error('Erro ao enviar email:', error);
-      toast.error(error.response?.data?.detail || 'Erro ao enviar email');
+      const detail = error.response?.data?.detail;
+      let errorMsg = 'Erro ao enviar email';
+      if (typeof detail === 'string') {
+        errorMsg = detail;
+      } else if (Array.isArray(detail)) {
+        errorMsg = detail.map(e => e.msg || e.message || String(e)).join(', ');
+      } else if (detail?.msg) {
+        errorMsg = detail.msg;
+      }
+      toast.error(errorMsg);
     } finally {
       setSendingEmail(null);
     }
@@ -894,31 +922,31 @@ function DashboardRepresentanteNovo() {
       <Dialog open={showNovaIndicacao} onOpenChange={setShowNovaIndicacao}>
         <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-white">
               <Handshake className="h-5 w-5 text-indigo-400" />
               Nova Indicação de Parceiro
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-400">
               Indique uma empresa dos 7 segmentos para se tornar parceira NR-1 SOCIAL.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
             <div>
-              <Label>Nome da Empresa *</Label>
+              <Label className="text-white">Nome da Empresa *</Label>
               <Input
                 value={novaIndicacao.empresa_nome}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, empresa_nome: e.target.value }))}
                 placeholder="Razão social ou nome fantasia"
-                className="bg-slate-900 border-slate-700"
+                className="bg-slate-900 border-slate-700 text-white"
               />
             </div>
             <div>
-              <Label>Segmento *</Label>
+              <Label className="text-white">Segmento *</Label>
               <Select 
                 value={novaIndicacao.segmento} 
                 onValueChange={(v) => setNovaIndicacao(prev => ({ ...prev, segmento: v }))}
               >
-                <SelectTrigger className="bg-slate-900 border-slate-700">
+                <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
                   <SelectValue placeholder="Selecione o segmento" />
                 </SelectTrigger>
                 <SelectContent>
@@ -930,21 +958,21 @@ function DashboardRepresentanteNovo() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Cidade *</Label>
+                <Label className="text-white">Cidade *</Label>
                 <Input
                   value={novaIndicacao.cidade}
                   onChange={(e) => setNovaIndicacao(prev => ({ ...prev, cidade: e.target.value }))}
                   placeholder="Cidade"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
               <div>
-                <Label>Estado *</Label>
+                <Label className="text-white">Estado *</Label>
                 <Select 
                   value={novaIndicacao.estado} 
                   onValueChange={(v) => setNovaIndicacao(prev => ({ ...prev, estado: v }))}
                 >
-                  <SelectTrigger className="bg-slate-900 border-slate-700">
+                  <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
                     <SelectValue placeholder="UF" />
                   </SelectTrigger>
                   <SelectContent>
@@ -957,46 +985,46 @@ function DashboardRepresentanteNovo() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Nome do Contato *</Label>
+                <Label className="text-white">Nome do Contato *</Label>
                 <Input
                   value={novaIndicacao.contato_nome}
                   onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_nome: e.target.value }))}
                   placeholder="Nome completo"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
               <div>
-                <Label>Telefone</Label>
+                <Label className="text-white">Telefone</Label>
                 <Input
                   value={novaIndicacao.contato_telefone}
                   onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_telefone: formatPhone(e.target.value) }))}
                   placeholder="(00) 00000-0000"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
             </div>
             <div>
-              <Label>Email do Contato *</Label>
+              <Label className="text-white">Email do Contato *</Label>
               <Input
                 type="email"
                 value={novaIndicacao.contato_email}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, contato_email: e.target.value }))}
                 placeholder="email@empresa.com"
-                className="bg-slate-900 border-slate-700"
+                className="bg-slate-900 border-slate-700 text-white"
               />
             </div>
             <div>
-              <Label>Mensagem Personalizada (opcional)</Label>
+              <Label className="text-white">Mensagem Personalizada (opcional)</Label>
               <Textarea
                 value={novaIndicacao.mensagem_personalizada}
                 onChange={(e) => setNovaIndicacao(prev => ({ ...prev, mensagem_personalizada: e.target.value }))}
                 placeholder="Adicione uma mensagem pessoal..."
-                className="bg-slate-900 border-slate-700"
+                className="bg-slate-900 border-slate-700 text-white"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowNovaIndicacao(false)} className="border-slate-600">
+            <Button variant="outline" onClick={() => setShowNovaIndicacao(false)} className="border-slate-600 text-white">
               Cancelar
             </Button>
             <Button onClick={handleCriarIndicacao} disabled={actionLoading} className="bg-indigo-600 hover:bg-indigo-700">
@@ -1011,32 +1039,32 @@ function DashboardRepresentanteNovo() {
       <Dialog open={showDadosBancarios} onOpenChange={setShowDadosBancarios}>
         <DialogContent className="bg-slate-800 border-slate-700 max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-white">
               <CreditCard className="h-5 w-5 text-indigo-400" />
               Dados Bancários para Recebimento
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-400">
               Configure sua conta para receber as comissões via PIX todo dia 10.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Banco *</Label>
+                <Label className="text-white">Banco *</Label>
                 <Input
                   value={dadosBancarios.banco}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, banco: e.target.value }))}
                   placeholder="Nome do banco"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
               <div>
-                <Label>Tipo de Conta *</Label>
+                <Label className="text-white">Tipo de Conta *</Label>
                 <Select 
                   value={dadosBancarios.tipo_conta} 
                   onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, tipo_conta: v }))}
                 >
-                  <SelectTrigger className="bg-slate-900 border-slate-700">
+                  <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1048,40 +1076,40 @@ function DashboardRepresentanteNovo() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Agência *</Label>
+                <Label className="text-white">Agência *</Label>
                 <Input
                   value={dadosBancarios.agencia}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, agencia: e.target.value }))}
                   placeholder="0000"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
               <div>
-                <Label>Conta *</Label>
+                <Label className="text-white">Conta *</Label>
                 <Input
                   value={dadosBancarios.conta}
                   onChange={(e) => setDadosBancarios(prev => ({ ...prev, conta: e.target.value }))}
                   placeholder="00000-0"
-                  className="bg-slate-900 border-slate-700"
+                  className="bg-slate-900 border-slate-700 text-white"
                 />
               </div>
             </div>
             <div>
-              <Label>Nome do Titular *</Label>
+              <Label className="text-white">Nome do Titular *</Label>
               <Input
                 value={dadosBancarios.titular}
                 onChange={(e) => setDadosBancarios(prev => ({ ...prev, titular: e.target.value }))}
                 placeholder="Nome completo"
-                className="bg-slate-900 border-slate-700"
+                className="bg-slate-900 border-slate-700 text-white"
               />
             </div>
             <div>
-              <Label>CPF do Titular *</Label>
+              <Label className="text-white">CPF do Titular *</Label>
               <Input
                 value={dadosBancarios.cpf_cnpj}
                 onChange={(e) => setDadosBancarios(prev => ({ ...prev, cpf_cnpj: e.target.value }))}
                 placeholder="000.000.000-00"
-                className="bg-slate-900 border-slate-700"
+                className="bg-slate-900 border-slate-700 text-white"
               />
             </div>
             <div className="border-t border-slate-700 pt-4">
@@ -1093,7 +1121,7 @@ function DashboardRepresentanteNovo() {
                     value={dadosBancarios.pix_tipo} 
                     onValueChange={(v) => setDadosBancarios(prev => ({ ...prev, pix_tipo: v }))}
                   >
-                    <SelectTrigger className="bg-slate-900 border-slate-700">
+                    <SelectTrigger className="bg-slate-900 border-slate-700 text-white">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1110,14 +1138,14 @@ function DashboardRepresentanteNovo() {
                     value={dadosBancarios.pix_chave}
                     onChange={(e) => setDadosBancarios(prev => ({ ...prev, pix_chave: e.target.value }))}
                     placeholder="Sua chave PIX"
-                    className="bg-slate-900 border-slate-700"
+                    className="bg-slate-900 border-slate-700 text-white"
                   />
                 </div>
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDadosBancarios(false)} className="border-slate-600">
+            <Button variant="outline" onClick={() => setShowDadosBancarios(false)} className="border-slate-600 text-white">
               Cancelar
             </Button>
             <Button onClick={handleSalvarDadosBancarios} disabled={actionLoading} className="bg-indigo-600 hover:bg-indigo-700">
