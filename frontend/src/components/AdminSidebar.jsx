@@ -136,6 +136,13 @@ function AdminSidebar({ badges: propBadges }) {
             )}
           </Link>
           <Link 
+            to="/admin/financeiro-representantes" 
+            className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/financeiro-representantes') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
+          >
+            <DollarSign className="h-4 w-4 inline mr-2" />
+            Financeiro Representantes
+          </Link>
+          <Link 
             to="/admin/lawyer-approvals" 
             className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/lawyer-approvals') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
           >

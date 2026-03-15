@@ -198,6 +198,7 @@ import DashboardRepresentanteNovo from './pages/DashboardRepresentanteNovo';
 import AdminRepresentantesPage from './pages/AdminRepresentantesPage';
 import AdminEmpresasClientes from './pages/admin/AdminEmpresasClientes';
 import AdminFinanceiroParceiros from './pages/admin/AdminFinanceiroParceiros';
+import AdminGestaoFinanceiraRepresentantes from './pages/AdminGestaoFinanceiraRepresentantes';
 import AdminCampanhasNR1 from './pages/admin/AdminCampanhasNR1';
 import AdminTelemedicinePage from './pages/admin/AdminTelemedicinePage';
 import TelemedicinaSolicitacoesRHPage from './pages/admin/TelemedicinaSolicitacoesRHPage';
@@ -580,6 +581,14 @@ function App() {
               element={
                 <PrivateRoute role="admin">
                   <AdminFinanceiroParceiros />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/admin/financeiro-representantes" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminGestaoFinanceiraRepresentantes />
                 </PrivateRoute>
               } 
             />

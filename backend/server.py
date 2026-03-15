@@ -2115,6 +2115,10 @@ app.include_router(empresas_parceiras_router.router)
 representantes_router.set_dependencies(db)
 app.include_router(representantes_router.router)
 
+# Representantes Empresas Router (novo modelo de comissões)
+from routes import representantes_empresas as representantes_empresas_router
+api_router.include_router(representantes_empresas_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
