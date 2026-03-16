@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
-  FileText, Gift, CheckCircle, ArrowRight, Building2, 
-  Phone, Loader2, Mail, MessageCircle, Send, ChevronDown
+  Gift, CheckCircle, ArrowRight,
+  Phone, Loader2, Mail, MessageCircle, Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,9 +26,7 @@ export default function ApresentacaoParceiro() {
   const [parceiroInfo, setParceiroInfo] = useState(null);
   const [error, setError] = useState(null);
   const [sendingContact, setSendingContact] = useState(false);
-  const [headerVisible, setHeaderVisible] = useState(true);
-  
-  const pdfSectionRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
   
   // Formulário de contato
   const [contactForm, setContactForm] = useState({
@@ -60,14 +58,13 @@ export default function ApresentacaoParceiro() {
     fetchParceiroInfo();
   }, [parceiroCode]);
 
-  // Detectar scroll para esconder header
+  // Detectar scroll - sumir barras imediatamente
   useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY;
-      setHeaderVisible(scrollY < 50);
+      setScrolled(window.scrollY > 10);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -117,10 +114,6 @@ export default function ApresentacaoParceiro() {
     }
   };
 
-  const scrollToPdf = () => {
-    pdfSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
@@ -137,9 +130,6 @@ export default function ApresentacaoParceiro() {
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
         <Card className="bg-slate-800 border-slate-700 max-w-md w-full">
           <CardContent className="pt-6 text-center">
-            <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FileText className="w-8 h-8 text-red-400" />
-            </div>
             <h2 className="text-xl font-bold text-white mb-2">Ops!</h2>
             <p className="text-slate-400 mb-6">{error}</p>
             <Button onClick={() => navigate('/')} variant="outline" className="border-slate-600">
@@ -153,99 +143,68 @@ export default function ApresentacaoParceiro() {
 
   return (
     <div className="bg-slate-900">
-      {/* Header flutuante - aparece apenas quando não rolou */}
+      {/* Barras do topo - somem instantaneamente ao rolar */}
       <div 
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          headerVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
+        className={`fixed top-0 left-0 right-0 z-50 transition-transform duration-150 ${
+          scrolled ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
         {/* Barra de indicação */}
-        <div className="bg-gradient-to-r from-teal-600 to-emerald-600 py-3">
-          <div className="max-w-6xl mx-auto px-4 text-center">
-            <p className="text-white text-sm md:text-base">
-              <Gift className="w-4 h-4 inline mr-2" />
-              Você foi indicado por <strong>{parceiroInfo?.nome_empresa || 'um parceiro autorizado'}</strong>
-              <span className="hidden sm:inline"> — </span>
-              <span className="block sm:inline">Cadastre-se e ganhe <strong>7 dias grátis</strong>!</span>
-            </p>
-          </div>
+        <div className="bg-gradient-to-r from-teal-600 to-emerald-600 py-2 text-center">
+          <p className="text-white text-sm px-4">
+            <Gift className="w-4 h-4 inline mr-1" />
+            Você foi indicado por <strong>{parceiroInfo?.nome_empresa || 'Parceiro'}</strong>
+            <span className="mx-2">—</span>
+            Cadastre-se e ganhe <strong>7 dias grátis</strong>!
+          </p>
         </div>
         
         {/* Barra do título */}
-        <div className="bg-slate-800/95 backdrop-blur border-b border-slate-700 py-2">
-          <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-teal-400" />
-              <span className="text-white font-medium">Apresentação Completa - NR-1 SOCIAL</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <a 
-                href={PDF_URL} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-teal-400 hover:text-teal-300 text-sm hidden sm:flex items-center gap-1"
-              >
-                Abrir PDF
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <Button 
-                onClick={handleCadastrar}
-                size="sm"
-                className="bg-teal-600 hover:bg-teal-700"
-              >
-                <Gift className="w-4 h-4 mr-1" />
-                Cadastrar
-              </Button>
-            </div>
-          </div>
+        <div className="bg-slate-800 py-2 text-center border-b border-slate-700">
+          <span className="text-white font-medium text-sm">Apresentação Completa - NR-1 SOCIAL</span>
         </div>
       </div>
 
-      {/* Indicador de scroll */}
+      {/* PDF Fullscreen - altura calculada para 10 páginas */}
       <div 
-        className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
-          headerVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
+        className="w-full bg-[#1a1f2e]"
+        style={{ 
+          paddingTop: scrolled ? 0 : '76px' // Espaço para as barras quando visíveis
+        }}
       >
-        <button 
-          onClick={scrollToPdf}
-          className="bg-slate-800/80 backdrop-blur border border-slate-600 rounded-full p-3 text-slate-400 hover:text-white hover:bg-slate-700 transition-all animate-bounce"
-        >
-          <ChevronDown className="w-6 h-6" />
-        </button>
-      </div>
-
-      {/* PDF Fullscreen */}
-      <div ref={pdfSectionRef} className="w-full h-screen">
         <iframe
           src={`https://docs.google.com/viewer?url=${encodeURIComponent(PDF_URL)}&embedded=true`}
-          className="w-full h-full"
+          className="w-full"
           title="Apresentação NR-1 SOCIAL"
-          style={{ border: 'none' }}
+          style={{ 
+            border: 'none',
+            height: '100vh',
+            minHeight: '100vh'
+          }}
           allow="autoplay"
         />
       </div>
 
-      {/* Seção de Contato e CTA */}
-      <div className="bg-slate-900 py-16">
+      {/* Seção de Contato e CTA - grudada após o PDF */}
+      <div className="bg-slate-900 py-12">
         <div className="max-w-4xl mx-auto px-4">
           
-          {/* Card de Contato - Agendar Demonstração */}
+          {/* Card de Contato */}
           <Card className="bg-slate-800/50 border-slate-700 mb-8">
             <CardContent className="py-8">
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <MessageCircle className="w-8 h-8 text-teal-400" />
+                <div className="w-14 h-14 bg-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <MessageCircle className="w-7 h-7 text-teal-400" />
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-2">Agende uma Demonstração</h2>
-                <p className="text-slate-400">
-                  Solicite que um especialista entre em contato para agendar uma videochamada de demonstração da plataforma
+                <p className="text-slate-400 text-sm">
+                  Solicite que um especialista entre em contato para uma videochamada
                 </p>
               </div>
               
-              <div className="max-w-2xl mx-auto grid md:grid-cols-2 gap-4">
+              <div className="max-w-xl mx-auto grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-slate-300">Nome da Empresa *</Label>
+                  <Label className="text-slate-300 text-sm">Nome da Empresa *</Label>
                   <Input
                     name="nome_empresa"
                     value={contactForm.nome_empresa}
@@ -255,7 +214,7 @@ export default function ApresentacaoParceiro() {
                   />
                 </div>
                 <div>
-                  <Label className="text-slate-300">Responsável *</Label>
+                  <Label className="text-slate-300 text-sm">Responsável *</Label>
                   <Input
                     name="responsavel"
                     value={contactForm.responsavel}
@@ -265,7 +224,7 @@ export default function ApresentacaoParceiro() {
                   />
                 </div>
                 <div>
-                  <Label className="text-slate-300">WhatsApp *</Label>
+                  <Label className="text-slate-300 text-sm">WhatsApp *</Label>
                   <Input
                     name="whatsapp"
                     value={contactForm.whatsapp}
@@ -275,7 +234,7 @@ export default function ApresentacaoParceiro() {
                   />
                 </div>
                 <div>
-                  <Label className="text-slate-300">Cidade</Label>
+                  <Label className="text-slate-300 text-sm">Cidade</Label>
                   <Input
                     name="cidade"
                     value={contactForm.cidade}
@@ -290,87 +249,81 @@ export default function ApresentacaoParceiro() {
                 <Button 
                   onClick={handleContactSubmit}
                   disabled={sendingContact}
-                  size="lg"
-                  className="bg-teal-600 hover:bg-teal-700 px-8"
+                  className="bg-teal-600 hover:bg-teal-700 px-6"
                 >
                   {sendingContact ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <>
                       <Send className="w-4 h-4 mr-2" />
-                      Solicitar Demonstração via WhatsApp
+                      Solicitar Demonstração
                     </>
                   )}
                 </Button>
               </div>
 
-              {/* Contatos diretos */}
-              <div className="flex justify-center gap-8 mt-6 pt-6 border-t border-slate-700">
+              {/* Contatos */}
+              <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-slate-700 text-sm">
                 <a 
                   href={`mailto:${EMAIL_CONTACT}`}
-                  className="flex items-center gap-2 text-slate-400 hover:text-teal-400 transition-colors"
+                  className="flex items-center gap-1 text-slate-400 hover:text-teal-400"
                 >
-                  <Mail className="w-5 h-5" />
+                  <Mail className="w-4 h-4" />
                   {EMAIL_CONTACT}
                 </a>
                 <button 
                   onClick={() => openWhatsApp()}
-                  className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors"
+                  className="flex items-center gap-1 text-slate-400 hover:text-green-400"
                 >
-                  <Phone className="w-5 h-5" />
+                  <Phone className="w-4 h-4" />
                   (49) 9 9914-2474
                 </button>
               </div>
             </CardContent>
           </Card>
 
-          {/* Botão de Cadastro Grande */}
+          {/* Card Cadastro */}
           <Card className="bg-gradient-to-r from-teal-600 to-emerald-600 border-0">
             <CardContent className="py-8 text-center">
-              <Gift className="w-12 h-12 text-white mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-white mb-2">Cadastre sua Empresa Grátis</h2>
-              <p className="text-teal-100 mb-6 max-w-lg mx-auto">
-                Experimente todas as funcionalidades da plataforma por 7 dias sem compromisso. 
-                Sem cartão de crédito. Cancele quando quiser.
+              <Gift className="w-10 h-10 text-white mx-auto mb-3" />
+              <h2 className="text-xl font-bold text-white mb-2">Cadastre sua Empresa Grátis</h2>
+              <p className="text-teal-100 text-sm mb-4 max-w-md mx-auto">
+                7 dias grátis. Sem cartão de crédito. Cancele quando quiser.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button 
-                  onClick={handleCadastrar}
-                  size="lg"
-                  className="bg-white text-teal-700 hover:bg-teal-50 px-8 h-14 text-lg"
-                >
-                  <Gift className="w-5 h-5 mr-2" />
-                  Cadastrar Minha Empresa
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-              </div>
+              <Button 
+                onClick={handleCadastrar}
+                size="lg"
+                className="bg-white text-teal-700 hover:bg-teal-50 px-8"
+              >
+                <Gift className="w-5 h-5 mr-2" />
+                Cadastrar Minha Empresa
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
               
-              <div className="mt-6 flex flex-wrap justify-center gap-4 text-teal-100 text-sm">
-                {['Sem cartão de crédito', 'Acesso completo', 'Suporte incluso', 'Cancele quando quiser'].map((item, i) => (
+              <div className="mt-4 flex flex-wrap justify-center gap-3 text-teal-100 text-xs">
+                {['Sem cartão', 'Acesso completo', 'Suporte incluso'].map((item, i) => (
                   <span key={i} className="flex items-center gap-1">
-                    <CheckCircle className="w-4 h-4" />
+                    <CheckCircle className="w-3 h-3" />
                     {item}
                   </span>
                 ))}
               </div>
             </CardContent>
           </Card>
-
         </div>
       </div>
 
-      {/* Botão flutuante de cadastro (aparece ao rolar) */}
+      {/* Botão flutuante */}
       <div 
-        className={`fixed bottom-6 right-6 z-50 transition-all duration-300 ${
-          !headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
+        className={`fixed bottom-4 right-4 z-50 transition-all duration-200 ${
+          scrolled ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
       >
         <Button 
           onClick={handleCadastrar}
-          size="lg"
-          className="bg-teal-600 hover:bg-teal-700 shadow-lg shadow-teal-500/30 h-14 px-6"
+          className="bg-teal-600 hover:bg-teal-700 shadow-lg"
         >
-          <Gift className="w-5 h-5 mr-2" />
+          <Gift className="w-4 h-4 mr-2" />
           Cadastrar Grátis
         </Button>
       </div>
