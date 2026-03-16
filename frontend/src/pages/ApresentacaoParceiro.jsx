@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   FileText, Gift, CheckCircle, ArrowRight, Building2, 
-  Phone, Loader2, Mail, MessageCircle, Send
+  Phone, Loader2, Mail, MessageCircle, Send, ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,6 +26,9 @@ export default function ApresentacaoParceiro() {
   const [parceiroInfo, setParceiroInfo] = useState(null);
   const [error, setError] = useState(null);
   const [sendingContact, setSendingContact] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(true);
+  
+  const pdfSectionRef = useRef(null);
   
   // Formulário de contato
   const [contactForm, setContactForm] = useState({
@@ -56,6 +59,17 @@ export default function ApresentacaoParceiro() {
 
     fetchParceiroInfo();
   }, [parceiroCode]);
+
+  // Detectar scroll para esconder header
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setHeaderVisible(scrollY < 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleCadastrar = () => {
     navigate(`/empresa/cadastro?parceiro=${parceiroCode}`);
@@ -103,9 +117,13 @@ export default function ApresentacaoParceiro() {
     }
   };
 
+  const scrollToPdf = () => {
+    pdfSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-teal-500 mx-auto mb-4" />
           <p className="text-slate-400">Carregando apresentação...</p>
@@ -116,7 +134,7 @@ export default function ApresentacaoParceiro() {
 
   if (error && !parceiroInfo) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
         <Card className="bg-slate-800 border-slate-700 max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -134,76 +152,82 @@ export default function ApresentacaoParceiro() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header fixo */}
-      <div className="bg-slate-900/80 backdrop-blur border-b border-slate-700 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-teal-500 rounded-lg flex items-center justify-center">
-              <Building2 className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white">NR-1 SOCIAL</h1>
-              <p className="text-xs text-slate-400">Plataforma de Gestão em Saúde</p>
-            </div>
+    <div className="bg-slate-900">
+      {/* Header flutuante - aparece apenas quando não rolou */}
+      <div 
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          headerVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
+        }`}
+      >
+        {/* Barra de indicação */}
+        <div className="bg-gradient-to-r from-teal-600 to-emerald-600 py-3">
+          <div className="max-w-6xl mx-auto px-4 text-center">
+            <p className="text-white text-sm md:text-base">
+              <Gift className="w-4 h-4 inline mr-2" />
+              Você foi indicado por <strong>{parceiroInfo?.nome_empresa || 'um parceiro autorizado'}</strong>
+              <span className="hidden sm:inline"> — </span>
+              <span className="block sm:inline">Cadastre-se e ganhe <strong>7 dias grátis</strong>!</span>
+            </p>
           </div>
-          <Button 
-            onClick={handleCadastrar}
-            className="bg-teal-600 hover:bg-teal-700"
-          >
-            <Gift className="w-4 h-4 mr-2" />
-            Cadastrar Grátis
-          </Button>
         </div>
-      </div>
-
-      {/* Banner de indicação */}
-      <div className="bg-gradient-to-r from-teal-600 to-emerald-600 py-4">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <p className="text-white text-base md:text-lg flex items-center justify-center gap-2 flex-wrap">
-            <Gift className="w-5 h-5" />
-            <span>Você foi indicado por <strong>{parceiroInfo?.nome_empresa || 'um parceiro autorizado'}</strong></span>
-            <span className="hidden sm:inline">—</span>
-            <span>Cadastre-se e ganhe <strong>7 dias grátis</strong>!</span>
-          </p>
-        </div>
-      </div>
-
-      {/* PDF em Full Width */}
-      <div className="w-full bg-slate-800">
-        <div className="max-w-6xl mx-auto">
-          {/* Header do PDF */}
-          <div className="bg-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-700">
-            <h3 className="text-white font-semibold flex items-center gap-2">
+        
+        {/* Barra do título */}
+        <div className="bg-slate-800/95 backdrop-blur border-b border-slate-700 py-2">
+          <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-teal-400" />
-              Apresentação Completa - NR-1 SOCIAL
-            </h3>
-            <a 
-              href={PDF_URL} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-teal-400 hover:text-teal-300 text-sm flex items-center gap-1"
-            >
-              Abrir em nova aba
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-          
-          {/* PDF Iframe usando Google Docs Viewer */}
-          <div className="relative bg-white" style={{ height: '80vh' }}>
-            <iframe
-              src={`https://docs.google.com/viewer?url=${encodeURIComponent(PDF_URL)}&embedded=true`}
-              className="w-full h-full"
-              title="Apresentação NR-1 SOCIAL"
-              style={{ border: 'none' }}
-              allow="autoplay"
-            />
+              <span className="text-white font-medium">Apresentação Completa - NR-1 SOCIAL</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <a 
+                href={PDF_URL} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-teal-400 hover:text-teal-300 text-sm hidden sm:flex items-center gap-1"
+              >
+                Abrir PDF
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <Button 
+                onClick={handleCadastrar}
+                size="sm"
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                <Gift className="w-4 h-4 mr-1" />
+                Cadastrar
+              </Button>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Indicador de scroll */}
+      <div 
+        className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+          headerVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <button 
+          onClick={scrollToPdf}
+          className="bg-slate-800/80 backdrop-blur border border-slate-600 rounded-full p-3 text-slate-400 hover:text-white hover:bg-slate-700 transition-all animate-bounce"
+        >
+          <ChevronDown className="w-6 h-6" />
+        </button>
+      </div>
+
+      {/* PDF Fullscreen */}
+      <div ref={pdfSectionRef} className="w-full h-screen">
+        <iframe
+          src={`https://docs.google.com/viewer?url=${encodeURIComponent(PDF_URL)}&embedded=true`}
+          className="w-full h-full"
+          title="Apresentação NR-1 SOCIAL"
+          style={{ border: 'none' }}
+          allow="autoplay"
+        />
       </div>
 
       {/* Seção de Contato e CTA */}
-      <div className="bg-slate-900 py-12">
+      <div className="bg-slate-900 py-16">
         <div className="max-w-4xl mx-auto px-4">
           
           {/* Card de Contato - Agendar Demonstração */}
@@ -335,15 +359,19 @@ export default function ApresentacaoParceiro() {
         </div>
       </div>
 
-      {/* Footer fixo mobile */}
-      <div className="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-700 p-4 lg:hidden z-50">
+      {/* Botão flutuante de cadastro (aparece ao rolar) */}
+      <div 
+        className={`fixed bottom-6 right-6 z-50 transition-all duration-300 ${
+          !headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
+        }`}
+      >
         <Button 
           onClick={handleCadastrar}
-          className="w-full bg-teal-600 hover:bg-teal-700 h-12"
+          size="lg"
+          className="bg-teal-600 hover:bg-teal-700 shadow-lg shadow-teal-500/30 h-14 px-6"
         >
           <Gift className="w-5 h-5 mr-2" />
-          Começar 7 Dias Grátis
-          <ArrowRight className="w-5 h-5 ml-2" />
+          Cadastrar Grátis
         </Button>
       </div>
     </div>
