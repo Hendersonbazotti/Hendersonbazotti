@@ -54,28 +54,10 @@ function Login() {
       id: 'empresa_parceira', 
       label: 'Painel Empresa Parceira', 
       icon: Handshake, 
-      description: 'Acesso para empresas parceiras (Consultorias, SST, RH)',
-      registerLink: '/cadastro-parceiro',
-      registerText: 'Quer ser parceiro?',
-      registerLabel: 'Cadastre-se'
-    },
-    { 
-      id: 'contabilidade', 
-      label: 'Painel Contabilidade', 
-      icon: Handshake, 
-      description: 'Acesso para contabilidades parceiras',
-      registerLink: '/parceiro/cadastro',
-      registerText: 'Contabilidade ainda não está cadastrada?',
-      registerLabel: 'Criar Conta'
-    },
-    { 
-      id: 'representante', 
-      label: 'Painel Representante', 
-      icon: Users, 
-      description: 'Acesso para representantes autônomos',
-      registerLink: '/cadastro-representante',
-      registerText: 'Quer ser representante?',
-      registerLabel: 'Cadastre-se'
+      description: 'Consultorias, SST, RH, Contabilidades, Representantes',
+      registerLink: '/parceiros',
+      registerText: 'Quer ser parceiro e ganhar 25% de comissão?',
+      registerLabel: 'Saiba Mais'
     },
     { 
       id: 'portal', 

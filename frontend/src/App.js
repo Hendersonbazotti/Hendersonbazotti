@@ -203,6 +203,8 @@ import AdminCampanhasNR1 from './pages/admin/AdminCampanhasNR1';
 import AdminTelemedicinePage from './pages/admin/AdminTelemedicinePage';
 import TelemedicinaSolicitacoesRHPage from './pages/admin/TelemedicinaSolicitacoesRHPage';
 import TelemedicinaSolicitacoesAdminPage from './pages/admin/TelemedicinaSolicitacoesAdminPage';
+import LandingPageParceiros from './pages/LandingPageParceiros';
+import CadastroParceiro from './pages/CadastroParceiro';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DemoModeProvider } from './context/DemoModeContext';
@@ -332,15 +334,16 @@ function App() {
             <Route path="/representante/cadastro" element={<CriarContaPage />} />
             <Route path="/ajuda" element={<CentralAjuda />} />
             <Route path="/guia-colaborador" element={<GuiaColaboradorPage />} />
-            {/* Empresas Parceiras */}
+            {/* Empresas Parceiras - Formulário unificado */}
             <Route path="/empresas-parceiras" element={<EmpresasParceirasPage />} />
-            <Route path="/cadastro-parceiro" element={<CadastroParceiroPage />} />
+            <Route path="/cadastro-parceiro" element={<CadastroParceiro />} />
             {/* Representantes Autônomos */}
             <Route path="/cadastro-representante" element={<CadastroRepresentantePage />} />
-            {/* Partner Pages (footer links only, not in main menu) */}
-            <Route path="/para-contabilidades" element={<ParaContabilidadesPageB2B />} />
-            <Route path="/parceiros" element={<ParaContabilidadesPageB2B />} />
-            <Route path="/seja-representante" element={<SejaRepresentantePageB2B />} />
+            {/* Partner Pages - Nova Landing Page Unificada */}
+            <Route path="/parceiros" element={<LandingPageParceiros />} />
+            {/* Legacy Partner Pages (redirect to new) */}
+            <Route path="/para-contabilidades" element={<LandingPageParceiros />} />
+            <Route path="/seja-representante" element={<LandingPageParceiros />} />
             {/* Legacy routes kept for compatibility */}
             <Route path="/nr1-psicossocial" element={<NR1PaginaB2B />} />
             <Route path="/planos" element={<PrecosPage />} />

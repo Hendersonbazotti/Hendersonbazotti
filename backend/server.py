@@ -2119,6 +2119,10 @@ app.include_router(representantes_router.router)
 from routes import representantes_empresas as representantes_empresas_router
 api_router.include_router(representantes_empresas_router.router)
 
+# Parceiros Cadastro Router
+from routes import parceiros_cadastro as parceiros_cadastro_router
+api_router.include_router(parceiros_cadastro_router.router)
+
 # Colaborador Portal Router
 colaborador_portal_router.set_dependencies(db, JWT_SECRET)
 api_router.include_router(colaborador_portal_router.router)
