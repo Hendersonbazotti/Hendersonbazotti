@@ -94,8 +94,8 @@ function PrecosPage() {
   ];
 
   const excedentes = [
-    { item: 'Colaboradores adicionais', valor: 'R$ 29,90/colaborador/mês' },
-    { item: 'Familiares (opcional)', valor: 'R$ 29,90/pessoa/mês' },
+    { item: 'Colaboradores adicionais', valor: 'R$ 39,70/colaborador/mês' },
+    { item: 'Familiares (opcional)', valor: 'R$ 39,70/pessoa/mês' },
     { item: 'Armazenamento extra de evidências', valor: 'Sob consulta' },
     { item: 'Export ZIP de arquivos em massa', valor: 'Sob consulta' },
   ];
@@ -137,11 +137,11 @@ function PrecosPage() {
           <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-2xl p-8 lg:p-12 text-white text-center mb-12">
             <p className="text-teal-100 text-lg mb-2">Preço por colaborador</p>
             <div className="flex items-baseline justify-center gap-2 mb-4">
-              <span className="text-6xl font-bold">R$ 29,90</span>
+              <span className="text-6xl font-bold">R$ 39,70</span>
               <span className="text-2xl text-teal-200">/mês</span>
             </div>
             <p className="text-teal-100 mb-6">
-              Mínimo mensal: <strong className="text-white">R$ 149,50</strong> (até 5 colaboradores)
+              Mínimo mensal: <strong className="text-white">R$ 198,50</strong> (até 5 colaboradores)
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
               <Link to="/registrar">
