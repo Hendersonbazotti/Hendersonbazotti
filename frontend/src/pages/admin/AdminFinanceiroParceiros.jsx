@@ -43,7 +43,7 @@ import {
 const API = process.env.REACT_APP_BACKEND_URL;
 
 // Valor por funcionário com telemedicina
-const VALOR_POR_FUNCIONARIO = 29.90;
+const VALOR_POR_FUNCIONARIO = 39.70;
 // Comissão 25%
 const COMISSAO = 0.25;
 
@@ -241,7 +241,7 @@ function AdminFinanceiroParceiros() {
           <div className="text-sm">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span><strong>25%</strong> sobre R$ 29,90/funcionário/mês</span>
+              <span><strong>25%</strong> sobre R$ 39,70/funcionário/mês</span>
             </div>
           </div>
         </div>

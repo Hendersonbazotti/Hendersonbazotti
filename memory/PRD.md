@@ -1,5 +1,36 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (16/Março/2026) - ATUALIZAÇÕES DE PREÇOS E FLUXO PARCEIROS ✅
+
+### Alterações Implementadas:
+
+| Item | Antes | Depois |
+|------|-------|--------|
+| Preço por colaborador | R$ 29,90 | **R$ 39,70** |
+| Mínimo de colaboradores | 20 | **5** |
+| Mínimo mensal | R$ 598,00 | **R$ 198,50** |
+| Taxa de setup | R$ 297,00 | **R$ 499,00** |
+| Período de teste | 15 dias | **7 dias** |
+| Limite de colaboradores (piloto) | 20 | **Sem limite** |
+| Limite de campanhas (piloto) | 1 | **Sem limite** |
+
+### Arquivos Modificados:
+- `/app/frontend/src/pages/RegistrarEmpresaSelfService.js` - Constantes e formulário
+- `/app/frontend/src/pages/PrecosPage.jsx` - Página de preços
+- `/app/frontend/src/pages/ApresentacaoParceiro.jsx` - Nova página com PDF + formulário de contato
+- `/app/frontend/src/pages/admin/AdminFinanceiroParceiros.jsx` - Valor de comissão
+- `/app/frontend/src/pages/PortalColaborador.jsx` - Preço de familiares
+
+### Nova Página de Apresentação (ApresentacaoParceiro.jsx):
+- **Tab Apresentação**: Informações sobre a plataforma + formulário de contato
+- **Tab Ver PDF Completo**: Visualização do PDF com barra de rolagem
+- **Formulário de Contato**: Nome da empresa, responsável, WhatsApp, cidade
+- **Integração WhatsApp**: Botão para agendar demonstração
+- **Email de contato**: contato@nr1.social.br
+- **WhatsApp**: (49) 9 9914-2474
+
+---
+
 ## 📋 CHANGELOG (16/Março/2026) - VERIFICAÇÃO FLUXO PARCEIROS ✅
 
 ### Fluxo de Aprovação de Parceiros - COMPLETO E FUNCIONANDO

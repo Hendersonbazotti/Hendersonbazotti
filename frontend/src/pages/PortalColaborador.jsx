@@ -45,7 +45,7 @@ const RELATIONSHIP_OPTIONS = [
   { value: 'outro', label: 'Outro' }
 ];
 
-const PRICE_PER_FAMILY_MEMBER = 29.90;
+const PRICE_PER_FAMILY_MEMBER = 39.70;
 
 function PortalColaborador() {
   const { token, user } = useAuth();

@@ -17,20 +17,12 @@ import PublicFooter from '@/components/PublicFooter';
 const API = process.env.REACT_APP_BACKEND_URL;
 
 // Constantes de preço
-const PRICE_PER_EMPLOYEE = 29.90;
-const MINIMUM_EMPLOYEES = 20;
-const MAXIMUM_EMPLOYEES = 500;
-const ACTIVATION_FEE = 297.00;
-const TRIAL_DAYS = 15;
+const PRICE_PER_EMPLOYEE = 39.70;
+const MINIMUM_EMPLOYEES = 5;
+const ACTIVATION_FEE = 499.00;
+const TRIAL_DAYS = 7;
 const WHATSAPP_SPECIALIST = '5549999142474';
-
-// Limites do Piloto (Trial)
-const TRIAL_LIMITS = {
-  funcionarios: 20,
-  campanhas: 1,
-  reavaliacoes: 1,
-  pulsos: 1
-};
+const EMAIL_CONTACT = 'contato@nr1.social.br';
 
 // NR-1 SOCIAL Company Data
 const DR_LINE = {
@@ -285,7 +277,7 @@ function RegistrarEmpresaSelfService() {
               </p>
             </div>
             <div className="bg-white/10 rounded-lg px-4 py-2 text-center flex-shrink-0">
-              <span className="text-3xl font-bold">14</span>
+              <span className="text-3xl font-bold">7</span>
               <p className="text-xs text-teal-100">dias grátis</p>
             </div>
           </div>
@@ -434,18 +426,17 @@ function RegistrarEmpresaSelfService() {
           </div>
         </div>
 
-        {/* Número de Colaboradores - Simples */}
+        {/* Número de Colaboradores - Sem limite */}
         <div>
           <Label className="text-slate-300">Número de Colaboradores *</Label>
           <div className="flex items-center gap-3 mt-1">
             <Input
               type="number"
               min={MINIMUM_EMPLOYEES}
-              max={MAXIMUM_EMPLOYEES}
               value={numColaboradores}
               onChange={(e) => {
                 const val = parseInt(e.target.value) || MINIMUM_EMPLOYEES;
-                setFormData(prev => ({ ...prev, num_colaboradores: Math.max(MINIMUM_EMPLOYEES, Math.min(MAXIMUM_EMPLOYEES, val)) }));
+                setFormData(prev => ({ ...prev, num_colaboradores: Math.max(MINIMUM_EMPLOYEES, val) }));
               }}
               className="w-32 bg-slate-700 border-slate-600 text-white text-center text-lg"
               data-testid="reg-colaboradores"
@@ -453,7 +444,7 @@ function RegistrarEmpresaSelfService() {
             <span className="text-slate-400">colaboradores (mínimo {MINIMUM_EMPLOYEES})</span>
           </div>
           <p className="text-sm text-slate-500 mt-2">
-            Valor mensal: <span className="text-teal-400 font-semibold">R$ {monthlyValue.toFixed(2)}</span> ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2)})
+            Valor mensal: <span className="text-teal-400 font-semibold">R$ {monthlyValue.toFixed(2).replace('.', ',')}</span> ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2).replace('.', ',')})
           </p>
         </div>
 
@@ -510,10 +501,10 @@ function RegistrarEmpresaSelfService() {
           <div className="flex items-start gap-3">
             <CreditCard className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-amber-400 font-medium">Taxa de Ativação: R$ {ACTIVATION_FEE.toFixed(2)}</p>
+              <p className="text-amber-400 font-medium">Taxa de Setup e Treinamento: R$ {ACTIVATION_FEE.toFixed(2).replace('.', ',')}</p>
               <p className="text-slate-400 text-sm mt-1">
                 Após {TRIAL_DAYS} dias corridos de teste gratuito, o contrato entra em vigência com o pagamento 
-                da taxa de ativação. O não pagamento implica no bloqueio do sistema e contrato sem validade.
+                da taxa de setup. O não pagamento implica no bloqueio do sistema e contrato sem validade.
               </p>
             </div>
           </div>
@@ -524,10 +515,9 @@ function RegistrarEmpresaSelfService() {
           <div className="flex items-start gap-3">
             <Clock className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-blue-400 font-medium">Período de Teste: {TRIAL_DAYS} dias grátis (Piloto)</p>
+              <p className="text-blue-400 font-medium">Período de Teste: {TRIAL_DAYS} dias grátis</p>
               <p className="text-slate-400 text-sm mt-1">
-                Durante o piloto você pode: cadastrar até {TRIAL_LIMITS.funcionarios} funcionários, 
-                fazer {TRIAL_LIMITS.campanhas} campanha, {TRIAL_LIMITS.reavaliacoes} reavaliação e {TRIAL_LIMITS.pulsos} pulso.
+                Acesso completo a todas as funcionalidades da plataforma durante o período de avaliação.
               </p>
             </div>
           </div>
@@ -798,10 +788,9 @@ function RegistrarEmpresaSelfService() {
             <div className="flex items-start gap-2">
               <Clock className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm">
-                <p className="font-semibold text-blue-800">Período de Teste (Piloto): {TRIAL_DAYS} dias grátis</p>
+                <p className="font-semibold text-blue-800">Período de Teste: {TRIAL_DAYS} dias grátis</p>
                 <p className="text-blue-700 mt-1">
-                  <strong>Limites do piloto:</strong> {TRIAL_LIMITS.funcionarios} funcionários, {TRIAL_LIMITS.campanhas} campanha, 
-                  {TRIAL_LIMITS.reavaliacoes} reavaliação, {TRIAL_LIMITS.pulsos} pulso
+                  Acesso completo a todas as funcionalidades da plataforma.
                 </p>
                 <p className="text-blue-600 text-xs mt-1">Término: {trialEndDate.toLocaleDateString('pt-BR')}</p>
               </div>
@@ -810,16 +799,16 @@ function RegistrarEmpresaSelfService() {
 
           <div className="border-t border-b py-4 space-y-2">
             <div className="flex justify-between">
-              <span>Taxa de Ativação (após {TRIAL_DAYS} dias)</span>
-              <span className="font-bold">R$ {ACTIVATION_FEE.toFixed(2)}</span>
+              <span>Taxa de Setup (após {TRIAL_DAYS} dias)</span>
+              <span className="font-bold">R$ {ACTIVATION_FEE.toFixed(2).replace('.', ',')}</span>
             </div>
             <div className="flex justify-between text-teal-600">
-              <span>Valor Mensal ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2)})</span>
-              <span className="font-bold">R$ {monthlyValue.toFixed(2)}/mês</span>
+              <span>Valor Mensal ({numColaboradores} × R$ {PRICE_PER_EMPLOYEE.toFixed(2).replace('.', ',')})</span>
+              <span className="font-bold">R$ {monthlyValue.toFixed(2).replace('.', ',')}/mês</span>
             </div>
             <div className="flex justify-between text-slate-500 text-sm">
-              <span>Valor mínimo ({MINIMUM_EMPLOYEES} funcionários)</span>
-              <span>R$ {minimumMonthly.toFixed(2)}/mês</span>
+              <span>Valor mínimo ({MINIMUM_EMPLOYEES} colaboradores)</span>
+              <span>R$ {minimumMonthly.toFixed(2).replace('.', ',')}/mês</span>
             </div>
           </div>
 
@@ -831,7 +820,7 @@ function RegistrarEmpresaSelfService() {
                 <p className="font-semibold text-amber-800">Importante</p>
                 <p className="text-amber-700">
                   Após {TRIAL_DAYS} dias corridos, o contrato entra em vigência com o pagamento da 
-                  <strong> taxa de ativação de R$ {ACTIVATION_FEE.toFixed(2)}</strong>. 
+                  <strong> taxa de setup de R$ {ACTIVATION_FEE.toFixed(2).replace('.', ',')}</strong>. 
                   O não pagamento implica no bloqueio do sistema e o contrato será considerado sem validade.
                 </p>
               </div>
@@ -863,14 +852,14 @@ function RegistrarEmpresaSelfService() {
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-teal-500 flex items-center justify-center text-white text-xs font-bold">1</div>
               <div>
-                <p className="text-white">Explore a plataforma no modo Piloto ({TRIAL_DAYS} dias)</p>
-                <p className="text-slate-400 text-xs">Cadastre até {TRIAL_LIMITS.funcionarios} funcionários e faça {TRIAL_LIMITS.campanhas} campanha de teste</p>
+                <p className="text-white">Explore a plataforma ({TRIAL_DAYS} dias grátis)</p>
+                <p className="text-slate-400 text-xs">Acesso completo a todas as funcionalidades</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-bold">2</div>
               <div>
-                <p className="text-slate-300">Após {TRIAL_DAYS} dias: pague a taxa de ativação (R$ {ACTIVATION_FEE.toFixed(2)})</p>
+                <p className="text-slate-300">Após {TRIAL_DAYS} dias: pague a taxa de setup (R$ {ACTIVATION_FEE.toFixed(2).replace('.', ',')})</p>
                 <p className="text-slate-400 text-xs">O não pagamento bloqueia o sistema e invalida o contrato</p>
               </div>
             </div>
