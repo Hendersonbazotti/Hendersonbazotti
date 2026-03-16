@@ -1,5 +1,37 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (16/Março/2026) - VERIFICAÇÃO FLUXO PARCEIROS ✅
+
+### Fluxo de Aprovação de Parceiros - COMPLETO E FUNCIONANDO
+
+O fluxo unificado de parceiros ("Empresa Parceira") está **100% funcional**:
+
+**Funcionalidades Verificadas:**
+| Feature | Status | Testado |
+|---------|--------|---------|
+| Landing page pública `/parceiros` | ✅ | Manual |
+| Cadastro público de parceiro | ✅ | curl + E2E |
+| Listagem admin com filtros (pendente/aprovado/rejeitado) | ✅ | curl + Screenshot |
+| Aprovação/Rejeição pelo admin | ✅ | curl + E2E |
+| Criação automática de usuário após aprovação | ✅ | curl + E2E |
+| Email de aprovação enviado | ✅ | Logs |
+| Login do parceiro aprovado | ✅ | curl + E2E |
+| Dashboard do parceiro com código de referência | ✅ | curl + E2E |
+| Desativar/Ativar parceiro aprovado | ✅ | Screenshot |
+
+**Endpoints Funcionais:**
+- `POST /api/empresas-parceiras/public/cadastro` - Cadastro público
+- `GET /api/empresas-parceiras/admin/list?status=X` - Listagem com filtro
+- `PUT /api/empresas-parceiras/admin/{id}/aprovar` - Aprovar/Rejeitar
+- `PUT /api/empresas-parceiras/admin/{id}/toggle-ativo` - Ativar/Desativar
+- `GET /api/empresas-parceiras/dashboard/me` - Dashboard do parceiro
+
+**Página Admin:** `/admin/empresas-parceiras` → `AdminEmpresasParceirasPage.jsx`
+
+**Nota:** A página `AdminParceirosPendentes.jsx` existe mas usa endpoints incorretos e não está roteada. A funcionalidade completa está em `AdminEmpresasParceirasPage.jsx`.
+
+---
+
 ## 📋 CHANGELOG (15/Março/2026) - NOVA LÓGICA DE REPRESENTANTES ✅
 
 ### Regra de Comissão Atualizada
