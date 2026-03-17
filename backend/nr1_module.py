@@ -226,7 +226,7 @@ class FamiliarSolicitacao(BaseModel):
     familiar_nome: str
     familiar_cpf: str
     familiar_parentesco: str  # conjuge, filho, dependente
-    valor_mensal: float = 29.90
+    valor_mensal: float = 39.70
     
     # Status
     status: str = "pendente"  # pendente, aprovado, reprovado

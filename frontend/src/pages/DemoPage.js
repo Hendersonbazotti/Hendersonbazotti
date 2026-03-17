@@ -389,7 +389,7 @@ function DemoPage() {
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-4 w-4 text-rose-400 mt-0.5 flex-shrink-0" />
-                    <span>R$ 29,90/mês por familiar adicional</span>
+                    <span>R$ 39,70/mês por familiar adicional</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-4 w-4 text-rose-400 mt-0.5 flex-shrink-0" />

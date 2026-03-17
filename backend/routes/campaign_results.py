@@ -761,7 +761,7 @@ async def get_telemedicine_benefits(tenant_id: str):
     valor_hora_trabalho = 25.00
     custo_plano_tradicional = 450.00
     
-    custo_telemedicina_funcionario = 29.90
+    custo_telemedicina_funcionario = 39.70
     custo_telemedicina_familia = 89.90
     
     economia_por_consulta = (

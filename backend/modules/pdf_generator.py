@@ -646,7 +646,7 @@ def generate_recommendations_pdf(
         ['Acesso 24 horas', 'Disponibilidade de atendimento a qualquer momento'],
         ['+ 1.400 médicos', 'Rede completa de especialistas disponíveis'],
         ['Sem deslocamento', 'Economia de tempo e redução de estresse'],
-        ['R$ 29,90/mês', 'Custo por funcionário, muito inferior a planos tradicionais'],
+        ['R$ 39,70/mês', 'Custo por funcionário, muito inferior a planos tradicionais'],
         ['Família R$ 89,90', 'Possibilidade de inclusão de dependentes'],
         ['Redução de faltas', 'Menor absenteísmo por questões de saúde'],
     ]

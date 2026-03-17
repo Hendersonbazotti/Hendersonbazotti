@@ -313,7 +313,7 @@ export default function PortalTelemediciaAdesaoPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Valor mensal:</span>
-              <span className="font-medium">A partir de R$ 29,90</span>
+              <span className="font-medium">A partir de R$ 39,70</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Forma de pagamento:</span>

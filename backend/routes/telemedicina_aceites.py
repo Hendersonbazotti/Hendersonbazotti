@@ -234,7 +234,7 @@ Versão: 1.0.0
 TERMOS DE COBRANÇA DA TELEMEDICINA
 
 1. VALORES
-   - Valor mensal: R$ 29,90 (titular)
+   - Valor mensal: R$ 39,70 (titular)
    - Forma de cobrança conforme política da empresa
 
 2. CENÁRIOS DE COBRANÇA

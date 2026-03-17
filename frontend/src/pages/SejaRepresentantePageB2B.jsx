@@ -270,7 +270,7 @@ function SejaRepresentantePageB2B() {
             <div className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl p-6 border border-blue-500/20 text-center">
               <p className="text-slate-400 mb-2">Preço para empresas</p>
               <div className="flex items-baseline justify-center gap-2 mb-2">
-                <span className="text-4xl font-bold text-blue-400">R$ 29,90</span>
+                <span className="text-4xl font-bold text-blue-400">R$ 39,70</span>
                 <span className="text-slate-400">por colaborador/mês</span>
               </div>
               <p className="text-slate-500 text-sm">Mínimo mensal: R$ 149,50 (até 5 colaboradores)</p>

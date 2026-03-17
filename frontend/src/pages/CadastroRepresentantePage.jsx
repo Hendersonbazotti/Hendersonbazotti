@@ -450,7 +450,7 @@ function CadastroRepresentantePage() {
                   </div>
                   <p className="text-sm text-slate-300 ml-12">
                     <strong className="text-green-400">25%</strong> de comissão recorrente sobre 
-                    R$29,90 por funcionário/mês
+                    R$39,70 por funcionário/mês
                   </p>
                 </div>
 

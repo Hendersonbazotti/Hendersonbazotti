@@ -4,7 +4,7 @@ Rotas para gerenciamento de Empresas Parceiras
 - Listagem pública de parceiros aprovados
 - Aprovação/Rejeição pelo admin
 - Dashboard do Parceiro com CRM de indicações
-- Sistema de comissões (25% de R$29,90/funcionário)
+- Sistema de comissões (25% de R$39,70/funcionário)
 """
 
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
@@ -829,8 +829,8 @@ async def get_parceiro_dashboard(parceiro: dict = Depends(get_current_parceiro))
     ).to_list(100)
     total_funcionarios_ativos = sum(e.get("num_colaboradores", 0) for e in empresas_ativas)
     
-    # Calcular comissão mensal projetada (25% de R$29,90 por funcionário)
-    comissao_mensal_projetada = total_funcionarios_ativos * 29.90 * 0.25
+    # Calcular comissão mensal projetada (25% de R$39,70 por funcionário)
+    comissao_mensal_projetada = total_funcionarios_ativos * 39.70 * 0.25
     
     return {
         "parceiro": parceiro,
@@ -1044,7 +1044,7 @@ async def get_clientes_ativos(parceiro: dict = Depends(get_current_parceiro)):
     
     for emp in empresas:
         num_func = emp.get("num_colaboradores", 0)
-        comissao = num_func * 29.90 * 0.25
+        comissao = num_func * 39.70 * 0.25
         
         clientes.append({
             "id": emp["id"],
@@ -1440,7 +1440,7 @@ async def webhook_atualizar_status_indicacao(
 
 # ==================== SISTEMA DE COMISSÕES ====================
 
-VALOR_POR_FUNCIONARIO = 29.90
+VALOR_POR_FUNCIONARIO = 39.70
 PORCENTAGEM_COMISSAO = 0.25  # 25%
 
 async def calcular_comissao_parceiro(parceiro_id: str, mes: str = None) -> dict:
@@ -1448,7 +1448,7 @@ async def calcular_comissao_parceiro(parceiro_id: str, mes: str = None) -> dict:
     Calcula a comissão do parceiro para um mês específico.
     Se não informado, calcula para o mês atual.
     
-    Comissão: 25% de R$29,90 por funcionário ativo de empresas indicadas
+    Comissão: 25% de R$39,70 por funcionário ativo de empresas indicadas
     """
     from calendar import monthrange
     
@@ -1878,7 +1878,7 @@ async def send_referral_email_with_pdf(
                     <li>✅ <strong>Telemedicina 24h</strong> para todos os colaboradores</li>
                     <li>✅ <strong>Avaliações de Saúde Mental</strong> com relatórios completos</li>
                     <li>✅ <strong>Canal de Denúncias</strong> anônimo e seguro</li>
-                    <li>✅ <strong>Preço acessível:</strong> R$29,90/colaborador/mês</li>
+                    <li>✅ <strong>Preço acessível:</strong> R$39,70/colaborador/mês</li>
                 </ul>
                 
                 <div style="background: #FEF3C7; border-left: 4px solid #F59E0B; padding: 15px; margin: 20px 0;">

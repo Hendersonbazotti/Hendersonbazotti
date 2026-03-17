@@ -464,7 +464,7 @@ class TestComissoesCalculoHistorico:
         
         # Verify calculation formula components
         assert data["porcentagem"] == "25.0%"
-        assert data["valor_por_funcionario"] == 29.90
+        assert data["valor_por_funcionario"] == 39.70
         
         print(f"✅ Comissão calculada: R${data['total_comissao']} ({data['total_funcionarios']} funcionários)")
     
@@ -503,7 +503,7 @@ class TestComissoesCalculoHistorico:
         print(f"✅ Histórico limitado a {len(data['comissoes'])} registros")
     
     def test_comissao_formula_verification(self):
-        """Test that commission formula is correct: 25% of R$29.90 = R$7.475"""
+        """Test that commission formula is correct: 25% of R$39.70 = R$7.475"""
         response = requests.get(f"{BASE_URL}/api/empresas-parceiras/dashboard/comissoes/calcular",
                                headers=self.headers)
         assert response.status_code == 200
@@ -512,14 +512,14 @@ class TestComissoesCalculoHistorico:
         total_func = data["total_funcionarios"]
         total_comissao = data["total_comissao"]
         
-        # Formula: total_funcionarios * 29.90 * 0.25
-        expected_comissao = total_func * 29.90 * 0.25
+        # Formula: total_funcionarios * 39.70 * 0.25
+        expected_comissao = total_func * 39.70 * 0.25
         
         # Allow small floating point tolerance
         assert abs(total_comissao - expected_comissao) < 0.01, \
             f"Expected {expected_comissao}, got {total_comissao}"
         
-        print(f"✅ Formula verified: {total_func} funcionários * R$29,90 * 25% = R${expected_comissao:.2f}")
+        print(f"✅ Formula verified: {total_func} funcionários * R$39,70 * 25% = R${expected_comissao:.2f}")
 
 
 class TestUnauthorizedAccess:

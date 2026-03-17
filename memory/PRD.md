@@ -1,5 +1,56 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - ATUALIZAÇÃO GLOBAL DE PREÇOS ✅
+
+### Preços Atualizados em TODOS os arquivos:
+
+**Valor Atualizado:** R$ 29,90 → **R$ 39,70**
+
+**Arquivos Frontend Corrigidos:**
+- `CadastroRepresentantePage.jsx`
+- `CampaignResultsPage.jsx`
+- `DemoPage.js`
+- `PortalTelemediciaAdesaoPage.jsx`
+- `SejaRepresentantePageB2B.jsx`
+- `CentralAjuda.jsx`
+- `PrecosPage.jsx`
+- `TelemedicinaPaginaB2B.jsx`
+- `RegistrarEmpresaSelfService.js`
+- `DashboardParceiro.jsx`
+- `PortalColaborador.jsx`
+- `EmpresasParceirasPage.jsx`
+
+**Arquivos Backend Corrigidos:**
+- `billing_module.py`
+- `nr1_module.py`
+- `routes/campaign_results.py`
+- `routes/representantes.py`
+- `routes/telemedicina_aceites.py`
+- `routes/admin_empresas.py`
+- `routes/telemedicina_adesao.py`
+- `routes/empresas_parceiras.py`
+- `routes/rh_features.py`
+- `modules/pdf_generator.py`
+- `scripts/generate_pdfs.py`
+- `tests/test_parceiro_dashboard.py`
+
+### Nova Landing Page de Parceiros (`/empresas-parceiras`):
+- Layout escuro e verde moderno
+- Hero com gradiente animado
+- Simulador de ganhos interativo
+- Vídeo de apresentação integrado
+- Seções: Segmentos, Benefícios, O Que Oferece, Depoimentos, FAQ
+- CTA "Quero Ser Parceiro"
+
+### Vídeo de Apresentação Adicionado em:
+- `/apresentacao/{codigo}` - Página de indicação
+- `/` - Homepage
+- `/dashboard/empresa` - Dashboard da empresa
+- `/dashboard/parceiro` - Dashboard do parceiro
+- `/empresas-parceiras` - Landing de parceiros
+
+---
+
 ## 📋 CHANGELOG (16/Março/2026) - ATUALIZAÇÕES DE PREÇOS E FLUXO PARCEIROS ✅
 
 ### Alterações Implementadas:

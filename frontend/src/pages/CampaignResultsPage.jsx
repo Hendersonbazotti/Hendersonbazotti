@@ -759,7 +759,7 @@ function CampaignResultsPage() {
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div className="bg-slate-800/50 rounded-lg p-3">
-                  <p className="text-2xl font-bold text-teal-400">R$ 29,90</p>
+                  <p className="text-2xl font-bold text-teal-400">R$ 39,70</p>
                   <p className="text-slate-400 text-sm">por funcionário/mês</p>
                 </div>
                 <div className="bg-slate-800/50 rounded-lg p-3">

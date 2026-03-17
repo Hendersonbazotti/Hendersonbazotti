@@ -30,7 +30,7 @@ CENARIOS_COBRANCA = {
         "valor_empresa_ate_500": 39.80,
         "valor_empresa_acima_500": 35.80,
         "composicao": {
-            "telemedicina": 29.90,
+            "telemedicina": 39.70,
             "plataforma": 9.90
         },
         "requer_aceite": False,
@@ -40,7 +40,7 @@ CENARIOS_COBRANCA = {
         "codigo": "desconto_folha",
         "nome": "Desconto em Folha",
         "descricao": "O valor será descontado mensalmente da folha de pagamento",
-        "valor_colaborador": 29.90,
+        "valor_colaborador": 39.70,
         "valor_empresa": 0.0,
         "requer_aceite": True,
         "forma_pagamento": "desconto_folha"
@@ -49,7 +49,7 @@ CENARIOS_COBRANCA = {
         "codigo": "pagamento_portal",
         "nome": "Pagamento no Portal",
         "descricao": "A mensalidade é paga diretamente pelo colaborador no portal",
-        "valor_colaborador": 29.90,
+        "valor_colaborador": 39.70,
         "valor_empresa": 0.0,
         "requer_aceite": True,
         "forma_pagamento": "portal",
@@ -636,7 +636,7 @@ async def get_pagamentos(colaborador_id: str):
         }
     
     # Gerar dados de pagamento (simulado)
-    valor = 29.90
+    valor = 39.70
     
     # Chave PIX (simulada - em produção seria gerada dinamicamente)
     chave_pix = "telemedicina@nr1.social"

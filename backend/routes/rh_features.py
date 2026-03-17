@@ -135,7 +135,7 @@ async def approve_family_request(request_id: str, current_user: dict = Depends(g
         "telefone": request.get("telefone"),
         "email": request.get("email"),
         "status": "active",
-        "monthly_cost": request.get("monthly_cost", 29.90),
+        "monthly_cost": request.get("monthly_cost", 39.70),
         "approved_by": current_user.get("id"),
         "approved_at": now,
         "created_at": now

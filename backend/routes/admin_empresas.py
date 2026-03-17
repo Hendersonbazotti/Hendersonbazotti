@@ -303,7 +303,7 @@ async def get_empresas_clientes_detalhado():
 
 
 # Constants for commission calculation
-VALOR_POR_FUNCIONARIO = 29.90
+VALOR_POR_FUNCIONARIO = 39.70
 COMISSAO = 0.25  # 25% flat commission for all partners
 
 

@@ -298,7 +298,7 @@ def create_pdf_empresas_indicadas(output_path):
     story.append(Paragraph("Tudo incluído em um único plano", styles['Subtitle']))
     
     story.append(Paragraph(
-        "Por apenas <b>R$ 29,90 por colaborador/mês</b>, sua empresa tem acesso a todos os benefícios:",
+        "Por apenas <b>R$ 39,70 por colaborador/mês</b>, sua empresa tem acesso a todos os benefícios:",
         styles['BodyTextCustom']
     ))
     
@@ -486,7 +486,7 @@ def create_pdf_parceiros(output_path):
     
     story.append(Spacer(1, 0.2*cm))
     story.append(Paragraph(
-        "* Cálculo: R$ 29,90 x colaboradores x 25% = seu ganho mensal",
+        "* Cálculo: R$ 39,70 x colaboradores x 25% = seu ganho mensal",
         styles['FooterCustom']
     ))
     

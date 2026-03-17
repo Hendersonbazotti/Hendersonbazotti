@@ -54,12 +54,12 @@ class ExtraPackageType(str, Enum):
 
 PRICING_CONFIG = {
     # Base pricing
-    "price_per_employee": 29.90,
+    "price_per_employee": 39.70,
     "minimum_monthly": 149.50,
     "minimum_employees": 5,
     
     # Family plan
-    "family_member_price": 29.90,
+    "family_member_price": 39.70,
     
     # Franchise limits (included in base plan)
     "franchise": {

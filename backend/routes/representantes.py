@@ -33,7 +33,7 @@ def set_dependencies(database, current_user_dep=None):
 BONUS_POR_EMPRESA_ATIVADA = 200.00  # R$200 por empresa que ativa na carteira do parceiro
 PORCENTAGEM_SOBRE_CARTEIRA_PARCEIRO = 0.15  # 15% sobre carteira do parceiro indicado
 PORCENTAGEM_VENDA_DIRETA = 0.25  # 25% se vender direto ao cliente final
-VALOR_POR_FUNCIONARIO = 29.90
+VALOR_POR_FUNCIONARIO = 39.70
 
 # Models
 class RepresentanteCreate(BaseModel):

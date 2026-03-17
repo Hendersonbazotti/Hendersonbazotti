@@ -581,7 +581,7 @@ Acompanhe o status em **Colaboradores > Status Telemedicina**:
 - Pais (mediante análise)
 
 ### Custo adicional
-- **R$ 29,90/mês** por dependente
+- **R$ 39,70/mês** por dependente
 - Descontado em folha de pagamento
 - Sem carência para consultas
 
@@ -973,8 +973,8 @@ Todas as ações são registradas:
 
 | Item | Valor | Frequência |
 |------|-------|------------|
-| Colaborador | R$ 29,90 | Mensal |
-| Dependente | R$ 29,90 | Mensal |
+| Colaborador | R$ 39,70 | Mensal |
+| Dependente | R$ 39,70 | Mensal |
 | Setup inicial | Variável | Único |
 
 ### Acessando faturas
@@ -1143,7 +1143,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'Como funciona a cobrança mensal?',
-    answer: 'A cobrança é calculada com base no número de colaboradores ativos no mês. O valor é R$ 29,90 por colaborador/mês. Familiares adicionados ao plano também custam R$ 29,90 cada, descontados em folha de pagamento.'
+    answer: 'A cobrança é calculada com base no número de colaboradores ativos no mês. O valor é R$ 39,70 por colaborador/mês. Familiares adicionados ao plano também custam R$ 39,70 cada, descontados em folha de pagamento.'
   },
   {
     question: 'O que é a regra de privacidade k-anonimato?',
