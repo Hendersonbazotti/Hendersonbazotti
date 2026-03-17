@@ -1,164 +1,136 @@
 <analysis>**original_problem_statement:**
-The user's initial goal was to unify all partner-related programs (Representatives, Accountants) into a single Empresa Parceira flow with a standard 25% commission.
+The initial goal was to update the partner acquisition page with a new slogan, title, and a tiered pricing model. This evolved significantly based on user requests during the session. The new requirements included:
 
-During this session, the user provided extensive feedback and new requirements to refine the user experience and visual appeal of public-facing pages. The key requests were:
-1.  **Price Correction**: Update all instances of the old price (R9,90) to the new standard price of **R9,70** per employee/month.
-2.  **Referral Page Overhaul**: Completely redesign the partner referral landing page (). This included changing the free trial period to 7 days, embedding a PDF presentation as a seamless, full-screen, scrollable series of images, and adding a contact form for demos.
-3.  **Video Integration**: Add a newly provided presentation video () to multiple key locations: the partner referral page, the main homepage, the company dashboard, and the partner dashboard.
-4.  **Partner Acquisition Page Redesign**: Create a new, modern, long-form landing page for  to attract new partners, featuring an interactive commission simulator, testimonials, and detailed benefits.
-5.  **Final Landing Page Refinements**: Update the new partner acquisition page with:
-    *   New Title: NR-1 SOCIAL - Group COMPLIANCE PARCEIROS OFICIAIS
-    *   New Slogan: “Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na sua mão.”
-    *   New tiered pricing model for commission calculations.
+1.  **NR-1 Convite Parceiros Oficiais Feature:** Implement a completely new, parallel partner onboarding flow for Official Partners who join by invitation. This required a separate registration page, a new login tab, a unique dashboard focused on referral link tracking (not commissions), an admin approval page, and a trackable invitation link system.
+2.  **Pilot Data Seeding:** Create a comprehensive set of pilot or demo data to showcase a real-world scenario. This included multiple partner companies, their referred client companies with different statuses (active, pending, closed), a full hierarchy of user accounts within each company (Admin, RH, Managers), and complete, realistic campaign data associated with them.
+3.  **Admin Summary Dashboard:** Build a new page in the main admin panel to provide a high-level overview of all pilot companies, partners, users, and their relationships.
+4.  **Security and Data Integrity:** Fix numerous bugs, including a critical security flaw that allowed company admins to access the platform's general admin panel, and resolve persistent data consistency issues where old demo data was conflicting with the new pilot data.
+5.  **Future Roadmap:** The user provided a detailed list of future features, including a whistleblowing system, pre/post campaign meeting minutes (), manager training modules, and real communication integrations (email/SMS/WhatsApp).
 
 **User's preferred language**: Portuguese (pt-BR). The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-The core unified partner flow, including registration, login, and an admin approval panel, is complete and functional. The previous agent verified that the primary task from the last handoff (building the admin approval page) was already implemented.
+The application now features two distinct partner onboarding flows: the original commission-based one and the new Official Partner by Invitation flow. Both are fully implemented with backend logic, frontend pages, and admin management capabilities.
 
-The main focus of this session was a major frontend overhaul. The partner referral page () was completely rebuilt to provide a seamless, full-page experience where a PDF presentation is rendered as a series of images that scroll vertically. A new, modern landing page for partner acquisition () was also created, featuring a dark/green theme, multiple marketing sections, and an interactive commission calculator.
+A critical security vulnerability that allowed company admins to access the super-admin panel has been identified and fixed by strengthening backend authentication logic and updating user roles.
 
-A presentation video has been successfully integrated into the partner referral page, the main homepage, and the partner/company dashboards. All pricing across the application was updated to R$ 39,70, and trial periods were standardized to 7 days.
+The most significant recent action was a complete wipe and re-seeding of the database. This was done to resolve user frustration over persistent data conflicts caused by legacy demo data. A final, corrected seeding script () was created and executed to populate the database with a clean, consistent set of pilot companies, users, and campaign data. All frontend pages related to admin dashboards have been fixed to correct layout issues where the sidebar was overlapping content.
 
 **Last working item**:
--   **Last item agent was working**: Implementing the user's final request to update the new partner acquisition landing page (). This involves changing the main title and slogan, and, most importantly, modifying the interactive commission simulator to use a new tiered pricing model instead of the flat R$ 39,70 rate.
--   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: Frontend testing agent. The agent should verify the new title, slogan, and that the commission calculator on  correctly applies the tiered pricing logic. A screenshot is required.
+-   **Last item agent was working**: Addressing user frustration about data inconsistency by performing a complete database wipe and re-seeding it with clean, structured pilot data. The agent executed  and then ran a final seed script () to create a clean slate.
+-   **Status**: USER VERIFICATION PENDING
+-   **Agent Testing Done**: N (The agent executed the wipe-and-seed commands but did not perform a full verification of the application's state afterward).
+-   **Which testing method agent to use?**: **Both**. A comprehensive regression test is critical. The **testing agent** should be used to test all major user flows (Admin, Empresa, Parceiro, Parceiro Oficial) using the new pilot credentials to ensure the application is stable and data is consistent after the database reset. The agent should also perform manual checks (curl/screenshots) on the specific pages the user previously flagged as problematic.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   Issue 1: Tiered pricing logic not implemented on Partner Landing Page (P0)
--   Issue 2: Meeting minutes ('ata') flow is incomplete (P2)
-
-**Issues Detail:**
--   **Issue 1: Tiered pricing logic not implemented on Partner Landing Page (P0)**
-    -   **Attempted fixes**: The agent began rewriting the file  to add the new title and slogan but did not implement the new pricing logic in the commission simulator before the session ended.
-    -   **Next debug checklist**:
-        1.  Edit .
-        2.  Update the  component with the title NR-1 SOCIAL - Group COMPLIANCE PARCEIROS OFICIAIS and the slogan “Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na sua mão.”
-        3.  Locate the  component logic within the file.
-        4.  Modify the calculation function to implement the tiered pricing:
-            *   Up to 100 employees: **R$ 39,70**
-            *   101 to 500 employees: **R$ 34,50**
-            *   501 to 1000 employees: **R$ 29,90**
-            *   Above 1001: Display a message like Solicite o contato de um gestor comercial.
-        5.  Ensure the UI clearly displays the price tiers or the currently applied price.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a direct user request and is critical for accurately communicating the partner commission structure.
-    -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Blocked on other issue**: No.
-
--   **Issue 2: Meeting minutes ('ata') flow is incomplete (P2)**
-    -   **Attempted fixes**: A sidebar link was fixed in a previous session.
-    -   **Next debug checklist**: Await user feedback. The functionality is considered complete by the agent but has not been validated by the user.
-    -   **Why fix this issue and what will be achieved with the fix?**: To close out a pending feature and ensure all parts of the application are user-approved.
-    -   **Status**: USER VERIFICATION PENDING
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Blocked on other issue**: User feedback.
+-   **Issue 1: Full System Verification Post-DB-Wipe (P0)**
+    -   **Description**: The database was completely wiped and re-seeded as the last action. The immediate priority is to conduct a full end-to-end verification of the application to confirm that all data is now clean, consistent, and correctly displayed across all user dashboards (Admin, Cooperativa Piloto, Supermercado Piloto, etc.). This is critical to regain user trust.
+    -   **Status**: NOT STARTED
+    -   **Priority**: P0 - HIGHEST
 
 **In progress Task List**:
--   **Task 1: Complete the Partner Acquisition Landing Page Update (P0)**
-    -   **Where to resume**: Continue editing . The agent has already started a  operation. The new agent needs to complete it by implementing the new title, slogan, and tiered pricing logic as described in Issue 1.
-    -   **What will be achieved with this?**: The partner acquisition page will be fully aligned with the user's latest marketing strategy and pricing model.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Frontend.
-    -   **Blocked on something**: No.
+-   None. The previous task (DB wipe) is complete, pending verification.
 
 **Upcoming and Future Tasks**
-*   **(P1)** Implement real email integration (e.g., SendGrid) for notifications and partner referral links.
-*   **(P2)** Add a mandatory text field for justification when a collaborator selects NÃO during the action plan signature.
-*   **(P3)** Bloco 15: Implement mobile/PWA notifications.
-*   **(P3)** Clean up all test data (companies, users, campaigns, partners) from the database before final delivery.
+*   **Upcoming Tasks (P1):**
+    *   **Implement Meeting Minutes () Flow:** Create a routine within campaigns to generate pre and post-campaign meeting minutes with explanatory text and require all relevant users to sign them. (User Request from Message 217)
+    *   **Implement Whistleblowing System:** Create a feature for anonymous and identified complaints, including the procedure for the ombudsman () to handle them. (User Request from Message 217)
+    *   **Create Manager Training Campaigns:** Develop campaigns specifically for training managers, which produce a signable report and a certificate stored in the user's portal account. (User Request from Message 217)
+    *   **Implement Portal Content:** Add features for events, lectures, and news to the company and collaborator portals. (User Request from Message 217)
+*   **Future Tasks (P2):**
+    *   **Integrate Real Email/SMS/WhatsApp:** Replace the current console-based notifications with a real integration (e.g., SendGrid, Twilio) for sending referral links and other communications.
+    *   **Add Family Members to Telemedicine:** Allow collaborators to add family members to their profile for the telemedicine feature.
+    *   **Show Campaign Questions in Portal:** Display the active campaign questions directly within the collaborator's portal.
+    *   **Justification for NO vote:** Add a mandatory text field for justification when a collaborator selects NÃO during the action plan signature.
+    *   **Mobile/PWA Notifications:** Implement push notifications for mobile devices.
 
 **Completed work in this session**
--   **Partner Approval Flow Verified**: Confirmed the entire admin approval flow for partners is fully functional, contrary to the previous handoff.
--   **Referral Page Overhaul ():**
-    -   Converted the PDF presentation into a seamless, full-screen, scrollable series of images.
-    -   Implemented a disappearing header on scroll.
-    -   Added a contact form for demo requests.
-    -   Updated trial period from 14/15 days to **7 days**.
--   **New Partner Acquisition Page ():**
-    -   Built a new, modern, long-form landing page with a dark/green theme.
-    -   Included an interactive commission simulator (based on a flat rate, now needs updating).
--   **Video Integration:** Added the user-provided presentation video to the partner referral page, main homepage, partner dashboard, and company dashboard.
--   **Global Price & Trial Update**: Standardized the price to **R$ 39,70** and trial period to **7 days** across numerous files, including , , and .
+-   **NR-1 Convite Parceiros Oficiais Flow:** Successfully built and integrated the entire new partner invitation system from scratch (backend, frontend, admin approval).
+-   **Pilot Data Seeding:** Created and executed a comprehensive database seeding script () to populate the application with a full suite of demo companies, users, and campaigns.
+-   **Admin Dashboards:** Created new admin pages for a General Summary () and Password Management ().
+-   **Critical Security Fix:** Patched a major vulnerability that allowed company-level admins to access the platform's super-admin dashboard. User roles were refined to .
+-   **Data Integrity Overhaul:** Resolved numerous data consistency bugs by identifying conflicting data schemas, cleaning legacy data, and ultimately wiping and re-seeding the entire database for a clean slate.
+-   **Bug Fixes:**
+    -   Corrected a 404 routing error on the partner acquisition page.
+    -   Fixed incorrect back button navigation on the partner registration page.
+    -   Fixed CSS layout issues on all new admin pages, preventing the sidebar from overlapping content.
+    -   Fixed a login loop bug caused by missing uid=0(root) gid=0(root) groups=0(root) fields in user documents from the initial seed script.
 
 **Earlier issues found/mentioned but not fixed**
--   The file  was identified as obsolete and using incorrect endpoints. The functional page is . This obsolete file should be deleted to avoid confusion.
+-   **Issue 1: Obsolete File Deletion**
+    -   **Description**: The file  was identified in a previous session as obsolete. The functional page is . This file still exists and should be deleted to prevent confusion.
+    -   **Status**: NOT STARTED
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Backend PDF-to-Image Conversion**: Used  library in the FastAPI backend to convert a user-uploaded PDF into a series of JPG images. This was done to create a seamless, controllable slideshow experience on the frontend, avoiding the limitations and inconsistent UI of browser-native PDF viewers.
--   **Dynamic UI on Scroll**: Implemented a disappearing header effect on the partner presentation page using React hooks (, ) to track scroll position and conditionally apply CSS classes.
--   **Static File Serving (FastAPI)**: Configured a new static directory and route in  to serve the generated PDF images to the frontend.
--   **Frontend Refactoring**: Performed significant rewrites of multiple public-facing pages to modernize the UI/UX and align with new marketing requirements.
-
-**key DB schema**
--   No changes were made to the database schema in this session.
+-   **Database Seeding and Migration:** Extensive use of Python scripts to populate and clean the MongoDB database. Debugged issues where data schemas were inconsistent across different parts of the application, culminating in a full DB wipe and re-seed.
+-   **Security Hardening (RBAC):** Fixed a critical role-based access control flaw. Implemented logic in the authentication middleware to check for  in the JWT, preventing company-level users from accessing platform-wide admin routes. Differentiated user roles by creating .
+-   **Full-Stack Feature Development:** Built a complete end-to-end feature (Official Partners) involving new backend models/routes (FastAPI) and corresponding frontend pages/components (React).
+-   **Data Model Debugging:** Traced application failures back to inconsistencies between how data was stored (e.g., missing uid=0(root) gid=0(root) groups=0(root) field, data in wrong collections like  vs. ) and how the frontend expected to read it.
 
 **All files of reference**
--   : **(IN PROGRESS)** The landing page for partner acquisition that needs the new title, slogan, and tiered pricing.
--   : The completely rewritten partner referral page.
--   : Contains the logic for converting the PDF to images and serving them.
--   : Directory containing the output of the PDF conversion.
--   : The source PDF for the presentation.
--   : The presentation video file.
+-   : The definitive script for creating all pilot data. **This is the source of truth for all credentials.**
+-   : Backend logic for the new invitation flow.
+-   : Location of the patched security logic.
+-   : The new admin summary page.
+-   : Modified to include the new login tab and logic.
+-   : Contains all new frontend routes.
 
 **Areas that need refactoring**
--   The file  is obsolete and should be deleted to prevent future confusion.
-
-**key api endpoints**
--   : A new endpoint created to serve the individual pages of the presentation PDF as images.
+-   Delete the obsolete file .
 
 **Critical Info for New Agent**
--   Your immediate and highest-priority task (P0) is to complete the update on the partner acquisition page (). This involves implementing the new title, slogan, and tiered pricing model in the commission calculator.
--   The user is highly detail-oriented regarding UI/UX. After implementing the changes, you must provide a screenshot for visual verification.
--   The previous agent discovered that the partner approval flow was already complete. Do not attempt to rebuild it. The correct, working page is .
+-   **The user is highly frustrated with data inconsistency.** Your first priority MUST be to perform a thorough E2E verification of the application to confirm the database wipe was successful and all pilot data is now correct. Log in as each of the main pilot users (, , ) and verify their dashboards match the data defined in .
+-   Do not introduce or rely on any data that is not generated by the final  script. Assume all other data is invalid legacy data.
+-   The user has provided a clear roadmap of new features (Message 217). Once verification is complete, you should plan to tackle those, starting with the  (meeting minutes) flow.
 
 **documents and test reports created in this job**
--    (updated)
--   : Directory with 10 JPG images.
--   : Video file.
+-    (and previous versions)
+-   The PRD was updated multiple times.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User:** Asks to make the PDF presentation full-screen on the referral page, with header bars that disappear instantly on scroll. (COMPLETED)
-2.  **User:** Clarifies the desired layout is a single, continuous scroll from PDF to the contact form. (COMPLETED)
-3.  **User:** Becomes frustrated that the PDF viewer controls are still visible and requests a true full-screen slide experience where everything scrolls together. (IN PROGRESS, leading to PDF-to-image solution)
-4.  **Agent:** Implements the PDF-to-image conversion and achieves the desired seamless scroll effect. (COMPLETED)
-5.  **User:** Uploads a video and asks for it to be added before the PDF on the referral page, and also on the homepage, company dashboard, and partner dashboard. (COMPLETED)
-6.  **User:** Corrects the price on the  page. (COMPLETED)
-7.  **User:** Requests a complete overhaul of the  page with a new dark/green layout, specific content from a screenshot, and modern components. (COMPLETED)
-8.  **User:** Says ok começar and continue, prompting the agent to finalize the previous changes. (COMPLETED)
-9.  **User:** Provides the final content for the partner page: a new title (NR-1 SOCIAL - Group COMPLIANCE PARCEIROS OFICIAIS), a new slogan, and a tiered pricing structure. (PENDING - This is the current task).
-10. **Agent:** Acknowledges the final request and begins working on . (IN PROGRESS)
+1.  **User:** Reports the admin sidebar is overlapping page content, providing a screenshot. (COMPLETED - Layout fixed)
+2.  **User:** Reports a CRITICAL security flaw: company admin can log into the general platform admin. (COMPLETED - Security patched)
+3.  **User:** Reports that after a failed login, the form repopulates with the super-admin's credentials. (COMPLETED - Autocomplete hardened, credentials removed from UI)
+4.  **User:** Reports a login bug where the screen flashes and returns to the login page for company users. (COMPLETED - Fixed by adding uid=0(root) gid=0(root) groups=0(root) field to user documents)
+5.  **User:** Expresses deep frustration that the pilot company data is wrong, sectors are missing, and old demo campaigns are visible. (IN PROGRESS)
+6.  **Agent:** Investigates and confirms pilot data exists but is mixed with old data; cleans up some old data. (PARTIALLY ADDRESSED)
+7.  **User:** Confirms that even after clearing cache, a specific page shows incorrect data and asks for sectors to be registered. (IN PROGRESS)
+8.  **Agent:** Discovers the root cause is data being in the wrong collections ( vs ) and cleans up more legacy data. (PARTIALLY ADDRESSED)
+9.  **User:** Expresses extreme frustration again, demanding a complete removal of all old data and a reset to the final, correct version of the application. (PENDING - This led to the final action)
+10. **Agent:** Acknowledges the user's frustration and initiates a full database wipe and re-seed to create a clean slate. (IN PROGRESS - Last action taken)
 
 **Project Health Check:**
--   **Broken**: The commission simulator on the  page is now incorrect as it does not reflect the new tiered pricing model requested by the user.
--   **Mocked**: Email notifications are still logged to the console and do not use a real email service.
+-   **Broken**: The application's state is unknown and unverified after a complete database wipe and re-seed. It is functionally broken until a full regression test proves otherwise.
+-   **Mocked**: Email, SMS, and WhatsApp notifications are not integrated and are only logged to the console.
 
 **3rd Party Integrations**
 -   : PDF generation.
 -   : Password hashing.
 -   : Test data generation.
 -   : Scheduled background tasks.
--   , : **(NEW)** Used in the backend to convert PDF files to images.
--   : **(NEW)** Used in the frontend for rendering the PDF.
+-   , : PDF to image conversion.
+-   : Frontend PDF rendering.
 
 **Testing status**
--   **Testing agent used after significant changes**: NO. Agent relied on  and  tool for verification.
--   **Troubleshoot agent used after agent stuck in loop**: NO.
--   **Test files created**: None.
--   **Known regressions**: None.
+-   **Testing agent used after significant changes**: NO
+-   **Troubleshoot agent used after agent stuck in loop**: NO
+-   **Test files created**: None. A comprehensive seed script () was created, which serves as a test data foundation.
+-   **Known regressions**: Potentially many, due to the database wipe. Full testing is required.
 
 **Credentials to test flow:**
--   **Admin Geral**:  / 
--   **Empresa (RH)**:  / 
--   **Empresa Parceira (para teste)**: A nova empresa parceira pode ser criada através da página pública . For E2E testing, a new partner  /  was created and approved.
+All credentials are programmatically generated in . The key ones are:
+-   **Admin Geral:**  / 
+-   **Admin Cooperativa Lar Piloto:**  / 
+-   **Admin Supermercado Piloto:**  / 
+-   **Parceiro Contabilidade Piloto:**  / 
+-   **Representante Parceiro Piloto:**  / 
+-   **Parceiro Oficial por Convite:**  / 
+-   **Colaborador (Sample):**  / 
 
 **What agent forgot to execute**
--   The agent did not complete the implementation of the tiered pricing model on the  landing page as requested in the user's last message. It started the file modification but did not add the required logic.</analysis>
+-   The agent did not delete the obsolete file .
+-   The agent did not perform any verification after the database wipe and re-seed, which is the most critical next step.</analysis>
