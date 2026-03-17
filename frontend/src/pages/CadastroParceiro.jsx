@@ -213,7 +213,7 @@ function CadastroParceiro() {
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <Button 
             variant="ghost" 
-            onClick={() => navigate('/parceiros')}
+            onClick={() => navigate('/empresas-parceiras')}
             className="text-slate-400 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
