@@ -488,26 +488,6 @@ export default function AdminResumoGeralPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {/* Admin Geral */}
-                    <TableRow className="border-slate-700/50 bg-amber-500/5">
-                      <TableCell>
-                        <span className="px-2 py-1 rounded bg-amber-500/20 text-amber-400 text-xs">Admin Geral</span>
-                      </TableCell>
-                      <TableCell className="text-white font-medium">NR-1 SOCIAL</TableCell>
-                      <TableCell className="text-slate-400">Administrador</TableCell>
-                      <TableCell className="text-slate-300">admin@nr1.social</TableCell>
-                      <TableCell>
-                        <button 
-                          onClick={() => copyToClipboard('Admin@2026')}
-                          className="text-teal-400 hover:text-teal-300 flex items-center gap-1"
-                        >
-                          <span className="font-mono text-xs">Admin@2026</span>
-                          <Copy className="w-3 h-3" />
-                        </button>
-                      </TableCell>
-                      <TableCell>{getStatusBadge('ativo')}</TableCell>
-                    </TableRow>
-
                     {/* Empresas Clientes */}
                     {data?.empresas_clientes?.flatMap((emp, empIdx) => 
                       emp.usuarios?.map((u, uIdx) => (

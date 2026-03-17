@@ -48,8 +48,7 @@ export default function AdminSenhasPage() {
   };
 
   const copyAll = () => {
-    let text = "=== CREDENCIAIS NR-1 SOCIAL ===\n\n";
-    text += "ADMIN GERAL:\nadmin@nr1.social / Admin@2026\n\n";
+    let text = "=== CREDENCIAIS EMPRESAS NR-1 SOCIAL ===\n\n";
     
     dados.forEach(emp => {
       text += `${emp.nome.toUpperCase()}:\n`;
@@ -60,7 +59,7 @@ export default function AdminSenhasPage() {
     });
     
     navigator.clipboard.writeText(text);
-    toast.success('Todas as credenciais copiadas!');
+    toast.success('Credenciais das empresas copiadas!');
   };
 
   return (
@@ -90,37 +89,6 @@ export default function AdminSenhasPage() {
             </Button>
           </div>
         </div>
-
-        {/* Admin Geral */}
-        <Card className="bg-gradient-to-r from-amber-900/30 to-orange-900/30 border-amber-500/30 mb-6">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-amber-400 text-lg flex items-center gap-2">
-              <Key className="w-5 h-5" />
-              Administrador Geral
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between bg-slate-900/50 rounded-lg p-4">
-              <div>
-                <p className="text-white font-medium">admin@nr1.social</p>
-                <p className="text-slate-400 text-sm">Acesso total à plataforma</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <code className="bg-slate-800 px-3 py-1 rounded text-amber-400 font-mono">
-                  Admin@2026
-                </code>
-                <Button 
-                  size="sm" 
-                  variant="ghost" 
-                  onClick={() => copyToClipboard('admin@nr1.social / Admin@2026')}
-                  className="text-amber-400 hover:text-amber-300"
-                >
-                  <Copy className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Lista de Empresas */}
         {loading ? (

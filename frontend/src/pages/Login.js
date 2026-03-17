@@ -254,10 +254,12 @@ function Login() {
                     <Input
                       id="email"
                       type="email"
+                      name="login_email_field"
                       value={email}
                       onChange={handleEmailChange}
                       required
                       placeholder="seu@email.com"
+                      autoComplete="new-password"
                       className="mt-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
                       data-testid="login-email-input"
                     />
@@ -269,11 +271,12 @@ function Login() {
                       <Input
                         id="password"
                         type={showPassword ? 'text' : 'password'}
+                        name="login_password_field"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         placeholder="••••••••"
-                        autoComplete="off"
+                        autoComplete="new-password"
                         className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 pr-10"
                         data-testid="login-password-input"
                       />
