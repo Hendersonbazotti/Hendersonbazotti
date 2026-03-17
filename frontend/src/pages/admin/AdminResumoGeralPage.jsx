@@ -116,9 +116,9 @@ export default function AdminResumoGeralPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen bg-slate-950">
+      <div className="min-h-screen bg-slate-950">
         <AdminSidebar />
-        <main className="flex-1 p-8 flex items-center justify-center">
+        <main className="ml-64 p-8 flex items-center justify-center min-h-screen">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
         </main>
       </div>
@@ -126,10 +126,10 @@ export default function AdminResumoGeralPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-slate-950">
       <AdminSidebar />
       
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="ml-64 p-8 overflow-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>

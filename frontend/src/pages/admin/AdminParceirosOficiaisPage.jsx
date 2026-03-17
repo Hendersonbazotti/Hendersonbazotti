@@ -81,10 +81,10 @@ export default function AdminParceirosOficiaisPage() {
   });
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-slate-950">
       <AdminSidebar />
       
-      <main className="flex-1 p-8">
+      <main className="ml-64 p-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
