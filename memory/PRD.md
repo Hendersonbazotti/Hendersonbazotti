@@ -1,5 +1,72 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - EMPRESAS PILOTO E RESUMO GERAL ✅
+
+### Criado: Página de Resumo Geral no Admin
+- `/admin/resumo-geral` - Visão completa de todas empresas, parceiros e credenciais
+- Exportação CSV de todas as credenciais
+- Tabs: Empresas Clientes, Empresas Parceiras, Representantes, Parceiros Oficiais
+
+### Criadas: Empresas Piloto Completas
+
+**Senha padrão para todos os usuários piloto: `Piloto@2026`**
+
+#### ADMIN GERAL
+- Email: `admin@nr1.social`
+- Senha: `Admin@2026`
+
+#### EMPRESA PARCEIRA - Contabilidade Piloto
+- Email: `contato@contabilidadepiloto.com.br`
+- Senha: `Piloto@2026`
+- Código: `PARC-245B47`
+- **Empresas Indicadas:**
+  - Cooperativa Lar Piloto (ATIVO)
+  - Construtora Piloto (ENCERRADO)
+
+#### REPRESENTANTE - Carlos Representante Piloto
+- Email: `representante@piloto.com.br`
+- Senha: `Piloto@2026`
+- Código: `REP-F1AC9D`
+- **Empresas Indicadas:**
+  - Supermercado Piloto (ATIVO)
+  - Incorporadora Piloto (PENDENTE)
+
+#### EMPRESAS CLIENTES
+
+**1. Cooperativa Lar Piloto (ATIVO - 100 colaboradores)**
+   - Campanha: CONCLUÍDA com relatórios e evidências
+   - Indicada por: Contabilidade Piloto
+   - Usuários:
+     - `admin@cooperativa.piloto.com` / `Piloto@2026` (Administrador Geral)
+     - `comercial@cooperativa.piloto.com` / `Piloto@2026` (Gestor Comercial)
+     - `producao@cooperativa.piloto.com` / `Piloto@2026` (Gestor Produção)
+     - `rh.a@cooperativa.piloto.com` / `Piloto@2026` (RH a)
+     - `ouvidor@cooperativa.piloto.com` / `Piloto@2026` (Ouvidor)
+     - `rh.b@cooperativa.piloto.com` / `Piloto@2026` (RH b)
+   - 100 colaboradores cadastrados com portal
+
+**2. Supermercado Piloto (ATIVO - 80 colaboradores)**
+   - Campanha: EM ANDAMENTO
+   - Indicada por: Carlos Representante Piloto
+   - Usuários:
+     - `admin@supermercado.piloto.com` / `Piloto@2026` (Administrador Geral)
+     - `comercial@supermercado.piloto.com` / `Piloto@2026` (Gestor Comercial)
+     - `producao@supermercado.piloto.com` / `Piloto@2026` (Gestor Produção)
+     - `rh.a@supermercado.piloto.com` / `Piloto@2026` (RH a)
+     - `ouvidor@supermercado.piloto.com` / `Piloto@2026` (Ouvidor)
+     - `rh.b@supermercado.piloto.com` / `Piloto@2026` (RH b)
+   - 80 colaboradores cadastrados com portal
+
+**3. Construtora Piloto (ENCERRADO)**
+   - Indicada por: Contabilidade Piloto
+   - Usuário: `admin@construtora.piloto.com` / `Piloto@2026`
+
+**4. Incorporadora Piloto (PENDENTE)**
+   - Indicada por: Carlos Representante Piloto
+   - Usuário: `admin@incorporadora.piloto.com` / `Piloto@2026`
+
+---
+
 ## 📋 CHANGELOG (17/Março/2026) - PARCEIROS OFICIAIS POR CONVITE ✅
 
 ### Nova Funcionalidade: Sistema de Parceiros Oficiais por Convite

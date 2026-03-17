@@ -58,6 +58,13 @@ function AdminSidebar({ badges: propBadges }) {
             Dashboard
           </Link>
           <Link 
+            to="/admin/resumo-geral" 
+            className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/resumo-geral') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
+          >
+            <Building2 className="h-4 w-4 inline mr-2" />
+            Resumo Geral
+          </Link>
+          <Link 
             to="/relatorios" 
             className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/relatorios') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
           >

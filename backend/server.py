@@ -2630,6 +2630,10 @@ app.include_router(biblioteca_evidencias_router.router, prefix="/api")
 from routes.parceiros_oficiais_convite import router as parceiros_oficiais_convite_router
 app.include_router(parceiros_oficiais_convite_router)
 
+# Include Admin Resumo Geral router
+from routes.admin_resumo import router as admin_resumo_router
+app.include_router(admin_resumo_router)
+
 
 # ==================== SCHEDULER SETUP ====================
 from scheduler import iniciar_scheduler, parar_scheduler
