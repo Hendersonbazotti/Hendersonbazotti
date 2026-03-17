@@ -313,14 +313,14 @@ function EmpresaAvaliacaoNR1() {
       setColaboradores(colaboradoresRes.data || []);
       
       // Selecionar primeira campanha ativa para envio
-      const activeCampaigns = campaignsRes.data?.filter(c => c.status === 'ativa' || c.status === 'open') || [];
+      const activeCampaigns = campaignsRes.data?.filter(c => c.status === 'ativa' || c.status === 'open' || c.status === 'em_andamento') || [];
       if (activeCampaigns.length > 0 && !campanhaParaEnvio) {
         setCampanhaParaEnvio(activeCampaigns[0]);
       }
       
       // Calcular stats das campanhas
-      const completedCampaigns = campaignsRes.data?.filter(c => c.status === 'encerrada' || c.status === 'closed') || [];
-      const totalResponses = campaignsRes.data?.reduce((sum, c) => sum + (c.responses_count || c.response_count || 0), 0) || 0;
+      const completedCampaigns = campaignsRes.data?.filter(c => c.status === 'encerrada' || c.status === 'closed' || c.status === 'concluida') || [];
+      const totalResponses = campaignsRes.data?.reduce((sum, c) => sum + (c.total_responses || c.responses_count || c.response_count || 0), 0) || 0;
       
       setStats({
         totalAvaliacoes: totalResponses,
@@ -333,8 +333,8 @@ function EmpresaAvaliacaoNR1() {
       
       // Buscar dados de risco por setor (campanhas encerradas com respostas)
       const campanhasComRespostas = campaignsRes.data?.filter(c => 
-        (c.status === 'encerrada' || c.status === 'closed') && 
-        (c.responses_count || c.response_count || 0) > 0
+        (c.status === 'encerrada' || c.status === 'closed' || c.status === 'concluida') && 
+        (c.responses_count || c.response_count || c.total_responses || 0) > 0
       ) || [];
       
       if (campanhasComRespostas.length > 0) {
@@ -734,8 +734,10 @@ function EmpresaAvaliacaoNR1() {
     draft: { label: 'Rascunho', color: 'bg-slate-500/20 text-slate-300', icon: Clock },
     ativa: { label: 'Ativa', color: 'bg-green-500/20 text-green-400', icon: Play },
     open: { label: 'Aberta', color: 'bg-green-500/20 text-green-400', icon: Play },
+    em_andamento: { label: 'Em Andamento', color: 'bg-yellow-500/20 text-yellow-400', icon: Play },
     encerrada: { label: 'Encerrada', color: 'bg-blue-500/20 text-blue-400', icon: CheckCircle },
     closed: { label: 'Fechada', color: 'bg-blue-500/20 text-blue-400', icon: CheckCircle },
+    concluida: { label: 'Concluída', color: 'bg-teal-500/20 text-teal-400', icon: CheckCircle },
     cancelada: { label: 'Cancelada', color: 'bg-red-500/20 text-red-400', icon: AlertTriangle }
   };
 
@@ -1261,9 +1263,9 @@ function EmpresaAvaliacaoNR1() {
                 const sortedCampaigns = [...campaigns].sort((a, b) => {
                   // Prioridade por status: ativas > agendadas/rascunho > encerradas
                   const statusPriority = {
-                    'ativa': 0, 'open': 0,
+                    'ativa': 0, 'open': 0, 'em_andamento': 0,
                     'rascunho': 1, 'draft': 1, 'agendada': 1,
-                    'encerrada': 2, 'closed': 2, 'cancelada': 3
+                    'encerrada': 2, 'closed': 2, 'concluida': 2, 'cancelada': 3
                   };
                   const priorityA = statusPriority[a.status] ?? 2;
                   const priorityB = statusPriority[b.status] ?? 2;
@@ -1285,7 +1287,7 @@ function EmpresaAvaliacaoNR1() {
                       {campanhasVisiveis.map((campaign) => {
                         const status = statusConfig[campaign.status] || statusConfig.draft;
                         const StatusIcon = status.icon;
-                        const responsesCount = campaign.responses_count || campaign.response_count || 0;
+                        const responsesCount = campaign.total_responses || campaign.responses_count || campaign.response_count || 0;
                         
                         return (
                           <div key={campaign.id} className="p-4 hover:bg-slate-700/50 transition-colors" data-testid={`campanha-${campaign.id}`}>

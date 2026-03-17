@@ -168,8 +168,18 @@ async def list_campaigns(
     if status:
         query["status"] = status
     
-    campaigns = await db.nr1_campaigns.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
-    return campaigns
+    campaigns_cursor = db.nr1_campaigns.find(query).sort("created_at", -1)
+    campaigns = await campaigns_cursor.to_list(100)
+    
+    # Ensure each campaign has an 'id' field
+    result = []
+    for c in campaigns:
+        campaign_dict = {k: v for k, v in c.items() if k != '_id'}
+        if 'id' not in campaign_dict and '_id' in c:
+            campaign_dict['id'] = str(c['_id'])
+        result.append(campaign_dict)
+    
+    return result
 
 
 @router.post("/company/{company_id}/campaigns")

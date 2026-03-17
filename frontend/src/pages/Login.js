@@ -121,6 +121,31 @@ function Login() {
         }
       }
 
+      // Special handling for Portal do Colaborador
+      if (activeTab === 'portal') {
+        const response = await axios.post(`${API}/api/portal-colaborador/login`, {
+          email,
+          senha: password
+        });
+        
+        if (response.data.success) {
+          localStorage.setItem('portal_colaborador', JSON.stringify(response.data.colaborador));
+          localStorage.setItem('portal_token', response.data.token);
+          toast.success('Login realizado com sucesso!');
+          
+          // Check if must change password
+          if (response.data.must_change_password) {
+            toast.info('Você precisa alterar sua senha antes de continuar');
+            localStorage.setItem('portal_must_change_password', 'true');
+            localStorage.setItem('portal_temp_password', password);
+            navigate('/portal-colaborador/alterar-senha', { replace: true });
+          } else {
+            navigate('/portal-colaborador/home', { replace: true });
+          }
+          return;
+        }
+      }
+
       // Map tab ID to panel name expected by backend
       const panelMap = {
         'empresa': 'empresa',
