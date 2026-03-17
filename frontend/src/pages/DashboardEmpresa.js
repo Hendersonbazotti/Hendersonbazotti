@@ -20,6 +20,7 @@ import { NR1Logo } from '@/components/NR1Logo';
 import EmpresaSidebar from '@/components/EmpresaSidebar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const VIDEO_URL = 'https://customer-assets.emergentagent.com/job_39b12a79-4dd9-4861-9178-8d8f87440b14/artifacts/ee1lsl3m_NR-1_SOCIAL__Cuidado_e_Risco.mp4';
 
 function DashboardEmpresa() {
   const { user, logout, token } = useAuth();
@@ -28,6 +29,7 @@ function DashboardEmpresa() {
   const [subscription, setSubscription] = useState(null);
   const [pendingPayment, setPendingPayment] = useState(null);
   const [stats, setStats] = useState(null);
+  const [showVideo, setShowVideo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showPayModal, setShowPayModal] = useState(false);
   const [trialInfo, setTrialInfo] = useState(null);
@@ -342,6 +344,55 @@ function DashboardEmpresa() {
               <p className="text-slate-500">{empresa?.name}</p>
             </div>
             <NR1Logo size="md" />
+          </div>
+
+          {/* Card de Vídeo de Apresentação */}
+          <div className="bg-slate-900 rounded-2xl shadow-lg overflow-hidden mb-8" data-testid="video-card">
+            <div className="p-6">
+              <h3 className="text-white font-bold text-lg mb-2 flex items-center gap-2">
+                <Play className="h-5 w-5 text-teal-400" />
+                Vídeo de Apresentação
+              </h3>
+              <p className="text-slate-400 text-sm mb-4">
+                Entenda como a plataforma pode ajudar sua empresa
+              </p>
+              
+              {!showVideo ? (
+                <button
+                  onClick={() => setShowVideo(true)}
+                  className="relative group cursor-pointer w-full"
+                  data-testid="play-video-btn"
+                >
+                  <div className="relative aspect-video bg-gradient-to-br from-slate-800 to-slate-700 rounded-xl overflow-hidden border border-slate-600 group-hover:border-teal-500 transition-all">
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-all shadow-lg">
+                        <Play className="w-8 h-8 text-white ml-1" fill="white" />
+                      </div>
+                    </div>
+                    <div className="absolute bottom-4 left-4">
+                      <p className="text-white font-semibold">Clique para assistir</p>
+                    </div>
+                  </div>
+                </button>
+              ) : (
+                <div className="w-full">
+                  <video
+                    controls
+                    autoPlay
+                    className="w-full rounded-xl"
+                    src={VIDEO_URL}
+                  >
+                    Seu navegador não suporta vídeos.
+                  </video>
+                  <button
+                    onClick={() => setShowVideo(false)}
+                    className="mt-2 text-slate-400 hover:text-white text-sm flex items-center gap-1"
+                  >
+                    <X className="w-4 h-4" /> Fechar vídeo
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Card Principal com Conteúdo Informativo */}

@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShieldCheck, FileText, Users, BarChart3, CheckCircle2, Building2, ArrowRight, Handshake, Briefcase } from 'lucide-react';
+import { ShieldCheck, FileText, Users, BarChart3, CheckCircle2, Building2, ArrowRight, Handshake, Briefcase, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+const VIDEO_URL = 'https://customer-assets.emergentagent.com/job_39b12a79-4dd9-4861-9178-8d8f87440b14/artifacts/ee1lsl3m_NR-1_SOCIAL__Cuidado_e_Risco.mp4';
+
 function LandingPage() {
+  const [showVideo, setShowVideo] = useState(false);
+  
   return (
     <div className="min-h-screen bg-white">
       {/* Navbar */}
@@ -105,6 +109,56 @@ function LandingPage() {
               todo o processo: avaliações anônimas, relatórios profissionais e planos de ação prontos.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Video de Apresentação Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-900" data-testid="video-section">
+        <div className="max-w-5xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">
+            Vídeo de Apresentação
+          </h2>
+          <p className="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">
+            Entenda em poucos minutos como a NR-1 SOCIAL pode transformar a gestão de saúde ocupacional da sua empresa
+          </p>
+          
+          {!showVideo ? (
+            <button
+              onClick={() => setShowVideo(true)}
+              className="relative group cursor-pointer mx-auto block"
+              data-testid="video-play-button"
+            >
+              <div className="relative w-full max-w-3xl aspect-video bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl overflow-hidden border-2 border-slate-600 group-hover:border-teal-500 transition-all shadow-2xl mx-auto">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-teal-500 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-400 transition-all shadow-lg shadow-teal-500/30">
+                    <Play className="w-12 h-12 text-white ml-2" fill="white" />
+                  </div>
+                </div>
+                <div className="absolute bottom-6 left-6 right-6 text-left">
+                  <p className="text-white font-bold text-xl">NR-1 SOCIAL: Cuidado e Risco</p>
+                  <p className="text-slate-300 text-sm">Clique para assistir</p>
+                </div>
+              </div>
+            </button>
+          ) : (
+            <div className="w-full max-w-4xl mx-auto">
+              <video
+                controls
+                autoPlay
+                className="w-full rounded-2xl shadow-2xl border-2 border-slate-700"
+                src={VIDEO_URL}
+              >
+                Seu navegador não suporta vídeos.
+              </video>
+              <button
+                onClick={() => setShowVideo(false)}
+                className="mt-4 text-slate-400 hover:text-white text-sm"
+              >
+                Fechar vídeo
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -342,6 +396,18 @@ function LandingPage() {
                 <li><Link to="/login" className="text-sm text-slate-600 hover:text-slate-900">Login</Link></li>
                 <li><Link to="/contato" className="text-sm text-slate-600 hover:text-slate-900">Contato</Link></li>
               </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-4">Vídeo</h4>
+              <a 
+                href={VIDEO_URL} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-teal-600 hover:text-teal-700"
+              >
+                <Play className="w-4 h-4" />
+                Assistir Apresentação
+              </a>
             </div>
           </div>
           <div className="mt-8 pt-8 border-t border-slate-200 text-center">

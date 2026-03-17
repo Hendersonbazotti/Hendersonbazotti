@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Gift, CheckCircle, ArrowRight,
-  Phone, Loader2, Mail, MessageCircle, Send
+  Phone, Loader2, Mail, MessageCircle, Send, Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,6 +14,7 @@ import axios from 'axios';
 const API = process.env.REACT_APP_BACKEND_URL;
 const WHATSAPP_NUMBER = '5549999142474';
 const EMAIL_CONTACT = 'contato@nr1.social.br';
+const VIDEO_URL = 'https://customer-assets.emergentagent.com/job_39b12a79-4dd9-4861-9178-8d8f87440b14/artifacts/ee1lsl3m_NR-1_SOCIAL__Cuidado_e_Risco.mp4';
 
 // Slides do PDF (10 páginas)
 const TOTAL_SLIDES = 10;
@@ -28,6 +29,7 @@ export default function ApresentacaoParceiro() {
   const [parceiroInfo, setParceiroInfo] = useState(null);
   const [error, setError] = useState(null);
   const [sendingContact, setSendingContact] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
   
   const [contactForm, setContactForm] = useState({
     nome_empresa: '',
@@ -135,6 +137,64 @@ export default function ApresentacaoParceiro() {
       {/* Faixa 2: Título */}
       <div className="bg-[#242938] py-2 text-center border-b border-slate-700">
         <span className="text-white font-medium">Apresentação Completa - NR-1 SOCIAL</span>
+      </div>
+
+      {/* Seção do Vídeo */}
+      <div className="w-full min-h-screen flex flex-col items-center justify-center bg-[#1a1f2e] py-12">
+        <div className="max-w-4xl mx-auto px-4 text-center w-full">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            Conheça a Plataforma
+          </h2>
+          <p className="text-slate-400 text-lg mb-8">
+            Clique para assistir o vídeo de apresentação
+          </p>
+          
+          {!showVideo ? (
+            <button
+              onClick={() => setShowVideo(true)}
+              className="relative group cursor-pointer mx-auto block w-full max-w-3xl"
+            >
+              {/* Thumbnail/Preview com imagem de fundo */}
+              <div 
+                className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 group-hover:border-teal-500 transition-all shadow-2xl"
+                style={{ paddingBottom: '56.25%' }} // 16:9 aspect ratio
+              >
+                {/* Background gradient */}
+                <div className="absolute inset-0 bg-gradient-to-br from-teal-900/50 via-slate-800 to-slate-900" />
+                
+                {/* Play button */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-teal-500 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-400 transition-all shadow-lg shadow-teal-500/30">
+                    <Play className="w-12 h-12 text-white ml-2" fill="white" />
+                  </div>
+                </div>
+                
+                {/* Text overlay */}
+                <div className="absolute bottom-6 left-6 right-6 text-left">
+                  <p className="text-white font-bold text-xl">NR-1 SOCIAL: Cuidado e Risco</p>
+                  <p className="text-slate-300 text-sm">Vídeo de apresentação • Clique para assistir</p>
+                </div>
+              </div>
+            </button>
+          ) : (
+            <div className="w-full max-w-4xl mx-auto">
+              <video
+                controls
+                autoPlay
+                className="w-full rounded-2xl shadow-2xl border-2 border-slate-700"
+                src={VIDEO_URL}
+              >
+                Seu navegador não suporta vídeos.
+              </video>
+              <button
+                onClick={() => setShowVideo(false)}
+                className="mt-4 text-slate-400 hover:text-white text-sm"
+              >
+                Fechar vídeo
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Slides do PDF - Fullscreen */}

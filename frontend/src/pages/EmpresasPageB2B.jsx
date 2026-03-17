@@ -4,14 +4,17 @@ import {
   Stethoscope, Shield, FileText, Users, BarChart3, CheckCircle2,
   ArrowRight, Play, ClipboardCheck, History, Building2,
   Lock, Calendar, Phone, Heart, Clock, Sparkles, Award,
-  ChevronDown, ChevronUp, Star
+  ChevronDown, ChevronUp, Star, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 
+const VIDEO_URL = 'https://customer-assets.emergentagent.com/job_39b12a79-4dd9-4861-9178-8d8f87440b14/artifacts/ee1lsl3m_NR-1_SOCIAL__Cuidado_e_Risco.mp4';
+
 function EmpresasPageB2B() {
   const [openFaq, setOpenFaq] = useState(null);
+  const [showVideo, setShowVideo] = useState(false);
 
   const passos = [
     { num: 1, titulo: 'Cadastre a estrutura', desc: 'Setores, cargos, turnos e colaboradores' },
@@ -130,6 +133,59 @@ function EmpresasPageB2B() {
               <span>+500 empresas atendidas</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Seção de Vídeo */}
+      <section className="py-16 bg-gradient-to-b from-slate-900 to-slate-800" data-testid="video-section">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+            Vídeo de Apresentação
+          </h2>
+          <p className="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">
+            Entenda em poucos minutos como a NR-1 SOCIAL pode transformar a gestão de saúde ocupacional da sua empresa
+          </p>
+          
+          {!showVideo ? (
+            <button
+              onClick={() => setShowVideo(true)}
+              className="relative group cursor-pointer mx-auto block w-full max-w-3xl"
+              data-testid="video-play-button"
+            >
+              <div 
+                className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 group-hover:border-teal-500 transition-all shadow-2xl"
+                style={{ paddingBottom: '56.25%' }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-teal-900/50 via-slate-800 to-slate-900" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-teal-500 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-400 transition-all shadow-lg shadow-teal-500/30">
+                    <Play className="w-12 h-12 text-white ml-2" fill="white" />
+                  </div>
+                </div>
+                <div className="absolute bottom-6 left-6 right-6 text-left">
+                  <p className="text-white font-bold text-xl">NR-1 SOCIAL: Cuidado e Risco</p>
+                  <p className="text-slate-300 text-sm">Clique para assistir</p>
+                </div>
+              </div>
+            </button>
+          ) : (
+            <div className="w-full max-w-4xl mx-auto">
+              <video
+                controls
+                autoPlay
+                className="w-full rounded-2xl shadow-2xl border-2 border-slate-700"
+                src={VIDEO_URL}
+              >
+                Seu navegador não suporta vídeos.
+              </video>
+              <button
+                onClick={() => setShowVideo(false)}
+                className="mt-4 text-slate-400 hover:text-white text-sm flex items-center gap-2 mx-auto"
+              >
+                <X className="w-4 h-4" /> Fechar vídeo
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

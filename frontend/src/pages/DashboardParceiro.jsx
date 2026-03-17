@@ -8,7 +8,7 @@ import {
   TrendingUp, Clock, CheckCircle, XCircle, AlertCircle, Wallet,
   Plus, Eye, RefreshCw, Loader2, ExternalLink, FileText,
   CreditCard, Building, Phone, User, Bell, UserPlus, Upload, Trash2,
-  BookOpen
+  BookOpen, Play, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const VIDEO_URL = 'https://customer-assets.emergentagent.com/job_39b12a79-4dd9-4861-9178-8d8f87440b14/artifacts/ee1lsl3m_NR-1_SOCIAL__Cuidado_e_Risco.mp4';
 
 function DashboardParceiro() {
   const { user, token, logout } = useAuth();
@@ -30,6 +31,7 @@ function DashboardParceiro() {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
+  const [showVideo, setShowVideo] = useState(false);
   
   // Notificações
   const [notificacoes, setNotificacoes] = useState([]);
@@ -459,6 +461,80 @@ function DashboardParceiro() {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
+        {/* Card de Vídeo de Apresentação */}
+        <Card className="bg-slate-800 border-slate-700 mb-8" data-testid="video-card-parceiro">
+          <CardContent className="p-6">
+            <div className="flex flex-col md:flex-row gap-6">
+              <div className="flex-1">
+                <h3 className="text-white font-bold text-lg mb-2 flex items-center gap-2">
+                  <Play className="h-5 w-5 text-teal-400" />
+                  Vídeo de Apresentação da Plataforma
+                </h3>
+                <p className="text-slate-400 text-sm mb-4">
+                  Use este vídeo para apresentar a NR-1 SOCIAL aos seus clientes
+                </p>
+                
+                {!showVideo ? (
+                  <button
+                    onClick={() => setShowVideo(true)}
+                    className="relative group cursor-pointer w-full max-w-md"
+                    data-testid="play-video-btn-parceiro"
+                  >
+                    <div className="relative aspect-video bg-gradient-to-br from-slate-700 to-slate-600 rounded-xl overflow-hidden border border-slate-600 group-hover:border-teal-500 transition-all">
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-all shadow-lg">
+                          <Play className="w-8 h-8 text-white ml-1" fill="white" />
+                        </div>
+                      </div>
+                      <div className="absolute bottom-3 left-3">
+                        <p className="text-white font-semibold text-sm">Clique para assistir</p>
+                      </div>
+                    </div>
+                  </button>
+                ) : (
+                  <div className="w-full max-w-2xl">
+                    <video
+                      controls
+                      autoPlay
+                      className="w-full rounded-xl"
+                      src={VIDEO_URL}
+                    >
+                      Seu navegador não suporta vídeos.
+                    </video>
+                    <button
+                      onClick={() => setShowVideo(false)}
+                      className="mt-2 text-slate-400 hover:text-white text-sm flex items-center gap-1"
+                    >
+                      <X className="w-4 h-4" /> Fechar vídeo
+                    </button>
+                  </div>
+                )}
+              </div>
+              
+              <div className="md:w-64 flex-shrink-0">
+                <div className="bg-teal-500/10 border border-teal-500/30 rounded-lg p-4">
+                  <h4 className="text-teal-400 font-semibold mb-2">Dica para Parceiros</h4>
+                  <p className="text-slate-400 text-sm">
+                    Compartilhe este vídeo junto com seu link de indicação para aumentar suas conversões!
+                  </p>
+                  <Button
+                    onClick={() => {
+                      navigator.clipboard.writeText(VIDEO_URL);
+                      toast.success('Link do vídeo copiado!');
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="mt-3 w-full border-teal-500/50 text-teal-400 hover:bg-teal-500/20"
+                  >
+                    <Copy className="h-4 w-4 mr-2" />
+                    Copiar Link do Vídeo
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Card className="bg-slate-800 border-slate-700">
@@ -543,7 +619,7 @@ function DashboardParceiro() {
             <div className="mt-4 pt-4 border-t border-emerald-500/20">
               <div>
                 <p className="text-emerald-300/70">Modelo de Comissão</p>
-                <p className="text-emerald-300 font-medium">25% fixo sobre R$ 39,90/funcionário/mês</p>
+                <p className="text-emerald-300 font-medium">25% fixo sobre R$ 39,70/funcionário/mês</p>
               </div>
             </div>
           </CardContent>
@@ -698,7 +774,7 @@ function DashboardParceiro() {
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="text-lg">Resumo de Comissões</CardTitle>
-                    <CardDescription>25% de R$39,90 por funcionário/mês</CardDescription>
+                    <CardDescription>25% de R$39,70 por funcionário/mês</CardDescription>
                   </div>
                   <Button onClick={() => setShowDadosBancarios(true)} size="sm" variant="outline" className="border-slate-600">
                     <Wallet className="h-4 w-4 mr-1" />
@@ -892,7 +968,7 @@ function DashboardParceiro() {
                     <div>
                       <h4 className="font-semibold text-teal-300 mb-2">Como funciona sua comissão?</h4>
                       <p className="text-sm text-slate-300">
-                        Você recebe <span className="font-bold text-teal-400">25% de R$39,90</span> por cada funcionário ativo 
+                        Você recebe <span className="font-bold text-teal-400">25% de R$39,70</span> por cada funcionário ativo 
                         nas empresas que você indicou. Isso significa <span className="font-bold text-teal-400">R$9,97</span> por 
                         funcionário por mês, creditado automaticamente enquanto a empresa permanecer ativa!
                       </p>
