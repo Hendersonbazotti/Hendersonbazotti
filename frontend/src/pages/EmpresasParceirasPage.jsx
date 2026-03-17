@@ -47,7 +47,7 @@ function EmpresasParceirasPage() {
   const comissaoAnual = comissaoMensal * 12;
 
   const handleCadastrar = () => {
-    navigate('/parceiros/cadastro');
+    navigate('/cadastro-parceiro');
   };
 
   const openWhatsApp = () => {
