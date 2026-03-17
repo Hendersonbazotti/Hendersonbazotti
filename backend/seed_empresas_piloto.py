@@ -27,7 +27,9 @@ def gerar_codigo(prefixo):
 
 def criar_usuario(empresa_id, email, nome, cargo, role="user"):
     """Cria um usuário no banco"""
+    user_id = str(ObjectId())  # Gerar ID único
     user = {
+        "id": user_id,  # Campo id para autenticação
         "empresa_id": empresa_id,
         "email": email.lower(),
         "nome": nome,
@@ -37,6 +39,7 @@ def criar_usuario(empresa_id, email, nome, cargo, role="user"):
         "password_hash": SENHA_HASH,
         "senha_texto": SENHA_PADRAO,  # Para exibição no resumo
         "ativo": True,
+        "is_active": True,
         "created_at": datetime.now(timezone.utc),
         "updated_at": datetime.now(timezone.utc)
     }
