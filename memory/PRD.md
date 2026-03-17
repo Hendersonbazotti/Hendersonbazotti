@@ -1,5 +1,52 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - PARCEIROS OFICIAIS POR CONVITE ✅
+
+### Nova Funcionalidade: Sistema de Parceiros Oficiais por Convite
+
+**Status:** ✅ IMPLEMENTADO E TESTADO
+
+**Componentes criados:**
+
+1. **Backend** (`/app/backend/routes/parceiros_oficiais_convite.py`):
+   - Cadastro de parceiro oficial
+   - Login com autenticação
+   - Dashboard com estatísticas
+   - Sistema de links rastreáveis
+   - Pipeline de controle (Enviados → Pendentes → Interessados → Ativos)
+   - Admin: listar, aprovar/rejeitar, ativar/desativar
+
+2. **Frontend - Páginas**:
+   - `/cadastro-parceiro-oficial` - Formulário de criação de conta
+   - `/dashboard/parceiro-oficial` - Dashboard do parceiro (sem comissão)
+   - `/convite/{codigo}` - Página de convite rastreável
+   - `/admin/parceiros-oficiais` - Painel admin para aprovar parceiros
+
+3. **Frontend - Login**:
+   - Nova aba "NR-1 Convite Parceiros Oficiais" no painel de login
+   - Ícone Star diferenciando dos demais
+   - Link "Criar Conta" para cadastro
+
+**Campos do cadastro:**
+- Nome Completo
+- Email
+- Telefone/WhatsApp
+- Cidade
+- Data de Nascimento
+- Senha
+
+**Funcionalidades do Dashboard:**
+- Link de convite personalizado: `https://nr1-parceiros.preview.emergentagent.com/convite/{codigo}`
+- Botões: Compartilhar (WhatsApp/Email) e Registrar Envio
+- Pipeline de controle: Enviados, Pendentes, Interessados, Ativos
+- Vídeo de apresentação com slogan
+- Sem comissão (diferente de Empresa Parceira)
+
+**Credenciais de teste:**
+- Parceiro Oficial: `joao.teste@parceiro.com` / `Teste123!`
+
+---
+
 ## 📋 CHANGELOG (17/Março/2026) - VERIFICAÇÃO PÁGINA PARCEIROS ✅
 
 ### Tarefa Verificada: Página de Aquisição de Parceiros `/empresas-parceiras`

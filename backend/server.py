@@ -2626,6 +2626,10 @@ app.include_router(nr1_social_router)
 # Include Biblioteca de Evidências router
 app.include_router(biblioteca_evidencias_router.router, prefix="/api")
 
+# Include Parceiros Oficiais por Convite router
+from routes.parceiros_oficiais_convite import router as parceiros_oficiais_convite_router
+app.include_router(parceiros_oficiais_convite_router)
+
 
 # ==================== SCHEDULER SETUP ====================
 from scheduler import iniciar_scheduler, parar_scheduler

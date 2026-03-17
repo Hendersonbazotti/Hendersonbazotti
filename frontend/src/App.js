@@ -205,6 +205,10 @@ import TelemedicinaSolicitacoesRHPage from './pages/admin/TelemedicinaSolicitaco
 import TelemedicinaSolicitacoesAdminPage from './pages/admin/TelemedicinaSolicitacoesAdminPage';
 import LandingPageParceiros from './pages/LandingPageParceiros';
 import CadastroParceiro from './pages/CadastroParceiro';
+import CadastroParceiroOficialPage from './pages/CadastroParceiroOficialPage';
+import DashboardParceiroOficialPage from './pages/DashboardParceiroOficialPage';
+import AdminParceirosOficiaisPage from './pages/admin/AdminParceirosOficiaisPage';
+import ConviteParceiroPage from './pages/ConviteParceiroPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DemoModeProvider } from './context/DemoModeContext';
@@ -337,6 +341,9 @@ function App() {
             {/* Empresas Parceiras - Formulário unificado */}
             <Route path="/empresas-parceiras" element={<EmpresasParceirasPage />} />
             <Route path="/cadastro-parceiro" element={<CadastroParceiro />} />
+            {/* Parceiros Oficiais por Convite */}
+            <Route path="/cadastro-parceiro-oficial" element={<CadastroParceiroOficialPage />} />
+            <Route path="/convite/:codigo" element={<ConviteParceiroPage />} />
             {/* Representantes Autônomos */}
             <Route path="/cadastro-representante" element={<CadastroRepresentantePage />} />
             {/* Partner Pages - Nova Landing Page Unificada */}
@@ -544,6 +551,15 @@ function App() {
                 </PrivateRoute>
               } 
             />
+            {/* Admin Parceiros Oficiais por Convite */}
+            <Route 
+              path="/admin/parceiros-oficiais" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminParceirosOficiaisPage />
+                </PrivateRoute>
+              } 
+            />
             {/* Trial Pipeline */}
             <Route 
               path="/admin/trial-pipeline" 
@@ -693,6 +709,11 @@ function App() {
                   <GuiaParceiroPage />
                 </PrivateRoute>
               } 
+            />
+            {/* Dashboard Parceiro Oficial por Convite */}
+            <Route 
+              path="/dashboard/parceiro-oficial" 
+              element={<DashboardParceiroOficialPage />}
             />
             {/* Dashboard Colaborador */}
             <Route 

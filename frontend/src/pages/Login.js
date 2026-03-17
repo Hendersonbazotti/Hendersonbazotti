@@ -5,9 +5,10 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, Handshake, Users, Shield, Eye, EyeOff, User, Scale, Play, Crown } from 'lucide-react';
+import { Building2, Handshake, Users, Shield, Eye, EyeOff, User, Scale, Play, Crown, Star } from 'lucide-react';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
+import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -87,6 +88,16 @@ function Login() {
       registerText: 'Acesso exclusivo para advogados vinculados',
       registerLabel: null
     },
+    { 
+      id: 'parceiro_oficial', 
+      label: 'NR-1 Convite Parceiros Oficiais', 
+      icon: Star, 
+      description: 'Parceiros Oficiais por Convite',
+      registerLink: '/cadastro-parceiro-oficial',
+      registerText: 'Quer ser um Parceiro Oficial?',
+      registerLabel: 'Criar Conta',
+      isParceiroOficial: true
+    },
   ];
 
   const handleSubmit = async (e) => {
@@ -94,6 +105,22 @@ function Login() {
     setLoading(true);
 
     try {
+      // Special handling for Parceiro Oficial
+      if (activeTab === 'parceiro_oficial') {
+        const response = await axios.post(`${API}/api/parceiros-oficiais-convite/login`, {
+          email,
+          senha: password
+        });
+        
+        if (response.data.success) {
+          localStorage.setItem('parceiro_oficial', JSON.stringify(response.data.parceiro));
+          localStorage.setItem('parceiro_oficial_token', response.data.token);
+          toast.success('Login realizado com sucesso!');
+          navigate('/dashboard/parceiro-oficial', { replace: true });
+          return;
+        }
+      }
+
       // Map tab ID to panel name expected by backend
       const panelMap = {
         'empresa': 'empresa',

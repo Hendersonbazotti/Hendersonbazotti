@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock
+  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock, Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -111,6 +111,13 @@ function AdminSidebar({ badges: propBadges }) {
                 {badges.parceiros_pendentes}
               </span>
             )}
+          </Link>
+          <Link 
+            to="/admin/parceiros-oficiais" 
+            className={`flex items-center px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/parceiros-oficiais') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
+          >
+            <Star className="h-4 w-4 inline mr-2" />
+            Parceiros Oficiais Convite
           </Link>
           <Link 
             to="/admin/trial-pipeline" 
