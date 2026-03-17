@@ -61,21 +61,22 @@ async def get_empresas_clientes(
                 {'email': {'$regex': search, '$options': 'i'}}
             ]
         
-        # Get total count for pagination
-        total = db.empresas.count_documents(query)
+        # Get total count for pagination (async)
+        total = await db.empresas.count_documents(query)
         total_pages = max(1, (total + limit - 1) // limit)
         
-        # Get paginated results
+        # Get paginated results (async)
         skip = (page - 1) * limit
-        empresas = list(db.empresas.find(query).skip(skip).limit(limit).sort('created_at', -1))
+        cursor = db.empresas.find(query).skip(skip).limit(limit).sort('created_at', -1)
+        empresas = await cursor.to_list(length=limit)
         
-        # Get stats
+        # Get stats (async)
         stats = {
-            'total': db.empresas.count_documents({}),
-            'ativas': db.empresas.count_documents({'status': 'ativa'}),
-            'pendentes': db.empresas.count_documents({'status': 'pendente'}),
-            'inadimplentes': db.empresas.count_documents({'status': 'inadimplente'}),
-            'bloqueadas': db.empresas.count_documents({'status': 'bloqueada'})
+            'total': await db.empresas.count_documents({}),
+            'ativas': await db.empresas.count_documents({'status': 'ativa'}),
+            'pendentes': await db.empresas.count_documents({'status': 'pendente'}),
+            'inadimplentes': await db.empresas.count_documents({'status': 'inadimplente'}),
+            'bloqueadas': await db.empresas.count_documents({'status': 'bloqueada'})
         }
         
         # Add indicador info to each empresa
@@ -84,10 +85,16 @@ async def get_empresas_clientes(
                 indicador = None
                 # Try to find in different collections
                 for collection in ['contabilidades', 'empresas_parceiras', 'representantes']:
-                    indicador = db[collection].find_one({'_id': ObjectId(empresa['indicado_por'])} if ObjectId.is_valid(str(empresa['indicado_por'])) else {'codigo_indicacao': empresa['indicado_por']})
-                    if indicador:
-                        empresa['indicado_por_nome'] = indicador.get('nome') or indicador.get('razao_social')
-                        break
+                    try:
+                        if ObjectId.is_valid(str(empresa['indicado_por'])):
+                            indicador = await db[collection].find_one({'_id': ObjectId(empresa['indicado_por'])})
+                        else:
+                            indicador = await db[collection].find_one({'codigo_indicacao': empresa['indicado_por']})
+                        if indicador:
+                            empresa['indicado_por_nome'] = indicador.get('nome') or indicador.get('razao_social')
+                            break
+                    except:
+                        continue
         
         return {
             'empresas': serialize_doc(empresas),
@@ -106,13 +113,13 @@ async def get_empresas_clientes(
 async def block_empresa(empresa_id: str, data: dict = {}):
     """Block a client company"""
     try:
-        result = db.empresas.update_one(
+        result = await db.empresas.update_one(
             {'_id': ObjectId(empresa_id)},
             {
                 '$set': {
                     'status': 'bloqueada',
                     'motivo_bloqueio': data.get('reason', 'Bloqueado pelo administrador'),
-                    'bloqueado_em': datetime.utcnow(),
+                    'bloqueado_em': datetime.now(timezone.utc),
                     'bloqueado_por': 'admin'
                 }
             }
@@ -132,13 +139,13 @@ async def block_empresa(empresa_id: str, data: dict = {}):
 async def unblock_empresa(empresa_id: str):
     """Unblock a client company"""
     try:
-        result = db.empresas.update_one(
+        result = await db.empresas.update_one(
             {'_id': ObjectId(empresa_id)},
             {
                 '$set': {
                     'status': 'ativa',
                     'motivo_bloqueio': None,
-                    'desbloqueado_em': datetime.utcnow()
+                    'desbloqueado_em': datetime.now(timezone.utc)
                 }
             }
         )

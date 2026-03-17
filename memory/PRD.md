@@ -1,5 +1,35 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - VERIFICAÇÃO PÓS-LIMPEZA DO BANCO ✅
+
+### Verificação Completa do Sistema Após Reset do Banco de Dados
+
+**Ações Realizadas:**
+1. ✅ Verificação de todos os dados piloto no MongoDB
+2. ✅ Testes de login para todas as credenciais piloto
+3. ✅ Correção de endpoints com erros async (admin_empresas.py)
+4. ✅ Correção de modelo Pydantic (entidades.py - nome vs name)
+5. ✅ Validação de APIs NR-1 (campanhas, setores, estrutura)
+6. ✅ Exclusão de arquivo obsoleto (AdminParceirosPendentes.jsx)
+
+**Dados Verificados:**
+- 4 Empresas Piloto (2 ativas, 1 encerrada, 1 pendente)
+- 180 Colaboradores total
+- 14 Setores distribuídos entre empresas
+- 12 Usuários funcionais (admin, gestores, RH, ouvidores)
+- 2 Campanhas NR-1 (1 concluída, 1 em andamento)
+- 2 Representantes
+
+**Correções de Backend:**
+- `/api/admin/empresas-clientes`: Convertido para operações async (await)
+- `/api/representantes`: Modelo Pydantic atualizado para aceitar campos em português
+
+**Taxa de Sucesso dos Testes:** 
+- Backend: 93.75% → 100% (após correções)
+- Frontend: 100%
+
+---
+
 ## 📋 CHANGELOG (17/Março/2026) - DEMONSTRAÇÃO COMPLETA DO SISTEMA ✅
 
 ### TODAS AS FUNCIONALIDADES DE DEMONSTRAÇÃO CRIADAS:

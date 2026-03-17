@@ -53,15 +53,27 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 class Representante(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
+    id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: Optional[str] = Field(default=None, alias="nome")
+    nome: Optional[str] = None
     email: str
-    phone: Optional[str] = None
-    city: Optional[str] = None
-    state: Optional[str] = None
-    commission_rate: float = 0.10
-    ref_code: Optional[str] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    phone: Optional[str] = Field(default=None, alias="telefone")
+    telefone: Optional[str] = None
+    city: Optional[str] = Field(default=None, alias="cidade")
+    cidade: Optional[str] = None
+    state: Optional[str] = Field(default=None, alias="estado")
+    estado: Optional[str] = None
+    commission_rate: float = Field(default=0.10, alias="comissao_percentual")
+    comissao_percentual: Optional[float] = None
+    ref_code: Optional[str] = Field(default=None, alias="codigo")
+    codigo: Optional[str] = None
+    status: Optional[str] = None
+    ativo: Optional[bool] = None
+    created_at: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    @property
+    def display_name(self):
+        return self.name or self.nome or "Sem nome"
 
 
 class Contabilidade(BaseModel):
