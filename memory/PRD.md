@@ -1,5 +1,28 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - VERIFICAÇÃO PÁGINA PARCEIROS ✅
+
+### Tarefa Verificada: Página de Aquisição de Parceiros `/empresas-parceiras`
+
+**Status:** ✅ CONCLUÍDA (já implementada pelo agente anterior)
+
+**Elementos verificados via screenshot:**
+- ✅ Título: "NR-1 SOCIAL" com "Group COMPLIANCE PARCEIROS OFICIAIS"
+- ✅ Slogan: "Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na sua mão."
+- ✅ Tabela de Preços Escalonados:
+  - Até 100 colaboradores: **R$ 39,70** (Comissão: R$ 9,93)
+  - 101 a 500 colaboradores: **R$ 34,50** (Comissão: R$ 8,63)
+  - 501 a 1.000 colaboradores: **R$ 29,90** (Comissão: R$ 7,47)
+  - Acima de 1.001: **Condições Especiais** (botão "Falar com Gestor")
+- ✅ Simulador de Ganhos interativo funcionando
+- ✅ Vídeo de apresentação disponível
+- ✅ Botão CTA "Quero Ser Parceiro Oficial"
+- ✅ FAQ com perguntas frequentes atualizadas com os novos preços
+
+**Arquivo:** `/app/frontend/src/pages/EmpresasParceirasPage.jsx`
+
+---
+
 ## 📋 CHANGELOG (17/Março/2026) - ATUALIZAÇÃO GLOBAL DE PREÇOS ✅
 
 ### Preços Atualizados em TODOS os arquivos:
