@@ -295,7 +295,7 @@ function TelemedicinaPaginaB2B() {
         </div>
       </section>
 
-      {/* Seção 4: Familiares R$ 29,90 */}
+      {/* Seção 4: Familiares R$ 39,70 */}
       <section className="py-20 bg-gradient-to-b from-slate-900 to-slate-800" id="familiares">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
@@ -307,7 +307,7 @@ function TelemedicinaPaginaB2B() {
                     Opcional
                   </div>
                   <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-                    Familiares por R$ 29,90/mês
+                    Familiares por R$ 39,70/mês
                   </h2>
                   <p className="text-slate-300 mb-6 text-lg">
                     O colaborador pode incluir cônjuge, filhos e dependentes diretos 
@@ -333,7 +333,7 @@ function TelemedicinaPaginaB2B() {
                       <CheckCircle2 className="h-5 w-5 text-green-400 mt-0.5" />
                       <div>
                         <span className="text-white font-medium">Desconto em folha</span>
-                        <p className="text-slate-400 text-sm">R$ 29,90 por familiar/mês, com export por competência</p>
+                        <p className="text-slate-400 text-sm">R$ 39,70 por familiar/mês, com export por competência</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -350,8 +350,8 @@ function TelemedicinaPaginaB2B() {
                   <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 text-center">
                     <p className="text-slate-400 text-sm mb-1">Apenas</p>
                     <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-4xl font-bold text-white">R$ 29</span>
-                      <span className="text-xl text-slate-400">,90</span>
+                      <span className="text-4xl font-bold text-white">R$ 39</span>
+                      <span className="text-xl text-slate-400">,70</span>
                     </div>
                     <p className="text-slate-400 text-sm">por familiar/mês</p>
                     <p className="text-rose-400 text-xs mt-2">Desconto em folha</p>
