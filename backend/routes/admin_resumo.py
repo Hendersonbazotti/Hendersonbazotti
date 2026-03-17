@@ -169,3 +169,40 @@ def get_resumo_geral():
         "parceiros_oficiais": parceiros_oficiais,
         "stats": stats
     }
+
+
+@router.get("/senhas-empresas-ativas")
+def get_senhas_empresas_ativas():
+    """Retorna senhas de todas as empresas ativas"""
+    
+    empresas = []
+    
+    # Buscar empresas ativas
+    empresas_cursor = db.empresas.find({"status": {"$in": ["ativo", "ativa"]}}).sort("nome_fantasia", 1)
+    
+    for emp in empresas_cursor:
+        empresa_id = str(emp["_id"])
+        
+        # Buscar usuários da empresa
+        usuarios = []
+        users_cursor = db.users.find({"empresa_id": empresa_id})
+        for u in users_cursor:
+            usuarios.append({
+                "email": u.get("email"),
+                "cargo": u.get("cargo") or u.get("role", "Usuário"),
+                "nome": u.get("nome") or u.get("name"),
+                "senha": u.get("senha_texto") or u.get("password_text") or "Piloto@2026"
+            })
+        
+        if usuarios:
+            empresas.append({
+                "id": empresa_id,
+                "nome": emp.get("nome_fantasia") or emp.get("razao_social") or emp.get("nome"),
+                "cnpj": emp.get("cnpj"),
+                "status": emp.get("status"),
+                "total_colaboradores": db.colaboradores.count_documents({"empresa_id": empresa_id}),
+                "segmento": emp.get("segmento"),
+                "usuarios": usuarios
+            })
+    
+    return {"empresas": empresas}

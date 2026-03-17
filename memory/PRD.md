@@ -1,5 +1,62 @@
 # NR-1 SOCIAL - PRD Atualizado (Março/2026)
 
+## 📋 CHANGELOG (17/Março/2026) - DEMONSTRAÇÃO COMPLETA DO SISTEMA ✅
+
+### TODAS AS FUNCIONALIDADES DE DEMONSTRAÇÃO CRIADAS:
+
+#### 1. Página de Senhas no Admin (`/admin/senhas`)
+- Lista de todas empresas ativas com usuários e senhas
+- Botão para copiar individual ou todas credenciais
+- Link destacado em amarelo no sidebar
+
+#### 2. Campanhas NR-1 Completas
+**Cooperativa Lar Piloto - Campanha CONCLUÍDA:**
+- 10 perguntas sobre riscos psicossociais
+- 100% de participação (100 respostas)
+- Setor Produção identificado como **ALTO RISCO** (score 75)
+- Relatórios e plano de ação gerados
+
+**Supermercado Piloto - Campanha EM ANDAMENTO:**
+- 60% de participação (48 respostas de 80)
+- Perguntas visíveis no portal do colaborador
+- Lembretes enviados
+
+#### 3. Atas de Reunião Pré e Pós Campanha
+- Ata de Abertura (PRE): texto explicativo, deliberações, compromissos
+- Ata de Encerramento (POS): resultados, ações deliberadas, próximos passos
+- Sistema de assinaturas de todos os usuários da empresa
+
+#### 4. Trilha de Evidências - Setor de Alto Risco
+- **Setor Produção** identificado com ALTO RISCO
+- 10 agendamentos psicológicos criados
+- Logs de acompanhamento na trilha de evidências
+- Profissional responsável: Dra. Ana Paula - Psicóloga CRP 12/12345
+
+#### 5. Treinamentos de Gestores com Certificados
+- Treinamento "Liderança Humanizada" (8 horas)
+- 5 gestores participantes
+- Certificados emitidos com código único
+- Lista de presença assinada
+- Conteúdo programático documentado
+
+#### 6. Denúncias na Ouvidoria
+- **DEN-64B5FD58**: Assédio moral (anônima) - EM INVESTIGAÇÃO
+- **DEN-2BECF116**: EPIs inadequados (identificada) - RESOLVIDA com 6 procedimentos
+- **DEN-93144752**: Tratamento diferenciado (anônima) - PENDENTE
+- Cada denúncia com histórico de procedimentos do ouvidor
+
+#### 7. Eventos, Palestras e Notícias nos Portais
+- 4 eventos (SIPAT 2026, Ginástica Laboral)
+- 4 palestras (Estresse no trabalho, Comunicação Não-Violenta)
+- 6 notícias (parceria saúde, resultado campanha, calendário)
+
+#### 8. Famílias na Telemedicina
+- 88 dependentes cadastrados (Cooperativa + Supermercado)
+- Cônjuges, filhos, pais/mães
+- Habilitados para usar telemedicina
+
+---
+
 ## 📋 CHANGELOG (17/Março/2026) - EMPRESAS PILOTO E RESUMO GERAL ✅
 
 ### Criado: Página de Resumo Geral no Admin

@@ -209,6 +209,7 @@ import CadastroParceiroOficialPage from './pages/CadastroParceiroOficialPage';
 import DashboardParceiroOficialPage from './pages/DashboardParceiroOficialPage';
 import AdminParceirosOficiaisPage from './pages/admin/AdminParceirosOficiaisPage';
 import AdminResumoGeralPage from './pages/admin/AdminResumoGeralPage';
+import AdminSenhasPage from './pages/admin/AdminSenhasPage';
 import ConviteParceiroPage from './pages/ConviteParceiroPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -567,6 +568,15 @@ function App() {
               element={
                 <PrivateRoute role="admin">
                   <AdminResumoGeralPage />
+                </PrivateRoute>
+              } 
+            />
+            {/* Admin Senhas */}
+            <Route 
+              path="/admin/senhas" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminSenhasPage />
                 </PrivateRoute>
               } 
             />

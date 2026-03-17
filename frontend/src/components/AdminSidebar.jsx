@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock, Star
+  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock, Star, Key
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -63,6 +63,13 @@ function AdminSidebar({ badges: propBadges }) {
           >
             <Building2 className="h-4 w-4 inline mr-2" />
             Resumo Geral
+          </Link>
+          <Link 
+            to="/admin/senhas" 
+            className={`block px-4 py-2 rounded text-amber-400 hover:text-amber-300 ${isActive('/admin/senhas') ? 'bg-slate-800 text-amber-300' : 'hover:bg-slate-800'}`}
+          >
+            <Key className="h-4 w-4 inline mr-2" />
+            Senhas
           </Link>
           <Link 
             to="/relatorios" 
