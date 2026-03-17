@@ -365,14 +365,23 @@ async def login(credentials: UserLogin, request: Request):
         allowed_panel = user_doc.get("allowed_panel", "")
         
         panel_role_mapping = {
-            "empresa": ["empresa", "rh", "admin_empresa", "colaborador", "empresa_empresa"],
+            "empresa": ["empresa", "rh", "admin_empresa", "colaborador", "empresa_empresa", "admin", "gestor", "ouvidor"],
             "empresa_parceira": ["empresa_parceira"],
             "parceiro": ["contabilidade", "parceiro"],
             "representante": ["representante"],
-            "ouvidoria": ["ouvidoria"],
+            "ouvidoria": ["ouvidoria", "ouvidor"],
             "advogado": ["advogado"],
             "admin": ["admin", "superadmin", "super_admin"]
         }
+        
+        # SEGURANÇA: Usuários com empresa_id NÃO podem acessar o painel admin geral
+        if credentials.panel == "admin":
+            user_empresa_id = user_doc.get("empresa_id")
+            if user_empresa_id:
+                raise HTTPException(
+                    status_code=403, 
+                    detail="Acesso negado. Usuários de empresas não podem acessar o painel administrativo geral. Use o Painel Empresa."
+                )
         
         if allowed_panel and allowed_panel != credentials.panel:
             panel_names = {
