@@ -176,31 +176,24 @@ async def listar_documentos(
     
     user = await get_user_from_token(credentials)
     
-    # Construir filtro
-    filtro = {"company_id": company_id}
-    # Também aceitar empresa_id para compatibilidade com seed
-    filtro_alt = {"empresa_id": company_id}
+    # Construir filtro - aceitar ambos company_id e empresa_id
+    filtro = {"$or": [{"company_id": company_id}, {"empresa_id": company_id}]}
     
     if type:
         filtro["type"] = type
-        filtro_alt["type"] = type
     if status:
         filtro["status"] = status
-        filtro_alt["status"] = status
     if sector_id:
         filtro["sector_id"] = sector_id
-        filtro_alt["sector_id"] = sector_id
     if period:
         filtro["period_ref"] = period
-        filtro_alt["period_ref"] = period
     if search:
         search_filter = [
             {"title": {"$regex": search, "$options": "i"}},
             {"description": {"$regex": search, "$options": "i"}},
             {"tags": {"$in": [search]}}
         ]
-        filtro["$or"] = search_filter
-        filtro_alt["$or"] = search_filter
+        filtro["$and"] = [{"$or": search_filter}]
     
     # Buscar documentos da collection principal
     documentos = await db.evidencias_documentos.find(
@@ -208,40 +201,16 @@ async def listar_documentos(
         {"_id": 0}
     ).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     
-    # Se não encontrar, tentar a collection alternativa (evidencias_nr1_documentos)
-    if not documentos:
-        documentos = await db.evidencias_nr1_documentos.find(
-            filtro_alt,
-            {"_id": 0}
-        ).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
-    
-    # Contar total (ambas collections)
+    # Contar total
     total = await db.evidencias_documentos.count_documents(filtro)
-    if total == 0:
-        total = await db.evidencias_nr1_documentos.count_documents(filtro_alt)
     
-    # Estatísticas
-    def count_docs(status_val):
-        return db.evidencias_documentos.count_documents({**filtro, "status": status_val})
+    # Estatísticas com filtro base
+    base_filtro = {"$or": [{"company_id": company_id}, {"empresa_id": company_id}]}
     
-    def count_docs_alt(status_val):
-        return db.evidencias_nr1_documentos.count_documents({**filtro_alt, "status": status_val})
-    
-    draft_count = await count_docs("draft")
-    if draft_count == 0:
-        draft_count = await count_docs_alt("draft")
-    
-    sent_count = await count_docs("sent_for_signature")
-    if sent_count == 0:
-        sent_count = await count_docs_alt("sent_for_signature")
-    
-    signed_count = await count_docs("signed")
-    if signed_count == 0:
-        signed_count = await count_docs_alt("signed")
-    
-    partial_count = await count_docs("partially_signed")
-    if partial_count == 0:
-        partial_count = await count_docs_alt("partially_signed")
+    draft_count = await db.evidencias_documentos.count_documents({**base_filtro, "status": "draft"})
+    sent_count = await db.evidencias_documentos.count_documents({**base_filtro, "status": "sent_for_signature"})
+    signed_count = await db.evidencias_documentos.count_documents({**base_filtro, "status": "signed"})
+    partial_count = await db.evidencias_documentos.count_documents({**base_filtro, "status": "partially_signed"})
     
     stats = {
         "total": total,
