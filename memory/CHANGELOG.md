@@ -1,5 +1,39 @@
 # NR-1 SOCIAL - CHANGELOG
 
+## [2026-03-18] Portal do Colaborador - Página de Documentos e Assinatura ✅
+
+### Novas Funcionalidades
+
+1. **Página de Documentos Completa** (`/portal-colaborador/documentos`)
+   - Stats Cards: Pendentes, Assinados, Total
+   - Lista de documentos pendentes com prazo e setor
+   - Histórico de documentos assinados
+   - Botão "Assinar" para cada documento
+
+2. **Modal de Assinatura com SIM/NÃO**
+   - Radio buttons: "SIM, confirmo" e "NÃO participei"
+   - Justificativa obrigatória quando "NÃO" selecionado
+   - Aviso legal sobre registro para auditoria NR-1
+   - Botões "Cancelar" e "Confirmar Assinatura"
+
+3. **Backend - Novos Endpoints**
+   - `GET /api/portal-colaborador/documentos/{empresa_id}/{colaborador_id}`
+   - `POST /api/portal-colaborador/documentos/assinar`
+   - Suporte para assinatura de responsável e colaborador
+
+### Correções
+- Fix: Duplicação de endpoints familiares
+- Fix: Response de familiares no frontend
+- Fix: Hash de senha colaborador (sha256)
+
+### Testes
+- **Testing Agent**: 100% backend, 100% frontend
+- Relatório: `/app/test_reports/iteration_77.json`
+
+---
+
+
+
 ## [2026-03-14] Bugs P3 Corrigidos ✅
 
 ### Bugs Corrigidos
