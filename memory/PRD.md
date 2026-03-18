@@ -190,7 +190,7 @@
 - Senha
 
 **Funcionalidades do Dashboard:**
-- Link de convite personalizado: `https://data-sync-23.preview.emergentagent.com/convite/{codigo}`
+- Link de convite personalizado: `https://crisis-demo-ready.preview.emergentagent.com/convite/{codigo}`
 - Botões: Compartilhar (WhatsApp/Email) e Registrar Envio
 - Pipeline de controle: Enviados, Pendentes, Interessados, Ativos
 - Vídeo de apresentação com slogan

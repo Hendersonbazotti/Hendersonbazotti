@@ -1,0 +1,114 @@
+{
+  "summary": "Portal Colaborador Documents and Signature Flow - All features working correctly. Login, document listing, signature modal with SIM/NÃO options, mandatory justification for NÃO - all tested and verified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "All portal pages", "issues": ["Cookie consent modal reappears on navigation (minor UX)"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_portal_documentos.py",
+    "/app/test_reports/pytest/pytest_portal_documentos.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "PortalDocumentosPage.jsx: Clean implementation with stats cards, pending/signed document sections, and signature modal",
+    "Signature modal correctly implements SIM/NÃO radio options with mandatory justification for NÃO",
+    "Backend endpoint /api/portal-colaborador/documentos/{empresa_id}/{colaborador_id} returns documents correctly",
+    "Backend endpoint /api/portal-colaborador/documentos/assinar handles signature submissions"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_portal_documentos.py"
+  ],
+  "success_rate": {
+    "backend": "100% (6/6 tests passed)",
+    "frontend": "100% - All UI flows verified"
+  },
+  "test_credentials": {
+    "portal_colaborador": {
+      "email": "colaborador1@empresa.piloto.com",
+      "senha": "Colab@2026"
+    },
+    "colaborador_id": "69b99a199d29e42a090b12f7",
+    "empresa_id": "69b93b88105343918ed84f8d"
+  },
+  "seed_data_creation": "1 pending document 'Plano de Ação - Treinamento de Segurança' created for colaborador with 10-day deadline",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Portal Colaborador document signature flow fully tested. Key endpoints: POST /api/portal-colaborador/login, GET /api/portal-colaborador/documentos/{empresa_id}/{colaborador_id}, POST /api/portal-colaborador/documentos/assinar. Frontend route: /portal-colaborador/documentos. Signature modal has SIM/NÃO options with mandatory justification for NÃO.",
+  "verified_features": [
+    {
+      "feature": "Portal Colaborador Login",
+      "status": "PASS",
+      "credentials": "colaborador1@empresa.piloto.com / Colab@2026",
+      "notes": "Successfully logs in and navigates to /portal-colaborador/home"
+    },
+    {
+      "feature": "Portal Home Page",
+      "status": "PASS",
+      "route": "/portal-colaborador/home",
+      "notes": "Shows welcome banner, quick actions (Telemedicina, Meu Cadastro, Certificados, Documentos, Galeria, Familiares), pending documents section"
+    },
+    {
+      "feature": "Documents API Endpoint",
+      "status": "PASS",
+      "endpoint": "GET /api/portal-colaborador/documentos/{empresa_id}/{colaborador_id}",
+      "notes": "Returns list of documents with status (pendente_assinatura/assinado), tipo_assinatura (colaborador/responsavel), prazo"
+    },
+    {
+      "feature": "Documents Page UI",
+      "status": "PASS",
+      "route": "/portal-colaborador/documentos",
+      "notes": "Shows stats cards (Pendentes: 1, Assinados: 0, Total: 1), pending documents section, history section"
+    },
+    {
+      "feature": "Pending Document Display",
+      "status": "PASS",
+      "notes": "Document 'Plano de Ação - Treinamento de Segurança' displayed with Setor, Campanha, Recebido date, Prazo, and 'Assinar' button"
+    },
+    {
+      "feature": "Signature Modal Opens",
+      "status": "PASS",
+      "notes": "Clicking 'Assinar' button opens modal with document details"
+    },
+    {
+      "feature": "Signature Modal - SIM Option",
+      "status": "PASS",
+      "notes": "Radio option 'SIM, confirmo' available"
+    },
+    {
+      "feature": "Signature Modal - NÃO Option",
+      "status": "PASS",
+      "notes": "Radio option 'NÃO participei' available"
+    },
+    {
+      "feature": "Mandatory Justification for NÃO",
+      "status": "PASS",
+      "notes": "When NÃO is selected, 'Justificativa (obrigatório) *' text field appears. Error toast shown if confirming without justification"
+    },
+    {
+      "feature": "Confirmar Assinatura Button",
+      "status": "PASS",
+      "notes": "Button 'Confirmar Assinatura' available in modal footer"
+    },
+    {
+      "feature": "Cancel Button",
+      "status": "PASS",
+      "notes": "Button 'Cancelar' closes modal"
+    },
+    {
+      "feature": "Legal Disclaimer",
+      "status": "PASS",
+      "notes": "Legal text about data registration for audit and NR-1 compliance displayed in modal"
+    }
+  ],
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  }
+}

@@ -416,47 +416,8 @@ async def responder_avaliacao_nr1(campanha_id: str, request: Request):
     return {"success": True, "message": "Resposta registrada com sucesso"}
 
 
-@router.get("/familiares/{colaborador_id}")
-async def get_familiares(colaborador_id: str):
-    """Buscar familiares cadastrados pelo colaborador"""
-    if db is None:
-        return []
-    
-    familiares = await db.portal_familiares.find(
-        {"colaborador_id": colaborador_id},
-        {"_id": 0}
-    ).to_list(100)
-    
-    return familiares
-
-@router.post("/familiares")
-async def cadastrar_familiar(data: FamiliarRequest):
-    """Cadastrar familiar para telemedicina"""
-    if db is None:
-        raise HTTPException(status_code=500, detail="Database não configurado")
-    
-    # Verificar se CPF já existe
-    existing = await db.portal_familiares.find_one({"cpf": data.cpf})
-    if existing:
-        raise HTTPException(status_code=400, detail="Este CPF já está cadastrado")
-    
-    familiar = {
-        "id": str(uuid.uuid4()),
-        "nome_completo": data.nome_completo,
-        "cpf": data.cpf,
-        "data_nascimento": data.data_nascimento,
-        "parentesco": data.parentesco,
-        "email": data.email,
-        "telefone": data.telefone,
-        "colaborador_id": data.colaborador_id,
-        "empresa_id": data.empresa_id,
-        "status": "pendente",  # pendente, aprovado, rejeitado
-        "created_at": datetime.now(timezone.utc)
-    }
-    
-    await db.portal_familiares.insert_one(familiar)
-    
-    return {"success": True, "message": "Familiar cadastrado. Aguarde aprovação do RH."}
+# NOTA: Endpoints de familiares movidos para seção "FAMILIARES" abaixo (linhas 1369+)
+# para evitar duplicação de rotas
 
 @router.post("/denuncia")
 async def enviar_denuncia(data: DenunciaRequest):
@@ -944,7 +905,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://data-sync-23.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://crisis-demo-ready.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 
@@ -1428,10 +1389,268 @@ async def listar_galeria(empresa_id: str):
 
 @router.get("/documentos/{empresa_id}/{colaborador_id}")
 async def listar_documentos_colaborador(empresa_id: str, colaborador_id: str):
-    """Lista documentos do colaborador"""
-    documentos = await db.documentos_colaborador.find(
-        {"empresa_id": empresa_id, "colaborador_id": colaborador_id},
-        {"_id": 0}
-    ).sort("data_envio", -1).to_list(100)
+    """
+    Lista documentos do colaborador.
+    Combina documentos pendentes de assinatura e documentos já assinados.
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    logger.info(f"[DOCS] Buscando documentos para colaborador_id={colaborador_id}, empresa_id={empresa_id}")
+    
+    # Buscar dados do colaborador
+    colaborador = await db.portal_colaboradores.find_one({"id": colaborador_id}, {"_id": 0})
+    logger.info(f"[DOCS] Colaborador encontrado: {colaborador is not None}")
+    
+    documentos = []
+    
+    # 1. Buscar documentos pendentes (do endpoint documentos-pendentes)
+    if colaborador:
+        colaborador_cpf = colaborador.get("cpf", "").replace(".", "").replace("-", "")
+        colaborador_email = colaborador.get("email", "").lower()
+        
+        logger.info(f"[DOCS] CPF: {colaborador_cpf}, Email: {colaborador_email}")
+        
+        # Documentos como responsável
+        docs_responsavel = await db.documentos_plano_acao.find({
+            "empresa_id": empresa_id,
+            "etapa": "aguardando_responsavel",
+            "$or": [
+                {"responsavel_cpf": colaborador_cpf},
+                {"responsavel_email": colaborador_email}
+            ]
+        }, {"_id": 0}).to_list(50)
+        
+        logger.info(f"[DOCS] Docs como responsável: {len(docs_responsavel)}")
+        
+        for doc in docs_responsavel:
+            documentos.append({
+                "id": doc.get("id"),
+                "titulo": doc.get("titulo", "Plano de Ação - " + doc.get("setor_nome", "Setor")),
+                "tipo": "plano_acao",
+                "status": "pendente_assinatura",
+                "tipo_assinatura": "responsavel",
+                "data_envio": doc.get("created_at"),
+                "prazo": doc.get("prazo_responsavel"),
+                "setor_nome": doc.get("setor_nome"),
+                "campanha_nome": doc.get("campanha_nome"),
+                "acoes": doc.get("acoes_recomendadas", [])
+            })
+        
+        # Documentos como colaborador
+        docs_colaborador = await db.documentos_plano_acao_colaboradores.find({
+            "colaborador_id": colaborador_id,
+            "status": "pendente"
+        }, {"_id": 0}).to_list(50)
+        
+        logger.info(f"[DOCS] Docs como colaborador: {len(docs_colaborador)}")
+        
+        for doc_colab in docs_colaborador:
+            doc_principal = await db.documentos_plano_acao.find_one(
+                {"id": doc_colab.get("documento_id")},
+                {"_id": 0}
+            )
+            if doc_principal:
+                documentos.append({
+                    "id": doc_colab.get("id"),
+                    "documento_id": doc_colab.get("documento_id"),
+                    "titulo": doc_principal.get("titulo", "Plano de Ação - " + doc_principal.get("setor_nome", "Setor")),
+                    "tipo": "plano_acao",
+                    "status": "pendente_assinatura",
+                    "tipo_assinatura": "colaborador",
+                    "data_envio": doc_colab.get("created_at"),
+                    "prazo": doc_colab.get("prazo_assinatura"),
+                    "setor_nome": doc_principal.get("setor_nome"),
+                    "campanha_nome": doc_principal.get("campanha_nome")
+                })
+    
+    # 2. Buscar documentos já assinados
+    docs_assinados = await db.documentos_colaborador.find({
+        "empresa_id": empresa_id,
+        "colaborador_id": colaborador_id
+    }, {"_id": 0}).to_list(100)
+    
+    for doc in docs_assinados:
+        documentos.append({
+            "id": doc.get("id"),
+            "titulo": doc.get("titulo"),
+            "tipo": doc.get("tipo", "documento"),
+            "status": doc.get("status", "assinado"),
+            "data_envio": doc.get("data_envio"),
+            "data_assinatura": doc.get("data_assinatura"),
+            "resposta": doc.get("resposta")
+        })
+    
+    # Ordenar por status (pendentes primeiro) e data
+    documentos.sort(key=lambda x: (0 if x.get("status") == "pendente_assinatura" else 1, x.get("data_envio", "") or ""), reverse=False)
     
     return {"documentos": documentos}
+
+
+# ============ ASSINATURA DE DOCUMENTOS ============
+
+class AssinaturaDocumentoRequest(BaseModel):
+    documento_id: str
+    colaborador_id: str
+    tipo_assinatura: str  # 'responsavel' ou 'colaborador'
+    resposta: str  # 'sim' ou 'nao'
+    observacao: Optional[str] = None
+
+
+@router.post("/documentos/assinar")
+async def assinar_documento(data: AssinaturaDocumentoRequest):
+    """
+    Assinar documento do portal.
+    
+    Tipos de assinatura:
+    - responsavel: Responsável do setor confirma que executou as ações
+    - colaborador: Colaborador confirma que participou das ações (SIM/NÃO)
+    """
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database não configurado")
+    
+    now = datetime.now(timezone.utc)
+    
+    if data.tipo_assinatura == "responsavel":
+        # Buscar documento
+        doc = await db.documentos_plano_acao.find_one({"id": data.documento_id})
+        if not doc:
+            raise HTTPException(status_code=404, detail="Documento não encontrado")
+        
+        if doc.get("etapa") != "aguardando_responsavel":
+            raise HTTPException(status_code=400, detail="Documento não está aguardando assinatura do responsável")
+        
+        # Registrar assinatura do responsável
+        await db.documentos_plano_acao.update_one(
+            {"id": data.documento_id},
+            {"$set": {
+                "etapa": "aguardando_colaboradores",
+                "assinatura_responsavel": {
+                    "colaborador_id": data.colaborador_id,
+                    "data_hora": now.isoformat(),
+                    "ip": "portal",
+                    "resposta": data.resposta,
+                    "observacao": data.observacao
+                },
+                "updated_at": now.isoformat()
+            }}
+        )
+        
+        # Criar documentos para cada colaborador do setor
+        setor_id = doc.get("setor_id")
+        if setor_id:
+            colaboradores_setor = await db.portal_colaboradores.find({
+                "empresa_id": doc.get("empresa_id"),
+                "setor_id": setor_id,
+                "status": "aprovado"
+            }, {"_id": 0}).to_list(500)
+            
+            prazo_colaborador = (now + timedelta(days=10)).isoformat()
+            
+            for colab in colaboradores_setor:
+                if colab.get("id") != data.colaborador_id:  # Não criar para o responsável
+                    doc_colab = {
+                        "id": str(uuid.uuid4()),
+                        "documento_id": data.documento_id,
+                        "colaborador_id": colab.get("id"),
+                        "colaborador_nome": colab.get("nome_completo"),
+                        "colaborador_email": colab.get("email"),
+                        "empresa_id": doc.get("empresa_id"),
+                        "setor_id": setor_id,
+                        "status": "pendente",
+                        "prazo_assinatura": prazo_colaborador,
+                        "created_at": now.isoformat()
+                    }
+                    await db.documentos_plano_acao_colaboradores.insert_one(doc_colab)
+        
+        return {
+            "success": True,
+            "message": "Documento assinado e enviado para colaboradores do setor"
+        }
+    
+    elif data.tipo_assinatura == "colaborador":
+        # Buscar documento do colaborador
+        doc_colab = await db.documentos_plano_acao_colaboradores.find_one({"id": data.documento_id})
+        if not doc_colab:
+            raise HTTPException(status_code=404, detail="Documento não encontrado")
+        
+        if doc_colab.get("status") != "pendente":
+            raise HTTPException(status_code=400, detail="Documento já foi assinado")
+        
+        # Registrar resposta
+        await db.documentos_plano_acao_colaboradores.update_one(
+            {"id": data.documento_id},
+            {"$set": {
+                "status": "assinado",
+                "resposta": data.resposta,
+                "observacao": data.observacao,
+                "data_assinatura": now.isoformat(),
+                "updated_at": now.isoformat()
+            }}
+        )
+        
+        # Salvar cópia no histórico do colaborador
+        doc_principal = await db.documentos_plano_acao.find_one(
+            {"id": doc_colab.get("documento_id")},
+            {"_id": 0}
+        )
+        
+        doc_historico = {
+            "id": str(uuid.uuid4()),
+            "documento_original_id": data.documento_id,
+            "titulo": doc_principal.get("titulo", "Plano de Ação") if doc_principal else "Plano de Ação",
+            "tipo": "plano_acao",
+            "colaborador_id": data.colaborador_id,
+            "empresa_id": doc_colab.get("empresa_id"),
+            "status": "assinado",
+            "resposta": data.resposta,
+            "observacao": data.observacao,
+            "data_envio": doc_colab.get("created_at"),
+            "data_assinatura": now.isoformat(),
+            "setor_nome": doc_principal.get("setor_nome") if doc_principal else None,
+            "campanha_nome": doc_principal.get("campanha_nome") if doc_principal else None,
+            "created_at": now.isoformat()
+        }
+        await db.documentos_colaborador.insert_one(doc_historico)
+        
+        # Verificar se todos os colaboradores já assinaram
+        doc_id = doc_colab.get("documento_id")
+        total_pendentes = await db.documentos_plano_acao_colaboradores.count_documents({
+            "documento_id": doc_id,
+            "status": "pendente"
+        })
+        
+        if total_pendentes == 0:
+            # Marcar documento principal como concluído
+            await db.documentos_plano_acao.update_one(
+                {"id": doc_id},
+                {"$set": {
+                    "etapa": "concluido",
+                    "data_conclusao": now.isoformat(),
+                    "updated_at": now.isoformat()
+                }}
+            )
+            
+            # Arquivar na Central de Evidências
+            if doc_principal:
+                evidencia = {
+                    "id": str(uuid.uuid4()),
+                    "documento_id": doc_id,
+                    "empresa_id": doc_principal.get("empresa_id"),
+                    "campanha_id": doc_principal.get("campanha_id"),
+                    "tipo": "plano_acao_assinado",
+                    "titulo": doc_principal.get("titulo", "Plano de Ação"),
+                    "setor_nome": doc_principal.get("setor_nome"),
+                    "status": "arquivado",
+                    "data_arquivamento": now.isoformat(),
+                    "created_at": now.isoformat()
+                }
+                await db.evidencias_documentos.insert_one(evidencia)
+        
+        return {
+            "success": True,
+            "message": "Documento assinado com sucesso"
+        }
+    
+    else:
+        raise HTTPException(status_code=400, detail="Tipo de assinatura inválido")

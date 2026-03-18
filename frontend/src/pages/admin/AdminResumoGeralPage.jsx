@@ -154,7 +154,7 @@ export default function AdminResumoGeralPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
           <Card className="bg-slate-800/50 border-slate-700">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
@@ -172,12 +172,40 @@ export default function AdminResumoGeralPage() {
           <Card className="bg-slate-800/50 border-slate-700">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-white">{data?.stats?.empresas_ativas || 0}</p>
+                  <p className="text-slate-500 text-sm">Empresas Ativas</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800/50 border-slate-700">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
                   <Handshake className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{data?.stats?.total_parceiras || 0}</p>
                   <p className="text-slate-500 text-sm">Empresas Parceiras</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800/50 border-slate-700">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 text-teal-400" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-white">{data?.stats?.parceiras_aprovadas || 0}</p>
+                  <p className="text-slate-500 text-sm">Parceiras Aprovadas</p>
                 </div>
               </div>
             </CardContent>

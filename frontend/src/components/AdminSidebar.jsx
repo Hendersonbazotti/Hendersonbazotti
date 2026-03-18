@@ -133,15 +133,7 @@ function AdminSidebar({ badges: propBadges }) {
             <Star className="h-4 w-4 inline mr-2" />
             Parceiros Oficiais Convite
           </Link>
-          <Link 
-            to="/admin/trial-pipeline" 
-            className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/trial-pipeline') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
-          >
-            <span>
-              <Clock className="h-4 w-4 inline mr-2" />
-              Trial Pipeline
-            </span>
-          </Link>
+          {/* Trial Pipeline - REMOVIDO conforme documento */}
           <Link 
             to="/admin/representantes" 
             className={`flex items-center justify-between px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/representantes') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
@@ -220,13 +212,7 @@ function AdminSidebar({ badges: propBadges }) {
               Telemedicina
             </span>
           </Link>
-          <Link 
-            to="/admin/campanhas-nr1" 
-            className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/campanhas-nr1') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
-          >
-            <Target className="h-4 w-4 inline mr-2" />
-            Campanhas NR-1
-          </Link>
+          {/* Campanhas NR-1 - REMOVIDO conforme documento */}
           <Link 
             to="/admin/treinamentos" 
             className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/treinamentos') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}

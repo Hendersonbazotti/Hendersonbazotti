@@ -152,12 +152,12 @@ export default function PortalColaboradorHomePage() {
         axios.get(`${API}/api/portal-colaborador/enquetes-ativas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] }))
       ]);
       
-      setNotificacoes(notifsRes.data || []);
-      setCampanhas(campRes.data || []);
-      setFamiliares(famRes.data || []);
-      setCertificados(certRes.data || []);
-      setPublicacoes(pubRes.data || []);
-      setEnquetes(enquRes.data || []);
+      setNotificacoes(notifsRes.data?.notificacoes || notifsRes.data || []);
+      setCampanhas(campRes.data?.campanhas || campRes.data || []);
+      setFamiliares(famRes.data?.familiares || famRes.data || []);
+      setCertificados(certRes.data?.certificados || certRes.data || []);
+      setPublicacoes(pubRes.data?.publicacoes || pubRes.data || []);
+      setEnquetes(enquRes.data?.enquetes || enquRes.data || []);
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {

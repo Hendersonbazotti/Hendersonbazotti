@@ -586,15 +586,7 @@ function App() {
                 </PrivateRoute>
               } 
             />
-            {/* Trial Pipeline */}
-            <Route 
-              path="/admin/trial-pipeline" 
-              element={
-                <PrivateRoute role="admin">
-                  <TrialPipelinePage />
-                </PrivateRoute>
-              } 
-            />
+            {/* Trial Pipeline - REMOVIDO conforme documento */}
             {/* Admin Notificacoes */}
             <Route 
               path="/admin/notificacoes" 
@@ -637,14 +629,7 @@ function App() {
                 </PrivateRoute>
               } 
             />
-            <Route 
-              path="/admin/campanhas-nr1" 
-              element={
-                <PrivateRoute role="admin">
-                  <AdminCampanhasNR1 />
-                </PrivateRoute>
-              } 
-            />
+            {/* Campanhas NR1 Admin - REMOVIDO conforme documento */}
             <Route 
               path="/admin/telemedicina" 
               element={
