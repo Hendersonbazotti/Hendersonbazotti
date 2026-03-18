@@ -442,21 +442,19 @@ function GestaoUsuariosPage() {
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-1">
-                                {/* Botão Enviar para Assinatura */}
-                                {(u.role === 'gestor' || u.role === 'diretor' || u.role === 'coordenador') && (
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="text-teal-600 border-teal-300 hover:bg-teal-50"
-                                    onClick={() => handleEnviarParaAssinatura(u.id, u.name, u.role)}
-                                    disabled={submitting}
-                                    title="Enviar documento para assinatura"
-                                    data-testid={`btn-enviar-assinatura-${u.id}`}
-                                  >
-                                    <Send className="h-4 w-4 mr-1" />
-                                    Enviar p/ Assinatura
-                                  </Button>
-                                )}
+                                {/* Botão Enviar para Assinatura - para todos os usuários */}
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  className="text-teal-600 border-teal-300 hover:bg-teal-50"
+                                  onClick={() => handleEnviarParaAssinatura(u.id, u.name, u.role)}
+                                  disabled={submitting}
+                                  title="Enviar credenciais de acesso"
+                                  data-testid={`btn-enviar-assinatura-${u.id}`}
+                                >
+                                  <Send className="h-4 w-4 mr-1" />
+                                  Enviar p/ Assinatura
+                                </Button>
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" size="sm">
