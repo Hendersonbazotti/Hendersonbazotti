@@ -799,19 +799,47 @@ async def get_current_parceiro(credentials: HTTPAuthorizationCredentials = Depen
 async def get_parceiro_dashboard(parceiro: dict = Depends(get_current_parceiro)):
     """Retorna dados do dashboard do parceiro logado."""
     parceiro_id = parceiro["id"]
+    parceiro_codigo = parceiro.get("codigo") or parceiro.get("codigo_indicacao")
     
-    # Buscar indicações
+    # Buscar indicações da collection parceiro_indicacoes
     indicacoes = await db.parceiro_indicacoes.find(
         {"parceiro_id": parceiro_id},
         {"_id": 0}
     ).sort("created_at", -1).to_list(100)
     
-    # Calcular estatísticas
+    # Calcular estatísticas de indicações
     total_indicacoes = len(indicacoes)
     indicacoes_enviadas = len([i for i in indicacoes if i.get("status") == "enviado"])
     indicacoes_cadastradas = len([i for i in indicacoes if i.get("status") == "cadastrado"])
     indicacoes_ativas = len([i for i in indicacoes if i.get("status") == "ativo"])
     indicacoes_expiradas = len([i for i in indicacoes if i.get("status") == "expirado"])
+    
+    # Buscar empresas indicadas pelo código do parceiro
+    query_empresas = {"$or": [
+        {"parceiro_indicador_id": parceiro_id},
+        {"parceiro_codigo": parceiro_codigo},
+        {"indicado_por": parceiro_id}
+    ]}
+    
+    empresas_indicadas = await db.empresas.find(
+        query_empresas,
+        {"_id": 0, "nome_fantasia": 1, "status": 1, "total_colaboradores": 1, "valor_contrato_mensal": 1}
+    ).to_list(100)
+    
+    # Contar empresas ativas e colaboradores
+    empresas_ativas = [e for e in empresas_indicadas if e.get("status") in ["ativo", "ativa"]]
+    total_clientes_ativos = len(empresas_ativas)
+    total_funcionarios_ativos = sum(e.get("total_colaboradores", 0) for e in empresas_ativas)
+    
+    # Se não tiver colaboradores, buscar da collection colaboradores
+    if total_funcionarios_ativos == 0:
+        for emp in empresas_ativas:
+            emp_nome = emp.get("nome_fantasia")
+            # Buscar empresa pelo nome para pegar o ID
+            empresa_doc = await db.empresas.find_one({"nome_fantasia": emp_nome})
+            if empresa_doc:
+                count = await db.colaboradores.count_documents({"empresa_id": str(empresa_doc["_id"])})
+                total_funcionarios_ativos += count
     
     # Buscar comissões
     comissoes = await db.parceiro_comissoes.find(
@@ -819,18 +847,26 @@ async def get_parceiro_dashboard(parceiro: dict = Depends(get_current_parceiro))
         {"_id": 0}
     ).sort("mes_referencia", -1).to_list(24)
     
-    total_comissoes_pendentes = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pendente")
-    total_comissoes_pagas = sum(c.get("valor", 0) for c in comissoes if c.get("status") == "pago")
+    # Se não tiver comissões na collection, buscar da collection comissoes
+    if not comissoes:
+        comissoes = await db.comissoes.find(
+            {"parceiro_codigo": parceiro_codigo},
+            {"_id": 0}
+        ).sort("mes_referencia", -1).to_list(24)
     
-    # Contar funcionários ativos (de empresas convertidas)
-    empresas_ativas = await db.empresas.find(
-        {"parceiro_indicador_id": parceiro_id, "status": "ativo"},
-        {"_id": 0, "num_colaboradores": 1}
-    ).to_list(100)
-    total_funcionarios_ativos = sum(e.get("num_colaboradores", 0) for e in empresas_ativas)
+    total_comissoes_pendentes = sum(c.get("valor", c.get("valor_comissao", 0)) for c in comissoes if c.get("status") == "pendente")
+    total_comissoes_pagas = sum(c.get("valor", c.get("valor_comissao", 0)) for c in comissoes if c.get("status") == "pago")
     
-    # Calcular comissão mensal projetada (25% de R$39,70 por funcionário)
-    comissao_mensal_projetada = total_funcionarios_ativos * 39.70 * 0.25
+    # Calcular valor total gerado pelas indicadas
+    valor_total_contratos = sum(e.get("valor_contrato_mensal", 0) for e in empresas_ativas)
+    
+    # Comissão mensal = 25% do valor dos contratos
+    comissao_mensal = valor_total_contratos * 0.25
+    
+    # Se não tiver indicações formais, usar as empresas indicadas como indicações
+    if total_indicacoes == 0 and empresas_indicadas:
+        total_indicacoes = len(empresas_indicadas)
+        indicacoes_ativas = total_clientes_ativos
     
     return {
         "parceiro": parceiro,
@@ -840,11 +876,15 @@ async def get_parceiro_dashboard(parceiro: dict = Depends(get_current_parceiro))
             "indicacoes_cadastradas": indicacoes_cadastradas,
             "indicacoes_ativas": indicacoes_ativas,
             "indicacoes_expiradas": indicacoes_expiradas,
+            "total_clientes_ativos": total_clientes_ativos,
             "total_funcionarios_ativos": total_funcionarios_ativos,
-            "comissao_mensal_projetada": round(comissao_mensal_projetada, 2),
+            "comissao_mensal": round(comissao_mensal, 2),
+            "comissao_mensal_projetada": round(comissao_mensal, 2),
             "total_comissoes_pendentes": round(total_comissoes_pendentes, 2),
-            "total_comissoes_pagas": round(total_comissoes_pagas, 2)
+            "total_comissoes_pagas": round(total_comissoes_pagas, 2),
+            "valor_total_contratos": round(valor_total_contratos, 2)
         },
+        "empresas_indicadas": empresas_indicadas,
         "indicacoes_recentes": indicacoes[:10],
         "comissoes_recentes": comissoes[:6]
     }
