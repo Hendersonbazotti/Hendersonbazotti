@@ -463,3 +463,101 @@ async def verificar_minhas_permissoes(
         "can_view_sector_only": role_config.get("can_view_sector_only", False),
         "sector_id": user.get("sector_id")
     }
+
+
+
+class EnviarAssinaturaRequest(BaseModel):
+    role: str
+
+
+@router.post("/{empresa_id}/user/{user_id}/enviar-assinatura")
+async def enviar_para_assinatura(
+    empresa_id: str,
+    user_id: str,
+    data: EnviarAssinaturaRequest,
+    current_user: dict = Depends(get_user_from_token)
+):
+    """Envia documento para o responsável assinar"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
+    # Verificar permissão
+    if current_user.get("role") not in ["admin", "admin_empresa", "rh"]:
+        raise HTTPException(status_code=403, detail="Sem permissão para enviar documentos")
+    
+    # Buscar usuário destino
+    user = await db.users.find_one({"id": user_id, "empresa_id": empresa_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    # Buscar documentos pendentes de assinatura para o setor do usuário
+    setor_id = user.get("sector_id")
+    
+    # Criar registro de documento para assinatura
+    doc_assinatura = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": empresa_id,
+        "user_id": user_id,
+        "user_name": user.get("name"),
+        "user_email": user.get("email"),
+        "user_role": data.role,
+        "setor_id": setor_id,
+        "tipo": "plano_acao",
+        "status": "aguardando_assinatura",
+        "enviado_por": current_user.get("name") or current_user.get("email"),
+        "enviado_em": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.documentos_assinatura_responsavel.insert_one(doc_assinatura)
+    
+    # Criar notificação para o usuário
+    notificacao = {
+        "id": str(uuid.uuid4()),
+        "empresa_id": empresa_id,
+        "user_id": user_id,
+        "tipo": "assinatura_pendente",
+        "titulo": "Documento pendente de assinatura",
+        "mensagem": f"Você tem um novo documento aguardando sua assinatura. Enviado por {current_user.get('name', 'RH')}.",
+        "lida": False,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.notificacoes.insert_one(notificacao)
+    
+    # Atualizar documentos de plano de ação do setor
+    if setor_id:
+        await db.documentos_plano_acao.update_many(
+            {"empresa_id": empresa_id, "setor_id": setor_id, "status": "aguardando_responsavel"},
+            {"$set": {
+                "responsavel_notificado": True,
+                "responsavel_user_id": user_id,
+                "data_envio_responsavel": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+    
+    return {
+        "success": True,
+        "message": f"Documento enviado para {user.get('name')} assinar",
+        "documento_id": doc_assinatura["id"]
+    }
+
+
+@router.get("/{empresa_id}/documentos-assinatura")
+async def listar_documentos_assinatura(
+    empresa_id: str,
+    current_user: dict = Depends(get_user_from_token)
+):
+    """Lista documentos pendentes de assinatura"""
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database not initialized")
+    
+    user_id = current_user.get("id")
+    
+    # Buscar documentos do usuário
+    documentos = await db.documentos_assinatura_responsavel.find(
+        {"empresa_id": empresa_id, "user_id": user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return {"documentos": documentos}

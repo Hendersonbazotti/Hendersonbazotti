@@ -247,6 +247,26 @@ function GestaoUsuariosPage() {
     }
   };
 
+  const handleEnviarParaAssinatura = async (userId, userName, userRole) => {
+    try {
+      setSubmitting(true);
+      const headers = { Authorization: `Bearer ${token}` };
+      
+      const response = await axios.post(
+        `${API}/api/empresa-usuarios/${empresaId}/user/${userId}/enviar-assinatura`,
+        { role: userRole },
+        { headers }
+      );
+      
+      toast.success(`Documento enviado para ${userName} assinar`);
+      loadData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar para assinatura');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const openEditModal = (u) => {
     setSelectedUser(u);
     setFormData({
@@ -421,28 +441,51 @@ function GestaoUsuariosPage() {
                               )}
                             </TableCell>
                             <TableCell className="text-right">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm">
-                                    <MoreHorizontal className="h-4 w-4" />
+                              <div className="flex justify-end gap-1">
+                                {/* Botão Enviar para Assinatura */}
+                                {(u.role === 'gestor' || u.role === 'diretor' || u.role === 'coordenador') && (
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    className="text-teal-600 border-teal-300 hover:bg-teal-50"
+                                    onClick={() => handleEnviarParaAssinatura(u.id, u.name, u.role)}
+                                    disabled={submitting}
+                                    title="Enviar documento para assinatura"
+                                    data-testid={`btn-enviar-assinatura-${u.id}`}
+                                  >
+                                    <Send className="h-4 w-4 mr-1" />
+                                    Enviar p/ Assinatura
                                   </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => openEditModal(u)}>
-                                    <Edit2 className="h-4 w-4 mr-2" />
-                                    Editar
-                                  </DropdownMenuItem>
-                                  {u.id !== user?.id && (
-                                    <DropdownMenuItem 
-                                      className="text-red-600"
-                                      onClick={() => handleDeactivateUser(u.id, u.name)}
-                                    >
-                                      <XCircle className="h-4 w-4 mr-2" />
-                                      Desativar
+                                )}
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm">
+                                      <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => openEditModal(u)}>
+                                      <Edit2 className="h-4 w-4 mr-2" />
+                                      Editar
                                     </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                                    <DropdownMenuItem 
+                                      onClick={() => handleEnviarParaAssinatura(u.id, u.name, u.role)}
+                                    >
+                                      <Send className="h-4 w-4 mr-2" />
+                                      Enviar para Assinatura
+                                    </DropdownMenuItem>
+                                    {u.id !== user?.id && (
+                                      <DropdownMenuItem 
+                                        className="text-red-600"
+                                        onClick={() => handleDeactivateUser(u.id, u.name)}
+                                      >
+                                        <XCircle className="h-4 w-4 mr-2" />
+                                        Desativar
+                                      </DropdownMenuItem>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
                             </TableCell>
                           </TableRow>
                         ))}
