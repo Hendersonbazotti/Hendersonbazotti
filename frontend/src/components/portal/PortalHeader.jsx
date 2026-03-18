@@ -25,6 +25,7 @@ const MENU_ITEMS = [
   { icon: Award, label: 'Certificados', path: '/portal-colaborador/certificados', color: 'text-purple-600' },
   { icon: FileText, label: 'Documentos', path: '/portal-colaborador/documentos', color: 'text-amber-600' },
   { icon: Camera, label: 'Galeria', path: '/portal-colaborador/galeria', color: 'text-cyan-600' },
+  { icon: User, label: 'Familiares', path: '/portal-colaborador/familiares', color: 'text-green-600' },
 ];
 
 export default function PortalHeader({ colaborador, notificacoesCount = 0 }) {

@@ -79,6 +79,9 @@ import AdminSelfRegistrations from './pages/AdminSelfRegistrations';
 import PortalColaborador from './pages/PortalColaborador';
 import CentralAjuda from './pages/CentralAjuda';
 import GuiaColaboradorPage from './pages/GuiaColaboradorPage';
+import PortalDocumentosPage from './pages/PortalDocumentosPage';
+import PortalGaleriaPage from './pages/PortalGaleriaPage';
+import PortalFamiliaresPage from './pages/PortalFamiliaresPage';
 import KioskAvaliacao from './pages/KioskAvaliacao';
 import EmpresaAplicacoes from './pages/EmpresaAplicacoes';
 import DashboardConfiguracoes from './pages/DashboardConfiguracoes';
@@ -373,6 +376,9 @@ function App() {
             <Route path="/portal-colaborador/telemedicina" element={<PortalTelemedicinaMobilePage />} />
             <Route path="/portal-colaborador/telemedicina/adesao" element={<PortalTelemediciaAdesaoPage />} />
             <Route path="/portal-colaborador/notificacoes" element={<PortalNotificacoesPage />} />
+            <Route path="/portal-colaborador/documentos" element={<PortalDocumentosPage />} />
+            <Route path="/portal-colaborador/galeria" element={<PortalGaleriaPage />} />
+            <Route path="/portal-colaborador/familiares" element={<PortalFamiliaresPage />} />
             <Route path="/telemedicina-formulario/:empresaId" element={<TelemedicinFormularioPage />} />
             <Route path="/credenciais-teste" element={<CredenciaisTestePage />} />
             <Route path="/demo/empresa" element={<DemoEmpresaPage />} />

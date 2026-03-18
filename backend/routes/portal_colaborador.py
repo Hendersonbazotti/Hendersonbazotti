@@ -1352,3 +1352,86 @@ async def get_documentos_pendentes(colaborador_id: str):
     documentos_pendentes.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     
     return {"documentos": documentos_pendentes}
+
+
+
+# ============ FAMILIARES ============
+
+class FamiliarCreate(BaseModel):
+    colaborador_id: str
+    nome_completo: str
+    cpf: str
+    data_nascimento: Optional[str] = None
+    parentesco: str
+    telefone: Optional[str] = None
+
+
+@router.get("/familiares/{colaborador_id}")
+async def listar_familiares(colaborador_id: str):
+    """Lista familiares do colaborador"""
+    familiares = await db.familiares_colaboradores.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).to_list(50)
+    
+    return {"familiares": familiares}
+
+
+@router.post("/familiares")
+async def cadastrar_familiar(data: FamiliarCreate):
+    """Cadastra familiar do colaborador"""
+    from datetime import datetime, timezone
+    import uuid
+    
+    familiar = {
+        "id": str(uuid.uuid4()),
+        "colaborador_id": data.colaborador_id,
+        "nome_completo": data.nome_completo,
+        "cpf": data.cpf,
+        "data_nascimento": data.data_nascimento,
+        "parentesco": data.parentesco,
+        "telefone": data.telefone,
+        "ativo": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.familiares_colaboradores.insert_one(familiar)
+    
+    return {"success": True, "familiar": familiar}
+
+
+@router.delete("/familiares/{familiar_id}")
+async def remover_familiar(familiar_id: str):
+    """Remove familiar do colaborador"""
+    result = await db.familiares_colaboradores.delete_one({"id": familiar_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Familiar não encontrado")
+    
+    return {"success": True, "message": "Familiar removido"}
+
+
+# ============ GALERIA ============
+
+@router.get("/galeria/{empresa_id}")
+async def listar_galeria(empresa_id: str):
+    """Lista fotos da galeria da empresa"""
+    fotos = await db.galeria_empresa.find(
+        {"empresa_id": empresa_id, "ativo": True},
+        {"_id": 0}
+    ).sort("data", -1).to_list(100)
+    
+    return {"fotos": fotos}
+
+
+# ============ DOCUMENTOS ============
+
+@router.get("/documentos/{empresa_id}/{colaborador_id}")
+async def listar_documentos_colaborador(empresa_id: str, colaborador_id: str):
+    """Lista documentos do colaborador"""
+    documentos = await db.documentos_colaborador.find(
+        {"empresa_id": empresa_id, "colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).sort("data_envio", -1).to_list(100)
+    
+    return {"documentos": documentos}
