@@ -33,6 +33,10 @@ import {
   PortalAvaliacaoNR1
 } from '@/components/portal';
 
+// Hook de notificações em tempo real
+import usePortalNotifications from '@/hooks/usePortalNotifications';
+import { NewDocumentBanner } from '@/components/portal/NotificationComponents';
+
 // Documentos Pendentes de Assinatura
 import PortalDocumentosPendentes from '@/components/portal/PortalDocumentosPendentes';
 
@@ -74,6 +78,7 @@ export default function PortalColaboradorHomePage() {
   const isMobile = useIsMobile();
   const [colaborador, setColaborador] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showNewDocsBanner, setShowNewDocsBanner] = useState(false);
   
   // Estados de dados
   const [notificacoes, setNotificacoes] = useState([]);
@@ -82,6 +87,19 @@ export default function PortalColaboradorHomePage() {
   const [certificados, setCertificados] = useState([]);
   const [publicacoes, setPublicacoes] = useState([]);
   const [enquetes, setEnquetes] = useState([]);
+  
+  // Hook de notificações em tempo real (polling a cada 30s)
+  const { 
+    documentosPendentes, 
+    totalNotificacoes, 
+    forceCheck,
+    isChecking 
+  } = usePortalNotifications(
+    colaborador?.id, 
+    colaborador?.empresa_id, 
+    !!colaborador, // enabled only when logged in
+    30000 // 30 seconds
+  );
   
   // Estados de modais
   const [showFamiliarModal, setShowFamiliarModal] = useState(false);
@@ -371,10 +389,22 @@ export default function PortalColaboradorHomePage() {
   
   return (
     <div className="min-h-screen bg-slate-50" data-testid="portal-colaborador-home">
-      {/* Header */}
+      {/* Header com notificações em tempo real */}
       <PortalHeader 
         colaborador={colaborador} 
-        notificacoesCount={notificacoes.length} 
+        notificacoesCount={notificacoes.length}
+        documentosPendentes={documentosPendentes}
+        onRefreshNotifications={forceCheck}
+      />
+
+      {/* Banner flutuante de novos documentos */}
+      <NewDocumentBanner
+        count={showNewDocsBanner ? documentosPendentes : 0}
+        onView={() => {
+          setShowNewDocsBanner(false);
+          navigate('/portal-colaborador/documentos');
+        }}
+        onDismiss={() => setShowNewDocsBanner(false)}
       />
 
       {/* Main Content */}

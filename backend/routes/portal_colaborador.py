@@ -266,14 +266,14 @@ async def verificar_troca_senha(colaborador_id: str):
 async def get_notificacoes(colaborador_id: str):
     """Buscar notificações do colaborador"""
     if db is None:
-        return []
+        return {"notificacoes": []}
     
     notificacoes = await db.portal_notificacoes.find(
         {"colaborador_id": colaborador_id, "lida": False},
         {"_id": 0}
     ).sort("created_at", -1).limit(10).to_list(10)
     
-    return notificacoes
+    return {"notificacoes": notificacoes}
 
 @router.get("/campanhas/{empresa_id}")
 async def get_campanhas(empresa_id: str):

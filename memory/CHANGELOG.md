@@ -21,6 +21,19 @@
    - `POST /api/portal-colaborador/documentos/assinar`
    - Suporte para assinatura de responsável e colaborador
 
+4. **Notificações em Tempo Real** (ADICIONADO!)
+   - Hook `usePortalNotifications` com polling inteligente (30s)
+   - Badge animado no ícone de sino mostrando quantidade
+   - Dropdown com card de "Documento pendente" e badge "NOVO"
+   - Botão de refresh manual
+   - Link direto para página de documentos
+   - Toast notification quando novos documentos chegam
+   - Som de alerta (opcional)
+
+### Novos Arquivos
+- `/app/frontend/src/hooks/usePortalNotifications.js`
+- `/app/frontend/src/components/portal/NotificationComponents.jsx`
+
 ### Correções
 - Fix: Duplicação de endpoints familiares
 - Fix: Response de familiares no frontend

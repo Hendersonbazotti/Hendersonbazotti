@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   User, LogOut, Bell, Menu, X, Home, FileText, 
   Heart, Award, MessageSquare, Camera, Settings,
-  Phone, ChevronDown
+  Phone, ChevronDown, RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { NR1Logo } from '@/components/NR1Logo';
 import { toast } from 'sonner';
+import { NotificationBadge, NotificationCard } from './NotificationComponents';
 
 const MENU_ITEMS = [
   { icon: Home, label: 'Início', path: '/portal-colaborador/home', color: 'text-teal-600' },
@@ -28,9 +29,20 @@ const MENU_ITEMS = [
   { icon: User, label: 'Familiares', path: '/portal-colaborador/familiares', color: 'text-green-600' },
 ];
 
-export default function PortalHeader({ colaborador, notificacoesCount = 0 }) {
+export default function PortalHeader({ colaborador, notificacoesCount = 0, documentosPendentes = 0, onRefreshNotifications }) {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  
+  const totalNotificacoes = notificacoesCount + documentosPendentes;
+
+  const handleRefresh = async () => {
+    if (onRefreshNotifications) {
+      setIsRefreshing(true);
+      await onRefreshNotifications();
+      setTimeout(() => setIsRefreshing(false), 500);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('portal_colaborador');
@@ -74,28 +86,63 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0 }) {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative" data-testid="btn-notificacoes">
                   <Bell className="w-5 h-5 text-slate-600" />
-                  {notificacoesCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
-                      {notificacoesCount > 9 ? '9+' : notificacoesCount}
+                  {totalNotificacoes > 0 && (
+                    <span className={`absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium ${documentosPendentes > 0 ? 'animate-pulse' : ''}`}>
+                      {totalNotificacoes > 9 ? '9+' : totalNotificacoes}
                     </span>
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72">
-                <div className="p-3 border-b">
+              <DropdownMenuContent align="end" className="w-80">
+                <div className="p-3 border-b flex items-center justify-between">
                   <h4 className="font-semibold text-sm">Notificações</h4>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={handleRefresh}
+                    className="h-7 px-2"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  </Button>
                 </div>
-                {notificacoesCount === 0 ? (
-                  <div className="p-4 text-center text-slate-500 text-sm">
+                
+                {/* Documentos Pendentes */}
+                {documentosPendentes > 0 && (
+                  <div className="p-2 border-b bg-amber-50">
+                    <NotificationCard
+                      type="documento"
+                      title={`${documentosPendentes} documento${documentosPendentes > 1 ? 's' : ''} pendente${documentosPendentes > 1 ? 's' : ''}`}
+                      message="Você tem documentos aguardando sua assinatura"
+                      isNew={true}
+                      onClick={() => navigate('/portal-colaborador/documentos')}
+                    />
+                  </div>
+                )}
+                
+                {totalNotificacoes === 0 ? (
+                  <div className="p-6 text-center text-slate-500 text-sm">
+                    <Bell className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                     Nenhuma notificação
                   </div>
                 ) : (
-                  <div className="max-h-64 overflow-y-auto">
-                    <div className="p-3 text-sm text-slate-600">
-                      Você tem {notificacoesCount} notificação(ões)
-                    </div>
+                  <div className="max-h-64 overflow-y-auto p-2 space-y-2">
+                    {notificacoesCount > 0 && (
+                      <div className="text-xs text-slate-500 px-2">
+                        Outras notificações: {notificacoesCount}
+                      </div>
+                    )}
                   </div>
                 )}
+                
+                <div className="p-2 border-t">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-sm text-teal-600 hover:text-teal-700"
+                    onClick={() => navigate('/portal-colaborador/documentos')}
+                  >
+                    Ver todos os documentos
+                  </Button>
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
             
