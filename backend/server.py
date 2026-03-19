@@ -197,6 +197,7 @@ from routes import sector_risk_results as sector_risk_results_router
 from routes import documentos_transito as documentos_transito_router
 from routes import nr1_relatorios as nr1_relatorios_router
 from routes import biblioteca_evidencias as biblioteca_evidencias_router
+from routes import zapi_whatsapp as zapi_whatsapp_router
 
 # JWT_SECRET DEVE estar configurado no .env - NÃO usar fallback inseguro
 JWT_SECRET = os.environ.get('JWT_SECRET')
@@ -2633,6 +2634,10 @@ app.include_router(parceiros_oficiais_convite_router)
 # Include Admin Resumo Geral router
 from routes.admin_resumo import router as admin_resumo_router
 app.include_router(admin_resumo_router)
+
+# Include Z-API WhatsApp router
+zapi_whatsapp_router.set_db(db)
+app.include_router(zapi_whatsapp_router.router, prefix="/api")
 
 
 # ==================== SCHEDULER SETUP ====================
