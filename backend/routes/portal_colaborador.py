@@ -13,6 +13,13 @@ from datetime import datetime, timezone, timedelta
 import uuid
 import hashlib
 
+# Importar serviço de email
+try:
+    from services.email_service import send_document_notification, send_welcome_email
+    EMAIL_SERVICE_AVAILABLE = True
+except ImportError:
+    EMAIL_SERVICE_AVAILABLE = False
+
 router = APIRouter(prefix="/portal-colaborador", tags=["Portal Colaborador"])
 
 # Database será injetado
@@ -1562,6 +1569,20 @@ async def assinar_documento(data: AssinaturaDocumentoRequest):
                         "created_at": now.isoformat()
                     }
                     await db.documentos_plano_acao_colaboradores.insert_one(doc_colab)
+                    
+                    # Enviar email de notificação
+                    if EMAIL_SERVICE_AVAILABLE and colab.get("email"):
+                        try:
+                            await send_document_notification(
+                                to_email=colab.get("email"),
+                                colaborador_nome=colab.get("nome_completo", "Colaborador"),
+                                documento_titulo=doc.get("titulo", "Plano de Ação"),
+                                setor_nome=doc.get("setor_nome", "Setor"),
+                                prazo_dias=10
+                            )
+                        except Exception as e:
+                            import logging
+                            logging.getLogger(__name__).error(f"Erro ao enviar email: {e}")
         
         return {
             "success": True,

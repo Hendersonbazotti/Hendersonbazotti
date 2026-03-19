@@ -13,6 +13,10 @@ import asyncio
 import logging
 from typing import Optional, List
 from datetime import datetime
+from dotenv import load_dotenv
+
+# Carregar variáveis de ambiente
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
