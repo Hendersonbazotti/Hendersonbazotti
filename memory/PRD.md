@@ -1,7 +1,7 @@
 # PRD - NR-1 SOCIAL Platform
 
 ## Original Problem Statement
-Usuário importou repositório GitHub (hendersonbazotti/Hendersonbazotti) para continuar trabalho no sistema NR-1 SOCIAL - Plataforma de Conformidade NR-1 Psicossocial.
+Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7
 
 ## Architecture
 - **Backend**: FastAPI (Python) - /app/backend/
@@ -10,32 +10,62 @@ Usuário importou repositório GitHub (hendersonbazotti/Hendersonbazotti) para c
 - **Módulos principais**: NR-1, Telemedicina, CRM, Billing, Evidências, LGPD, Treinamentos
 
 ## What's Been Implemented
-- [2026-03-22] Repositório clonado do GitHub com sucesso
-- [2026-03-22] Dependências instaladas (backend + frontend)
-- [2026-03-22] Sistema rodando: backend healthy, frontend compilado
 
-## Core Features (Existing)
-- Landing page com cadastro de empresas
-- Sistema de Telemedicina 24/7
-- Conformidade NR-1 Psicossocial
-- Portal do colaborador
-- Sistema de evidências
-- CRM e billing
-- Múltiplos dashboards (admin, empresa, representante, etc.)
+### Sessão 2026-03-22
+**Tarefa P1: Atas de Reunião com Assinaturas Digitais**
+- [x] Endpoint GET /api/minutes/public/verify/{token}
+- [x] Endpoint POST /api/minutes/public/sign/{token}
+- [x] Página AssinaturaAtaPage.jsx com canvas de assinatura
+- [x] Registro de auditoria (IP, timestamp, hash)
+
+**Tarefa P1: Portal Colaborador - Históricos**
+- [x] Componente PortalHistoricos.jsx
+- [x] Endpoint GET /api/portal/colaborador/{id}/historicos
+- [x] Integração na página do portal
+
+**Tarefa P1: Dossiê de Diligência Consolidado**
+- [x] Página DossieDiligenciaPage.jsx
+- [x] Rota /dashboard/empresa/dossie/:campanhaId
+- [x] Cards de estatísticas e listagem por tipo
+- [x] Função de impressão
+
+**Já Existia:**
+- Treinamentos com Quiz e Certificado (TrilhaTreinamentosPage.jsx)
+- Central de Evidências (CentralEvidenciasPage.jsx)
+- Biblioteca de Evidências com geração de dossiê
 
 ## User Personas
 - Empresas (clientes)
-- Colaboradores
+- Colaboradores (funcionários das empresas)
 - Representantes/Parceiros
 - Contabilidades
-- Administradores
+- Administradores do sistema
 
 ## Backlog / Next Tasks
-- P0: Aguardando instruções do usuário sobre próximas tarefas
-- P1: Revisar correções dos últimos 4 commits
-- P2: Melhorias e novas funcionalidades conforme solicitado
 
-## Notes
-- Repositório GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti
-- 2,839 commits no histórico
-- Últimos commits de 4 dias atrás (Mar 19, 2026)
+### P0 - Crítico
+- [ ] Configurar emails transacionais (Resend já está integrado)
+
+### P1 - Alta Prioridade
+- [ ] Testar fluxo completo de assinatura de ata
+- [ ] Validar exportação PDF do dossiê
+- [ ] Melhorar assinatura digital com OTP por SMS
+
+### P2 - Média Prioridade
+- [ ] Refatoração do server.py (14k+ linhas)
+- [ ] Auditoria de isolamento multi-tenant
+- [ ] Exportação PDF completa de evidências
+
+### P3 - Futuro
+- [ ] Relatórios gerenciais consolidados
+- [ ] Dashboard executivo
+- [ ] Caching Redis, CDN, Database indexing
+
+## Technical Notes
+- Sistema usa Resend para emails (não SendGrid)
+- Hot reload habilitado para dev
+- MongoDB com isolamento por tenant_id
+- Assinaturas digitais com hash SHA-256
+
+## Repository
+- GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti
