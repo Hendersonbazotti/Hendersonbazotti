@@ -113,3 +113,54 @@ code {
         border-bottom-color: inherit;
     }
 }
+
+/* Force horizontal scroll on table containers */
+.table-scroll-container {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* Force horizontal scroll on pipeline container */
+.pipeline-scroll-container {
+    overflow-x: scroll !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    max-width: calc(100vw - 256px - 32px); /* viewport - sidebar - padding */
+}
+
+.pipeline-scroll-container::-webkit-scrollbar {
+    height: 10px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 5px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 5px;
+}
+
+.pipeline-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}

@@ -1,0 +1,377 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  CheckCircle2, Phone, Users, Building2, Zap, Shield,
+  MessageSquare, Clock, FileText, BarChart3, Award,
+  AlertTriangle, XCircle, Skull, Scale, Gavel
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+function PlanosPage() {
+  const planos = [
+    {
+      faixa: "1-50",
+      nome: "Starter",
+      preco: "R$ 199",
+      unidade: "/mes",
+      minimo: "Ate 50 colaboradores",
+      destaque: false,
+      recursos: [
+        "Avaliacoes ilimitadas",
+        "Dashboard em tempo real",
+        "Relatorios PDF",
+        "1 campanha por mes",
+        "Suporte por email"
+      ],
+      sla: "48h resposta"
+    },
+    {
+      faixa: "51-200",
+      nome: "Professional",
+      preco: "R$ 349",
+      unidade: "/mes",
+      minimo: "51 a 200 colaboradores",
+      destaque: true,
+      recursos: [
+        "Tudo do Starter +",
+        "Campanhas ilimitadas",
+        "Segmentacao por setor/turno",
+        "Planos de acao automaticos",
+        "Treinamentos inclusos",
+        "Suporte prioritario"
+      ],
+      sla: "24h resposta"
+    },
+    {
+      faixa: "201-300",
+      nome: "Business",
+      preco: "R$ 549",
+      unidade: "/mes",
+      minimo: "201 a 300 colaboradores",
+      destaque: false,
+      recursos: [
+        "Tudo do Professional +",
+        "Multi-unidades/filiais",
+        "Exportacao de dados",
+        "API de integracao",
+        "Gerente de conta dedicado"
+      ],
+      sla: "12h resposta"
+    },
+    {
+      faixa: "301-1000",
+      nome: "Enterprise",
+      preco: "R$ 849",
+      unidade: "/mes",
+      minimo: "301 a 1000 colaboradores",
+      destaque: false,
+      recursos: [
+        "Tudo do Business +",
+        "SSO/SAML",
+        "Customizacao de relatorios",
+        "Consultoria trimestral",
+        "SLA garantido em contrato"
+      ],
+      sla: "4h resposta"
+    },
+    {
+      faixa: "1000+",
+      nome: "Corporate",
+      preco: "Sob consulta",
+      unidade: "",
+      minimo: "",
+      destaque: false,
+      recursos: [
+        "Tudo do Enterprise +",
+        "Ambiente dedicado",
+        "Integracao ERP/RH",
+        "Treinamento in-company",
+        "Equipe exclusiva de suporte"
+      ],
+      sla: "SLA personalizado"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" data-testid="planos-page">
+      {/* Header */}
+      <header className="border-b border-slate-700/50 sticky top-0 z-50 bg-slate-900/90 backdrop-blur-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link to="/" className="text-xl font-bold text-white">
+              NR-1 SOCIAL
+            </Link>
+            <nav className="hidden md:flex items-center gap-6">
+              <Link to="/nr1-psicossocial" className="text-slate-300 hover:text-white transition-colors text-sm">
+                NR-1 Psicossocial
+              </Link>
+              <Link to="/telemedicina" className="text-slate-300 hover:text-white transition-colors text-sm">
+                Telemedicina
+              </Link>
+              <a href="#" className="text-teal-400 text-sm font-medium">
+                Planos
+              </a>
+              <Link to="/demo" className="text-slate-300 hover:text-white transition-colors text-sm">
+                Demo
+              </Link>
+            </nav>
+            <Link to="/login">
+              <Button className="bg-teal-500 hover:bg-teal-600 text-white">
+                Acesso
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Mensagem para Empresários */}
+      <section className="py-12 px-4 bg-gradient-to-b from-slate-800 to-slate-900">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-teal-500/30 rounded-2xl p-8 shadow-xl">
+            <h2 className="text-2xl md:text-3xl font-bold text-teal-400 mb-6 text-center">
+              AMIGO EMPRESÁRIO, SUA EMPRESA ESTÁ ADEQUADA À NR-1?
+            </h2>
+            <p className="text-slate-300 text-lg leading-relaxed text-center">
+              Seu dever a partir de <span className="text-teal-400 font-semibold">maio de 2026</span> é acompanhar a saúde mental dos colaboradores. 
+              As multas não chegam perto do valor das <span className="text-white font-semibold">ações trabalhistas por incapacitação mental</span> que 
+              sua empresa sofrerá justamente pela falta do acompanhamento. 
+              <span className="text-teal-400 font-bold block mt-4">Não se adequou, já perdeu.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Hero */}
+      <section className="pt-8 pb-8 px-4">
+        <div className="max-w-7xl mx-auto text-center">
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
+            Planos
+          </h1>
+          <p className="text-lg text-slate-300 max-w-2xl mx-auto">
+            Quanto maior sua empresa, menor o custo por colaborador. 
+            Escolha o plano ideal para seu tamanho.
+          </p>
+        </div>
+      </section>
+
+      {/* Pricing Table */}
+      <section className="py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+            {planos.map((plano, idx) => (
+              <div 
+                key={idx}
+                className={`rounded-2xl p-6 flex flex-col ${
+                  plano.destaque 
+                    ? 'bg-gradient-to-b from-teal-500/20 to-teal-500/5 border-2 border-teal-500/50 relative' 
+                    : 'bg-slate-800/50 border border-slate-700'
+                }`}
+              >
+                {plano.destaque && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-teal-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                      MAIS POPULAR
+                    </span>
+                  </div>
+                )}
+
+                {/* Header */}
+                <div className="text-center mb-6">
+                  <div className="inline-flex items-center gap-1 px-3 py-1 bg-slate-700/50 rounded-full text-slate-300 text-xs mb-3">
+                    <Users className="w-3 h-3" />
+                    {plano.faixa} colaboradores
+                  </div>
+                  <h3 className="text-xl font-bold text-white">{plano.nome}</h3>
+                </div>
+
+                {/* Preco */}
+                <div className="text-center mb-6">
+                  <div className="text-3xl font-bold text-white">
+                    {plano.preco}
+                  </div>
+                  {plano.unidade && (
+                    <div className="text-slate-400 text-sm">{plano.unidade}</div>
+                  )}
+                  {plano.minimo && (
+                    <div className="text-teal-400 text-xs mt-1">{plano.minimo}</div>
+                  )}
+                </div>
+
+                {/* Recursos */}
+                <div className="flex-1 mb-6">
+                  <ul className="space-y-3">
+                    {plano.recursos.map((recurso, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <CheckCircle2 className="w-4 h-4 text-teal-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-slate-300">{recurso}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* SLA */}
+                <div className="text-center mb-4">
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                    <Clock className="w-3 h-3" />
+                    SLA: {plano.sla}
+                  </span>
+                </div>
+
+                {/* CTA */}
+                <Link to="/quero-contato" className="block">
+                  <Button 
+                    className={`w-full ${
+                      plano.destaque 
+                        ? 'bg-teal-500 hover:bg-teal-600 text-white' 
+                        : 'bg-slate-700 hover:bg-slate-600 text-white'
+                    }`}
+                  >
+                    {plano.preco === "Sob consulta" ? "Falar com Vendas" : "Contratar Agora"}
+                  </Button>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* O que esta incluso */}
+      <section className="py-16 px-4 bg-slate-800/30">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl font-bold text-white mb-4">
+              O que esta incluso em todos os planos
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-6">
+            {[
+              { icon: FileText, title: "Relatorios PDF", desc: "Documentacao completa para PGR e fiscalizacao" },
+              { icon: Shield, title: "LGPD Compliant", desc: "Dados anonimos e seguros" },
+              { icon: BarChart3, title: "Dashboard", desc: "Visualizacao em tempo real" },
+              { icon: MessageSquare, title: "Suporte", desc: "Equipe especializada" }
+            ].map((item, idx) => (
+              <div key={idx} className="text-center">
+                <div className="w-12 h-12 bg-teal-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                  <item.icon className="w-6 h-6 text-teal-400" />
+                </div>
+                <h4 className="text-white font-medium mb-1">{item.title}</h4>
+                <p className="text-slate-400 text-sm">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ALERTA 3 - CONSEQUÊNCIAS */}
+      <section className="py-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="bg-gradient-to-r from-orange-950 to-red-950 border-2 border-orange-500 rounded-2xl p-8">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-shrink-0">
+                <div className="w-24 h-24 bg-orange-600/30 rounded-full flex items-center justify-center">
+                  <Scale className="w-12 h-12 text-orange-400" />
+                </div>
+              </div>
+              <div className="flex-1 text-center md:text-left">
+                <h3 className="text-2xl font-black text-white mb-4 uppercase">
+                  Você sabia que um processo trabalhista por danos psicológicos pode custar:
+                </h3>
+                <div className="grid md:grid-cols-3 gap-4 mb-6">
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 50.000+</p>
+                    <p className="text-slate-300 text-sm">Indenização por danos morais</p>
+                  </div>
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 100.000+</p>
+                    <p className="text-slate-300 text-sm">Pensão vitalícia</p>
+                  </div>
+                  <div className="bg-black/40 rounded-xl p-4 border border-orange-500/30">
+                    <p className="text-orange-400 text-3xl font-black">R$ 200.000+</p>
+                    <p className="text-slate-300 text-sm">Tratamentos médicos</p>
+                  </div>
+                </div>
+                <p className="text-yellow-400 text-xl font-bold uppercase">
+                  Compare: A partir de R$ 199/mês você documenta e se protege legalmente!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Pricing */}
+      <section className="py-16 px-4 bg-slate-800/30">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl font-bold text-white mb-4">
+              Duvidas sobre planos
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              {
+                q: "Posso trocar de plano depois?",
+                a: "Sim! Voce pode fazer upgrade ou downgrade a qualquer momento. O valor sera ajustado proporcionalmente."
+              },
+              {
+                q: "Existe contrato de fidelidade?",
+                a: "Nao. Todos os planos sao mensais, sem multa de cancelamento. Voce pode cancelar quando quiser."
+              },
+              {
+                q: "Como funciona o pagamento?",
+                a: "Aceitamos PIX, boleto e cartao de credito. O pagamento e mensal, com vencimento no mesmo dia da contratacao."
+              },
+              {
+                q: "Tem desconto para pagamento anual?",
+                a: "Sim! Pagamento anual tem 20% de desconto. Entre em contato para mais detalhes."
+              }
+            ].map((item, idx) => (
+              <div key={idx} className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
+                <h3 className="text-white font-medium mb-2">{item.q}</h3>
+                <p className="text-slate-400 text-sm">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Final */}
+      <section className="py-20 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold text-white mb-4">
+            Ainda tem duvidas?
+          </h2>
+          <p className="text-slate-300 mb-8">
+            Fale com nossa equipe e encontre o plano ideal para sua empresa.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link to="/quero-contato">
+              <Button size="lg" className="bg-teal-500 hover:bg-teal-600 text-white">
+                <Phone className="w-5 h-5 mr-2" />
+                Falar com Especialista
+              </Button>
+            </Link>
+            <Link to="/demo">
+              <Button size="lg" variant="outline" className="text-white border-slate-600 hover:bg-slate-800">
+                Ver Demo
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-700/50 py-8 px-4">
+        <div className="max-w-7xl mx-auto text-center text-slate-500 text-sm">
+          <Link to="/" className="text-slate-400 hover:text-white">Voltar para Home</Link>
+          <span className="mx-4">|</span>
+          &copy; {new Date().getFullYear()} NR-1 SOCIAL
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default PlanosPage;

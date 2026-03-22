@@ -1,0 +1,26 @@
+// Portal do Colaborador - Componentes Modulares
+// Arquitetura moderna e escalável
+
+export { default as PortalHeader } from './PortalHeader';
+export { default as PortalBanner } from './PortalBanner';
+export { default as PortalQuickActions } from './PortalQuickActions';
+export { default as PortalComunicados } from './PortalComunicados';
+export { default as PortalCampanhas } from './PortalCampanhas';
+export { default as PortalTelemedicina } from './PortalTelemedicina';
+export { default as PortalCobranca } from './PortalCobranca';
+export { default as PortalFamiliares } from './PortalFamiliares';
+export { default as PortalAceites } from './PortalAceites';
+export { default as PortalCertificados } from './PortalCertificados';
+export { default as PortalGaleria } from './PortalGaleria';
+export { default as PortalSidebar } from './PortalSidebar';
+export { default as PortalMobileNav } from './PortalMobileNav';
+
+// BLOCO 14 - NR1 Social Components
+export { default as PortalCampanhasNR1 } from './PortalCampanhasNR1';
+export { default as PortalAvaliacoes } from './PortalAvaliacoes';
+export { default as PortalNoticiasNR1 } from './PortalNoticiasNR1';
+export { default as PortalGaleriaNR1 } from './PortalGaleriaNR1';
+export { default as PortalSocial } from './PortalSocial';
+
+// Avaliação NR-1 Psicossocial (Questionário de Riscos)
+export { default as PortalAvaliacaoNR1 } from './PortalAvaliacaoNR1';

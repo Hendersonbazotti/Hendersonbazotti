@@ -1,0 +1,186 @@
+{
+  "design_system": {
+    "typography": {
+      "font_family": {
+        "headings": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-6xl font-bold tracking-tight leading-tight",
+        "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-tight",
+        "body_large": "text-lg leading-relaxed text-slate-600",
+        "body_default": "text-base leading-relaxed text-slate-600",
+        "caption": "text-sm text-slate-500"
+      },
+      "imports": [
+        "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0F172A",
+          "foreground": "#FFFFFF",
+          "hover": "#1E293B"
+        },
+        "secondary": {
+          "DEFAULT": "#F1F5F9",
+          "foreground": "#0F172A",
+          "hover": "#E2E8F0"
+        },
+        "accent": {
+          "DEFAULT": "#2563EB",
+          "foreground": "#FFFFFF",
+          "hover": "#1D4ED8"
+        },
+        "background": {
+          "DEFAULT": "#FFFFFF",
+          "subtle": "#F8FAFC",
+          "dark": "#020617"
+        },
+        "muted": {
+          "DEFAULT": "#F8FAFC",
+          "foreground": "#64748B"
+        },
+        "border": "#E2E8F0",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "error": "#EF4444"
+      },
+      "usage": {
+        "brand_primary": "Use #0F172A for main actions, headers, and primary navigation.",
+        "brand_accent": "Use #2563EB for CTAs, links, and active states.",
+        "text_primary": "#0F172A",
+        "text_secondary": "#475569"
+      }
+    },
+    "visual_enhancers": {
+      "shadows": {
+        "card": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "float": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05)",
+        "glow": "0 0 15px rgba(37, 99, 235, 0.3)"
+      },
+      "borders": {
+        "default": "1px solid #E2E8F0",
+        "subtle": "1px solid #F1F5F9"
+      },
+      "radius": {
+        "default": "0.5rem",
+        "large": "0.75rem",
+        "pill": "9999px"
+      }
+    }
+  },
+  "layout_strategies": {
+    "landing_page": {
+      "hero": {
+        "structure": "Asymmetric Grid (Text Left 60% / Image Right 40%)",
+        "alignment": "Left aligned text, vertically centered",
+        "visuals": "Use 'Accounting Team' image with a subtle floating card overlay showing a 'Success' metric."
+      },
+      "features": {
+        "structure": "Bento Grid (Grid-cols-1 md:grid-cols-3)",
+        "style": "Cards with light gray background (#F8FAFC), large icons, and hover lift effect."
+      },
+      "trust_section": {
+        "structure": "Flex row, justify-center, gap-12",
+        "style": "Grayscale logos, opacity-60 hover:opacity-100 transition-opacity"
+      }
+    },
+    "dashboard": {
+      "structure": "Sidebar Layout (Fixed Left Nav + Scrollable Main Content)",
+      "grid": "Grid-cols-1 md:grid-cols-4 gap-6",
+      "cards": "White background, border-border, shadow-sm, p-6"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 rounded-md font-medium transition-all",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 h-11 px-8 rounded-md font-medium transition-all",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-8 rounded-md font-medium transition-all",
+      "ghost": "hover:bg-accent hover:text-accent-foreground h-10 px-4 rounded-md font-medium"
+    },
+    "cards": {
+      "base": "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "hover_effect": "hover:shadow-md transition-shadow duration-200"
+    },
+    "inputs": {
+      "base": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_main": {
+        "url": "https://images.pexels.com/photos/7654132/pexels-photo-7654132.jpeg",
+        "alt": "Professional accounting team in modern office",
+        "usage": "Hero section main image"
+      },
+      "nr1_compliance": {
+        "url": "https://images.unsplash.com/photo-1759922378275-32d7ca8bbcca",
+        "alt": "Construction safety manager with tablet",
+        "usage": "Feature section: NR-1 Compliance"
+      },
+      "training_module": {
+        "url": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0",
+        "alt": "Corporate training session",
+        "usage": "Feature section: Training Center"
+      },
+      "partners": {
+        "url": "https://images.unsplash.com/photo-1517048676732-d65bc937f952",
+        "alt": "Business partnership handshake",
+        "usage": "Partners/About section"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "preferred": ["ShieldCheck", "FileText", "Users", "BarChart3", "CheckCircle2", "Building2"]
+    }
+  },
+  "motion": {
+    "library": "framer-motion",
+    "presets": {
+      "fade_in_up": {
+        "initial": { "opacity": 0, "y": 20 },
+        "whileInView": { "opacity": 1, "y": 0 },
+        "viewport": { "once": true },
+        "transition": { "duration": 0.5 }
+      },
+      "stagger_container": {
+        "hidden": { "opacity": 0 },
+        "show": {
+          "opacity": 1,
+          "transition": {
+            "staggerChildren": 0.1
+          }
+        }
+      }
+    }
+  },
+  "accessibility": {
+    "rules": [
+      "Ensure 4.5:1 contrast ratio for normal text",
+      "Use semantic HTML (main, section, nav, aside)",
+      "All images must have alt text",
+      "Focus states must be visible (ring-2 ring-offset-2)"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Implement the 'Manrope' font for all headings to give a modern, technical feel.",
+    "Use the 'Bento Grid' layout for the features section on the landing page.",
+    "Ensure the Dashboard uses a Sidebar layout with the deep navy primary color.",
+    "Use the provided image URLs for the specific sections mentioned.",
+    "Do not use gradients for backgrounds; stick to clean white or subtle slate (#F8FAFC).",
+    "Use 'lucide-react' for all icons.",
+    "Implement 'sonner' for toast notifications.",
+    "Ensure all interactive elements have 'data-testid' attributes."
+  ],
+  "universal_guidelines": [
+    "Avoid generic centered layouts. Use asymmetry.",
+    "Use 2-3x more spacing than typical designs (e.g., p-12, p-16).",
+    "Micro-animations on hover are mandatory.",
+    "Dark colors look good when used independently without gradients.",
+    "Create depth through layered design elements with z-index hierarchy."
+  ]
+}
