@@ -548,7 +548,7 @@ VIDEOS_TREINAMENTO_GESTORES = [
     {
         "id": "gestor-video-2",
         "ordem": 2,
-        "titulo": "Preparação para Emergências",
+        "titulo": "Preparação para novas emergências",
         "descricao": "Como preparar a equipe para situações de emergência",
         "url": "https://youtu.be/-vk7cXJ-aCc",
         "duracao_minutos": 15
@@ -556,7 +556,7 @@ VIDEOS_TREINAMENTO_GESTORES = [
     {
         "id": "gestor-video-3",
         "ordem": 3,
-        "titulo": "Como monitorar indicadores de saúde",
+        "titulo": "Como monitorar indicadores",
         "descricao": "Técnicas para acompanhamento de indicadores de saúde da equipe",
         "url": "https://youtu.be/qRnhs77_ZNk",
         "duracao_minutos": 15
@@ -580,7 +580,7 @@ VIDEOS_TREINAMENTO_GESTORES = [
     {
         "id": "gestor-video-6",
         "ordem": 6,
-        "titulo": "Como criar campanhas internas",
+        "titulo": "Como Criar Campanhas internas",
         "descricao": "Criação de campanhas de conscientização e engajamento",
         "url": "https://youtu.be/Ql6PgqmU5dc",
         "duracao_minutos": 15
@@ -588,7 +588,7 @@ VIDEOS_TREINAMENTO_GESTORES = [
     {
         "id": "gestor-video-7",
         "ordem": 7,
-        "titulo": "Como engajar os funcionários",
+        "titulo": "Como Engajar funcionários",
         "descricao": "Técnicas para aumentar o engajamento da equipe",
         "url": "https://youtu.be/NchGUUOTeTY",
         "duracao_minutos": 15
@@ -596,7 +596,7 @@ VIDEOS_TREINAMENTO_GESTORES = [
     {
         "id": "gestor-video-8",
         "ordem": 8,
-        "titulo": "Como implementar ações de saúde mental na equipe",
+        "titulo": "Como Implementar Ações",
         "descricao": "Implementação de programas de saúde mental no ambiente de trabalho",
         "url": "https://youtu.be/QbNG1ETxqAI",
         "duracao_minutos": 15
