@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { 
   ArrowLeft, GraduationCap, Plus, Play, CheckCircle, Clock, 
   User, Building2, MapPin, Calendar, Award, X, Send,
-  Video, FileCheck, AlertCircle
+  Video, FileCheck, AlertCircle, Maximize2, Minimize2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,13 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+// Função para extrair ID do vídeo do YouTube
+const getYouTubeVideoId = (url) => {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : null;
+};
 
 function TreinamentoGestoresPage() {
   const { user, token } = useAuth();
@@ -25,6 +32,8 @@ function TreinamentoGestoresPage() {
   const [showNovoModal, setShowNovoModal] = useState(false);
   const [showVideosModal, setShowVideosModal] = useState(false);
   const [selectedTreinamento, setSelectedTreinamento] = useState(null);
+  const [currentVideo, setCurrentVideo] = useState(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [formData, setFormData] = useState({
     colaborador_id: '',
     colaborador_nome: '',
@@ -36,6 +45,43 @@ function TreinamentoGestoresPage() {
 
   const empresaId = user?.empresa_id || user?.tenant_id;
   const empresaNome = user?.empresa_name || 'Empresa';
+
+  // Controle de fullscreen
+  const handleOpenVideo = (video) => {
+    setCurrentVideo(video);
+    setIsFullscreen(false);
+  };
+
+  const handleCloseVideo = () => {
+    setCurrentVideo(null);
+    setIsFullscreen(false);
+  };
+
+  const toggleFullscreen = () => {
+    const container = document.getElementById('video-container');
+    if (!container) return;
+
+    if (!document.fullscreenElement) {
+      container.requestFullscreen().then(() => {
+        setIsFullscreen(true);
+      }).catch(err => {
+        console.log('Erro ao entrar em fullscreen:', err);
+      });
+    } else {
+      document.exitFullscreen().then(() => {
+        setIsFullscreen(false);
+      });
+    }
+  };
+
+  // Listener para detectar saída do fullscreen
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -442,54 +488,111 @@ function TreinamentoGestoresPage() {
                     <p className="font-medium text-slate-800">{video.titulo}</p>
                     <p className="text-sm text-slate-500">{video.descricao}</p>
                   </div>
-                  <a 
-                    href={video.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-teal-600 hover:text-teal-700"
+                  <button 
+                    onClick={() => handleOpenVideo(video)}
+                    className="flex items-center gap-1 text-sm text-teal-600 hover:text-teal-700 font-medium"
                   >
                     <Play className="w-4 h-4" />
                     Assistir
-                  </a>
+                  </button>
                 </div>
               ))}
             </div>
 
-            {/* Vídeos Educacionais Públicos */}
-            {videosEducacionais.length > 0 && (
-              <>
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mt-6 mb-4">
-                  <h3 className="font-semibold text-purple-800">Vídeos Educacionais Públicos sobre NR-1</h3>
-                  <p className="text-sm text-purple-600 mt-1">{videosEducacionais.length} vídeos complementares • Conteúdo de especialistas</p>
-                </div>
-                
-                <div className="space-y-3">
-                  {videosEducacionais.map((video, index) => (
-                    <div key={video.id} className="flex items-center gap-4 p-3 bg-purple-50/50 rounded-lg border border-purple-100">
-                      <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-700 font-bold text-sm">
-                        {index + 1}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-slate-800">{video.titulo}</p>
-                        <p className="text-sm text-slate-500">{video.descricao}</p>
-                      </div>
-                      <a 
-                        href={video.url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700"
-                      >
-                        <Play className="w-4 h-4" />
-                        Assistir
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+            {/* Vídeos Educacionais Públicos - Removidos conforme solicitação */}
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Modal Player de Vídeo com Moldura */}
+      {currentVideo && (
+        <div 
+          id="video-container"
+          className={`fixed inset-0 z-50 flex items-center justify-center ${isFullscreen ? 'bg-black' : 'bg-black/90'}`}
+        >
+          {/* Moldura/Overlay - esconde em fullscreen */}
+          {!isFullscreen && (
+            <>
+              {/* Header com título e controles */}
+              <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/80 to-transparent p-4 z-10">
+                <div className="max-w-4xl mx-auto flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center">
+                      <GraduationCap className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-white font-semibold">{currentVideo.titulo}</h3>
+                      <p className="text-white/60 text-sm">Treinamento NR-1 • {empresaNome}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={toggleFullscreen}
+                      className="text-white hover:bg-white/20"
+                    >
+                      <Maximize2 className="w-5 h-5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleCloseVideo}
+                      className="text-white hover:bg-white/20"
+                    >
+                      <X className="w-5 h-5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bordas laterais com logo */}
+              <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-slate-900 to-transparent flex items-center justify-center">
+                <div className="w-10 h-10 bg-teal-600/20 rounded-full flex items-center justify-center rotate-[-90deg]">
+                  <span className="text-teal-400 text-xs font-bold">NR-1</span>
+                </div>
+              </div>
+              <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-slate-900 to-transparent flex items-center justify-center">
+                <div className="w-10 h-10 bg-teal-600/20 rounded-full flex items-center justify-center rotate-90">
+                  <span className="text-teal-400 text-xs font-bold">NR-1</span>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 z-10">
+                <div className="max-w-4xl mx-auto text-center">
+                  <p className="text-white/40 text-xs">
+                    Conteúdo exclusivo para treinamento • {new Date().getFullYear()} NR-1 SOCIAL
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Botão fechar em fullscreen */}
+          {isFullscreen && (
+            <button
+              onClick={handleCloseVideo}
+              className="absolute top-4 right-4 z-20 w-10 h-10 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white transition-opacity opacity-0 hover:opacity-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+
+          {/* Player do YouTube */}
+          <div className={`relative ${isFullscreen ? 'w-full h-full' : 'w-full max-w-4xl mx-4 aspect-video'}`}>
+            <iframe
+              src={`https://www.youtube.com/embed/${getYouTubeVideoId(currentVideo.url)}?autoplay=1&rel=0&modestbranding=1&showinfo=0`}
+              title={currentVideo.titulo}
+              className="w-full h-full rounded-lg"
+              style={isFullscreen ? { borderRadius: 0 } : {}}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
