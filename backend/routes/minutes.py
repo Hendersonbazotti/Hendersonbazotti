@@ -398,7 +398,7 @@ def create_minutes_router(db, get_current_user, require_company_access):
                 "user_email": participant.get("email"),
                 "type": "signature_request",
                 "title": "Solicitação de Assinatura de Ata",
-                "message": f"Você foi solicitado a assinar a ata da reunião. Clique para revisar e assinar.",
+                "message": "Você foi solicitado a assinar a ata da reunião. Clique para revisar e assinar.",
                 "data": {
                     "minute_id": minute_id,
                     "signature_token": signature_token
@@ -501,3 +501,252 @@ def create_minutes_router(db, get_current_user, require_company_access):
 
 # Importar timedelta para uso no router
 from datetime import timedelta
+
+
+# ============ ENDPOINTS PÚBLICOS PARA ASSINATURA DE ATAS ============
+
+async def get_minute_for_signature(db, token: str):
+    """Busca ata pelo token de assinatura"""
+    # Buscar token
+    token_doc = await db.signature_tokens.find_one({"token": token})
+    if not token_doc:
+        return None, None, "Token inválido ou expirado"
+    
+    if token_doc.get("used"):
+        return None, token_doc, "Este link de assinatura já foi utilizado"
+    
+    # Buscar ata
+    minute = await db.digital_minutes.find_one(
+        {"id": token_doc.get("minute_id")},
+        {"_id": 0}
+    )
+    
+    if not minute:
+        return None, token_doc, "Ata não encontrada"
+    
+    return minute, token_doc, None
+
+
+def create_public_minutes_router(db):
+    """Router público para assinaturas de atas (não requer autenticação)"""
+    from fastapi import APIRouter, HTTPException, Request
+    from pydantic import BaseModel
+    import hashlib
+    
+    public_router = APIRouter(prefix="/minutes/public", tags=["Minutes Public"])
+    
+    class SignatureSubmit(BaseModel):
+        nome_confirmacao: str
+        aceite_termos: bool
+        assinatura_base64: Optional[str] = None  # Opcional - pode ser assinatura por aceite
+    
+    @public_router.get("/verify/{token}")
+    async def verify_signature_token(token: str):
+        """Verifica token de assinatura e retorna dados da ata"""
+        minute, token_doc, error = await get_minute_for_signature(db, token)
+        
+        if error:
+            if token_doc and token_doc.get("used"):
+                return {
+                    "status": "already_signed",
+                    "message": "Este link já foi utilizado para assinatura."
+                }
+            raise HTTPException(status_code=404, detail=error)
+        
+        # Buscar participante específico
+        participant_id = token_doc.get("participant_id")
+        participant = None
+        for p in minute.get("participants", []):
+            if p.get("id") == participant_id:
+                participant = p
+                break
+        
+        if not participant:
+            raise HTTPException(status_code=404, detail="Participante não encontrado")
+        
+        # Verificar se já assinou
+        if participant.get("signature_status") == "signed":
+            return {
+                "status": "already_signed",
+                "message": "Você já assinou esta ata.",
+                "signed_at": participant.get("signed_at")
+            }
+        
+        # Buscar empresa
+        empresa = await db.empresas.find_one(
+            {"$or": [{"id": minute.get("company_id")}, {"tenant_id": minute.get("company_id")}]},
+            {"_id": 0, "razao_social": 1, "nome_fantasia": 1}
+        )
+        empresa_nome = empresa.get("razao_social") or empresa.get("nome_fantasia") if empresa else "Empresa"
+        
+        return {
+            "status": "pending",
+            "participant": {
+                "name": participant.get("name"),
+                "email": participant.get("email"),
+                "role": participant.get("role")
+            },
+            "minute": {
+                "id": minute.get("id"),
+                "meeting_type": minute.get("meeting_type"),
+                "title": minute.get("auto_prefilled", {}).get("meeting_title", "Reunião"),
+                "date": minute.get("auto_prefilled", {}).get("date"),
+                "sector_name": minute.get("sector_name"),
+                "decisions": minute.get("decisions"),
+                "action_plan_items": minute.get("action_plan_items", [])
+            },
+            "empresa_nome": empresa_nome
+        }
+    
+    @public_router.post("/sign/{token}")
+    async def submit_signature(token: str, dados: SignatureSubmit, request: Request):
+        """Submete assinatura digital de um participante"""
+        minute, token_doc, error = await get_minute_for_signature(db, token)
+        
+        if error:
+            raise HTTPException(status_code=400, detail=error)
+        
+        if not dados.aceite_termos:
+            raise HTTPException(status_code=400, detail="Você deve aceitar os termos para assinar")
+        
+        participant_id = token_doc.get("participant_id")
+        now = datetime.now(timezone.utc).isoformat()
+        
+        # Capturar informações do request
+        client_ip = request.client.host if request.client else "unknown"
+        user_agent = request.headers.get("user-agent", "unknown")
+        
+        # Gerar hash de verificação
+        signature_data = f"{token}:{participant_id}:{dados.nome_confirmacao}:{now}"
+        signature_hash = hashlib.sha256(signature_data.encode()).hexdigest()[:16]
+        
+        # Salvar assinatura base64 se fornecida
+        assinatura_url = None
+        if dados.assinatura_base64:
+            import base64
+            from pathlib import Path
+            try:
+                SIGNATURES_DIR = Path("/app/backend/static/assinaturas")
+                SIGNATURES_DIR.mkdir(parents=True, exist_ok=True)
+                
+                img_data = dados.assinatura_base64
+                if "base64," in img_data:
+                    img_data = img_data.split("base64,")[1]
+                
+                img_bytes = base64.b64decode(img_data)
+                filename = f"ata_{minute.get('id')}_{participant_id}.png"
+                filepath = SIGNATURES_DIR / filename
+                
+                with open(filepath, "wb") as f:
+                    f.write(img_bytes)
+                
+                assinatura_url = f"/static/assinaturas/{filename}"
+            except Exception as e:
+                print(f"Erro ao salvar assinatura: {e}")
+        
+        # Atualizar participante na ata
+        await db.digital_minutes.update_one(
+            {"id": minute.get("id"), "participants.id": participant_id},
+            {
+                "$set": {
+                    "participants.$.signature_status": "signed",
+                    "participants.$.signed_at": now,
+                    "participants.$.signature_hash": signature_hash,
+                    "participants.$.signature_ip": client_ip,
+                    "participants.$.signature_user_agent": user_agent,
+                    "participants.$.signature_name": dados.nome_confirmacao,
+                    "participants.$.signature_url": assinatura_url,
+                    "updated_at": now
+                }
+            }
+        )
+        
+        # Marcar token como usado
+        await db.signature_tokens.update_one(
+            {"token": token},
+            {"$set": {"used": True, "used_at": now}}
+        )
+        
+        # Registrar no audit log
+        audit = {
+            "id": str(uuid.uuid4()),
+            "type": "signature",
+            "minute_id": minute.get("id"),
+            "participant_id": participant_id,
+            "participant_name": dados.nome_confirmacao,
+            "action": "signed",
+            "ip_address": client_ip,
+            "user_agent": user_agent,
+            "signature_hash": signature_hash,
+            "timestamp": now
+        }
+        await db.signature_audit_log.insert_one(audit.copy())
+        
+        # Verificar se todas as assinaturas obrigatórias foram coletadas
+        updated_minute = await db.digital_minutes.find_one(
+            {"id": minute.get("id")},
+            {"_id": 0}
+        )
+        
+        required_signatures = [
+            p for p in updated_minute.get("participants", [])
+            if p.get("signature_required")
+        ]
+        all_signed = all(
+            p.get("signature_status") == "signed" 
+            for p in required_signatures
+        )
+        
+        if all_signed and required_signatures:
+            # Atualizar status da ata para pronta para arquivamento
+            await db.digital_minutes.update_one(
+                {"id": minute.get("id")},
+                {
+                    "$set": {
+                        "status": "ready_for_archive",
+                        "all_required_signatures_completed": True,
+                        "signatures_completed_at": now,
+                        "updated_at": now
+                    }
+                }
+            )
+        
+        return {
+            "success": True,
+            "message": "Assinatura registrada com sucesso!",
+            "signed_at": now,
+            "signature_hash": signature_hash,
+            "all_signatures_completed": all_signed
+        }
+    
+    @public_router.get("/status/{minute_id}")
+    async def get_signature_status(minute_id: str):
+        """Retorna status das assinaturas de uma ata (público)"""
+        minute = await db.digital_minutes.find_one(
+            {"id": minute_id},
+            {"_id": 0, "participants": 1, "status": 1}
+        )
+        
+        if not minute:
+            raise HTTPException(status_code=404, detail="Ata não encontrada")
+        
+        participants = minute.get("participants", [])
+        required = [p for p in participants if p.get("signature_required")]
+        signed = [p for p in required if p.get("signature_status") == "signed"]
+        
+        return {
+            "status": minute.get("status"),
+            "total_required": len(required),
+            "total_signed": len(signed),
+            "signatures": [
+                {
+                    "name": p.get("name"),
+                    "role": p.get("role"),
+                    "signed": p.get("signature_status") == "signed",
+                    "signed_at": p.get("signed_at")
+                }
+                for p in required
+            ]
+        }
+    
+    return public_router

@@ -149,7 +149,9 @@ import EmpresaAprovacoesPortal from './pages/EmpresaAprovacoesPortal';
 import AceitarConvitePage from './pages/AceitarConvitePage';
 import AssinaturaPublicaPage from './pages/AssinaturaPublicaPage';
 import AssinaturaEvidenciaPage from './pages/AssinaturaEvidenciaPage';
+import AssinaturaAtaPage from './pages/AssinaturaAtaPage';
 import CentralEvidenciasPage from './pages/CentralEvidenciasPage';
+import DossieDiligenciaPage from './pages/DossieDiligenciaPage';
 import ArquivoCampanhasPage from './pages/ArquivoCampanhasPage';
 import GestaoUsuariosPage from './pages/GestaoUsuariosPage';
 import PortalColaboradorAdminPage from './pages/PortalColaboradorAdminPage';
@@ -336,6 +338,7 @@ function App() {
             <Route path="/aceitar-convite" element={<AceitarConvitePage />} />
             <Route path="/assinar/:token" element={<AssinaturaPublicaPage />} />
             <Route path="/assinar-evidencia/:token" element={<AssinaturaEvidenciaPage />} />
+            <Route path="/assinar-ata/:token" element={<AssinaturaAtaPage />} />
             <Route path="/registrar" element={<RegistrarEmpresaSelfService />} />
             <Route path="/empresa/cadastro" element={<RegistrarEmpresaSelfService />} />
             <Route path="/parceiro/cadastro" element={<CriarContaPage />} />
@@ -741,6 +744,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <CentralEvidenciasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/dossie/:campanhaId" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DossieDiligenciaPage />
                 </PrivateRoute>
               } 
             />

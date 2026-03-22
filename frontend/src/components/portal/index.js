@@ -24,3 +24,6 @@ export { default as PortalSocial } from './PortalSocial';
 
 // Avaliação NR-1 Psicossocial (Questionário de Riscos)
 export { default as PortalAvaliacaoNR1 } from './PortalAvaliacaoNR1';
+
+// Históricos do Colaborador (Treinamentos, Políticas, Avaliações)
+export { default as PortalHistoricos } from './PortalHistoricos';

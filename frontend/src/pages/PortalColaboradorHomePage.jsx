@@ -30,7 +30,9 @@ import {
   PortalGaleriaNR1,
   PortalSocial,
   // Avaliação NR-1 Psicossocial
-  PortalAvaliacaoNR1
+  PortalAvaliacaoNR1,
+  // Históricos do Colaborador
+  PortalHistoricos
 } from '@/components/portal';
 
 // Hook de notificações em tempo real
@@ -87,6 +89,7 @@ export default function PortalColaboradorHomePage() {
   const [certificados, setCertificados] = useState([]);
   const [publicacoes, setPublicacoes] = useState([]);
   const [enquetes, setEnquetes] = useState([]);
+  const [historicos, setHistoricos] = useState({ treinamentos: [], politicas_aceitas: [], avaliacoes: [] });
   
   // Hook de notificações em tempo real (polling a cada 30s)
   const { 
@@ -161,13 +164,14 @@ export default function PortalColaboradorHomePage() {
     try {
       const headers = { Authorization: `Bearer ${token}` };
       
-      const [notifsRes, campRes, famRes, certRes, pubRes, enquRes] = await Promise.all([
+      const [notifsRes, campRes, famRes, certRes, pubRes, enquRes, histRes] = await Promise.all([
         axios.get(`${API}/api/portal-colaborador/notificacoes/${colab.id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/campanhas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/familiares/${colab.id}`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/treinamentos/gestores/colaborador/${colab.id}/certificados`, { headers }).catch(() => ({ data: [] })),
         axios.get(`${API}/api/portal-colaborador/publicacoes/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
-        axios.get(`${API}/api/portal-colaborador/enquetes-ativas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] }))
+        axios.get(`${API}/api/portal-colaborador/enquetes-ativas/${colab.empresa_id}`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/api/portal/colaborador/${colab.id}/historicos`, { headers }).catch(() => ({ data: { treinamentos: [], politicas_aceitas: [], avaliacoes: [] } }))
       ]);
       
       setNotificacoes(notifsRes.data?.notificacoes || notifsRes.data || []);
@@ -176,6 +180,7 @@ export default function PortalColaboradorHomePage() {
       setCertificados(certRes.data?.certificados || certRes.data || []);
       setPublicacoes(pubRes.data?.publicacoes || pubRes.data || []);
       setEnquetes(enquRes.data?.enquetes || enquRes.data || []);
+      setHistoricos(histRes.data || { treinamentos: [], politicas_aceitas: [], avaliacoes: [] });
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
     } finally {
@@ -477,6 +482,15 @@ export default function PortalColaboradorHomePage() {
 
             {/* Certificados */}
             <PortalCertificados certificados={certificados} />
+
+            {/* Históricos - Treinamentos, Políticas, Avaliações */}
+            <PortalHistoricos 
+              treinamentos={historicos.treinamentos}
+              politicasAceitas={historicos.politicas_aceitas}
+              avaliacoes={historicos.avaliacoes}
+              onVerCertificado={(id) => navigate(`/certificado-treinamento/${id}`)}
+              onVerDocumento={(doc) => window.open(doc.documento_url, '_blank')}
+            />
 
             {/* Sidebar com Denúncias, Sugestões e Contato */}
             <PortalSidebar 

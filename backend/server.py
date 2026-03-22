@@ -129,7 +129,7 @@ db = client[os.environ['DB_NAME']]
 import sys
 sys.path.insert(0, str(ROOT_DIR))
 from routes.meetings import create_meetings_router
-from routes.minutes import create_minutes_router
+from routes.minutes import create_minutes_router, create_public_minutes_router
 from routes.signatures import create_signatures_router
 from routes.pulse import create_pulse_router
 from routes import portal_colaborador
@@ -1988,11 +1988,13 @@ evidencias_router = APIRouter(prefix="/api")
 # Criar e incluir routers de reuniões
 meetings_router = create_meetings_router(db, get_current_user, require_company_access)
 minutes_router = create_minutes_router(db, get_current_user, require_company_access)
+public_minutes_router = create_public_minutes_router(db)  # Router público para assinaturas
 signatures_router = create_signatures_router(db, get_current_user, require_company_access)
 pulse_router = create_pulse_router(db, get_current_user, require_company_access)
 
 api_router.include_router(meetings_router)
 api_router.include_router(minutes_router)
+api_router.include_router(public_minutes_router)  # Assinatura pública de atas
 api_router.include_router(signatures_router)
 api_router.include_router(pulse_router)
 

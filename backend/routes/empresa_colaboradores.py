@@ -916,3 +916,132 @@ async def get_telemedicina_logs(empresa_id: str, current_user: dict = Depends(ge
         {"_id": 0}
     ).sort("created_at", -1).limit(100).to_list(100)
     return logs
+
+
+
+# ============================================================================
+# PORTAL COLABORADOR - HISTÓRICOS
+# ============================================================================
+
+@router.get("/portal/colaborador/{colaborador_id}/historicos")
+async def get_colaborador_historicos(colaborador_id: str):
+    """
+    Retorna históricos do colaborador:
+    - Treinamentos concluídos
+    - Políticas aceitas
+    - Avaliações NR-1 realizadas
+    """
+    # Buscar colaborador
+    colaborador = await db.colaboradores.find_one(
+        {"id": colaborador_id},
+        {"_id": 0, "empresa_id": 1, "nome": 1}
+    )
+    
+    if not colaborador:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    
+    # 1. Treinamentos Concluídos
+    treinamentos = []
+    
+    # Buscar certificados de treinamentos gestores
+    certs_gestores = await db.treinamentos_gestores.find(
+        {"colaborador_id": colaborador_id, "status": "concluido"},
+        {"_id": 0}
+    ).sort("data_conclusao", -1).to_list(50)
+    
+    for cert in certs_gestores:
+        treinamentos.append({
+            "id": cert.get("id"),
+            "curso": cert.get("titulo") or cert.get("curso"),
+            "data_conclusao": cert.get("data_conclusao"),
+            "carga_horaria": cert.get("carga_horaria"),
+            "nota": cert.get("nota"),
+            "certificado_id": cert.get("certificado_id") or cert.get("id")
+        })
+    
+    # Buscar progresso de trilha de treinamentos
+    trilha_progress = await db.training_progress.find(
+        {"user_id": colaborador_id, "completed": True},
+        {"_id": 0}
+    ).sort("completed_at", -1).to_list(50)
+    
+    for prog in trilha_progress:
+        # Buscar info do módulo
+        module_id = prog.get("module_id")
+        treinamentos.append({
+            "id": prog.get("id") or module_id,
+            "curso": prog.get("module_title") or f"Módulo {module_id}",
+            "data_conclusao": prog.get("completed_at"),
+            "nota": prog.get("quiz_score"),
+            "certificado_id": prog.get("certificate_id")
+        })
+    
+    # 2. Políticas Aceitas
+    politicas_aceitas = []
+    
+    # Buscar aceites de documentos
+    aceites = await db.document_acceptances.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).sort("accepted_at", -1).to_list(100)
+    
+    for aceite in aceites:
+        politicas_aceitas.append({
+            "id": aceite.get("id"),
+            "titulo": aceite.get("document_title") or aceite.get("titulo"),
+            "documento_titulo": aceite.get("document_title"),
+            "aceito_em": aceite.get("accepted_at") or aceite.get("aceito_em"),
+            "versao": aceite.get("version"),
+            "documento_url": aceite.get("document_url")
+        })
+    
+    # Buscar aceites de tokens (assinaturas digitais)
+    tokens_usados = await db.signature_tokens.find(
+        {"colaborador_id": colaborador_id, "used": True},
+        {"_id": 0}
+    ).sort("used_at", -1).to_list(100)
+    
+    for token in tokens_usados:
+        politicas_aceitas.append({
+            "id": token.get("id"),
+            "titulo": token.get("document_title") or "Documento Assinado",
+            "aceito_em": token.get("used_at"),
+            "signed_at": token.get("used_at")
+        })
+    
+    # 3. Avaliações NR-1 Realizadas
+    avaliacoes = []
+    
+    # Buscar respostas de campanhas
+    respostas = await db.campaign_responses.find(
+        {"colaborador_id": colaborador_id},
+        {"_id": 0}
+    ).sort("respondido_em", -1).to_list(50)
+    
+    for resp in respostas:
+        # Buscar nome da campanha
+        campanha = await db.nr1_campanhas.find_one(
+            {"id": resp.get("campanha_id")},
+            {"_id": 0, "titulo": 1}
+        )
+        
+        avaliacoes.append({
+            "id": resp.get("id"),
+            "campanha_id": resp.get("campanha_id"),
+            "campanha_titulo": campanha.get("titulo") if campanha else "Avaliação NR-1",
+            "respondido_em": resp.get("respondido_em") or resp.get("created_at"),
+            "nivel_risco": resp.get("nivel_risco") or resp.get("risk_level"),
+            "completed_at": resp.get("respondido_em")
+        })
+    
+    return {
+        "colaborador_id": colaborador_id,
+        "treinamentos": treinamentos,
+        "politicas_aceitas": politicas_aceitas,
+        "avaliacoes": avaliacoes,
+        "totais": {
+            "treinamentos": len(treinamentos),
+            "politicas": len(politicas_aceitas),
+            "avaliacoes": len(avaliacoes)
+        }
+    }
