@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import {
   LayoutDashboard, Users, Target, FileText, GraduationCap, Shield,
   TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, Clock,
   RefreshCw, Award, ChevronRight, Activity, MessageSquare,
-  ClipboardList, ArrowUpRight, ArrowDownRight, Minus
+  ClipboardList, ArrowUpRight, ArrowDownRight, Minus, Download
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -125,6 +125,8 @@ const DONUT_COLORS = ['#059669', '#d97706', '#dc2626'];
 export default function DashboardExecutivoPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const contentRef = useRef(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -141,6 +143,278 @@ export default function DashboardExecutivoPage() {
   };
 
   useEffect(() => { fetchData(); }, []);
+
+  const exportarPDF = useCallback(async () => {
+    if (!contentRef.current || !data) return;
+    setExporting(true);
+    toast.info('Gerando PDF... aguarde');
+
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const jsPDF = (await import('jspdf')).default;
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 12;
+      const usableW = pageW - margin * 2;
+      let cursorY = margin;
+
+      // ---- HEADER ----
+      pdf.setFillColor(15, 118, 110); // teal-700
+      pdf.rect(0, 0, pageW, 28, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(18);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('Relatório Executivo NR-1', margin, 13);
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('LAR Cooperativa Agroindustrial', margin, 20);
+      pdf.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, pageW - margin - 60, 20);
+      cursorY = 35;
+
+      // ---- KPIs TABLE ----
+      pdf.setTextColor(30, 41, 59);
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('Indicadores-Chave (KPIs)', margin, cursorY);
+      cursorY += 6;
+
+      const { kpis } = data;
+      const progressoGeral = Math.round((kpis.planos_acao_concluidos / kpis.planos_acao_total) * 100);
+      const kpiRows = [
+        ['Total de Colaboradores', String(kpis.total_colaboradores)],
+        ['Taxa de Participação', `${kpis.taxa_participacao}%`],
+        ['Índice de Risco Geral', String(kpis.indice_risco_geral)],
+        ['Planos de Ação Concluídos', `${kpis.planos_acao_concluidos}/${kpis.planos_acao_total} (${progressoGeral}%)`],
+        ['Gestores Treinados', `${kpis.treinamentos_concluidos}/${kpis.treinamentos_total} (${Math.round((kpis.treinamentos_concluidos/kpis.treinamentos_total)*100)}%)`],
+        ['Campanhas Realizadas', String(kpis.campanhas_realizadas)],
+        ['Documentos Gerados', String(kpis.documentos_gerados)],
+      ];
+
+      pdf.setFontSize(9);
+      const colW1 = usableW * 0.6;
+      const colW2 = usableW * 0.4;
+      // header row
+      pdf.setFillColor(241, 245, 249);
+      pdf.rect(margin, cursorY, usableW, 7, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(71, 85, 105);
+      pdf.text('Indicador', margin + 2, cursorY + 5);
+      pdf.text('Valor', margin + colW1 + 2, cursorY + 5);
+      cursorY += 7;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(30, 41, 59);
+      kpiRows.forEach((row, i) => {
+        if (i % 2 === 0) {
+          pdf.setFillColor(248, 250, 252);
+          pdf.rect(margin, cursorY, usableW, 6, 'F');
+        }
+        pdf.text(row[0], margin + 2, cursorY + 4);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(row[1], margin + colW1 + 2, cursorY + 4);
+        pdf.setFont('helvetica', 'normal');
+        cursorY += 6;
+      });
+      cursorY += 6;
+
+      // ---- CAPTURE CHARTS ----
+      const captureSection = async (selector) => {
+        const el = contentRef.current.querySelector(selector);
+        if (!el) return null;
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+        });
+        return canvas;
+      };
+
+      // Charts row 1: Evolution + Donut
+      const chartsRow1 = contentRef.current.querySelector('[data-pdf="charts-row1"]');
+      if (chartsRow1) {
+        const canvas = await html2canvas(chartsRow1, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+        const imgData = canvas.toDataURL('image/jpeg', 0.85);
+        const imgH = (canvas.height / canvas.width) * usableW;
+        if (cursorY + imgH > pageH - margin) { pdf.addPage(); cursorY = margin; }
+        pdf.addImage(imgData, 'JPEG', margin, cursorY, usableW, imgH);
+        cursorY += imgH + 4;
+      }
+
+      // ---- RISCO POR SETOR TABLE ----
+      if (cursorY + 80 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(30, 41, 59);
+      pdf.text('Mapa de Risco por Setor', margin, cursorY);
+      cursorY += 6;
+
+      pdf.setFontSize(8);
+      pdf.setFillColor(241, 245, 249);
+      pdf.rect(margin, cursorY, usableW, 6, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(71, 85, 105);
+      pdf.text('Setor', margin + 2, cursorY + 4);
+      pdf.text('Índice', margin + usableW * 0.55 + 2, cursorY + 4);
+      pdf.text('Nível', margin + usableW * 0.7 + 2, cursorY + 4);
+      pdf.text('Variação', margin + usableW * 0.85 + 2, cursorY + 4);
+      cursorY += 6;
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(30, 41, 59);
+      const nivelColors = { alto: [220, 38, 38], medio: [217, 119, 6], baixo: [5, 150, 105] };
+      data.risco_por_setor.forEach((s, i) => {
+        if (cursorY + 6 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+        if (i % 2 === 0) {
+          pdf.setFillColor(248, 250, 252);
+          pdf.rect(margin, cursorY, usableW, 6, 'F');
+        }
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(s.setor, margin + 2, cursorY + 4);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(String(s.risco), margin + usableW * 0.55 + 2, cursorY + 4);
+        // Colored level badge
+        const nc = nivelColors[s.nivel] || [100, 100, 100];
+        pdf.setFillColor(nc[0], nc[1], nc[2]);
+        pdf.roundedRect(margin + usableW * 0.7 + 1, cursorY + 0.5, 14, 5, 1, 1, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(7);
+        pdf.text(s.nivel.toUpperCase(), margin + usableW * 0.7 + 3, cursorY + 4);
+        pdf.setFontSize(8);
+        // Variation
+        const varColor = s.variacao < 0 ? [5, 150, 105] : [220, 38, 38];
+        pdf.setTextColor(varColor[0], varColor[1], varColor[2]);
+        pdf.text(`${s.variacao < 0 ? '' : '+'}${s.variacao}`, margin + usableW * 0.85 + 2, cursorY + 4);
+        pdf.setFont('helvetica', 'normal');
+        cursorY += 6;
+      });
+      cursorY += 6;
+
+      // ---- PROGRESSO PLANOS TABLE ----
+      if (cursorY + 80 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(30, 41, 59);
+      pdf.text('Progresso dos Planos de Ação', margin, cursorY);
+      cursorY += 6;
+
+      pdf.setFontSize(8);
+      pdf.setFillColor(241, 245, 249);
+      pdf.rect(margin, cursorY, usableW, 6, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(71, 85, 105);
+      pdf.text('Setor', margin + 2, cursorY + 4);
+      pdf.text('Progresso', margin + usableW * 0.5 + 2, cursorY + 4);
+      pdf.text('Concluídas', margin + usableW * 0.75 + 2, cursorY + 4);
+      cursorY += 6;
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(30, 41, 59);
+      data.progresso_planos.forEach((p, i) => {
+        if (cursorY + 6 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+        if (i % 2 === 0) {
+          pdf.setFillColor(248, 250, 252);
+          pdf.rect(margin, cursorY, usableW, 6, 'F');
+        }
+        pdf.text(p.setor, margin + 2, cursorY + 4);
+        // Progress bar
+        const barX = margin + usableW * 0.5 + 2;
+        const barW = usableW * 0.2;
+        pdf.setFillColor(226, 232, 240);
+        pdf.roundedRect(barX, cursorY + 1, barW, 4, 1, 1, 'F');
+        const progColor = p.progresso >= 80 ? [5, 150, 105] : p.progresso >= 50 ? [217, 119, 6] : [220, 38, 38];
+        pdf.setFillColor(progColor[0], progColor[1], progColor[2]);
+        pdf.roundedRect(barX, cursorY + 1, barW * (p.progresso / 100), 4, 1, 1, 'F');
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(progColor[0], progColor[1], progColor[2]);
+        pdf.text(`${p.progresso}%`, barX + barW + 2, cursorY + 4);
+        pdf.setTextColor(30, 41, 59);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(`${p.concluidas}/${p.total}`, margin + usableW * 0.75 + 2, cursorY + 4);
+        cursorY += 6;
+      });
+      cursorY += 6;
+
+      // ---- RANKING ----
+      if (cursorY + 55 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(30, 41, 59);
+      pdf.text('Ranking de Setores', margin, cursorY);
+      cursorY += 7;
+
+      pdf.setFontSize(9);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(5, 150, 105);
+      pdf.text('MELHORES DESEMPENHOS', margin, cursorY);
+      cursorY += 5;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(30, 41, 59);
+      data.ranking.filter(r => r.posicao <= 3).forEach(r => {
+        pdf.text(`${r.posicao}. ${r.setor} (score: ${r.score}) — ${r.destaque}`, margin + 2, cursorY + 3);
+        cursorY += 5;
+      });
+      cursorY += 3;
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(220, 38, 38);
+      pdf.text('SETORES QUE PRECISAM DE ATENÇÃO', margin, cursorY);
+      cursorY += 5;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(30, 41, 59);
+      data.ranking.filter(r => r.posicao > 3).forEach(r => {
+        pdf.text(`${r.posicao}. ${r.setor} (score: ${r.score}) — ${r.destaque}`, margin + 2, cursorY + 3);
+        cursorY += 5;
+      });
+      cursorY += 6;
+
+      // ---- DIMENSÕES CRÍTICAS ----
+      if (cursorY + 45 > pageH - margin) { pdf.addPage(); cursorY = margin; }
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(30, 41, 59);
+      pdf.text('Dimensões Críticas Recorrentes', margin, cursorY);
+      cursorY += 7;
+
+      pdf.setFontSize(8);
+      data.dimensoes_criticas.forEach((d, i) => {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(`${d.dimensao}`, margin + 2, cursorY + 3);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(`${d.ocorrencias}/10 setores (${d.percentual}%)`, margin + usableW * 0.55, cursorY + 3);
+        // bar
+        const barX = margin + usableW * 0.78;
+        const barW = usableW * 0.2;
+        pdf.setFillColor(226, 232, 240);
+        pdf.roundedRect(barX, cursorY + 0.5, barW, 4, 1, 1, 'F');
+        const dimColor = d.percentual >= 60 ? [220, 38, 38] : d.percentual >= 40 ? [217, 119, 6] : [37, 99, 235];
+        pdf.setFillColor(dimColor[0], dimColor[1], dimColor[2]);
+        pdf.roundedRect(barX, cursorY + 0.5, barW * (d.percentual / 100), 4, 1, 1, 'F');
+        cursorY += 6;
+      });
+
+      // ---- FOOTER (every page) ----
+      const totalPages = pdf.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFillColor(241, 245, 249);
+        pdf.rect(0, pageH - 10, pageW, 10, 'F');
+        pdf.setFontSize(7);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(148, 163, 184);
+        pdf.text('Gerado pela Plataforma NR-1 Social — Documento confidencial', margin, pageH - 4);
+        pdf.text(`Página ${i}/${totalPages}`, pageW - margin - 20, pageH - 4);
+      }
+
+      pdf.save(`Relatorio_Executivo_LAR_${new Date().toISOString().slice(0,10)}.pdf`);
+      toast.success('PDF gerado com sucesso!');
+    } catch (err) {
+      console.error('PDF export error:', err);
+      toast.error('Erro ao gerar PDF');
+    }
+    setExporting(false);
+  }, [data]);
 
   if (loading || !data) {
     return (
@@ -167,7 +441,7 @@ export default function DashboardExecutivoPage() {
     <div className="min-h-screen bg-slate-50" data-testid="dashboard-executivo-page">
       <EmpresaSidebar />
       <div className="pl-64">
-        <div className="max-w-[1400px] mx-auto px-6 py-6">
+        <div className="max-w-[1400px] mx-auto px-6 py-6" ref={contentRef}>
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -182,9 +456,15 @@ export default function DashboardExecutivoPage() {
                 </span>
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} data-testid="refresh-executivo">
-              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Atualizar
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={exportarPDF} disabled={exporting} className="border-sky-200 text-sky-700 hover:bg-sky-50" data-testid="exportar-pdf">
+                {exporting ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+                {exporting ? 'Gerando...' : 'Exportar PDF'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} data-testid="refresh-executivo">
+                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+              </Button>
+            </div>
           </div>
 
           {/* KPI Cards */}
@@ -197,7 +477,7 @@ export default function DashboardExecutivoPage() {
           </div>
 
           {/* Row 1: Evolução + Distribuição de Risco */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4" data-pdf="charts-row1">
             <Card className="border-0 shadow-sm lg:col-span-2">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm text-slate-700">Evolução por Campanha</CardTitle>
