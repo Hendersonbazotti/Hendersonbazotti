@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal NR-1 SESI/FIEP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+        
+        /* MENU */
+        .menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 116, 139, 0.3);
+            z-index: 1000;
+            padding: 0 20px;
+        }
+        
+        .menu-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .menu-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+        
+        .menu-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .menu-links a:hover {
+            color: #fff;
+        }
+        
+        .menu-links a.destaque {
+            color: #2dd4bf;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(20, 184, 166, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #22c55e;
+            color: #22c55e;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(34, 197, 94, 0.1);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #475569;
+            color: #fff;
+        }
+        
+        .btn-outline:hover {
+            border-color: #94a3b8;
+            background: rgba(148, 163, 184, 0.1);
+        }
+        
+        /* SEÇÕES */
+        section {
+            padding: 100px 20px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 25px;
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            margin-bottom: 35px;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(20, 184, 166, 0.1);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 50px;
+            color: #2dd4bf;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+        }
+        
+        .tag-warning {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+        }
+        
+        .tag-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+        
+        /* HERO */
+        .hero {
+            padding-top: 150px;
+            text-align: center;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+        
+        .imagem-placeholder {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 2px dashed #475569;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            color: #64748b;
+            font-size: 1.1rem;
+            margin: 30px 0;
+        }
+        
+        .imagem-placeholder span {
+            display: block;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            color: #475569;
+        }
+        
+        /* CARDS */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(20, 184, 166, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .card p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        
+        /* ETAPAS */
+        .etapas {
+            counter-reset: etapa;
+        }
+        
+        .etapa {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 35px;
+            align-items: flex-start;
+        }
+        
+        .etapa-numero {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        
+        .etapa-content h3 {
+            margin-bottom: 8px;
+        }
+        
+        .etapa-content p {
+            color: #94a3b8;
+        }
+        
+        /* COMISSÃO */
+        .comissao-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .comissao-box {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .comissao-box.blue {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .comissao-box.yellow {
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.1);
+        }
+        
+        .comissao-box.green {
+            border-color: rgba(34, 197, 94, 0.5);
+            background: rgba(34, 197, 94, 0.1);
+        }
+        
+        .comissao-percent {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        .comissao-box.blue .comissao-percent { color: #3b82f6; }
+        .comissao-box.yellow .comissao-percent { color: #fbbf24; }
+        .comissao-box.green .comissao-percent { color: #22c55e; }
+        
+        /* PLANOS */
+        .planos-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .plano {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+        }
+        
+        .plano.destaque {
+            border: 2px solid #14b8a6;
+            background: linear-gradient(180deg, rgba(20, 184, 166, 0.1) 0%, rgba(30, 41, 59, 0.5) 100%);
+            transform: scale(1.05);
+        }
+        
+        .plano-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #14b8a6;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .plano-faixa {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .plano-preco {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .plano-periodo {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+        
+        /* FORMULÁRIO */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #14b8a6;
+        }
+        
+        /* DESTAQUE */
+        .box-destaque {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .box-destaque h3 {
+            color: #2dd4bf;
+        }
+        
+        /* RODAPÉ */
+        footer {
+            background: #0f172a;
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 60px 20px 30px;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            max-width: 1100px;
+            margin: 0 auto 40px;
+        }
+        
+        .footer-col h4 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .footer-col p, .footer-col a {
+            color: #64748b;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .footer-col a:hover {
+            color: #2dd4bf;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            color: #475569;
+            font-size: 0.85rem;
+            padding-top: 30px;
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        /* BG SEÇÕES */
+        .bg-dark {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-teal {
+            color: #2dd4bf;
+        }
+        
+        .text-yellow {
+            color: #fbbf24;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.6rem; }
+            .menu-links { display: none; }
+            .comissao-grid, .planos-grid { grid-template-columns: 1fr; }
+            .plano.destaque { transform: none; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- MENU -->
+    <nav class="menu">
+        <div class="menu-container">
+            <div class="logo" style="cursor: default;">Portal NR-1 SESI/FIEP</div>
+            <div class="menu-links">
+                <a href="#plataforma">Plataforma</a>
+                <a href="#como-funciona">Como Funciona</a>
+                <a href="#planos">Planos</a>
+                <a href="#lei-nr1" class="destaque">Lei NR-1</a>
+                <a href="#contato">Contato</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container">
+            <span class="tag">✨ Parceria SESI/FIEP + Contabilidades</span>
+            <h1>Portal NR-1 SESI/FIEP: conformidade psicossocial + telemedicina com indicador em tempo real</h1>
+            <p class="subtitle">
+                A contabilidade só indica. O SESI/FIEP ganha um produto-vitrine para abrir portas. 
+                A empresa cliente recebe sistema completo com evidências, trilha de auditoria e telemedicina 24h.
+            </p>
+            <div class="hero-buttons">
+                <a href="[LINK_DEMO]" class="btn btn-primary">▶ Ver Demonstração</a>
+                <a href="[LINK_WHATSAPP]" class="btn btn-secondary">💬 Falar com Especialista</a>
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/lp7utowh_PAIR_03_04.png" alt="Dashboard NR-1" style="width: 100%; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- O PROBLEMA -->
+    <section class="bg-dark">
+        <div class="container">
+            <span class="tag tag-danger">⚠️ O Problema</span>
+            <h2>A NR-1 exige evidências. E o RH fica perdido.</h2>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">
+                A Norma Regulamentadora nº 1 exige que todas as empresas gerenciem riscos ocupacionais, incluindo os 
+                <strong style="color: #fff;">riscos psicossociais</strong> — estresse, assédio, sobrecarga, pressão por metas e conflitos internos. 
+                O problema é que a maioria das empresas não sabe como fazer isso na prática.
+            </p>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">
+                O RH costuma ficar com <strong style="color: #fff;">dados soltos, sem organização por setor ou cargo</strong>, 
+                sem histórico rastreável e sem um relatório consolidado para apresentar em caso de fiscalização ou processo trabalhista.
+            </p>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 25px;">
+                E quando chega uma auditoria ou uma ação judicial, a empresa precisa provar que fez o acompanhamento — 
+                com <span class="text-teal">evidências documentadas</span>, datas, responsáveis e plano de ação. 
+                Sem isso, <strong style="color: #fbbf24;">a empresa já perdeu</strong>.
+            </p>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/2ihc7eoo_PAIR_01_02.png" alt="Taxa de Resposta" style="width: 100%; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- A SOLUÇÃO (PORTAL) -->
+    <section id="plataforma">
+        <div class="container">
+            <span class="tag">✅ A Solução</span>
+            <h2>Portal NR-1: conformidade psicossocial em rotina simples</h2>
+            <p class="subtitle">Uma plataforma que o RH entende em 2 minutos e gera evidências automáticas.</p>
+            
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3>Aplicação Flexível</h3>
+                    <p>Questionários via WhatsApp, QR Code ou link. O colaborador responde em 5 minutos pelo celular, sem instalar nada.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Dashboard em Tempo Real</h3>
+                    <p>Taxa de resposta ao vivo por setor, cargo e turno. Alertas automáticos quando a adesão está baixa.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Ranking de Riscos</h3>
+                    <p>Classificação por setor e cargo com base em 7 dimensões psicossociais. Privacidade garantida com mínimo de respostas.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📝</div>
+                    <h3>Plano de Ação</h3>
+                    <p>Recomendações automáticas baseadas nos resultados. O RH pode ajustar e registrar tudo na plataforma.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔒</div>
+                    <h3>Trilha de Auditoria</h3>
+                    <p>Histórico completo com datas, responsáveis e ações. Evidências prontas para compliance e fiscalização.</p>
+                </div>
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/lp7utowh_PAIR_03_04.png" alt="Dashboard de Riscos" style="width: 100%; display: block;">
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/2ihc7eoo_PAIR_01_02.png" alt="Taxa de Resposta em Tempo Real" style="width: 100%; display: block;">
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/lka0ml00_PAIR_05_06.png" alt="Plano de Ação e Evidências" style="width: 100%; display: block;">
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/lka0ml00_PAIR_05_06.png" alt="Relatório PDF e Trilha de Auditoria" style="width: 100%; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- COMO FUNCIONA NA PRÁTICA -->
+    <section id="como-funciona" class="bg-dark">
+        <div class="container">
+            <span class="tag">🔄 Passo a Passo</span>
+            <h2>Como funciona na prática (4 etapas)</h2>
+            <p class="subtitle">Do cadastro ao relatório final em semanas, não meses.</p>
+            
+            <div class="etapas">
+                <div class="etapa">
+                    <div class="etapa-numero">1</div>
+                    <div class="etapa-content">
+                        <h3>Configuração Inicial</h3>
+                        <p>A empresa entra na plataforma e configura seus setores, cargos e turnos. O RH define quantas campanhas vai rodar por ano e como quer disparar (WhatsApp, QR Code, e-mail ou link direto).</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">2</div>
+                    <div class="etapa-content">
+                        <h3>Disparo da Campanha</h3>
+                        <p>A empresa dispara a campanha de avaliação. Cada colaborador recebe um link único e responde em 5 minutos pelo celular. O RH acompanha a taxa de resposta ao vivo no painel.</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">3</div>
+                    <div class="etapa-content">
+                        <h3>Análise e Ranking</h3>
+                        <p>Ao atingir o mínimo de respostas, o sistema calcula o ranking de riscos por setor e cargo. O RH vê onde estão os maiores problemas e recebe recomendações automáticas de ação.</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">4</div>
+                    <div class="etapa-content">
+                        <h3>Relatório e Evidências</h3>
+                        <p>O sistema gera o relatório PDF com gráficos, análises e plano de ação. A trilha de auditoria registra tudo automaticamente — pronto para fiscalização ou processo trabalhista.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/2ihc7eoo_PAIR_01_02.png" alt="Questionário Mobile" style="width: 100%; display: block;">
+            </div>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/lp7utowh_PAIR_03_04.png" alt="Gráfico de Riscos" style="width: 100%; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- TREINAMENTOS -->
+    <section>
+        <div class="container">
+            <span class="tag">🎓 Inclusos</span>
+            <h2>Treinamentos NR-1 (24 vídeos com avatar)</h2>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                Além da plataforma de avaliação, todos os planos incluem acesso a <strong style="color: #fff;">24 vídeos de treinamento</strong> 
+                produzidos com avatar profissional — 12 para gestores e 12 para colaboradores.
+            </p>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                Os treinamentos cobrem <span class="text-teal">identificação de riscos psicossociais</span>, comunicação não-violenta, 
+                gestão de conflitos, feedback construtivo e prevenção de assédio. Certificado incluso para cada módulo concluído.
+            </p>
+            
+            <p style="font-size: 1.15rem;">
+                O RH pode acompanhar quem assistiu, quem completou e emitir relatórios de treinamento — 
+                mais uma <strong style="color: #fbbf24;">camada de evidência</strong> para compliance.
+            </p>
+        </div>
+    </section>
+
+    <!-- TELEMEDICINA -->
+    <section class="bg-dark">
+        <div class="container">
+            <span class="tag" style="background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.3); color: #fb7185;">❤️ Opcional</span>
+            <h2>Telemedicina 24h (benefício corporativo)</h2>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                Adicione atendimento médico 24h para seus colaboradores como <strong style="color: #fff;">benefício corporativo</strong>. 
+                Consultas por vídeo em minutos, prescrição digital, atestados válidos e orientação para urgências.
+            </p>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                <span class="text-teal">Reduz perda de produtividade</span> — menos filas em UPAs, menos deslocamento, menos horas perdidas. 
+                O colaborador resolve problemas de saúde simples sem sair de casa ou do trabalho.
+            </p>
+            
+            <a href="[LINK_WHATSAPP]" class="btn btn-primary">Quero incluir Telemedicina</a>
+            
+            <div style="border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                <img src="https://customer-assets.emergentagent.com/job_nr1-platform/artifacts/fuzlzn09_PAIR_07_08.png" alt="Telemedicina 24h" style="width: 100%; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- MODELO POR CIDADE -->
+    <section>
+        <div class="container">
+            <span class="tag tag-warning">🏙️ Modelo Escalável</span>
+            <h2>Modelo por cidade: SESI local + Gestor Jovem + Contabilidades</h2>
+            <p class="subtitle">Um projeto por cidade, com operação simples e governança local.</p>
+            
+            <div class="etapas">
+                <div class="etapa">
+                    <div class="etapa-numero">1</div>
+                    <div class="etapa-content">
+                        <h3>SESI/FIEP abre a "Conta Cidade"</h3>
+                        <p>Cada cidade ou polo SESI/FIEP recebe um ambiente parceiro na plataforma, com selo institucional e painel de acompanhamento das empresas locais.</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">2</div>
+                    <div class="etapa-content">
+                        <h3>Gestor Jovem treinado pelo SESI</h3>
+                        <p>O SESI local seleciona e treina um "Gestor Jovem" para visitar contabilidades, cadastrar parceiros e apoiar a implantação nas primeiras empresas.</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">3</div>
+                    <div class="etapa-content">
+                        <h3>Contabilidades só indicam</h3>
+                        <p>A contabilidade cadastrada recebe selo "Parceiro Oficial NR-1" e indica empresas clientes (por link, QR ou código). Não precisa operar nada — só indicar.</p>
+                    </div>
+                </div>
+                <div class="etapa">
+                    <div class="etapa-numero">4</div>
+                    <div class="etapa-content">
+                        <h3>SESI vende mais serviços</h3>
+                        <p>O Gestor Jovem, ao implantar a plataforma, abre a porta para o SESI ofertar treinamentos, consultorias e programas de saúde — multiplicando receita e relacionamento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section id="planos">
+        <div class="container text-center">
+            <span class="tag">💳 Planos</span>
+            <h2>Planos por tamanho de empresa</h2>
+            <p class="subtitle">Planos flexíveis para empresas de todos os portes. Entre em contato para conhecer as opções.</p>
+            
+            <div class="planos-grid">
+                <div class="plano">
+                    <div class="plano-faixa">Pequenas empresas</div>
+                    <h3>Iniciante</h3>
+                    <p style="color: #94a3b8; margin: 20px 0;">Ideal para empresas com até 50 colaboradores</p>
+                    <a href="[LINK_WHATSAPP]" class="btn btn-outline">Solicitar proposta</a>
+                </div>
+                <div class="plano destaque">
+                    <span class="plano-badge">MAIS POPULAR</span>
+                    <div class="plano-faixa">Médias empresas</div>
+                    <h3>Profissional</h3>
+                    <p style="color: #94a3b8; margin: 20px 0;">Para empresas em crescimento</p>
+                    <a href="[LINK_WHATSAPP]" class="btn btn-primary">Solicitar proposta</a>
+                </div>
+                <div class="plano">
+                    <div class="plano-faixa">Grandes empresas</div>
+                    <h3>Corporativo</h3>
+                    <p style="color: #94a3b8; margin: 20px 0;">Soluções customizadas para sua necessidade</p>
+                    <a href="[LINK_WHATSAPP]" class="btn btn-outline">Solicitar proposta</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEI NR-1 (RESUMO) -->
+    <section id="lei-nr1" class="bg-dark">
+        <div class="container">
+            <span class="tag">⚖️ Legislação</span>
+            <h2>Lei NR-1 (GRO/PGR) — Resumo Profissional</h2>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                A <strong style="color: #fff;">NR-1 (Norma Regulamentadora nº 1)</strong> estabelece as diretrizes gerais de Segurança e Saúde no Trabalho 
+                e exige o <span class="text-teal">Gerenciamento de Riscos Ocupacionais (GRO)</span>, incluindo a elaboração do 
+                <span class="text-teal">Programa de Gerenciamento de Riscos (PGR)</span>.
+            </p>
+            
+            <p style="font-size: 1.15rem; margin-bottom: 25px;">
+                Na prática, isso significa que a empresa precisa identificar, avaliar e controlar os riscos ocupacionais — 
+                incluindo os <strong style="color: #fff;">riscos psicossociais</strong> (estresse, assédio, sobrecarga, conflitos).
+            </p>
+            
+            <h3 style="margin-top: 40px; margin-bottom: 20px;">O que a fiscalização costuma exigir:</h3>
+            <ul style="font-size: 1.05rem; margin-left: 25px; margin-bottom: 30px;">
+                <li style="margin-bottom: 12px;">Evidência de avaliação/monitoramento dos riscos</li>
+                <li style="margin-bottom: 12px;">Ações tomadas (planos e treinamentos)</li>
+                <li style="margin-bottom: 12px;">Registro e histórico (rastreabilidade)</li>
+                <li style="margin-bottom: 12px;">Relatório consolidado com critério e método</li>
+            </ul>
+            
+            <div class="box-destaque">
+                <h3>Como o Portal NR-1 resolve:</h3>
+                <p style="font-size: 1.05rem;">
+                    Coleta simples e escalável → Painel em tempo real por setor/cargo → Alertas automáticos → 
+                    Trilha de auditoria → Relatório PDF → Plano de ação recomendado.
+                </p>
+            </div>
+            
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 30px;">
+                <em>Este material é um resumo informativo. A empresa deve alinhar com seu jurídico e SST para adequações específicas.</em>
+            </p>
+        </div>
+    </section>
+
+    <!-- CONTATO / FORMULÁRIO -->
+    <section id="contato">
+        <div class="container text-center">
+            <span class="tag">📞 Contato</span>
+            <h2>Quer ver funcionando em 5 minutos?</h2>
+            <p class="subtitle">Preencha o formulário e entraremos em contato em até 24h.</p>
+            
+            <div class="form-container">
+                <form action="[URL_FORMULARIO]" method="POST">
+                    <div class="form-group">
+                        <label>Nome completo *</label>
+                        <input type="text" name="nome" placeholder="Seu nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Empresa *</label>
+                        <input type="text" name="empresa" placeholder="Nome da empresa">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp *</label>
+                        <input type="tel" name="whatsapp" placeholder="(00) 00000-0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade/UF *</label>
+                        <input type="text" name="cidade_uf" placeholder="Ex: Curitiba/PR" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 18px;">
+                        Quero uma Demonstração
+                    </button>
+                </form>
+                
+                <p style="margin-top: 25px; color: #64748b;">
+                    Ou fale direto: <a href="[LINK_WHATSAPP]" style="color: #22c55e; text-decoration: none;">WhatsApp</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Portal NR-1 SESI/FIEP</h4>
+                <p>Plataforma de apoio à gestão de riscos psicossociais e evidências para compliance NR-1.</p>
+                <p style="margin-top: 15px;"><em>Não substitui assessoria jurídica ou de SST.</em></p>
+            </div>
+            <div class="footer-col">
+                <h4>Links Rápidos</h4>
+                <a href="#plataforma">Plataforma</a>
+                <a href="#como-funciona">Como Funciona</a>
+                <a href="#planos">Planos</a>
+                <a href="#lei-nr1">Lei NR-1</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contato</h4>
+                <p>[Cidade/UF]</p>
+                <a href="[LINK_WHATSAPP]">💬 WhatsApp</a>
+                <a href="[LINK_DEMO]">▶ Acessar Demo</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Portal NR-1 SESI/FIEP. Todos os direitos reservados.
+        </div>
+    </footer>
+</body>
+</html>

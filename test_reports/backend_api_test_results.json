@@ -1,0 +1,96 @@
+{
+  "test_summary": {
+    "total_tests": 6,
+    "passed_tests": 5,
+    "failed_tests": 1,
+    "success_rate": 83.3,
+    "timestamp": "2026-03-22T21:15:02.413588"
+  },
+  "test_results": [
+    {
+      "test_name": "API Documentation",
+      "method": "GET",
+      "endpoint": "docs",
+      "expected_status": 200,
+      "actual_status": 404,
+      "success": false,
+      "timestamp": "2026-03-22T21:15:01.764693",
+      "response_data": {
+        "detail": "Not Found"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Minutes Public Verify - Invalid Token",
+      "method": "GET",
+      "endpoint": "minutes/public/verify/902c35f7-9725-4f7e-baf6-2a04e1ea1d06",
+      "expected_status": 404,
+      "actual_status": 404,
+      "success": true,
+      "timestamp": "2026-03-22T21:15:01.917796",
+      "response_data": {
+        "detail": "Token inv\u00e1lido ou expirado"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Minutes Public Sign - Invalid Token",
+      "method": "POST",
+      "endpoint": "minutes/public/sign/27a89521-4903-4726-bd32-ae5279409b10",
+      "expected_status": 400,
+      "actual_status": 400,
+      "success": true,
+      "timestamp": "2026-03-22T21:15:02.027914",
+      "response_data": {
+        "detail": "Token inv\u00e1lido ou expirado"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Portal Colaborador Historicos - Invalid ID",
+      "method": "GET",
+      "endpoint": "portal/colaborador/f7f8043c-735c-445b-a35d-d682de6fa663/historicos",
+      "expected_status": 404,
+      "actual_status": 404,
+      "success": true,
+      "timestamp": "2026-03-22T21:15:02.179692",
+      "response_data": {
+        "detail": "Colaborador n\u00e3o encontrado"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Biblioteca Evidencias Campanha - Invalid ID (No Auth)",
+      "method": "GET",
+      "endpoint": "biblioteca-evidencias/campanha/552c731b-2f1e-428e-b756-46864681a105",
+      "expected_status": 403,
+      "actual_status": 403,
+      "success": true,
+      "timestamp": "2026-03-22T21:15:02.305606",
+      "response_data": {
+        "detail": "Not authenticated"
+      },
+      "error": null
+    },
+    {
+      "test_name": "Biblioteca Evidencias Gerar Dossie - Invalid ID (No Auth)",
+      "method": "POST",
+      "endpoint": "biblioteca-evidencias/gerar-dossie/4cae9a06-98f6-41f7-9bae-4bc368f05768",
+      "expected_status": 403,
+      "actual_status": 403,
+      "success": true,
+      "timestamp": "2026-03-22T21:15:02.412968",
+      "response_data": {
+        "detail": "Not authenticated"
+      },
+      "error": null
+    }
+  ],
+  "endpoints_tested": [
+    "GET /api/minutes/public/verify/{token}",
+    "POST /api/minutes/public/sign/{token}",
+    "GET /api/portal/colaborador/{id}/historicos",
+    "GET /api/biblioteca-evidencias/campanha/{id}",
+    "POST /api/biblioteca-evidencias/gerar-dossie/{id}"
+  ]
+}

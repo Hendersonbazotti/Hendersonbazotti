@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#1e293b"/>
+  <rect x="20" y="20" width="760" height="60" rx="8" fill="#334155"/>
+  <text x="40" y="58" fill="#f1f5f9" font-family="system-ui" font-size="18" font-weight="600">Resultados: Rodada Janeiro 2026</text>
+  <rect x="640" y="32" width="120" height="36" rx="6" fill="#0d9488"/>
+  <text x="668" y="56" fill="white" font-family="system-ui" font-size="13">Gerar PDF</text>
+  
+  <!-- Score card -->
+  <rect x="20" y="100" width="250" height="140" rx="12" fill="#334155"/>
+  <text x="40" y="135" fill="#94a3b8" font-family="system-ui" font-size="12">SCORE GERAL</text>
+  <text x="40" y="180" fill="#10b981" font-family="system-ui" font-size="48" font-weight="700">68%</text>
+  <rect x="40" y="200" width="80" height="24" rx="4" fill="#10b981" opacity="0.2"/>
+  <text x="52" y="217" fill="#10b981" font-family="system-ui" font-size="12" font-weight="500">BAIXO RISCO</text>
+  
+  <!-- Risk distribution -->
+  <rect x="290" y="100" width="250" height="140" rx="12" fill="#334155"/>
+  <text x="310" y="135" fill="#94a3b8" font-family="system-ui" font-size="12">DISTRIBUIÇÃO</text>
+  <rect x="310" y="155" width="180" height="12" rx="2" fill="#1e293b"/>
+  <rect x="310" y="155" width="120" height="12" rx="2" fill="#10b981"/>
+  <rect x="430" y="155" width="40" height="12" fill="#f59e0b"/>
+  <rect x="470" y="155" width="20" height="12" rx="2" fill="#ef4444"/>
+  <text x="310" y="190" fill="#10b981" font-family="system-ui" font-size="11">● 67% Baixo</text>
+  <text x="310" y="210" fill="#f59e0b" font-family="system-ui" font-size="11">● 22% Médio</text>
+  <text x="310" y="230" fill="#ef4444" font-family="system-ui" font-size="11">● 11% Alto</text>
+  
+  <!-- Participation -->
+  <rect x="560" y="100" width="220" height="140" rx="12" fill="#334155"/>
+  <text x="580" y="135" fill="#94a3b8" font-family="system-ui" font-size="12">PARTICIPAÇÃO</text>
+  <text x="580" y="175" fill="#f1f5f9" font-family="system-ui" font-size="32" font-weight="700">30/45</text>
+  <text x="580" y="200" fill="#94a3b8" font-family="system-ui" font-size="14">67% responderam</text>
+  
+  <!-- Ranking by sector -->
+  <rect x="20" y="260" width="760" height="170" rx="12" fill="#334155"/>
+  <text x="40" y="295" fill="#f1f5f9" font-family="system-ui" font-size="14" font-weight="600">Ranking por Setor (mais crítico primeiro)</text>
+  
+  <rect x="40" y="315" width="700" height="30" rx="4" fill="#1e293b"/>
+  <text x="60" y="336" fill="#f1f5f9" font-family="system-ui" font-size="12">Produção</text>
+  <rect x="200" y="322" width="400" height="16" rx="2" fill="#0f172a"/>
+  <rect x="200" y="322" width="360" height="16" rx="2" fill="#ef4444"/>
+  <text x="620" y="336" fill="#ef4444" font-family="system-ui" font-size="12" font-weight="500">72% Alto</text>
+  
+  <rect x="40" y="355" width="700" height="30" rx="4" fill="#1e293b"/>
+  <text x="60" y="376" fill="#f1f5f9" font-family="system-ui" font-size="12">Comercial</text>
+  <rect x="200" y="362" width="400" height="16" rx="2" fill="#0f172a"/>
+  <rect x="200" y="362" width="220" height="16" rx="2" fill="#f59e0b"/>
+  <text x="620" y="376" fill="#f59e0b" font-family="system-ui" font-size="12" font-weight="500">55% Médio</text>
+  
+  <rect x="40" y="395" width="700" height="30" rx="4" fill="#1e293b"/>
+  <text x="60" y="416" fill="#f1f5f9" font-family="system-ui" font-size="12">Administrativo</text>
+  <rect x="200" y="402" width="400" height="16" rx="2" fill="#0f172a"/>
+  <rect x="200" y="402" width="120" height="16" rx="2" fill="#10b981"/>
+  <text x="620" y="416" fill="#10b981" font-family="system-ui" font-size="12" font-weight="500">30% Baixo</text>
+</svg>

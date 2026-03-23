@@ -1,0 +1,112 @@
+# PRD - NR-1 SOCIAL Platform
+
+## Original Problem Statement
+Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperativa LAR
+
+## Architecture
+- **Backend**: FastAPI (Python) - /app/backend/
+- **Frontend**: React.js - /app/frontend/
+- **Database**: MongoDB
+- **Módulos**: NR-1, Telemedicina, CRM, Billing, Evidências, LGPD, Treinamentos
+
+## Demonstração Cooperativa LAR
+
+### Dados Criados (2026-03-23)
+- **Empresa**: LAR Cooperativa Agroindustrial (Medianeira/PR)
+- **10 Setores**: TI, Atendimento, Logística, Comercial, Administrativo, RH, Produção, Financeiro, Qualidade, Marketing
+- **210 Colaboradores**: Nomes brasileiros realistas
+- **Campanha**: "Avaliação Psicossocial NR-1 - Março 2026"
+- **200 Respostas**: 95.2% participação
+- **Resultados**: 4 alto, 3 médio, 3 baixo risco
+
+### Documentos na Central de Evidências
+- 10 Planos de Ação Inteligentes (ações da biblioteca)
+- 10 Relatórios por Setor
+- 3 Atas de Reunião assinadas
+- 1 Dossiê Completo
+- 1 Relatório Final Consolidado
+- 1 Plano de Periodicidade
+- **TOTAL: 26 documentos**
+
+### Funcionalidades Implementadas
+- [x] Página "Jornada NR-1 Completa" com 8 seções detalhadas
+- [x] Timeline visual do processo
+- [x] Resultados por setor com dimensões críticas
+- [x] Planos de ação com ações da biblioteca
+- [x] Fluxo de assinaturas explicado
+- [x] Central de evidências listada
+- [x] Explicação de anonimato
+- [x] Cronograma de reavaliações
+- [x] Relatório final consolidado
+- [x] Dashboard Empresa funcionando (bug "Carregando..." corrigido)
+- [x] Portal do Colaborador personalizado com marca LAR (cores, logo)
+
+### Credenciais
+- **Admin LAR**: admin@lar.ind.br / Lar@2026
+- **Admin Geral**: admin@nr1.social / Admin@2026
+- **Colaborador Portal LAR**: rodrigo.silva0@lar.ind.br / LAR@2026
+
+## Backlog
+
+### P0 - Crítico
+- [x] ~~Tela branca "Carregando" no login da cooperativa~~ (CORRIGIDO - 2026-03-23)
+- [x] ~~Personalizar Portal do Colaborador com visual LAR~~ (IMPLEMENTADO - 2026-03-23)
+- [ ] **Gerar e arquivar documentos da campanha LAR na Central de Evidências** (PENDENTE)
+- [ ] **Criar treinamento de gestores atribuído a colaboradores da LAR** (PENDENTE)
+
+### P1 - Alta Prioridade
+- [ ] Migrar emails para SendGrid (atual Resend apenas loga)
+- [ ] Validação de complexidade de senha no registro
+
+### P2 - Média Prioridade
+- [ ] Exportação PDF dos documentos
+- [ ] Dashboard executivo com gráficos em tempo real
+- [ ] Refatoração do server.py (muito grande, +14k linhas)
+- [ ] **Painel Admin RH - 3 NÍVEIS de conteúdo:**
+  - **GERAL (toda empresa)** - RH gerencia, todos colaboradores veem:
+    - Galeria de fotos
+    - Notícias/Comunicados gerais
+    - Banners
+    - Políticas da empresa
+  - **POR SETOR** - RH gerencia, só colaboradores do setor veem:
+    - Comunicados específicos do setor
+    - Treinamentos obrigatórios do setor
+    - Documentos/Planos de ação do setor
+    - Metas e indicadores do setor
+  - **POR COLABORADOR** - Individual (já existe):
+    - Documentos para assinar
+    - Avaliações pendentes
+    - Certificados conquistados
+    - Histórico pessoal
+
+### P3 - Backlog
+- [ ] Refatoração de componentes frontend
+- [ ] Integrar plano inteligente real com biblioteca de ações
+
+## Technical Notes
+- Plano de ação inteligente: /app/backend/routes/plano_acao_inteligente.py
+- Biblioteca de ações: /app/backend/routes/biblioteca_acoes.py
+- Seeds LAR: seed_demo_lar.py, seed_documentos_lar.py
+- Portal personalizado: /app/frontend/src/components/portal/LogoEmpresa.jsx
+- Endpoint empresa info: GET /api/portal-colaborador/empresa-info/{empresa_id}
+
+## Recent Changes (2026-03-23)
+1. **Bug Fix**: Dashboard empresa estava preso em "Carregando..." - tokens de auth adicionados nas chamadas axios
+2. **Feature**: Portal do Colaborador agora exibe logo e cores personalizadas da empresa
+   - Novo componente: LogoEmpresa.jsx
+   - Novo endpoint: /api/portal-colaborador/empresa-info/{empresa_id}
+   - PortalHeader.jsx modificado para usar cores dinâmicas
+3. **Feature**: Melhorias no Portal do Colaborador (solicitadas pelo usuário):
+   - Removido "Espaço Social" (interação entre colaboradores não é o foco)
+   - Caixa de Sugestões agora envia resposta automática personalizada
+   - Nova Galeria em Mosaico com hover que mostra local, data e evento
+   - Banner de Páscoa da LAR adicionado
+   - Cores do "Meus Históricos" melhoradas (amarelo e teal para destaque)
+   - Área de Documentos Pendentes sempre visível (mesmo quando vazia)
+
+## New Components Added (2026-03-23)
+- `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico
+- `/app/frontend/src/components/portal/PortalNoticiaPascoa.jsx` - Banner festivo de Páscoa
+
+## Repository
+- GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti
