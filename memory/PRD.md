@@ -51,7 +51,8 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 ### P0 - Crítico
 - [x] ~~Tela branca "Carregando" no login da cooperativa~~ (CORRIGIDO - 2026-03-23)
 - [x] ~~Personalizar Portal do Colaborador com visual LAR~~ (IMPLEMENTADO - 2026-03-23)
-- [ ] **Gerar e arquivar documentos da campanha LAR na Central de Evidências** (PENDENTE - solicitado pelo usuário)
+- [ ] **Gerar e arquivar documentos da campanha LAR na Central de Evidências** (PENDENTE)
+- [ ] **Criar treinamento de gestores atribuído a colaboradores da LAR** (PENDENTE)
 
 ### P1 - Alta Prioridade
 - [ ] Migrar emails para SendGrid (atual Resend apenas loga)
