@@ -39,9 +39,10 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [x] Gráficos de Tendência - 3 abas com dados automáticos + comentários analíticos
 - [x] Sistema de Sugestões RH → NR-1 Social
 - [x] Painel Admin Sugestões
-- [x] **Usuário Admin NR-1 Social** criado (admin@nr1.social / Admin@2026)
-- [x] **Chefe de Departamento** - Dropdown de seleção de colaboradores para cada setor
-- [x] **Alertas Automáticos (Early Warning)** - Alertas por severidade no painel de Tendências
+- [x] Usuário Admin NR-1 Social criado
+- [x] Chefe de Departamento - Dropdown de seleção de colaboradores
+- [x] Alertas Automáticos (Early Warning) - Alertas por severidade
+- [x] **Dashboard Executivo** - Visão consolidada com KPIs, gráficos de evolução, mapa de risco, progresso de planos, ranking, dimensões críticas, atividades recentes
 
 ## Backlog
 
@@ -51,7 +52,6 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 
 ### P2 - Média Prioridade
 - [ ] Automatizar notificações de treinamento (email/alerta ao concluir)
-- [ ] Dashboard executivo com gráficos em tempo real
 - [ ] Refatoração do server.py (muito grande, +2.600 linhas)
 
 ### P3 - Backlog
@@ -59,12 +59,14 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [ ] Integrar plano inteligente real com biblioteca de ações
 
 ## Key Files
+- `/app/backend/routes/dashboard_executivo.py` - Dashboard Executivo API
 - `/app/backend/routes/tendencias.py` - Tendências, alertas e sugestões
-- `/app/backend/routes/nr1_structure.py` - Estrutura organizacional + colaboradores-lista
+- `/app/backend/routes/nr1_structure.py` - Estrutura organizacional
 - `/app/backend/routes/painel_rh.py` - Painel Admin RH
 - `/app/backend/routes/treinamento_gestores.py` - Treinamento de gestores
+- `/app/frontend/src/pages/DashboardExecutivoPage.jsx` - Dashboard Executivo
 - `/app/frontend/src/pages/TendenciasPage.jsx` - Tendências com alertas
-- `/app/frontend/src/pages/EmpresaConfiguracoes.js` - Configurações com chefe de departamento
+- `/app/frontend/src/pages/EmpresaConfiguracoes.js` - Configurações + chefe de departamento
 - `/app/frontend/src/pages/admin/AdminSugestoesPage.jsx` - Painel admin sugestões
 - `/app/frontend/src/pages/PainelRHPage.jsx` - Painel Admin RH
 - `/app/frontend/src/components/EmpresaSidebar.jsx` - Sidebar empresa
