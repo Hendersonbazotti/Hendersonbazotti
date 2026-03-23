@@ -976,7 +976,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://psicosocial-hub.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://painel-tendencias.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 

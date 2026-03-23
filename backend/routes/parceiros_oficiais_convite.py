@@ -190,8 +190,8 @@ def get_dashboard_parceiro_oficial(request: Request, parceiro_id: str):
         },
         "stats": stats,
         "convites": convites[-50:],  # Últimos 50 convites
-        "link_convite": f"https://psicosocial-hub.preview.emergentagent.com/convite/{parceiro['codigo']}",
-        "mensagem_whatsapp": f'🚀 *NR-1 SOCIAL - Parceiros Oficiais*\n\n"Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na sua mão."\n\n📹 Assista ao vídeo de apresentação e conheça a oportunidade!\n\n🔗 Acesse: https://psicosocial-hub.preview.emergentagent.com/convite/{parceiro["codigo"]}\n\nConvite de: {parceiro["nome"]}',
+        "link_convite": f"https://painel-tendencias.preview.emergentagent.com/convite/{parceiro['codigo']}",
+        "mensagem_whatsapp": f'🚀 *NR-1 SOCIAL - Parceiros Oficiais*\n\n"Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na sua mão."\n\n📹 Assista ao vídeo de apresentação e conheça a oportunidade!\n\n🔗 Acesse: https://painel-tendencias.preview.emergentagent.com/convite/{parceiro["codigo"]}\n\nConvite de: {parceiro["nome"]}',
         "mensagem_email": {
             "assunto": "NR-1 SOCIAL - Oportunidade de Parceria Oficial",
             "corpo": f"""Olá!
@@ -201,7 +201,7 @@ Você já tem acesso ao cliente. Nós colocamos uma nova receita recorrente na s
 Conheça a NR-1 SOCIAL, a plataforma completa de compliance e gestão de riscos psicossociais.
 
 Assista ao vídeo de apresentação e descubra como se tornar um Parceiro Oficial:
-https://psicosocial-hub.preview.emergentagent.com/convite/{parceiro["codigo"]}
+https://painel-tendencias.preview.emergentagent.com/convite/{parceiro["codigo"]}
 
 Este convite foi enviado por: {parceiro["nome"]}
 

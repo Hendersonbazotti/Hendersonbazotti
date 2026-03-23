@@ -18,7 +18,7 @@ const LINKS_METODOLOGIA = [
     icon: CheckSquare,
     cor: "text-purple-600",
     bgCor: "bg-purple-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/trilha-evidencias",
+    url: "https://painel-tendencias.preview.emergentagent.com/trilha-evidencias",
   },
   {
     id: "portal-colaborador",
@@ -27,7 +27,7 @@ const LINKS_METODOLOGIA = [
     icon: Users,
     cor: "text-blue-600",
     bgCor: "bg-blue-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/portal-colaborador",
+    url: "https://painel-tendencias.preview.emergentagent.com/portal-colaborador",
   },
   {
     id: "central-ajuda",
@@ -36,7 +36,7 @@ const LINKS_METODOLOGIA = [
     icon: HelpCircle,
     cor: "text-green-600",
     bgCor: "bg-green-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/ajuda",
+    url: "https://painel-tendencias.preview.emergentagent.com/ajuda",
   },
   {
     id: "sobre-nr1",
@@ -45,7 +45,7 @@ const LINKS_METODOLOGIA = [
     icon: FileText,
     cor: "text-red-600",
     bgCor: "bg-red-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/nr1-saiba-mais",
+    url: "https://painel-tendencias.preview.emergentagent.com/nr1-saiba-mais",
   },
   {
     id: "guia-colaborador",
@@ -54,7 +54,7 @@ const LINKS_METODOLOGIA = [
     icon: Users,
     cor: "text-amber-600",
     bgCor: "bg-amber-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/guia-colaborador",
+    url: "https://painel-tendencias.preview.emergentagent.com/guia-colaborador",
   },
   {
     id: "metodologia-avaliacao",
@@ -63,7 +63,7 @@ const LINKS_METODOLOGIA = [
     icon: BarChart3,
     cor: "text-teal-600",
     bgCor: "bg-teal-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/metodologia",
+    url: "https://painel-tendencias.preview.emergentagent.com/metodologia",
   },
   {
     id: "tipos-evidencias",
@@ -72,7 +72,7 @@ const LINKS_METODOLOGIA = [
     icon: FileText,
     cor: "text-indigo-600",
     bgCor: "bg-indigo-50",
-    url: "https://psicosocial-hub.preview.emergentagent.com/evidencias",
+    url: "https://painel-tendencias.preview.emergentagent.com/evidencias",
   }
 ];
 // ============================================================

@@ -311,7 +311,7 @@ async def send_document_notification(
     documento_titulo: str,
     setor_nome: str,
     prazo_dias: int,
-    portal_url: str = "https://psicosocial-hub.preview.emergentagent.com"
+    portal_url: str = "https://painel-tendencias.preview.emergentagent.com"
 ) -> dict:
     """Envia notificação de novo documento para assinatura"""
     html = get_document_notification_template(
@@ -333,7 +333,7 @@ async def send_welcome_email(
     to_email: str,
     colaborador_nome: str,
     empresa_nome: str,
-    portal_url: str = "https://psicosocial-hub.preview.emergentagent.com"
+    portal_url: str = "https://painel-tendencias.preview.emergentagent.com"
 ) -> dict:
     """Envia email de boas-vindas ao portal"""
     html = get_welcome_template(
@@ -353,7 +353,7 @@ async def send_password_reset_email(
     to_email: str,
     colaborador_nome: str,
     reset_token: str,
-    portal_url: str = "https://psicosocial-hub.preview.emergentagent.com"
+    portal_url: str = "https://painel-tendencias.preview.emergentagent.com"
 ) -> dict:
     """Envia email de reset de senha"""
     reset_link = f"{portal_url}/portal-colaborador/reset-senha?token={reset_token}"
@@ -376,7 +376,7 @@ async def send_bulk_document_notifications(
     documento_titulo: str,
     setor_nome: str,
     prazo_dias: int,
-    portal_url: str = "https://psicosocial-hub.preview.emergentagent.com"
+    portal_url: str = "https://painel-tendencias.preview.emergentagent.com"
 ) -> dict:
     """
     Envia notificação de documento para múltiplos colaboradores.
