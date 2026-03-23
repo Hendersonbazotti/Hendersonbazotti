@@ -317,6 +317,88 @@ Setores com maior engajamento (RH, Marketing, Controle de Qualidade) apresentam 
         "comentario_analitico": comentario_analitico
     }
 
+# ==================== ALERTAS AUTOMÁTICOS (EARLY WARNING) ====================
+
+@router.get("/alertas")
+async def get_alertas_automaticos():
+    """Alertas automáticos baseados em tendências - Early Warning System"""
+    
+    # Simular análise de dados de campanhas consecutivas
+    alertas = []
+    
+    # Setores com risco alto em 2+ campanhas consecutivas
+    setores_risco_consecutivo = [
+        {
+            "setor": "Produção Industrial",
+            "campanhas_alto_risco": 3,
+            "periodos": ["Set/2025", "Dez/2025", "Mar/2026"],
+            "risco_atual": 78,
+            "tendencia": "estavel",
+        },
+        {
+            "setor": "Atendimento ao Cooperado",
+            "campanhas_alto_risco": 3,
+            "periodos": ["Set/2025", "Dez/2025", "Mar/2026"],
+            "risco_atual": 75,
+            "tendencia": "leve_melhora",
+        },
+    ]
+    
+    for setor in setores_risco_consecutivo:
+        alertas.append({
+            "tipo": "risco_consecutivo",
+            "severidade": "critico" if setor["campanhas_alto_risco"] >= 3 else "alto",
+            "setor": setor["setor"],
+            "mensagem": f"{setor['setor']} mantém risco ALTO há {setor['campanhas_alto_risco']} campanhas consecutivas (índice atual: {setor['risco_atual']})",
+            "recomendacao": "Intervenção imediata recomendada: reunião com gestão do setor + consultoria especializada em clima organizacional",
+            "dados": setor,
+        })
+    
+    # Alerta de queda de participação
+    alertas.append({
+        "tipo": "participacao_setor",
+        "severidade": "medio",
+        "setor": "Produção Industrial",
+        "mensagem": "Produção Industrial tem a menor taxa de participação (85%) apesar de ser o setor de maior risco",
+        "recomendacao": "Avaliar barreiras de acesso à avaliação neste setor (turnos, acesso digital, receio de exposição)",
+        "dados": {"participacao": 85, "risco": 78},
+    })
+    
+    # Alerta de planos de ação atrasados
+    alertas.append({
+        "tipo": "plano_atrasado",
+        "severidade": "alto",
+        "setor": "Financeiro",
+        "mensagem": "Setor Financeiro com apenas 45% de progresso nos planos de ação (3 de 4 ações pendentes)",
+        "recomendacao": "Agendar reunião com chefe do departamento para revisar cronograma e remover bloqueios",
+        "dados": {"progresso": 45, "acoes_pendentes": 3},
+    })
+    
+    # Alerta positivo
+    alertas.append({
+        "tipo": "reconhecimento",
+        "severidade": "positivo",
+        "setor": "Recursos Humanos",
+        "mensagem": "RH completou 100% dos planos de ação e mantém o menor índice de risco (35). Exemplo para outros setores!",
+        "recomendacao": "Reconhecer publicamente e documentar práticas para replicação em outros setores",
+        "dados": {"progresso": 100, "risco": 35},
+    })
+    
+    # Contagem por severidade
+    contagem = {
+        "critico": len([a for a in alertas if a["severidade"] == "critico"]),
+        "alto": len([a for a in alertas if a["severidade"] == "alto"]),
+        "medio": len([a for a in alertas if a["severidade"] == "medio"]),
+        "positivo": len([a for a in alertas if a["severidade"] == "positivo"]),
+    }
+    
+    return {
+        "total": len(alertas),
+        "contagem": contagem,
+        "alertas": alertas,
+    }
+
+
 # ==================== 5. SUGESTÕES DO RH PARA NR-1 SOCIAL ====================
 
 @router.post("/sugestoes-rh")

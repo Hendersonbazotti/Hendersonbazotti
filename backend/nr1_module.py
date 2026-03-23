@@ -114,9 +114,16 @@ class SurveyResponse(BaseModel):
 
 # ============ REQUEST/RESPONSE MODELS ============
 
+class ResponsavelSetor(BaseModel):
+    nome: str = ""
+    cpf: str = ""
+    email: str = ""
+    colaborador_id: Optional[str] = None
+
 class DepartmentCreate(BaseModel):
     name: str
     employee_count: int = 0
+    responsavel: Optional[ResponsavelSetor] = None
 
 class ShiftCreate(BaseModel):
     name: str

@@ -4,7 +4,8 @@ import { toast } from 'sonner';
 import {
   TrendingUp, TrendingDown, BarChart3, Activity, MessageSquarePlus,
   Send, Clock, CheckCircle2, AlertTriangle, Info, RefreshCw,
-  ChevronDown, ChevronUp, Users, FileText, Target, Lightbulb
+  ChevronDown, ChevronUp, Users, FileText, Target, Lightbulb,
+  Bell, ShieldAlert, Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -474,21 +475,25 @@ export default function TendenciasPage() {
   const [campanhasData, setCampanhasData] = useState(null);
   const [portalData, setPortalData] = useState(null);
   const [planosData, setPlanosData] = useState(null);
+  const [alertasData, setAlertasData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showAlerts, setShowAlerts] = useState(true);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
-      const [c, p, a] = await Promise.all([
+      const [c, p, a, al] = await Promise.all([
         axios.get(`${API}/api/tendencias/campanhas-nr1`, { headers }),
         axios.get(`${API}/api/tendencias/portal-colaborador`, { headers }),
         axios.get(`${API}/api/tendencias/planos-acao`, { headers }),
+        axios.get(`${API}/api/tendencias/alertas`, { headers }),
       ]);
       setCampanhasData(c.data);
       setPortalData(p.data);
       setPlanosData(a.data);
+      setAlertasData(al.data);
     } catch (err) {
       toast.error('Erro ao carregar dados de tendencias');
     }
@@ -496,6 +501,15 @@ export default function TendenciasPage() {
   };
 
   useEffect(() => { fetchData(); }, []);
+
+  const sevColors = {
+    critico: { bg: 'bg-red-50 border-red-200', text: 'text-red-700', icon: <ShieldAlert className="h-5 w-5 text-red-500" />, badge: 'bg-red-100 text-red-700' },
+    alto: { bg: 'bg-amber-50 border-amber-200', text: 'text-amber-700', icon: <AlertTriangle className="h-5 w-5 text-amber-500" />, badge: 'bg-amber-100 text-amber-700' },
+    medio: { bg: 'bg-blue-50 border-blue-200', text: 'text-blue-700', icon: <Bell className="h-5 w-5 text-blue-500" />, badge: 'bg-blue-100 text-blue-700' },
+    positivo: { bg: 'bg-green-50 border-green-200', text: 'text-green-700', icon: <Award className="h-5 w-5 text-green-500" />, badge: 'bg-green-100 text-green-700' },
+  };
+
+  const totalCritical = alertasData ? (alertasData.contagem?.critico || 0) + (alertasData.contagem?.alto || 0) : 0;
 
   return (
     <div className="min-h-screen bg-slate-50" data-testid="tendencias-page">
@@ -515,6 +529,45 @@ export default function TendenciasPage() {
             Atualizar
           </Button>
         </div>
+
+        {/* Early Warning Alerts */}
+        {alertasData && alertasData.total > 0 && (
+          <div className="mb-6" data-testid="alertas-section">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="h-5 w-5 text-red-500" />
+                <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Alertas Automaticos</h2>
+                {totalCritical > 0 && (
+                  <Badge className="bg-red-100 text-red-700 text-xs">{totalCritical} critico(s)</Badge>
+                )}
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setShowAlerts(!showAlerts)} className="text-slate-500">
+                {showAlerts ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                {showAlerts ? 'Ocultar' : 'Mostrar'}
+              </Button>
+            </div>
+            {showAlerts && (
+              <div className="space-y-2">
+                {alertasData.alertas.map((alerta, i) => {
+                  const sev = sevColors[alerta.severidade] || sevColors.medio;
+                  return (
+                    <div key={i} className={`p-3 border rounded-lg ${sev.bg} flex items-start gap-3`} data-testid={`alerta-${i}`}>
+                      <div className="flex-shrink-0 mt-0.5">{sev.icon}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge className={`${sev.badge} text-xs`}>{alerta.severidade}</Badge>
+                          <span className="text-xs text-slate-500">{alerta.setor}</span>
+                        </div>
+                        <p className={`text-sm font-medium ${sev.text}`}>{alerta.mensagem}</p>
+                        <p className="text-xs text-slate-500 mt-1">{alerta.recomendacao}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="bg-white border shadow-sm">

@@ -226,6 +226,24 @@ async def delete_department(company_id: str, dept_id: str):
     return {"success": True, "message": "Setor desativado"}
 
 
+@router.get("/company/{company_id}/colaboradores-lista")
+async def list_colaboradores_for_selection(company_id: str, setor_id: Optional[str] = None):
+    """Lista colaboradores da empresa para seleção como responsável de setor"""
+    if db is None:
+        return []
+    
+    filtro = {"empresa_id": company_id}
+    if setor_id:
+        filtro["setor_id"] = setor_id
+    
+    colaboradores = await db.colaboradores.find(
+        filtro,
+        {"_id": 0, "id": 1, "nome": 1, "email": 1, "cpf": 1, "setor_nome": 1, "cargo_nome": 1}
+    ).sort("nome", 1).to_list(500)
+    
+    return colaboradores
+
+
 # ============ TURNOS ============
 
 @router.get("/company/{company_id}/shifts")

@@ -734,14 +734,14 @@ function EmpresaConfiguracoes() {
                         {type === 'department' && item.responsavel?.nome && (
                           <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                             <Users className="w-3 h-3" />
-                            Responsável: <span className="font-medium text-slate-700">{item.responsavel.nome}</span>
-                            {item.responsavel.cpf && <span className="text-slate-400">({item.responsavel.cpf})</span>}
+                            Chefe: <span className="font-medium text-slate-700">{item.responsavel.nome}</span>
+                            {item.responsavel.email && <span className="text-slate-400">({item.responsavel.email})</span>}
                           </div>
                         )}
                         {type === 'department' && !item.responsavel?.nome && (
                           <div className="text-xs text-amber-600 mt-1 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" />
-                            Sem responsável definido - clique em editar para adicionar
+                            Sem chefe definido - clique em editar para atribuir
                           </div>
                         )}
                       </div>
@@ -1061,54 +1061,60 @@ function EmpresaConfiguracoes() {
               <div className="border-t pt-4 mt-4">
                 <Label className="text-base font-semibold text-slate-700 flex items-center gap-2 mb-3">
                   <Users className="w-4 h-4" />
-                  Responsável pelo Setor
+                  Chefe de Departamento
                 </Label>
                 <p className="text-xs text-slate-500 mb-3">
-                  Informe quem é o gestor/líder responsável por este setor. Esta pessoa receberá os planos de ação para assinatura.
+                  Selecione o colaborador responsável por este setor. Ele receberá alertas, relatórios e planos de ação para assinatura.
                 </p>
                 <div className="space-y-3">
                   <div>
-                    <Label htmlFor="responsavel-nome">Nome Completo</Label>
-                    <Input
-                      id="responsavel-nome"
-                      value={editData.responsavel?.nome || ''}
-                      onChange={(e) => setEditData({ 
-                        ...editData, 
-                        responsavel: { ...editData.responsavel, nome: e.target.value }
-                      })}
-                      placeholder="Ex: João da Silva"
-                      data-testid="edit-responsavel-nome"
-                    />
+                    <Label htmlFor="responsavel-select">Selecionar Colaborador</Label>
+                    <select
+                      id="responsavel-select"
+                      className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      value={editData.responsavel?.colaborador_id || ''}
+                      onChange={(e) => {
+                        const colabId = e.target.value;
+                        if (!colabId) {
+                          setEditData({ ...editData, responsavel: { nome: '', cpf: '', email: '', colaborador_id: '' } });
+                          return;
+                        }
+                        const colab = colaboradores.find(c => c.id === colabId);
+                        if (colab) {
+                          setEditData({
+                            ...editData,
+                            responsavel: {
+                              nome: colab.nome,
+                              cpf: colab.cpf || '',
+                              email: colab.email || '',
+                              colaborador_id: colab.id
+                            }
+                          });
+                        }
+                      }}
+                      data-testid="edit-responsavel-select"
+                    >
+                      <option value="">-- Nenhum (remover responsável) --</option>
+                      {colaboradores
+                        .filter(c => !editModal.item?.id || c.setor_id === editModal.item.id || c.id === editData.responsavel?.colaborador_id)
+                        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+                        .map(c => (
+                          <option key={c.id} value={c.id}>
+                            {c.nome} {c.cargo_nome ? `(${c.cargo_nome})` : ''} {c.setor_nome && c.setor_id !== editModal.item?.id ? `- ${c.setor_nome}` : ''}
+                          </option>
+                        ))
+                      }
+                    </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor="responsavel-cpf">CPF</Label>
-                      <Input
-                        id="responsavel-cpf"
-                        value={editData.responsavel?.cpf || ''}
-                        onChange={(e) => setEditData({ 
-                          ...editData, 
-                          responsavel: { ...editData.responsavel, cpf: e.target.value }
-                        })}
-                        placeholder="000.000.000-00"
-                        data-testid="edit-responsavel-cpf"
-                      />
+                  {editData.responsavel?.nome && (
+                    <div className="p-3 bg-teal-50 border border-teal-200 rounded-lg">
+                      <p className="text-sm font-medium text-teal-800">{editData.responsavel.nome}</p>
+                      <div className="flex gap-4 text-xs text-teal-600 mt-1">
+                        {editData.responsavel.email && <span>{editData.responsavel.email}</span>}
+                        {editData.responsavel.cpf && <span>CPF: {editData.responsavel.cpf}</span>}
+                      </div>
                     </div>
-                    <div>
-                      <Label htmlFor="responsavel-email">Email</Label>
-                      <Input
-                        id="responsavel-email"
-                        type="email"
-                        value={editData.responsavel?.email || ''}
-                        onChange={(e) => setEditData({ 
-                          ...editData, 
-                          responsavel: { ...editData.responsavel, email: e.target.value }
-                        })}
-                        placeholder="email@empresa.com"
-                        data-testid="edit-responsavel-email"
-                      />
-                    </div>
-                  </div>
+                  )}
                 </div>
               </div>
             )}
