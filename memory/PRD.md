@@ -127,6 +127,14 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
    - Setores: Administrativo (25), Atendimento (30), Comercial (22), etc.
 9. **Fix (2026-03-23)**: Removida "Biblioteca de Evidências" do menu lateral
    - Item não estava em uso e causava confusão com Central de Evidências
+10. **Feature (2026-03-23)**: Treinamento de Gestores LAR Completo
+    - 61 gestores cadastrados para treinamento
+    - Página com informações: Local (Auditório LAR), Data (28/03/2026), Horário (08:00-12:20), Carga horária (4h)
+    - 8 vídeos de 30 minutos cada (4 horas total)
+    - Pausa de 20 minutos após 2 horas (10:00-10:20)
+    - Quiz com 20 questões de múltipla escolha
+    - Regras: cada questão vale 0,5 pontos, mínimo 14 acertos (7 pontos) para aprovação
+    - Reprovados fazem reciclagem, aprovados recebem certificado no Portal do Colaborador
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico

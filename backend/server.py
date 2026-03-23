@@ -2637,6 +2637,10 @@ app.include_router(parceiros_oficiais_convite_router)
 from routes.admin_resumo import router as admin_resumo_router
 app.include_router(admin_resumo_router)
 
+# Include Treinamento Gestores router
+from routes.treinamento_gestores import router as treinamento_gestores_router
+app.include_router(treinamento_gestores_router)
+
 # Include Z-API WhatsApp router
 zapi_whatsapp_router.set_db(db)
 app.include_router(zapi_whatsapp_router.router, prefix="/api")
