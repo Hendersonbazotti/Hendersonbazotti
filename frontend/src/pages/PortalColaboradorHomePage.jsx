@@ -28,7 +28,6 @@ import {
   PortalAvaliacoes,
   PortalNoticiasNR1,
   PortalGaleriaMosaico,
-  PortalNoticiaPascoa,
   // Avaliação NR-1 Psicossocial
   PortalAvaliacaoNR1,
   // Históricos do Colaborador
@@ -414,11 +413,6 @@ export default function PortalColaboradorHomePage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {/* Notícia de Páscoa - Destaque */}
-        <section className="mb-6">
-          <PortalNoticiaPascoa empresaNome="LAR" />
-        </section>
-
         {/* Banner Principal */}
         <section className="mb-6">
           <PortalBanner 
