@@ -91,10 +91,10 @@ export default function PortalHistoricos({
           {/* Treinamentos Concluídos */}
           <TabsContent value="treinamentos" className="mt-0">
             {treinamentos.length === 0 ? (
-              <div className="text-center py-8 text-slate-400">
-                <GraduationCap className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                <p>Nenhum treinamento concluído ainda</p>
-                <p className="text-sm text-slate-500 mt-1">
+              <div className="text-center py-8">
+                <GraduationCap className="h-12 w-12 mx-auto mb-3 text-amber-400" />
+                <p className="text-amber-300 font-medium">Nenhum treinamento concluído ainda</p>
+                <p className="text-sm text-teal-400 mt-2">
                   Complete seus treinamentos para ver aqui
                 </p>
               </div>
@@ -154,9 +154,12 @@ export default function PortalHistoricos({
           {/* Políticas Aceitas */}
           <TabsContent value="politicas" className="mt-0">
             {politicasAceitas.length === 0 ? (
-              <div className="text-center py-8 text-slate-400">
-                <FileSignature className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                <p>Nenhuma política aceita registrada</p>
+              <div className="text-center py-8">
+                <FileSignature className="h-12 w-12 mx-auto mb-3 text-amber-400" />
+                <p className="text-amber-300 font-medium">Nenhuma política aceita registrada</p>
+                <p className="text-sm text-teal-400 mt-2">
+                  Suas políticas assinadas aparecerão aqui
+                </p>
               </div>
             ) : (
               <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
@@ -207,10 +210,10 @@ export default function PortalHistoricos({
           {/* Avaliações Realizadas */}
           <TabsContent value="avaliacoes" className="mt-0">
             {avaliacoes.length === 0 ? (
-              <div className="text-center py-8 text-slate-400">
-                <ClipboardCheck className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                <p>Nenhuma avaliação realizada</p>
-                <p className="text-sm text-slate-500 mt-1">
+              <div className="text-center py-8">
+                <ClipboardCheck className="h-12 w-12 mx-auto mb-3 text-amber-400" />
+                <p className="text-amber-300 font-medium">Nenhuma avaliação realizada</p>
+                <p className="text-sm text-teal-400 mt-2">
                   Suas avaliações NR-1 aparecerão aqui
                 </p>
               </div>

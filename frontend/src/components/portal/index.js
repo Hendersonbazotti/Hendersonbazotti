@@ -18,12 +18,17 @@ export { default as PortalMobileNav } from './PortalMobileNav';
 // Logo personalizado por empresa
 export { default as LogoEmpresa, LogoLar } from './LogoEmpresa';
 
+// Galeria em Mosaico (nova)
+export { default as PortalGaleriaMosaico } from './PortalGaleriaMosaico';
+
+// Notícia de Páscoa (nova)
+export { default as PortalNoticiaPascoa } from './PortalNoticiaPascoa';
+
 // BLOCO 14 - NR1 Social Components
 export { default as PortalCampanhasNR1 } from './PortalCampanhasNR1';
 export { default as PortalAvaliacoes } from './PortalAvaliacoes';
 export { default as PortalNoticiasNR1 } from './PortalNoticiasNR1';
 export { default as PortalGaleriaNR1 } from './PortalGaleriaNR1';
-export { default as PortalSocial } from './PortalSocial';
 
 // Avaliação NR-1 Psicossocial (Questionário de Riscos)
 export { default as PortalAvaliacaoNR1 } from './PortalAvaliacaoNR1';

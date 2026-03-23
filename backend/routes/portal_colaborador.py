@@ -770,6 +770,8 @@ async def enviar_sugestao(data: dict):
         raise HTTPException(status_code=400, detail="A mensagem da sugestão é obrigatória")
     
     colaborador_id = data.get("colaborador_id")
+    empresa_id = data.get("empresa_id")
+    colaborador_nome = data.get("colaborador_nome", "")
     
     # Proteção contra duplicação - verificar sugestões iguais nos últimos 60 segundos
     if colaborador_id:
@@ -784,9 +786,9 @@ async def enviar_sugestao(data: dict):
     
     sugestao = {
         "id": str(uuid.uuid4()),
-        "empresa_id": data.get("empresa_id"),
+        "empresa_id": empresa_id,
         "colaborador_id": colaborador_id,
-        "colaborador_nome": data.get("colaborador_nome"),
+        "colaborador_nome": colaborador_nome,
         "titulo": data.get("titulo", "Sugestão"),
         "mensagem": mensagem,
         "descricao": mensagem,  # Retrocompatibilidade
@@ -798,7 +800,23 @@ async def enviar_sugestao(data: dict):
     
     await db.portal_sugestoes.insert_one(sugestao)
     
-    return {"success": True, "message": "Sugestão enviada com sucesso!"}
+    # Buscar nome da empresa para personalizar a mensagem
+    empresa_nome = "sua empresa"
+    if empresa_id:
+        empresa = await db.empresas.find_one(
+            {"$or": [{"tenant_id": empresa_id}, {"id": empresa_id}]},
+            {"razao_social": 1, "nome_fantasia": 1}
+        )
+        if empresa:
+            empresa_nome = empresa.get("nome_fantasia") or empresa.get("razao_social") or "sua empresa"
+    
+    # Resposta personalizada
+    primeiro_nome = colaborador_nome.split()[0] if colaborador_nome else "Colaborador"
+    
+    return {
+        "success": True, 
+        "message": f"Obrigado, {primeiro_nome}! Sua sugestão é muito importante para fazer da {empresa_nome} um lugar cada vez melhor. Ela será analisada pela nossa equipe."
+    }
 
 
 # ============================================================

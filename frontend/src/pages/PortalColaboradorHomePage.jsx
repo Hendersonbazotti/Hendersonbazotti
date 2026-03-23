@@ -27,8 +27,8 @@ import {
   PortalCampanhasNR1,
   PortalAvaliacoes,
   PortalNoticiasNR1,
-  PortalGaleriaNR1,
-  PortalSocial,
+  PortalGaleriaMosaico,
+  PortalNoticiaPascoa,
   // Avaliação NR-1 Psicossocial
   PortalAvaliacaoNR1,
   // Históricos do Colaborador
@@ -414,6 +414,11 @@ export default function PortalColaboradorHomePage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
+        {/* Notícia de Páscoa - Destaque */}
+        <section className="mb-6">
+          <PortalNoticiaPascoa empresaNome="LAR" />
+        </section>
+
         {/* Banner Principal */}
         <section className="mb-6">
           <PortalBanner 
@@ -456,18 +461,8 @@ export default function PortalColaboradorHomePage() {
             {/* BLOCO 14: Noticias */}
             <PortalNoticiasNR1 colaboradorId={colaborador?.id} />
 
-            {/* BLOCO 14: Galeria */}
-            <PortalGaleriaNR1 
-              colaboradorId={colaborador?.id} 
-              empresaId={colaborador?.empresa_id}
-            />
-
-            {/* BLOCO 14: Espaco Social */}
-            <PortalSocial 
-              colaboradorId={colaborador?.id}
-              empresaId={colaborador?.empresa_id}
-              colaboradorNome={colaborador?.nome_completo}
-            />
+            {/* Galeria em Mosaico */}
+            <PortalGaleriaMosaico empresaId={colaborador?.empresa_id} />
           </div>
 
           {/* Sidebar - 4 colunas */}

@@ -78,6 +78,17 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
    - Novo componente: LogoEmpresa.jsx
    - Novo endpoint: /api/portal-colaborador/empresa-info/{empresa_id}
    - PortalHeader.jsx modificado para usar cores dinâmicas
+3. **Feature**: Melhorias no Portal do Colaborador (solicitadas pelo usuário):
+   - Removido "Espaço Social" (interação entre colaboradores não é o foco)
+   - Caixa de Sugestões agora envia resposta automática personalizada
+   - Nova Galeria em Mosaico com hover que mostra local, data e evento
+   - Banner de Páscoa da LAR adicionado
+   - Cores do "Meus Históricos" melhoradas (amarelo e teal para destaque)
+   - Área de Documentos Pendentes sempre visível (mesmo quando vazia)
+
+## New Components Added (2026-03-23)
+- `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico
+- `/app/frontend/src/components/portal/PortalNoticiaPascoa.jsx` - Banner festivo de Páscoa
 
 ## Repository
 - GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti

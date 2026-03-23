@@ -158,7 +158,28 @@ export default function PortalDocumentosPendentes({ colaboradorId, colaboradorEm
   }
 
   if (documentos.length === 0) {
-    return null; // Não mostrar seção se não houver documentos
+    // Mostrar área vazia visível para documentos pendentes
+    return (
+      <Card className="border-2 border-dashed border-slate-300 bg-slate-50/50" data-testid="documentos-pendentes-vazio">
+        <CardContent className="py-8">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-slate-100 rounded-full flex items-center justify-center">
+              <FileText className="w-8 h-8 text-slate-400" />
+            </div>
+            <h3 className="text-lg font-medium text-slate-600 mb-1">
+              Área de Documentos para Assinar
+            </h3>
+            <p className="text-sm text-slate-500">
+              Quando houver documentos para você assinar, eles aparecerão aqui
+            </p>
+            <Badge variant="outline" className="mt-3 text-slate-500">
+              <CheckCircle2 className="w-3 h-3 mr-1" />
+              Nenhum documento pendente
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (

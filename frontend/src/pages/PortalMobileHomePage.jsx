@@ -15,8 +15,8 @@ import {
   PortalCampanhasNR1,
   PortalAvaliacoes,
   PortalNoticiasNR1,
-  PortalGaleriaNR1,
-  PortalSocial
+  PortalGaleriaMosaico,
+  PortalNoticiaPascoa
 } from '@/components/portal';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -112,11 +112,10 @@ export default function PortalMobileHomePage() {
       {/* Conteúdo da Tab Ativa */}
       <div className="px-4 py-4">
         {activeTab === 'feed' && (
-          <PortalSocial 
-            colaboradorId={colaborador?.id}
-            empresaId={colaborador?.empresa_id}
-            colaboradorNome={colaborador?.nome_completo}
-          />
+          <div className="space-y-4">
+            <PortalNoticiaPascoa empresaNome="LAR" />
+            <PortalGaleriaMosaico empresaId={colaborador?.empresa_id} />
+          </div>
         )}
         
         {activeTab === 'campanhas' && (
@@ -132,10 +131,7 @@ export default function PortalMobileHomePage() {
         )}
         
         {activeTab === 'galeria' && (
-          <PortalGaleriaNR1 
-            colaboradorId={colaborador?.id}
-            empresaId={colaborador?.empresa_id}
-          />
+          <PortalGaleriaMosaico empresaId={colaborador?.empresa_id} />
         )}
       </div>
 
