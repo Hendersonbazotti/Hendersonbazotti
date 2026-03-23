@@ -180,7 +180,7 @@ export default function EmpresaFinanceiroPage() {
                 <div>
                   <p className="text-xs text-slate-500 uppercase tracking-wide">Custo por Colaborador</p>
                   <p className="text-xl font-bold text-blue-600">{formatCurrency(subscription?.amount / 210)}</p>
-                  <p className="text-xs text-slate-400">por mês / colaborador</p>
+                  <p className="text-xs text-slate-400">R$39,70 / colaborador</p>
                 </div>
               </CardContent>
             </Card>
