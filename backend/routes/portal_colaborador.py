@@ -282,6 +282,52 @@ async def get_notificacoes(colaborador_id: str):
     
     return {"notificacoes": notificacoes}
 
+
+@router.get("/empresa-info/{empresa_id}")
+async def get_empresa_info(empresa_id: str):
+    """
+    Buscar informações da empresa para personalização do portal.
+    Retorna: razao_social, cores_marca, logo_url
+    """
+    if db is None:
+        return {"empresa": None}
+    
+    # Buscar por tenant_id string primeiro (formato demo)
+    empresa = await db.empresas.find_one(
+        {"tenant_id": empresa_id},
+        {"_id": 0, "razao_social": 1, "nome_fantasia": 1, "cores_marca": 1, "logo_url": 1}
+    )
+    
+    # Se não encontrou, tentar por ObjectId
+    if not empresa:
+        from bson import ObjectId
+        try:
+            empresa = await db.empresas.find_one(
+                {"_id": ObjectId(empresa_id)},
+                {"_id": 0, "razao_social": 1, "nome_fantasia": 1, "cores_marca": 1, "logo_url": 1}
+            )
+        except Exception:
+            pass
+    
+    # Se não encontrou, tentar buscar por id string na raiz
+    if not empresa:
+        empresa = await db.empresas.find_one(
+            {"id": empresa_id},
+            {"_id": 0, "razao_social": 1, "nome_fantasia": 1, "cores_marca": 1, "logo_url": 1}
+        )
+    
+    if empresa:
+        return {
+            "empresa": {
+                "razao_social": empresa.get("razao_social") or empresa.get("nome_fantasia"),
+                "cores_marca": empresa.get("cores_marca"),
+                "logo_url": empresa.get("logo_url")
+            }
+        }
+    
+    return {"empresa": None}
+
+
 @router.get("/campanhas/{empresa_id}")
 async def get_campanhas(empresa_id: str):
     """Buscar campanhas ativas da empresa"""
@@ -912,7 +958,7 @@ Olá {solicitacao['nome_completo']},
 Sua solicitação de acesso ao Portal do Colaborador foi aprovada!
 
 === SUAS CREDENCIAIS ===
-Link do Portal: https://crisis-demo-ready.preview.emergentagent.com/portal-colaborador
+Link do Portal: https://psicosocial-hub.preview.emergentagent.com/portal-colaborador
 E-mail de login: {solicitacao['email']}
 Senha provisória: {senha_temp}
 

@@ -96,11 +96,13 @@ function DashboardEmpresa() {
         return;
       }
       
+      const headers = { Authorization: `Bearer ${token}` };
+      
       const requests = [
-        axios.get(`${API}/empresas/${empresaId}`).catch(() => ({ data: null })),
-        axios.get(`${API}/subscriptions/empresa/${empresaId}`).catch(() => ({ data: null })),
-        axios.get(`${API}/payments/empresa/${empresaId}`).catch(() => ({ data: [] })),
-        axios.get(`${API}/treinamentos/stats/${empresaId}`).catch(() => ({ data: null }))
+        axios.get(`${API}/empresas/${empresaId}`, { headers }).catch(() => ({ data: null })),
+        axios.get(`${API}/subscriptions/empresa/${empresaId}`, { headers }).catch(() => ({ data: null })),
+        axios.get(`${API}/payments/empresa/${empresaId}`, { headers }).catch(() => ({ data: [] })),
+        axios.get(`${API}/treinamentos/stats/${empresaId}`, { headers }).catch(() => ({ data: null }))
       ];
 
       const [empresaRes, subRes, paymentsRes, treinoStatsRes] = await Promise.all(requests);

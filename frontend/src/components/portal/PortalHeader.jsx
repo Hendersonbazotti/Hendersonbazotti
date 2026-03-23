@@ -16,8 +16,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { NR1Logo } from '@/components/NR1Logo';
+import LogoEmpresa from './LogoEmpresa';
 import { toast } from 'sonner';
 import { NotificationBadge, NotificationCard } from './NotificationComponents';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
 
 const MENU_ITEMS = [
   { icon: Home, label: 'Início', path: '/portal-colaborador/home', color: 'text-teal-600' },
@@ -33,8 +37,36 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0, docum
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [empresaInfo, setEmpresaInfo] = useState(null);
   
   const totalNotificacoes = notificacoesCount + documentosPendentes;
+
+  // Buscar informações da empresa para personalização
+  useEffect(() => {
+    const fetchEmpresaInfo = async () => {
+      if (!colaborador?.empresa_id) return;
+      
+      try {
+        const token = localStorage.getItem('portal_token');
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await axios.get(
+          `${API}/api/portal-colaborador/empresa-info/${colaborador.empresa_id}`,
+          { headers }
+        );
+        if (res.data?.empresa) {
+          setEmpresaInfo(res.data.empresa);
+        }
+      } catch (error) {
+        console.log('Erro ao buscar info da empresa:', error);
+      }
+    };
+    
+    fetchEmpresaInfo();
+  }, [colaborador?.empresa_id]);
+
+  // Cores personalizadas da empresa
+  const primaryColor = empresaInfo?.cores_marca?.primaria || '#14B8A6';
+  const secondaryColor = empresaInfo?.cores_marca?.secundaria || '#0F766E';
 
   const handleRefresh = async () => {
     if (onRefreshNotifications) {
@@ -54,12 +86,20 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0, docum
   };
 
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200" data-testid="portal-header">
+    <header 
+      className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200" 
+      data-testid="portal-header"
+      style={empresaInfo?.cores_marca ? { borderBottomColor: primaryColor } : {}}
+    >
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+          {/* Logo - Personalizado ou Padrão */}
           <Link to="/portal-colaborador/home" className="flex items-center gap-2">
-            <NR1Logo textColor="text-slate-900" />
+            {empresaInfo ? (
+              <LogoEmpresa empresaInfo={empresaInfo} size="default" showText={true} />
+            ) : (
+              <NR1Logo textColor="text-slate-900" />
+            )}
             <span className="hidden sm:inline text-xs font-medium text-slate-500 border-l border-slate-300 pl-2 ml-2">
               Portal do Colaborador
             </span>
@@ -137,7 +177,8 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0, docum
                 <div className="p-2 border-t">
                   <Button 
                     variant="ghost" 
-                    className="w-full text-sm text-teal-600 hover:text-teal-700"
+                    className="w-full text-sm hover:opacity-80"
+                    style={{ color: primaryColor }}
                     onClick={() => navigate('/portal-colaborador/documentos')}
                   >
                     Ver todos os documentos
@@ -150,8 +191,18 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0, docum
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="hidden sm:flex items-center gap-2 px-2" data-testid="user-menu">
-                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-teal-600" />
+                  <div 
+                    className="w-8 h-8 rounded-full flex items-center justify-center"
+                    style={{ 
+                      backgroundColor: empresaInfo?.cores_marca 
+                        ? `${primaryColor}20` 
+                        : '#CCFBF1'
+                    }}
+                  >
+                    <User 
+                      className="w-4 h-4" 
+                      style={{ color: primaryColor }}
+                    />
                   </div>
                   <div className="text-left hidden md:block">
                     <p className="text-sm font-medium text-slate-900 line-clamp-1 max-w-32">
@@ -194,14 +245,33 @@ export default function PortalHeader({ colaborador, notificacoesCount = 0, docum
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-72 p-0">
-                <div className="p-4 border-b bg-slate-50">
+                <div 
+                  className="p-4 border-b"
+                  style={{ 
+                    backgroundColor: empresaInfo?.cores_marca 
+                      ? `${primaryColor}10` 
+                      : '#F8FAFC' 
+                  }}
+                >
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
-                      <User className="w-6 h-6 text-teal-600" />
+                    <div 
+                      className="w-12 h-12 rounded-full flex items-center justify-center"
+                      style={{ 
+                        backgroundColor: empresaInfo?.cores_marca 
+                          ? `${primaryColor}20` 
+                          : '#CCFBF1'
+                      }}
+                    >
+                      <User 
+                        className="w-6 h-6" 
+                        style={{ color: primaryColor }}
+                      />
                     </div>
                     <div>
                       <p className="font-semibold text-slate-900">{colaborador?.nome_completo}</p>
-                      <p className="text-sm text-slate-500">{colaborador?.empresa}</p>
+                      <p className="text-sm text-slate-500">
+                        {empresaInfo?.razao_social || colaborador?.empresa}
+                      </p>
                     </div>
                   </div>
                 </div>

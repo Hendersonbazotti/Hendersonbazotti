@@ -15,6 +15,9 @@ export { default as PortalGaleria } from './PortalGaleria';
 export { default as PortalSidebar } from './PortalSidebar';
 export { default as PortalMobileNav } from './PortalMobileNav';
 
+// Logo personalizado por empresa
+export { default as LogoEmpresa, LogoLar } from './LogoEmpresa';
+
 // BLOCO 14 - NR1 Social Components
 export { default as PortalCampanhasNR1 } from './PortalCampanhasNR1';
 export { default as PortalAvaliacoes } from './PortalAvaliacoes';

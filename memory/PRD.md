@@ -38,29 +38,46 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [x] Explicação de anonimato
 - [x] Cronograma de reavaliações
 - [x] Relatório final consolidado
+- [x] Dashboard Empresa funcionando (bug "Carregando..." corrigido)
+- [x] Portal do Colaborador personalizado com marca LAR (cores, logo)
 
 ### Credenciais
 - **Admin LAR**: admin@lar.ind.br / Lar@2026
 - **Admin Geral**: admin@nr1.social / Admin@2026
+- **Colaborador Portal LAR**: rodrigo.silva0@lar.ind.br / LAR@2026
 
 ## Backlog
 
 ### P0 - Crítico
-- [ ] Player de vídeo com moldura (em andamento)
-- [ ] Tela branca "Carregando" no login da cooperativa
+- [x] ~~Tela branca "Carregando" no login da cooperativa~~ (CORRIGIDO - 2026-03-23)
+- [x] ~~Personalizar Portal do Colaborador com visual LAR~~ (IMPLEMENTADO - 2026-03-23)
 
 ### P1 - Alta Prioridade
-- [ ] Personalizar Portal do Colaborador com visual LAR
-- [ ] Integrar plano inteligente real com biblioteca de ações
+- [ ] Migrar emails para SendGrid (atual Resend apenas loga)
+- [ ] Validação de complexidade de senha no registro
 
 ### P2 - Média Prioridade
 - [ ] Exportação PDF dos documentos
 - [ ] Dashboard executivo com gráficos em tempo real
+- [ ] Refatoração do server.py (muito grande, +14k linhas)
+
+### P3 - Backlog
+- [ ] Refatoração de componentes frontend
+- [ ] Integrar plano inteligente real com biblioteca de ações
 
 ## Technical Notes
 - Plano de ação inteligente: /app/backend/routes/plano_acao_inteligente.py
 - Biblioteca de ações: /app/backend/routes/biblioteca_acoes.py
 - Seeds LAR: seed_demo_lar.py, seed_documentos_lar.py
+- Portal personalizado: /app/frontend/src/components/portal/LogoEmpresa.jsx
+- Endpoint empresa info: GET /api/portal-colaborador/empresa-info/{empresa_id}
+
+## Recent Changes (2026-03-23)
+1. **Bug Fix**: Dashboard empresa estava preso em "Carregando..." - tokens de auth adicionados nas chamadas axios
+2. **Feature**: Portal do Colaborador agora exibe logo e cores personalizadas da empresa
+   - Novo componente: LogoEmpresa.jsx
+   - Novo endpoint: /api/portal-colaborador/empresa-info/{empresa_id}
+   - PortalHeader.jsx modificado para usar cores dinâmicas
 
 ## Repository
 - GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti
