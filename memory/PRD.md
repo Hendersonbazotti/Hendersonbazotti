@@ -104,6 +104,16 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
    - Cores do "Meus Históricos" melhoradas (amarelo e teal para destaque)
    - Área de Documentos Pendentes sempre visível (mesmo quando vazia)
 4. **Bug Fix (2026-03-23)**: Fotos da galeria com cabeças cortadas - adicionado `crop=faces` nas URLs do Unsplash para enquadrar rostos corretamente
+5. **Feature (2026-03-23)**: Geração e arquivamento de documentos da campanha LAR na Central de Evidências
+   - 27 documentos criados e arquivados
+   - 10 Planos de Ação (um por setor)
+   - 10 Relatórios de Resultados (um por setor)
+   - 4 Atas de Reunião (Abertura, Apresentação, Alinhamento, Kick-off)
+   - 1 Dossiê Completo
+   - 1 Relatório Final Consolidado
+   - 1 Plano de Periodicidade
+   - Trilha NR-1 completa com logs de atividade detalhados (28 eventos)
+   - Status: CONCLUÍDA
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico
