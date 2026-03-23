@@ -247,9 +247,6 @@ function EmpresaSidebar() {
           {/* ===== 7. BIBLIOTECA DE AÇÕES ===== */}
           {renderLink('/empresa/biblioteca-acoes', Lightbulb, 'Biblioteca de Ações', false, 'sidebar-biblioteca-acoes', 'text-yellow-400')}
 
-          {/* ===== 8. BIBLIOTECA DE EVIDÊNCIAS ===== */}
-          {renderLink('/dashboard/empresa/biblioteca-evidencias', FolderOpen, 'Biblioteca de Evidências', true, 'sidebar-biblioteca-evidencias', 'text-teal-400')}
-
           {/* ===== 9. CAMPANHA AVALIAÇÃO DE RISCO ===== */}
           {renderLink('/empresa/nr1/avaliacao', ClipboardCheck, 'Campanha Avaliação de Risco', true, 'sidebar-campanha-avaliacao', 'text-red-400')}
 

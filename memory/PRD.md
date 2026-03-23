@@ -121,6 +121,12 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 7. **Feature (2026-03-23)**: Botão "Baixar Dossiê Completo" na Jornada NR-1
    - Botão destacado com gradiente teal-verde
    - Redireciona para Arquivo de Campanhas para download
+8. **Fix (2026-03-23)**: Página de Configurações da Empresa
+   - Criados 10 setores, 10 cargos e 3 turnos nas collections nr1_departments, nr1_roles, nr1_shifts
+   - Vinculados 210 colaboradores aos setores com contagens corretas
+   - Setores: Administrativo (25), Atendimento (30), Comercial (22), etc.
+9. **Fix (2026-03-23)**: Removida "Biblioteca de Evidências" do menu lateral
+   - Item não estava em uso e causava confusão com Central de Evidências
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico
