@@ -151,6 +151,7 @@ import AssinaturaPublicaPage from './pages/AssinaturaPublicaPage';
 import AssinaturaEvidenciaPage from './pages/AssinaturaEvidenciaPage';
 import AssinaturaAtaPage from './pages/AssinaturaAtaPage';
 import CentralEvidenciasPage from './pages/CentralEvidenciasPage';
+import CampanhaPassoAPassoPage from './pages/CampanhaPassoAPassoPage';
 import DossieDiligenciaPage from './pages/DossieDiligenciaPage';
 import ArquivoCampanhasPage from './pages/ArquivoCampanhasPage';
 import GestaoUsuariosPage from './pages/GestaoUsuariosPage';
@@ -752,6 +753,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <DossieDiligenciaPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/campanha-passo-a-passo" 
+              element={
+                <PrivateRoute role="empresa">
+                  <CampanhaPassoAPassoPage />
                 </PrivateRoute>
               } 
             />

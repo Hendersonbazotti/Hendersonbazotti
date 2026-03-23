@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { 
   Settings, Users, UserCog, Megaphone, GraduationCap, BookOpen,
   Lightbulb, FolderOpen, ClipboardCheck, FileInput, Archive,
-  FileText, Calendar, CreditCard, LogOut, Eye, Lock
+  FileText, Calendar, CreditCard, LogOut, Eye, Lock, Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
@@ -30,6 +30,7 @@ const SIDEBAR_ROUTES = [
   '/dashboard/empresa/politicas',
   '/dashboard/empresa/atas',
   '/empresa/financeiro',
+  '/dashboard/empresa/campanha-passo-a-passo',
 ];
 
 function EmpresaSidebar() {
@@ -251,6 +252,9 @@ function EmpresaSidebar() {
 
           {/* ===== 9. CAMPANHA AVALIAÇÃO DE RISCO ===== */}
           {renderLink('/empresa/nr1/avaliacao', ClipboardCheck, 'Campanha Avaliação de Risco', true, 'sidebar-campanha-avaliacao', 'text-red-400')}
+
+          {/* ===== 9.1 JORNADA NR-1 PASSO A PASSO ===== */}
+          {renderLink('/dashboard/empresa/campanha-passo-a-passo', Sparkles, 'Jornada NR-1 Completa', true, 'sidebar-passo-a-passo', 'text-amber-400')}
 
           {/* ===== 10. DOCUMENTOS EM TRÂNSITO ===== */}
           {renderLink('/dashboard/empresa/documentos-transito', FileInput, 'Documentos em Trânsito', true, 'sidebar-documentos-transito', 'text-orange-400')}
