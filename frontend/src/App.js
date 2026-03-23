@@ -136,6 +136,7 @@ import LivroAtasDigitalPage from './pages/LivroAtasDigitalPage';
 import AssistenteCompliancePage from './pages/AssistenteCompliancePage';
 import TreinamentoGestoresPage from './pages/TreinamentoGestoresPage';
 import PainelRHPage from './pages/PainelRHPage';
+import TendenciasPage from './pages/TendenciasPage';
 import CertificadoTreinamentoPage from './pages/CertificadoTreinamentoPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
@@ -216,6 +217,7 @@ import CadastroParceiroOficialPage from './pages/CadastroParceiroOficialPage';
 import DashboardParceiroOficialPage from './pages/DashboardParceiroOficialPage';
 import AdminParceirosOficiaisPage from './pages/admin/AdminParceirosOficiaisPage';
 import AdminResumoGeralPage from './pages/admin/AdminResumoGeralPage';
+import AdminSugestoesPage from './pages/admin/AdminSugestoesPage';
 import AdminSenhasPage from './pages/admin/AdminSenhasPage';
 import ConviteParceiroPage from './pages/ConviteParceiroPage';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -588,6 +590,15 @@ function App() {
               element={
                 <PrivateRoute role="admin">
                   <AdminSenhasPage />
+                </PrivateRoute>
+              } 
+            />
+            {/* Admin Sugestoes Empresas */}
+            <Route 
+              path="/admin/sugestoes-empresas" 
+              element={
+                <PrivateRoute role="admin">
+                  <AdminSugestoesPage />
                 </PrivateRoute>
               } 
             />
@@ -1088,6 +1099,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <PainelRHPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/tendencias" 
+              element={
+                <PrivateRoute role="empresa">
+                  <TendenciasPage />
                 </PrivateRoute>
               } 
             />

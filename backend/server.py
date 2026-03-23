@@ -2645,6 +2645,10 @@ app.include_router(treinamento_gestores_router)
 from routes.painel_rh import router as painel_rh_router
 app.include_router(painel_rh_router)
 
+# Include Tendências e Análises router
+from routes.tendencias import router as tendencias_router
+app.include_router(tendencias_router)
+
 # Include Z-API WhatsApp router
 zapi_whatsapp_router.set_db(db)
 app.include_router(zapi_whatsapp_router.router, prefix="/api")

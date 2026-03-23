@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import axios from 'axios';
 import { 
   BarChart3, FileText, Building2, Users, DollarSign, Target, Zap, Bell, 
-  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock, Star, Key
+  AlertTriangle, LogOut, Handshake, Scale, Stethoscope, Clock, Star, Key, MessageSquarePlus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -77,6 +77,14 @@ function AdminSidebar({ badges: propBadges }) {
           >
             <FileText className="h-4 w-4 inline mr-2" />
             Relatórios
+          </Link>
+          <Link 
+            to="/admin/sugestoes-empresas" 
+            className={`block px-4 py-2 rounded text-slate-300 hover:text-white ${isActive('/admin/sugestoes-empresas') ? 'bg-slate-800 text-white' : 'hover:bg-slate-800'}`}
+            data-testid="admin-sidebar-sugestoes"
+          >
+            <MessageSquarePlus className="h-4 w-4 inline mr-2" />
+            Sugestões Empresas
           </Link>
           
           {/* Seção Gestão de Clientes */}
