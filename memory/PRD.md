@@ -61,18 +61,22 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [ ] Exportação PDF dos documentos
 - [ ] Dashboard executivo com gráficos em tempo real
 - [ ] Refatoração do server.py (muito grande, +14k linhas)
-- [ ] **Painel Admin RH - Conteúdo GERAL** (muda para todos colaboradores):
-  - Galeria de fotos (upload, descrição, local, data, evento)
-  - Notícias/Comunicados
-  - Banners
-  - Políticas da empresa
-  - Treinamentos disponíveis
-- [ ] **Fluxo ESPECÍFICO por Colaborador** (caminho individual):
-  - Documentos para assinar (já existe)
-  - Avaliações pendentes (já existe)
-  - Certificados conquistados (já existe)
-  - Histórico pessoal (já existe)
-  - Notificações individuais
+- [ ] **Painel Admin RH - 3 NÍVEIS de conteúdo:**
+  - **GERAL (toda empresa)** - RH gerencia, todos colaboradores veem:
+    - Galeria de fotos
+    - Notícias/Comunicados gerais
+    - Banners
+    - Políticas da empresa
+  - **POR SETOR** - RH gerencia, só colaboradores do setor veem:
+    - Comunicados específicos do setor
+    - Treinamentos obrigatórios do setor
+    - Documentos/Planos de ação do setor
+    - Metas e indicadores do setor
+  - **POR COLABORADOR** - Individual (já existe):
+    - Documentos para assinar
+    - Avaliações pendentes
+    - Certificados conquistados
+    - Histórico pessoal
 
 ### P3 - Backlog
 - [ ] Refatoração de componentes frontend
