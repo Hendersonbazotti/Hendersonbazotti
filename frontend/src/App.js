@@ -137,6 +137,7 @@ import AssistenteCompliancePage from './pages/AssistenteCompliancePage';
 import TreinamentoGestoresPage from './pages/TreinamentoGestoresPage';
 import PainelRHPage from './pages/PainelRHPage';
 import TendenciasPage from './pages/TendenciasPage';
+import DashboardExecutivoPage from './pages/DashboardExecutivoPage';
 import CertificadoTreinamentoPage from './pages/CertificadoTreinamentoPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
@@ -1107,6 +1108,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <TendenciasPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/executivo" 
+              element={
+                <PrivateRoute role="empresa">
+                  <DashboardExecutivoPage />
                 </PrivateRoute>
               } 
             />

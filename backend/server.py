@@ -2649,6 +2649,12 @@ app.include_router(painel_rh_router)
 from routes.tendencias import router as tendencias_router
 app.include_router(tendencias_router)
 
+# Include Dashboard Executivo router
+from routes.dashboard_executivo import router as dashboard_executivo_router
+from routes.dashboard_executivo import set_db as set_dashboard_executivo_db
+set_dashboard_executivo_db(db)
+app.include_router(dashboard_executivo_router)
+
 # Include Z-API WhatsApp router
 zapi_whatsapp_router.set_db(db)
 app.include_router(zapi_whatsapp_router.router, prefix="/api")

@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { 
   Settings, Users, UserCog, Megaphone, GraduationCap, BookOpen,
   Lightbulb, FolderOpen, ClipboardCheck, FileInput, Archive,
-  FileText, Calendar, CreditCard, LogOut, Eye, Lock, Sparkles, Layers, TrendingUp
+  FileText, Calendar, CreditCard, LogOut, Eye, Lock, Sparkles, Layers, TrendingUp, LayoutDashboard
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
@@ -22,6 +22,7 @@ const SIDEBAR_ROUTES = [
   '/dashboard/empresa/treinamento-gestores',
   '/dashboard/empresa/painel-rh',
   '/dashboard/empresa/tendencias',
+  '/dashboard/empresa/executivo',
   '/dashboard/empresa/metodologia',
   '/empresa/biblioteca-acoes',
   '/dashboard/empresa/biblioteca-evidencias',
@@ -248,6 +249,9 @@ function EmpresaSidebar() {
 
           {/* ===== 5.2 TENDÊNCIAS E ANÁLISES ===== */}
           {renderLink('/dashboard/empresa/tendencias', TrendingUp, 'Tendências e Análises', true, 'sidebar-tendencias', 'text-emerald-400')}
+
+          {/* ===== 5.3 DASHBOARD EXECUTIVO ===== */}
+          {renderLink('/dashboard/empresa/executivo', LayoutDashboard, 'Dashboard Executivo', true, 'sidebar-executivo', 'text-sky-400')}
 
           {/* ===== 6. ENTENDENDO A METODOLOGIA ===== */}
           {renderLink('/dashboard/empresa/metodologia', BookOpen, 'Entendendo a Metodologia', false, 'sidebar-metodologia', 'text-blue-400')}
