@@ -1,71 +1,66 @@
 # PRD - NR-1 SOCIAL Platform
 
 ## Original Problem Statement
-Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7
+Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperativa LAR
 
 ## Architecture
 - **Backend**: FastAPI (Python) - /app/backend/
 - **Frontend**: React.js - /app/frontend/
 - **Database**: MongoDB
-- **Módulos principais**: NR-1, Telemedicina, CRM, Billing, Evidências, LGPD, Treinamentos
+- **Módulos**: NR-1, Telemedicina, CRM, Billing, Evidências, LGPD, Treinamentos
 
-## What's Been Implemented
+## Demonstração Cooperativa LAR
 
-### Sessão 2026-03-22
-**Tarefa P1: Atas de Reunião com Assinaturas Digitais**
-- [x] Endpoint GET /api/minutes/public/verify/{token}
-- [x] Endpoint POST /api/minutes/public/sign/{token}
-- [x] Página AssinaturaAtaPage.jsx com canvas de assinatura
-- [x] Registro de auditoria (IP, timestamp, hash)
+### Dados Criados (2026-03-23)
+- **Empresa**: LAR Cooperativa Agroindustrial (Medianeira/PR)
+- **10 Setores**: TI, Atendimento, Logística, Comercial, Administrativo, RH, Produção, Financeiro, Qualidade, Marketing
+- **210 Colaboradores**: Nomes brasileiros realistas
+- **Campanha**: "Avaliação Psicossocial NR-1 - Março 2026"
+- **200 Respostas**: 95.2% participação
+- **Resultados**: 4 alto, 3 médio, 3 baixo risco
 
-**Tarefa P1: Portal Colaborador - Históricos**
-- [x] Componente PortalHistoricos.jsx
-- [x] Endpoint GET /api/portal/colaborador/{id}/historicos
-- [x] Integração na página do portal
+### Documentos na Central de Evidências
+- 10 Planos de Ação Inteligentes (ações da biblioteca)
+- 10 Relatórios por Setor
+- 3 Atas de Reunião assinadas
+- 1 Dossiê Completo
+- 1 Relatório Final Consolidado
+- 1 Plano de Periodicidade
+- **TOTAL: 26 documentos**
 
-**Tarefa P1: Dossiê de Diligência Consolidado**
-- [x] Página DossieDiligenciaPage.jsx
-- [x] Rota /dashboard/empresa/dossie/:campanhaId
-- [x] Cards de estatísticas e listagem por tipo
-- [x] Função de impressão
+### Funcionalidades Implementadas
+- [x] Página "Jornada NR-1 Completa" com 8 seções detalhadas
+- [x] Timeline visual do processo
+- [x] Resultados por setor com dimensões críticas
+- [x] Planos de ação com ações da biblioteca
+- [x] Fluxo de assinaturas explicado
+- [x] Central de evidências listada
+- [x] Explicação de anonimato
+- [x] Cronograma de reavaliações
+- [x] Relatório final consolidado
 
-**Já Existia:**
-- Treinamentos com Quiz e Certificado (TrilhaTreinamentosPage.jsx)
-- Central de Evidências (CentralEvidenciasPage.jsx)
-- Biblioteca de Evidências com geração de dossiê
+### Credenciais
+- **Admin LAR**: admin@lar.ind.br / Lar@2026
+- **Admin Geral**: admin@nr1.social / Admin@2026
 
-## User Personas
-- Empresas (clientes)
-- Colaboradores (funcionários das empresas)
-- Representantes/Parceiros
-- Contabilidades
-- Administradores do sistema
-
-## Backlog / Next Tasks
+## Backlog
 
 ### P0 - Crítico
-- [ ] Configurar emails transacionais (Resend já está integrado)
+- [ ] Player de vídeo com moldura (em andamento)
+- [ ] Tela branca "Carregando" no login da cooperativa
 
 ### P1 - Alta Prioridade
-- [ ] Testar fluxo completo de assinatura de ata
-- [ ] Validar exportação PDF do dossiê
-- [ ] Melhorar assinatura digital com OTP por SMS
+- [ ] Personalizar Portal do Colaborador com visual LAR
+- [ ] Integrar plano inteligente real com biblioteca de ações
 
 ### P2 - Média Prioridade
-- [ ] Refatoração do server.py (14k+ linhas)
-- [ ] Auditoria de isolamento multi-tenant
-- [ ] Exportação PDF completa de evidências
-
-### P3 - Futuro
-- [ ] Relatórios gerenciais consolidados
-- [ ] Dashboard executivo
-- [ ] Caching Redis, CDN, Database indexing
+- [ ] Exportação PDF dos documentos
+- [ ] Dashboard executivo com gráficos em tempo real
 
 ## Technical Notes
-- Sistema usa Resend para emails (não SendGrid)
-- Hot reload habilitado para dev
-- MongoDB com isolamento por tenant_id
-- Assinaturas digitais com hash SHA-256
+- Plano de ação inteligente: /app/backend/routes/plano_acao_inteligente.py
+- Biblioteca de ações: /app/backend/routes/biblioteca_acoes.py
+- Seeds LAR: seed_demo_lar.py, seed_documentos_lar.py
 
 ## Repository
 - GitHub: https://github.com/Hendersonbazotti/Hendersonbazotti
