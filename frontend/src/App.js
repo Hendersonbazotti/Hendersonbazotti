@@ -135,6 +135,7 @@ import FiltrosAvancadosPage from './pages/FiltrosAvancadosPage';
 import LivroAtasDigitalPage from './pages/LivroAtasDigitalPage';
 import AssistenteCompliancePage from './pages/AssistenteCompliancePage';
 import TreinamentoGestoresPage from './pages/TreinamentoGestoresPage';
+import PainelRHPage from './pages/PainelRHPage';
 import CertificadoTreinamentoPage from './pages/CertificadoTreinamentoPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
@@ -1079,6 +1080,14 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <TreinamentoGestoresPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/painel-rh" 
+              element={
+                <PrivateRoute role="empresa">
+                  <PainelRHPage />
                 </PrivateRoute>
               } 
             />

@@ -135,6 +135,10 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
     - Quiz com 20 questões de múltipla escolha
     - Regras: cada questão vale 0,5 pontos, mínimo 14 acertos (7 pontos) para aprovação
     - Reprovados fazem reciclagem, aprovados recebem certificado no Portal do Colaborador
+11. **Feature (2026-03-23)**: Painel Admin RH com 3 Níveis
+    - **Nível GERAL**: Dashboard consolidado com KPIs da empresa (210 colaboradores, 61 gestores, 10 setores, campanhas NR-1, treinamentos, documentos, saúde)
+    - **Nível Por SETOR**: Visão detalhada dos 10 setores com indicadores de risco (4 alto, 3 médio, 3 baixo), participação, treinamentos, absenteísmo, rotatividade
+    - **Nível Por COLABORADOR**: Tabela filtrada de colaboradores individuais com status de campanha, treinamento, portal e ações. Filtros por nome, setor e cargo. Modal de detalhes
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico
