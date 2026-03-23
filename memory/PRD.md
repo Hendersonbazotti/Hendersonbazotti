@@ -103,6 +103,7 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
    - Banner de Páscoa da LAR adicionado
    - Cores do "Meus Históricos" melhoradas (amarelo e teal para destaque)
    - Área de Documentos Pendentes sempre visível (mesmo quando vazia)
+4. **Bug Fix (2026-03-23)**: Fotos da galeria com cabeças cortadas - adicionado `crop=faces` nas URLs do Unsplash para enquadrar rostos corretamente
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico

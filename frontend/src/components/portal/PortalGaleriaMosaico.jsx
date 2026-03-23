@@ -8,11 +8,12 @@ import axios from 'axios';
 const API = process.env.REACT_APP_BACKEND_URL;
 
 // 24 fotos de pessoas da LAR - Cooperativa Agroindustrial
+// Usando crop=faces para enquadrar rostos corretamente
 const FOTOS_LAR = [
   // Página 1
   {
     id: '1',
-    url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Diretor Administrativo em reunião',
     local: 'Sede Administrativa - Medianeira',
     data: '2026-03-20',
@@ -20,7 +21,7 @@ const FOTOS_LAR = [
   },
   {
     id: '2',
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Gestora de RH apresentando resultados',
     local: 'Auditório Principal',
     data: '2026-03-18',
@@ -28,7 +29,7 @@ const FOTOS_LAR = [
   },
   {
     id: '3',
-    url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Coordenador de Logística',
     local: 'Centro de Distribuição',
     data: '2026-03-15',
@@ -36,7 +37,7 @@ const FOTOS_LAR = [
   },
   {
     id: '4',
-    url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Analista de Qualidade',
     local: 'Laboratório',
     data: '2026-03-14',
@@ -44,7 +45,7 @@ const FOTOS_LAR = [
   },
   {
     id: '5',
-    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Técnico Agrícola em campo',
     local: 'Fazenda Modelo',
     data: '2026-03-12',
@@ -52,7 +53,7 @@ const FOTOS_LAR = [
   },
   {
     id: '6',
-    url: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Supervisora de Produção',
     local: 'Unidade Industrial',
     data: '2026-03-10',
@@ -61,7 +62,7 @@ const FOTOS_LAR = [
   // Página 2
   {
     id: '7',
-    url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Gerente Comercial',
     local: 'Escritório Comercial',
     data: '2026-03-08',
@@ -69,7 +70,7 @@ const FOTOS_LAR = [
   },
   {
     id: '8',
-    url: 'https://images.unsplash.com/photo-1598550874175-4d0ef436c909?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1598550874175-4d0ef436c909?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Equipe de Atendimento ao Cooperado',
     local: 'Central de Atendimento',
     data: '2026-03-06',
@@ -77,7 +78,7 @@ const FOTOS_LAR = [
   },
   {
     id: '9',
-    url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Engenheiro Agrônomo',
     local: 'Campo Experimental',
     data: '2026-03-04',
@@ -85,7 +86,7 @@ const FOTOS_LAR = [
   },
   {
     id: '10',
-    url: 'https://images.unsplash.com/photo-1614644147798-f8c0fc9da7f6?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1614644147798-f8c0fc9da7f6?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Coordenadora Financeira',
     local: 'Departamento Financeiro',
     data: '2026-03-02',
@@ -93,7 +94,7 @@ const FOTOS_LAR = [
   },
   {
     id: '11',
-    url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Operador de Máquinas',
     local: 'Armazém de Grãos',
     data: '2026-02-28',
@@ -101,7 +102,7 @@ const FOTOS_LAR = [
   },
   {
     id: '12',
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Assistente Administrativa',
     local: 'Recepção Principal',
     data: '2026-02-26',
@@ -110,7 +111,7 @@ const FOTOS_LAR = [
   // Página 3
   {
     id: '13',
-    url: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Técnico de TI',
     local: 'Data Center',
     data: '2026-02-24',
@@ -118,7 +119,7 @@ const FOTOS_LAR = [
   },
   {
     id: '14',
-    url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Nutricionista do Refeitório',
     local: 'Refeitório Central',
     data: '2026-02-22',
@@ -126,7 +127,7 @@ const FOTOS_LAR = [
   },
   {
     id: '15',
-    url: 'https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Motorista de Transporte',
     local: 'Frota LAR',
     data: '2026-02-20',
@@ -134,7 +135,7 @@ const FOTOS_LAR = [
   },
   {
     id: '16',
-    url: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Analista de Marketing',
     local: 'Departamento de Comunicação',
     data: '2026-02-18',
@@ -142,7 +143,7 @@ const FOTOS_LAR = [
   },
   {
     id: '17',
-    url: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Veterinário',
     local: 'Unidade Leiteira',
     data: '2026-02-16',
@@ -150,7 +151,7 @@ const FOTOS_LAR = [
   },
   {
     id: '18',
-    url: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Contadora',
     local: 'Departamento Contábil',
     data: '2026-02-14',
@@ -159,7 +160,7 @@ const FOTOS_LAR = [
   // Página 4
   {
     id: '19',
-    url: 'https://images.unsplash.com/photo-1463453091185-61582044d556?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1463453091185-61582044d556?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Segurança do Trabalho',
     local: 'CIPA',
     data: '2026-02-12',
@@ -167,7 +168,7 @@ const FOTOS_LAR = [
   },
   {
     id: '20',
-    url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Psicóloga Organizacional',
     local: 'Sala de Apoio',
     data: '2026-02-10',
@@ -175,7 +176,7 @@ const FOTOS_LAR = [
   },
   {
     id: '21',
-    url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Presidente da Cooperativa',
     local: 'Assembleia Geral',
     data: '2026-02-08',
@@ -183,7 +184,7 @@ const FOTOS_LAR = [
   },
   {
     id: '22',
-    url: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Gerente de Supermercado LAR',
     local: 'Supermercado LAR',
     data: '2026-02-06',
@@ -191,7 +192,7 @@ const FOTOS_LAR = [
   },
   {
     id: '23',
-    url: 'https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Agrônomo de Campo',
     local: 'Propriedade Rural',
     data: '2026-02-04',
@@ -199,7 +200,7 @@ const FOTOS_LAR = [
   },
   {
     id: '24',
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=400&fit=crop',
+    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=450&fit=crop&crop=faces',
     descricao: 'Equipe de Gestores LAR',
     local: 'Centro de Convenções',
     data: '2026-02-01',
