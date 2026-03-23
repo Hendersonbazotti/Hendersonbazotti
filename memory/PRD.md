@@ -114,6 +114,13 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
    - 1 Plano de Periodicidade
    - Trilha NR-1 completa com logs de atividade detalhados (28 eventos)
    - Status: CONCLUÍDA
+6. **Feature (2026-03-23)**: Botão de Visualização na Central de Evidências
+   - Botão direto de olho (👁️) em cada linha da tabela para acesso rápido
+   - Modal de visualização com: título, tipo, tags, status, conteúdo e assinaturas
+   - Opção no dropdown menu também disponível
+7. **Feature (2026-03-23)**: Botão "Baixar Dossiê Completo" na Jornada NR-1
+   - Botão destacado com gradiente teal-verde
+   - Redireciona para Arquivo de Campanhas para download
 
 ## New Components Added (2026-03-23)
 - `/app/frontend/src/components/portal/PortalGaleriaMosaico.jsx` - Galeria de fotos em mosaico

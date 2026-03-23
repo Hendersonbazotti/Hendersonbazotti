@@ -120,23 +120,33 @@ export default function CampanhaPassoAPassoPage() {
               </div>
 
               {/* Stats rápidos */}
-              <div className="flex-shrink-0 grid grid-cols-2 gap-3">
-                <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
-                  <p className="text-3xl font-bold text-white">210</p>
-                  <p className="text-white/50 text-sm">Colaboradores</p>
+              <div className="flex-shrink-0">
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
+                    <p className="text-3xl font-bold text-white">210</p>
+                    <p className="text-white/50 text-sm">Colaboradores</p>
+                  </div>
+                  <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
+                    <p className="text-3xl font-bold text-teal-400">95.2%</p>
+                    <p className="text-white/50 text-sm">Participação</p>
+                  </div>
+                  <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
+                    <p className="text-3xl font-bold text-white">10</p>
+                    <p className="text-white/50 text-sm">Setores</p>
+                  </div>
+                  <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
+                    <p className="text-3xl font-bold text-red-400">4</p>
+                    <p className="text-white/50 text-sm">Risco Alto</p>
+                  </div>
                 </div>
-                <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
-                  <p className="text-3xl font-bold text-teal-400">95.2%</p>
-                  <p className="text-white/50 text-sm">Participação</p>
-                </div>
-                <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
-                  <p className="text-3xl font-bold text-white">10</p>
-                  <p className="text-white/50 text-sm">Setores</p>
-                </div>
-                <div className="bg-white/5 backdrop-blur rounded-xl p-4 text-center">
-                  <p className="text-3xl font-bold text-red-400">4</p>
-                  <p className="text-white/50 text-sm">Risco Alto</p>
-                </div>
+                <Button 
+                  onClick={() => navigate('/dashboard/empresa/arquivo-campanhas')}
+                  className="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white shadow-lg"
+                  data-testid="baixar-dossie-btn"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Baixar Dossiê Completo
+                </Button>
               </div>
             </div>
           </div>

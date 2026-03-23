@@ -98,6 +98,8 @@ function CentralEvidenciasPage() {
   const [showAcompanhamentoModal, setShowAcompanhamentoModal] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [docDetalhes, setDocDetalhes] = useState(null);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
   
   // Simulador de Assinatura (Celular/Email)
   const [simuladorTipo, setSimuladorTipo] = useState('celular'); // celular ou email
@@ -263,6 +265,11 @@ function CentralEvidenciasPage() {
 
   const removerSignatario = (id) => {
     setSignatarios(signatarios.filter(s => s.id !== id));
+  };
+
+  const abrirVisualizacao = (doc) => {
+    setPreviewDoc(doc);
+    setShowPreviewModal(true);
   };
 
   const enviarParaAssinatura = async () => {
@@ -807,31 +814,46 @@ function CentralEvidenciasPage() {
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => abrirDetalhes(doc)}>
-                                <Eye className="h-4 w-4 mr-2" />
-                                Ver Detalhes
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => abrirAssinatura(doc)}>
-                                <Send className="h-4 w-4 mr-2" />
-                                Enviar para Assinatura
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => abrirAcompanhamento(doc)}>
-                                <UserCheck className="h-4 w-4 mr-2" />
-                                Ver Assinaturas
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => arquivarDocumento(doc.id)}>
-                                <Archive className="h-4 w-4 mr-2" />
-                                Arquivar
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              onClick={() => abrirVisualizacao(doc)}
+                              title="Visualizar documento"
+                              data-testid={`view-doc-${doc.id}`}
+                            >
+                              <Eye className="h-4 w-4 text-teal-600" />
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => abrirVisualizacao(doc)}>
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Visualizar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => abrirDetalhes(doc)}>
+                                  <FileText className="h-4 w-4 mr-2" />
+                                  Ver Detalhes
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => abrirAssinatura(doc)}>
+                                  <Send className="h-4 w-4 mr-2" />
+                                  Enviar para Assinatura
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => abrirAcompanhamento(doc)}>
+                                  <UserCheck className="h-4 w-4 mr-2" />
+                                  Ver Assinaturas
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => arquivarDocumento(doc.id)}>
+                                  <Archive className="h-4 w-4 mr-2" />
+                                  Arquivar
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -1410,6 +1432,126 @@ function CentralEvidenciasPage() {
               </Card>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Visualização do Documento */}
+      <Dialog open={showPreviewModal} onOpenChange={setShowPreviewModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-teal-600" />
+              {previewDoc?.title}
+            </DialogTitle>
+            <DialogDescription>
+              {getTypeBadge(previewDoc?.type)} • Criado em {previewDoc?.created_at ? new Date(previewDoc.created_at).toLocaleDateString('pt-BR') : '-'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex-1 overflow-auto py-4">
+            {/* Cabeçalho do Documento */}
+            <div className="bg-slate-50 rounded-lg p-6 mb-4 border">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 bg-teal-100 rounded-lg flex items-center justify-center">
+                    <FileText className="h-6 w-6 text-teal-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg">{previewDoc?.title}</h3>
+                    <p className="text-sm text-slate-500">{previewDoc?.description}</p>
+                  </div>
+                </div>
+                {getStatusBadge(previewDoc?.status)}
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4 text-sm">
+                <div>
+                  <span className="text-slate-500">Tipo:</span>
+                  <span className="ml-2 font-medium">{getTypeBadge(previewDoc?.type)}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500">Visibilidade:</span>
+                  <span className="ml-2 font-medium capitalize">{previewDoc?.visibility || 'company'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500">Tags:</span>
+                  <span className="ml-2">
+                    {previewDoc?.tags?.length > 0 
+                      ? previewDoc.tags.map((t, i) => <Badge key={i} variant="outline" className="mr-1">{t}</Badge>)
+                      : '-'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Conteúdo do Documento */}
+            <div className="bg-white border rounded-lg p-6">
+              <h4 className="font-medium text-slate-700 mb-3 flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Conteúdo do Documento
+              </h4>
+              <div className="prose prose-sm max-w-none">
+                {previewDoc?.content ? (
+                  <div className="whitespace-pre-wrap text-slate-600 bg-slate-50 p-4 rounded-lg border">
+                    {previewDoc.content}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-slate-400">
+                    <FileText className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                    <p>Conteúdo do documento não disponível</p>
+                    <p className="text-sm mt-1">O conteúdo completo pode ser visualizado no PDF</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Assinaturas */}
+            {previewDoc?.signers?.length > 0 && (
+              <div className="mt-4 bg-white border rounded-lg p-6">
+                <h4 className="font-medium text-slate-700 mb-3 flex items-center gap-2">
+                  <UserCheck className="h-4 w-4" />
+                  Assinaturas ({previewDoc.signers.filter(s => s.status === 'signed').length}/{previewDoc.signers.length})
+                </h4>
+                <div className="space-y-2">
+                  {previewDoc.signers.map((signer, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${
+                          signer.status === 'signed' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'
+                        }`}>
+                          {signer.status === 'signed' ? <CheckCircle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+                        </div>
+                        <div>
+                          <p className="font-medium">{signer.role || 'Signatário'}</p>
+                          <p className="text-sm text-slate-500">
+                            {signer.status === 'signed' 
+                              ? `Assinado em ${signer.signed_at ? new Date(signer.signed_at).toLocaleDateString('pt-BR') : '-'}`
+                              : 'Aguardando assinatura'}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant={signer.status === 'signed' ? 'default' : 'secondary'}>
+                        {signer.status === 'signed' ? 'Assinado' : 'Pendente'}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="border-t pt-4">
+            <Button variant="outline" onClick={() => setShowPreviewModal(false)}>
+              Fechar
+            </Button>
+            <Button 
+              className="bg-teal-600 hover:bg-teal-700"
+              onClick={() => abrirDetalhes(previewDoc)}
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              Ver Detalhes Completos
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
