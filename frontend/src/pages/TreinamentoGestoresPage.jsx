@@ -329,6 +329,62 @@ function TreinamentoGestoresPage() {
           </div>
         </div>
 
+        {/* ========= PAINEL DO GESTOR SELECIONADO + PROVA (DESTAQUE) ========= */}
+        {selectedGestor && (
+          <Card className="bg-gradient-to-r from-purple-900/30 to-slate-900 border-2 border-purple-500/40 shadow-lg shadow-purple-500/10" data-testid="selected-gestor-panel">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-4">
+                  <div className={`h-14 w-14 rounded-full flex items-center justify-center text-lg font-bold ${
+                    selectedGestor.progresso?.certified ? 'bg-green-500/20 text-green-400 ring-2 ring-green-500/30' :
+                    'bg-purple-500/20 text-purple-400 ring-2 ring-purple-500/30'
+                  }`}>
+                    {selectedGestor.progresso?.certified ? <Award className="h-7 w-7" /> : selectedGestor.nome?.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white">{selectedGestor.nome}</h3>
+                    <p className="text-sm text-slate-400">{selectedGestor.cargo} — {selectedGestor.setor}</p>
+                    <div className="flex items-center gap-3 mt-1">
+                      <Progress value={getGestorProgress(selectedGestor)} className="w-32 h-2" />
+                      <span className="text-xs text-slate-400">
+                        {selectedGestor.progresso?.videos_watched?.length || 0}/8 vídeos
+                      </span>
+                      {selectedGestor.progresso?.certified && (
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
+                          Aprovado — Nota {selectedGestor.progresso.quiz_score}
+                        </Badge>
+                      )}
+                      {selectedGestor.progresso?.quiz_completed && !selectedGestor.progresso?.quiz_passed && (
+                        <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
+                          Reprovado — Nota {selectedGestor.progresso.quiz_score}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {canTakeQuiz(selectedGestor) && !selectedGestor.progresso?.quiz_completed && (
+                    <Button onClick={handleStartExam} size="lg" className="bg-purple-600 hover:bg-purple-700 text-base px-6 py-3 h-auto animate-pulse" data-testid="start-exam-btn">
+                      <FileQuestion className="h-5 w-5 mr-2" /> INICIAR PROVA (1h)
+                    </Button>
+                  )}
+                  {!canTakeQuiz(selectedGestor) && !selectedGestor.progresso?.quiz_completed && (
+                    <div className="text-sm text-slate-500 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+                      <Lock className="h-4 w-4 inline mr-1" />
+                      Prova liberada após 8/8 vídeos
+                    </div>
+                  )}
+                  {selectedGestor.progresso?.quiz_completed && !selectedGestor.progresso?.quiz_passed && (
+                    <Button onClick={() => handleResetQuiz(selectedGestor.id)} variant="outline" className="border-amber-500/30 text-amber-400">
+                      <RefreshCw className="h-4 w-4 mr-2" /> Resetar Prova
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Agenda Visual do Dia */}
         <Card className="bg-slate-900/50 border-slate-700" data-testid="agenda-card">
           <CardHeader className="pb-3">
@@ -477,31 +533,7 @@ function TreinamentoGestoresPage() {
               })}
             </div>
 
-            {/* Selected gestor actions */}
-            {selectedGestor && (
-              <div className="mt-4 p-4 bg-slate-800/70 rounded-lg border border-slate-600" data-testid="selected-gestor-panel">
-                <div className="flex items-center justify-between flex-wrap gap-3">
-                  <div>
-                    <p className="text-white font-medium">{selectedGestor.nome}</p>
-                    <p className="text-sm text-slate-400">
-                      {selectedGestor.progresso?.videos_watched?.length || 0}/8 vídeos concluídos
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    {canTakeQuiz(selectedGestor) && !selectedGestor.progresso?.quiz_completed && (
-                      <Button onClick={handleStartExam} className="bg-purple-600 hover:bg-purple-700" data-testid="start-exam-btn">
-                        <Timer className="h-4 w-4 mr-2" /> Iniciar Prova (1h)
-                      </Button>
-                    )}
-                    {selectedGestor.progresso?.quiz_completed && !selectedGestor.progresso?.quiz_passed && (
-                      <Button onClick={() => handleResetQuiz(selectedGestor.id)} variant="outline" className="border-amber-500/30 text-amber-400">
-                        <RefreshCw className="h-4 w-4 mr-2" /> Resetar Prova
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Selected gestor actions - moved to top of page as standalone section */}
           </CardContent>
         </Card>
 
