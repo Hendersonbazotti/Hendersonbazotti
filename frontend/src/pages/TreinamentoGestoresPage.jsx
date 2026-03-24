@@ -47,6 +47,7 @@ function TreinamentoGestoresPage() {
   const [examTimer, setExamTimer] = useState(null);
   const [examTimeLeft, setExamTimeLeft] = useState(0);
   const [showEvolucao, setShowEvolucao] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(null);
   const timerRef = useRef(null);
   const pollRef = useRef(null);
 
@@ -114,6 +115,19 @@ function TreinamentoGestoresPage() {
         }
         return g;
       }));
+
+      // Open video player on start/resume
+      if (action === 'start') {
+        const vid = videos.find(v => v.id === videoId);
+        if (vid && vid.youtube_url) {
+          setActiveVideo(vid);
+        }
+      }
+      
+      // Close video on finish
+      if (action === 'finish') {
+        if (activeVideo?.id === videoId) setActiveVideo(null);
+      }
 
       const labels = { start: 'iniciado', pause: 'pausado', finish: 'finalizado' };
       toast.success(`Vídeo ${labels[action]}!`);
@@ -504,15 +518,134 @@ function TreinamentoGestoresPage() {
           </Card>
         )}
 
-        {/* Info sobre upload de vídeos */}
-        <Alert className="bg-blue-500/10 border-blue-500/30">
-          <Upload className="h-4 w-4 text-blue-400" />
-          <AlertTitle className="text-blue-400">Vídeos do Treinamento</AlertTitle>
-          <AlertDescription className="text-slate-300">
-            Os vídeos serão hospedados na plataforma. Os gestores assistirão em seus notebooks individuais.
-            A cada vídeo concluído, o progresso atualiza automaticamente no painel da empresa.
-          </AlertDescription>
-        </Alert>
+        {/* =================== PLAYER DE VÍDEO COM MOLDURA =================== */}
+        {activeVideo && (
+          <Card className="bg-slate-900/50 border-2 border-teal-500/40 shadow-lg shadow-teal-500/10" data-testid="video-player-card">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-white text-lg flex items-center gap-3">
+                  <div className="h-8 w-8 bg-red-500/20 rounded-lg flex items-center justify-center">
+                    <Play className="h-4 w-4 text-red-400" />
+                  </div>
+                  <div>
+                    <span>Vídeo {activeVideo.ordem} — {activeVideo.titulo}</span>
+                    <p className="text-sm text-slate-400 font-normal mt-0.5">{activeVideo.descricao}</p>
+                  </div>
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="border-teal-500/30 text-teal-400">
+                    <Clock className="h-3 w-3 mr-1" /> {activeVideo.horario}
+                  </Badge>
+                  <Button size="sm" variant="ghost" className="text-slate-400 hover:text-white"
+                    onClick={() => setActiveVideo(null)}>
+                    Fechar
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {/* Moldura do Vídeo */}
+              <div className="relative rounded-xl overflow-hidden border-4 border-slate-700 bg-black shadow-inner">
+                <div className="absolute inset-0 rounded-xl ring-1 ring-teal-500/20 pointer-events-none z-10"></div>
+                <div className="aspect-video">
+                  <iframe
+                    src={`${activeVideo.youtube_url}?autoplay=1&rel=0&modestbranding=1`}
+                    title={activeVideo.titulo}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    data-testid="youtube-player"
+                  />
+                </div>
+                {/* Frame corners */}
+                <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-teal-400 rounded-tl-lg"></div>
+                <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-teal-400 rounded-tr-lg"></div>
+                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-teal-400 rounded-bl-lg"></div>
+                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-teal-400 rounded-br-lg"></div>
+              </div>
+              {/* Info bar below video */}
+              <div className="flex items-center justify-between mt-3 px-1">
+                <div className="flex items-center gap-3 text-sm text-slate-400">
+                  <span className="flex items-center gap-1"><Video className="h-4 w-4" /> {activeVideo.duracao}</span>
+                  <span className="flex items-center gap-1"><Calendar className="h-4 w-4" /> {activeVideo.sessao === 'manha' ? 'Sessão Manhã' : 'Sessão Tarde'}</span>
+                </div>
+                {selectedGestor && (
+                  <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, activeVideo.id, 'finish')}
+                    className="bg-green-600 hover:bg-green-700" data-testid="finish-active-video">
+                    <CheckCircle className="h-4 w-4 mr-1" /> Marcar como Concluído
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Lista de Vídeos com Thumbnails */}
+        <Card className="bg-slate-900/50 border-slate-700" data-testid="videos-list-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white text-lg flex items-center gap-2">
+              <Video className="h-5 w-5 text-red-400" />
+              Vídeos do Treinamento
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              {videos.map((vid, idx) => {
+                const isPlaying = activeVideo?.id === vid.id;
+                const isWatched = selectedGestor?.progresso?.videos_watched?.includes(vid.id);
+                const vidStatus = selectedGestor ? getVideoStatus(selectedGestor, vid.id) : 'not_started';
+                
+                return (
+                  <div 
+                    key={vid.id}
+                    className={`rounded-lg overflow-hidden border cursor-pointer transition-all ${
+                      isPlaying ? 'border-teal-500 ring-2 ring-teal-500/30 scale-[1.02]' :
+                      isWatched ? 'border-green-500/30 opacity-80' : 
+                      'border-slate-700 hover:border-slate-500'
+                    }`}
+                    onClick={() => vid.youtube_url && setActiveVideo(vid)}
+                    data-testid={`video-thumb-${idx}`}
+                  >
+                    {/* YouTube Thumbnail */}
+                    <div className="relative aspect-video bg-slate-800">
+                      <img 
+                        src={`https://img.youtube.com/vi/${vid.youtube_id}/mqdefault.jpg`}
+                        alt={vid.titulo}
+                        className="w-full h-full object-cover"
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        {isWatched ? (
+                          <div className="h-10 w-10 bg-green-500/90 rounded-full flex items-center justify-center">
+                            <CheckCircle className="h-6 w-6 text-white" />
+                          </div>
+                        ) : isPlaying ? (
+                          <div className="h-10 w-10 bg-teal-500/90 rounded-full flex items-center justify-center animate-pulse">
+                            <Pause className="h-5 w-5 text-white" />
+                          </div>
+                        ) : (
+                          <div className="h-10 w-10 bg-red-600/90 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                            <Play className="h-5 w-5 text-white ml-0.5" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded">
+                        {vid.duracao}
+                      </div>
+                      <div className="absolute top-1 left-1 bg-black/70 text-slate-300 text-[10px] px-1.5 py-0.5 rounded font-mono">
+                        {vid.horario}
+                      </div>
+                    </div>
+                    <div className="p-2 bg-slate-800/80">
+                      <p className="text-xs font-medium text-white leading-tight truncate">{vid.titulo}</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">{vid.sessao === 'manha' ? 'Manhã' : 'Tarde'} — Vídeo {vid.ordem}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* =================== MODAL DA PROVA =================== */}

@@ -54,16 +54,16 @@ TREINAMENTO_INFO = {
     "duracao_total": "8 horas (incluindo pausas e prova)",
     "carga_horaria": "4 horas de conteúdo + 1 hora de prova",
     "agenda": [
-        {"hora": "09:00", "fim": "09:30", "tipo": "video", "video_id": "video_1", "label": "Vídeo 1 - Introdução à NR-1"},
-        {"hora": "09:30", "fim": "10:00", "tipo": "video", "video_id": "video_2", "label": "Vídeo 2 - Fatores de Risco"},
-        {"hora": "10:00", "fim": "10:30", "tipo": "video", "video_id": "video_3", "label": "Vídeo 3 - Sinais de Alerta"},
-        {"hora": "10:30", "fim": "11:00", "tipo": "video", "video_id": "video_4", "label": "Vídeo 4 - Comunicação Assertiva"},
+        {"hora": "09:00", "fim": "09:30", "tipo": "video", "video_id": "video_1", "label": "Vídeo 1 - Integração de Novos Colaboradores"},
+        {"hora": "09:30", "fim": "10:00", "tipo": "video", "video_id": "video_2", "label": "Vídeo 2 - Preparação para Emergências"},
+        {"hora": "10:00", "fim": "10:30", "tipo": "video", "video_id": "video_3", "label": "Vídeo 3 - Como Monitorar Indicadores de Saúde"},
+        {"hora": "10:30", "fim": "11:00", "tipo": "video", "video_id": "video_4", "label": "Vídeo 4 - Prevenção de Doenças Ocupacionais"},
         {"hora": "11:00", "fim": "12:00", "tipo": "pausa", "label": "Intervalo / Preparação Almoço"},
         {"hora": "12:00", "fim": "14:00", "tipo": "almoco", "label": "Almoço"},
         {"hora": "14:00", "fim": "14:30", "tipo": "video", "video_id": "video_5", "label": "Vídeo 5 - Gestão de Conflitos"},
-        {"hora": "14:30", "fim": "15:00", "tipo": "video", "video_id": "video_6", "label": "Vídeo 6 - Plano de Ação"},
-        {"hora": "15:00", "fim": "15:30", "tipo": "video", "video_id": "video_7", "label": "Vídeo 7 - Recursos de Apoio"},
-        {"hora": "15:30", "fim": "16:00", "tipo": "video", "video_id": "video_8", "label": "Vídeo 8 - Monitoramento"},
+        {"hora": "14:30", "fim": "15:00", "tipo": "video", "video_id": "video_6", "label": "Vídeo 6 - Como Criar Campanhas Internas"},
+        {"hora": "15:00", "fim": "15:30", "tipo": "video", "video_id": "video_7", "label": "Vídeo 7 - Como Engajar os Funcionários"},
+        {"hora": "15:30", "fim": "16:00", "tipo": "video", "video_id": "video_8", "label": "Vídeo 8 - Ações de Saúde Mental na Equipe"},
         {"hora": "16:00", "fim": "17:00", "tipo": "pausa", "label": "Pausa / Preparação para Prova"},
         {"hora": "17:00", "fim": "18:00", "tipo": "prova", "label": "Prova Final - 20 Questões (1 hora)"},
     ]
@@ -73,82 +73,98 @@ VIDEOS = [
     {
         "id": "video_1",
         "ordem": 1,
-        "titulo": "Introdução à NR-1 e Riscos Psicossociais",
-        "descricao": "Contexto legal, importância da norma e visão geral dos riscos psicossociais no ambiente de trabalho",
+        "titulo": "Integração de Novos Colaboradores",
+        "descricao": "Como integrar novos colaboradores ao ambiente de trabalho com foco em saúde e segurança",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "manha",
-        "horario": "09:00 - 09:30"
+        "horario": "09:00 - 09:30",
+        "youtube_id": "-_GBOt0fAGU",
+        "youtube_url": "https://www.youtube.com/embed/-_GBOt0fAGU"
     },
     {
         "id": "video_2",
         "ordem": 2,
-        "titulo": "Identificação de Fatores de Risco",
-        "descricao": "Como identificar sobrecarga de trabalho, pressão por metas, conflitos interpessoais e outros fatores",
+        "titulo": "Preparação para Emergências",
+        "descricao": "Procedimentos e protocolos de preparação para situações de emergência no ambiente de trabalho",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "manha",
-        "horario": "09:30 - 10:00"
+        "horario": "09:30 - 10:00",
+        "youtube_id": "-vk7cXJ-aCc",
+        "youtube_url": "https://www.youtube.com/embed/-vk7cXJ-aCc"
     },
     {
         "id": "video_3",
         "ordem": 3,
-        "titulo": "Sinais de Alerta na Equipe",
-        "descricao": "Reconhecendo sintomas de estresse, burnout e outros problemas de saúde mental nos colaboradores",
+        "titulo": "Como Monitorar Indicadores de Saúde",
+        "descricao": "Ferramentas e técnicas para acompanhar indicadores de saúde ocupacional da equipe",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "manha",
-        "horario": "10:00 - 10:30"
+        "horario": "10:00 - 10:30",
+        "youtube_id": "qRnhs77_ZNk",
+        "youtube_url": "https://www.youtube.com/embed/qRnhs77_ZNk"
     },
     {
         "id": "video_4",
         "ordem": 4,
-        "titulo": "Comunicação Assertiva e Feedback",
-        "descricao": "Técnicas de comunicação para abordar questões sensíveis e dar feedback construtivo",
+        "titulo": "Prevenção de Doenças Ocupacionais",
+        "descricao": "Estratégias de prevenção de doenças relacionadas ao trabalho e promoção de saúde",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "manha",
-        "horario": "10:30 - 11:00"
+        "horario": "10:30 - 11:00",
+        "youtube_id": "UphpBKaypxc",
+        "youtube_url": "https://www.youtube.com/embed/UphpBKaypxc"
     },
     {
         "id": "video_5",
         "ordem": 5,
-        "titulo": "Gestão de Conflitos e Mediação",
-        "descricao": "Estratégias para resolver conflitos interpessoais e promover ambiente harmonioso",
+        "titulo": "Gestão de Conflitos",
+        "descricao": "Técnicas de mediação e resolução de conflitos interpessoais no ambiente corporativo",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "tarde",
-        "horario": "14:00 - 14:30"
+        "horario": "14:00 - 14:30",
+        "youtube_id": "Acm3uNCmIos",
+        "youtube_url": "https://www.youtube.com/embed/Acm3uNCmIos"
     },
     {
         "id": "video_6",
         "ordem": 6,
-        "titulo": "Plano de Ação e Medidas Preventivas",
-        "descricao": "Como elaborar e implementar planos de ação para redução de riscos psicossociais",
+        "titulo": "Como Criar Campanhas Internas",
+        "descricao": "Passo a passo para criar campanhas de conscientização e engajamento dentro da empresa",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "tarde",
-        "horario": "14:30 - 15:00"
+        "horario": "14:30 - 15:00",
+        "youtube_id": "Ql6PgqmU5dc",
+        "youtube_url": "https://www.youtube.com/embed/Ql6PgqmU5dc"
     },
     {
         "id": "video_7",
         "ordem": 7,
-        "titulo": "Recursos de Apoio e Encaminhamentos",
-        "descricao": "Canal de denúncias, telemedicina, psicólogos e outros recursos disponíveis na LAR",
+        "titulo": "Como Engajar os Funcionários",
+        "descricao": "Estratégias para aumentar o engajamento e motivação dos colaboradores",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "tarde",
-        "horario": "15:00 - 15:30"
+        "horario": "15:00 - 15:30",
+        "youtube_id": "NchGUUOTeTY",
+        "youtube_url": "https://www.youtube.com/embed/NchGUUOTeTY"
     },
     {
         "id": "video_8",
         "ordem": 8,
-        "titulo": "Monitoramento e Melhoria Contínua",
-        "descricao": "Indicadores de acompanhamento, relatórios e ciclo de melhoria do programa NR-1",
+        "titulo": "Como Implementar Ações de Saúde Mental na Equipe",
+        "descricao": "Guia prático para gestores implementarem programas de saúde mental no dia a dia",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
         "sessao": "tarde",
-        "horario": "15:30 - 16:00"
+        "horario": "15:30 - 16:00",
+        "youtube_id": "QbNG1ETxqAI",
+        "youtube_url": "https://www.youtube.com/embed/QbNG1ETxqAI"
     }
 ]
 
