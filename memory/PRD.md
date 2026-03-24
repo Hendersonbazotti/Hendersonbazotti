@@ -8,6 +8,14 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - **Frontend**: React.js (recharts, jspdf, html2canvas) - /app/frontend/
 - **Database**: MongoDB
 
+## Treinamento de Gestores (Redesenhado 24/03/2026)
+- Agenda completa: Manhã 9h-12h (4 vídeos), Almoço 12h-14h, Tarde 14h-16h (4 vídeos), Pausa 16h-17h, Prova 17h-18h
+- Botões Start/Pause/Finish por vídeo com tracking em tempo real
+- Prova de 1 hora com timer, 20 questões (mix múltipla escolha + V/F)
+- Correção automática: nota >= 7 → certificado no portal; nota < 7 → reciclagem
+- Painel de evolução em tempo real para o admin
+- Vídeos serão hospedados na plataforma (upload)
+
 ## Credenciais Piloto (Atualizado 24/03/2026)
 - **Empresa LAR**: admin@lar.ind.br / Lar@2026
 - **Admin NR-1 Social**: admin@nr1.social / Admin@2026
