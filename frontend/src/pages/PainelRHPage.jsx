@@ -498,24 +498,7 @@ function PainelRHPage() {
                           </div>
                         </div>
                         
-                        {/* Indicadores */}
-                        <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-700">
-                          <div className="flex items-center gap-2">
-                            <TrendingDown className="h-4 w-4 text-red-400" />
-                            <span className="text-sm text-slate-400">Absenteísmo:</span>
-                            <span className="text-sm font-medium text-white">{setor.indicadores.absenteismo}%</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <ArrowUpRight className="h-4 w-4 text-amber-400" />
-                            <span className="text-sm text-slate-400">Rotatividade:</span>
-                            <span className="text-sm font-medium text-white">{setor.indicadores.rotatividade}%</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <TrendingUp className="h-4 w-4 text-green-400" />
-                            <span className="text-sm text-slate-400">Taxa Treinamento:</span>
-                            <span className="text-sm font-medium text-white">{setor.treinamento.taxa_conclusao}%</span>
-                          </div>
-                        </div>
+                        {/* Indicadores removidos - plataforma não tem acesso a absenteísmo/rotatividade/taxa treinamento */}
                       </CardContent>
                     </Card>
                   ))}
