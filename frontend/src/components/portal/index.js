@@ -35,3 +35,6 @@ export { default as PortalAvaliacaoNR1 } from './PortalAvaliacaoNR1';
 
 // Históricos do Colaborador (Treinamentos, Políticas, Avaliações)
 export { default as PortalHistoricos } from './PortalHistoricos';
+
+// Publicações e Enquetes sincronizadas do Dash Admin
+export { default as PortalPublicacoesEnquetes } from './PortalPublicacoesEnquetes';

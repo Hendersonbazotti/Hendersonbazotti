@@ -31,7 +31,9 @@ import {
   // Avaliação NR-1 Psicossocial
   PortalAvaliacaoNR1,
   // Históricos do Colaborador
-  PortalHistoricos
+  PortalHistoricos,
+  // Publicações e Enquetes sincronizadas
+  PortalPublicacoesEnquetes
 } from '@/components/portal';
 
 // Hook de notificações em tempo real
@@ -454,6 +456,12 @@ export default function PortalColaboradorHomePage() {
 
             {/* BLOCO 14: Noticias */}
             <PortalNoticiasNR1 colaboradorId={colaborador?.id} />
+
+            {/* Publicações e Enquetes do Admin (sincronizadas) */}
+            <PortalPublicacoesEnquetes 
+              empresaId={colaborador?.empresa_id}
+              colaboradorId={colaborador?.id}
+            />
 
             {/* Galeria em Mosaico */}
             <PortalGaleriaMosaico empresaId={colaborador?.empresa_id} />
