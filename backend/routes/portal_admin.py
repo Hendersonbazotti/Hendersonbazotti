@@ -836,7 +836,7 @@ async def listar_denuncias(
     """Lista denúncias/ouvidoria da empresa"""
     user = await get_current_user(credentials)
     
-    if user.get("role") not in ["admin", "empresa", "admin_empresa", "rh", "ouvidor"]:
+    if user.get("role") not in ["admin", "empresa", "admin_empresa", "rh", "ouvidor", "ouvidoria"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
     
     filtro = {"empresa_id": empresa_id}
@@ -853,6 +853,9 @@ async def listar_denuncias(
         if d.get("anonima"):
             d["colaborador_id"] = None
             d["colaborador_nome"] = None
+        # Include observacao field from observacao_rh
+        if d.get("observacao_rh"):
+            d["observacao"] = d["observacao_rh"]
     
     return {"denuncias": denuncias}
 
@@ -867,7 +870,7 @@ async def atualizar_denuncia(
     """Atualiza status de uma denúncia"""
     user = await get_current_user(credentials)
     
-    if user.get("role") not in ["admin", "empresa", "admin_empresa", "rh", "ouvidor"]:
+    if user.get("role") not in ["admin", "empresa", "admin_empresa", "rh", "ouvidor", "ouvidoria"]:
         raise HTTPException(status_code=403, detail="Acesso negado")
     
     now = datetime.now(timezone.utc).isoformat()
@@ -881,6 +884,7 @@ async def atualizar_denuncia(
     
     if data.observacao:
         update_data["observacao_rh"] = data.observacao
+        update_data["observacao"] = data.observacao
     
     result = await db.complaints.update_one(
         {"id": denuncia_id, "empresa_id": empresa_id},

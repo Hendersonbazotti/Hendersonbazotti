@@ -889,7 +889,7 @@ async def listar_solicitacoes_ativacao(empresa_id: str, status: Optional[str] = 
     if db is None:
         return []
     
-    query = {"empresa": {"$regex": "teste", "$options": "i"}}  # Ajustar para empresa real
+    query = {"empresa_id": empresa_id}
     
     if status:
         query["status"] = status
@@ -897,7 +897,7 @@ async def listar_solicitacoes_ativacao(empresa_id: str, status: Optional[str] = 
     solicitacoes = await db.portal_solicitacoes_ativacao.find(
         query,
         {"_id": 0}
-    ).sort("criado_em", -1).limit(100).to_list(100)
+    ).sort("created_at", -1).limit(100).to_list(100)
     
     return solicitacoes
 

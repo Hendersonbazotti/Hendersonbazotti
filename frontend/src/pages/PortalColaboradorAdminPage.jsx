@@ -118,6 +118,13 @@ function PortalColaboradorAdminPage() {
   const [selectedDenuncia, setSelectedDenuncia] = useState(null);
   const [filtroDenuncia, setFiltroDenuncia] = useState('nova');
   
+  // Ouvidoria - Acesso Restrito do Auditor
+  const [ouvidoriaAutenticado, setOuvidoriaAutenticado] = useState(false);
+  const [ouvidoriaLoginForm, setOuvidoriaLoginForm] = useState({ email: '', senha: '' });
+  const [ouvidoriaLoginError, setOuvidoriaLoginError] = useState('');
+  const [denunciaAcoes, setDenunciaAcoes] = useState({});
+  const [salvandoAcao, setSalvandoAcao] = useState(null);
+  
   // Familiares Telemedicina
   const [familiares, setFamiliares] = useState([]);
   const [filtroFamiliar, setFiltroFamiliar] = useState('pendente');
@@ -601,6 +608,46 @@ function PortalColaboradorAdminPage() {
       toast.error('Erro ao atualizar denúncia');
     } finally {
       setSaving(false);
+    }
+  };
+
+  // ===================== OUVIDORIA - LOGIN AUDITOR =====================
+  const handleOuvidoriaLogin = async () => {
+    setOuvidoriaLoginError('');
+    try {
+      const response = await axios.post(`${API}/api/auth/login`, {
+        email: ouvidoriaLoginForm.email,
+        password: ouvidoriaLoginForm.senha
+      });
+      if (response.data?.user?.role === 'ouvidoria') {
+        setOuvidoriaAutenticado(true);
+        toast.success('Acesso autorizado - Auditor');
+        // Load existing acoes
+        const acoes = {};
+        denuncias.forEach(d => { if (d.observacao) acoes[d.id] = d.observacao; });
+        setDenunciaAcoes(acoes);
+      } else {
+        setOuvidoriaLoginError('Apenas o auditor da empresa tem acesso à Ouvidoria.');
+      }
+    } catch {
+      setOuvidoriaLoginError('Credenciais inválidas.');
+    }
+  };
+
+  const handleSalvarAcaoDenuncia = async (denunciaId) => {
+    setSalvandoAcao(denunciaId);
+    try {
+      await axios.put(
+        `${API}/api/portal-admin/${companyId}/denuncias/${denunciaId}`,
+        { observacao: denunciaAcoes[denunciaId] || '', status: 'em_analise' },
+        getAuthHeaders()
+      );
+      toast.success('Ação registrada com sucesso');
+      loadDenuncias(companyId);
+    } catch {
+      toast.error('Erro ao salvar ação');
+    } finally {
+      setSalvandoAcao(null);
     }
   };
 
@@ -1089,7 +1136,7 @@ function PortalColaboradorAdminPage() {
                                     <Badge variant="outline">Anônima</Badge>
                                   )}
                                 </div>
-                                <p className="text-sm text-slate-600 mt-1">{sug.descricao}</p>
+                                <p className="text-sm text-slate-600 mt-1">{sug.mensagem || sug.descricao}</p>
                                 {sug.resposta && (
                                   <div className="mt-3 p-3 bg-green-50 rounded-lg border border-green-200">
                                     <p className="text-sm text-green-800">
@@ -1104,7 +1151,7 @@ function PortalColaboradorAdminPage() {
                                 )}
                                 <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
                                   {!sug.anonima && sug.colaborador_nome && (
-                                    <span>De: {sug.colaborador_nome}</span>
+                                    <span>De: {sug.colaborador_nome}{sug.colaborador_setor ? ` - ${sug.colaborador_setor}` : ''}</span>
                                   )}
                                   <span>{new Date(sug.created_at).toLocaleDateString('pt-BR')}</span>
                                 </div>
@@ -1147,79 +1194,152 @@ function PortalColaboradorAdminPage() {
                       Ouvidoria / Denúncias
                     </CardTitle>
                     <CardDescription>
-                      Denúncias enviadas pelos colaboradores. Tratamento confidencial.
+                      Acesso restrito ao auditor da empresa. Tratamento confidencial.
                     </CardDescription>
                   </div>
-                  <Select value={filtroDenuncia} onValueChange={setFiltroDenuncia}>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="nova">Novas</SelectItem>
-                      <SelectItem value="em_analise">Em Análise</SelectItem>
-                      <SelectItem value="encerrada">Encerradas</SelectItem>
-                      <SelectItem value="todas">Todas</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  {ouvidoriaAutenticado && (
+                    <Select value={filtroDenuncia} onValueChange={setFiltroDenuncia}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nova">Novas</SelectItem>
+                        <SelectItem value="em_analise">Em Análise</SelectItem>
+                        <SelectItem value="encerrada">Encerradas</SelectItem>
+                        <SelectItem value="todas">Todas</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
                 </CardHeader>
                 <CardContent className="p-4">
-                  {denuncias.filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia).length === 0 ? (
-                    <div className="text-center py-12 text-slate-400">
-                      <Shield className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                      <p>Nenhuma denúncia {filtroDenuncia !== 'todas' ? `com status "${STATUS_DENUNCIA[filtroDenuncia]?.label}"` : ''}</p>
+                  {!ouvidoriaAutenticado ? (
+                    /* Login Gate - Auditor */
+                    <div className="max-w-md mx-auto py-8" data-testid="ouvidoria-login-gate">
+                      <div className="text-center mb-6">
+                        <div className="h-16 w-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Shield className="h-8 w-8 text-red-600" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-slate-800">Acesso Restrito</h3>
+                        <p className="text-sm text-slate-500 mt-1">
+                          Apenas o auditor autorizado pode visualizar as denúncias.
+                          <br />Insira suas credenciais para continuar.
+                        </p>
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-slate-700 block mb-1">E-mail do Auditor</label>
+                          <input
+                            type="email"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            placeholder="ouvidoria@nr1.social"
+                            value={ouvidoriaLoginForm.email}
+                            onChange={(e) => setOuvidoriaLoginForm(p => ({...p, email: e.target.value}))}
+                            data-testid="ouvidoria-email-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700 block mb-1">Senha</label>
+                          <input
+                            type="password"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            placeholder="Senha do auditor"
+                            value={ouvidoriaLoginForm.senha}
+                            onChange={(e) => setOuvidoriaLoginForm(p => ({...p, senha: e.target.value}))}
+                            onKeyDown={(e) => e.key === 'Enter' && handleOuvidoriaLogin()}
+                            data-testid="ouvidoria-senha-input"
+                          />
+                        </div>
+                        {ouvidoriaLoginError && (
+                          <p className="text-sm text-red-600 bg-red-50 p-2 rounded" data-testid="ouvidoria-login-error">
+                            {ouvidoriaLoginError}
+                          </p>
+                        )}
+                        <Button 
+                          className="w-full bg-red-600 hover:bg-red-700 mt-2"
+                          onClick={handleOuvidoriaLogin}
+                          data-testid="ouvidoria-login-btn"
+                        >
+                          <Shield className="h-4 w-4 mr-2" />
+                          Acessar Ouvidoria
+                        </Button>
+                      </div>
                     </div>
                   ) : (
-                    <div className="space-y-3">
-                      {denuncias
-                        .filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia)
-                        .map(denuncia => (
-                        <div 
-                          key={denuncia.id}
-                          className="border rounded-lg p-4 hover:border-red-200 transition-colors"
-                          data-testid={`denuncia-${denuncia.id}`}
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-2">
-                                <Badge className={STATUS_DENUNCIA[denuncia.status]?.color || 'bg-slate-100'}>
-                                  {STATUS_DENUNCIA[denuncia.status]?.label || denuncia.status}
-                                </Badge>
-                                <Badge variant="outline" className="text-xs">
-                                  {TIPOS_DENUNCIA[denuncia.tipo] || denuncia.tipo}
-                                </Badge>
-                                {denuncia.anonima ? (
-                                  <Badge variant="secondary" className="text-xs">Anônima</Badge>
-                                ) : (
-                                  <Badge variant="outline" className="text-xs bg-blue-50">Identificada</Badge>
-                                )}
-                              </div>
-                              <p className="text-sm text-slate-700 whitespace-pre-wrap">
-                                {denuncia.descricao || denuncia.mensagem || 'Sem descrição'}
-                              </p>
-                              <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
-                                <span>{new Date(denuncia.created_at).toLocaleDateString('pt-BR', { 
-                                  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' 
-                                })}</span>
-                                {!denuncia.anonima && denuncia.colaborador_nome && (
-                                  <span className="text-blue-600">Colaborador: {denuncia.colaborador_nome}</span>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-1">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => { setSelectedDenuncia(denuncia); setShowDenunciaModal(true); }}
-                                data-testid={`analisar-denuncia-${denuncia.id}`}
-                              >
-                                <Eye className="h-4 w-4 mr-1" />
-                                Analisar
-                              </Button>
-                            </div>
-                          </div>
+                    /* Denúncias - Visível apenas para auditor autenticado */
+                    <>
+                      {denuncias.filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia).length === 0 ? (
+                        <div className="text-center py-12 text-slate-400">
+                          <Shield className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                          <p>Nenhuma denúncia {filtroDenuncia !== 'todas' ? `com status "${STATUS_DENUNCIA[filtroDenuncia]?.label}"` : ''}</p>
                         </div>
-                      ))}
-                    </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {denuncias
+                            .filter(d => filtroDenuncia === 'todas' || d.status === filtroDenuncia)
+                            .map(denuncia => (
+                            <div 
+                              key={denuncia.id}
+                              className="border rounded-lg p-4 hover:border-red-200 transition-colors"
+                              data-testid={`denuncia-${denuncia.id}`}
+                            >
+                              <div className="flex items-start gap-4">
+                                {/* Denúncia content */}
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Badge className={STATUS_DENUNCIA[denuncia.status]?.color || 'bg-slate-100'}>
+                                      {STATUS_DENUNCIA[denuncia.status]?.label || denuncia.status}
+                                    </Badge>
+                                    <Badge variant="outline" className="text-xs">
+                                      {TIPOS_DENUNCIA[denuncia.tipo] || denuncia.tipo}
+                                    </Badge>
+                                    {denuncia.protocolo && (
+                                      <span className="text-xs font-mono text-slate-400">{denuncia.protocolo}</span>
+                                    )}
+                                    {denuncia.anonima && (
+                                      <Badge variant="secondary" className="text-xs">Anônima</Badge>
+                                    )}
+                                  </div>
+                                  <p className="text-sm text-slate-700 whitespace-pre-wrap mb-2">
+                                    {denuncia.descricao || denuncia.mensagem || 'Sem descrição'}
+                                  </p>
+                                  {denuncia.setor && (
+                                    <p className="text-xs text-slate-500 mb-1">Setor mencionado: {denuncia.setor}</p>
+                                  )}
+                                  <p className="text-xs text-slate-400">
+                                    {new Date(denuncia.created_at).toLocaleDateString('pt-BR', { 
+                                      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+                                    })}
+                                  </p>
+                                </div>
+                                
+                                {/* Ação do Auditor - Caixa de texto ao lado */}
+                                <div className="w-80 flex-shrink-0 border-l border-slate-200 pl-4" data-testid={`acao-auditor-${denuncia.id}`}>
+                                  <label className="text-xs font-semibold text-red-700 block mb-1">
+                                    Ação do Auditor
+                                  </label>
+                                  <textarea
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 resize-none"
+                                    rows={3}
+                                    placeholder="Descreva a atitude tomada em relação a esta denúncia..."
+                                    value={denunciaAcoes[denuncia.id] || denuncia.observacao || ''}
+                                    onChange={(e) => setDenunciaAcoes(prev => ({...prev, [denuncia.id]: e.target.value}))}
+                                  />
+                                  <Button
+                                    size="sm"
+                                    className="mt-1 bg-red-600 hover:bg-red-700 w-full"
+                                    onClick={() => handleSalvarAcaoDenuncia(denuncia.id)}
+                                    disabled={salvandoAcao === denuncia.id}
+                                    data-testid={`salvar-acao-${denuncia.id}`}
+                                  >
+                                    {salvandoAcao === denuncia.id ? 'Salvando...' : 'Registrar Ação'}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
                 </CardContent>
               </Card>

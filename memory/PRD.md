@@ -8,6 +8,13 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - **Frontend**: React.js (recharts, jspdf, html2canvas) - /app/frontend/
 - **Database**: MongoDB
 
+## Portal do Colaborador - Dados Demo (24/03/2026)
+- Publicação: "Semana do Cooperado - Julho 2026"
+- Enquete: 3 perguntas Sim/Não sobre horário de verão (12 respostas anônimas)
+- Sugestões: Daniel Oliveira (Produção), Paulo Gabriel (Comercial), Maria Eunice (Recepção)
+- Solicitação: Claudio Duarte (Almoxarifado) - acesso ao portal
+- Ouvidoria: Acesso restrito ao auditor (ouvidoria@nr1.social / Piloto@2026), 3 denúncias com campo de ação
+
 ## Treinamento de Gestores (Redesenhado 24/03/2026)
 - Agenda completa: Manhã 9h-12h (4 vídeos), Almoço 12h-14h, Tarde 14h-16h (4 vídeos), Pausa 16h-17h, Prova 17h-18h
 - Botões Start/Pause/Finish por vídeo com tracking em tempo real
