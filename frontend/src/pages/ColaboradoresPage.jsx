@@ -1163,18 +1163,18 @@ function ColaboradoresPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            {/* Botão Enviar Telemedicina */}
+                            {/* Botão Enviar Convite Portal (Email + WhatsApp) */}
                             {comTelemedicina && !isAtivo && (
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleEnviarTelemedicina(colab.id)}
+                                onClick={() => handleEnviarEmail(colab)}
                                 disabled={sending}
-                                className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                                 data-testid={`enviar-${colab.id}`}
-                                title="Enviar ativação telemedicina"
+                                title="Enviar convite por email (link do portal + senha provisória)"
                               >
-                                <Send className="h-4 w-4" />
+                                <Mail className="h-4 w-4" />
                               </Button>
                             )}
                             

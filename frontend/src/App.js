@@ -138,6 +138,8 @@ import TreinamentoGestoresPage from './pages/TreinamentoGestoresPage';
 import PainelRHPage from './pages/PainelRHPage';
 import TendenciasPage from './pages/TendenciasPage';
 import DashboardExecutivoPage from './pages/DashboardExecutivoPage';
+import ProcessoTelemedicinaPage from './pages/ProcessoTelemedicinaPage';
+import TelemedicinaCadastrosPage from './pages/TelemedicinaCadastrosPage';
 import CertificadoTreinamentoPage from './pages/CertificadoTreinamentoPage';
 import DemoSimulatorPage from './pages/DemoSimulatorPage';
 import DemoDenunciaPage from './pages/DemoDenunciaPage';
@@ -1116,6 +1118,22 @@ function App() {
               element={
                 <PrivateRoute role="empresa">
                   <DashboardExecutivoPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/processo-telemedicina" 
+              element={
+                <PrivateRoute role="empresa">
+                  <ProcessoTelemedicinaPage />
+                </PrivateRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/empresa/telemedicina-cadastros" 
+              element={
+                <PrivateRoute role="empresa">
+                  <TelemedicinaCadastrosPage />
                 </PrivateRoute>
               } 
             />

@@ -2655,6 +2655,12 @@ from routes.dashboard_executivo import set_db as set_dashboard_executivo_db
 set_dashboard_executivo_db(db)
 app.include_router(dashboard_executivo_router)
 
+# Include Telemedicina Fluxo router
+from routes.telemedicina_fluxo import router as telemedicina_fluxo_router
+from routes.telemedicina_fluxo import set_db as set_telemedicina_fluxo_db
+set_telemedicina_fluxo_db(db)
+app.include_router(telemedicina_fluxo_router)
+
 # Include Z-API WhatsApp router
 zapi_whatsapp_router.set_db(db)
 app.include_router(zapi_whatsapp_router.router, prefix="/api")

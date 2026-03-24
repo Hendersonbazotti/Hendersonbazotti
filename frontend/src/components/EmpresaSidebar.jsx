@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { 
   Settings, Users, UserCog, Megaphone, GraduationCap, BookOpen,
   Lightbulb, FolderOpen, ClipboardCheck, FileInput, Archive,
-  FileText, Calendar, CreditCard, LogOut, Eye, Lock, Sparkles, Layers, TrendingUp, LayoutDashboard
+  FileText, Calendar, CreditCard, LogOut, Eye, Lock, Sparkles, Layers, TrendingUp, LayoutDashboard, Stethoscope
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NR1Logo } from '@/components/NR1Logo';
@@ -23,6 +23,8 @@ const SIDEBAR_ROUTES = [
   '/dashboard/empresa/painel-rh',
   '/dashboard/empresa/tendencias',
   '/dashboard/empresa/executivo',
+  '/dashboard/empresa/processo-telemedicina',
+  '/dashboard/empresa/telemedicina-cadastros',
   '/dashboard/empresa/metodologia',
   '/empresa/biblioteca-acoes',
   '/dashboard/empresa/biblioteca-evidencias',
@@ -252,6 +254,15 @@ function EmpresaSidebar() {
 
           {/* ===== 5.3 DASHBOARD EXECUTIVO ===== */}
           {renderLink('/dashboard/empresa/executivo', LayoutDashboard, 'Dashboard Executivo', true, 'sidebar-executivo', 'text-sky-400')}
+
+          {/* ===== 6. TELEMEDICINA ===== */}
+          <div className="mt-4 mb-1 px-3">
+            <p className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold flex items-center gap-1.5">
+              <Stethoscope className="w-3 h-3" /> Telemedicina
+            </p>
+          </div>
+          {renderLink('/dashboard/empresa/processo-telemedicina', FileText, 'Processo Telemedicina', true, 'sidebar-processo-tele', 'text-rose-400')}
+          {renderLink('/dashboard/empresa/telemedicina-cadastros', ClipboardCheck, 'Cadastros Telemedicina', true, 'sidebar-tele-cadastros', 'text-rose-400')}
 
           {/* ===== 6. ENTENDENDO A METODOLOGIA ===== */}
           {renderLink('/dashboard/empresa/metodologia', BookOpen, 'Entendendo a Metodologia', false, 'sidebar-metodologia', 'text-blue-400')}
