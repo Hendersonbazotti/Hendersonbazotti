@@ -1,38 +1,36 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
-  Play, CheckCircle, Clock, Users, MapPin, Calendar, Award,
-  ChevronRight, Video, FileQuestion, AlertCircle, RefreshCw,
-  Download, Trophy, BookOpen, Timer, Coffee, Target
+  Play, Pause, CheckCircle, Clock, Users, Calendar, Award,
+  Video, FileQuestion, AlertCircle, RefreshCw, Square,
+  Trophy, BookOpen, Timer, Coffee, Target, ChevronDown, ChevronUp,
+  Upload, Monitor, Utensils, BarChart3
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
+// Colors for each session block
+const SESSION_COLORS = {
+  video: { bg: 'bg-blue-500/15', border: 'border-blue-500/30', text: 'text-blue-400', icon: Video },
+  pausa: { bg: 'bg-amber-500/15', border: 'border-amber-500/30', text: 'text-amber-400', icon: Coffee },
+  almoco: { bg: 'bg-orange-500/15', border: 'border-orange-500/30', text: 'text-orange-400', icon: Utensils },
+  prova: { bg: 'bg-purple-500/15', border: 'border-purple-500/30', text: 'text-purple-400', icon: FileQuestion },
+};
+
 function TreinamentoGestoresPage() {
-  const navigate = useNavigate();
   const { token } = useAuth();
   const [loading, setLoading] = useState(true);
   const [treinamentoInfo, setTreinamentoInfo] = useState(null);
@@ -40,32 +38,43 @@ function TreinamentoGestoresPage() {
   const [gestores, setGestores] = useState([]);
   const [questoes, setQuestoes] = useState([]);
   const [selectedGestor, setSelectedGestor] = useState(null);
-  const [progress, setProgress] = useState({});
   const [showQuiz, setShowQuiz] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizResult, setQuizResult] = useState(null);
   const [showResultModal, setShowResultModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [currentVideoPlaying, setCurrentVideoPlaying] = useState(null);
+  const [evolucao, setEvolucao] = useState(null);
+  const [examTimer, setExamTimer] = useState(null);
+  const [examTimeLeft, setExamTimeLeft] = useState(0);
+  const [showEvolucao, setShowEvolucao] = useState(false);
+  const timerRef = useRef(null);
+  const pollRef = useRef(null);
 
   useEffect(() => {
     fetchData();
+    // Poll evolucao every 15 seconds
+    pollRef.current = setInterval(fetchEvolucao, 15000);
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, []);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [infoRes, videosRes, gestoresRes, questoesRes] = await Promise.all([
+      const [infoRes, videosRes, gestoresRes, questoesRes, evolRes] = await Promise.all([
         axios.get(`${API}/api/treinamento-gestores/info`),
         axios.get(`${API}/api/treinamento-gestores/videos`),
         axios.get(`${API}/api/treinamento-gestores/gestores`),
-        axios.get(`${API}/api/treinamento-gestores/questoes`)
+        axios.get(`${API}/api/treinamento-gestores/questoes`),
+        axios.get(`${API}/api/treinamento-gestores/evolucao`).catch(() => ({ data: null }))
       ]);
-
       setTreinamentoInfo(infoRes.data);
       setVideos(videosRes.data);
       setGestores(gestoresRes.data);
       setQuestoes(questoesRes.data);
+      if (evolRes.data) setEvolucao(evolRes.data);
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
       toast.error('Erro ao carregar dados do treinamento');
@@ -74,66 +83,99 @@ function TreinamentoGestoresPage() {
     }
   };
 
-  const handleVideoWatched = async (gestorId, videoId) => {
+  const fetchEvolucao = async () => {
     try {
-      await axios.post(`${API}/api/treinamento-gestores/progress/video`, {
-        gestor_id: gestorId,
-        video_id: videoId
-      });
+      const res = await axios.get(`${API}/api/treinamento-gestores/evolucao`);
+      setEvolucao(res.data);
+    } catch {}
+  };
 
-      // Atualizar estado local
+  const handleVideoAction = async (gestorId, videoId, action) => {
+    try {
+      await axios.post(`${API}/api/treinamento-gestores/video/action`, {
+        gestor_id: gestorId, video_id: videoId, action
+      });
+      
+      // Update local state
       setGestores(prev => prev.map(g => {
         if (g.id === gestorId) {
-          const newWatched = [...(g.progresso?.videos_watched || [])];
-          if (!newWatched.includes(videoId)) {
-            newWatched.push(videoId);
-          }
-          return {
-            ...g,
-            progresso: {
-              ...g.progresso,
-              videos_watched: newWatched
-            }
+          const newProgress = { ...g.progresso };
+          if (!newProgress.video_sessions) newProgress.video_sessions = {};
+          newProgress.video_sessions[videoId] = {
+            ...newProgress.video_sessions[videoId],
+            status: action === 'finish' ? 'completed' : action
           };
+          if (action === 'finish') {
+            const watched = [...(newProgress.videos_watched || [])];
+            if (!watched.includes(videoId)) watched.push(videoId);
+            newProgress.videos_watched = watched;
+          }
+          return { ...g, progresso: newProgress };
         }
         return g;
       }));
 
-      toast.success('Vídeo marcado como assistido!');
+      const labels = { start: 'iniciado', pause: 'pausado', finish: 'finalizado' };
+      toast.success(`Vídeo ${labels[action]}!`);
+      fetchEvolucao();
     } catch (error) {
-      toast.error('Erro ao registrar progresso');
+      toast.error('Erro ao registrar ação');
     }
+  };
+
+  const handleStartExam = async () => {
+    if (!selectedGestor) return;
+    try {
+      const res = await axios.post(`${API}/api/treinamento-gestores/exam/start`, {
+        gestor_id: selectedGestor.id
+      });
+      const expiresAt = new Date(res.data.exam_expires_at).getTime();
+      startExamTimer(expiresAt);
+      setQuizAnswers({});
+      setShowQuiz(true);
+      toast.success('Prova iniciada! Você tem 1 hora.');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao iniciar prova');
+    }
+  };
+
+  const startExamTimer = (expiresAt) => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    const updateTimer = () => {
+      const now = Date.now();
+      const left = Math.max(0, Math.floor((expiresAt - now) / 1000));
+      setExamTimeLeft(left);
+      if (left <= 0) {
+        clearInterval(timerRef.current);
+        toast.error('Tempo esgotado!');
+        setShowQuiz(false);
+      }
+    };
+    updateTimer();
+    timerRef.current = setInterval(updateTimer, 1000);
   };
 
   const handleSubmitQuiz = async () => {
     if (!selectedGestor) return;
-
-    // Verificar se todas as questões foram respondidas
     if (Object.keys(quizAnswers).length < questoes.length) {
-      toast.error('Por favor, responda todas as questões antes de enviar.');
+      toast.error('Responda todas as questões antes de enviar.');
       return;
     }
-
     setSubmitting(true);
     try {
       const answers = Object.entries(quizAnswers).map(([qId, answer]) => ({
-        question_id: qId,
-        answer: answer
+        question_id: qId, answer
       }));
-
       const response = await axios.post(`${API}/api/treinamento-gestores/quiz/submit`, {
-        gestor_id: selectedGestor.id,
-        answers
+        gestor_id: selectedGestor.id, answers
       });
-
+      if (timerRef.current) clearInterval(timerRef.current);
       setQuizResult(response.data);
       setShowQuiz(false);
       setShowResultModal(true);
-
-      // Atualizar lista de gestores
       fetchData();
     } catch (error) {
-      toast.error('Erro ao enviar quiz');
+      toast.error('Erro ao enviar prova');
     } finally {
       setSubmitting(false);
     }
@@ -142,406 +184,382 @@ function TreinamentoGestoresPage() {
   const handleResetQuiz = async (gestorId) => {
     try {
       await axios.post(`${API}/api/treinamento-gestores/reset/${gestorId}`);
-      toast.success('Quiz resetado. O gestor pode tentar novamente.');
+      toast.success('Quiz resetado.');
       fetchData();
-    } catch (error) {
-      toast.error('Erro ao resetar quiz');
-    }
+    } catch { toast.error('Erro ao resetar'); }
   };
 
   const getGestorProgress = (gestor) => {
     const watched = gestor.progresso?.videos_watched?.length || 0;
-    return Math.round((watched / videos.length) * 100);
+    return Math.round((watched / 8) * 100);
   };
 
-  const canTakeQuiz = (gestor) => {
-    const watched = gestor.progresso?.videos_watched?.length || 0;
-    return watched >= videos.length;
+  const canTakeQuiz = (gestor) => (gestor.progresso?.videos_watched?.length || 0) >= 8;
+
+  const getVideoStatus = (gestor, videoId) => {
+    if (!gestor?.progresso) return 'not_started';
+    if (gestor.progresso.videos_watched?.includes(videoId)) return 'completed';
+    const session = gestor.progresso.video_sessions?.[videoId];
+    return session?.status || 'not_started';
+  };
+
+  const formatTimer = (seconds) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-slate-900">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
+    <div className="min-h-screen bg-slate-950 p-4 md:p-6" data-testid="treinamento-gestores-page">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-600 to-green-600 rounded-2xl p-6 text-white shadow-xl">
-          <div className="flex items-start justify-between">
+        <div className="bg-gradient-to-r from-slate-800 to-slate-800/80 border border-slate-700 rounded-2xl p-6" data-testid="treinamento-header">
+          <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-2xl font-bold mb-2 flex items-center gap-3">
-                <BookOpen className="h-8 w-8" />
+              <h1 className="text-2xl font-bold text-white mb-1 flex items-center gap-3">
+                <BookOpen className="h-7 w-7 text-teal-400" />
                 {treinamentoInfo?.titulo}
               </h1>
-              <p className="text-white/80 mb-4">{treinamentoInfo?.descricao}</p>
-              
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                <div className="bg-white/10 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-white/70 text-sm mb-1">
-                    <MapPin className="h-4 w-4" />
-                    Local
-                  </div>
-                  <p className="font-medium text-sm">{treinamentoInfo?.local}</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-white/70 text-sm mb-1">
-                    <Calendar className="h-4 w-4" />
-                    Data
-                  </div>
-                  <p className="font-medium">{treinamentoInfo?.data}</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-white/70 text-sm mb-1">
-                    <Clock className="h-4 w-4" />
-                    Horário
-                  </div>
-                  <p className="font-medium">{treinamentoInfo?.horario_inicio} - {treinamentoInfo?.horario_fim}</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-white/70 text-sm mb-1">
-                    <Timer className="h-4 w-4" />
-                    Carga Horária
-                  </div>
-                  <p className="font-medium">{treinamentoInfo?.carga_horaria}</p>
-                </div>
+              <p className="text-slate-400 text-sm mb-4">{treinamentoInfo?.descricao}</p>
+              <div className="flex flex-wrap gap-3">
+                <Badge variant="outline" className="border-teal-500/30 text-teal-400 px-3 py-1">
+                  <Calendar className="h-3 w-3 mr-1" /> {treinamentoInfo?.data}
+                </Badge>
+                <Badge variant="outline" className="border-blue-500/30 text-blue-400 px-3 py-1">
+                  <Clock className="h-3 w-3 mr-1" /> 09:00 - 18:00
+                </Badge>
+                <Badge variant="outline" className="border-amber-500/30 text-amber-400 px-3 py-1">
+                  <Video className="h-3 w-3 mr-1" /> 8 vídeos (30 min cada)
+                </Badge>
+                <Badge variant="outline" className="border-purple-500/30 text-purple-400 px-3 py-1">
+                  <FileQuestion className="h-3 w-3 mr-1" /> Prova 17h-18h
+                </Badge>
               </div>
             </div>
-            
-            <div className="hidden md:block">
-              <div className="bg-white/10 rounded-xl p-4 text-center">
-                <Coffee className="h-8 w-8 mx-auto mb-2" />
-                <p className="text-sm font-medium">Pausa</p>
-                <p className="text-xs text-white/70">{treinamentoInfo?.pausa}</p>
-              </div>
-            </div>
+            <Button onClick={() => setShowEvolucao(!showEvolucao)} variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700" data-testid="toggle-evolucao-btn">
+              <BarChart3 className="h-4 w-4 mr-2" />
+              {showEvolucao ? 'Ocultar' : 'Ver'} Evolução
+            </Button>
           </div>
         </div>
 
-        {/* Estrutura do Treinamento */}
-        <Card className="bg-slate-800/50 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Target className="h-5 w-5 text-amber-400" />
-              Estrutura do Treinamento
+        {/* Agenda Visual do Dia */}
+        <Card className="bg-slate-900/50 border-slate-700" data-testid="agenda-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white text-lg flex items-center gap-2">
+              <Target className="h-5 w-5 text-teal-400" />
+              Agenda do Dia
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-slate-700/50 rounded-lg p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="h-10 w-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                    <Video className="h-5 w-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">8 Vídeos</p>
-                    <p className="text-sm text-slate-400">30 min cada = 4 horas</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-slate-700/50 rounded-lg p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="h-10 w-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
-                    <Coffee className="h-5 w-5 text-amber-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">Pausa de 20 min</p>
-                    <p className="text-sm text-slate-400">Após 2 horas (4 vídeos)</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-slate-700/50 rounded-lg p-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="h-10 w-10 bg-green-500/20 rounded-lg flex items-center justify-center">
-                    <FileQuestion className="h-5 w-5 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">20 Questões</p>
-                    <p className="text-sm text-slate-400">Mínimo 14 acertos (70%)</p>
-                  </div>
-                </div>
+            <div className="relative">
+              {/* Timeline */}
+              <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-slate-700"></div>
+              <div className="space-y-2">
+                {treinamentoInfo?.agenda?.map((item, idx) => {
+                  const style = SESSION_COLORS[item.tipo] || SESSION_COLORS.video;
+                  const Icon = style.icon;
+                  const isVideo = item.tipo === 'video';
+                  const videoStatus = isVideo && selectedGestor ? getVideoStatus(selectedGestor, item.video_id) : null;
+                  
+                  return (
+                    <div key={idx} className={`relative flex items-center gap-4 pl-12 py-2 rounded-lg ${style.bg} border ${style.border}`}>
+                      {/* Timeline dot */}
+                      <div className={`absolute left-4 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        videoStatus === 'completed' ? 'bg-green-500 border-green-400' :
+                        videoStatus === 'start' ? 'bg-blue-500 border-blue-400 animate-pulse' :
+                        videoStatus === 'pause' ? 'bg-amber-500 border-amber-400' :
+                        'bg-slate-700 border-slate-500'
+                      }`}>
+                        {videoStatus === 'completed' && <CheckCircle className="h-3 w-3 text-white" />}
+                        {videoStatus === 'start' && <Play className="h-2.5 w-2.5 text-white" />}
+                        {videoStatus === 'pause' && <Pause className="h-2.5 w-2.5 text-white" />}
+                      </div>
+                      
+                      <div className="flex items-center gap-3 flex-1">
+                        <Icon className={`h-4 w-4 ${style.text} flex-shrink-0`} />
+                        <span className={`text-xs font-mono ${style.text} w-24 flex-shrink-0`}>
+                          {item.hora} - {item.fim}
+                        </span>
+                        <span className="text-sm text-slate-200">{item.label}</span>
+                      </div>
+                      
+                      {/* Video action buttons */}
+                      {isVideo && selectedGestor && (
+                        <div className="flex items-center gap-1 pr-3">
+                          {videoStatus === 'not_started' && (
+                            <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, item.video_id, 'start')}
+                              className="bg-blue-600 hover:bg-blue-700 h-7 px-3 text-xs" data-testid={`start-${item.video_id}`}>
+                              <Play className="h-3 w-3 mr-1" /> Iniciar
+                            </Button>
+                          )}
+                          {videoStatus === 'start' && (
+                            <>
+                              <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, item.video_id, 'pause')}
+                                className="bg-amber-600 hover:bg-amber-700 h-7 px-3 text-xs" data-testid={`pause-${item.video_id}`}>
+                                <Pause className="h-3 w-3 mr-1" /> Pausar
+                              </Button>
+                              <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, item.video_id, 'finish')}
+                                className="bg-green-600 hover:bg-green-700 h-7 px-3 text-xs" data-testid={`finish-${item.video_id}`}>
+                                <Square className="h-3 w-3 mr-1" /> Finalizar
+                              </Button>
+                            </>
+                          )}
+                          {videoStatus === 'pause' && (
+                            <>
+                              <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, item.video_id, 'start')}
+                                className="bg-blue-600 hover:bg-blue-700 h-7 px-3 text-xs">
+                                <Play className="h-3 w-3 mr-1" /> Retomar
+                              </Button>
+                              <Button size="sm" onClick={() => handleVideoAction(selectedGestor.id, item.video_id, 'finish')}
+                                className="bg-green-600 hover:bg-green-700 h-7 px-3 text-xs">
+                                <Square className="h-3 w-3 mr-1" /> Finalizar
+                              </Button>
+                            </>
+                          )}
+                          {videoStatus === 'completed' && (
+                            <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
+                              <CheckCircle className="h-3 w-3 mr-1" /> Concluído
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
-            
-            <Alert className="mt-4 bg-amber-500/10 border-amber-500/30">
-              <AlertCircle className="h-4 w-4 text-amber-400" />
-              <AlertTitle className="text-amber-400">Regras de Aprovação</AlertTitle>
-              <AlertDescription className="text-slate-300">
-                Cada questão vale 0,5 pontos. Para ser aprovado, é necessário acertar no mínimo 14 questões (7 pontos).
-                Quem não atingir a pontuação mínima deverá fazer reciclagem. Aprovados recebem certificado no Portal do Colaborador.
-              </AlertDescription>
-            </Alert>
           </CardContent>
         </Card>
 
-        {/* Lista de Gestores */}
-        <Card className="bg-slate-800/50 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
+        {/* Selecionar Gestor + Progresso */}
+        <Card className="bg-slate-900/50 border-slate-700" data-testid="gestor-selector-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white text-lg flex items-center gap-2">
               <Users className="h-5 w-5 text-teal-400" />
-              Gestores Participantes ({gestores.length})
+              Gestores ({gestores.length}) — Selecione para acompanhar
             </CardTitle>
-            <CardDescription className="text-slate-400">
-              Gestores da LAR que participarão do treinamento NR-1
-            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {gestores.map((gestor, idx) => (
-                <div 
-                  key={gestor.id || idx}
-                  className="bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700/70 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 bg-gradient-to-br from-teal-500 to-green-500 rounded-full flex items-center justify-center text-white font-bold">
-                        {gestor.nome?.charAt(0) || 'G'}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {gestores.map((g, idx) => {
+                const prog = getGestorProgress(g);
+                const isSelected = selectedGestor?.id === g.id;
+                const watched = g.progresso?.videos_watched?.length || 0;
+                
+                return (
+                  <div key={g.id || idx}
+                    onClick={() => setSelectedGestor(g)}
+                    className={`cursor-pointer rounded-lg p-3 border transition-all ${
+                      isSelected ? 'bg-teal-500/10 border-teal-500/50 ring-1 ring-teal-500/30' : 'bg-slate-800/50 border-slate-700 hover:border-slate-500'
+                    }`}
+                    data-testid={`gestor-card-${idx}`}
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className={`h-10 w-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                        g.progresso?.certified ? 'bg-green-500/20 text-green-400' :
+                        prog > 0 ? 'bg-blue-500/20 text-blue-400' : 'bg-slate-700 text-slate-400'
+                      }`}>
+                        {g.progresso?.certified ? <Award className="h-5 w-5" /> : g.nome?.charAt(0)}
                       </div>
-                      <div>
-                        <p className="font-medium text-white">{gestor.nome}</p>
-                        <p className="text-sm text-slate-400">{gestor.cargo} - {gestor.setor}</p>
-                        <p className="text-xs text-slate-500">{gestor.email}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-white truncate">{g.nome}</p>
+                        <p className="text-xs text-slate-400 truncate">{g.cargo} - {g.setor}</p>
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-4">
-                      {/* Progresso */}
-                      <div className="text-right">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm text-slate-400">Progresso:</span>
-                          <span className="text-white font-medium">{getGestorProgress(gestor)}%</span>
-                        </div>
-                        <Progress value={getGestorProgress(gestor)} className="w-32 h-2" />
-                      </div>
-                      
-                      {/* Status/Ações */}
-                      <div className="flex items-center gap-2">
-                        {gestor.progresso?.certified ? (
-                          <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                            <Award className="h-3 w-3 mr-1" />
-                            Certificado
-                          </Badge>
-                        ) : gestor.progresso?.quiz_completed && !gestor.progresso?.quiz_passed ? (
-                          <div className="flex items-center gap-2">
-                            <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
-                              Reciclagem
-                            </Badge>
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={() => handleResetQuiz(gestor.id)}
-                              className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
-                            >
-                              <RefreshCw className="h-3 w-3 mr-1" />
-                              Resetar
-                            </Button>
-                          </div>
-                        ) : canTakeQuiz(gestor) && !gestor.progresso?.quiz_completed ? (
-                          <Button 
-                            size="sm"
-                            onClick={() => {
-                              setSelectedGestor(gestor);
-                              setQuizAnswers({});
-                              setShowQuiz(true);
-                            }}
-                            className="bg-teal-600 hover:bg-teal-700"
-                          >
-                            <FileQuestion className="h-4 w-4 mr-1" />
-                            Fazer Quiz
-                          </Button>
-                        ) : (
-                          <Badge className="bg-slate-600/50 text-slate-400 border-slate-500/30">
-                            Em andamento
-                          </Badge>
-                        )}
-                      </div>
+                    <div className="flex items-center gap-2">
+                      <Progress value={prog} className="flex-1 h-2" />
+                      <span className="text-xs text-slate-400 w-16 text-right">{watched}/8 vídeos</span>
                     </div>
+                    
+                    {/* Status badges */}
+                    <div className="mt-2">
+                      {g.progresso?.certified && (
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
+                          <Award className="h-3 w-3 mr-1" /> Aprovado - Nota {g.progresso.quiz_score}
+                        </Badge>
+                      )}
+                      {g.progresso?.quiz_completed && !g.progresso?.quiz_passed && (
+                        <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
+                          Aguardando Reciclagem - Nota {g.progresso.quiz_score}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Selected gestor actions */}
+            {selectedGestor && (
+              <div className="mt-4 p-4 bg-slate-800/70 rounded-lg border border-slate-600" data-testid="selected-gestor-panel">
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div>
+                    <p className="text-white font-medium">{selectedGestor.nome}</p>
+                    <p className="text-sm text-slate-400">
+                      {selectedGestor.progresso?.videos_watched?.length || 0}/8 vídeos concluídos
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    {canTakeQuiz(selectedGestor) && !selectedGestor.progresso?.quiz_completed && (
+                      <Button onClick={handleStartExam} className="bg-purple-600 hover:bg-purple-700" data-testid="start-exam-btn">
+                        <Timer className="h-4 w-4 mr-2" /> Iniciar Prova (1h)
+                      </Button>
+                    )}
+                    {selectedGestor.progresso?.quiz_completed && !selectedGestor.progresso?.quiz_passed && (
+                      <Button onClick={() => handleResetQuiz(selectedGestor.id)} variant="outline" className="border-amber-500/30 text-amber-400">
+                        <RefreshCw className="h-4 w-4 mr-2" /> Resetar Prova
+                      </Button>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Lista de Vídeos */}
-        <Card className="bg-slate-800/50 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Video className="h-5 w-5 text-blue-400" />
-              Conteúdo do Treinamento - 8 Vídeos (4 horas)
-            </CardTitle>
-            <CardDescription className="text-slate-400">
-              Assista todos os vídeos na ordem para liberar o quiz de avaliação
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {videos.map((video, idx) => (
-                <React.Fragment key={video.id}>
-                  {/* Indicador de pausa após vídeo 4 */}
-                  {idx === 4 && (
-                    <div className="flex items-center justify-center py-4">
-                      <div className="flex items-center gap-3 bg-amber-500/10 text-amber-400 px-6 py-3 rounded-full border border-amber-500/30">
-                        <Coffee className="h-5 w-5" />
-                        <span className="font-medium">Pausa de 20 minutos (10:00 - 10:20)</span>
-                      </div>
-                    </div>
-                  )}
-                  
-                  <div className="bg-slate-700/30 rounded-xl overflow-hidden hover:bg-slate-700/50 transition-colors">
-                    <div className="flex">
-                      {/* Thumbnail */}
-                      <div className="relative w-48 h-28 flex-shrink-0">
-                        <img 
-                          src={video.thumbnail} 
-                          alt={video.titulo}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <div className="h-12 w-12 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                            <Play className="h-6 w-6 text-white ml-1" />
-                          </div>
-                        </div>
-                        <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                          {video.duracao}
-                        </div>
-                      </div>
-                      
-                      {/* Info */}
-                      <div className="flex-1 p-4">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <Badge variant="outline" className="text-xs border-blue-500/30 text-blue-400">
-                                Vídeo {video.ordem}
-                              </Badge>
-                            </div>
-                            <h3 className="font-medium text-white mb-1">{video.titulo}</h3>
-                            <p className="text-sm text-slate-400">{video.descricao}</p>
-                          </div>
-                          
-                          {/* Botão de ação */}
-                          <div className="flex items-center gap-2">
-                            {selectedGestor && (
-                              <>
-                                {selectedGestor.progresso?.videos_watched?.includes(video.id) ? (
-                                  <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                                    <CheckCircle className="h-3 w-3 mr-1" />
-                                    Assistido
-                                  </Badge>
-                                ) : (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => handleVideoWatched(selectedGestor.id, video.id)}
-                                    className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10"
-                                  >
-                                    <CheckCircle className="h-4 w-4 mr-1" />
-                                    Marcar como Assistido
-                                  </Button>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
-            
-            {!selectedGestor && (
-              <Alert className="mt-4 bg-blue-500/10 border-blue-500/30">
-                <AlertCircle className="h-4 w-4 text-blue-400" />
-                <AlertDescription className="text-slate-300">
-                  Selecione um gestor na lista acima para marcar os vídeos como assistidos e liberar o quiz.
-                </AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Seletor de Gestor para marcar progresso */}
-        <Card className="bg-slate-800/50 border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-white text-lg">Selecionar Gestor para Acompanhamento</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {gestores.map((g, idx) => (
-                <Button
-                  key={g.id || idx}
-                  variant={selectedGestor?.id === g.id ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedGestor(g)}
-                  className={selectedGestor?.id === g.id 
-                    ? "bg-teal-600 hover:bg-teal-700" 
-                    : "border-slate-600 text-slate-300 hover:bg-slate-700"
-                  }
-                >
-                  {g.nome?.split(' ')[0]}
-                  {g.progresso?.certified && <Award className="h-3 w-3 ml-1 text-amber-400" />}
-                </Button>
-              ))}
-            </div>
-            {selectedGestor && (
-              <div className="mt-4 p-4 bg-slate-700/30 rounded-lg">
-                <p className="text-white font-medium">Gestor selecionado: {selectedGestor.nome}</p>
-                <p className="text-sm text-slate-400">
-                  Vídeos assistidos: {selectedGestor.progresso?.videos_watched?.length || 0} de {videos.length}
-                </p>
               </div>
             )}
           </CardContent>
         </Card>
+
+        {/* Evolução em Tempo Real (collapsible) */}
+        {showEvolucao && evolucao && (
+          <Card className="bg-slate-900/50 border-slate-700" data-testid="evolucao-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-amber-400" />
+                Evolução em Tempo Real
+                <span className="text-xs text-slate-500 font-normal ml-2">(atualiza a cada 15s)</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {/* Summary stats */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-2xl font-bold text-white">{evolucao.total_gestores}</p>
+                  <p className="text-xs text-slate-400">Total Gestores</p>
+                </div>
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-2xl font-bold text-blue-400">{evolucao.em_andamento}</p>
+                  <p className="text-xs text-slate-400">Em Andamento</p>
+                </div>
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-2xl font-bold text-amber-400">{evolucao.videos_concluidos}</p>
+                  <p className="text-xs text-slate-400">Vídeos Concluídos</p>
+                </div>
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-2xl font-bold text-green-400">{evolucao.aprovados}</p>
+                  <p className="text-xs text-slate-400">Aprovados</p>
+                </div>
+                <div className="bg-slate-800 rounded-lg p-3 text-center">
+                  <p className="text-2xl font-bold text-red-400">{evolucao.reprovados}</p>
+                  <p className="text-xs text-slate-400">Reprovados</p>
+                </div>
+              </div>
+              
+              {/* Per-gestor evolution */}
+              <div className="space-y-2">
+                {evolucao.gestores?.map((g, idx) => (
+                  <div key={idx} className="flex items-center gap-3 bg-slate-800/50 rounded-lg p-2">
+                    <div className="w-32 truncate text-sm text-slate-300">{g.nome?.split(' ').slice(0,2).join(' ')}</div>
+                    <div className="flex-1 flex items-center gap-1">
+                      {[1,2,3,4,5,6,7,8].map(v => {
+                        const vId = `video_${v}`;
+                        const isWatched = g.videos_assistidos >= v;
+                        const isCurrent = g.current_video?.video_id === vId;
+                        return (
+                          <div key={v} className={`h-6 flex-1 rounded-sm flex items-center justify-center text-[10px] font-medium ${
+                            isWatched ? 'bg-green-500/30 text-green-400' :
+                            isCurrent ? 'bg-blue-500/30 text-blue-400 animate-pulse' :
+                            'bg-slate-700/50 text-slate-500'
+                          }`}>
+                            V{v}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="w-20 text-right">
+                      {g.certified ? (
+                        <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[10px]">
+                          {g.quiz_score}/10
+                        </Badge>
+                      ) : g.status === 'reprovado' ? (
+                        <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[10px]">
+                          {g.quiz_score}/10
+                        </Badge>
+                      ) : (
+                        <span className="text-xs text-slate-500">{g.videos_assistidos}/8</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Info sobre upload de vídeos */}
+        <Alert className="bg-blue-500/10 border-blue-500/30">
+          <Upload className="h-4 w-4 text-blue-400" />
+          <AlertTitle className="text-blue-400">Vídeos do Treinamento</AlertTitle>
+          <AlertDescription className="text-slate-300">
+            Os vídeos serão hospedados na plataforma. Os gestores assistirão em seus notebooks individuais.
+            A cada vídeo concluído, o progresso atualiza automaticamente no painel da empresa.
+          </AlertDescription>
+        </Alert>
       </div>
 
-      {/* Modal do Quiz */}
-      <Dialog open={showQuiz} onOpenChange={setShowQuiz}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden bg-slate-800 border-slate-700">
+      {/* =================== MODAL DA PROVA =================== */}
+      <Dialog open={showQuiz} onOpenChange={(open) => { if (!open && examTimeLeft > 0) return; setShowQuiz(open); }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden bg-slate-900 border-slate-700" data-testid="exam-modal">
           <DialogHeader>
-            <DialogTitle className="text-white flex items-center gap-2">
-              <FileQuestion className="h-5 w-5 text-teal-400" />
-              Avaliação Final - {selectedGestor?.nome}
+            <DialogTitle className="text-white flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <FileQuestion className="h-5 w-5 text-purple-400" />
+                Prova Final — {selectedGestor?.nome}
+              </span>
+              {/* Timer */}
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-full font-mono text-lg ${
+                examTimeLeft <= 300 ? 'bg-red-500/20 text-red-400 animate-pulse' : 'bg-purple-500/20 text-purple-400'
+              }`} data-testid="exam-timer">
+                <Timer className="h-5 w-5" />
+                {formatTimer(examTimeLeft)}
+              </div>
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              20 questões de múltipla escolha. Cada questão vale 0,5 pontos. Mínimo: 14 acertos (7 pontos).
+              20 questões (múltipla escolha + verdadeiro/falso). Mínimo 14 acertos (nota 7). Cada questão vale 0,5.
             </DialogDescription>
           </DialogHeader>
           
-          <ScrollArea className="max-h-[60vh] pr-4">
-            <div className="space-y-6 py-4">
+          <ScrollArea className="max-h-[55vh] pr-4">
+            <div className="space-y-5 py-4">
               {questoes.map((q, idx) => (
-                <div key={q.id} className="bg-slate-700/30 rounded-lg p-4">
-                  <p className="font-medium text-white mb-3">
-                    <span className="text-teal-400 mr-2">{idx + 1}.</span>
-                    {q.pergunta}
-                  </p>
+                <div key={q.id} className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+                  <div className="flex items-start gap-2 mb-3">
+                    <span className="bg-purple-500/20 text-purple-400 text-xs font-bold px-2 py-1 rounded-full">{idx + 1}</span>
+                    <div>
+                      <Badge variant="outline" className={`mb-1 text-[10px] ${q.tipo === 'verdadeiro_falso' ? 'border-amber-500/30 text-amber-400' : 'border-blue-500/30 text-blue-400'}`}>
+                        {q.tipo === 'verdadeiro_falso' ? 'V ou F' : 'Múltipla Escolha'}
+                      </Badge>
+                      <p className="text-sm font-medium text-white">{q.pergunta}</p>
+                    </div>
+                  </div>
                   <RadioGroup
                     value={quizAnswers[q.id] || ""}
                     onValueChange={(value) => setQuizAnswers(prev => ({...prev, [q.id]: value}))}
                   >
                     {q.opcoes.map((opcao, oIdx) => {
-                      const letra = opcao.charAt(0);
+                      const value = q.tipo === 'verdadeiro_falso' ? opcao : opcao.charAt(0);
                       return (
-                        <div key={oIdx} className="flex items-center space-x-2 py-2">
-                          <RadioGroupItem 
-                            value={letra} 
-                            id={`${q.id}-${letra}`}
-                            className="border-slate-500 text-teal-500"
-                          />
-                          <Label 
-                            htmlFor={`${q.id}-${letra}`}
-                            className="text-slate-300 cursor-pointer hover:text-white transition-colors"
-                          >
-                            {opcao}
-                          </Label>
+                        <div key={oIdx} className="flex items-center space-x-2 py-1.5 px-2 rounded hover:bg-slate-700/30">
+                          <RadioGroupItem value={value} id={`${q.id}-${oIdx}`} className="border-slate-500 text-teal-500" />
+                          <Label htmlFor={`${q.id}-${oIdx}`} className="text-slate-300 cursor-pointer text-sm">{opcao}</Label>
                         </div>
                       );
                     })}
@@ -554,78 +572,64 @@ function TreinamentoGestoresPage() {
           <DialogFooter className="border-t border-slate-700 pt-4">
             <div className="flex items-center justify-between w-full">
               <p className="text-sm text-slate-400">
-                Respondidas: {Object.keys(quizAnswers).length} de {questoes.length}
+                Respondidas: <span className="text-white font-medium">{Object.keys(quizAnswers).length}</span> de {questoes.length}
               </p>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setShowQuiz(false)} className="border-slate-600 text-slate-300">
-                  Cancelar
-                </Button>
-                <Button 
-                  onClick={handleSubmitQuiz}
-                  disabled={submitting || Object.keys(quizAnswers).length < questoes.length}
-                  className="bg-teal-600 hover:bg-teal-700"
-                >
-                  {submitting ? 'Enviando...' : 'Enviar Respostas'}
-                </Button>
-              </div>
+              <Button 
+                onClick={handleSubmitQuiz}
+                disabled={submitting || Object.keys(quizAnswers).length < questoes.length}
+                className="bg-purple-600 hover:bg-purple-700"
+                data-testid="submit-exam-btn"
+              >
+                {submitting ? 'Enviando...' : 'Enviar Prova'}
+              </Button>
             </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Modal de Resultado */}
+      {/* =================== MODAL DE RESULTADO =================== */}
       <Dialog open={showResultModal} onOpenChange={setShowResultModal}>
-        <DialogContent className={`max-w-md ${quizResult?.passed ? 'bg-gradient-to-br from-green-900 to-slate-900' : 'bg-gradient-to-br from-red-900 to-slate-900'} border-0`}>
-          <div className="text-center py-6">
+        <DialogContent className={`max-w-md border-0 ${quizResult?.passed ? 'bg-gradient-to-br from-green-900/90 to-slate-900' : 'bg-gradient-to-br from-red-900/90 to-slate-900'}`}>
+          <div className="text-center py-6" data-testid="result-modal">
             {quizResult?.passed ? (
               <>
                 <div className="h-20 w-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Trophy className="h-10 w-10 text-green-400" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">Parabéns!</h2>
-                <p className="text-green-400 font-medium mb-4">Você foi aprovado no treinamento!</p>
+                <h2 className="text-2xl font-bold text-white mb-1">Aprovado!</h2>
+                <p className="text-green-400 text-sm mb-4">Certificado enviado ao Portal do Colaborador</p>
               </>
             ) : (
               <>
                 <div className="h-20 w-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <AlertCircle className="h-10 w-10 text-red-400" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">Não foi dessa vez</h2>
-                <p className="text-red-400 font-medium mb-4">Você precisará fazer reciclagem</p>
+                <h2 className="text-2xl font-bold text-white mb-1">Não Aprovado</h2>
+                <p className="text-red-400 text-sm mb-4">Aguarde novo treinamento para nova tentativa</p>
               </>
             )}
             
-            <div className="bg-slate-800/50 rounded-lg p-4 mb-4">
-              <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="bg-slate-800/60 rounded-lg p-4 mb-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-slate-400">Acertos</p>
+                  <p className="text-slate-400 text-xs">Acertos</p>
                   <p className="text-2xl font-bold text-white">{quizResult?.correct_count}/{quizResult?.total_questions}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400">Pontuação</p>
+                  <p className="text-slate-400 text-xs">Nota</p>
                   <p className="text-2xl font-bold text-white">{quizResult?.score}/{quizResult?.max_score}</p>
                 </div>
               </div>
-              <div className="mt-3 pt-3 border-t border-slate-700">
-                <p className="text-slate-400 text-sm">Mínimo necessário: {quizResult?.minimum_required} acertos</p>
-              </div>
+              <p className="text-slate-500 text-xs mt-2">Mínimo: 14 acertos (nota 7,0)</p>
             </div>
             
-            {quizResult?.passed && quizResult?.certificate_id && (
-              <Alert className="bg-green-500/10 border-green-500/30 mb-4">
-                <Award className="h-4 w-4 text-green-400" />
-                <AlertDescription className="text-green-300">
-                  Seu certificado ({quizResult.certificate_id}) já está disponível no Portal do Colaborador!
-                </AlertDescription>
-              </Alert>
+            {quizResult?.certificate_id && (
+              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 mb-4">
+                <Award className="h-3 w-3 mr-1" /> {quizResult.certificate_id}
+              </Badge>
             )}
             
-            <p className="text-slate-300 text-sm mb-4">{quizResult?.message}</p>
-            
-            <Button 
-              onClick={() => setShowResultModal(false)}
-              className={quizResult?.passed ? "bg-green-600 hover:bg-green-700 w-full" : "bg-red-600 hover:bg-red-700 w-full"}
-            >
+            <Button onClick={() => setShowResultModal(false)} className={`w-full mt-2 ${quizResult?.passed ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}`}>
               Fechar
             </Button>
           </div>

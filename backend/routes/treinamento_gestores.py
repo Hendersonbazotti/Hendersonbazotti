@@ -3,15 +3,17 @@ Treinamento de Gestores LAR - Routes
 =====================================
 Sistema de treinamento com:
 - 8 vídeos de 30 minutos (4 horas total)
-- Pausa de 20 minutos após 2 horas
-- 20 questões de múltipla escolha
-- Certificação automática (mínimo 14 acertos)
+- Agenda: Manhã 09h-12h, Almoço 12h-14h, Tarde 14h-16h, Pausa 16h-17h, Prova 17h-18h
+- 20 questões (mix múltipla escolha + V/F)
+- Certificação automática (mínimo 14 acertos = nota 7)
+- Controle de sessão: start, pause, finish por vídeo
+- Timer de prova de 1 hora
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import uuid
 import os
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -26,10 +28,10 @@ db = client[DB_NAME]
 
 # ==================== MODELOS ====================
 
-class VideoProgress(BaseModel):
+class VideoAction(BaseModel):
+    gestor_id: str
     video_id: str
-    watched: bool = False
-    watched_at: Optional[str] = None
+    action: str  # "start", "pause", "finish"
 
 class QuizAnswer(BaseModel):
     question_id: str
@@ -39,14 +41,8 @@ class QuizSubmission(BaseModel):
     gestor_id: str
     answers: List[QuizAnswer]
 
-class TreinamentoProgress(BaseModel):
+class ExamSessionStart(BaseModel):
     gestor_id: str
-    videos_watched: List[str] = []
-    quiz_completed: bool = False
-    quiz_score: Optional[float] = None
-    quiz_correct: Optional[int] = None
-    certified: bool = False
-    certificate_id: Optional[str] = None
 
 # ==================== DADOS DO TREINAMENTO ====================
 
@@ -55,11 +51,22 @@ TREINAMENTO_INFO = {
     "descricao": "Capacitação obrigatória para gestores sobre riscos psicossociais e programa NR-1",
     "local": "Auditório Principal - Sede Administrativa LAR, Medianeira/PR",
     "data": "28/03/2026",
-    "horario_inicio": "08:00",
-    "horario_fim": "12:20",
-    "duracao_total": "4 horas + 20 min pausa",
-    "pausa": "10:00 - 10:20 (após 2 horas)",
-    "carga_horaria": "4 horas"
+    "duracao_total": "8 horas (incluindo pausas e prova)",
+    "carga_horaria": "4 horas de conteúdo + 1 hora de prova",
+    "agenda": [
+        {"hora": "09:00", "fim": "09:30", "tipo": "video", "video_id": "video_1", "label": "Vídeo 1 - Introdução à NR-1"},
+        {"hora": "09:30", "fim": "10:00", "tipo": "video", "video_id": "video_2", "label": "Vídeo 2 - Fatores de Risco"},
+        {"hora": "10:00", "fim": "10:30", "tipo": "video", "video_id": "video_3", "label": "Vídeo 3 - Sinais de Alerta"},
+        {"hora": "10:30", "fim": "11:00", "tipo": "video", "video_id": "video_4", "label": "Vídeo 4 - Comunicação Assertiva"},
+        {"hora": "11:00", "fim": "12:00", "tipo": "pausa", "label": "Intervalo / Preparação Almoço"},
+        {"hora": "12:00", "fim": "14:00", "tipo": "almoco", "label": "Almoço"},
+        {"hora": "14:00", "fim": "14:30", "tipo": "video", "video_id": "video_5", "label": "Vídeo 5 - Gestão de Conflitos"},
+        {"hora": "14:30", "fim": "15:00", "tipo": "video", "video_id": "video_6", "label": "Vídeo 6 - Plano de Ação"},
+        {"hora": "15:00", "fim": "15:30", "tipo": "video", "video_id": "video_7", "label": "Vídeo 7 - Recursos de Apoio"},
+        {"hora": "15:30", "fim": "16:00", "tipo": "video", "video_id": "video_8", "label": "Vídeo 8 - Monitoramento"},
+        {"hora": "16:00", "fim": "17:00", "tipo": "pausa", "label": "Pausa / Preparação para Prova"},
+        {"hora": "17:00", "fim": "18:00", "tipo": "prova", "label": "Prova Final - 20 Questões (1 hora)"},
+    ]
 }
 
 VIDEOS = [
@@ -70,8 +77,8 @@ VIDEOS = [
         "descricao": "Contexto legal, importância da norma e visão geral dos riscos psicossociais no ambiente de trabalho",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "manha",
+        "horario": "09:00 - 09:30"
     },
     {
         "id": "video_2",
@@ -80,8 +87,8 @@ VIDEOS = [
         "descricao": "Como identificar sobrecarga de trabalho, pressão por metas, conflitos interpessoais e outros fatores",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "manha",
+        "horario": "09:30 - 10:00"
     },
     {
         "id": "video_3",
@@ -90,8 +97,8 @@ VIDEOS = [
         "descricao": "Reconhecendo sintomas de estresse, burnout e outros problemas de saúde mental nos colaboradores",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "manha",
+        "horario": "10:00 - 10:30"
     },
     {
         "id": "video_4",
@@ -100,8 +107,8 @@ VIDEOS = [
         "descricao": "Técnicas de comunicação para abordar questões sensíveis e dar feedback construtivo",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "manha",
+        "horario": "10:30 - 11:00"
     },
     {
         "id": "video_5",
@@ -110,8 +117,8 @@ VIDEOS = [
         "descricao": "Estratégias para resolver conflitos interpessoais e promover ambiente harmonioso",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "tarde",
+        "horario": "14:00 - 14:30"
     },
     {
         "id": "video_6",
@@ -120,8 +127,8 @@ VIDEOS = [
         "descricao": "Como elaborar e implementar planos de ação para redução de riscos psicossociais",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "tarde",
+        "horario": "14:30 - 15:00"
     },
     {
         "id": "video_7",
@@ -130,8 +137,8 @@ VIDEOS = [
         "descricao": "Canal de denúncias, telemedicina, psicólogos e outros recursos disponíveis na LAR",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "tarde",
+        "horario": "15:00 - 15:30"
     },
     {
         "id": "video_8",
@@ -140,14 +147,15 @@ VIDEOS = [
         "descricao": "Indicadores de acompanhamento, relatórios e ciclo de melhoria do programa NR-1",
         "duracao": "30 minutos",
         "duracao_segundos": 1800,
-        "thumbnail": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=225&fit=crop",
-        "url_video": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+        "sessao": "tarde",
+        "horario": "15:30 - 16:00"
     }
 ]
 
+# Mix de Múltipla Escolha e Verdadeiro/Falso
 QUESTOES = [
     {
-        "id": "q1",
+        "id": "q1", "tipo": "multipla_escolha",
         "pergunta": "Qual é o principal objetivo da NR-1 em relação aos riscos psicossociais?",
         "opcoes": [
             "A) Aumentar a produtividade da empresa",
@@ -158,19 +166,14 @@ QUESTOES = [
         "resposta_correta": "B"
     },
     {
-        "id": "q2",
-        "pergunta": "O que caracteriza um risco psicossocial no trabalho?",
-        "opcoes": [
-            "A) Apenas riscos físicos como ruído e temperatura",
-            "B) Fatores relacionados à organização do trabalho que podem causar danos à saúde mental",
-            "C) Somente assédio moral comprovado",
-            "D) Riscos que afetam apenas gestores"
-        ],
-        "resposta_correta": "B"
+        "id": "q2", "tipo": "verdadeiro_falso",
+        "pergunta": "O risco psicossocial no trabalho refere-se apenas ao assédio moral comprovado.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Falso"
     },
     {
-        "id": "q3",
-        "pergunta": "Qual é o prazo máximo para uma empresa se adequar às exigências da NR-1 sobre riscos psicossociais?",
+        "id": "q3", "tipo": "multipla_escolha",
+        "pergunta": "Qual é o prazo para uma empresa se adequar às exigências da NR-1 sobre riscos psicossociais?",
         "opcoes": [
             "A) 6 meses",
             "B) 1 ano",
@@ -180,18 +183,13 @@ QUESTOES = [
         "resposta_correta": "C"
     },
     {
-        "id": "q4",
-        "pergunta": "Qual sinal pode indicar que um colaborador está sofrendo com burnout?",
-        "opcoes": [
-            "A) Aumento de produtividade",
-            "B) Exaustão emocional, cinismo e redução da eficácia profissional",
-            "C) Pedidos frequentes de hora extra",
-            "D) Maior participação em eventos sociais"
-        ],
-        "resposta_correta": "B"
+        "id": "q4", "tipo": "verdadeiro_falso",
+        "pergunta": "Burnout se manifesta por exaustão emocional, cinismo e redução da eficácia profissional.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q5",
+        "id": "q5", "tipo": "multipla_escolha",
         "pergunta": "Como gestor, qual a primeira ação ao identificar um colaborador com sinais de estresse?",
         "opcoes": [
             "A) Comunicar imediatamente ao RH para demissão",
@@ -202,18 +200,13 @@ QUESTOES = [
         "resposta_correta": "C"
     },
     {
-        "id": "q6",
-        "pergunta": "O que é a técnica do feedback sanduíche?",
-        "opcoes": [
-            "A) Dar feedback durante o almoço",
-            "B) Iniciar com ponto positivo, abordar a melhoria e finalizar com incentivo",
-            "C) Criticar duramente para motivar",
-            "D) Evitar dar feedback negativo"
-        ],
-        "resposta_correta": "B"
+        "id": "q6", "tipo": "verdadeiro_falso",
+        "pergunta": "A técnica do feedback sanduíche consiste em iniciar com ponto positivo, abordar a melhoria e finalizar com incentivo.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q7",
+        "id": "q7", "tipo": "multipla_escolha",
         "pergunta": "Qual fator NÃO é considerado um risco psicossocial?",
         "opcoes": [
             "A) Jornadas excessivas de trabalho",
@@ -224,18 +217,13 @@ QUESTOES = [
         "resposta_correta": "C"
     },
     {
-        "id": "q8",
-        "pergunta": "Qual documento deve conter a avaliação de riscos psicossociais?",
-        "opcoes": [
-            "A) Folha de pagamento",
-            "B) PGR - Programa de Gerenciamento de Riscos",
-            "C) Contrato de trabalho",
-            "D) Recibo de férias"
-        ],
-        "resposta_correta": "B"
+        "id": "q8", "tipo": "verdadeiro_falso",
+        "pergunta": "A avaliação de riscos psicossociais deve constar no PGR (Programa de Gerenciamento de Riscos).",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q9",
+        "id": "q9", "tipo": "multipla_escolha",
         "pergunta": "Na mediação de conflitos, o gestor deve:",
         "opcoes": [
             "A) Tomar partido de um dos lados",
@@ -246,40 +234,30 @@ QUESTOES = [
         "resposta_correta": "C"
     },
     {
-        "id": "q10",
-        "pergunta": "O que é o N-mínimo na avaliação NR-1?",
-        "opcoes": [
-            "A) Número mínimo de funcionários para abrir empresa",
-            "B) Quantidade mínima de respostas por grupo para garantir anonimato",
-            "C) Salário mínimo dos colaboradores",
-            "D) Número de gestores obrigatórios"
-        ],
-        "resposta_correta": "B"
+        "id": "q10", "tipo": "verdadeiro_falso",
+        "pergunta": "O N-mínimo na avaliação NR-1 garante o anonimato, sendo a quantidade mínima de respostas por grupo.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q11",
+        "id": "q11", "tipo": "multipla_escolha",
         "pergunta": "Qual recurso a LAR disponibiliza para apoio à saúde mental?",
         "opcoes": [
             "A) Apenas plano de saúde básico",
-            "B) Telemedicina, psicólogos e canal de denúncias",
+            "B) Telemedicina 24/7, psicólogos e canal de denúncias",
             "C) Nenhum recurso específico",
             "D) Apenas para gestores"
         ],
         "resposta_correta": "B"
     },
     {
-        "id": "q12",
-        "pergunta": "De quanto em quanto tempo deve ser feita a reavaliação dos riscos psicossociais?",
-        "opcoes": [
-            "A) Apenas quando houver acidente",
-            "B) Anualmente ou quando houver mudanças significativas",
-            "C) A cada 5 anos",
-            "D) Nunca, a avaliação inicial é suficiente"
-        ],
-        "resposta_correta": "B"
+        "id": "q12", "tipo": "verdadeiro_falso",
+        "pergunta": "A reavaliação dos riscos psicossociais deve ser feita apenas quando houver acidente de trabalho.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Falso"
     },
     {
-        "id": "q13",
+        "id": "q13", "tipo": "multipla_escolha",
         "pergunta": "O que caracteriza assédio moral no trabalho?",
         "opcoes": [
             "A) Qualquer desentendimento entre colegas",
@@ -290,18 +268,13 @@ QUESTOES = [
         "resposta_correta": "B"
     },
     {
-        "id": "q14",
-        "pergunta": "Qual a postura adequada ao receber denúncia de assédio?",
-        "opcoes": [
-            "A) Ignorar se não houver provas",
-            "B) Acolher, manter sigilo e encaminhar para investigação adequada",
-            "C) Confrontar o acusado imediatamente",
-            "D) Divulgar para a equipe"
-        ],
-        "resposta_correta": "B"
+        "id": "q14", "tipo": "verdadeiro_falso",
+        "pergunta": "Ao receber uma denúncia de assédio, o gestor deve confrontar o acusado imediatamente na frente da equipe.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Falso"
     },
     {
-        "id": "q15",
+        "id": "q15", "tipo": "multipla_escolha",
         "pergunta": "O que é importante ao elaborar um plano de ação para riscos psicossociais?",
         "opcoes": [
             "A) Criar apenas para cumprir fiscalização",
@@ -312,18 +285,13 @@ QUESTOES = [
         "resposta_correta": "B"
     },
     {
-        "id": "q16",
-        "pergunta": "Qual indicador pode sinalizar problemas de saúde mental na equipe?",
-        "opcoes": [
-            "A) Aumento de produtividade",
-            "B) Alto índice de absenteísmo e rotatividade",
-            "C) Maior participação em treinamentos",
-            "D) Redução de horas extras"
-        ],
-        "resposta_correta": "B"
+        "id": "q16", "tipo": "verdadeiro_falso",
+        "pergunta": "Alto índice de absenteísmo e rotatividade podem sinalizar problemas de saúde mental na equipe.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q17",
+        "id": "q17", "tipo": "multipla_escolha",
         "pergunta": "Como deve ser a comunicação sobre o programa NR-1 para a equipe?",
         "opcoes": [
             "A) Manter em sigilo total",
@@ -334,18 +302,13 @@ QUESTOES = [
         "resposta_correta": "B"
     },
     {
-        "id": "q18",
-        "pergunta": "Qual a consequência de não adequação à NR-1?",
-        "opcoes": [
-            "A) Nenhuma, é apenas recomendação",
-            "B) Multas, interdição e responsabilização em casos de adoecimento",
-            "C) Apenas advertência verbal",
-            "D) Redução de impostos"
-        ],
-        "resposta_correta": "B"
+        "id": "q18", "tipo": "verdadeiro_falso",
+        "pergunta": "A não adequação à NR-1 pode resultar em multas, interdição e responsabilização em casos de adoecimento.",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     },
     {
-        "id": "q19",
+        "id": "q19", "tipo": "multipla_escolha",
         "pergunta": "O que é 'escuta ativa' na gestão de pessoas?",
         "opcoes": [
             "A) Ouvir enquanto faz outras tarefas",
@@ -356,15 +319,10 @@ QUESTOES = [
         "resposta_correta": "B"
     },
     {
-        "id": "q20",
-        "pergunta": "Qual o mínimo de acertos necessário para aprovação neste treinamento?",
-        "opcoes": [
-            "A) 10 questões (50%)",
-            "B) 14 questões (70%)",
-            "C) 20 questões (100%)",
-            "D) 5 questões (25%)"
-        ],
-        "resposta_correta": "B"
+        "id": "q20", "tipo": "verdadeiro_falso",
+        "pergunta": "Para ser aprovado neste treinamento, é necessário acertar no mínimo 14 das 20 questões (nota 7).",
+        "opcoes": ["Verdadeiro", "Falso"],
+        "resposta_correta": "Verdadeiro"
     }
 ]
 
@@ -372,21 +330,19 @@ QUESTOES = [
 
 @router.get("/info")
 async def get_treinamento_info():
-    """Retorna informações do treinamento"""
     return TREINAMENTO_INFO
 
 @router.get("/videos")
 async def get_videos():
-    """Retorna lista de vídeos do treinamento"""
     return VIDEOS
 
 @router.get("/questoes")
 async def get_questoes():
-    """Retorna questões do quiz (sem as respostas corretas)"""
     questoes_sem_resposta = []
     for q in QUESTOES:
         questoes_sem_resposta.append({
             "id": q["id"],
+            "tipo": q["tipo"],
             "pergunta": q["pergunta"],
             "opcoes": q["opcoes"]
         })
@@ -394,10 +350,7 @@ async def get_questoes():
 
 @router.get("/gestores")
 async def get_gestores():
-    """Retorna lista de gestores da LAR para o treinamento"""
     empresa_id = 'lar-cooperativa-demo'
-    
-    # Buscar gestores (cargos de liderança) - usando regex para pegar "Gerente de...", "Coordenador de...", etc.
     gestores = await db.colaboradores.find({
         "empresa_id": empresa_id,
         "$or": [
@@ -410,72 +363,154 @@ async def get_gestores():
         ]
     }, {"_id": 0, "senha_hash": 0}).to_list(100)
     
-    # Buscar progresso de cada gestor
     for gestor in gestores:
         progresso = await db.treinamento_gestores_progress.find_one({
             "gestor_id": gestor.get("id") or str(gestor.get("_id", ""))
         }, {"_id": 0})
-        
-        if progresso:
-            gestor["progresso"] = progresso
-        else:
-            gestor["progresso"] = {
-                "videos_watched": [],
-                "quiz_completed": False,
-                "certified": False
-            }
+        gestor["progresso"] = progresso or {
+            "videos_watched": [],
+            "video_sessions": {},
+            "quiz_completed": False,
+            "certified": False
+        }
     
     return gestores
 
+@router.post("/video/action")
+async def video_action(data: VideoAction):
+    """Registra ação de vídeo: start, pause, finish"""
+    now = datetime.now(timezone.utc).isoformat()
+    gestor_id = data.gestor_id
+    video_id = data.video_id
+    action = data.action
+    
+    if action not in ("start", "pause", "finish"):
+        raise HTTPException(status_code=400, detail="Ação deve ser: start, pause ou finish")
+    
+    # Get current progress
+    progress = await db.treinamento_gestores_progress.find_one({"gestor_id": gestor_id})
+    video_sessions = {}
+    if progress:
+        video_sessions = progress.get("video_sessions", {})
+    
+    session = video_sessions.get(video_id, {"status": "not_started", "events": []})
+    session["events"].append({"action": action, "timestamp": now})
+    session["status"] = action if action != "finish" else "completed"
+    session["last_action_at"] = now
+    
+    if action == "start" and "started_at" not in session:
+        session["started_at"] = now
+    if action == "finish":
+        session["finished_at"] = now
+    
+    video_sessions[video_id] = session
+    
+    update_data = {
+        f"video_sessions.{video_id}": session,
+        "updated_at": now
+    }
+    
+    # If finishing, also add to videos_watched
+    if action == "finish":
+        await db.treinamento_gestores_progress.update_one(
+            {"gestor_id": gestor_id},
+            {
+                "$addToSet": {"videos_watched": video_id},
+                "$set": update_data
+            },
+            upsert=True
+        )
+    else:
+        await db.treinamento_gestores_progress.update_one(
+            {"gestor_id": gestor_id},
+            {"$set": update_data},
+            upsert=True
+        )
+    
+    return {"success": True, "action": action, "video_id": video_id, "timestamp": now}
+
+# Keep old endpoint for backward compat
 @router.post("/progress/video")
 async def registrar_video_assistido(data: dict):
-    """Registra que um gestor assistiu um vídeo"""
     gestor_id = data.get("gestor_id")
     video_id = data.get("video_id")
-    
     if not gestor_id or not video_id:
         raise HTTPException(status_code=400, detail="gestor_id e video_id são obrigatórios")
-    
     now = datetime.now(timezone.utc).isoformat()
-    
-    # Atualizar ou criar progresso
     await db.treinamento_gestores_progress.update_one(
         {"gestor_id": gestor_id},
-        {
-            "$addToSet": {"videos_watched": video_id},
-            "$set": {"updated_at": now}
-        },
+        {"$addToSet": {"videos_watched": video_id}, "$set": {"updated_at": now}},
+        upsert=True
+    )
+    return {"success": True}
+
+@router.post("/exam/start")
+async def start_exam(data: ExamSessionStart):
+    """Inicia sessão de prova com timer de 1 hora"""
+    now = datetime.now(timezone.utc)
+    expires_at = now + __import__('datetime').timedelta(hours=1)
+    
+    # Check if gestor watched all videos
+    progress = await db.treinamento_gestores_progress.find_one({"gestor_id": data.gestor_id}, {"_id": 0})
+    watched = progress.get("videos_watched", []) if progress else []
+    if len(watched) < 8:
+        raise HTTPException(status_code=400, detail=f"O gestor precisa assistir todos os 8 vídeos antes da prova. Assistidos: {len(watched)}/8")
+    
+    # Check if already has active exam session
+    if progress and progress.get("exam_started_at") and not progress.get("quiz_completed"):
+        return {
+            "success": True,
+            "exam_started_at": progress["exam_started_at"],
+            "exam_expires_at": progress["exam_expires_at"],
+            "already_started": True
+        }
+    
+    await db.treinamento_gestores_progress.update_one(
+        {"gestor_id": data.gestor_id},
+        {"$set": {
+            "exam_started_at": now.isoformat(),
+            "exam_expires_at": expires_at.isoformat(),
+            "quiz_completed": False
+        }},
         upsert=True
     )
     
-    return {"success": True, "message": f"Vídeo {video_id} registrado para gestor {gestor_id}"}
+    return {
+        "success": True,
+        "exam_started_at": now.isoformat(),
+        "exam_expires_at": expires_at.isoformat(),
+        "already_started": False
+    }
 
 @router.post("/quiz/submit")
 async def submeter_quiz(submission: QuizSubmission):
-    """Submete as respostas do quiz e calcula pontuação"""
     gestor_id = submission.gestor_id
     answers = {a.question_id: a.answer for a in submission.answers}
     
-    # Calcular pontuação
     correct_count = 0
+    results_detail = []
     for q in QUESTOES:
-        if answers.get(q["id"]) == q["resposta_correta"]:
+        user_answer = answers.get(q["id"], "")
+        is_correct = user_answer == q["resposta_correta"]
+        if is_correct:
             correct_count += 1
+        results_detail.append({
+            "question_id": q["id"],
+            "correct": is_correct,
+            "user_answer": user_answer,
+            "correct_answer": q["resposta_correta"]
+        })
     
-    score = correct_count * 0.5  # Cada questão vale 0,5 pontos
-    passed = correct_count >= 14  # Mínimo 14 acertos (7 pontos)
+    score = correct_count * 0.5
+    passed = correct_count >= 14
     
     now = datetime.now(timezone.utc)
     certificate_id = None
     
-    # Se passou, gerar certificado
     if passed:
         certificate_id = f"CERT-LAR-{gestor_id[:8].upper()}-{now.strftime('%Y%m%d')}"
-        
-        # Buscar dados do gestor
         gestor = await db.colaboradores.find_one({"id": gestor_id}, {"_id": 0})
         
-        # Criar certificado
         certificado = {
             "id": certificate_id,
             "gestor_id": gestor_id,
@@ -492,43 +527,61 @@ async def submeter_quiz(submission: QuizSubmission):
             "valido": True,
             "created_at": now.isoformat()
         }
-        
         await db.certificados_treinamento.insert_one(certificado)
         
-        # Adicionar certificado ao portal do colaborador
+        # Send certificate to portal
         portal_colab = await db.portal_colaboradores.find_one({"email": gestor.get("email")})
         if portal_colab:
             await db.portal_colaboradores.update_one(
                 {"email": gestor.get("email")},
-                {
-                    "$push": {
-                        "certificados": {
-                            "id": certificate_id,
-                            "titulo": TREINAMENTO_INFO["titulo"],
-                            "data": now.isoformat(),
-                            "carga_horaria": TREINAMENTO_INFO["carga_horaria"],
-                            "pontuacao": f"{correct_count}/20 ({round((correct_count / 20) * 100, 1)}%)"
-                        }
-                    }
-                }
+                {"$push": {"certificados": {
+                    "id": certificate_id,
+                    "titulo": TREINAMENTO_INFO["titulo"],
+                    "data": now.isoformat(),
+                    "carga_horaria": TREINAMENTO_INFO["carga_horaria"],
+                    "pontuacao": f"{correct_count}/20 ({round((correct_count / 20) * 100, 1)}%)"
+                }}}
             )
+        
+        # Send notification to portal
+        await db.portal_notificacoes.insert_one({
+            "id": str(uuid.uuid4()),
+            "gestor_id": gestor_id,
+            "email": gestor.get("email") if gestor else "",
+            "tipo": "certificado_treinamento",
+            "titulo": "Certificado de Treinamento NR-1",
+            "mensagem": f"Parabéns! Você foi aprovado com nota {score}/10 e seu certificado {certificate_id} está disponível.",
+            "lido": False,
+            "created_at": now.isoformat()
+        })
+    else:
+        # Notify that they need retake
+        gestor = await db.colaboradores.find_one({"id": gestor_id}, {"_id": 0})
+        await db.portal_notificacoes.insert_one({
+            "id": str(uuid.uuid4()),
+            "gestor_id": gestor_id,
+            "email": gestor.get("email") if gestor else "",
+            "tipo": "treinamento_reprovado",
+            "titulo": "Treinamento NR-1 - Aguarde Novo Treinamento",
+            "mensagem": f"Sua nota foi {score}/10 ({correct_count}/20 acertos). O mínimo é 7,0. Aguarde novo treinamento.",
+            "lido": False,
+            "created_at": now.isoformat()
+        })
     
-    # Atualizar progresso
     await db.treinamento_gestores_progress.update_one(
         {"gestor_id": gestor_id},
-        {
-            "$set": {
-                "quiz_completed": True,
-                "quiz_score": score,
-                "quiz_correct": correct_count,
-                "quiz_passed": passed,
-                "certified": passed,
-                "certificate_id": certificate_id,
-                "quiz_submitted_at": now.isoformat(),
-                "needs_retake": not passed,
-                "updated_at": now.isoformat()
-            }
-        },
+        {"$set": {
+            "quiz_completed": True,
+            "quiz_score": score,
+            "quiz_correct": correct_count,
+            "quiz_passed": passed,
+            "certified": passed,
+            "certificate_id": certificate_id,
+            "quiz_submitted_at": now.isoformat(),
+            "needs_retake": not passed,
+            "results_detail": results_detail,
+            "updated_at": now.isoformat()
+        }},
         upsert=True
     )
     
@@ -541,55 +594,109 @@ async def submeter_quiz(submission: QuizSubmission):
         "passed": passed,
         "minimum_required": 14,
         "certificate_id": certificate_id,
-        "message": "Parabéns! Você foi aprovado e seu certificado já está disponível no Portal!" if passed else "Você não atingiu a pontuação mínima. Revise o conteúdo e tente novamente."
+        "message": "Parabéns! Aprovado! Certificado enviado ao Portal do Colaborador." if passed else "Nota insuficiente. Aguarde novo treinamento para nova tentativa."
     }
 
 @router.get("/certificado/{gestor_id}")
 async def get_certificado(gestor_id: str):
-    """Retorna certificado do gestor"""
     certificado = await db.certificados_treinamento.find_one(
-        {"gestor_id": gestor_id, "valido": True},
-        {"_id": 0}
+        {"gestor_id": gestor_id, "valido": True}, {"_id": 0}
     )
-    
     if not certificado:
         raise HTTPException(status_code=404, detail="Certificado não encontrado")
-    
     return certificado
 
 @router.get("/progress/{gestor_id}")
 async def get_progress(gestor_id: str):
-    """Retorna progresso do gestor no treinamento"""
     progress = await db.treinamento_gestores_progress.find_one(
-        {"gestor_id": gestor_id},
-        {"_id": 0}
+        {"gestor_id": gestor_id}, {"_id": 0}
     )
-    
     if not progress:
-        return {
-            "gestor_id": gestor_id,
-            "videos_watched": [],
-            "quiz_completed": False,
-            "certified": False
-        }
-    
+        return {"gestor_id": gestor_id, "videos_watched": [], "video_sessions": {}, "quiz_completed": False, "certified": False}
     return progress
 
 @router.post("/reset/{gestor_id}")
 async def reset_quiz(gestor_id: str):
-    """Reseta o quiz para o gestor fazer reciclagem"""
     await db.treinamento_gestores_progress.update_one(
         {"gestor_id": gestor_id},
-        {
-            "$set": {
-                "quiz_completed": False,
-                "quiz_score": None,
-                "quiz_correct": None,
-                "quiz_passed": False,
-                "needs_retake": False,
-                "updated_at": datetime.now(timezone.utc).isoformat()
-            }
-        }
+        {"$set": {
+            "quiz_completed": False, "quiz_score": None, "quiz_correct": None,
+            "quiz_passed": False, "needs_retake": False, "exam_started_at": None,
+            "exam_expires_at": None, "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
     )
+    return {"success": True, "message": "Quiz resetado."}
+
+@router.get("/evolucao")
+async def get_evolucao_geral():
+    """Retorna evolução em tempo real de todos os gestores para o admin"""
+    all_progress = await db.treinamento_gestores_progress.find({}, {"_id": 0}).to_list(200)
     
-    return {"success": True, "message": "Quiz resetado. O gestor pode tentar novamente."}
+    summary = {
+        "total_gestores": 0,
+        "videos_concluidos": 0,
+        "provas_realizadas": 0,
+        "aprovados": 0,
+        "reprovados": 0,
+        "em_andamento": 0,
+        "gestores": []
+    }
+    
+    empresa_id = 'lar-cooperativa-demo'
+    gestores = await db.colaboradores.find({
+        "empresa_id": empresa_id,
+        "$or": [
+            {"cargo": {"$regex": "^Gerente", "$options": "i"}},
+            {"cargo": {"$regex": "^Gerenta", "$options": "i"}},
+            {"cargo": {"$regex": "^Coordenador", "$options": "i"}},
+            {"cargo": {"$regex": "^Coordenadora", "$options": "i"}},
+            {"cargo": {"$regex": "^Supervisor", "$options": "i"}},
+            {"cargo": {"$regex": "^Supervisora", "$options": "i"}}
+        ]
+    }, {"_id": 0, "nome": 1, "id": 1, "cargo": 1, "setor": 1}).to_list(100)
+    
+    progress_map = {p["gestor_id"]: p for p in all_progress}
+    summary["total_gestores"] = len(gestores)
+    
+    for g in gestores:
+        gid = g.get("id", "")
+        p = progress_map.get(gid, {})
+        watched = len(p.get("videos_watched", []))
+        summary["videos_concluidos"] += watched
+        
+        status = "nao_iniciado"
+        if p.get("certified"):
+            status = "aprovado"
+            summary["aprovados"] += 1
+        elif p.get("quiz_completed") and not p.get("quiz_passed"):
+            status = "reprovado"
+            summary["reprovados"] += 1
+        elif p.get("quiz_completed"):
+            summary["provas_realizadas"] += 1
+        elif watched > 0:
+            status = "em_andamento"
+            summary["em_andamento"] += 1
+        
+        video_sessions = p.get("video_sessions", {})
+        current_video_status = None
+        for vid in ["video_1","video_2","video_3","video_4","video_5","video_6","video_7","video_8"]:
+            vs = video_sessions.get(vid, {})
+            if vs.get("status") in ("start", "pause"):
+                current_video_status = {"video_id": vid, "status": vs["status"]}
+                break
+        
+        summary["gestores"].append({
+            "id": gid,
+            "nome": g.get("nome", ""),
+            "cargo": g.get("cargo", ""),
+            "setor": g.get("setor", ""),
+            "videos_assistidos": watched,
+            "status": status,
+            "quiz_score": p.get("quiz_score"),
+            "quiz_correct": p.get("quiz_correct"),
+            "certified": p.get("certified", False),
+            "certificate_id": p.get("certificate_id"),
+            "current_video": current_video_status
+        })
+    
+    return summary
