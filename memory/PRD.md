@@ -28,14 +28,17 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [x] Alertas Automáticos (Early Warning por severidade)
 - [x] Dashboard Executivo (KPIs, gráficos, ranking, atividades)
 - [x] Exportar Relatório Executivo em PDF
-- [x] **Financeiro da Empresa** - Assinatura Professional R$367,50/mês, 7 faturas pagas, KPIs
-- [x] **Admin NR-1 - Valor Mensalidade** - LAR com 210 funcs × R$39,70 = R$8.337,00
+- [x] Financeiro da Empresa (R$8.337,00/mês, 7 faturas)
+- [x] **Processo Telemedicina** - Página passo a passo com 8 etapas, regras de consulta
+- [x] **Cadastros Telemedicina RH** - Dashboard com 210 total, 160 cadastrados, 50 pendentes, por setor
+- [x] **Backend Telemedicina** - APIs status, cadastros, envio NR-1, prazo, ativação
+- [x] **Botão ColaboradoresPage** - Corrigido de "Enviar Ativação Telemedicina" para "Enviar Convite Portal"
 
-## Billing Data (LAR Cooperativa)
-- Plano: Professional - NR-1 + Treinamentos
-- Valor Mensal: R$367,50 (210 colabs × R$1,75)
-- Faturas: 7 pagas (Set/2025 a Mar/2026)
-- Admin Valor: R$8.337,00 (210 × R$39,70)
+## Telemedicina Demo Data (LAR)
+- 160 de 210 colaboradores com cadastro completo
+- Prazo: 30/04/2026
+- 160 enviados ao NR-1, 0 ativados ainda
+- Regras: Clínico geral ilimitado 24/7, Psicólogo 2/mês agendado
 
 ## Backlog
 
@@ -52,13 +55,12 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - [ ] Integrar plano inteligente real com biblioteca de ações
 
 ## Key Files
-- `/app/frontend/src/pages/EmpresaFinanceiroPage.jsx` - Financeiro da empresa
+- `/app/backend/routes/telemedicina_fluxo.py` - Telemedicina APIs
+- `/app/frontend/src/pages/ProcessoTelemedicinaPage.jsx` - Guia passo a passo
+- `/app/frontend/src/pages/TelemedicinaCadastrosPage.jsx` - Dashboard RH cadastros
 - `/app/frontend/src/pages/DashboardExecutivoPage.jsx` - Dashboard Executivo
 - `/app/frontend/src/pages/TendenciasPage.jsx` - Tendências com alertas
+- `/app/frontend/src/pages/EmpresaFinanceiroPage.jsx` - Financeiro
 - `/app/frontend/src/pages/EmpresaConfiguracoes.js` - Configurações + chefe de departamento
-- `/app/frontend/src/pages/admin/AdminSugestoesPage.jsx` - Painel admin sugestões
-- `/app/frontend/src/pages/admin/AdminEmpresasClientes.jsx` - Admin empresas
-- `/app/backend/routes/dashboard_executivo.py` - Dashboard Executivo API
-- `/app/backend/routes/tendencias.py` - Tendências, alertas e sugestões
-- `/app/backend/routes/billing.py` - Billing/subscriptions/payments
-- `/app/backend/routes/admin_empresas.py` - Admin empresas
+- `/app/frontend/src/pages/ColaboradoresPage.jsx` - Gestão de colaboradores
+- `/app/frontend/src/components/EmpresaSidebar.jsx` - Sidebar empresa
