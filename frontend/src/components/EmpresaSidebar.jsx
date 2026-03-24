@@ -29,7 +29,6 @@ const SIDEBAR_ROUTES = [
   '/empresa/biblioteca-acoes',
   '/dashboard/empresa/biblioteca-evidencias',
   '/empresa/nr1/avaliacao',
-  '/dashboard/empresa/documentos-transito',
   '/dashboard/empresa/arquivo-campanhas',
   '/dashboard/empresa/evidencias',
   '/dashboard/empresa/politicas',
@@ -275,9 +274,6 @@ function EmpresaSidebar() {
 
           {/* ===== 9.1 JORNADA NR-1 PASSO A PASSO ===== */}
           {renderLink('/dashboard/empresa/campanha-passo-a-passo', Sparkles, 'Jornada NR-1 Completa', true, 'sidebar-passo-a-passo', 'text-amber-400')}
-
-          {/* ===== 10. DOCUMENTOS EM TRÂNSITO ===== */}
-          {renderLink('/dashboard/empresa/documentos-transito', FileInput, 'Documentos em Trânsito', true, 'sidebar-documentos-transito', 'text-orange-400')}
 
           {/* ===== 11. CAMPANHAS/EVIDÊNCIAS/TRILHAS (ARQUIVO) ===== */}
           {renderLink('/dashboard/empresa/arquivo-campanhas', Archive, 'Campanhas/Evidências/Trilhas', true, 'sidebar-arquivo-campanhas', 'text-green-400')}

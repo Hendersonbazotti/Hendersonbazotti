@@ -767,12 +767,6 @@ function EmpresaAvaliacaoNR1() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Link to="/dashboard/empresa/documentos-transito">
-              <Button variant="outline" className="border-teal-500 text-teal-400 hover:bg-teal-500/10" data-testid="btn-documentos-transito">
-                <FileSignature className="h-4 w-4 mr-2" />
-                Documentos em Trânsito
-              </Button>
-            </Link>
             <NR1Logo size="sm" />
           </div>
         </div>
