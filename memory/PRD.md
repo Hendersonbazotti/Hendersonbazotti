@@ -8,10 +8,15 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - **Frontend**: React.js (recharts, jspdf, html2canvas) - /app/frontend/
 - **Database**: MongoDB
 
-## Credenciais
-- **Admin LAR**: admin@lar.ind.br / Lar@2026
+## Credenciais Piloto (Atualizado 24/03/2026)
+- **Empresa LAR**: admin@lar.ind.br / Lar@2026
 - **Admin NR-1 Social**: admin@nr1.social / Admin@2026
-- **Colaborador Portal LAR**: rodrigo.silva0@lar.ind.br / LAR@2026
+- **Advogado**: advogado@nr1.social / Piloto@2026
+- **Empresa Parceira**: parceira@nr1.social / Piloto@2026
+- **Ouvidoria**: ouvidoria@nr1.social / Piloto@2026
+- **Representante**: representante@nr1.social / Piloto@2026
+- **Contabilidade**: contabilidade@nr1.social / Piloto@2026
+- **Portal Colaborador**: colaborador@lar.ind.br / Piloto@2026
 
 ## Funcionalidades Implementadas
 - [x] Jornada NR-1 Completa com 8 seções
