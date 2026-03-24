@@ -210,13 +210,13 @@ async def process_incoming_message(phone: str, text: str):
         await send_text_message(
             phone,
             "📄 Para verificar seus documentos pendentes, acesse:\n"
-            "https://social-platform-65.preview.emergentagent.com/portal-colaborador/documentos"
+            "https://hr-portal-revamp.preview.emergentagent.com/portal-colaborador/documentos"
         )
     elif text_lower == "2":
         await send_text_message(
             phone,
             "🌐 Acesse o Portal do Colaborador:\n"
-            "https://social-platform-65.preview.emergentagent.com/portal-colaborador"
+            "https://hr-portal-revamp.preview.emergentagent.com/portal-colaborador"
         )
 
 
@@ -277,7 +277,7 @@ async def send_document_notification_whatsapp(
         f"📋 *{documento_titulo}*\n"
         f"⏰ Prazo: {prazo_dias} dias\n\n"
         f"Acesse o portal para assinar:\n"
-        f"https://social-platform-65.preview.emergentagent.com/portal-colaborador/documentos\n\n"
+        f"https://hr-portal-revamp.preview.emergentagent.com/portal-colaborador/documentos\n\n"
         f"_NR-1 SOCIAL - Conformidade e Segurança_"
     )
     return await send_text_message(phone, message)

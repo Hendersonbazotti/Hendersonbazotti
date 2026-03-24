@@ -281,6 +281,32 @@ export default function ProcessoTelemedicinaPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Imagens de Telemedicina no Final */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+          <div className="rounded-2xl overflow-hidden border-2 border-teal-200 shadow-lg bg-white" data-testid="telemedicina-img-senhora">
+            <img 
+              src="https://static.prod-images.emergentagent.com/jobs/ee926944-7ed3-4ce7-9e4a-be4bd8f2f0bb/images/697222994ef0eee6cc4bccbf6a65850782154f5d2e9435d40774b26be92ab266.png"
+              alt="Senhora se consultando via telemedicina"
+              className="w-full h-auto"
+            />
+            <div className="p-3 bg-gradient-to-r from-teal-50 to-white text-center">
+              <p className="text-sm font-medium text-teal-700">Consulta no conforto do lar</p>
+              <p className="text-xs text-slate-500">Atendimento 24/7 para colaboradores e familiares</p>
+            </div>
+          </div>
+          <div className="rounded-2xl overflow-hidden border-2 border-blue-200 shadow-lg bg-white" data-testid="telemedicina-img-colaborador">
+            <img 
+              src="https://static.prod-images.emergentagent.com/jobs/ee926944-7ed3-4ce7-9e4a-be4bd8f2f0bb/images/2708801d3b298a330234c7de050902f36e801dcf5b94925b0c8d8a88f29600c4.png"
+              alt="Colaborador se consultando via telemedicina no trabalho"
+              className="w-full h-auto"
+            />
+            <div className="p-3 bg-gradient-to-r from-blue-50 to-white text-center">
+              <p className="text-sm font-medium text-blue-700">Consulta no ambiente de trabalho</p>
+              <p className="text-xs text-slate-500">Praticidade para o colaborador em qualquer momento</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
