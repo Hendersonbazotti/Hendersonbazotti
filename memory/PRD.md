@@ -60,6 +60,9 @@ Sistema de conformidade NR-1 Psicossocial com Telemedicina 24/7 para a Cooperati
 - 160 enviados ao NR-1, 0 ativados ainda
 - Regras: Clínico geral ilimitado 24/7, Psicólogo 2/mês agendado
 
+## Atualizações Recentes (24/03/2026)
+- [x] Imagens de telemedicina substituídas por fotos reais de stock (Pexels)
+
 ## Backlog
 
 ### P1 - Alta Prioridade

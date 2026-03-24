@@ -286,9 +286,9 @@ export default function ProcessoTelemedicinaPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
           <div className="rounded-2xl overflow-hidden border-2 border-teal-200 shadow-lg bg-white" data-testid="telemedicina-img-senhora">
             <img 
-              src="https://static.prod-images.emergentagent.com/jobs/ee926944-7ed3-4ce7-9e4a-be4bd8f2f0bb/images/697222994ef0eee6cc4bccbf6a65850782154f5d2e9435d40774b26be92ab266.png"
-              alt="Senhora se consultando via telemedicina"
-              className="w-full h-auto"
+              src="https://images.pexels.com/photos/7195115/pexels-photo-7195115.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+              alt="Paciente em consulta online via telemedicina"
+              className="w-full h-64 object-cover"
             />
             <div className="p-3 bg-gradient-to-r from-teal-50 to-white text-center">
               <p className="text-sm font-medium text-teal-700">Consulta no conforto do lar</p>
@@ -297,9 +297,9 @@ export default function ProcessoTelemedicinaPage() {
           </div>
           <div className="rounded-2xl overflow-hidden border-2 border-blue-200 shadow-lg bg-white" data-testid="telemedicina-img-colaborador">
             <img 
-              src="https://static.prod-images.emergentagent.com/jobs/ee926944-7ed3-4ce7-9e4a-be4bd8f2f0bb/images/2708801d3b298a330234c7de050902f36e801dcf5b94925b0c8d8a88f29600c4.png"
-              alt="Colaborador se consultando via telemedicina no trabalho"
-              className="w-full h-auto"
+              src="https://images.pexels.com/photos/8376243/pexels-photo-8376243.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+              alt="Profissional de saude em videochamada com paciente"
+              className="w-full h-64 object-cover"
             />
             <div className="p-3 bg-gradient-to-r from-blue-50 to-white text-center">
               <p className="text-sm font-medium text-blue-700">Consulta no ambiente de trabalho</p>
