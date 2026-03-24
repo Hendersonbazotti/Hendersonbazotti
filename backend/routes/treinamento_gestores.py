@@ -716,3 +716,121 @@ async def get_evolucao_geral():
         })
     
     return summary
+
+
+class EnviarPortalRequest(BaseModel):
+    gestor_id: str
+    score: float
+    passed: bool
+    certificate_id: Optional[str] = None
+
+class EnviarEvidenciasRequest(BaseModel):
+    gestor_id: str
+    score: float
+    passed: bool
+    certificate_id: Optional[str] = None
+    correct_count: int = 0
+    total_questions: int = 20
+
+@router.post("/enviar-portal")
+async def enviar_resultado_portal(data: EnviarPortalRequest):
+    """Envia nota e certificado ao Portal do Colaborador"""
+    gestor = await db.colaboradores.find_one({"id": data.gestor_id}, {"_id": 0})
+    if not gestor:
+        raise HTTPException(status_code=404, detail="Gestor não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    
+    # Create notification in portal
+    notificacao = {
+        "id": str(uuid.uuid4()),
+        "gestor_id": data.gestor_id,
+        "email": gestor.get("email", ""),
+        "tipo": "resultado_treinamento",
+        "titulo": "Resultado do Treinamento NR-1" if not data.passed else "Aprovado no Treinamento NR-1",
+        "mensagem": "",
+        "lido": False,
+        "created_at": now.isoformat()
+    }
+    
+    if data.passed:
+        notificacao["mensagem"] = (
+            f"Parabéns {gestor.get('nome', 'Gestor')}! Você foi aprovado no Treinamento NR-1 "
+            f"com nota {data.score}/10. Seu certificado {data.certificate_id} está disponível no portal."
+        )
+        
+        # Add certificate to portal_colaboradores
+        cert_data = {
+            "id": data.certificate_id,
+            "titulo": TREINAMENTO_INFO["titulo"],
+            "data": now.isoformat(),
+            "carga_horaria": TREINAMENTO_INFO["carga_horaria"],
+            "pontuacao": f"{data.score}/10",
+            "gestor_nome": gestor.get("nome", ""),
+            "empresa": "LAR Cooperativa Agroindustrial",
+            "valido": True
+        }
+        
+        # Try to update portal_colaboradores with certificate
+        await db.portal_colaboradores.update_one(
+            {"email": gestor.get("email")},
+            {"$push": {"certificados": cert_data}},
+            upsert=False
+        )
+    else:
+        notificacao["mensagem"] = (
+            f"{gestor.get('nome', 'Gestor')}, sua nota no Treinamento NR-1 foi {data.score}/10. "
+            f"O mínimo para aprovação é 7,0. Aguarde novo treinamento para nova tentativa."
+        )
+    
+    await db.portal_notificacoes.insert_one(notificacao)
+    
+    return {
+        "success": True,
+        "message": "Resultado enviado ao Portal do Colaborador",
+        "gestor_nome": gestor.get("nome"),
+        "notificacao_id": notificacao["id"]
+    }
+
+@router.post("/enviar-evidencias")
+async def enviar_central_evidencias(data: EnviarEvidenciasRequest):
+    """Envia resultado à Central de Evidências"""
+    gestor = await db.colaboradores.find_one({"id": data.gestor_id}, {"_id": 0})
+    if not gestor:
+        raise HTTPException(status_code=404, detail="Gestor não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    
+    evidencia = {
+        "id": str(uuid.uuid4()),
+        "tipo": "treinamento_gestores",
+        "subtipo": "prova_nr1",
+        "empresa_id": "lar-cooperativa-demo",
+        "gestor_id": data.gestor_id,
+        "gestor_nome": gestor.get("nome", ""),
+        "gestor_cargo": gestor.get("cargo", ""),
+        "gestor_setor": gestor.get("setor", ""),
+        "treinamento": TREINAMENTO_INFO["titulo"],
+        "data_treinamento": TREINAMENTO_INFO["data"],
+        "resultado": {
+            "score": data.score,
+            "max_score": 10,
+            "acertos": data.correct_count,
+            "total_questoes": data.total_questions,
+            "percentual": round((data.correct_count / data.total_questions) * 100, 1),
+            "aprovado": data.passed,
+            "nota_minima": 7.0
+        },
+        "certificate_id": data.certificate_id,
+        "status": "registrada",
+        "created_at": now.isoformat()
+    }
+    
+    await db.central_evidencias.insert_one(evidencia)
+    
+    return {
+        "success": True,
+        "message": "Resultado registrado na Central de Evidências",
+        "evidencia_id": evidencia["id"]
+    }
+

@@ -6,7 +6,7 @@ import {
   Play, Pause, CheckCircle, Clock, Users, Calendar, Award,
   Video, FileQuestion, AlertCircle, RefreshCw, Square,
   Trophy, BookOpen, Timer, Coffee, Target, ChevronDown, ChevronUp,
-  Upload, Monitor, Utensils, BarChart3
+  Upload, Monitor, Utensils, BarChart3, Lock, Send, ArrowLeft, FileCheck, Inbox
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -48,6 +48,13 @@ function TreinamentoGestoresPage() {
   const [examTimeLeft, setExamTimeLeft] = useState(0);
   const [showEvolucao, setShowEvolucao] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
+  const [examPasswordGate, setExamPasswordGate] = useState(false);
+  const [examPassword, setExamPassword] = useState('');
+  const [examPasswordError, setExamPasswordError] = useState('');
+  const [sendingToPortal, setSendingToPortal] = useState(false);
+  const [sentToPortal, setSentToPortal] = useState(false);
+  const [sendingToEvidencias, setSendingToEvidencias] = useState(false);
+  const [sentToEvidencias, setSentToEvidencias] = useState(false);
   const timerRef = useRef(null);
   const pollRef = useRef(null);
 
@@ -139,6 +146,18 @@ function TreinamentoGestoresPage() {
 
   const handleStartExam = async () => {
     if (!selectedGestor) return;
+    // Show password gate first
+    setExamPasswordGate(true);
+    setExamPassword('');
+    setExamPasswordError('');
+  };
+
+  const handleExamPasswordConfirm = async () => {
+    if (examPassword !== 'Lar 1234') {
+      setExamPasswordError('Senha incorreta. Tente novamente.');
+      return;
+    }
+    setExamPasswordGate(false);
     try {
       const res = await axios.post(`${API}/api/treinamento-gestores/exam/start`, {
         gestor_id: selectedGestor.id
@@ -146,10 +165,54 @@ function TreinamentoGestoresPage() {
       const expiresAt = new Date(res.data.exam_expires_at).getTime();
       startExamTimer(expiresAt);
       setQuizAnswers({});
+      setSentToPortal(false);
+      setSentToEvidencias(false);
       setShowQuiz(true);
       toast.success('Prova iniciada! Você tem 1 hora.');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Erro ao iniciar prova');
+    }
+  };
+
+  const handleSendToPortal = async () => {
+    if (!quizResult || !selectedGestor) return;
+    setSendingToPortal(true);
+    try {
+      await axios.post(`${API}/api/treinamento-gestores/enviar-portal`, {
+        gestor_id: selectedGestor.id,
+        score: quizResult.score,
+        passed: quizResult.passed,
+        certificate_id: quizResult.certificate_id
+      });
+      setSentToPortal(true);
+      toast.success(quizResult.passed 
+        ? 'Nota e certificado enviados ao Portal do Colaborador!' 
+        : 'Resultado enviado ao Portal do Colaborador.');
+    } catch (error) {
+      toast.error('Erro ao enviar ao portal');
+    } finally {
+      setSendingToPortal(false);
+    }
+  };
+
+  const handleSendToEvidencias = async () => {
+    if (!quizResult || !selectedGestor) return;
+    setSendingToEvidencias(true);
+    try {
+      await axios.post(`${API}/api/treinamento-gestores/enviar-evidencias`, {
+        gestor_id: selectedGestor.id,
+        score: quizResult.score,
+        passed: quizResult.passed,
+        certificate_id: quizResult.certificate_id,
+        correct_count: quizResult.correct_count,
+        total_questions: quizResult.total_questions
+      });
+      setSentToEvidencias(true);
+      toast.success('Resultado enviado à Central de Evidências!');
+    } catch (error) {
+      toast.error('Erro ao enviar à central de evidências');
+    } finally {
+      setSendingToEvidencias(false);
     }
   };
 
@@ -648,6 +711,44 @@ function TreinamentoGestoresPage() {
         </Card>
       </div>
 
+      {/* =================== MODAL SENHA DA PROVA =================== */}
+      <Dialog open={examPasswordGate} onOpenChange={setExamPasswordGate}>
+        <DialogContent className="max-w-sm bg-slate-900 border-slate-700" data-testid="exam-password-modal">
+          <DialogHeader>
+            <DialogTitle className="text-white flex items-center gap-2">
+              <Lock className="h-5 w-5 text-purple-400" />
+              Acesso à Prova
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Digite a senha para liberar a prova de {selectedGestor?.nome}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <input
+              type="password"
+              className="w-full px-4 py-3 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              placeholder="Senha da prova"
+              value={examPassword}
+              onChange={(e) => { setExamPassword(e.target.value); setExamPasswordError(''); }}
+              onKeyDown={(e) => e.key === 'Enter' && handleExamPasswordConfirm()}
+              data-testid="exam-password-input"
+            />
+            {examPasswordError && (
+              <p className="text-sm text-red-400">{examPasswordError}</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" className="border-slate-600 text-slate-300" onClick={() => setExamPasswordGate(false)}>
+              Cancelar
+            </Button>
+            <Button className="bg-purple-600 hover:bg-purple-700" onClick={handleExamPasswordConfirm} data-testid="exam-password-confirm">
+              <Lock className="h-4 w-4 mr-2" />
+              Liberar Prova
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* =================== MODAL DA PROVA =================== */}
       <Dialog open={showQuiz} onOpenChange={(open) => { if (!open && examTimeLeft > 0) return; setShowQuiz(open); }}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden bg-slate-900 border-slate-700" data-testid="exam-modal">
@@ -713,58 +814,110 @@ function TreinamentoGestoresPage() {
                 className="bg-purple-600 hover:bg-purple-700"
                 data-testid="submit-exam-btn"
               >
-                {submitting ? 'Enviando...' : 'Enviar Prova'}
+                {submitting ? 'Corrigindo...' : 'Enviar Prova'}
               </Button>
             </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* =================== MODAL DE RESULTADO =================== */}
+      {/* =================== MODAL DE RESULTADO COM AÇÕES =================== */}
       <Dialog open={showResultModal} onOpenChange={setShowResultModal}>
-        <DialogContent className={`max-w-md border-0 ${quizResult?.passed ? 'bg-gradient-to-br from-green-900/90 to-slate-900' : 'bg-gradient-to-br from-red-900/90 to-slate-900'}`}>
-          <div className="text-center py-6" data-testid="result-modal">
-            {quizResult?.passed ? (
-              <>
-                <div className="h-20 w-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Trophy className="h-10 w-10 text-green-400" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-1">Aprovado!</h2>
-                <p className="text-green-400 text-sm mb-4">Certificado enviado ao Portal do Colaborador</p>
-              </>
-            ) : (
-              <>
-                <div className="h-20 w-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="h-10 w-10 text-red-400" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-1">Não Aprovado</h2>
-                <p className="text-red-400 text-sm mb-4">Aguarde novo treinamento para nova tentativa</p>
-              </>
-            )}
+        <DialogContent className={`max-w-lg border-0 ${quizResult?.passed ? 'bg-gradient-to-br from-green-900/90 to-slate-900' : 'bg-gradient-to-br from-red-900/90 to-slate-900'}`}>
+          <div className="py-4" data-testid="result-modal">
+            {/* Resultado */}
+            <div className="text-center mb-6">
+              {quizResult?.passed ? (
+                <>
+                  <div className="h-20 w-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Trophy className="h-10 w-10 text-green-400" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-1">Aprovado!</h2>
+                  <p className="text-green-400 text-sm">Nota {quizResult.score}/10 — Certificado gerado</p>
+                </>
+              ) : (
+                <>
+                  <div className="h-20 w-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <AlertCircle className="h-10 w-10 text-red-400" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-1">Não Aprovado</h2>
+                  <p className="text-red-400 text-sm">Nota {quizResult?.score}/10 — Aguarde novo treinamento</p>
+                </>
+              )}
+            </div>
             
+            {/* Score card */}
             <div className="bg-slate-800/60 rounded-lg p-4 mb-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
                   <p className="text-slate-400 text-xs">Acertos</p>
                   <p className="text-2xl font-bold text-white">{quizResult?.correct_count}/{quizResult?.total_questions}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-xs">Nota</p>
-                  <p className="text-2xl font-bold text-white">{quizResult?.score}/{quizResult?.max_score}</p>
+                  <p className={`text-2xl font-bold ${quizResult?.passed ? 'text-green-400' : 'text-red-400'}`}>{quizResult?.score}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-xs">Mínimo</p>
+                  <p className="text-2xl font-bold text-slate-400">7,0</p>
                 </div>
               </div>
-              <p className="text-slate-500 text-xs mt-2">Mínimo: 14 acertos (nota 7,0)</p>
             </div>
             
             {quizResult?.certificate_id && (
-              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 mb-4">
-                <Award className="h-3 w-3 mr-1" /> {quizResult.certificate_id}
-              </Badge>
+              <div className="text-center mb-4">
+                <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-sm px-3 py-1">
+                  <Award className="h-4 w-4 mr-1" /> {quizResult.certificate_id}
+                </Badge>
+              </div>
             )}
             
-            <Button onClick={() => setShowResultModal(false)} className={`w-full mt-2 ${quizResult?.passed ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}`}>
-              Fechar
-            </Button>
+            <p className="text-xs text-slate-500 text-center mb-4">Gestor: {selectedGestor?.nome}</p>
+            
+            {/* Botões de Ação */}
+            <div className="space-y-2">
+              {/* Enviar ao Portal do Colaborador */}
+              <Button 
+                className={`w-full ${sentToPortal ? 'bg-green-700' : 'bg-teal-600 hover:bg-teal-700'}`}
+                onClick={handleSendToPortal}
+                disabled={sendingToPortal || sentToPortal}
+                data-testid="send-to-portal-btn"
+              >
+                {sentToPortal ? (
+                  <><CheckCircle className="h-4 w-4 mr-2" /> Enviado ao Portal do Colaborador</>
+                ) : sendingToPortal ? (
+                  'Enviando ao Portal...'
+                ) : (
+                  <><Send className="h-4 w-4 mr-2" /> Enviar {quizResult?.passed ? 'Nota + Certificado' : 'Resultado'} ao Portal do Colaborador</>
+                )}
+              </Button>
+              
+              {/* Enviar à Central de Evidências */}
+              <Button 
+                className={`w-full ${sentToEvidencias ? 'bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+                onClick={handleSendToEvidencias}
+                disabled={sendingToEvidencias || sentToEvidencias}
+                data-testid="send-to-evidencias-btn"
+              >
+                {sentToEvidencias ? (
+                  <><CheckCircle className="h-4 w-4 mr-2" /> Enviado à Central de Evidências</>
+                ) : sendingToEvidencias ? (
+                  'Enviando à Central...'
+                ) : (
+                  <><Inbox className="h-4 w-4 mr-2" /> Enviar à Central de Evidências</>
+                )}
+              </Button>
+              
+              {/* Voltar ao Treinamento */}
+              <Button 
+                variant="outline" 
+                className="w-full border-slate-600 text-slate-300 hover:bg-slate-800"
+                onClick={() => { setShowResultModal(false); setQuizResult(null); }}
+                data-testid="back-to-training-btn"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" /> Voltar à Página de Treinamento
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
