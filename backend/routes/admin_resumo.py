@@ -173,7 +173,7 @@ def get_resumo_geral():
 
 @router.get("/senhas-empresas-ativas")
 def get_senhas_empresas_ativas():
-    """Retorna senhas de todas as empresas ativas"""
+    """Retorna senhas de todas as empresas ativas e credenciais piloto"""
     
     empresas = []
     
@@ -181,9 +181,9 @@ def get_senhas_empresas_ativas():
     empresas_cursor = db.empresas.find({"status": {"$in": ["ativo", "ativa"]}}).sort("nome_fantasia", 1)
     
     for emp in empresas_cursor:
-        empresa_id = str(emp["_id"])
+        empresa_id = emp.get("id") or str(emp["_id"])
         
-        # Buscar usuários da empresa
+        # Buscar usuários da empresa por empresa_id (string ID)
         usuarios = []
         users_cursor = db.users.find({"empresa_id": empresa_id})
         for u in users_cursor:
@@ -193,6 +193,18 @@ def get_senhas_empresas_ativas():
                 "nome": u.get("nome") or u.get("name"),
                 "senha": u.get("senha_texto") or u.get("password_text") or "Piloto@2026"
             })
+        
+        # Also try by ObjectId string
+        if not usuarios:
+            obj_id = str(emp["_id"])
+            users_cursor2 = db.users.find({"empresa_id": obj_id})
+            for u in users_cursor2:
+                usuarios.append({
+                    "email": u.get("email"),
+                    "cargo": u.get("cargo") or u.get("role", "Usuário"),
+                    "nome": u.get("nome") or u.get("name"),
+                    "senha": u.get("senha_texto") or u.get("password_text") or "Piloto@2026"
+                })
         
         if usuarios:
             empresas.append({
@@ -205,4 +217,35 @@ def get_senhas_empresas_ativas():
                 "usuarios": usuarios
             })
     
-    return {"empresas": empresas}
+    # Credenciais piloto da plataforma
+    ROLE_LABELS = {
+        "admin": "Admin Plataforma",
+        "advogado": "Advogado",
+        "empresa_parceira": "Empresa Parceira",
+        "ouvidoria": "Ouvidoria",
+        "representante": "Representante",
+        "contabilidade": "Contabilidade",
+    }
+    
+    piloto_usuarios = []
+    for role, label in ROLE_LABELS.items():
+        user = db.users.find_one({"role": role, "email": {"$regex": "@nr1.social$"}}, {"_id": 0})
+        if user:
+            piloto_usuarios.append({
+                "email": user.get("email"),
+                "cargo": label,
+                "nome": user.get("nome") or user.get("name"),
+                "senha": user.get("senha_texto") or user.get("password_text") or "Piloto@2026"
+            })
+    
+    # Portal do Colaborador
+    portal_colab = db.portal_colaboradores.find_one({"email": "colaborador@lar.ind.br"}, {"_id": 0})
+    if portal_colab:
+        piloto_usuarios.append({
+            "email": portal_colab.get("email"),
+            "cargo": "Portal Colaborador",
+            "nome": portal_colab.get("nome_completo") or portal_colab.get("nome"),
+            "senha": "Piloto@2026"
+        })
+    
+    return {"empresas": empresas, "piloto": piloto_usuarios}
